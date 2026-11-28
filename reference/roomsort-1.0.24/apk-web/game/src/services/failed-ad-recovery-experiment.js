@@ -1,0 +1,1 @@
+import{FAILED_AD_RECOVERY_EXPERIMENT}from"./ab-remote-config.js";function failedAdRecoveryOptions(experiments){const{member,variant}=experiments.resolve(FAILED_AD_RECOVERY_EXPERIMENT);return{failedAdRecovery:member===true&&variant==="recover"}}export{FAILED_AD_RECOVERY_EXPERIMENT,failedAdRecoveryOptions};

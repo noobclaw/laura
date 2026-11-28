@@ -1,0 +1,1 @@
+const BEDSIDE_NAME_KEY="level.bedside_002",BEDSIDE_ART_ID="v3_review_20261104",BEDSIDE_LEVEL=Object.freeze({level:2,nameKey:"level.bedside_002",bgFile:"bedside-002.png"}),BEDSIDE_TRANSLATIONS=Object.freeze({});export{BEDSIDE_ART_ID,BEDSIDE_LEVEL,BEDSIDE_NAME_KEY,BEDSIDE_TRANSLATIONS};

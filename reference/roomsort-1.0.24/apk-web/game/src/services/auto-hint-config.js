@@ -1,0 +1,1 @@
+import{AUTO_HINT_EXPERIMENT}from"./ab-remote-config.js";function autoHintOptions(experiments,level){const{preset}=experiments.params(AUTO_HINT_EXPERIMENT);return{autoHintEnabled:preset!=="auto_hint_off"&&(preset!=="auto_hint_first_3"||level<=3)}}export{autoHintOptions};
