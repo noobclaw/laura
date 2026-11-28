@@ -1,0 +1,134 @@
+{
+  "observed": {
+    "declared": "32",
+    "light": true,
+    "particles": 32
+  },
+  "frames": [
+    {
+      "file": "win-before-0.jpg",
+      "at": 1795878453119,
+      "phase": "before"
+    },
+    {
+      "file": "win-before-1.jpg",
+      "at": 1795878453431,
+      "phase": "before"
+    },
+    {
+      "file": "win-before-2.jpg",
+      "at": 1795878453796,
+      "phase": "before"
+    },
+    {
+      "file": "win-before-3.jpg",
+      "at": 1795878454099,
+      "phase": "before"
+    },
+    {
+      "file": "win-after-00.jpg",
+      "at": 1795878455311,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-01.jpg",
+      "at": 1795878455480,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-02.jpg",
+      "at": 1795878455714,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-03.jpg",
+      "at": 1795878455917,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-04.jpg",
+      "at": 1795878456100,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-05.jpg",
+      "at": 1795878456322,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-06.jpg",
+      "at": 1795878456525,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-07.jpg",
+      "at": 1795878456715,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-08.jpg",
+      "at": 1795878456930,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-09.jpg",
+      "at": 1795878457133,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-10.jpg",
+      "at": 1795878457336,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-11.jpg",
+      "at": 1795878457539,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-12.jpg",
+      "at": 1795878457742,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-13.jpg",
+      "at": 1795878457945,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-14.jpg",
+      "at": 1795878458148,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-15.jpg",
+      "at": 1795878458316,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-16.jpg",
+      "at": 1795878458554,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-17.jpg",
+      "at": 1795878458756,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-18.jpg",
+      "at": 1795878458959,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-19.jpg",
+      "at": 1795878459163,
+      "phase": "after"
+    },
+    {
+      "file": "win-after-20.jpg",
+      "at": 1795878459366,
+      "phase": "after"
+    }
+  ]
+}

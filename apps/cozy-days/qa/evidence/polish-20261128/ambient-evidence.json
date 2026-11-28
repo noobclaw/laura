@@ -1,0 +1,110 @@
+[
+  {
+    "mode": "normal",
+    "i": 0,
+    "at": 1795879493455,
+    "style": {
+      "animation": "room-sunlight",
+      "display": "block"
+    }
+  },
+  {
+    "mode": "normal",
+    "i": 1,
+    "at": 1795879495499,
+    "style": {
+      "animation": "room-sunlight",
+      "display": "block"
+    }
+  },
+  {
+    "mode": "normal",
+    "i": 2,
+    "at": 1795879497533,
+    "style": {
+      "animation": "room-sunlight",
+      "display": "block"
+    }
+  },
+  {
+    "mode": "normal",
+    "i": 3,
+    "at": 1795879499649,
+    "style": {
+      "animation": "room-sunlight",
+      "display": "block"
+    }
+  },
+  {
+    "mode": "normal",
+    "i": 4,
+    "at": 1795879501701,
+    "style": {
+      "animation": "room-sunlight",
+      "display": "block"
+    }
+  },
+  {
+    "mode": "normal",
+    "i": 5,
+    "at": 1795879503807,
+    "style": {
+      "animation": "room-sunlight",
+      "display": "block"
+    }
+  },
+  {
+    "mode": "reduced",
+    "i": 0,
+    "at": 1795879504713,
+    "style": {
+      "animation": "none",
+      "display": "block"
+    }
+  },
+  {
+    "mode": "reduced",
+    "i": 1,
+    "at": 1795879506739,
+    "style": {
+      "animation": "none",
+      "display": "block"
+    }
+  },
+  {
+    "mode": "reduced",
+    "i": 2,
+    "at": 1795879508783,
+    "style": {
+      "animation": "none",
+      "display": "block"
+    }
+  },
+  {
+    "mode": "reduced",
+    "i": 3,
+    "at": 1795879510855,
+    "style": {
+      "animation": "none",
+      "display": "block"
+    }
+  },
+  {
+    "mode": "reduced",
+    "i": 4,
+    "at": 1795879512924,
+    "style": {
+      "animation": "none",
+      "display": "block"
+    }
+  },
+  {
+    "mode": "reduced",
+    "i": 5,
+    "at": 1795879515049,
+    "style": {
+      "animation": "none",
+      "display": "block"
+    }
+  }
+]

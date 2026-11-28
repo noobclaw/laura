@@ -1,0 +1,56 @@
+[
+  {
+    "tier": 3,
+    "frame": 0,
+    "at": 1795878432629,
+    "file": "streak-3-frame-0.jpg"
+  },
+  {
+    "tier": 3,
+    "frame": 1,
+    "at": 1795878432832,
+    "file": "streak-3-frame-1.jpg"
+  },
+  {
+    "tier": 3,
+    "frame": 2,
+    "at": 1795878433035,
+    "file": "streak-3-frame-2.jpg"
+  },
+  {
+    "tier": 5,
+    "frame": 0,
+    "at": 1795878433442,
+    "file": "streak-5-frame-0.jpg"
+  },
+  {
+    "tier": 5,
+    "frame": 1,
+    "at": 1795878433642,
+    "file": "streak-5-frame-1.jpg"
+  },
+  {
+    "tier": 5,
+    "frame": 2,
+    "at": 1795878433831,
+    "file": "streak-5-frame-2.jpg"
+  },
+  {
+    "tier": 8,
+    "frame": 0,
+    "at": 1795878434146,
+    "file": "streak-8-frame-0.jpg"
+  },
+  {
+    "tier": 8,
+    "frame": 1,
+    "at": 1795878434350,
+    "file": "streak-8-frame-1.jpg"
+  },
+  {
+    "tier": 8,
+    "frame": 2,
+    "at": 1795878434551,
+    "file": "streak-8-frame-2.jpg"
+  }
+]

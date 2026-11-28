@@ -1,0 +1,190 @@
+[
+  {
+    "file": "win-before-0.jpg",
+    "at": 1795879632549,
+    "phase": "before"
+  },
+  {
+    "file": "win-before-1.jpg",
+    "at": 1795879632863,
+    "phase": "before"
+  },
+  {
+    "file": "win-before-2.jpg",
+    "at": 1795879633158,
+    "phase": "before"
+  },
+  {
+    "file": "win-before-3.jpg",
+    "at": 1795879633507,
+    "phase": "before"
+  },
+  {
+    "file": "win-final-00.jpg",
+    "at": 1795879633821,
+    "phase": "after",
+    "particles": 0,
+    "light": 0
+  },
+  {
+    "file": "win-final-01.jpg",
+    "at": 1795879634039,
+    "phase": "after",
+    "particles": 0,
+    "light": 0
+  },
+  {
+    "file": "win-final-02.jpg",
+    "at": 1795879634252,
+    "phase": "after",
+    "particles": 32,
+    "light": 1
+  },
+  {
+    "file": "win-final-03.jpg",
+    "at": 1795879634469,
+    "phase": "after",
+    "particles": 32,
+    "light": 1
+  },
+  {
+    "file": "win-final-04.jpg",
+    "at": 1795879634701,
+    "phase": "after",
+    "particles": 32,
+    "light": 1
+  },
+  {
+    "file": "win-final-05.jpg",
+    "at": 1795879634904,
+    "phase": "after",
+    "particles": 32,
+    "light": 1
+  },
+  {
+    "file": "win-final-06.jpg",
+    "at": 1795879635105,
+    "phase": "after",
+    "particles": 32,
+    "light": 1
+  },
+  {
+    "file": "win-final-07.jpg",
+    "at": 1795879635309,
+    "phase": "after",
+    "particles": 32,
+    "light": 1
+  },
+  {
+    "file": "win-final-08.jpg",
+    "at": 1795879635505,
+    "phase": "after",
+    "particles": 32,
+    "light": 1
+  },
+  {
+    "file": "win-final-09.jpg",
+    "at": 1795879635695,
+    "phase": "after",
+    "particles": 32,
+    "light": 1
+  },
+  {
+    "file": "win-final-10.jpg",
+    "at": 1795879635921,
+    "phase": "after",
+    "particles": 27,
+    "light": 1
+  },
+  {
+    "file": "win-final-11.jpg",
+    "at": 1795879636120,
+    "phase": "after",
+    "particles": 18,
+    "light": 1
+  },
+  {
+    "file": "win-final-12.jpg",
+    "at": 1795879636304,
+    "phase": "after",
+    "particles": 10,
+    "light": 0
+  },
+  {
+    "file": "win-final-13.jpg",
+    "at": 1795879636525,
+    "phase": "after",
+    "particles": 2,
+    "light": 0
+  },
+  {
+    "file": "win-final-14.jpg",
+    "at": 1795879636727,
+    "phase": "after",
+    "particles": 0,
+    "light": 0
+  },
+  {
+    "file": "win-final-15.jpg",
+    "at": 1795879636914,
+    "phase": "after",
+    "particles": 0,
+    "light": 0
+  },
+  {
+    "file": "win-final-16.jpg",
+    "at": 1795879637135,
+    "phase": "after",
+    "particles": 0,
+    "light": 0
+  },
+  {
+    "file": "win-final-17.jpg",
+    "at": 1795879637323,
+    "phase": "after",
+    "particles": 0,
+    "light": 0
+  },
+  {
+    "file": "win-final-18.jpg",
+    "at": 1795879637540,
+    "phase": "after",
+    "particles": 0,
+    "light": 0
+  },
+  {
+    "file": "win-final-19.jpg",
+    "at": 1795879637743,
+    "phase": "after",
+    "particles": 0,
+    "light": 0
+  },
+  {
+    "file": "win-final-20.jpg",
+    "at": 1795879637923,
+    "phase": "after",
+    "particles": 0,
+    "light": 0
+  },
+  {
+    "file": "win-final-21.jpg",
+    "at": 1795879638148,
+    "phase": "after",
+    "particles": 0,
+    "light": 0
+  },
+  {
+    "file": "win-final-22.jpg",
+    "at": 1795879638350,
+    "phase": "after",
+    "particles": 0,
+    "light": 0
+  },
+  {
+    "file": "win-final-23.jpg",
+    "at": 1795879638554,
+    "phase": "after",
+    "particles": 0,
+    "light": 0
+  }
+]

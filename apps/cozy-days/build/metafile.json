@@ -1,5 +1,10 @@
 {
   "inputs": {
+    "src/feedback-profile.js": {
+      "bytes": 490,
+      "imports": [],
+      "format": "esm"
+    },
     "src/save-recovery.js": {
       "bytes": 1643,
       "imports": [],
@@ -90,7 +95,7 @@
       "format": "esm"
     },
     "src/progress.js": {
-      "bytes": 12158,
+      "bytes": 12236,
       "imports": [
         {
           "path": "src/save-recovery.js",
@@ -217,7 +222,7 @@
       "format": "esm"
     },
     "examples/strings.js?v=0.2.0-2": {
-      "bytes": 14846,
+      "bytes": 16638,
       "imports": [],
       "format": "esm"
     },
@@ -7688,8 +7693,13 @@
       "format": "esm"
     },
     "examples/feedback.js": {
-      "bytes": 7377,
+      "bytes": 9535,
       "imports": [
+        {
+          "path": "src/feedback-profile.js",
+          "kind": "import-statement",
+          "original": "../src/feedback-profile.js"
+        },
         {
           "path": "node_modules/.pnpm/animejs@4.5.0_@types+three@0.187.0_three@0.187.0/node_modules/animejs/dist/modules/index.js",
           "kind": "import-statement",
@@ -7699,8 +7709,13 @@
       "format": "esm"
     },
     "examples/play.js": {
-      "bytes": 38903,
+      "bytes": 39922,
       "imports": [
+        {
+          "path": "src/feedback-profile.js",
+          "kind": "import-statement",
+          "original": "../src/feedback-profile.js"
+        },
         {
           "path": "src/save-recovery.js",
           "kind": "import-statement",
@@ -7771,13 +7786,13 @@
     }
   },
   "outputs": {
-    "build/game-UXOH7NA4.js.LEGAL.txt": {
+    "build/game-FJMB7EH7.js.LEGAL.txt": {
       "imports": [],
       "exports": [],
       "inputs": {},
       "bytes": 5061
     },
-    "build/game-UXOH7NA4.js": {
+    "build/game-FJMB7EH7.js": {
       "imports": [
         {
           "path": "build/shared-KNWESRWF.js",
@@ -7832,6 +7847,9 @@
         },
         "node_modules/.pnpm/use-sync-external-store@1.7.0_react@19.3.1/node_modules/use-sync-external-store/shim/with-selector.js": {
           "bytesInOutput": 52
+        },
+        "src/feedback-profile.js": {
+          "bytesInOutput": 249
         },
         "src/save-recovery.js": {
           "bytesInOutput": 742
@@ -7891,7 +7909,7 @@
           "bytesInOutput": 3774
         },
         "examples/strings.js?v=0.2.0-2": {
-          "bytesInOutput": 20086
+          "bytesInOutput": 22802
         },
         "src/view.js": {
           "bytesInOutput": 868
@@ -7906,7 +7924,7 @@
           "bytesInOutput": 169507
         },
         "node_modules/.pnpm/three@0.187.0/node_modules/three/build/three.module.js": {
-          "bytesInOutput": 366862
+          "bytesInOutput": 366870
         },
         "node_modules/.pnpm/three@0.187.0/node_modules/three/build/three.core.js": {
           "bytesInOutput": 383662
@@ -8050,13 +8068,13 @@
           "bytesInOutput": 0
         },
         "examples/feedback.js": {
-          "bytesInOutput": 5221
+          "bytesInOutput": 6689
         },
         "examples/play.js": {
-          "bytesInOutput": 23625
+          "bytesInOutput": 24424
         }
       },
-      "bytes": 2659886
+      "bytes": 2665126
     },
     "build/shared-LUMCSMJY.js": {
       "imports": [

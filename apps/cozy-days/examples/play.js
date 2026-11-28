@@ -1,3 +1,4 @@
+import { neighborNoteKey } from '../src/feedback-profile.js';
 import { restoreSavedGame } from '../src/save-recovery.js';
 import {
   Playthrough
@@ -389,7 +390,9 @@ function makeGame() {
   zoom.append(icon('scan'));
   zoom.setAttribute('aria-label', t('zoomIn'));
   zoom.setAttribute('aria-pressed', 'false');
-  wrapper.append(canvas, zoom);
+  const atmosphere=el('div','room-atmosphere');atmosphere.setAttribute('aria-hidden','true');
+  atmosphere.append(el('i','sunbeam'),el('i','sun-dust'),el('i','sun-dust dust-two'));
+  wrapper.append(canvas, atmosphere, zoom);
   const tray = el('section', 'tray');
   tray.id = 'play-tray';
   tray.setAttribute('aria-label', t('tray'));
@@ -525,7 +528,7 @@ function updateGame() {
   loss.replaceChildren();
   if (state.phase === 'lost') {
     const box = el('div', 'lost-card');
-    box.append(el('h3', '', t('lost')), el('p', 'game-help', t('toolNote')),
+    box.append(el('h3', '', t('lost')), el('p', 'game-help', t('trayFullHelp')), el('p','neighbor-retry',t('neighborRetry')),
       button(t('retry'), restartDialog), button(t('back'), () => task(async () => {
         await game.save();
         disposeBoard();
@@ -544,7 +547,7 @@ function showSignals(signals = []) {
     const now = performance.now();
     collectionStreak = now-lastCollectionAt < 5000 ? collectionStreak+1 : 1;
     lastCollectionAt = now;
-    if ([3,5,8].includes(collectionStreak)) praise(byId('play-board'), t('collectionStreak',{n:collectionStreak}));
+    if ([3,5,8].includes(collectionStreak)) praise(byId('play-board'), t(`streakPraise${collectionStreak}`,{n:collectionStreak}), collectionStreak);
   }
   if (signals.some(signal => signal.kind === 'selectionBlocked')) {
     boardFeedback(byId('play-board'), 'blocked');
@@ -654,7 +657,8 @@ function resultScreen() {
   actions.append(button(t('retry'), () => openRound(result.number, true)), button(t('back'), () => task(async () => {
     view = 'home';
   })));
-  box.append(actions);
+  const note=el('aside','neighbor-note');note.append(el('small','',t('neighborFrom')),el('p','',t(neighborNoteKey(result.number))));
+  box.append(el('p','victory-praise',t('victoryPraise')),note,actions);
   content.replaceChildren(box);
   celebrate(box);
 }
@@ -913,15 +917,18 @@ function openSettings() {
   box.append(label);
   for (const [key, title, inverted] of [
       ['sorting-sound', 'sound', false],
+      ['sorting-haptics', 'haptics', false],
+      ['sorting-flash', 'reduceFlash', true],
       ['sorting-motion', 'reduceMotion', true]
     ]) {
     const row = el('label', 'setting-row', t(title)),
       input = el('input');
     input.type = 'checkbox';
-    input.checked = inverted ? localStorage.getItem(key) === 'off' : localStorage.getItem(key) !== 'off';
+    input.checked = inverted ? localStorage.getItem(key) === 'off' : key==='sorting-haptics' ? localStorage.getItem(key)==='on' : localStorage.getItem(key) !== 'off';
     input.onchange = () => {
       localStorage.setItem(key, (inverted ? !input.checked : input.checked) ? 'on' : 'off');
       document.documentElement.dataset.motion = localStorage.getItem('sorting-motion') ?? 'on';
+      document.documentElement.dataset.flash = localStorage.getItem('sorting-flash') ?? 'on';
       if (!motionAllowed()) cleanupFeedback();
       if (view === 'home') home();
     };
@@ -997,6 +1004,7 @@ function frame(at) {
   }
 }
 document.addEventListener('visibilitychange', () => {
+  document.documentElement.dataset.visibility=document.hidden?'hidden':'visible';
   if (document.hidden && game && !uiBusy) task(() => game.save());
   previous = performance.now();
 });
@@ -1013,6 +1021,8 @@ window.addEventListener('pagehide', () => {
 });
 try {
   document.documentElement.dataset.motion = localStorage.getItem('sorting-motion') ?? 'on';
+  document.documentElement.dataset.flash = localStorage.getItem('sorting-flash') ?? 'on';
+  document.documentElement.dataset.visibility=document.hidden?'hidden':'visible';
   const boot = record => new Playthrough({
     record,
     // Daily and weekly events follow the player's own time zone (new saves only).

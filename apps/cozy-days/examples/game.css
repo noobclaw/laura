@@ -129,3 +129,32 @@
 /* WebGL canvases must not preserve their previous width as a grid minimum. */
 .app{grid-template-columns:minmax(0,1fr)}
 #content,.game,.board,#play-board{min-width:0}
+
+/* Cozy ambient movement stays above the room and below every control. */
+.room-atmosphere{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:1}
+.sunbeam{position:absolute;inset:-15%;background:linear-gradient(112deg,transparent 8%,#fff2bf26 22%,transparent 35%,#fff2bf1a 43%,transparent 57%);transform:translateX(-5%);animation:room-sunlight 12s ease-in-out infinite alternate}
+.sun-dust{position:absolute;left:16%;top:22%;width:3px;height:3px;border-radius:50%;background:#fff6d9;opacity:.35;box-shadow:34px 60px 1px #fff2c780,100px 20px 1px #fff2c780;animation:room-dust 10s ease-in-out infinite alternate}
+.dust-two{left:61%;top:36%;animation-delay:-4s;animation-duration:13s}
+@keyframes room-sunlight{to{transform:translateX(7%);opacity:.52}}
+@keyframes room-dust{to{transform:translate(8px,-20px);opacity:.15}}
+:root[data-visibility=hidden] .room-atmosphere *,:root:has(dialog[open]) .room-atmosphere *{animation-play-state:paused}
+.victory-field{position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none;border-radius:inherit}
+.victory-light{position:absolute;inset:-30%;background:radial-gradient(ellipse,#ffe7a6 0%,#ffe7a640 28%,transparent 64%);pointer-events:none}
+.victory-field .confetti{position:absolute;top:0;width:7px;height:13px;border-radius:2px;pointer-events:none}
+.victory-praise{font-weight:900;color:#397558;font-size:clamp(18px,4vw,24px);margin:10px 0}
+.neighbor-note{position:relative;background:#fff8e5;border:1px solid #ddc593;border-radius:4px 12px 12px 4px;padding:12px 14px;text-align:left;box-shadow:0 3px 7px #71533015;margin:14px auto;max-width:400px}
+.neighbor-note small{font-weight:800;font-size:11px;color:#927548;letter-spacing:.5px}
+.neighbor-note p{font-size:14px;line-height:1.5;margin:5px 0 0;color:#725840}
+.neighbor-retry{font-size:13px;line-height:1.5;color:#886c4e}
+.streak-spark{position:fixed;z-index:27;pointer-events:none;translate:-50% -50%;font-size:13px;color:#edc162;font-style:normal;text-shadow:0 1px 1px #725f3040}
+.collection-praise.tier-2{background:#367b68;border-color:#f5d37d}
+.collection-praise.tier-3{background:#395f86;border-color:#ffe49c;box-shadow:0 3px 0 #28486b55,0 0 16px #f2d18135}
+:root[data-motion=off] .room-atmosphere *{animation:none;opacity:0}
+:root[data-motion=off] .victory-field,:root[data-motion=off] .streak-spark{display:none}
+:root[data-flash=off] .victory-light{display:none}
+@media(prefers-reduced-motion:reduce){.room-atmosphere *{animation:none;opacity:0}.victory-field,.streak-spark{display:none}}
+@media(max-height:690px){.result{margin:3% 4%;padding:10px}.neighbor-note{padding:9px 12px;margin:10px auto}.neighbor-note p{font-size:12px}.victory-praise{font-size:18px;margin:8px 0}.result .row{gap:9px;padding-top:4px}}
+
+/* Results must keep every action reachable on short phones. */
+.app[data-view=result] #content{overflow:auto;overscroll-behavior:contain;padding-bottom:16px}
+@media(max-width:600px){.result{margin:14px 4%;padding:14px 12px}.result>p{margin:8px 0}.result h1{font-size:24px;line-height:1.15;margin:10px 0}.result-stars{height:76px}.result-stars .glyph{width:54px;height:54px}.result-stars .glyph:nth-child(2){width:68px;height:68px}.result .row{padding:4px 8px 0;gap:10px}.neighbor-note{margin:10px auto;padding:10px 12px}.neighbor-note p{font-size:13px}.victory-praise{font-size:19px}}
