@@ -41,3 +41,5 @@ node qa/tools/record-motion.mjs [--reduced]
 | C-13 | `6e6706f` | `examples/play.js`：連續 30 幀出錯就停止計時、保存、跳出重新載入對話框；`scheduleFrame()` 防止迴圈重複排程（Codex 對 C-08 的意見）；需要 Codex 重建後由 Claude 在瀏覽器驗 | 語法檢查；瀏覽器驗證待重建 |
 | — | 本提交 | AUD-04／CR-01 更正：`qa/tools/solver2.mjs` 重跑 160 關，96 可解、25 證明無解、39 未定 | `qa/evidence/solver2-summary.json` |
 | C-14 | 本提交 | `examples/feedback.js`：`cleanupFeedback()` 只有真的震動過才呼叫 `navigator.vibrate(0)`；震動預設關閉時不再碰震動 API（Chrome 會報 Blocked call） | `test/feedback-settings.test.js` 新增一項（修前失敗、修後通過）；需要 Codex 重建 |
+| C-15 | 本提交 | 關卡內容版本 `neighborhood-5`：第 21–160 關疊放順序按難度曲線重排（`src/stage-tuning.js`、`data/stage-tuning.json`、`src/campaign.js`）；第 1–20 關不變；舊存檔繼續原版本 | `qa/LEVEL-TUNING-20261128.md`；`test/stage-tuning.test.js`；`qa/tools/verify-tuned-stages.mjs` 160/160 |
+| C-16 | 本提交 | 新增 iOS 殼 `apps/cozy-days-ios`（Flutter + WKWebView，包名 `com.laura.cozydays`），建置時在 macOS runner 從源碼重建網頁版並打包 | `apps/cozy-days-ios/README.md` |

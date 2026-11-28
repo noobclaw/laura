@@ -1,11 +1,14 @@
 import { repairStage } from './stage-repair.js';
+import { tuneStage } from './stage-tuning.js';
 import {
   readStage
 } from './catalog.js';
 import { normalizeCategories } from './categories.js';
 
-export const CAMPAIGN_EDITION = 'neighborhood-4';
-export const isNeighborhood = edition => ['neighborhood-1', 'neighborhood-2', 'neighborhood-3', CAMPAIGN_EDITION].includes(edition);
+// neighborhood-5 (2026-11-28): stacking order tuned to a difficulty curve (src/stage-tuning.js). Saves made on an
+// older edition keep reading that edition until the player restarts the round.
+export const CAMPAIGN_EDITION = 'neighborhood-5';
+export const isNeighborhood = edition => ['neighborhood-1', 'neighborhood-2', 'neighborhood-3', 'neighborhood-4', CAMPAIGN_EDITION].includes(edition);
 export const TOOL_UNLOCKS = Object.freeze({
   scan: 3,
   return: 4,
@@ -24,9 +27,13 @@ export function campaignProfile(number) {
     pace: [9, 11, 14, 17].includes(number) ? 'breather' : [10, 15, 20].includes(number) ? 'challenge' : number <= 5 ? 'learning' : 'normal'
   };
 }
-export function balanceStage(payload, number, edition = CAMPAIGN_EDITION) {
-  if (['neighborhood-3', CAMPAIGN_EDITION].includes(edition)) payload = normalizeCategories(payload);
-  if (edition === CAMPAIGN_EDITION) payload = repairStage(payload, number);
+export function balanceStage(payload, number, edition = CAMPAIGN_EDITION, { tuning } = {}) {
+  const balanced = balanceBase(payload, number, edition);
+  return edition === CAMPAIGN_EDITION ? tuneStage(balanced, number, tuning) : balanced;
+}
+function balanceBase(payload, number, edition) {
+  if (['neighborhood-3', 'neighborhood-4', CAMPAIGN_EDITION].includes(edition)) payload = normalizeCategories(payload);
+  if (edition === 'neighborhood-4') payload = repairStage(payload, number);
   const profile = campaignProfile(number);
   if (profile.target === null) return {
     ...payload,
