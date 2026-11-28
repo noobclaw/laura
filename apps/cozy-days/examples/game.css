@@ -158,3 +158,6 @@
 /* Results must keep every action reachable on short phones. */
 .app[data-view=result] #content{overflow:auto;overscroll-behavior:contain;padding-bottom:16px}
 @media(max-width:600px){.result{margin:14px 4%;padding:14px 12px}.result>p{margin:8px 0}.result h1{font-size:24px;line-height:1.15;margin:10px 0}.result-stars{height:76px}.result-stars .glyph{width:54px;height:54px}.result-stars .glyph:nth-child(2){width:68px;height:68px}.result .row{padding:4px 8px 0;gap:10px}.neighbor-note{margin:10px auto;padding:10px 12px}.neighbor-note p{font-size:13px}.victory-praise{font-size:19px}}
+
+/* Keep category names readable instead of cutting their last letters on narrow phones. */
+@media(max-width:360px){.app[data-view=game] .bay.request-category{grid-template-rows:18px 26px;padding:1px 4px 2px}.app[data-view=game] .request-examples{height:18px}.app[data-view=game] .request-examples img{height:18px}.app[data-view=game] .request-name{position:relative;z-index:2;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;line-height:13px;overflow:visible}}

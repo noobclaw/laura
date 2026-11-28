@@ -1,0 +1,1127 @@
+{
+  "edition": "neighborhood-4",
+  "changed": 64,
+  "replayed": 160,
+  "stages": [
+    {
+      "n": 1,
+      "changed": false,
+      "result": "replayed",
+      "items": 18,
+      "orders": 4
+    },
+    {
+      "n": 2,
+      "changed": false,
+      "result": "replayed",
+      "items": 28,
+      "orders": 6
+    },
+    {
+      "n": 3,
+      "changed": false,
+      "result": "replayed",
+      "items": 36,
+      "orders": 7
+    },
+    {
+      "n": 4,
+      "changed": false,
+      "result": "replayed",
+      "items": 44,
+      "orders": 10
+    },
+    {
+      "n": 5,
+      "changed": false,
+      "result": "replayed",
+      "items": 52,
+      "orders": 9
+    },
+    {
+      "n": 6,
+      "changed": false,
+      "result": "replayed",
+      "items": 60,
+      "orders": 11
+    },
+    {
+      "n": 7,
+      "changed": false,
+      "result": "replayed",
+      "items": 66,
+      "orders": 12
+    },
+    {
+      "n": 8,
+      "changed": false,
+      "result": "replayed",
+      "items": 72,
+      "orders": 13
+    },
+    {
+      "n": 9,
+      "changed": false,
+      "result": "replayed",
+      "items": 64,
+      "orders": 11
+    },
+    {
+      "n": 10,
+      "changed": false,
+      "result": "replayed",
+      "items": 84,
+      "orders": 16
+    },
+    {
+      "n": 11,
+      "changed": false,
+      "result": "replayed",
+      "items": 76,
+      "orders": 14
+    },
+    {
+      "n": 12,
+      "changed": false,
+      "result": "replayed",
+      "items": 90,
+      "orders": 16
+    },
+    {
+      "n": 13,
+      "changed": false,
+      "result": "replayed",
+      "items": 98,
+      "orders": 17
+    },
+    {
+      "n": 14,
+      "changed": false,
+      "result": "replayed",
+      "items": 84,
+      "orders": 14
+    },
+    {
+      "n": 15,
+      "changed": false,
+      "result": "replayed",
+      "items": 108,
+      "orders": 19
+    },
+    {
+      "n": 16,
+      "changed": false,
+      "result": "replayed",
+      "items": 116,
+      "orders": 21
+    },
+    {
+      "n": 17,
+      "changed": false,
+      "result": "replayed",
+      "items": 104,
+      "orders": 20
+    },
+    {
+      "n": 18,
+      "changed": false,
+      "result": "replayed",
+      "items": 128,
+      "orders": 25
+    },
+    {
+      "n": 19,
+      "changed": false,
+      "result": "replayed",
+      "items": 144,
+      "orders": 25
+    },
+    {
+      "n": 20,
+      "changed": false,
+      "result": "replayed",
+      "items": 164,
+      "orders": 28
+    },
+    {
+      "n": 21,
+      "changed": true,
+      "result": "replayed",
+      "items": 181,
+      "orders": 36
+    },
+    {
+      "n": 22,
+      "changed": true,
+      "result": "replayed",
+      "items": 200,
+      "orders": 37
+    },
+    {
+      "n": 23,
+      "changed": true,
+      "result": "replayed",
+      "items": 205,
+      "orders": 40
+    },
+    {
+      "n": 24,
+      "changed": true,
+      "result": "replayed",
+      "items": 187,
+      "orders": 41
+    },
+    {
+      "n": 25,
+      "changed": true,
+      "result": "replayed",
+      "items": 196,
+      "orders": 37
+    },
+    {
+      "n": 26,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 43
+    },
+    {
+      "n": 27,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 58
+    },
+    {
+      "n": 28,
+      "changed": true,
+      "result": "replayed",
+      "items": 200,
+      "orders": 56
+    },
+    {
+      "n": 29,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 41
+    },
+    {
+      "n": 30,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 45
+    },
+    {
+      "n": 31,
+      "changed": true,
+      "result": "replayed",
+      "items": 200,
+      "orders": 52
+    },
+    {
+      "n": 32,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 38
+    },
+    {
+      "n": 33,
+      "changed": true,
+      "result": "replayed",
+      "items": 201,
+      "orders": 56
+    },
+    {
+      "n": 34,
+      "changed": true,
+      "result": "replayed",
+      "items": 194,
+      "orders": 48
+    },
+    {
+      "n": 35,
+      "changed": true,
+      "result": "replayed",
+      "items": 209,
+      "orders": 63
+    },
+    {
+      "n": 36,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 40
+    },
+    {
+      "n": 37,
+      "changed": true,
+      "result": "replayed",
+      "items": 200,
+      "orders": 45
+    },
+    {
+      "n": 38,
+      "changed": true,
+      "result": "replayed",
+      "items": 209,
+      "orders": 41
+    },
+    {
+      "n": 39,
+      "changed": true,
+      "result": "replayed",
+      "items": 192,
+      "orders": 45
+    },
+    {
+      "n": 40,
+      "changed": false,
+      "result": "replayed",
+      "items": 202,
+      "orders": 39
+    },
+    {
+      "n": 41,
+      "changed": false,
+      "result": "replayed",
+      "items": 176,
+      "orders": 35
+    },
+    {
+      "n": 42,
+      "changed": false,
+      "result": "replayed",
+      "items": 188,
+      "orders": 39
+    },
+    {
+      "n": 43,
+      "changed": false,
+      "result": "replayed",
+      "items": 180,
+      "orders": 34
+    },
+    {
+      "n": 44,
+      "changed": false,
+      "result": "replayed",
+      "items": 196,
+      "orders": 35
+    },
+    {
+      "n": 45,
+      "changed": false,
+      "result": "replayed",
+      "items": 185,
+      "orders": 39
+    },
+    {
+      "n": 46,
+      "changed": false,
+      "result": "replayed",
+      "items": 194,
+      "orders": 38
+    },
+    {
+      "n": 47,
+      "changed": false,
+      "result": "replayed",
+      "items": 190,
+      "orders": 38
+    },
+    {
+      "n": 48,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 41
+    },
+    {
+      "n": 49,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 40
+    },
+    {
+      "n": 50,
+      "changed": false,
+      "result": "replayed",
+      "items": 202,
+      "orders": 39
+    },
+    {
+      "n": 51,
+      "changed": false,
+      "result": "replayed",
+      "items": 176,
+      "orders": 35
+    },
+    {
+      "n": 52,
+      "changed": false,
+      "result": "replayed",
+      "items": 188,
+      "orders": 39
+    },
+    {
+      "n": 53,
+      "changed": false,
+      "result": "replayed",
+      "items": 180,
+      "orders": 34
+    },
+    {
+      "n": 54,
+      "changed": false,
+      "result": "replayed",
+      "items": 196,
+      "orders": 35
+    },
+    {
+      "n": 55,
+      "changed": false,
+      "result": "replayed",
+      "items": 185,
+      "orders": 39
+    },
+    {
+      "n": 56,
+      "changed": false,
+      "result": "replayed",
+      "items": 194,
+      "orders": 38
+    },
+    {
+      "n": 57,
+      "changed": false,
+      "result": "replayed",
+      "items": 190,
+      "orders": 38
+    },
+    {
+      "n": 58,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 41
+    },
+    {
+      "n": 59,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 40
+    },
+    {
+      "n": 60,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 57
+    },
+    {
+      "n": 61,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 45
+    },
+    {
+      "n": 62,
+      "changed": true,
+      "result": "replayed",
+      "items": 200,
+      "orders": 52
+    },
+    {
+      "n": 63,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 43
+    },
+    {
+      "n": 64,
+      "changed": true,
+      "result": "replayed",
+      "items": 200,
+      "orders": 49
+    },
+    {
+      "n": 65,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 58
+    },
+    {
+      "n": 66,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 48
+    },
+    {
+      "n": 67,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 51
+    },
+    {
+      "n": 68,
+      "changed": true,
+      "result": "replayed",
+      "items": 200,
+      "orders": 56
+    },
+    {
+      "n": 69,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 57
+    },
+    {
+      "n": 70,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 45
+    },
+    {
+      "n": 71,
+      "changed": true,
+      "result": "replayed",
+      "items": 200,
+      "orders": 52
+    },
+    {
+      "n": 72,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 43
+    },
+    {
+      "n": 73,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 49
+    },
+    {
+      "n": 74,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 58
+    },
+    {
+      "n": 75,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 48
+    },
+    {
+      "n": 76,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 51
+    },
+    {
+      "n": 77,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 56
+    },
+    {
+      "n": 78,
+      "changed": false,
+      "result": "replayed",
+      "items": 183,
+      "orders": 31
+    },
+    {
+      "n": 79,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 42
+    },
+    {
+      "n": 80,
+      "changed": false,
+      "result": "replayed",
+      "items": 199,
+      "orders": 41
+    },
+    {
+      "n": 81,
+      "changed": false,
+      "result": "replayed",
+      "items": 205,
+      "orders": 38
+    },
+    {
+      "n": 82,
+      "changed": false,
+      "result": "replayed",
+      "items": 182,
+      "orders": 34
+    },
+    {
+      "n": 83,
+      "changed": false,
+      "result": "replayed",
+      "items": 207,
+      "orders": 35
+    },
+    {
+      "n": 84,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 38
+    },
+    {
+      "n": 85,
+      "changed": false,
+      "result": "replayed",
+      "items": 188,
+      "orders": 37
+    },
+    {
+      "n": 86,
+      "changed": false,
+      "result": "replayed",
+      "items": 208,
+      "orders": 40
+    },
+    {
+      "n": 87,
+      "changed": false,
+      "result": "replayed",
+      "items": 201,
+      "orders": 41
+    },
+    {
+      "n": 88,
+      "changed": false,
+      "result": "replayed",
+      "items": 190,
+      "orders": 38
+    },
+    {
+      "n": 89,
+      "changed": false,
+      "result": "replayed",
+      "items": 180,
+      "orders": 34
+    },
+    {
+      "n": 90,
+      "changed": false,
+      "result": "replayed",
+      "items": 188,
+      "orders": 37
+    },
+    {
+      "n": 91,
+      "changed": false,
+      "result": "replayed",
+      "items": 202,
+      "orders": 39
+    },
+    {
+      "n": 92,
+      "changed": false,
+      "result": "replayed",
+      "items": 188,
+      "orders": 39
+    },
+    {
+      "n": 93,
+      "changed": false,
+      "result": "replayed",
+      "items": 196,
+      "orders": 41
+    },
+    {
+      "n": 94,
+      "changed": false,
+      "result": "replayed",
+      "items": 195,
+      "orders": 36
+    },
+    {
+      "n": 95,
+      "changed": false,
+      "result": "replayed",
+      "items": 188,
+      "orders": 36
+    },
+    {
+      "n": 96,
+      "changed": false,
+      "result": "replayed",
+      "items": 201,
+      "orders": 38
+    },
+    {
+      "n": 97,
+      "changed": false,
+      "result": "replayed",
+      "items": 199,
+      "orders": 39
+    },
+    {
+      "n": 98,
+      "changed": true,
+      "result": "replayed",
+      "items": 192,
+      "orders": 34
+    },
+    {
+      "n": 99,
+      "changed": true,
+      "result": "replayed",
+      "items": 200,
+      "orders": 40
+    },
+    {
+      "n": 100,
+      "changed": false,
+      "result": "replayed",
+      "items": 202,
+      "orders": 42
+    },
+    {
+      "n": 101,
+      "changed": true,
+      "result": "replayed",
+      "items": 199,
+      "orders": 39
+    },
+    {
+      "n": 102,
+      "changed": true,
+      "result": "replayed",
+      "items": 198,
+      "orders": 37
+    },
+    {
+      "n": 103,
+      "changed": true,
+      "result": "replayed",
+      "items": 188,
+      "orders": 38
+    },
+    {
+      "n": 104,
+      "changed": false,
+      "result": "replayed",
+      "items": 208,
+      "orders": 40
+    },
+    {
+      "n": 105,
+      "changed": true,
+      "result": "replayed",
+      "items": 190,
+      "orders": 38
+    },
+    {
+      "n": 106,
+      "changed": true,
+      "result": "replayed",
+      "items": 200,
+      "orders": 40
+    },
+    {
+      "n": 107,
+      "changed": true,
+      "result": "replayed",
+      "items": 207,
+      "orders": 45
+    },
+    {
+      "n": 108,
+      "changed": true,
+      "result": "replayed",
+      "items": 200,
+      "orders": 41
+    },
+    {
+      "n": 109,
+      "changed": true,
+      "result": "replayed",
+      "items": 193,
+      "orders": 38
+    },
+    {
+      "n": 110,
+      "changed": true,
+      "result": "replayed",
+      "items": 178,
+      "orders": 39
+    },
+    {
+      "n": 111,
+      "changed": true,
+      "result": "replayed",
+      "items": 224,
+      "orders": 53
+    },
+    {
+      "n": 112,
+      "changed": false,
+      "result": "replayed",
+      "items": 188,
+      "orders": 36
+    },
+    {
+      "n": 113,
+      "changed": true,
+      "result": "replayed",
+      "items": 197,
+      "orders": 83
+    },
+    {
+      "n": 114,
+      "changed": true,
+      "result": "replayed",
+      "items": 187,
+      "orders": 82
+    },
+    {
+      "n": 115,
+      "changed": false,
+      "result": "replayed",
+      "items": 201,
+      "orders": 38
+    },
+    {
+      "n": 116,
+      "changed": false,
+      "result": "replayed",
+      "items": 199,
+      "orders": 39
+    },
+    {
+      "n": 117,
+      "changed": true,
+      "result": "replayed",
+      "items": 197,
+      "orders": 81
+    },
+    {
+      "n": 118,
+      "changed": true,
+      "result": "replayed",
+      "items": 199,
+      "orders": 89
+    },
+    {
+      "n": 119,
+      "changed": true,
+      "result": "replayed",
+      "items": 207,
+      "orders": 85
+    },
+    {
+      "n": 120,
+      "changed": true,
+      "result": "replayed",
+      "items": 168,
+      "orders": 70
+    },
+    {
+      "n": 121,
+      "changed": true,
+      "result": "replayed",
+      "items": 178,
+      "orders": 39
+    },
+    {
+      "n": 122,
+      "changed": true,
+      "result": "replayed",
+      "items": 203,
+      "orders": 93
+    },
+    {
+      "n": 123,
+      "changed": true,
+      "result": "replayed",
+      "items": 168,
+      "orders": 70
+    },
+    {
+      "n": 124,
+      "changed": true,
+      "result": "replayed",
+      "items": 197,
+      "orders": 83
+    },
+    {
+      "n": 125,
+      "changed": true,
+      "result": "replayed",
+      "items": 187,
+      "orders": 82
+    },
+    {
+      "n": 126,
+      "changed": true,
+      "result": "replayed",
+      "items": 178,
+      "orders": 39
+    },
+    {
+      "n": 127,
+      "changed": true,
+      "result": "replayed",
+      "items": 191,
+      "orders": 66
+    },
+    {
+      "n": 128,
+      "changed": true,
+      "result": "replayed",
+      "items": 197,
+      "orders": 81
+    },
+    {
+      "n": 129,
+      "changed": true,
+      "result": "replayed",
+      "items": 199,
+      "orders": 79
+    },
+    {
+      "n": 130,
+      "changed": true,
+      "result": "replayed",
+      "items": 207,
+      "orders": 85
+    },
+    {
+      "n": 131,
+      "changed": true,
+      "result": "replayed",
+      "items": 168,
+      "orders": 70
+    },
+    {
+      "n": 132,
+      "changed": true,
+      "result": "replayed",
+      "items": 178,
+      "orders": 39
+    },
+    {
+      "n": 133,
+      "changed": true,
+      "result": "replayed",
+      "items": 203,
+      "orders": 93
+    },
+    {
+      "n": 134,
+      "changed": true,
+      "result": "replayed",
+      "items": 185,
+      "orders": 82
+    },
+    {
+      "n": 135,
+      "changed": true,
+      "result": "replayed",
+      "items": 180,
+      "orders": 50
+    },
+    {
+      "n": 136,
+      "changed": true,
+      "result": "replayed",
+      "items": 187,
+      "orders": 37
+    },
+    {
+      "n": 137,
+      "changed": true,
+      "result": "replayed",
+      "items": 190,
+      "orders": 83
+    },
+    {
+      "n": 138,
+      "changed": true,
+      "result": "replayed",
+      "items": 173,
+      "orders": 70
+    },
+    {
+      "n": 139,
+      "changed": true,
+      "result": "replayed",
+      "items": 176,
+      "orders": 61
+    },
+    {
+      "n": 140,
+      "changed": true,
+      "result": "replayed",
+      "items": 191,
+      "orders": 66
+    },
+    {
+      "n": 141,
+      "changed": true,
+      "result": "replayed",
+      "items": 181,
+      "orders": 67
+    },
+    {
+      "n": 142,
+      "changed": true,
+      "result": "replayed",
+      "items": 183,
+      "orders": 57
+    },
+    {
+      "n": 143,
+      "changed": true,
+      "result": "replayed",
+      "items": 183,
+      "orders": 77
+    },
+    {
+      "n": 144,
+      "changed": true,
+      "result": "replayed",
+      "items": 156,
+      "orders": 54
+    },
+    {
+      "n": 145,
+      "changed": true,
+      "result": "replayed",
+      "items": 170,
+      "orders": 54
+    },
+    {
+      "n": 146,
+      "changed": false,
+      "result": "replayed",
+      "items": 198,
+      "orders": 39
+    },
+    {
+      "n": 147,
+      "changed": false,
+      "result": "replayed",
+      "items": 196,
+      "orders": 40
+    },
+    {
+      "n": 148,
+      "changed": false,
+      "result": "replayed",
+      "items": 195,
+      "orders": 40
+    },
+    {
+      "n": 149,
+      "changed": false,
+      "result": "replayed",
+      "items": 190,
+      "orders": 38
+    },
+    {
+      "n": 150,
+      "changed": true,
+      "result": "replayed",
+      "items": 209,
+      "orders": 41
+    },
+    {
+      "n": 151,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 40
+    },
+    {
+      "n": 152,
+      "changed": true,
+      "result": "replayed",
+      "items": 201,
+      "orders": 39
+    },
+    {
+      "n": 153,
+      "changed": false,
+      "result": "replayed",
+      "items": 192,
+      "orders": 39
+    },
+    {
+      "n": 154,
+      "changed": false,
+      "result": "replayed",
+      "items": 201,
+      "orders": 38
+    },
+    {
+      "n": 155,
+      "changed": false,
+      "result": "replayed",
+      "items": 199,
+      "orders": 39
+    },
+    {
+      "n": 156,
+      "changed": true,
+      "result": "replayed",
+      "items": 209,
+      "orders": 41
+    },
+    {
+      "n": 157,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 51
+    },
+    {
+      "n": 158,
+      "changed": false,
+      "result": "replayed",
+      "items": 190,
+      "orders": 38
+    },
+    {
+      "n": 159,
+      "changed": true,
+      "result": "replayed",
+      "items": 156,
+      "orders": 54
+    },
+    {
+      "n": 160,
+      "changed": false,
+      "result": "replayed",
+      "items": 200,
+      "orders": 48
+    }
+  ]
+}

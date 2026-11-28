@@ -1,5 +1,10 @@
 {
   "inputs": {
+    "src/load-failure.js": {
+      "bytes": 161,
+      "imports": [],
+      "format": "esm"
+    },
     "src/feedback-profile.js": {
       "bytes": 490,
       "imports": [],
@@ -8,6 +13,28 @@
     "src/save-recovery.js": {
       "bytes": 1643,
       "imports": [],
+      "format": "esm"
+    },
+    "data/repair-stages.json": {
+      "bytes": 302,
+      "imports": [],
+      "format": "esm",
+      "with": {
+        "type": "json"
+      }
+    },
+    "src/stage-repair.js": {
+      "bytes": 1182,
+      "imports": [
+        {
+          "path": "data/repair-stages.json",
+          "kind": "import-statement",
+          "original": "../data/repair-stages.json",
+          "with": {
+            "type": "json"
+          }
+        }
+      ],
       "format": "esm"
     },
     "src/catalog.js": {
@@ -38,8 +65,13 @@
       "format": "esm"
     },
     "src/campaign.js": {
-      "bytes": 3846,
+      "bytes": 4015,
       "imports": [
+        {
+          "path": "src/stage-repair.js",
+          "kind": "import-statement",
+          "original": "./stage-repair.js"
+        },
         {
           "path": "src/catalog.js",
           "kind": "import-statement",
@@ -95,7 +127,7 @@
       "format": "esm"
     },
     "src/progress.js": {
-      "bytes": 12236,
+      "bytes": 12764,
       "imports": [
         {
           "path": "src/save-recovery.js",
@@ -222,7 +254,7 @@
       "format": "esm"
     },
     "examples/strings.js?v=0.2.0-2": {
-      "bytes": 16638,
+      "bytes": 17609,
       "imports": [],
       "format": "esm"
     },
@@ -7709,8 +7741,13 @@
       "format": "esm"
     },
     "examples/play.js": {
-      "bytes": 39922,
+      "bytes": 40749,
       "imports": [
+        {
+          "path": "src/load-failure.js",
+          "kind": "import-statement",
+          "original": "../src/load-failure.js"
+        },
         {
           "path": "src/feedback-profile.js",
           "kind": "import-statement",
@@ -7786,13 +7823,13 @@
     }
   },
   "outputs": {
-    "build/game-FJMB7EH7.js.LEGAL.txt": {
+    "build/game-DHR7SBB5.js.LEGAL.txt": {
       "imports": [],
       "exports": [],
       "inputs": {},
       "bytes": 5061
     },
-    "build/game-FJMB7EH7.js": {
+    "build/game-DHR7SBB5.js": {
       "imports": [
         {
           "path": "build/shared-KNWESRWF.js",
@@ -7848,11 +7885,20 @@
         "node_modules/.pnpm/use-sync-external-store@1.7.0_react@19.3.1/node_modules/use-sync-external-store/shim/with-selector.js": {
           "bytesInOutput": 52
         },
+        "src/load-failure.js": {
+          "bytesInOutput": 113
+        },
         "src/feedback-profile.js": {
           "bytesInOutput": 249
         },
         "src/save-recovery.js": {
           "bytesInOutput": 742
+        },
+        "data/repair-stages.json": {
+          "bytesInOutput": 246
+        },
+        "src/stage-repair.js": {
+          "bytesInOutput": 615
         },
         "src/catalog.js": {
           "bytesInOutput": 281
@@ -7864,7 +7910,7 @@
           "bytesInOutput": 245
         },
         "src/campaign.js": {
-          "bytesInOutput": 1885
+          "bytesInOutput": 1949
         },
         "src/policies.js": {
           "bytesInOutput": 1382
@@ -7879,7 +7925,7 @@
           "bytesInOutput": 17248
         },
         "src/progress.js": {
-          "bytesInOutput": 6302
+          "bytesInOutput": 6476
         },
         "src/calendar.js": {
           "bytesInOutput": 1170
@@ -7909,7 +7955,7 @@
           "bytesInOutput": 3774
         },
         "examples/strings.js?v=0.2.0-2": {
-          "bytesInOutput": 22802
+          "bytesInOutput": 24311
         },
         "src/view.js": {
           "bytesInOutput": 868
@@ -7924,7 +7970,7 @@
           "bytesInOutput": 169507
         },
         "node_modules/.pnpm/three@0.187.0/node_modules/three/build/three.module.js": {
-          "bytesInOutput": 366870
+          "bytesInOutput": 366886
         },
         "node_modules/.pnpm/three@0.187.0/node_modules/three/build/three.core.js": {
           "bytesInOutput": 383662
@@ -8071,10 +8117,10 @@
           "bytesInOutput": 6689
         },
         "examples/play.js": {
-          "bytesInOutput": 24424
+          "bytesInOutput": 24655
         }
       },
-      "bytes": 2665126
+      "bytes": 2668094
     },
     "build/shared-LUMCSMJY.js": {
       "imports": [

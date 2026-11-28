@@ -1,4 +1,6 @@
 const rows = {
+  loadFailureTitle: ['暂时无法打开游戏','暫時無法開啟遊戲','The game could not open'],
+  storageUnavailable: ['浏览器暂时无法保存数据。请检查设备可用空间和浏览器存储设置，再重新载入。原存档会保留。','瀏覽器暫時無法儲存資料。請檢查裝置可用空間和瀏覽器儲存設定，再重新載入。原存檔會保留。','Browser storage is unavailable. Check free device space and browser storage settings, then reload. Your original save is kept.'],
   haptics: ['震动（设备支持时）','震動（裝置支援時）','Vibration (if supported)'],
   reduceFlash: ['减少光效','減少光效','Reduce light effects'],
   streakPraise3: ['不错！连续 {n} 件','不錯！連續 {n} 件','Nice! {n} in a row'],
@@ -125,6 +127,8 @@ const rows = {
   saveError: ['保存失败，进度没有提交。请保留本页并重试；若其他标签页已更新，请刷新本页。', '儲存失敗，進度沒有提交。請保留本頁並重試；若其他分頁已更新，請重新整理本頁。', 'Save failed; the action was not committed. Retry here, or reload if another tab updated your save.'],
   saveFailed: ['无法保存进度', '無法儲存進度', 'Progress could not be saved'],
   reload: ['重新载入', '重新載入', 'Reload'],
+  frameHaltedTitle: ['画面暂停了', '畫面暫停了', 'The game paused'],
+  frameHalted: ['画面连续出错，已暂停计时并尝试保存。重新载入后将从最近成功保存的位置继续。', '畫面連續出錯，已暫停計時並嘗試儲存。重新載入後將從最近成功儲存的位置繼續。', 'The screen kept failing. The timer is paused and a save was attempted. Reload to continue from the last successful save.'],
   confirmRestart: ['重新开始会消耗 1 点体力，替换当前这一局。', '重新開始會消耗 1 點體力，替換目前這一局。', 'Restarting replaces this round and costs 1 energy.'],
   cancel: ['取消', '取消', 'Cancel']
 };

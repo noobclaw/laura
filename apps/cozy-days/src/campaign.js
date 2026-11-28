@@ -1,10 +1,11 @@
+import { repairStage } from './stage-repair.js';
 import {
   readStage
 } from './catalog.js';
 import { normalizeCategories } from './categories.js';
 
-export const CAMPAIGN_EDITION = 'neighborhood-3';
-export const isNeighborhood = edition => ['neighborhood-1', 'neighborhood-2', CAMPAIGN_EDITION].includes(edition);
+export const CAMPAIGN_EDITION = 'neighborhood-4';
+export const isNeighborhood = edition => ['neighborhood-1', 'neighborhood-2', 'neighborhood-3', CAMPAIGN_EDITION].includes(edition);
 export const TOOL_UNLOCKS = Object.freeze({
   scan: 3,
   return: 4,
@@ -24,7 +25,8 @@ export function campaignProfile(number) {
   };
 }
 export function balanceStage(payload, number, edition = CAMPAIGN_EDITION) {
-  if (edition === CAMPAIGN_EDITION) payload = normalizeCategories(payload);
+  if (['neighborhood-3', CAMPAIGN_EDITION].includes(edition)) payload = normalizeCategories(payload);
+  if (edition === CAMPAIGN_EDITION) payload = repairStage(payload, number);
   const profile = campaignProfile(number);
   if (profile.target === null) return {
     ...payload,
