@@ -1,12 +1,12 @@
 import { streakProfile, VICTORY_PARTICLES } from '../src/feedback-profile.js';
 import { animate } from 'animejs';
-let audio, master;
+let audio, master, buzzed=false;
 const pops=new Map(), transient=new Set(), timers=new Set();
 export const motionAllowed=()=>localStorage.getItem('sorting-motion')!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const flashAllowed=()=>localStorage.getItem('sorting-flash')!=='off';
 export function haptic(pattern){
   if(localStorage.getItem('sorting-haptics')!=='on'||!motionAllowed()||document.hidden)return false;
-  try{return navigator.vibrate?.(pattern)??false;}catch{return false;}
+  try{const ok=navigator.vibrate?.(pattern)??false;if(ok)buzzed=true;return ok;}catch{return false;}
 }
 const later=(fn,ms)=>{const id=setTimeout(()=>{timers.delete(id);fn();},ms);timers.add(id);return id;};
 function transientAnimation(node,options){
@@ -18,7 +18,8 @@ function transientAnimation(node,options){
 export function cleanupFeedback(){
   for(const [node,effect] of pops){effect.animation?.cancel();node.style.transform=effect.rest;}
   pops.clear();
-  try{navigator.vibrate?.(0);}catch{/* Unsupported devices keep visual feedback. */}
+  // C-14: cancel only a vibration we started; calling vibrate() with haptics off logs a blocked-call error in Chrome.
+  if(buzzed){buzzed=false;try{navigator.vibrate?.(0);}catch{/* Unsupported devices keep visual feedback. */}}
   for(const effect of transient){effect.animation?.cancel();effect.node.remove();}
   transient.clear();for(const id of timers)clearTimeout(id);timers.clear();
 }

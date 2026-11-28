@@ -1,0 +1,148 @@
+{
+ "stages": [
+  {
+   "n": 1,
+   "picks": 18,
+   "phase": "done"
+  },
+  {
+   "n": 2,
+   "picks": 28,
+   "phase": "done"
+  },
+  {
+   "n": 3,
+   "picks": 36,
+   "phase": "done"
+  },
+  {
+   "n": 4,
+   "picks": 44,
+   "phase": "done"
+  },
+  {
+   "n": 5,
+   "picks": 52,
+   "phase": "done"
+  },
+  {
+   "n": 6,
+   "picks": 60,
+   "phase": "done"
+  }
+ ],
+ "idleNormal": {
+  "changed": 0.010106786972900716,
+  "bbox": [
+   22,
+   130,
+   604,
+   1262
+  ],
+  "size": [
+   780,
+   1688
+  ]
+ },
+ "victoryLast": {
+  "field": false,
+  "confetti": 0,
+  "light": 0,
+  "fieldBox": null,
+  "praise": "Room for a lovely day!"
+ },
+ "streak": [
+  {
+   "pick": 3,
+   "pr": [
+    {
+     "text": "Nice! 3 in a row",
+     "tier": "collection-praise tier-1",
+     "streak": "3",
+     "font": "16px",
+     "sparks": 4
+    }
+   ]
+  },
+  {
+   "pick": 5,
+   "pr": [
+    {
+     "text": "Lovely flow! 5 in a row",
+     "tier": "collection-praise tier-2",
+     "streak": "5",
+     "font": "20px",
+     "sparks": 8
+    }
+   ]
+  },
+  {
+   "pick": 6,
+   "pr": [
+    {
+     "text": "Lovely flow! 5 in a row",
+     "tier": "collection-praise tier-2",
+     "streak": "5",
+     "font": "20px",
+     "sparks": 0
+    }
+   ]
+  },
+  {
+   "pick": 8,
+   "pr": [
+    {
+     "text": "Tidy genius! 8 in a row",
+     "tier": "collection-praise tier-3",
+     "streak": "8",
+     "font": "24px",
+     "sparks": 12
+    }
+   ]
+  }
+ ],
+ "victoryPeakConfetti": 32,
+ "victoryNote": "Level 1\n\nA lovely room, all sorted!\n\nYour time 0:26\n\nBest time 0:26\n\nRoom for a lovely day!\n\nA note from next door\n\nFound the keys. Now to find the cat who hid them.\n\nNext level\nRestart · 1 energy\nBack home",
+ "stagesErrors": [
+  "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+ ],
+ "idleReduced": {
+  "changed": 0.00007898894154818325,
+  "bbox": [
+   592,
+   145,
+   604,
+   160
+  ],
+  "size": [
+   780,
+   1688
+  ]
+ },
+ "settings": [
+  "Progress saved in this browser",
+  "Language 简体中文 繁體中文 English",
+  "Sound",
+  "Vibration (if supported)",
+  "Reduce light effects",
+  "Reduce motion",
+  "1 energy to enter, returned on a win · 1 restores every 30 minutes",
+  "Tap uncovered objects to fill the requests above. Other objects wait in your tray."
+ ],
+ "n01": [],
+ "n02": {
+  "mainKept": true,
+  "screen": "The game could not open\n\nBrowser storage is unavailable. Check free device space and browser storage settings, then reload. Your original save is kept.\n\nReload"
+ },
+ "c13": {
+  "timeBefore": "0:02",
+  "afterInjection": {
+   "modal": true,
+   "text": "The game paused\n\nThe screen kept failing. The timer is paused and a save was attempted. Reload to continue from the last successful save.\n\nReload",
+   "time": "0:02"
+  },
+  "timeThreeSecondsLater": "0:02",
+  "clockFrozen": true,
+  "frameErrorsLogged": 5
+ }
+}

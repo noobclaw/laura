@@ -23,3 +23,13 @@ test('reduced-light and reduced-motion preferences gate their own runtime channe
  settings.set('sorting-flash','off');assert.equal(flashAllowed(),false);assert.equal(motionAllowed(),true);
  settings.set('sorting-motion','off');assert.equal(motionAllowed(),false);
 });
+// C-14 (Claude QA round 3): cleanup must not touch the vibration API unless a vibration was started.
+test('cleanup cancels vibration only after a vibration was started', async () => {
+ const {cleanupFeedback}=await import('../examples/feedback.js');
+ navigator.vibrate=p=>{calls.push(p);return true;};
+ cleanupFeedback(); // settle any vibration left by the previous test
+ settings.clear();calls.length=0;
+ cleanupFeedback();assert.deepEqual(calls,[]);
+ settings.set('sorting-haptics','on');haptic(18);cleanupFeedback();assert.deepEqual(calls,[18,0]);
+ cleanupFeedback();assert.deepEqual(calls,[18,0]);
+});

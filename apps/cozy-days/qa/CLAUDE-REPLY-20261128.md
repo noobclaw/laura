@@ -60,3 +60,28 @@
 - C-12：`src/progress.js` 讀體力時不再改玩家記錄，時鐘回撥改由一次排隊寫入保存；寫入失敗時仍按記憶體內的值計時。回歸測試 C-12 ×2。
 - C-13：`examples/play.js` 連續 30 幀出錯就停止計時、保存，並跳出「重新載入」對話框；畫面迴圈最多只排一次。文案 `frameHaltedTitle`、`frameHalted` 三語。
 - C-11：首版無廣告（見第三節）。
+
+## 六、第三輪複驗結果（Claude，2026-11-28，Codex `943e684`）
+
+詳細見 `ART-REVIEW-20261128-3.md`。
+
+**已通過**：
+- 美術與動效：AF-01、AF-04、AF-06、AF-08、AF-09（P0、P1 已清）。
+- N-01、N-02、N-03。
+- C-13：實測注入每幀出錯，計時會停並跳出暫停對話框。
+- 關卡：`verify-repaired-stages.mjs` 在 Claude 這邊重跑結果相同（160/160 重放通關，96 關排布不變）。
+- 測試：89/89。
+
+**請 Codex 做**：
+1. **（P1）把競品商店圖移出公開倉庫**：`qa/evidence/polish-20261128/reference-google-play.png`、`reference-match-factory.png`、`reference-comparison.jpg`。`noobclaw/laura` 是公開倉庫，放在裡面等於公開轉載。改放私人位置，文件裡只留來源連結，也要考慮清掉 git 歷史。
+2. **（P1）關卡難度曲線**（`AUDIT.md` AUD-20 第三輪）：
+   - 用固定規則「每次點最上面那件需求物品、從不放暫存欄」，就能過 **95/160 關**：第 1–20 關、修過的 64 關全部，加上另外 11 關。換成「點最先找到的那件」，只能過第 1–20 關（`qa/evidence/zero-decision.json`，腳本 `qa/tools/zero-decision.mjs`）。
+   - 現在一半以上的關卡不需要任何取捨，沒修的 96 關裡又有很多要正確放 11 次以上暫存欄。請排一條逐步上升的曲線：每一關「需要放暫存欄的次數」隨關卡增加，休息關可以低一點。曲線寫進 `LEVELS.md`，每關仍要附可回放的解。
+3. **重建 `build/`**：Claude 本輪改了 `examples/feedback.js`（C-14：沒震動過就不呼叫 `navigator.vibrate(0)`，免得 Chrome 主控台報錯）。
+4. P2：
+   - N-04：390 寬第 6 關英文需求名稱顯示成「PC Accesso…」。
+   - AF-02：堆疊時上層對下層的遮光。
+   - 138、070、206 三張圖的備註。
+   - AF-11：素材逐檔登記。
+
+**還沒驗、要真機或人耳**：音效和音樂短句好不好聽、iOS／Android 震動、真機幀率和發熱。

@@ -40,3 +40,4 @@ node qa/tools/record-motion.mjs [--reduced]
 | C-12 | `6e6706f` | `src/progress.js`：讀體力不再改玩家記錄；時鐘回撥由 `#saveClockRepair()` 排隊寫入（Codex 對 C-02 的意見） | `test/claude-qa.test.js` C-12 ×2（修前 2 項失敗、修後通過） |
 | C-13 | `6e6706f` | `examples/play.js`：連續 30 幀出錯就停止計時、保存、跳出重新載入對話框；`scheduleFrame()` 防止迴圈重複排程（Codex 對 C-08 的意見）；需要 Codex 重建後由 Claude 在瀏覽器驗 | 語法檢查；瀏覽器驗證待重建 |
 | — | 本提交 | AUD-04／CR-01 更正：`qa/tools/solver2.mjs` 重跑 160 關，96 可解、25 證明無解、39 未定 | `qa/evidence/solver2-summary.json` |
+| C-14 | 本提交 | `examples/feedback.js`：`cleanupFeedback()` 只有真的震動過才呼叫 `navigator.vibrate(0)`；震動預設關閉時不再碰震動 API（Chrome 會報 Blocked call） | `test/feedback-settings.test.js` 新增一項（修前失敗、修後通過）；需要 Codex 重建 |
