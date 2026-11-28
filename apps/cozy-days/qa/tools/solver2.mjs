@@ -36,10 +36,11 @@ const { SortingSession: Probe } = await import('./probe/session-probe.mjs');
 const argv = process.argv.slice(2);
 const opt = (name, fallback) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : fallback);
 const BUDGET = Number(opt('--ms', 60000));
+const BEAM = Number(opt('--beam', 0)); // >0: wide beam search to FIND solutions for levels DFS left unknown (finds only; never proves unsolvable)
 const CHECK = Number(opt('--check', 30));
 const OUT = opt('--out', new URL('../evidence/solver2/', import.meta.url).pathname);
 const stages = argv.includes('--all') ? Array.from({ length: 160 }, (_, i) => i + 1)
-  : argv.filter((a, i) => /^\d+$/.test(a) && !['--ms', '--out', '--check'].includes(argv[i - 1])).map(Number);
+  : argv.filter((a, i) => /^\d+$/.test(a) && !['--ms', '--out', '--check', '--beam'].includes(argv[i - 1])).map(Number);
 
 const loadStage = async n => applyAmericanArt(balanceStage(JSON.parse(await readFile(new URL(`../../data/stage-${String(n).padStart(3, '0')}.json`, import.meta.url), 'utf8')), n, CAMPAIGN_EDITION));
 const TRAY = traySettings('flexible').available;
@@ -173,6 +174,42 @@ async function solve(n) {
   const t0 = performance.now();
   const seen = new Set();
   let nodes = 0, timedOut = false, solution = null, deepest = { delivered: -1, path: [] };
+  if (BEAM) {
+    const score = s => s.cursor * 1000 + s.bays.reduce((a, b) => a + b.filled, 0) * 10 - s.tray.length * 25;
+    const rootPath0 = [];
+    const r0 = initial(m);
+    let layer = [{ s: r0, path: rootPath0, surplus: settle(m, r0, rootPath0) }];
+    while (layer.length && !solution) {
+      if (performance.now() - t0 > BUDGET) { timedOut = true; break; }
+      const next = [];
+      for (const node of layer) {
+        const { s, path, surplus } = node;
+        nodes++;
+        const delivered = s.cursor * 1000 + s.bays.reduce((a, b) => a + b.filled, 0);
+        if (delivered > deepest.delivered) deepest = { delivered, path };
+        const delivering = new Set(surplus);
+        const moves = [...surplus];
+        for (let t = 0; t < m.N; t++) if (s.on[t] && !delivering.has(t) && !m.obstructed(t, s.on)) moves.push(t);
+        for (const mv of moves) {
+          const c = cloneState(s);
+          if (!pick(m, c, mv)) continue;
+          const cp = [...path, mv];
+          const sur = settle(m, c, cp);
+          if (c.phase === 'done') { solution = cp; break; }
+          if (c.phase !== 'live') continue;
+          const k = key(c);
+          if (seen.has(k)) continue;
+          seen.add(k);
+          next.push({ s: c, path: cp, surplus: sur, v: score(c) });
+        }
+        if (solution) break;
+      }
+      next.sort((a, b) => b.v - a.v);
+      layer = next.slice(0, BEAM);
+    }
+    if (!solution && !timedOut) timedOut = true; // beam exhausted: still not a proof
+  }
+  if (!BEAM) {
   const root = initial(m);
   const rootPath = [];
   const stack = [{ s: root, path: rootPath, surplus: settle(m, root, rootPath) }];
@@ -205,8 +242,9 @@ async function solve(n) {
       stack.push({ s: c, path: cp, surplus: sur });
     }
   }
+  }
   const ms = Math.round(performance.now() - t0);
-  Object.assign(base, { nodes, ms });
+  Object.assign(base, { nodes, ms, mode: BEAM ? `beam ${BEAM}` : 'exhaustive dfs' });
   // Deep-path check: replay the furthest state the search reached on the real kernel, comparing every step.
   {
     const real = new SortingSession(p.stage, p.forms, {});
