@@ -64,6 +64,8 @@ const systemLocale = () => {
 let locale = localStorage.getItem('sorting-language') ?? systemLocale();
 if (!['zh-CN', 'zh-TW', 'en'].includes(locale)) locale = systemLocale();
 document.documentElement.lang = locale;
+// Set by the iOS/Android shell (apps/cozy-days-ios loads index.html?shell=app).
+const IN_APP_SHELL = new URLSearchParams(location.search).get('shell') === 'app';
 let t = translator(locale),
   view = 'home',
   uiBusy = false,
@@ -936,12 +938,15 @@ function openSettings() {
     row.append(input);
     box.append(row);
   }
-  box.append(el('p', 'settings-note', t(game.inspect().player.attempt && !String(game.inspect().roundEdition).startsWith('neighborhood-') ? 'classicEntry' : 'entry')), el('p', 'settings-note', t('intro')), button(t('lab'), () => task(async () => {
+  box.append(el('p', 'settings-note', t(game.inspect().player.attempt && !String(game.inspect().roundEdition).startsWith('neighborhood-') ? 'classicEntry' : 'entry')), el('p', 'settings-note', t('intro')));
+  // The level sandbox (unlimited test tools) is a web preview aid only; app builds do not ship lab.html (C-17).
+  if (!IN_APP_SHELL) box.append(button(t('lab'), () => task(async () => {
     await game.save();
     location.href = './lab.html';
   })));
 }
 byId('settings').onclick = openSettings;
+if (IN_APP_SHELL) byId('lab-link').hidden = true;
 byId('lab-link').onclick = event => {
   if (uiBusy) {
     event.preventDefault();

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Called by .github/workflows/build-ios.yml before `flutter pub get` (Claude, 2026-11-28).
-# 1) Rebuild the web game from source (apps/cozy-days) so the package matches the committed source.
+# 1) Rebuild the web game from source (apps/cozy-days) so the package matches the committed source, then run its
+#    tests; a failing test stops the build. pnpm 10.28 matches the workspace file (allowBuilds) and README.
 # 2) Copy only the files the game loads at runtime into assets/www.
 # 3) List every asset folder in pubspec.yaml (Flutter asset folders are not recursive).
 set -euo pipefail
@@ -8,7 +9,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 GAME="$HERE/../cozy-days"
 
 echo "== web build"
-if [ "${SKIP_WEB_BUILD:-}" != "1" ]; then ( cd "$GAME" && npx --yes pnpm@9 install --frozen-lockfile && node web/build.mjs ); fi
+if [ "${SKIP_WEB_BUILD:-}" != "1" ]; then ( cd "$GAME" && npx --yes pnpm@10.28.0 install --frozen-lockfile --ignore-scripts && node web/build.mjs && node --test test/*.test.js ); fi
 
 echo "== copy runtime files"
 rm -rf "$HERE/assets/www" && mkdir -p "$HERE/assets/www"

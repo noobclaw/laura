@@ -43,3 +43,4 @@ node qa/tools/record-motion.mjs [--reduced]
 | C-14 | 本提交 | `examples/feedback.js`：`cleanupFeedback()` 只有真的震動過才呼叫 `navigator.vibrate(0)`；震動預設關閉時不再碰震動 API（Chrome 會報 Blocked call） | `test/feedback-settings.test.js` 新增一項（修前失敗、修後通過）；需要 Codex 重建 |
 | C-15 | 本提交 | 關卡內容版本 `neighborhood-5`：第 21–160 關疊放順序按難度曲線重排（`src/stage-tuning.js`、`data/stage-tuning.json`、`src/campaign.js`）；第 1–20 關不變；舊存檔繼續原版本 | `qa/LEVEL-TUNING-20261128.md`；`test/stage-tuning.test.js`；`qa/tools/verify-tuned-stages.mjs` 160/160 |
 | C-16 | 本提交 | 新增 iOS 殼 `apps/cozy-days-ios`（Flutter + WKWebView，包名 `com.laura.cozydays`），建置時在 macOS runner 從源碼重建網頁版並打包 | `apps/cozy-days-ios/README.md` |
+| C-17 | 本提交 | 審計 agent 的修正：App 殼裡隱藏關卡沙盒（`?shell=app`，`examples/play.js`）；iOS 殼部署目標 16.4、內容進程被殺自動重載、伺服器重試、禁止長按選單與縮放；`prepare_assets.sh` 改用 pnpm 10.28 並在出包前跑測試 | `qa/AUDIT-AGENT-20261128.md` |
