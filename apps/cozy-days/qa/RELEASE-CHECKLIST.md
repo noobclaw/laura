@@ -1,3 +1,5 @@
+> **2026-11-29 更新：App Store 已送審（版本 1.0 / build 180，Waiting for Review）。** 送審內容與 ASC 狀態見 `apps/cozy-days-ios/store/listing.md`。下方清單為 11-28 的舊狀態，僅供對照。尚未驗證：真機沙盒內購、180 版背景音樂回前景；隱私政策網址暫用 GitHub，待 256btc.com 部署後更換。
+
 # RELEASE-CHECKLIST：Cozy Days 上架清單（第 19 步）
 
 - 日期：2026-11-28

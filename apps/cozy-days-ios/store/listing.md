@@ -132,8 +132,9 @@ promotional text, support URL (3 locales); copyright `2026 noobclaw`; build 180 
 App Privacy answered "Data Not Collected" (not yet published); Game Center enabled on the version; draft submission
 holds 4 in-app purchases + leaderboard `com.laura.cozydays.totalstars`. Helpful Bundle description updated to x8/x8/x8/x5.
 
-Still open before "Submit for Review": Content Rights declaration (owner's statement), publishing the App Privacy
-answers, adding the version to the draft submission, and the final submit. Release option is "automatically after approval".
+Submitted 2026-11-29 after the owner confirmed in chat: Content Rights = "does not contain third-party content",
+App Privacy published as "Data Not Collected", 6 items submitted (iOS App 1.0 build 180, 4 in-app purchases, leaderboard).
+Status: Waiting for Review. Release option: automatically after approval.
 
 Known cosmetic issue for Codex (UX-14): on 393–402 pt wide iPhones the bottom tab label "Achievements" wraps to two
 lines ("Achievement / s"). Fix by font size or letter spacing; do not rename the tab.
