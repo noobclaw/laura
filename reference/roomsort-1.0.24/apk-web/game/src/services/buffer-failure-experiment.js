@@ -1,1 +1,0 @@
-import{BUFFER_FAILURE_EXPERIMENT}from"./ab-remote-config.js";function bufferFailureOptions(experiments){const{member,variant}=experiments.resolve(BUFFER_FAILURE_EXPERIMENT);return{bufferFailure:member?variant:"control"}}export{bufferFailureOptions};

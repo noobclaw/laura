@@ -1,1 +1,0 @@
-const BEDSIDE_HARD_NAME_KEY="level.bedside_hard_002",BEDSIDE_HARD_ART_ID="v3_review_20261104",BEDSIDE_HARD_LEVEL=Object.freeze({level:2,nameKey:"level.bedside_hard_002",bgFile:"bedside-002.png"}),BEDSIDE_HARD_TRANSLATIONS=Object.freeze({});export{BEDSIDE_HARD_ART_ID,BEDSIDE_HARD_LEVEL,BEDSIDE_HARD_NAME_KEY,BEDSIDE_HARD_TRANSLATIONS};

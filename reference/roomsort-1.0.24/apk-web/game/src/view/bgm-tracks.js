@@ -1,1 +1,0 @@
-const MUSIC_SOUNDS=["background_suno_a_loop","background_suno_piano_loop","background_suno_acoustic_loop"];Object.freeze(MUSIC_SOUNDS);const BGM_TRACKS=Object.freeze({control:MUSIC_SOUNDS[0],off:MUSIC_SOUNDS[0],piano:MUSIC_SOUNDS[1],acoustic:MUSIC_SOUNDS[2]});export{BGM_TRACKS,MUSIC_SOUNDS};

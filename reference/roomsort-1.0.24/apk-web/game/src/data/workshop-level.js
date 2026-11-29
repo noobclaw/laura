@@ -1,1 +1,0 @@
-const WORKSHOP_NAME_KEY="level.workshop_003",WORKSHOP_ART_ID="v3_review_20261104",WORKSHOP_LEVEL=Object.freeze({level:3,nameKey:"level.workshop_003",bgFile:"workshop-003.png"}),WORKSHOP_TRANSLATIONS=Object.freeze({});export{WORKSHOP_ART_ID,WORKSHOP_LEVEL,WORKSHOP_NAME_KEY,WORKSHOP_TRANSLATIONS};

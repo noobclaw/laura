@@ -1,8 +1,0 @@
-{
-  "filesScanned": 716,
-  "credentialLiteralPatternHits": 0,
-  "apkHashVerified": true,
-  "allJsonParsed": true,
-  "networkExecuted": false,
-  "notes": "Pattern scan is a bounded check, not proof that every possible sensitive format is detectable. Existing transfer-codec secret remains redacted; net modules excluded."
-}
