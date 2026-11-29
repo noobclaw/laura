@@ -368,6 +368,11 @@ Claude 獨立重做一遍，不採信 Codex 的自評結論：
 
 - **App Store**（Claude 在 App Store Connect 建立和填寫，分工見第八節）：GEO 八條（第八之一節）、App 記錄、年齡分級、隱私標籤、截圖、描述與關鍵詞（不提原版遊戲名）、內購商品與審核截圖、審核備註、4.3 重複內容自查。
   - **隱私政策網址只能用 `https://256btc.com/privacy/<app>/`，不允許用 GitHub 網址**（用戶 2026-11-29 定；Cozy Days 送審時先填了 GitHub 連結，被要求改掉）。支援網址用 `https://256btc.com/support/`。做法：頁面寫成 `privacy/<app>/index.html`（照 `privacy/groovelens/index.html` 的樣式）推到公開倉 `noobclaw/laura`；請用戶打開伺服器，在伺服器上用 `curl` 從 `raw.githubusercontent.com` 落到 `/www/wwwroot/256btc.com/privacy/<app>/index.html`；**在瀏覽器實際打開 256btc 網址確認不是 404，之後才把網址填進 App Store Connect、才送審**。頁面還沒部署就不送審，不拿別的網址頂替。
+    - **隱私頁送審前要親手打開確認**（用戶 2026-11-29 再次強調）：`https://256btc.com/privacy/<app>/` **帶結尾斜線**和**不帶斜線**兩種都在瀏覽器打開一次。目前 256btc 的 nginx 會把不帶斜線的網址轉去 `http://`，那個打不開；所以 App Store Connect 一律填**帶斜線**的網址，並在交付訊息裡寫明「已實開、填的是帶斜線版本」。用戶貼來的網址打不開時，先查是不是斜線問題，不要說「我這邊開得了」。
+  - **首次送審就附真機錄屏和六項說明，不等 Apple 來要**（用戶 2026-11-29 定；Cozy Days 首次送審被 2.1 Information Needed 退回，就是要錄屏）。做法：
+    - 送審前請用戶用 TestFlight 版在**實體 iPhone**錄 1～2 分鐘：**從主畫面點開 App 開始**，走一遍典型玩法，打開每日簽到，打開商店並用**沙盒帳號完成一次購買**（要拍到 Apple 的購買確認框和道具到帳）。有帳號系統的另外要拍註冊、登入、刪除帳號；有用戶內容的要拍檢舉和封鎖。
+    - 錄屏放進 App Store Connect 版本頁「App Review Information → Attachment」。檔案超過瀏覽器上傳工具一次 3.8 MB 的上限時：切段傳進頁面、在頁面內拼回、用 SHA-256 核對和原檔一致，再設進附件欄；不要為了檔案小而壓糊畫面。
+    - 審核備註（Notes）按 Apple 的六項寫齊：① 錄屏說明（哪台機、哪個 build、拍了哪些步驟）② 用途與目標用戶、解決什麼問題 ③ 怎麼進入主要功能（要不要登入、商店第幾關開放、在畫面哪裡）④ 用到的外部服務（StoreKit、Game Center、評分、分享；沒有自建伺服器／廣告／分析／AI 就寫明沒有）⑤ 各地區功能是否一致、支援哪些語言、哪些地區不上架 ⑥ 是否屬受管制行業、是否用到第三方受保護內容。範本：`apps/cozy-days-ios/store/review-notes.txt`。
   - **商店頁語言要和遊戲內語言一樣多**（用戶 2026-11-29 定，屬於 GEO）：遊戲支援幾種語言，App Store Connect 就建幾個語言頁，每頁都填名稱、副標題、描述、關鍵詞、宣傳文字、隱私網址、支援網址；內購的顯示名稱和說明也補齊同樣的語言。App 名稱各語言保持同一個（實體一致），道具名稱用遊戲內該語言的字串。**送審前**用腳本數一遍「遊戲語言數 = 商店頁語言數 = 每個內購的語言數」，不相等就不送審。Cozy Days 首次送審只填了 3 種，遊戲有 11 種，只好撤回補 8 種再重送（Waiting for Review 狀態下不能新增語言）。文案存 `apps/<game>-ios/store/listing*.{md,json}`。
 - **Google Play**：商店資訊、內容分級問卷、數據安全表單、目標 API 等級、簽名、內購商品、測試軌道。
 - **Steam**：商店頁、定價、成就、截圖與預告片、構建上傳、評審。

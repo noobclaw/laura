@@ -1,0 +1,11 @@
+1. Screen recording: attached (cozy-days-review-recording.mp4). Recorded on a physical iPhone with TestFlight build 1.0.0 (180). It opens on the app's home screen, plays level 11 to completion, shows the Game Center rankings tab, plays level 12, opens the Supply shop and completes a sandbox purchase of "More Room Bundle". The app has no account registration, no login and no user-generated content.
+
+2. Purpose and audience: Cozy Days: Sort & Tidy Up is a casual, single-player sorting puzzle game for teens and adults who like relaxing tidy-up games in short sessions. Each level is a messy room; the player taps uncovered everyday items and packs them into boxes that ask for that kind of item. It offers a calm puzzle that can be played offline in a few minutes, with 160 levels, a daily check-in gift and a photo album to collect.
+
+3. How to access the main features: No login, no setup and no sample files. Open the app and tap the large green button on the home screen to play. Early levels take about one minute each. The Supply shop (round brush button at the top right of the home screen, next to Settings) opens once level 5 is reached: Welcome Toolbox and More Room Bundle from level 5, Energy Refill from level 8, Helpful Bundle from level 9. Daily check-in is on the left of the home screen. All levels can be completed without purchases.
+
+4. External services: Apple StoreKit (4 consumable in-app purchases), Apple Game Center (optional total-stars leaderboard), the system StoreKit review prompt, and the system share sheet. No own servers, no ads, no analytics, no tracking, no AI services, no third-party SDKs. The app works fully offline.
+
+5. Regional differences: None. Features and content are the same in every region. The interface is available in 11 languages (English, Traditional Chinese, Simplified Chinese, Japanese, Korean, German, French, Spanish, Italian, Portuguese (Brazil), Arabic). The app is not offered in China mainland.
+
+6. Regulated industry / third-party material: Not applicable. The app is not in a regulated industry. All art, music and text were created for this game; no licensed third-party characters, brands or protected material are used.
