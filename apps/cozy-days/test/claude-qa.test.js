@@ -122,3 +122,31 @@ test('C-12 a failed repair write keeps energy moving and the record unchanged', 
   clock.add(1800 * 1000);
   assert.equal(journal.powerStatus().amount, 3, 'refill still arrives after one interval');
 });
+
+// C-18 (2026-11-29 playtest): a stray tap must not send an unrequested item to the tray.
+test('C-18 careful taps snap to requested items only; unrequested items need a near-direct hit', async () => {
+  const { SortingSession } = await import('../src/session.js');
+  const square = [[-10, -10], [10, -10], [10, 10], [-10, 10]];
+  const forms = { tile: { extent: [20, 20], outline: square } };
+  const at = x => ({ form: 'tile', at: [x, 0], stretch: [1, 1], heading: 0 });
+  // group 1 is requested first (open bay); group 9 is requested by nobody yet (third request, bay closed).
+  const stage = { specimens: [{ ...at(0), group: 1 }, { ...at(100), group: 9 }, { ...at(200), group: 2 }], shipments: [{ group: 1, quantity: 1 }, { group: 2, quantity: 1 }, { group: 9, quantity: 1 }] };
+  const round = new SortingSession(stage, forms, {});
+  assert.equal(round.locate([28, 0], 22, 'careful'), 0, 'requested item 18 px away is picked');
+  assert.equal(round.locate([128, 0], 22, 'careful'), null, 'unrequested item 18 px away is not picked');
+  assert.equal(round.locate([128, 0], 22, 'visible'), 1, 'old behaviour picked it');
+  assert.equal(round.locate([115, 0], 22, 'careful'), 1, 'unrequested item 5 px away is still picked');
+  assert.equal(round.locate([100, 0], 22, 'careful'), 1, 'direct hit always works');
+  const before = round.inspect().tray.filter(c => c.tokenId !== null).length;
+  round.dispatch({ kind: 'pointer', point: [128, 0], radius: 22, preference: 'careful' });
+  assert.equal(round.inspect().tray.filter(c => c.tokenId !== null).length, before, 'stray tap costs no tray slot');
+});
+test('C-18 new strings exist in every language', async () => {
+  const { translator } = await import('../examples/strings.js');
+  const { languageOptions } = await import('../examples/locales/index.js');
+  for (const [id] of languageOptions) for (const key of ['localDevice', 'closeMenu', 'useNow', 'sweepConfirm', 'trayIntro', 'trayLast', 'rescueReturn', 'rescueTray']) {
+    const text = translator(id)(key, { n: 2 });
+    assert.ok(text && text !== key, `${id}.${key}`);
+    if (!['zh-CN', 'zh-TW', 'en'].includes(id)) assert.notEqual(text, translator('en')(key, { n: 2 }), `${id}.${key} is translated`);
+  }
+});

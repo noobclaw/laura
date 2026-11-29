@@ -240,3 +240,6 @@ dialog h2{color:#3f6a52}dialog::backdrop{background:#173d315c;backdrop-filter:bl
 .setting-row input[type=checkbox]{border-color:#a7bba0;background:#d4dfcb}
 .setting-row input[type=checkbox]:before{background:#fffef4}
 .setting-row input[type=checkbox]:checked{background:#53aa83;border-color:#438c70}
+
+/* C-18: locked tools stay tappable (they explain when they unlock); same look as the old :disabled state. */
+.tools button[aria-disabled=true]{filter:none;opacity:.67}

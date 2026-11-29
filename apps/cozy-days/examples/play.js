@@ -58,6 +58,8 @@ document.documentElement.lang = locale;
 document.documentElement.dir=directionFor(locale);
 // Set by the iOS/Android shell (apps/cozy-days-ios loads index.html?shell=app).
 const IN_APP_SHELL = new URLSearchParams(location.search).get('shell') === 'app';
+const flag = key => { try { return localStorage.getItem(key) === '1'; } catch { return false; } };
+const setFlag = key => { try { localStorage.setItem(key, '1'); } catch {} };
 let t = translator(locale),
   view = 'home',
   uiBusy = false,
@@ -124,7 +126,7 @@ async function task(operation) {
   try {
     await operation();
     await renderCurrent();
-    byId('save-status').textContent = t('local');
+    byId('save-status').textContent = t(IN_APP_SHELL ? 'localDevice' : 'local');
   } catch (error) {
     console.error('Playthrough action failed', error);
     dialog(t('saveFailed'), t('saveError'), [
@@ -164,7 +166,7 @@ function header() {
     n: stars
   }));
   byId('lab-link').textContent = t('lab');
-  byId('save-status').textContent = t('local');
+  byId('save-status').textContent = t(IN_APP_SHELL ? 'localDevice' : 'local');
   byId('language').value = locale;
   byId('shop').setAttribute('aria-label',t('shop'));byId('settings').setAttribute('aria-label',t('settings'));byId('navigation').setAttribute('aria-label',t('home'));
   document.documentElement.lang = locale;
@@ -346,6 +348,7 @@ function pauseDialog() {
     [t('shop'),()=>openShop()],
     [t('settings'),()=>byId('settings').click()]
   ]);
+  byId('modal-close').textContent = t('closeMenu');
 }
 
 function makeGame() {
@@ -424,7 +427,7 @@ function makeGame() {
           kind: 'pointer',
           point,
           radius,
-          preference: 'visible'
+          preference: 'careful'
         } : {
           kind: 'collect',
           tokenId
@@ -503,6 +506,15 @@ function updateGame() {
   }));
   byId('play-tools').replaceChildren(...['sweep', 'return', 'scan', 'rub'].map(kind => {
     const node = button('', () => {
+      if (number < toolUnlock(kind, game.inspect().roundEdition ?? 'classic')) {
+        toast(t('locked', { n: toolUnlock(kind, game.inspect().roundEdition ?? 'classic') }));
+        return;
+      }
+      // A paid tool is not spent by one stray tap: explain it the first time (C-18).
+      if (kind === 'sweep' && game.wallet(kind) > 0 && state.phase === 'live' && !flag('sorting-sweep-known')) {
+        dialog(t('sweep'), t('sweepConfirm'), [[t('useNow'), () => { setFlag('sorting-sweep-known'); task(() => applyTool(kind)); }, 'primary']]);
+        return;
+      }
       if (kind === 'rub' && number >= toolUnlock(kind, game.inspect().roundEdition ?? 'classic') && game.wallet(kind) > 0 && state.phase === 'live') {
         eraseMode = !eraseMode;
         updateGame();
@@ -518,14 +530,31 @@ function updateGame() {
     if (number < unlock) node.append(icon('lock'));
     node.dataset.tool = kind;
     node.setAttribute('aria-label',`${t(kind)} · ${number<unlock?t('locked',{n:unlock}):count}`);
-    node.disabled = number < unlock || state.phase === 'done';
+    node.disabled = state.phase === 'done';
+    if (number < unlock) node.setAttribute('aria-disabled', 'true');
     return node;
   }));
+  // Hook for the tray warning style (visuals: Codex). free = open cells still empty.
+  const freeCells = state.tray.filter(cell => cell.available && cell.tokenId === null).length;
+  byId('play-tray').dataset.warning = state.phase === 'live' && freeCells <= 1 ? (freeCells === 0 ? 'full' : 'last') : 'none';
   const loss = byId('play-loss');
   loss.replaceChildren();
   if (state.phase === 'lost') {
     const box = el('div', 'lost-card');
-    box.append(el('h3', '', t('lost')), el('p', 'game-help', t('trayFullHelp')), el('p','neighbor-retry',t('neighborRetry')),
+    box.append(el('h3', '', t('lost')), el('p', 'game-help', t('trayFullHelp')), el('p','neighbor-retry',t('neighborRetry')));
+    // Rescue before restart (C-18): the kernel lets Return and an extra tray cell continue a lost round.
+    const edition = game.inspect().roundEdition ?? 'classic';
+    if (number >= toolUnlock('return', edition)) {
+      const rescue = button(t('rescueReturn', { n: game.wallet('return') }), () => task(() => applyTool('return')), 'rescue');
+      rescue.dataset.rescue = 'return';
+      box.append(rescue);
+    }
+    if (state.tray.some(cell => !cell.available) && game.inspect().player.frontier >= 5) {
+      const rescue = button(t('rescueTray', { n: game.wallet('tray') }), () => task(() => applyTool('tray')), 'rescue');
+      rescue.dataset.rescue = 'tray';
+      box.append(rescue);
+    }
+    box.append(
       button(t('retry'), restartDialog), button(t('back'), () => task(async () => {
         await game.save();
         disposeBoard();
@@ -545,6 +574,11 @@ function showSignals(signals = []) {
     collectionStreak = now-lastCollectionAt < 5000 ? collectionStreak+1 : 1;
     lastCollectionAt = now;
     if ([3,5,8].includes(collectionStreak)) praise(byId('play-board'), t(`streakPraise${collectionStreak}`,{n:collectionStreak}), collectionStreak);
+  }
+  if (signals.some(signal => signal.kind === 'trayStored') && game.round?.inspect().phase === 'live') {
+    const free = game.round.inspect().tray.filter(cell => cell.available && cell.tokenId === null).length;
+    if (!flag('sorting-tray-known')) { setFlag('sorting-tray-known'); toast(t('trayIntro')); }
+    else if (free === 1) toast(t('trayLast'));
   }
   if (signals.some(signal => signal.kind === 'selectionBlocked')) {
     boardFeedback(byId('play-board'), 'blocked');
@@ -883,7 +917,7 @@ byId('shop').replaceChildren(icon('sweep'));
 byId('shop').onclick = () => openShop();
 byId('settings').replaceChildren(icon('gear'));
 function openSettings() {
-  dialog(t('settings'), t('local'));
+  dialog(t('settings'), t(IN_APP_SHELL ? 'localDevice' : 'local'));
   modal.dataset.kind = 'settings';
   const box = byId('modal-content'),
     language = el('select');
