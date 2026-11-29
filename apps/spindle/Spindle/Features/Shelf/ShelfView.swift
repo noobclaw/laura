@@ -31,7 +31,7 @@ struct ShelfView: View {
             .navigationDestination(for: Album.self) { AlbumView(album: $0) }
             .navigationDestination(for: Artist.self) { ArtistView(artist: $0) }
             .navigationDestination(isPresented: $showSources) { SourcesView() }
-            .sheet(isPresented: $showSettings) { SettingsView() }
+            .sheet(isPresented: $showSettings) { SettingsView().sheetLayer() }
             .sheet(item: $shareImage) { ShareSheet(item: $0) }
             .miniPlayerInset()
             .task(id: model.player.isPlaying) {

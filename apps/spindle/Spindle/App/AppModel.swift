@@ -15,6 +15,9 @@ final class AppModel {
 
     /// Sheet routing.
     var paywall: ProReason?
+    /// How many sheets are stacked above the tabs. The paywall is presented by the top one,
+    /// so closing it never closes the sheet underneath.
+    var sheetDepth = 0
     var showReviewCard = false
     var showNowPlaying = false
     var toast: String?

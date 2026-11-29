@@ -47,8 +47,8 @@ struct RootView: View {
                 .tabItem { Label("Playlists", systemImage: "music.note.list") }
                 .tag(2)
         }
-        .sheet(item: $model.paywall) { reason in PaywallView(reason: reason) }
-        .sheet(isPresented: $model.showNowPlaying) { NowPlayingView() }
+        .paywallHost(level: 0)
+        .sheet(isPresented: $model.showNowPlaying) { NowPlayingView().sheetLayer() }
         .overlay(alignment: .bottom) {
             if model.showReviewCard {
                 ReviewCard().padding(.horizontal, Theme.s3).padding(.bottom, 120)
@@ -161,4 +161,31 @@ struct ToastView: View {
         }
         .animation(Theme.medium, value: message)
     }
+}
+
+/// Presents the paywall from whichever layer is on top.
+struct PaywallHost: ViewModifier {
+    @Environment(AppModel.self) private var model
+    let level: Int
+    func body(content: Content) -> some View {
+        content.sheet(item: Binding(
+            get: { model.sheetDepth == level ? model.paywall : nil },
+            set: { model.paywall = $0 })) { reason in PaywallView(reason: reason) }
+    }
+}
+
+/// A sheet above the tabs: hosts its own paywall and tells the model it is on top.
+struct SheetLayer: ViewModifier {
+    @Environment(AppModel.self) private var model
+    func body(content: Content) -> some View {
+        content
+            .paywallHost(level: 1)
+            .onAppear { model.sheetDepth = 1 }
+            .onDisappear { model.sheetDepth = 0 }
+    }
+}
+
+extension View {
+    func paywallHost(level: Int) -> some View { modifier(PaywallHost(level: level)) }
+    func sheetLayer() -> some View { modifier(SheetLayer()) }
 }

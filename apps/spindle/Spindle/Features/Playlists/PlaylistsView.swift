@@ -140,7 +140,7 @@ struct PlaylistDetailView: View {
                 Button("Cancel", role: .cancel) {}
             }
             .sheet(item: Binding(get: { addToPlaylist.map(TrackBatch.init) }, set: { addToPlaylist = $0?.tracks })) {
-                AddToPlaylistSheet(tracks: $0.tracks)
+                AddToPlaylistSheet(tracks: $0.tracks).sheetLayer()
             }
             .miniPlayerInset()
         } else {

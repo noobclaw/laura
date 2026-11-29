@@ -312,7 +312,7 @@ final class UITests: XCTestCase {
         sleep(1)
         shot(app, "10-paywall", lang)
         app.buttons["paywall-close"].tap()
-        sleep(1)
+        XCTAssertTrue(app.buttons["settings-sources"].waitForExistence(timeout: 5), "closing the paywall returns to Settings")
         app.buttons["settings-sources"].tap()
         app.buttons["add-source"].tap()
         sleep(1)

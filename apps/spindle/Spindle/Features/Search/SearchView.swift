@@ -88,7 +88,7 @@ struct SearchView: View {
             .navigationDestination(for: Album.self) { AlbumView(album: $0) }
             .navigationDestination(for: Artist.self) { ArtistView(artist: $0) }
             .sheet(item: Binding(get: { addToPlaylist.map(TrackBatch.init) }, set: { addToPlaylist = $0?.tracks })) {
-                AddToPlaylistSheet(tracks: $0.tracks)
+                AddToPlaylistSheet(tracks: $0.tracks).sheetLayer()
             }
             .task(id: query) {
                 try? await Task.sleep(nanoseconds: 150_000_000)

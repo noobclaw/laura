@@ -64,7 +64,7 @@ struct AlbumView: View {
         .background(Theme.bg.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: Binding(get: { addToPlaylist.map(TrackBatch.init) }, set: { addToPlaylist = $0?.tracks })) {
-            AddToPlaylistSheet(tracks: $0.tracks)
+            AddToPlaylistSheet(tracks: $0.tracks).sheetLayer()
         }
         .miniPlayerInset()
     }

@@ -39,7 +39,7 @@ DS audio 能连但难用（★2.71），DS Music 免费但只有 3 种语言，E
 | T-L10 | 在线修标签 | ✕ | 需第三方标签服务授权 |
 | T-P01 | 播放队列 + 拖动排序 | ＝ | 队列页拖动、左滑删除 |
 | T-P02 | 随机 / 循环 | ＝ | 随机（不重复直到一轮）、列表循环、单曲循环 |
-| T-P03 | 无缝播放 | ＝ | AVQueuePlayer 预载下一首 |
+| T-P03 | 无缝播放 | ＝（M2） | M1 用单个 AVPlayer 顺序换曲，曲间有约 0.1–0.3 s 间隙；M2 改 AVQueuePlayer 预载下一首实现真无缝 |
 | T-P04 | 后台、锁屏 | ↑ | 播放器守护：中断（来电/通知/Siri）后按系统 `shouldResume` 自动恢复，音量不变；卡住 >8 s 自动重连同一位置；拔耳机暂停（W1） |
 | T-P05 | 歌词 | ↑（M2） | 只显示文件内嵌歌词（不联网） |
 | T-P06 | 睡眠定时 | ＝ | Pro；15/30/45/60 分钟/本曲结束，淡出 |
@@ -135,7 +135,7 @@ DS audio 能连但难用（★2.71），DS Music 免费但只有 3 种语言，E
 ## 8. 招牌功能架构
 - **来源协议** `MusicSource`：`list()` 递归列出音频文件（路径、大小、修改时间）、`playableURL(for:)`、`download(_:to:)`。实现：`WebDAVSource`（PROPFIND Depth:1 逐层，XML 解析，Basic 认证凭据存 Keychain 并登记到 `URLCredentialStorage` 让 AVPlayer 认证）、`FolderSource`（security-scoped bookmark + FileManager 枚举）、`DemoSource`（首次启动用代码合成 8 首 WAV 写入 Application Support）。
 - **曲库** `LibraryStore`：JSON 原子写入 `Application Support/library.json`（带 schemaVersion，升级前备份）；`PathInference` 从 `Artist/Album/NN Title.ext` 推断；`MetadataEnricher` 后台并发 2 读 AVAsset commonMetadata（标题/艺人/专辑/音轨号/封面），结果覆盖推断值。
-- **播放器** `PlayerEngine`：AVQueuePlayer；`AVAudioSession` playback；`MPNowPlayingInfoCenter` + `MPRemoteCommandCenter`；中断/路由变化处理；`timeControlStatus` 卡住 8 s 自动重建 item 并 seek 回原位置。
+- **播放器** `PlayerEngine`：AVPlayer（M1，M2 换 AVQueuePlayer 做无缝）；`AVAudioSession` playback；`MPNowPlayingInfoCenter` + `MPRemoteCommandCenter`；中断/路由变化处理；`timeControlStatus` 卡住 8 s 自动重建 item 并 seek 回原位置。
 - **离线** `OfflineStore`：URLSession 下载到 `Application Support/Offline/`，串行队列连续下载；播放时优先本地文件。
 - 可替换接口：来源协议，M2 加 Audio Station / 云盘只需新实现。
 
@@ -154,7 +154,7 @@ DS audio 能连但难用（★2.71），DS Music 免费但只有 3 种语言，E
 
 ## 11. 好评引导
 - 时机：本次安装 ≥3 天，且（完整播完第 10 首歌 或 首次扫描完成 ≥100 首），距上次 ≥30 天；出错后、付费页上、首启 5 分钟内不弹。
-- 两步：自家卡片「喜欢 Spindle 吗？」→ 喜欢 → 系统 `requestReview`；还不够好 → mailto `support@256btc.com`，正文带 App 版本与 iOS 版本，不带任何地址/账号。
+- 两步：自家卡片「喜欢 Spindle 吗？」→ 喜欢 → 系统 `requestReview`；还不够好 → 打开支持页 `AppInfo.supportURL`，查询参数只带 App 版本与 iOS 版本，不带任何地址/账号（模拟器与未配邮箱的设备上 mailto 不可用，故改支持页）。
 - 设置常驻「给 Spindle 评分」。
 - 对比竞品：DS audio / Evermusic 无此类前置卡；我们不奖励、不画星星。
 
