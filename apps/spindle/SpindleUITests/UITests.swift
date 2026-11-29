@@ -51,7 +51,13 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["mini-player"].waitForExistence(timeout: 8))
     }
 
-    func tab(_ app: XCUIApplication, _ i: Int) { app.tabBars.buttons.element(boundBy: i).tap() }
+    func tab(_ app: XCUIApplication, _ i: Int) {
+        // An open keyboard covers the tab bar; close it first.
+        if app.keyboards.count > 0 { app.typeText("\n") }
+        let b = app.tabBars.buttons.element(boundBy: i)
+        XCTAssertTrue(b.waitForExistence(timeout: 5))
+        b.tap()
+    }
 
     // MARK: Shelf
 
@@ -288,12 +294,13 @@ final class UITests: XCTestCase {
         XCTAssertTrue(app.buttons["home-sources"].waitForExistence(timeout: 5))
         tab(app, 1)
         let f = app.textFields["search-field"]
-        if f.waitForExistence(timeout: 5) { f.tap(); f.typeText("light") }
+        if f.waitForExistence(timeout: 5) { f.tap(); f.typeText("light\n") }
         sleep(1)
         shot(app, "06-search", lang)
         tab(app, 2)
         shot(app, "07-playlists", lang)
         tab(app, 0)
+        XCTAssertTrue(app.buttons["home-sources"].waitForExistence(timeout: 5))
         app.buttons["home-sources"].tap()
         sleep(1)
         shot(app, "08-sources", lang)

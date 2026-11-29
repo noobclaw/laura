@@ -19,6 +19,7 @@ struct SearchView: View {
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .submitLabel(.search)
+                            .onSubmit { focused = false }
                             .accessibilityIdentifier("search-field")
                         if !query.isEmpty {
                             Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.sub) }
@@ -81,6 +82,7 @@ struct SearchView: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
+            .scrollDismissesKeyboard(.immediately)
             .background(Theme.bg.ignoresSafeArea())
             .navigationTitle(Text("Search"))
             .navigationDestination(for: Album.self) { AlbumView(album: $0) }

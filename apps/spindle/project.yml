@@ -76,6 +76,9 @@ schemes:
       targets:
         Spindle: all
         SpindleUITests: [test]
+    run:
+      config: Debug
+      storeKitConfiguration: Spindle/Store/Spindle.storekit
     test:
       config: Debug
       targets:
