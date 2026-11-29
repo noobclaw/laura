@@ -37,7 +37,7 @@
       "format": "esm"
     },
     "examples/locales/ux.js": {
-      "bytes": 4076,
+      "bytes": 8530,
       "imports": [],
       "format": "esm"
     },
@@ -77,6 +77,11 @@
       "imports": [],
       "format": "esm"
     },
+    "src/native-bridge.js": {
+      "bytes": 2829,
+      "imports": [],
+      "format": "esm"
+    },
     "src/load-failure.js": {
       "bytes": 161,
       "imports": [],
@@ -89,6 +94,11 @@
     },
     "src/save-recovery.js": {
       "bytes": 1643,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/shop.js": {
+      "bytes": 1250,
       "imports": [],
       "format": "esm"
     },
@@ -114,7 +124,7 @@
       ],
       "format": "esm"
     },
-    "data/stage-tuning.json": {
+    "data/stage-tuning-5.json": {
       "bytes": 95694,
       "imports": [],
       "format": "esm",
@@ -122,13 +132,29 @@
         "type": "json"
       }
     },
+    "data/stage-tuning-6.json": {
+      "bytes": 66546,
+      "imports": [],
+      "format": "esm",
+      "with": {
+        "type": "json"
+      }
+    },
     "src/stage-tuning.js": {
-      "bytes": 1501,
+      "bytes": 1927,
       "imports": [
         {
-          "path": "data/stage-tuning.json",
+          "path": "data/stage-tuning-5.json",
           "kind": "import-statement",
-          "original": "../data/stage-tuning.json",
+          "original": "../data/stage-tuning-5.json",
+          "with": {
+            "type": "json"
+          }
+        },
+        {
+          "path": "data/stage-tuning-6.json",
+          "kind": "import-statement",
+          "original": "../data/stage-tuning-6.json",
           "with": {
             "type": "json"
           }
@@ -164,7 +190,7 @@
       "format": "esm"
     },
     "src/campaign.js": {
-      "bytes": 4507,
+      "bytes": 5114,
       "imports": [
         {
           "path": "src/stage-repair.js",
@@ -231,7 +257,7 @@
       "format": "esm"
     },
     "src/progress.js": {
-      "bytes": 12764,
+      "bytes": 13785,
       "imports": [
         {
           "path": "src/save-recovery.js",
@@ -274,8 +300,13 @@
       "format": "esm"
     },
     "src/playthrough.js?v=0.2.0": {
-      "bytes": 11747,
+      "bytes": 12169,
       "imports": [
+        {
+          "path": "src/shop.js",
+          "kind": "import-statement",
+          "original": "./shop.js"
+        },
         {
           "path": "src/campaign.js",
           "kind": "import-statement",
@@ -307,11 +338,6 @@
           "original": "./catalog.js"
         }
       ],
-      "format": "esm"
-    },
-    "src/shop.js": {
-      "bytes": 1250,
-      "imports": [],
       "format": "esm"
     },
     "src/locales/categories-2.js": {
@@ -399,7 +425,7 @@
       "format": "esm"
     },
     "examples/strings.js?v=0.2.0-2": {
-      "bytes": 20694,
+      "bytes": 21984,
       "imports": [
         {
           "path": "examples/locales/merits.js",
@@ -447,7 +473,7 @@
       "format": "esm"
     },
     "examples/strings.js": {
-      "bytes": 20694,
+      "bytes": 21984,
       "imports": [
         {
           "path": "examples/locales/merits.js",
@@ -7985,7 +8011,7 @@
       "format": "esm"
     },
     "examples/play.js": {
-      "bytes": 43750,
+      "bytes": 46887,
       "imports": [
         {
           "path": "examples/music.js",
@@ -8001,6 +8027,11 @@
           "path": "src/game-center.js",
           "kind": "import-statement",
           "original": "../src/game-center.js"
+        },
+        {
+          "path": "src/native-bridge.js",
+          "kind": "import-statement",
+          "original": "../src/native-bridge.js"
         },
         {
           "path": "src/load-failure.js",
@@ -8077,13 +8108,13 @@
     }
   },
   "outputs": {
-    "build/game-7PBAY7FS.js.LEGAL.txt": {
+    "build/game-LCIY6JVR.js.LEGAL.txt": {
       "imports": [],
       "exports": [],
       "inputs": {},
       "bytes": 5061
     },
-    "build/game-7PBAY7FS.js": {
+    "build/game-LCIY6JVR.js": {
       "imports": [
         {
           "path": "build/shared-GLU3AG2U.js",
@@ -8158,13 +8189,16 @@
           "bytesInOutput": 28498
         },
         "examples/locales/ux.js": {
-          "bytesInOutput": 5643
+          "bytesInOutput": 11714
         },
         "examples/locales/index.js": {
           "bytesInOutput": 1014
         },
         "src/game-center.js": {
           "bytesInOutput": 904
+        },
+        "src/native-bridge.js": {
+          "bytesInOutput": 1349
         },
         "src/load-failure.js": {
           "bytesInOutput": 113
@@ -8175,17 +8209,23 @@
         "src/save-recovery.js": {
           "bytesInOutput": 742
         },
+        "src/shop.js": {
+          "bytesInOutput": 688
+        },
         "data/repair-stages.json": {
           "bytesInOutput": 246
         },
         "src/stage-repair.js": {
           "bytesInOutput": 615
         },
-        "data/stage-tuning.json": {
+        "data/stage-tuning-5.json": {
           "bytesInOutput": 95422
         },
+        "data/stage-tuning-6.json": {
+          "bytesInOutput": 66274
+        },
         "src/stage-tuning.js": {
-          "bytesInOutput": 427
+          "bytesInOutput": 530
         },
         "src/catalog.js": {
           "bytesInOutput": 281
@@ -8197,7 +8237,7 @@
           "bytesInOutput": 245
         },
         "src/campaign.js": {
-          "bytesInOutput": 2072
+          "bytesInOutput": 2222
         },
         "src/policies.js": {
           "bytesInOutput": 1382
@@ -8212,7 +8252,7 @@
           "bytesInOutput": 17402
         },
         "src/progress.js": {
-          "bytesInOutput": 6476
+          "bytesInOutput": 7016
         },
         "src/calendar.js": {
           "bytesInOutput": 1170
@@ -8224,10 +8264,7 @@
           "bytesInOutput": 8967
         },
         "src/playthrough.js?v=0.2.0": {
-          "bytesInOutput": 5858
-        },
-        "src/shop.js": {
-          "bytesInOutput": 688
+          "bytesInOutput": 5985
         },
         "src/locales/categories-2.js": {
           "bytesInOutput": 15711
@@ -8254,7 +8291,7 @@
           "bytesInOutput": 4484
         },
         "examples/strings.js?v=0.2.0-2": {
-          "bytesInOutput": 28396
+          "bytesInOutput": 30163
         },
         "src/view.js": {
           "bytesInOutput": 1258
@@ -8263,7 +8300,7 @@
           "bytesInOutput": 301
         },
         "examples/strings.js": {
-          "bytesInOutput": 26407
+          "bytesInOutput": 28174
         },
         "src/room-frame.js": {
           "bytesInOutput": 347
@@ -8275,7 +8312,7 @@
           "bytesInOutput": 169507
         },
         "../../../../research/sorting-engine/node_modules/.pnpm/three@0.187.0/node_modules/three/build/three.module.js": {
-          "bytesInOutput": 366988
+          "bytesInOutput": 367014
         },
         "../../../../research/sorting-engine/node_modules/.pnpm/three@0.187.0/node_modules/three/build/three.core.js": {
           "bytesInOutput": 383662
@@ -8431,10 +8468,10 @@
           "bytesInOutput": 8148
         },
         "examples/play.js": {
-          "bytesInOutput": 26352
+          "bytesInOutput": 27948
         }
       },
-      "bytes": 2958091
+      "bytes": 3037861
     },
     "build/shared-J56UDQZX.js": {
       "imports": [

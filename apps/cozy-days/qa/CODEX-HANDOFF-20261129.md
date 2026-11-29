@@ -49,3 +49,9 @@ TestFlight 175包含自然布局，**不包含本轮新增三套背景音乐**�
 | UX-08 第三需求箱解锁说明视觉 | 待做 |
 
 件数曲线、StoreKit、分享和评分由Claude接续。双方同时编辑交付分支时，推送前以FETCH_HEAD实际提交核对，不依赖本机旧remote-tracking引用。
+
+## 后续同步更正：Claude `4aa632b`
+
+再次推送前远端新增C-19/C-20，已合并保留：StoreKit/评分/分享桥接及neighborhood-6第21–160关降为124–160件。上文“本轮未实施”指Codex本轮未做，不再代表Claude未做。当前状态为“Claude已实施、原生CI/商店沙盒与真机待验”；完整来源审计与UX-01～UX-08仍待办。
+
+合并后完整当前项目测试 **130/130通过**（node --test test/*.test.js），包含neighborhood-6实际内核存储通关序列回放、旧版本续玩和新增音频测试；重新从合并源码构建。没有本轮新增布局改变；旧160关报告属于neighborhood-5，当前neighborhood-6以evidence/tuning-6和stage-tuning测试为准。
