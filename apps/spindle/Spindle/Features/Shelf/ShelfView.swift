@@ -107,6 +107,7 @@ struct ShelfView: View {
                 }
                 Spacer(minLength: 0)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Theme.s3)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.rCard))
             .overlay(RoundedRectangle(cornerRadius: Theme.rCard).stroke(Theme.hairline, lineWidth: 1))

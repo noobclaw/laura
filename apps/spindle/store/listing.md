@@ -1,7 +1,7 @@
 # Spindle — App Store listing (en-US source; 10 languages before submission)
 
 - **Name** (30): Spindle: NAS Music Player
-- **Subtitle** (30): WebDAV, SMB & offline playback
+- **Subtitle** (30): NAS, WebDAV & offline music
 - **Keywords** (100): nas,webdav,smb,flac,music player,offline,server,nextcloud,qnap,library,lossless,stream,home
   (No "Synology" in name or keywords — trademark. It appears in the description only as compatibility.)
 - **Promotional text** (170): Your own music, from your own server, on a shelf that looks like records. No account, no subscription, no data collected.
