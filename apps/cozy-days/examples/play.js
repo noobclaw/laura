@@ -201,6 +201,7 @@ function meter(id, glyph, value, label) {
 }
 
 function disposeBoard() {
+  clearTimeout(coachTimer);document.querySelector('.first-pick-guide')?.remove();
   collectionStreak = 0; lastCollectionAt = 0;
   cleanupFeedback();
   board?.dispose();
@@ -351,6 +352,7 @@ function pauseDialog() {
     [t('shop'),()=>openShop()],
     [t('settings'),()=>byId('settings').click()]
   ]);
+  modal.classList.add('pause-menu');
   byId('modal-close').textContent = t('closeMenu');
 }
 
@@ -444,6 +446,27 @@ function makeGame() {
   });
   builtAttempt = run.attemptId;
   updateGame();
+  updateFirstPickGuide();
+}
+
+
+function previewCard(picture,title,description){
+ const card=el('section','preview-card'),art=el('div','preview-art');
+ art.append(icon(picture));card.append(art,el('h3','',title),el('p','',description));return card;
+}
+let coachTimer;
+function updateFirstPickGuide(){
+ clearTimeout(coachTimer);document.querySelector('.first-pick-guide')?.remove();
+ if(view!=='game'||game.number!==1||flag('sorting-first-pick-done')||!game.round)return;
+ coachTimer=setTimeout(()=>{
+  if(view!=='game'||modal.open||flag('sorting-first-pick-done'))return;
+  const state=game.round.inspect();if(state.phase!=='live')return;
+  const id=[...state.board].reverse().find(id=>!game.round.isObstructed(id)&&state.bays.some(b=>b.available&&b.group===game.round.tokenInfo(id).group&&b.filled<b.required));
+  const point=id===undefined?null:board?.project(id);if(!point)return;
+  const guide=el('div','first-pick-guide');guide.setAttribute('aria-hidden','true');
+  guide.innerHTML='<svg viewBox="0 0 64 72" fill="none"><path d="M24 34V10c0-7 10-7 10 0v20c4-6 10-4 11 1 6-3 11 0 11 6 7 0 8 6 6 14L53 68H29L13 47c-5-7 3-14 8-7l3 3" fill="#fff7e9" stroke="#526d60" stroke-width="3" stroke-linejoin="round"/></svg>';
+  Object.assign(guide.style,{left:point.x+'px',top:point.y+'px'});document.body.append(guide);
+ },250);
 }
 
 function showRequest(group) {
@@ -468,8 +491,8 @@ function updateGame() {
   });
   byId('play-bays').replaceChildren(...state.bays.slice(0, game.round.visibleBays).map(bay => {
     if (!bay.available) {
-      const locked = button('', () => task(() => applyTool('bay')), 'bay locked');
-      locked.append(icon('lock'));
+      const locked = button('', () => {const n=toolUnlock('bay',game.inspect().roundEdition);dialog(t('request'),number<n?t('locked',{n}):t('requestHelp'),number<n?[]:[[t('useNow'),()=>task(()=>applyTool('bay')),'primary']]);}, 'bay locked');
+      locked.append(icon('lock'),el('small','bay-unlock-label',t('request')));
       locked.setAttribute('aria-label', t('request'));
       return locked;
     }
@@ -497,7 +520,7 @@ function updateGame() {
       node.setAttribute('aria-label', t('tray'));
       return node;
     }
-    const node = el('div', 'cell');
+    const node = el('div', cell.tokenId===null?'cell empty':'cell');
     node.dataset.feedbackKey = `tray-${state.tray.indexOf(cell)}`;
     if (cell.tokenId !== null) {
       const image = el('img');
@@ -528,9 +551,11 @@ function updateGame() {
     }, eraseMode && kind === 'rub' ? 'selected' : '');
     const unlock = toolUnlock(kind, game.inspect().roundEdition ?? 'classic');
     const count = kind === 'scan' && ((state.scanCredits ?? 0) > 0 || state.scanTokens.length) ? (state.scanCredits ?? 0) + state.scanTokens.length : game.wallet(kind);
-    node.append(icon(kind), el('b', 'tool-count', number < unlock ? String(unlock) : String(count)), el('span', '', t(`${kind}Short`)));
+    const countBadge=el('b','tool-count');
+    if(number<unlock){countBadge.classList.add('tool-locked');countBadge.append(icon('lock'));}else countBadge.textContent=String(count);
+    node.append(icon(kind),countBadge,el('span','',t(`${kind}Short`)));
     node.title = t(kind);
-    if (number < unlock) node.append(icon('lock'));
+
     node.dataset.tool = kind;
     node.setAttribute('aria-label',`${t(kind)} · ${number<unlock?t('locked',{n:unlock}):count}`);
     node.disabled = state.phase === 'done';
@@ -539,7 +564,7 @@ function updateGame() {
   }));
   // Hook for the tray warning style (visuals: Codex). free = open cells still empty.
   const freeCells = state.tray.filter(cell => cell.available && cell.tokenId === null).length;
-  byId('play-tray').dataset.warning = state.phase === 'live' && freeCells <= 1 ? (freeCells === 0 ? 'full' : 'last') : 'none';
+  byId('play-tray').dataset.warning = freeCells===0?'full':state.phase==='live'&&freeCells===1?'last':'none';
   const loss = byId('play-loss');
   loss.replaceChildren();
   if (state.phase === 'lost') {
@@ -549,11 +574,13 @@ function updateGame() {
     const edition = game.inspect().roundEdition ?? 'classic';
     if (number >= toolUnlock('return', edition)) {
       const rescue = button(t('rescueReturn', { n: game.wallet('return') }), () => task(() => applyTool('return')), 'rescue');
+      rescue.prepend(icon('return'));
       rescue.dataset.rescue = 'return';
       box.append(rescue);
     }
     if (state.tray.some(cell => !cell.available) && game.inspect().player.frontier >= 5) {
       const rescue = button(t('rescueTray', { n: game.wallet('tray') }), () => task(() => applyTool('tray')), 'rescue');
+      rescue.prepend(icon('sweep'));
       rescue.dataset.rescue = 'tray';
       box.append(rescue);
     }
@@ -572,6 +599,7 @@ function updateGame() {
 
 function showSignals(signals = []) {
   if (signals.some(signal => ['selectionBlocked','trayStored','selectionReversed','trayReturned','tokenErased'].includes(signal.kind))) collectionStreak = 0;
+  if(signals.some(signal=>signal.kind==='boardDelivered')&&game.number===1){setFlag('sorting-first-pick-done');clearTimeout(coachTimer);document.querySelector('.first-pick-guide')?.remove();}
   if (signals.some(signal => signal.kind === 'boardDelivered')) {
     const now = performance.now();
     collectionStreak = now-lastCollectionAt < 5000 ? collectionStreak+1 : 1;
@@ -791,9 +819,7 @@ async function eventsScreen() {
   screenTitle('events', 'eventInfo');
   const status = await game.eventsStatus();
   if (status.locked) {
-    content.append(el('div', 'lock-banner', t('locked', {
-      n: 12
-    })));
+    content.append(previewCard('events',t('locked',{n:12}),t('raceInfo')));
     return;
   }
   const race = el('section', 'event-card'),
@@ -854,7 +880,7 @@ const gameCenter=createGameCenterBridge();
 async function rankingsScreen() {
   screenTitle('ranking','gameCenterInfo');
   const score=starScore(game.inspect().player.ratings);
-  content.append(el('p','rank-summary',t('totalStars',{n:score})));
+  content.append(previewCard('ranking',t('totalStars',{n:score}),t('gameCenterInfo')));
   const open=button(t('gameCenterOpen'),async()=>{
     open.disabled=true;
     try{await gameCenter.open(score);}catch(error){toast(t(error.message==='notAuthenticated'?'gameCenterSignIn':'gameCenterError'));}
@@ -921,9 +947,7 @@ async function deliverPurchase({ productId, transactionId }) {
 native.onPurchase(detail => { deliverPurchase(detail).catch(error => console.error('Purchase delivery failed', error)); });
 function openShop(kind) {
   const frontier = game.inspect().player.frontier;
-  if (frontier < 5) return dialog(t('shop'), t('locked', {
-    n: 5
-  }));
+  if(frontier<5){dialog(t('shop'),'');byId('modal-content').append(previewCard('sweep',t('locked',{n:5}),t('shopInfo')));return;}
   dialog(t('shop'), t('shopInfo'));
   modal.classList.add('shop-dialog');
   const products = shopProducts(frontier, kind);

@@ -1,5 +1,7 @@
 # Codex → Claude Code：交付状态（2026-11-29）
 
+> Latest UX status supersedes the historical pending table below: UX-01–UX-08 are implemented, pending independent review. See [UX-DELIVERY-20261129.md](UX-DELIVERY-20261129.md). 160/160 kernel replay and 130/130 tests; 32 safe stacking fallbacks require difficulty reassessment. Full HD asset coverage and source audit remain incomplete.
+
 状态：**本轮已实施，待 Claude 复验；并非全部 Claude 待办已完成。**
 交付分支：`claude/cozy-days-qa`。以本文件所在提交为本轮音乐基准。
 

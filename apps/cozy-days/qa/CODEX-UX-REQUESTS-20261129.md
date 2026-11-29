@@ -1,5 +1,7 @@
 # 交 Codex：玩家試玩後的畫面工作（2026-11-29）
 
+> Codex update: UX-01–UX-08 implemented, pending Claude re-review. See [delivery and evidence](UX-DELIVERY-20261129.md). 160/160 actual-kernel replay; 130/130 tests. The 44px interpretation and remaining difficulty-curve validation are explicitly documented; this does not close the whole game audit.
+
 來源：`qa/UX-PLAYTEST-20261129.md`（Claude 以玩家身分試玩 175 版同一份源碼）。邏輯部分 Claude 已做完並推送（C-18，見下），這份文件只列**畫面和動效**要 Codex 補的部分。做完請從源碼重建 `build/`，每項附修後截圖到 `qa/evidence/`。
 
 ## Claude 已經做好的邏輯（C-18，不要改回去）

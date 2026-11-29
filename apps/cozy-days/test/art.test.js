@@ -20,7 +20,7 @@ test('all 160 stages exclusively use new art without moving or renaming any toke
     }
     for(const [key,form] of Object.entries(p.forms)){
       assert.ok(form.grid&&form.outline.length>=3);
-      assert.ok(form.extent.every((x,i)=>x>0&&x<=raw.forms[key].extent[i]*6+1e-8));
+      assert.ok(form.extent.every((x,i)=>x>0&&x<=raw.forms[key].extent[i]*(p.campaign?.edition==='neighborhood-6'&&p.stage.number>=21?8:6)+1e-8));
     }
   }
   assert.ok([...fresh].every(path=>!old.has(path)));assert.equal(newArt.complete,true);

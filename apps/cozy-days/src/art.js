@@ -49,8 +49,9 @@ export function applyAmericanArt(payload) {
     const extent=art.pixels.map(x=>x*fit);
     const scales=payload.stage.specimens.filter(token=>token.form===form).map(token=>Math.max(...token.stretch.map(Math.abs))).sort((a,b)=>a-b);
     const naturalZoom=Math.min(368/frame.extent[0],600/frame.extent[1]);
-    const nativeSize=Math.max(...extent)*scales[scales.length-1]*naturalZoom;
-    const factor=Math.min(6,(payload.stage.number<=6?64:46)/Math.max(1,nativeSize));
+    const readableLate=payload.campaign?.edition==='neighborhood-6'&&payload.stage.number>=21;
+    const nativeSize=Math.max(...extent)*scales[readableLate?0:scales.length-1]*naturalZoom;
+    const factor=Math.min(readableLate?8:6,(payload.stage.number<=6?64:readableLate?60:46)/Math.max(1,nativeSize));
     extent[0]*=factor;extent[1]*=factor;
     forms[form]={extent,grid:art.grid,outline:art.outline.map(([x,y])=>[x*extent[0],y*extent[1]]),locations:{}};
     sprites[form]=art.path;
