@@ -25,6 +25,8 @@ jobs:
         with:
           sparse-checkout: apps/lantern-bay
       - name: Re-subset bundled fonts for current strings
+        env:
+          SOURCE_DATE_EPOCH: "1764374400"
         run: |
           python3 -m pip install --quiet fonttools==4.55.3
           python3 "$APP_DIR/tools/fetch_font_sources.py"
@@ -94,7 +96,7 @@ jobs:
           git add apps/lantern-bay/qa/evidence/claude-r2
           if ! git diff --cached --quiet; then
             git commit -m "lantern-bay QA: rendered review evidence [skip ci]"
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
       - name: Upload review evidence
         if: always()
