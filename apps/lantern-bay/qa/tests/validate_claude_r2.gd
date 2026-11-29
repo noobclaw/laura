@@ -106,6 +106,29 @@ func run_checks() -> void:
 	dead.wilds = 1
 	check("r2-held-wild-prevents-loss", blocked_value >= 0 and lost_without and not dead.stuck())
 
+	# Hint must point to the wild when the draw pile is empty (review finding P2-1).
+	var hinter = View.new()
+	hinter.size = Vector2(720,1280)
+	hinter.save_path = path
+	hinter.auto_home = false
+	hinter.profile.lesson_seen = true
+	hinter.profile.music = false
+	hinter.profile.sound = false
+	hinter.profile.motion = false
+	root.add_child(hinter)
+	await settle()
+	hinter._begin(0)
+	hinter.logic.reserve = []
+	hinter.logic.surface = [blocked_value]
+	hinter.logic.wilds = 1
+	hinter._hint()
+	var hint_ok: bool = hinter.notice_label.text == hinter.s("wild_hint")
+	hinter._draw_card()
+	check("r2-hint-and-draw-point-to-held-wild", hint_ok and hinter.notice_label.text == hinter.s("wild_hint"))
+	hinter.queue_free()
+	if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	await settle()
+
 	view = View.new()
 	view.size = Vector2(720,1280)
 	view.save_path = path

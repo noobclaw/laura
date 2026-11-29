@@ -161,7 +161,7 @@ def best_score(spec, shape, limit=3_000_000):
         return None
 
 
-def bot(spec, shape, rng, policy, wilds=False):
+def bot(spec, shape, rng, policy, wilds=True):
     r = Round(spec, shape)
     r.use_wilds = wilds
     moves = 0

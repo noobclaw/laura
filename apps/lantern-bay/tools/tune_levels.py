@@ -1,4 +1,4 @@
-"""Retune chapter 3-4 boards to a difficulty curve (Claude, 2026-11-29; user approved).
+"""Retune chapter 3-4 boards to a difficulty curve (Claude, 2026-11-29; user approved). Bots use wild cards (game rule since b8b8f5a).
 
 Only stable stage ids listed in TARGETS change. Layout (shape) is kept; a new deal is searched until
 an exhaustive search proves it solvable and a random player wins within +-TOL of the target over RUNS games.

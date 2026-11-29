@@ -602,7 +602,7 @@ func _draw_card() -> void:
 		_notice("")
 		highlight = -1
 		_after_move()
-	elif logic.outcome == 0: _notice(s("nodraw"))
+	elif logic.outcome == 0: _notice(s("wild_hint") if logic.wild_ready() and logic.available().is_empty() else s("nodraw"))
 
 func _after_move() -> void:
 	_recount_chain()
@@ -651,7 +651,7 @@ func _recount_chain() -> void:
 func _hint() -> void:
 	if _learning(): return
 	var options: Array = logic.available()
-	if options.is_empty(): _notice(s("hintdraw") if not logic.reserve.is_empty() else s("nodraw"))
+	if options.is_empty(): _notice(s("hintdraw") if not logic.reserve.is_empty() else (s("wild_hint") if logic.wild_ready() else s("nodraw")))
 	else:
 		highlight = int(options.front())
 		highlight_time = 3.0

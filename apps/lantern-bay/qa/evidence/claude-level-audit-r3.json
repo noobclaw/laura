@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-29 06:53",
+ "generated": "2026-11-29 07:23",
  "runs_per_level": 300,
  "levels": [
   {
@@ -13,13 +13,13 @@
    "solver": "solvable",
    "solver_nodes": 38,
    "max_score": 352,
-   "random_winrate": 0.807,
-   "random_avg_score": 168.0,
-   "random_avg_left": 0.19,
+   "random_winrate": 0.87,
+   "random_avg_score": 171.8,
+   "random_avg_left": 0.13,
    "greedy_winrate": 1.0,
-   "greedy_avg_score": 153.5,
+   "greedy_avg_score": 153.8,
    "greedy_avg_left": 0.0,
-   "secs": 9.33
+   "secs": 7.94
   },
   {
    "stable_id": 1,
@@ -38,7 +38,7 @@
    "greedy_winrate": 0.483,
    "greedy_avg_score": 96.6,
    "greedy_avg_left": 1.03,
-   "secs": 12.23
+   "secs": 8.83
   },
   {
    "stable_id": 2,
@@ -51,13 +51,13 @@
    "solver": "solvable",
    "solver_nodes": 47,
    "max_score": 274,
-   "random_winrate": 0.943,
-   "random_avg_score": 148.2,
-   "random_avg_left": 0.1,
+   "random_winrate": 0.947,
+   "random_avg_score": 148.4,
+   "random_avg_left": 0.09,
    "greedy_winrate": 0.937,
    "greedy_avg_score": 162.1,
    "greedy_avg_left": 0.06,
-   "secs": 8.13
+   "secs": 7.44
   },
   {
    "stable_id": 3,
@@ -70,13 +70,13 @@
    "solver": "solvable",
    "solver_nodes": 67,
    "max_score": 252,
-   "random_winrate": 0.76,
+   "random_winrate": 0.763,
    "random_avg_score": 125.3,
-   "random_avg_left": 0.66,
+   "random_avg_left": 0.6,
    "greedy_winrate": 1.0,
    "greedy_avg_score": 160.0,
    "greedy_avg_left": 0.0,
-   "secs": 6.46
+   "secs": 5.39
   },
   {
    "stable_id": 4,
@@ -89,13 +89,13 @@
    "solver": "solvable",
    "solver_nodes": 47,
    "max_score": 262,
-   "random_winrate": 0.57,
-   "random_avg_score": 125.1,
-   "random_avg_left": 1.13,
-   "greedy_winrate": 0.847,
-   "greedy_avg_score": 128.1,
-   "greedy_avg_left": 0.37,
-   "secs": 4.38
+   "random_winrate": 0.617,
+   "random_avg_score": 125.3,
+   "random_avg_left": 0.94,
+   "greedy_winrate": 0.833,
+   "greedy_avg_score": 127.2,
+   "greedy_avg_left": 0.42,
+   "secs": 4.09
   },
   {
    "stable_id": 5,
@@ -108,13 +108,13 @@
    "solver": "solvable",
    "solver_nodes": 78656,
    "max_score": 186,
-   "random_winrate": 0.073,
-   "random_avg_score": 89.6,
-   "random_avg_left": 2.27,
+   "random_winrate": 0.193,
+   "random_avg_score": 91.7,
+   "random_avg_left": 2.17,
    "greedy_winrate": 0.0,
-   "greedy_avg_score": 86.6,
-   "greedy_avg_left": 1.51,
-   "secs": 8.17
+   "greedy_avg_score": 86.7,
+   "greedy_avg_left": 1.53,
+   "secs": 6.84
   },
   {
    "stable_id": 6,
@@ -127,13 +127,13 @@
    "solver": "solvable",
    "solver_nodes": 144,
    "max_score": 448,
-   "random_winrate": 0.187,
-   "random_avg_score": 80.4,
-   "random_avg_left": 2.09,
-   "greedy_winrate": 0.57,
-   "greedy_avg_score": 111.8,
-   "greedy_avg_left": 0.51,
-   "secs": 8.95
+   "random_winrate": 0.273,
+   "random_avg_score": 81.9,
+   "random_avg_left": 2.15,
+   "greedy_winrate": 0.53,
+   "greedy_avg_score": 109.9,
+   "greedy_avg_left": 0.57,
+   "secs": 8.61
   },
   {
    "stable_id": 7,
@@ -146,13 +146,13 @@
    "solver": "solvable",
    "solver_nodes": 9247,
    "max_score": 234,
-   "random_winrate": 0.403,
-   "random_avg_score": 136.1,
-   "random_avg_left": 1.03,
-   "greedy_winrate": 0.483,
-   "greedy_avg_score": 162.0,
-   "greedy_avg_left": 1.03,
-   "secs": 6.91
+   "random_winrate": 0.483,
+   "random_avg_score": 139.0,
+   "random_avg_left": 0.74,
+   "greedy_winrate": 0.497,
+   "greedy_avg_score": 162.9,
+   "greedy_avg_left": 0.5,
+   "secs": 6.76
   },
   {
    "stable_id": 8,
@@ -165,13 +165,13 @@
    "solver": "solvable",
    "solver_nodes": 68,
    "max_score": 242,
-   "random_winrate": 0.283,
-   "random_avg_score": 131.8,
-   "random_avg_left": 2.06,
-   "greedy_winrate": 0.467,
-   "greedy_avg_score": 152.8,
-   "greedy_avg_left": 1.11,
-   "secs": 9.62
+   "random_winrate": 0.293,
+   "random_avg_score": 128.0,
+   "random_avg_left": 1.6,
+   "greedy_winrate": 0.533,
+   "greedy_avg_score": 156.4,
+   "greedy_avg_left": 0.67,
+   "secs": 9.47
   },
   {
    "stable_id": 9,
@@ -190,7 +190,7 @@
    "greedy_winrate": 1.0,
    "greedy_avg_score": 152.0,
    "greedy_avg_left": 0.0,
-   "secs": 7.36
+   "secs": 7.45
   },
   {
    "stable_id": 10,
@@ -209,7 +209,7 @@
    "greedy_winrate": 1.0,
    "greedy_avg_score": 118.9,
    "greedy_avg_left": 0.0,
-   "secs": 14.74
+   "secs": 14.89
   },
   {
    "stable_id": 11,
@@ -228,7 +228,7 @@
    "greedy_winrate": 1.0,
    "greedy_avg_score": 108.0,
    "greedy_avg_left": 0.0,
-   "secs": 16.57
+   "secs": 15.69
   },
   {
    "stable_id": 12,
@@ -247,7 +247,7 @@
    "greedy_winrate": 1.0,
    "greedy_avg_score": 124.0,
    "greedy_avg_left": 0.0,
-   "secs": 14.92
+   "secs": 18.36
   },
   {
    "stable_id": 13,
@@ -260,13 +260,13 @@
    "solver": "solvable",
    "solver_nodes": 1501,
    "max_score": null,
-   "random_winrate": 0.433,
-   "random_avg_score": 76.0,
-   "random_avg_left": 1.64,
+   "random_winrate": 0.417,
+   "random_avg_score": 75.2,
+   "random_avg_left": 1.66,
    "greedy_winrate": 1.0,
    "greedy_avg_score": 98.0,
    "greedy_avg_left": 0.0,
-   "secs": 13.46
+   "secs": 16.35
   },
   {
    "stable_id": 14,
@@ -279,13 +279,13 @@
    "solver": "solvable",
    "solver_nodes": 13277,
    "max_score": null,
-   "random_winrate": 0.213,
-   "random_avg_score": 108.5,
-   "random_avg_left": 2.18,
-   "greedy_winrate": 0.323,
-   "greedy_avg_score": 114.8,
-   "greedy_avg_left": 2.04,
-   "secs": 14.1
+   "random_winrate": 0.24,
+   "random_avg_score": 110.2,
+   "random_avg_left": 1.98,
+   "greedy_winrate": 0.33,
+   "greedy_avg_score": 115.0,
+   "greedy_avg_left": 2.0,
+   "secs": 17.74
   },
   {
    "stable_id": 15,
@@ -301,10 +301,10 @@
    "random_winrate": 0.93,
    "random_avg_score": 112.9,
    "random_avg_left": 0.07,
-   "greedy_winrate": 0.86,
-   "greedy_avg_score": 114.4,
-   "greedy_avg_left": 0.14,
-   "secs": 14.48
+   "greedy_winrate": 0.997,
+   "greedy_avg_score": 118.4,
+   "greedy_avg_left": 0.0,
+   "secs": 17.65
   },
   {
    "stable_id": 16,
@@ -317,13 +317,13 @@
    "solver": "solvable",
    "solver_nodes": 49,
    "max_score": null,
-   "random_winrate": 0.693,
-   "random_avg_score": 164.9,
-   "random_avg_left": 0.32,
+   "random_winrate": 0.773,
+   "random_avg_score": 168.0,
+   "random_avg_left": 0.23,
    "greedy_winrate": 1.0,
-   "greedy_avg_score": 222.0,
+   "greedy_avg_score": 222.2,
    "greedy_avg_left": 0.0,
-   "secs": 12.96
+   "secs": 17.28
   },
   {
    "stable_id": 17,
@@ -336,13 +336,13 @@
    "solver": "solvable",
    "solver_nodes": 49,
    "max_score": null,
-   "random_winrate": 0.507,
-   "random_avg_score": 108.1,
-   "random_avg_left": 0.94,
-   "greedy_winrate": 0.51,
-   "greedy_avg_score": 146.9,
-   "greedy_avg_left": 0.49,
-   "secs": 16.72
+   "random_winrate": 0.527,
+   "random_avg_score": 107.6,
+   "random_avg_left": 0.95,
+   "greedy_winrate": 1.0,
+   "greedy_avg_score": 160.9,
+   "greedy_avg_left": 0.0,
+   "secs": 18.03
   },
   {
    "stable_id": 18,
@@ -355,13 +355,13 @@
    "solver": "solvable",
    "solver_nodes": 90,
    "max_score": null,
-   "random_winrate": 0.61,
-   "random_avg_score": 122.6,
-   "random_avg_left": 0.4,
-   "greedy_winrate": 0.533,
-   "greedy_avg_score": 134.6,
-   "greedy_avg_left": 0.47,
-   "secs": 15.84
+   "random_winrate": 0.64,
+   "random_avg_score": 122.7,
+   "random_avg_left": 0.37,
+   "greedy_winrate": 0.607,
+   "greedy_avg_score": 132.0,
+   "greedy_avg_left": 0.39,
+   "secs": 15.52
   },
   {
    "stable_id": 19,
@@ -380,159 +380,159 @@
    "greedy_winrate": 1.0,
    "greedy_avg_score": 133.5,
    "greedy_avg_left": 0.0,
-   "secs": 14.06
+   "secs": 16.04
   },
   {
    "stable_id": 20,
    "shape": 2,
    "open": 12,
    "replay_win": true,
-   "replay_score": 376,
-   "fixture_score": 376,
+   "replay_score": 186,
+   "fixture_score": 186,
    "display_stop": 21,
    "solver": "solvable",
-   "solver_nodes": 44,
+   "solver_nodes": 46,
    "max_score": null,
-   "random_winrate": 0.57,
-   "random_avg_score": 129.3,
-   "random_avg_left": 0.56,
-   "greedy_winrate": 0.52,
-   "greedy_avg_score": 190.1,
-   "greedy_avg_left": 0.49,
-   "secs": 16.14
+   "random_winrate": 0.647,
+   "random_avg_score": 169.7,
+   "random_avg_left": 0.43,
+   "greedy_winrate": 0.743,
+   "greedy_avg_score": 185.4,
+   "greedy_avg_left": 0.26,
+   "secs": 18.12
   },
   {
    "stable_id": 21,
    "shape": 2,
    "open": 12,
    "replay_win": true,
-   "replay_score": 158,
-   "fixture_score": 158,
+   "replay_score": 196,
+   "fixture_score": 196,
    "display_stop": 22,
    "solver": "solvable",
-   "solver_nodes": 48,
+   "solver_nodes": 961,
    "max_score": null,
-   "random_winrate": 0.583,
-   "random_avg_score": 147.1,
-   "random_avg_left": 1.23,
-   "greedy_winrate": 1.0,
-   "greedy_avg_score": 186.3,
-   "greedy_avg_left": 0.0,
-   "secs": 19.04
+   "random_winrate": 0.517,
+   "random_avg_score": 168.5,
+   "random_avg_left": 1.18,
+   "greedy_winrate": 0.65,
+   "greedy_avg_score": 192.8,
+   "greedy_avg_left": 0.35,
+   "secs": 17.53
   },
   {
    "stable_id": 22,
    "shape": 2,
    "open": 12,
    "replay_win": true,
-   "replay_score": 128,
-   "fixture_score": 128,
+   "replay_score": 150,
+   "fixture_score": 150,
    "display_stop": 23,
    "solver": "solvable",
-   "solver_nodes": 61,
+   "solver_nodes": 50,
    "max_score": null,
-   "random_winrate": 0.463,
-   "random_avg_score": 123.0,
-   "random_avg_left": 1.69,
-   "greedy_winrate": 0.68,
-   "greedy_avg_score": 147.5,
-   "greedy_avg_left": 0.4,
-   "secs": 17.39
+   "random_winrate": 0.473,
+   "random_avg_score": 153.4,
+   "random_avg_left": 1.63,
+   "greedy_winrate": 0.753,
+   "greedy_avg_score": 184.7,
+   "greedy_avg_left": 0.45,
+   "secs": 16.08
   },
   {
    "stable_id": 23,
    "shape": 2,
    "open": 12,
    "replay_win": true,
-   "replay_score": 212,
-   "fixture_score": 212,
+   "replay_score": 186,
+   "fixture_score": 186,
    "display_stop": 24,
    "solver": "solvable",
-   "solver_nodes": 150488,
+   "solver_nodes": 44,
    "max_score": null,
-   "random_winrate": 0.527,
-   "random_avg_score": 155.6,
-   "random_avg_left": 1.26,
-   "greedy_winrate": 1.0,
-   "greedy_avg_score": 172.0,
-   "greedy_avg_left": 0.0,
-   "secs": 18.01
+   "random_winrate": 0.47,
+   "random_avg_score": 128.8,
+   "random_avg_left": 1.72,
+   "greedy_winrate": 0.593,
+   "greedy_avg_score": 157.5,
+   "greedy_avg_left": 1.07,
+   "secs": 16.47
   },
   {
    "stable_id": 24,
    "shape": 2,
    "open": 12,
    "replay_win": true,
-   "replay_score": 236,
-   "fixture_score": 236,
+   "replay_score": 152,
+   "fixture_score": 152,
    "display_stop": 25,
    "solver": "solvable",
-   "solver_nodes": 78,
+   "solver_nodes": 184,
    "max_score": null,
-   "random_winrate": 0.5,
-   "random_avg_score": 210.1,
-   "random_avg_left": 0.82,
-   "greedy_winrate": 1.0,
-   "greedy_avg_score": 176.0,
-   "greedy_avg_left": 0.0,
-   "secs": 15.31
+   "random_winrate": 0.663,
+   "random_avg_score": 147.6,
+   "random_avg_left": 0.59,
+   "greedy_winrate": 0.38,
+   "greedy_avg_score": 132.1,
+   "greedy_avg_left": 0.62,
+   "secs": 17.19
   },
   {
    "stable_id": 25,
    "shape": 2,
    "open": 12,
    "replay_win": true,
-   "replay_score": 146,
-   "fixture_score": 146,
+   "replay_score": 194,
+   "fixture_score": 194,
    "display_stop": 26,
    "solver": "solvable",
-   "solver_nodes": 2455,
+   "solver_nodes": 3356,
    "max_score": null,
-   "random_winrate": 0.443,
-   "random_avg_score": 133.7,
-   "random_avg_left": 1.03,
-   "greedy_winrate": 1.0,
-   "greedy_avg_score": 248.0,
-   "greedy_avg_left": 0.0,
-   "secs": 17.46
+   "random_winrate": 0.413,
+   "random_avg_score": 130.9,
+   "random_avg_left": 1.74,
+   "greedy_winrate": 0.687,
+   "greedy_avg_score": 155.8,
+   "greedy_avg_left": 0.62,
+   "secs": 17.0
   },
   {
    "stable_id": 26,
    "shape": 2,
    "open": 12,
    "replay_win": true,
-   "replay_score": 258,
-   "fixture_score": 258,
+   "replay_score": 136,
+   "fixture_score": 136,
    "display_stop": 27,
    "solver": "solvable",
-   "solver_nodes": 448,
-   "max_score": 290,
-   "random_winrate": 0.297,
-   "random_avg_score": 125.1,
-   "random_avg_left": 1.88,
-   "greedy_winrate": 0.7,
-   "greedy_avg_score": 135.2,
-   "greedy_avg_left": 2.1,
-   "secs": 15.63
+   "solver_nodes": 2535,
+   "max_score": null,
+   "random_winrate": 0.35,
+   "random_avg_score": 141.0,
+   "random_avg_left": 1.0,
+   "greedy_winrate": 0.633,
+   "greedy_avg_score": 186.8,
+   "greedy_avg_left": 0.47,
+   "secs": 17.21
   },
   {
    "stable_id": 27,
    "shape": 2,
    "open": 12,
    "replay_win": true,
-   "replay_score": 138,
-   "fixture_score": 138,
+   "replay_score": 130,
+   "fixture_score": 130,
    "display_stop": 28,
    "solver": "solvable",
-   "solver_nodes": 1088,
+   "solver_nodes": 393467,
    "max_score": null,
-   "random_winrate": 0.34,
-   "random_avg_score": 130.2,
-   "random_avg_left": 1.41,
-   "greedy_winrate": 0.43,
-   "greedy_avg_score": 135.7,
-   "greedy_avg_left": 0.89,
-   "secs": 16.97
+   "random_winrate": 0.307,
+   "random_avg_score": 136.3,
+   "random_avg_left": 1.74,
+   "greedy_winrate": 1.0,
+   "greedy_avg_score": 154.3,
+   "greedy_avg_left": 0.0,
+   "secs": 19.64
   },
   {
    "stable_id": 28,
@@ -545,32 +545,32 @@
    "solver": "solvable",
    "solver_nodes": 47,
    "max_score": null,
-   "random_winrate": 0.287,
-   "random_avg_score": 124.1,
-   "random_avg_left": 1.63,
-   "greedy_winrate": 0.28,
-   "greedy_avg_score": 138.3,
-   "greedy_avg_left": 1.33,
-   "secs": 16.35
+   "random_winrate": 0.35,
+   "random_avg_score": 127.8,
+   "random_avg_left": 1.36,
+   "greedy_winrate": 0.257,
+   "greedy_avg_score": 133.6,
+   "greedy_avg_left": 1.3,
+   "secs": 16.2
   },
   {
    "stable_id": 29,
    "shape": 2,
    "open": 12,
    "replay_win": true,
-   "replay_score": 160,
-   "fixture_score": 160,
+   "replay_score": 134,
+   "fixture_score": 134,
    "display_stop": 30,
    "solver": "solvable",
-   "solver_nodes": 50,
-   "max_score": 362,
-   "random_winrate": 0.223,
+   "solver_nodes": 53972,
+   "max_score": null,
+   "random_winrate": 0.29,
    "random_avg_score": 137.2,
-   "random_avg_left": 2.37,
-   "greedy_winrate": 0.51,
-   "greedy_avg_score": 143.0,
-   "greedy_avg_left": 1.96,
-   "secs": 17.29
+   "random_avg_left": 1.96,
+   "greedy_winrate": 0.707,
+   "greedy_avg_score": 155.5,
+   "greedy_avg_left": 0.51,
+   "secs": 17.24
   },
   {
    "stable_id": 30,
@@ -583,32 +583,32 @@
    "solver": "solvable",
    "solver_nodes": 1447,
    "max_score": 324,
-   "random_winrate": 0.263,
-   "random_avg_score": 112.1,
-   "random_avg_left": 2.47,
-   "greedy_winrate": 0.71,
-   "greedy_avg_score": 142.0,
-   "greedy_avg_left": 0.35,
-   "secs": 16.23
+   "random_winrate": 0.32,
+   "random_avg_score": 113.3,
+   "random_avg_left": 2.44,
+   "greedy_winrate": 0.65,
+   "greedy_avg_score": 139.9,
+   "greedy_avg_left": 0.43,
+   "secs": 14.22
   },
   {
    "stable_id": 31,
    "shape": 3,
    "open": 9,
    "replay_win": true,
-   "replay_score": 162,
-   "fixture_score": 162,
+   "replay_score": 142,
+   "fixture_score": 142,
    "display_stop": 32,
    "solver": "solvable",
-   "solver_nodes": 14967,
-   "max_score": 220,
-   "random_winrate": 0.33,
-   "random_avg_score": 110.6,
-   "random_avg_left": 1.37,
-   "greedy_winrate": 0.473,
-   "greedy_avg_score": 126.0,
-   "greedy_avg_left": 1.05,
-   "secs": 17.29
+   "solver_nodes": 4604,
+   "max_score": 270,
+   "random_winrate": 0.333,
+   "random_avg_score": 136.1,
+   "random_avg_left": 1.5,
+   "greedy_winrate": 0.0,
+   "greedy_avg_score": 107.7,
+   "greedy_avg_left": 3.88,
+   "secs": 8.3
   },
   {
    "stable_id": 32,
@@ -621,32 +621,32 @@
    "solver": "solvable",
    "solver_nodes": 82487,
    "max_score": 172,
-   "random_winrate": 0.25,
-   "random_avg_score": 88.7,
-   "random_avg_left": 2.68,
-   "greedy_winrate": 0.0,
-   "greedy_avg_score": 125.0,
-   "greedy_avg_left": 1.0,
-   "secs": 9.0
+   "random_winrate": 0.277,
+   "random_avg_score": 89.4,
+   "random_avg_left": 2.63,
+   "greedy_winrate": 1.0,
+   "greedy_avg_score": 160.0,
+   "greedy_avg_left": 0.0,
+   "secs": 8.35
   },
   {
    "stable_id": 33,
    "shape": 3,
    "open": 9,
    "replay_win": true,
-   "replay_score": 136,
-   "fixture_score": 136,
+   "replay_score": 166,
+   "fixture_score": 166,
    "display_stop": 34,
    "solver": "solvable",
-   "solver_nodes": 49,
-   "max_score": 356,
-   "random_winrate": 0.263,
-   "random_avg_score": 123.6,
-   "random_avg_left": 2.53,
-   "greedy_winrate": 0.483,
-   "greedy_avg_score": 148.7,
-   "greedy_avg_left": 2.07,
-   "secs": 4.4
+   "solver_nodes": 75278,
+   "max_score": 296,
+   "random_winrate": 0.247,
+   "random_avg_score": 108.8,
+   "random_avg_left": 3.6,
+   "greedy_winrate": 1.0,
+   "greedy_avg_score": 184.0,
+   "greedy_avg_left": 0.0,
+   "secs": 7.52
   },
   {
    "stable_id": 34,
@@ -659,13 +659,13 @@
    "solver": "solvable",
    "solver_nodes": 50,
    "max_score": 276,
-   "random_winrate": 0.853,
-   "random_avg_score": 132.1,
-   "random_avg_left": 0.21,
+   "random_winrate": 0.877,
+   "random_avg_score": 133.3,
+   "random_avg_left": 0.18,
    "greedy_winrate": 1.0,
    "greedy_avg_score": 136.9,
    "greedy_avg_left": 0.0,
-   "secs": 17.05
+   "secs": 15.89
   },
   {
    "stable_id": 35,
@@ -678,13 +678,13 @@
    "solver": "solvable",
    "solver_nodes": 3462,
    "max_score": null,
-   "random_winrate": 0.3,
-   "random_avg_score": 102.1,
-   "random_avg_left": 1.54,
+   "random_winrate": 0.303,
+   "random_avg_score": 101.9,
+   "random_avg_left": 1.53,
    "greedy_winrate": 1.0,
    "greedy_avg_score": 128.0,
    "greedy_avg_left": 0.0,
-   "secs": 16.35
+   "secs": 16.47
   },
   {
    "stable_id": 36,
@@ -697,51 +697,51 @@
    "solver": "solvable",
    "solver_nodes": 4977,
    "max_score": 344,
-   "random_winrate": 0.473,
-   "random_avg_score": 150.6,
-   "random_avg_left": 0.83,
-   "greedy_winrate": 0.703,
+   "random_winrate": 0.583,
+   "random_avg_score": 155.7,
+   "random_avg_left": 0.79,
+   "greedy_winrate": 0.713,
    "greedy_avg_score": 179.0,
-   "greedy_avg_left": 0.46,
-   "secs": 15.4
+   "greedy_avg_left": 0.44,
+   "secs": 14.54
   },
   {
    "stable_id": 37,
    "shape": 3,
    "open": 9,
    "replay_win": true,
-   "replay_score": 164,
-   "fixture_score": 164,
+   "replay_score": 168,
+   "fixture_score": 168,
    "display_stop": 38,
    "solver": "solvable",
-   "solver_nodes": 13126,
-   "max_score": 324,
-   "random_winrate": 0.273,
-   "random_avg_score": 138.0,
-   "random_avg_left": 0.88,
-   "greedy_winrate": 0.85,
-   "greedy_avg_score": 200.2,
-   "greedy_avg_left": 0.15,
-   "secs": 15.18
+   "solver_nodes": 12449,
+   "max_score": 238,
+   "random_winrate": 0.223,
+   "random_avg_score": 134.2,
+   "random_avg_left": 1.36,
+   "greedy_winrate": 0.373,
+   "greedy_avg_score": 143.1,
+   "greedy_avg_left": 0.63,
+   "secs": 6.82
   },
   {
    "stable_id": 38,
    "shape": 3,
    "open": 9,
    "replay_win": true,
-   "replay_score": 244,
-   "fixture_score": 244,
+   "replay_score": 126,
+   "fixture_score": 126,
    "display_stop": 39,
    "solver": "solvable",
-   "solver_nodes": 13940,
-   "max_score": 348,
-   "random_winrate": 0.29,
-   "random_avg_score": 110.6,
-   "random_avg_left": 2.78,
-   "greedy_winrate": 1.0,
-   "greedy_avg_score": 148.7,
-   "greedy_avg_left": 0.0,
-   "secs": 11.04
+   "solver_nodes": 314,
+   "max_score": 280,
+   "random_winrate": 0.293,
+   "random_avg_score": 139.8,
+   "random_avg_left": 1.48,
+   "greedy_winrate": 0.213,
+   "greedy_avg_score": 135.5,
+   "greedy_avg_left": 2.39,
+   "secs": 10.27
   },
   {
    "stable_id": 39,
@@ -754,13 +754,13 @@
    "solver": "solvable",
    "solver_nodes": 169,
    "max_score": 242,
-   "random_winrate": 0.347,
-   "random_avg_score": 102.2,
-   "random_avg_left": 2.62,
+   "random_winrate": 0.37,
+   "random_avg_score": 103.0,
+   "random_avg_left": 2.72,
    "greedy_winrate": 1.0,
    "greedy_avg_score": 134.0,
    "greedy_avg_left": 0.0,
-   "secs": 9.5
+   "secs": 10.03
   }
  ],
  "problems": [],
@@ -768,13 +768,13 @@
   [
    1,
    0,
-   0.807,
+   0.87,
    1.0
   ],
   [
    2,
    2,
-   0.943,
+   0.947,
    0.937
   ],
   [
@@ -786,7 +786,7 @@
   [
    4,
    3,
-   0.76,
+   0.763,
    1.0
   ],
   [
@@ -798,31 +798,31 @@
   [
    6,
    4,
-   0.57,
-   0.847
+   0.617,
+   0.833
   ],
   [
    7,
    7,
-   0.403,
-   0.483
+   0.483,
+   0.497
   ],
   [
    8,
    8,
-   0.283,
-   0.467
+   0.293,
+   0.533
   ],
   [
    9,
    6,
-   0.187,
-   0.57
+   0.273,
+   0.53
   ],
   [
    10,
    5,
-   0.073,
+   0.193,
    0.0
   ],
   [
@@ -846,38 +846,38 @@
   [
    14,
    13,
-   0.433,
+   0.417,
    1.0
   ],
   [
    15,
    14,
-   0.213,
-   0.323
+   0.24,
+   0.33
   ],
   [
    16,
    15,
    0.93,
-   0.86
+   0.997
   ],
   [
    17,
    16,
-   0.693,
+   0.773,
    1.0
   ],
   [
    18,
    17,
-   0.507,
-   0.51
+   0.527,
+   1.0
   ],
   [
    19,
    18,
-   0.61,
-   0.533
+   0.64,
+   0.607
   ],
   [
    20,
@@ -888,121 +888,121 @@
   [
    21,
    20,
-   0.57,
-   0.52
+   0.647,
+   0.743
   ],
   [
    22,
    21,
-   0.583,
-   1.0
+   0.517,
+   0.65
   ],
   [
    23,
    22,
-   0.463,
-   0.68
+   0.473,
+   0.753
   ],
   [
    24,
    23,
-   0.527,
-   1.0
+   0.47,
+   0.593
   ],
   [
    25,
    24,
-   0.5,
-   1.0
+   0.663,
+   0.38
   ],
   [
    26,
    25,
-   0.443,
-   1.0
+   0.413,
+   0.687
   ],
   [
    27,
    26,
-   0.297,
-   0.7
+   0.35,
+   0.633
   ],
   [
    28,
    27,
-   0.34,
-   0.43
+   0.307,
+   1.0
   ],
   [
    29,
    28,
-   0.287,
-   0.28
+   0.35,
+   0.257
   ],
   [
    30,
    29,
-   0.223,
-   0.51
+   0.29,
+   0.707
   ],
   [
    31,
    30,
-   0.263,
-   0.71
+   0.32,
+   0.65
   ],
   [
    32,
    31,
-   0.33,
-   0.473
+   0.333,
+   0.0
   ],
   [
    33,
    32,
-   0.25,
-   0.0
+   0.277,
+   1.0
   ],
   [
    34,
    33,
-   0.263,
-   0.483
+   0.247,
+   1.0
   ],
   [
    35,
    34,
-   0.853,
+   0.877,
    1.0
   ],
   [
    36,
    35,
-   0.3,
+   0.303,
    1.0
   ],
   [
    37,
    36,
-   0.473,
-   0.703
+   0.583,
+   0.713
   ],
   [
    38,
    37,
-   0.273,
-   0.85
+   0.223,
+   0.373
   ],
   [
    39,
    38,
-   0.29,
-   1.0
+   0.293,
+   0.213
   ],
   [
    40,
    39,
-   0.347,
+   0.37,
    1.0
   ]
  ]
