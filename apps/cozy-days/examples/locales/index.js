@@ -3,6 +3,8 @@ import ja from './ja.js';
 import ko from './ko.js';
 import europe from './europe.js';
 export const translations={ar,ja,ko,...europe};
+const musicNames={ar:'موسيقى الخلفية',ja:'BGM',ko:'배경 음악',de:'Hintergrundmusik',fr:'Musique de fond',es:'Música de fondo',it:'Musica di sottofondo','pt-BR':'Música de fundo'};
+for(const [locale,name] of Object.entries(musicNames))translations[locale].music=name;
 export const languageOptions=[['zh-CN','简体中文'],['zh-TW','繁體中文'],['en','English'],['ja','日本語'],['ko','한국어'],['de','Deutsch'],['fr','Français'],['es','Español'],['it','Italiano'],['pt-BR','Português (Brasil)'],['ar','العربية']];
 export function supportedLocale(tags=[]){
  for(const tag of tags){

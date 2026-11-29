@@ -1,5 +1,21 @@
 {
   "inputs": {
+    "src/background-music.js": {
+      "bytes": 3995,
+      "imports": [],
+      "format": "esm"
+    },
+    "examples/music.js": {
+      "bytes": 1052,
+      "imports": [
+        {
+          "path": "src/background-music.js",
+          "kind": "import-statement",
+          "original": "../src/background-music.js"
+        }
+      ],
+      "format": "esm"
+    },
     "examples/locales/ar.js": {
       "bytes": 8783,
       "imports": [],
@@ -21,7 +37,7 @@
       "format": "esm"
     },
     "examples/locales/index.js": {
-      "bytes": 845,
+      "bytes": 1131,
       "imports": [
         {
           "path": "examples/locales/ar.js",
@@ -373,7 +389,7 @@
       "format": "esm"
     },
     "examples/strings.js?v=0.2.0-2": {
-      "bytes": 19564,
+      "bytes": 19635,
       "imports": [
         {
           "path": "examples/locales/merits.js",
@@ -421,7 +437,7 @@
       "format": "esm"
     },
     "examples/strings.js": {
-      "bytes": 19564,
+      "bytes": 19635,
       "imports": [
         {
           "path": "examples/locales/merits.js",
@@ -7959,8 +7975,13 @@
       "format": "esm"
     },
     "examples/play.js": {
-      "bytes": 41263,
+      "bytes": 41427,
       "imports": [
+        {
+          "path": "examples/music.js",
+          "kind": "import-statement",
+          "original": "./music.js"
+        },
         {
           "path": "examples/locales/index.js",
           "kind": "import-statement",
@@ -8046,13 +8067,13 @@
     }
   },
   "outputs": {
-    "build/game-MKYJIARU.js.LEGAL.txt": {
+    "build/game-KRY7WFL4.js.LEGAL.txt": {
       "imports": [],
       "exports": [],
       "inputs": {},
       "bytes": 5061
     },
-    "build/game-MKYJIARU.js": {
+    "build/game-KRY7WFL4.js": {
       "imports": [
         {
           "path": "build/shared-GLU3AG2U.js",
@@ -8108,6 +8129,12 @@
         "../../../../research/sorting-engine/node_modules/.pnpm/use-sync-external-store@1.7.0_react@19.3.1/node_modules/use-sync-external-store/shim/with-selector.js": {
           "bytesInOutput": 52
         },
+        "src/background-music.js": {
+          "bytesInOutput": 2539
+        },
+        "examples/music.js": {
+          "bytesInOutput": 684
+        },
         "examples/locales/ar.js": {
           "bytesInOutput": 21021
         },
@@ -8121,7 +8148,7 @@
           "bytesInOutput": 28498
         },
         "examples/locales/index.js": {
-          "bytesInOutput": 630
+          "bytesInOutput": 934
         },
         "src/game-center.js": {
           "bytesInOutput": 904
@@ -8214,7 +8241,7 @@
           "bytesInOutput": 4484
         },
         "examples/strings.js?v=0.2.0-2": {
-          "bytesInOutput": 26756
+          "bytesInOutput": 26845
         },
         "src/view.js": {
           "bytesInOutput": 1258
@@ -8223,7 +8250,7 @@
           "bytesInOutput": 301
         },
         "examples/strings.js": {
-          "bytesInOutput": 24767
+          "bytesInOutput": 24856
         },
         "src/room-frame.js": {
           "bytesInOutput": 347
@@ -8235,7 +8262,7 @@
           "bytesInOutput": 169507
         },
         "../../../../research/sorting-engine/node_modules/.pnpm/three@0.187.0/node_modules/three/build/three.module.js": {
-          "bytesInOutput": 366954
+          "bytesInOutput": 366980
         },
         "../../../../research/sorting-engine/node_modules/.pnpm/three@0.187.0/node_modules/three/build/three.core.js": {
           "bytesInOutput": 383662
@@ -8391,10 +8418,10 @@
           "bytesInOutput": 8148
         },
         "examples/play.js": {
-          "bytesInOutput": 24953
+          "bytesInOutput": 25015
         }
       },
-      "bytes": 2943974
+      "bytes": 2947767
     },
     "build/shared-J56UDQZX.js": {
       "imports": [

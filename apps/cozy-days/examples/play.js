@@ -1,3 +1,4 @@
+import {updateMusic,setMusicScene} from './music.js';
 import {languageOptions,supportedLocale,directionFor} from './locales/index.js';
 import { createGameCenterBridge,starScore } from '../src/game-center.js';
 import { loadFailureKey } from '../src/load-failure.js';
@@ -819,6 +820,7 @@ async function rankingsScreen() {
 async function renderCurrent() {
   if (view === 'game' && game.inspect().result && !game.inspect().player.attempt) view = 'result';
   byId('app').dataset.view = view;
+  setMusicScene(view);
   if (view === 'home') home();
   else if (view === 'game') makeGame();
   else if (view === 'result') resultScreen();
@@ -899,6 +901,7 @@ function openSettings() {
   label.append(language);
   box.append(label);
   for (const [key, title, inverted] of [
+      ['sorting-music', 'music', false],
       ['sorting-sound', 'sound', false],
       ['sorting-haptics', 'haptics', false],
       ['sorting-flash', 'reduceFlash', true],
@@ -910,6 +913,7 @@ function openSettings() {
     input.checked = inverted ? localStorage.getItem(key) === 'off' : key==='sorting-haptics' ? localStorage.getItem(key)==='on' : localStorage.getItem(key) !== 'off';
     input.onchange = () => {
       localStorage.setItem(key, (inverted ? !input.checked : input.checked) ? 'on' : 'off');
+      if(key==='sorting-music')updateMusic();
       document.documentElement.dataset.motion = localStorage.getItem('sorting-motion') ?? 'on';
       document.documentElement.dataset.flash = localStorage.getItem('sorting-flash') ?? 'on';
       if (!motionAllowed()) cleanupFeedback();
