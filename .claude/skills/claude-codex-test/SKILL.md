@@ -367,6 +367,7 @@ Claude 獨立重做一遍，不採信 Codex 的自評結論：
 `RELEASE-CHECKLIST.md` 每個平台一節，每項寫「已完成／待用戶／未做」：
 
 - **App Store**（Claude 在 App Store Connect 建立和填寫，分工見第八節）：GEO 八條（第八之一節）、App 記錄、年齡分級、隱私標籤、截圖、描述與關鍵詞（不提原版遊戲名）、內購商品與審核截圖、審核備註、4.3 重複內容自查。
+  - **隱私政策網址只能用 `https://256btc.com/privacy/<app>/`，不允許用 GitHub 網址**（用戶 2026-11-29 定；Cozy Days 送審時先填了 GitHub 連結，被要求改掉）。支援網址用 `https://256btc.com/support/`。做法：頁面寫成 `privacy/<app>/index.html`（照 `privacy/groovelens/index.html` 的樣式）推到公開倉 `noobclaw/laura`；請用戶打開伺服器，在伺服器上用 `curl` 從 `raw.githubusercontent.com` 落到 `/www/wwwroot/256btc.com/privacy/<app>/index.html`；**在瀏覽器實際打開 256btc 網址確認不是 404，之後才把網址填進 App Store Connect、才送審**。頁面還沒部署就不送審，不拿別的網址頂替。
 - **Google Play**：商店資訊、內容分級問卷、數據安全表單、目標 API 等級、簽名、內購商品、測試軌道。
 - **Steam**：商店頁、定價、成就、截圖與預告片、構建上傳、評審。
 
