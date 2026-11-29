@@ -17,5 +17,5 @@ export function localizedMerit(key,locale){
  const index=languages.indexOf(locale);if(index<0)return null;
  const numbered=/^(shipping|sorting|stage|perfect|unaided|days)-(\d+)$/.exec(key);
  const text=templates[numbered?.[1]??key]?.[index];
- return text?.replace('{n}',numbered?.[2]??'')??null;
+ return text?.replace('{n}',numbered?new Intl.NumberFormat(locale).format(Number(numbered[2])):'')??null;
 }

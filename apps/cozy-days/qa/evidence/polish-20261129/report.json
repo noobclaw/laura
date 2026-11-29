@@ -1,0 +1,966 @@
+{
+  "edition": "neighborhood-5",
+  "cleared": 160,
+  "stages": [
+    {
+      "stage": 1,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 2,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 3,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 4,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 5,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 6,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 7,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 8,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 9,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 10,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 11,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 12,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 13,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 14,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 15,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 16,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 17,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 18,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 19,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 20,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 21,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 22,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 23,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 24,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 25,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 26,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 27,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 28,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 29,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 30,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 31,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 32,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 33,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 34,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 35,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 36,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 37,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 38,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 39,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 40,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 41,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 42,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 43,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 44,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 45,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 46,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 47,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 48,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 49,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 50,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 51,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 52,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 53,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 54,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 55,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 56,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 57,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 58,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 59,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 60,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 61,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 62,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 63,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 64,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 65,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 66,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "live"
+    },
+    {
+      "stage": 67,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 68,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 69,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 70,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 71,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 72,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 73,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 74,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 75,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 76,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 77,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 78,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 79,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 80,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 81,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 82,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 83,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 84,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 85,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 86,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 87,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 88,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 89,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 90,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 91,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 92,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 93,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 94,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 95,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 96,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 97,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 98,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 99,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 100,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 101,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 102,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "live"
+    },
+    {
+      "stage": 103,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 104,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 105,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 106,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 107,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 108,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 109,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 110,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 111,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 112,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 113,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 114,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 115,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 116,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 117,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 118,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 119,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 120,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 121,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 122,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 123,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 124,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "live"
+    },
+    {
+      "stage": 125,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 126,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 127,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 128,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 129,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 130,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 131,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 132,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 133,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 134,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 135,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 136,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 137,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 138,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 139,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 140,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 141,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 142,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 143,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 144,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 145,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 146,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 147,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 148,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 149,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 150,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 151,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 152,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 153,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 154,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 155,
+      "phase": "done",
+      "newSolution": true,
+      "originalPhase": "lost"
+    },
+    {
+      "stage": 156,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 157,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 158,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 159,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    },
+    {
+      "stage": 160,
+      "phase": "done",
+      "newSolution": false,
+      "originalPhase": "done"
+    }
+  ]
+}

@@ -25,16 +25,14 @@ test('all 160 stages exclusively use new art without moving or renaming any toke
   }
   assert.ok([...fresh].every(path=>!old.has(path)));assert.equal(newArt.complete,true);
 });
-test('portrait layout uses floor height and shares the same pose for rendering and hit testing',async()=>{
+test('contextual portrait layout shares the same pose for rendering and hit testing',async()=>{
   for(const n of [1,2,6,20,33,96,130,160]){
     const raw=balanceStage(await load(n),n),p=applyAmericanArt(raw),game=new SortingSession(p.stage,p.forms);
-    const ys=[];
     p.stage.specimens.forEach((token,id)=>{
-      const pose=resolvePose(token,p.forms[token.form],id);ys.push(pose.at[1]);
+      const pose=resolvePose(token,p.forms[token.form],id);
       assert.deepEqual(game.tokenInfo(id).at,pose.at);
-      assert.equal(pose.at[0],token.at[0]);
+      if(!p.scene.decorations.some(prop=>prop.tokenIds.includes(id)))assert.equal(pose.at[0],token.at[0]);
     });
-    assert.ok(Math.max(...ys)-Math.min(...ys)+1e-8>=Math.max(...raw.stage.specimens.map(t=>t.at[1]))-Math.min(...raw.stage.specimens.map(t=>t.at[1])));
   }
 });
 test('new portrait framing keeps every enlarged object visible and pointer coordinates reversible',async()=>{

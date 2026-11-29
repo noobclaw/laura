@@ -566,7 +566,7 @@ function showSignals(signals = []) {
         size: r.width
       };
     }
-    fly(game.payload.scene.sprites[token.form], from, target);
+    fly(game.payload.scene.sprites[token.form],from,target,{correct:signal.kind==='boardDelivered'});
     board?.burst(signal.tokenId, signals.some(item => item.kind === 'bayCompleted'));
     const material=/glass|bottle|metal|key|can|coin|tool/i.test(requestLabel(token.group,'en'))?'metal':'soft';
     sound('pickup',material);
@@ -689,7 +689,7 @@ function albumScreen() {
       node.disabled = !collected;
       const image = collected ? photoImage(serial) : el('div', 'photo-image');
       if (!collected) image.append(icon('lock'));
-      node.append(image, el('span', '', `${t('photo', { n: serial })}${collected && !collected.read ? ' · NEW' : ''}`));
+      node.append(image, el('span', '', t(collected&&!collected.read?'newPhoto':'photo',{n:serial})));
       grid.append(node);
     }
     content.append(grid);
@@ -734,7 +734,7 @@ function standingTable(rows, scoreKey = 'score') {
   const body = el('tbody');
   rows.forEach(row => {
     const tr = el('tr', row.self ? 'self' : '');
-    tr.append(el('td', '', String(row.position ?? row.rank)), el('td', '', row.self ? t('you') : `Neighbor ${String(row.identity ?? row.id).padStart(4, '0')}`), el('td', '', String(row[scoreKey])));
+    tr.append(el('td', '', String(row.position ?? row.rank)), el('td', '', row.self ? t('you') : `${t('player')} \u2068${String(row.identity ?? row.id).padStart(4, '0')}\u2069`), el('td', '', String(row[scoreKey])));
     body.append(tr);
   });
   table.append(body);
@@ -868,7 +868,7 @@ function openShop(kind) {
     const items = el('div', 'product-contents');
     for (const [tool, count] of Object.entries(item.contents)) {
       const row = el('div', 'product-item');
-      row.append(icon(tool === 'stamina' ? 'heart' : ['bay', 'tray'].includes(tool) ? 'sweep' : tool), el('span', '', `${t(tool==='stamina'?'powerName':tool)} × ${count}`));
+      row.append(icon(tool === 'stamina' ? 'heart' : ['bay', 'tray'].includes(tool) ? 'sweep' : tool), el('span', '', `${t(tool==='stamina'?'powerName':tool==='bay'?'request':tool)} × ${count}`));
       items.append(row);
     }
     card.append(items);

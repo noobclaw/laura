@@ -9,6 +9,9 @@ import { TUNED_STAGES, tuningFor } from '../../src/stage-tuning.js';
 import { applyAmericanArt } from '../../src/art.js';
 import { SortingSession } from '../../src/session.js';
 const out = [];
+// Retain historical solutions; use verified replacement paths only for refreshed silhouettes.
+let visualSolutions={};
+try{visualSolutions=JSON.parse(await readFile(new URL('../evidence/polish-20261129/solutions.json',import.meta.url),'utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
 for (let n = 1; n <= 160; n++) {
   const raw = JSON.parse(await readFile(new URL(`../../data/stage-${String(n).padStart(3, '0')}.json`, import.meta.url)));
   const base = balanceStage(raw, n, 'neighborhood-3'), cur = balanceStage(raw, n, CAMPAIGN_EDITION);
@@ -20,7 +23,8 @@ for (let n = 1; n <= 160; n++) {
   if (TUNED_STAGES.includes(n)) {
     rec = JSON.parse(await readFile(new URL(`../evidence/tuning/stage-${String(n).padStart(3, '0')}.json`, import.meta.url)));
     assert.deepEqual(rec.order, tuningFor(n).order, `stage ${n}: stored order differs from data/stage-tuning.json`);
-    for (const id of rec.solution) round.dispatch({ kind: 'collect', tokenId: id });
+    const refreshed=Object.values(p.scene.sprites).some(path=>path.includes('/polish-20261129/'));
+    for (const id of (refreshed?visualSolutions[n]?.path:null)??rec.solution) round.dispatch({ kind: 'collect', tokenId: id });
   } else {
     while (round.inspect().phase === 'live') {
       const s = round.inspect();

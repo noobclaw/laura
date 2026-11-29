@@ -1,7 +1,9 @@
 import manifest from '../presentation/american-v1/manifest.json' with { type: 'json' };
-import { frameFor } from './view.js';
+import { frameFor,playFrameFor } from './view.js';
 import { rectangularEnvelope } from './spatial.js';
 import { requestLabel } from './requests.js';
+import { FLOOR_ROWS } from './room-frame.js';
+import { sceneFurniture } from './scene-furniture.js';
 
 export const ART_EDITION = 'american-v1';
 export const newArt = manifest;
@@ -73,6 +75,9 @@ export function applyAmericanArt(payload) {
   });
   frame.extent[1]=Math.max(frame.extent[1],...boxes.map(box=>2*Math.max(frame.center[1]-box.bottom,box.top-frame.center[1])+36));
   const room=roomFor(payload);
-  return {...payload,forms,scene:{...payload.scene,background:manifest.rooms[room].path,sprites,
-    artEdition:ART_EDITION,worldFrame:frame,room}};
+  const result={...payload,forms,scene:{...payload.scene,background:manifest.rooms[room].path,sprites,
+    artEdition:ART_EDITION,worldFrame:frame,room,floorTop:Math.max(...boxes.map(box=>box.top)),floorBoundary:FLOOR_ROWS[room]/1448}};
+  result.scene.decorations=sceneFurniture(result,room,playFrameFor(result));
+  result.scene.floorTop=Math.max(...result.stage.specimens.map((raw,id)=>rectangularEnvelope(forms[raw.form].extent,{...raw,at:forms[raw.form].locations[id]}).top),...result.scene.decorations.map(prop=>prop.at[1]+prop.extent[1]/2));
+  return result;
 }

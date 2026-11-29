@@ -14,7 +14,9 @@ const meta = JSON.parse(await readFile('build/metafile.json', 'utf8')),
   packages = new Map();
 const bundled = new Set(Object.values(meta.outputs).flatMap(output => Object.entries(output.inputs ?? {}).filter(([, v]) => v.bytesInOutput > 0).map(([path]) => path)));
 for (const input of bundled) {
-  if (!input.startsWith('node_modules/')) continue;
+  // esbuild resolves symlinked workspaces to paths outside this app. Those
+  // packages still ship in the bundle and must retain their licence notices.
+  if (!/(^|\/)node_modules\//.test(input)) continue;
   let root = dirname(input);
   while (root !== '.') {
     try {
@@ -49,6 +51,7 @@ for (const input of bundled) {
     notices
   });
 }
+if(bundled.size && !packages.size)throw new Error('No dependency licences found for a non-empty bundle');
 const values = [...packages.values()].sort((a, b) => a.name.localeCompare(b.name));
 const text = 'Third-party runtime and bundled code notices\nGenerated from the local production bundle.\n\n' + values.map(p => `${'='.repeat(72)}\n${p.name} ${p.version}\nLicense: ${typeof p.license==='string'?p.license:JSON.stringify(p.license)}\n\n${p.notices.map(n=>`--- ${n.file} ---\n${n.text}`).join('\n')}\n`).join('\n');
 await writeFile('THIRD_PARTY_NOTICES.txt', text);

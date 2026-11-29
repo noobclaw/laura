@@ -1,6 +1,7 @@
 import {localizedMerit} from './locales/merits.js';
 import {translations} from './locales/index.js';
 export const rows = {
+  toyBounce: ['轻点让玩具弹起来','輕點讓玩具彈起來','Tap to bounce the toys'],
   gameCenterInfo:['与 Game Center 玩家比一比累计星星。','與 Game Center 玩家比一比累計星星。','Compare total stars with Game Center players.'],
   gameCenterOpen:['同步星星并打开 Game Center','同步星星並開啟 Game Center','Sync stars & open Game Center'],
   gameCenterConsent:['点击后会登录 Game Center，并将累计星星提交到排行榜。重复通关仅保留每关最高星数；不影响本地存档。','點擊後會登入 Game Center，並將累計星星提交至排行榜。重玩僅保留每關最高星數；不影響本機存檔。','Tapping signs in to Game Center and submits your total stars. Only your best stars per level count. Your local save is unchanged.'],
@@ -168,7 +169,8 @@ export const meritNames = {
 export function translator(locale) {
   const column = locale === 'zh-CN' ? 0 : locale === 'zh-TW' ? 1 : 2;
   return (key, values = {}) => (translations[locale]?.[key] ?? rows[key]?.[column] ?? rows[key]?.[2] ?? key).replace(/\{(\w+)\}/g, (_, name) => {
-    const value=values[name]??'';
+    const raw=values[name]??'';
+    const value=typeof raw==='number'?new Intl.NumberFormat(locale,{useGrouping:false}).format(raw):raw;
     return locale==='ar'?`\u2068${value}\u2069`:value;
   });
 }

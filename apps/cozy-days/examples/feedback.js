@@ -78,20 +78,36 @@ function arrival(target){
   ring.className='arrival-ring';ring.style.left=`${r.left+r.width/2}px`;ring.style.top=`${r.top+r.height/2}px`;
   ring.style.width=`${Math.min(r.width,r.height)*.85}px`;ring.style.height=ring.style.width;
   document.body.append(ring);
-  transientAnimation(ring,{scale:[.5,1.55],opacity:[.9,0],duration:420,ease:'out(3)'});
+  transientAnimation(ring,{scale:[.65,1.25],opacity:[.6,0],duration:330,ease:'out(3)'});
 }
-export function fly(src,from,target){
+export function correctCheck(target){
+  if(!target?.isConnected)return;
+  const r=target.getBoundingClientRect(),node=document.createElement('i');
+  node.className='correct-check';node.setAttribute('aria-hidden','true');
+  node.innerHTML='<svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4.5 4.5L19 7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  Object.assign(node.style,{left:`${Math.min(innerWidth-20,r.right-8)}px`,top:`${Math.max(20,r.top+10)}px`});
+  document.body.append(node);
+  if(!motionAllowed()){const effect={node,animation:null};transient.add(effect);later(()=>{transient.delete(effect);node.remove();},450);return;}
+  transientAnimation(node,{keyframes:[{scale:[.55,1.13],opacity:[0,1],duration:130,ease:'out(3)'},{scale:1,opacity:1,duration:210},{y:-9,opacity:0,duration:180,ease:'out(2)'}]});
+}
+export function fly(src,from,target,{correct=false}={}){
   if(!from||!target)return;
   const key=target.dataset.feedbackKey;
-  if(!motionAllowed()){arrival(target);return;}
+  if(!motionAllowed()){arrival(target);if(correct)correctCheck(target);return;}
   const to=target.getBoundingClientRect(),dx=to.left+to.width/2-from.x,dy=to.top+to.height/2-from.y;
   const image=document.createElement('img');image.className='flying-object';image.src=src;image.alt='';
-  Object.assign(image.style,{left:`${from.x}px`,top:`${from.y}px`,width:`${from.size}px`,height:`${from.size}px`});
+  const width=from.width??from.size,height=from.height??from.size;
+  Object.assign(image.style,{left:`${from.x}px`,top:`${from.y}px`,width:`${width}px`,height:`${height}px`,transform:`rotate(${from.rotation??0}deg)`});
   document.body.append(image);
   // A short lift precedes the accelerated curve; destination always resolves to
   // the same logical bay/cell after the HUD has refreshed.
-  transientAnimation(image,{x:[0,dx*.32,dx],y:[0,Math.min(-35,dy*.45-45),dy],scale:[1,1.13,.42],
-    rotate:[-4,7,0],opacity:[1,1,0],duration:470,ease:'inOut(2)',onComplete:()=>arrival(document.querySelector(`[data-feedback-key="${key}"]`)??target)});
+  const landingScale=Math.min(1,Math.max(20,Math.min(to.width,to.height)*.55)/Math.max(width,height));
+  transientAnimation(image,{keyframes:[
+    {x:0,y:-14,scale:1.12,rotate:from.rotation??0,opacity:1,duration:100,ease:'out(3)'},
+    {x:dx*.42,y:Math.min(-32,dy*.48-28),scale:1.06,rotate:(from.rotation??0)*.35,opacity:1,duration:190,ease:'inOut(2)'},
+    {x:dx,y:dy,scale:landingScale,rotate:0,opacity:1,duration:220,ease:'in(2)'},
+    {x:dx,y:dy+2,scale:landingScale*.9,opacity:0,duration:65,ease:'out(2)'}
+  ],onComplete:()=>{const live=document.querySelector(`[data-feedback-key="${key}"]`)??target;arrival(live);if(correct)correctCheck(live);}});
   for(let i=0;i<4;i++){
     const dot=document.createElement('i');dot.className='pickup-trail';
     dot.style.left=`${from.x}px`;dot.style.top=`${from.y}px`;document.body.append(dot);
@@ -108,7 +124,7 @@ export function finishBox(key){
       const angle=(i/7)*Math.PI*2;
       transientAnimation(leaf,{x:[0,Math.cos(angle)*42],y:[0,Math.sin(angle)*30-12,24],rotate:[0,100+i*30],opacity:[1,1,0],duration:600,ease:'out(2)'});
     }
-  },440);
+  },575);
 }
 export function praise(host,label,count=3){
   if(!host?.isConnected)return;

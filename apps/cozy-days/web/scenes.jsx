@@ -1,5 +1,7 @@
+import {translator} from '../examples/strings.js';
 import { playFrameFor,viewTransform,worldToScreen,screenToWorld } from '../src/view.js';
 import { resolvePose } from '../src/poses.js';
+import { roomFrame } from '../src/room-frame.js';
 import React, { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -7,13 +9,12 @@ import { OrthographicCamera } from '@react-three/drei/core/OrthographicCamera.js
 import { RoundedBox } from '@react-three/drei/core/RoundedBox.js';
 import { Line } from '@react-three/drei/core/Line.js';
 import { Physics, RigidBody, CuboidCollider, BallCollider, CylinderCollider } from '@react-three/rapier';
-import { Texture, SRGBColorSpace, Vector4, Matrix4, MeshBasicMaterial, DataTexture, RGBAFormat, AdditiveBlending, NoToneMapping, PCFShadowMap, LinearFilter, MirroredRepeatWrapping, ClampToEdgeWrapping } from 'three';
+import { Texture, SRGBColorSpace, Vector2, Vector4, Matrix4, MeshBasicMaterial, DataTexture, RGBAFormat, AdditiveBlending, NoToneMapping, PCFShadowMap, LinearFilter, MirroredRepeatWrapping, ClampToEdgeWrapping } from 'three';
 import { EffectComposer, RenderPass, EffectPass, BloomEffect } from 'postprocessing';
 import { BatchedRenderer, ParticleSystem, ConstantValue, IntervalValue, ConstantColor, SphereEmitter, RenderMode } from 'three.quarks';
 
 const motionAllowed = () => localStorage.getItem('sorting-motion') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-const recoveryWords = () => ({ 'zh-CN': ['画面暂时中断，已保存的进度仍在。','重新载入'], 'zh-TW': ['畫面暫時中斷，已儲存的進度仍在。','重新載入'] })[document.documentElement.lang]
-  ?? ['The graphics were interrupted. Your saved progress is safe.','Reload'];
+const recoveryWords=()=>{const t=translator(document.documentElement.lang);return [t('frameHaltedTitle'),t('reload')];};
 function GraphicsRecovery({ bridge }) {
   useEffect(() => { bridge.host.dataset.graphics = 'lost'; return () => { delete bridge.host.dataset.graphics; }; }, [bridge]);
   const words = recoveryWords();
@@ -39,23 +40,26 @@ function sparkTexture() {
 function Pipeline({ bridge }) {
   const { gl, scene, camera, size } = useThree();
   const composer = useMemo(() => {
+    // The board has no post effects: render directly at the native drawing-buffer resolution.
+    if(bridge.board)return null;
     const value = new EffectComposer(gl, { multisampling: 0 });
     value.addPass(new RenderPass(scene, camera));
     if(!bridge.board)value.addPass(new EffectPass(camera, new BloomEffect({ intensity: .12, luminanceThreshold: .92, luminanceSmoothing: .18, mipmapBlur: false })));
     return value;
   }, [gl, scene, camera]);
-  useEffect(() => { composer.setSize(size.width, size.height); }, [composer, size]);
-  useEffect(() => () => composer.dispose(), [composer]);
+  useEffect(() => { composer?.setSize(size.width, size.height); }, [composer, size]);
+  useEffect(() => () => composer?.dispose(), [composer]);
   const measurements = useRef({ seconds: 0, frames: 0, time: performance.now() });
   useFrame((_, dt) => {
     if (document.hidden || bridge.host.dataset.graphics === 'lost') return;
-    gl.info.reset();composer.render(Math.min(dt, .05));
+    gl.info.reset();if(composer)composer.render(Math.min(dt,.05));else gl.render(scene,camera);
     const meter = measurements.current;
     meter.seconds += dt; meter.frames++;
     if (meter.seconds >= 1) {
       bridge.metrics = { fps: Math.round(meter.frames / meter.seconds), calls: gl.info.render.calls,
         textures: gl.info.memory.textures, geometries: gl.info.memory.geometries,
-        pixelRatio: gl.getPixelRatio(), buffer: [gl.domElement.width,gl.domElement.height], postBuffer: [composer.inputBuffer.width,composer.inputBuffer.height],
+        pixelRatio: gl.getPixelRatio(), buffer: [gl.domElement.width,gl.domElement.height], postBuffer: composer?[composer.inputBuffer.width,composer.inputBuffer.height]:null,
+        pipeline:composer?'postprocessing':'native-direct',
         particles: bridge.particleCount ?? 0, bodies: bridge.bodies ?? 0 };
       bridge.host.dataset.renderStats = JSON.stringify(bridge.metrics);
       meter.frames = 0; meter.seconds = 0;
@@ -116,10 +120,26 @@ function quietFloorShader(shader) {
   `);
 }
 const floorMaterialProps={onBeforeCompile:quietFloorShader,customProgramCacheKey:()=> 'quiet-floor-v1'};
-function PicturePlane({ texture, extent, position = [0, 0, 0], stretch = [1, 1], heading = 0, order = 0, quietFloor = false, tint = 'white', opacity = 1 }) {
+function softShadowMaterial(texture) {
+  return {customProgramCacheKey:()=> 'soft-silhouette-v1',onBeforeCompile:shader=>{
+    const image=texture.image;
+    // Keep the softness visible at gameplay scale when a 768px source is shown
+    // at only 46-64 CSS pixels; a fixed three source texels becomes too sharp.
+    shader.uniforms.shadowStep={value:new Vector2(Math.max(3/(image.width||1),.016),Math.max(3/(image.height||1),.016))};
+    shader.fragmentShader='uniform vec2 shadowStep;\n'+shader.fragmentShader;
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      vec2 p=vMapUv; vec2 d=shadowStep;
+      float a=texture2D(map,p).a*4.0;
+      a+=2.0*(texture2D(map,p+vec2(d.x,0.0)).a+texture2D(map,p-vec2(d.x,0.0)).a+texture2D(map,p+vec2(0.0,d.y)).a+texture2D(map,p-vec2(0.0,d.y)).a);
+      a+=texture2D(map,p+d).a+texture2D(map,p-d).a+texture2D(map,p+vec2(d.x,-d.y)).a+texture2D(map,p+vec2(-d.x,d.y)).a;
+      diffuseColor.a*=a/16.0;
+    `);
+  }};
+}
+function PicturePlane({ texture, extent, position = [0, 0, 0], stretch = [1, 1], heading = 0, order = 0, quietFloor = false, softShadow = false, tint = 'white', opacity = 1 }) {
   return <mesh position={position} rotation={[0, 0, heading * Math.PI / 180]} scale={[stretch[0], stretch[1], 1]} renderOrder={order}>
     <planeGeometry args={extent} />
-    <meshBasicMaterial map={texture} color={tint} opacity={opacity} transparent depthWrite={false} toneMapped={false} {...(quietFloor?floorMaterialProps:{})} />
+    <meshBasicMaterial map={texture} color={tint} opacity={opacity} transparent depthWrite={false} toneMapped={false} {...(softShadow?softShadowMaterial(texture):quietFloor?floorMaterialProps:{})} />
   </mesh>;
 }
 function ContactShadows({payload,ids}) {
@@ -148,24 +168,30 @@ function ContactShadows({payload,ids}) {
     <planeGeometry args={[1,1]}/><meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false}/>
   </instancedMesh>;
 }
-function RoomBackdrop({ texture, extent: [width, height] }) {
+function RoomBackdrop({ texture, extent: [width, height], quietFloor = true, floorTop, floorBoundary }) {
   const room = useRef();
   useFrame(({ camera, size }) => {
     if (!room.current) return;
+    if(!quietFloor && Number.isFinite(floorTop) && floorBoundary>0){
+      const pose=roomFrame({extent:[width,height],center:[camera.position.x,camera.position.y],viewExtent:[size.width/camera.zoom,size.height/camera.zoom],floorTop,floorBoundary,clearance:12/camera.zoom});
+      room.current.scale.set(...pose.scale);room.current.position.set(...pose.at);return;
+    }
     // Fit a single room across the visible width. Repeating the entire room
     // duplicates furniture; only FloorContinuation may tile its empty floor band.
     const visibleRight = Math.abs(camera.position.x) + size.width / (2 * camera.zoom);
     const top = Math.max(height / 2, camera.position.y + size.height / (2 * camera.zoom));
     const extraHeight = top - height / 2;
     room.current.scale.set(Math.max(1, visibleRight * 2 / width), 1 + extraHeight / height, 1);
-    room.current.position.y = extraHeight / 2;
+    // The approved room art reserves a shallow furnishing band. Lift that band
+    // above the highest allowed sprite edge; move floor continuation with it.
+    room.current.position.y = extraHeight / 2 + (quietFloor ? 0 : height * .08);
   });
   return <group ref={room}>
-    <FloorContinuation texture={texture} extent={[width, height]} />
-    <PicturePlane texture={texture} extent={[width, height]} position={[0, 0, -2]} order={-1} quietFloor />
+    <FloorContinuation texture={texture} extent={[width, height]} quietFloor={quietFloor} />
+    <PicturePlane texture={texture} extent={[width, height]} position={[0, 0, -2]} order={-1} quietFloor={quietFloor} />
   </group>;
 }
-function FloorContinuation({ texture, extent: [width, height] }) {
+function FloorContinuation({ texture, extent: [width, height], quietFloor = true }) {
   // Extend only the lowest floor band of the room image. The room and specimens
   // retain their shared world coordinates, including during camera zoom/pan.
   const strips = useMemo(() => [0, 1].map(direction => {
@@ -180,12 +206,36 @@ function FloorContinuation({ texture, extent: [width, height] }) {
   const planes = useRef();
   useFrame(({ camera, size }) => {
     if (!planes.current) return;
-    const halfView = size.height / (2 * camera.zoom), halfStrip = height * .02;
-    for (const mesh of planes.current.children) mesh.visible = mesh.position.y + halfStrip >= camera.position.y - halfView && mesh.position.y - halfStrip <= camera.position.y + halfView;
+    const halfView=size.height/(2*camera.zoom),halfStrip=height*.02;
+    // Culling must use the same parent transform as drawing (including the room lift).
+    planes.current.updateWorldMatrix(true,false);
+    const world=planes.current.matrixWorld.elements,offset=world[13],scale=world[5];
+    const bottom=(camera.position.y-halfView-offset)/scale,top=(camera.position.y+halfView-offset)/scale;
+    for(const mesh of planes.current.children)mesh.visible=mesh.position.y+halfStrip>=bottom&&mesh.position.y-halfStrip<=top;
   });
   return <group ref={planes}>{Array.from({ length: 64 }, (_, index) => <PicturePlane key={index}
     texture={strips[index % 2]} extent={[width * 7, height * .04]}
-    position={[0, -height / 2 - (index + .5) * height * .04, -3]} order={-2} quietFloor />)}</group>;
+    position={[0, -height / 2 - (index + .5) * height * .04, -3]} order={-2} quietFloor={quietFloor} />)}</group>;
+}
+// A gentle directional wash gives the quiet floor tonal depth without adding
+// grain or obscuring collectible colors. Baked art and this wash remain 2.5D.
+function RoomLightWash(){
+  const plane=useRef();
+  const texture=useMemo(()=>{
+    const pixels=new Uint8Array(64*128*4);
+    for(let y=0;y<128;y++)for(let x=0;x<64;x++){
+      const u=x/63,v=y/127,warm=Math.exp(-((u-.16)**2*3+(v-.85)**2*2));
+      const shade=(u*.65+(1-v)*.35)**1.7,at=(y*64+x)*4;
+      pixels[at]=Math.round(244*warm+53*(1-warm));
+      pixels[at+1]=Math.round(224*warm+79*(1-warm));
+      pixels[at+2]=Math.round(180*warm+88*(1-warm));
+      pixels[at+3]=Math.round(warm*18+shade*13);
+    }
+    const map=new DataTexture(pixels,64,128,RGBAFormat);map.colorSpace=SRGBColorSpace;map.magFilter=LinearFilter;map.minFilter=LinearFilter;map.needsUpdate=true;return map;
+  },[]);
+  useEffect(()=>()=>texture.dispose(),[texture]);
+  useFrame(({camera,size})=>{if(!plane.current)return;plane.current.position.set(camera.position.x,camera.position.y,-1.9);plane.current.scale.set(size.width/camera.zoom,size.height/camera.zoom,1);});
+  return <mesh ref={plane} renderOrder={-.75} frustumCulled={false}><planeGeometry args={[1,1]}/><meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false}/></mesh>;
 }
 function BoardWorld({ bridge, payload, pictures, state, focusToken }) {
   const { camera, size } = useThree();
@@ -199,17 +249,23 @@ function BoardWorld({ bridge, payload, pictures, state, focusToken }) {
   }, [camera, size, payload, bridge]);
   useFrame(()=>{const view=viewTransform(bridge.frame,size.width,size.height,bridge.magnification,bridge.pan);camera.zoom=view.zoom;camera.position.set(...view.center,2000);camera.updateProjectionMatrix();});
   return <>
-    <RoomBackdrop texture={textures.get(payload.scene.background)} extent={payload.scene.extent} />
+    <RoomBackdrop texture={textures.get(payload.scene.background)} extent={payload.scene.extent} floorTop={payload.scene.floorTop} floorBoundary={payload.scene.floorBoundary} quietFloor={!payload.scene.background.includes('/polish-20261129/')} />
+    <RoomLightWash />
+    {(payload.scene.decorations??[]).map(prop=><group key={prop.name}>
+      <PicturePlane texture={textures.get(prop.path)} extent={prop.extent} position={[prop.at[0]+prop.extent[0]*.018,prop.at[1]-prop.extent[1]*.025,-.7]} order={-.65} tint="#263a40" opacity={.19} softShadow />
+      <PicturePlane texture={textures.get(prop.path)} extent={prop.extent} position={[...prop.at,-.4]} order={-.4}/>
+    </group>)}
     <ContactShadows payload={payload} ids={state.board}/>
     {state.board.map(id => {
       const raw=payload.stage.specimens[id],form=payload.forms[raw.form],token=resolvePose(raw,form,id);
+      const span=Math.max(form.extent[0]*Math.abs(token.stretch[0]),form.extent[1]*Math.abs(token.stretch[1]));
       const marked = state.promptToken === id || state.scanTokens.includes(id) || focusToken === id;
       return <group key={id}>
         {/* A silhouette-matched cast shadow separates pale/warm objects from wood.
             This is 2.5D presentation; it never changes collision or stacking. */}
         <PicturePlane texture={textures.get(payload.scene.sprites[token.form])} extent={form.extent}
-          position={[token.at[0]+4,token.at[1]-6,id*.01-.001]} stretch={token.stretch} heading={token.heading}
-          order={id-.01} tint="#382d36" opacity={.24} />
+          position={[token.at[0]+span*.038,token.at[1]-span*.052,id*.01-.001]} stretch={token.stretch} heading={token.heading}
+          order={id-.01} tint="#263a40" opacity={.29} softShadow />
         <PicturePlane texture={textures.get(payload.scene.sprites[token.form])} extent={form.extent} position={[...token.at, id * .01]} stretch={token.stretch} heading={token.heading} order={id} />
         {marked && <group position={[...token.at, 8]} rotation={[0, 0, token.heading * Math.PI / 180]} scale={[...token.stretch, 1]}>
           <Line points={[...form.outline, form.outline[0]].map(([x,y]) => [x,y,0])} color={focusToken === id ? '#fff8d4' : '#ffe164'} lineWidth={3} depthTest={false} />
@@ -270,7 +326,7 @@ function PackingWorld({ bridge }) {
   </>;
 }
 function canvasProps(host, bridge) {
-  return { shadows: bridge.board ? false : {type:PCFShadowMap}, dpr: bridge.board ? [2, 2] : [1, 1.5], gl: { antialias: true, alpha: true, powerPreference: 'high-performance' },
+  return { shadows: bridge.board ? false : {type:PCFShadowMap}, dpr: bridge.board ? [1, 3] : [1, 1.5], gl: { antialias: true, alpha: true, powerPreference: 'high-performance' },
     fallback: <div className="graphics-fallback">{recoveryWords()[0]}</div>,
     onCreated: ({ gl }) => {
       gl.info.autoReset=false;gl.outputColorSpace = SRGBColorSpace; gl.toneMapping = NoToneMapping; gl.setClearColor('#000000', 0);
@@ -296,7 +352,7 @@ function canvasProps(host, bridge) {
 export function attachPacking(host,{onToss}={}) {
   const root = createRoot(host), bridge = { host, sparks: [], toss: 0 };
   root.render(<GraphicsGuard bridge={bridge}><Canvas {...canvasProps(host, bridge)}><PackingWorld bridge={bridge} /></Canvas></GraphicsGuard>);
-  const words=({'zh-CN':'轻点让玩具弹起来','zh-TW':'輕點讓玩具彈起來'})[document.documentElement.lang]??'Tap to bounce the toys';
+  const words=translator(document.documentElement.lang)('toyBounce');
   host.setAttribute('aria-label',words);host.setAttribute('role','button');host.tabIndex=0;
   const toss=()=>{bridge.toss++;host.dataset.tosses=String(bridge.toss);bridge.sparks.push({x:0,y:.8,large:true});onToss?.();};
   const key=event=>{if(!['Enter',' '].includes(event.key))return;event.preventDefault();toss();};
@@ -314,8 +370,9 @@ export function attachThreeBoard(host, { payload, pictures, currentRound, onPick
     const view=viewTransform(bridge.frame,bounds.width,bounds.height,bridge.magnification,bridge.pan),zoom=view.zoom;
     const [x,y]=worldToScreen(token.at,view,bounds.width,bounds.height);
     const form = payload.forms[token.form];
-    return { x: bounds.left+x, y: bounds.top+y,
-      size: Math.max(24, Math.min(86, Math.max(...form.extent)*Math.abs(token.stretch[0])*zoom)) };
+    const width=form.extent[0]*Math.abs(token.stretch[0])*zoom;
+    const height=form.extent[1]*Math.abs(token.stretch[1])*zoom;
+    return {x:bounds.left+x,y:bounds.top+y,width,height,rotation:-token.heading,size:Math.max(width,height)};
   };
   function draw() {
     const round = currentRound(); if (!round || !host.isConnected) return;

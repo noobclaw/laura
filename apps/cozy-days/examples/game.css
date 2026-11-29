@@ -172,3 +172,71 @@ html[dir=rtl] .setting-row select{direction:rtl}
 html[lang=ar]{font-family:'Geeza Pro','Noto Sans Arabic',Tahoma,system-ui,sans-serif}
 html[lang=ar] .game-logo{font-family:'Avenir Next',ui-rounded,system-ui,sans-serif}
 .event-top{flex-wrap:wrap}.event-top h3{overflow-wrap:anywhere}.navigation button{min-width:0;overflow-wrap:anywhere}
+
+html[lang=ja]{font-family:'Hiragino Sans','Yu Gothic',Meiryo,system-ui,sans-serif}
+html[lang=ko]{font-family:'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
+html[dir=rtl] .bay .request-label{direction:rtl}
+.app[data-view=ranking] .primary:disabled{background:linear-gradient(#e3d6b5,#cbbd9e);border-color:#eee4cd;color:#655e50;box-shadow:0 4px 0 #a69a80;transform:none}
+
+/* Quiet play-area framing: readable objects carry the contrast, not the border. */
+.app[data-view=game] .board{border-color:#b1b8a7;background:#d6d3c8;box-shadow:0 2px 0 #7f8d7e,inset 0 0 5px #52635325}
+.app[data-view=game] .board:after{box-shadow:inset 0 0 6px #46534816}
+.flying-object{filter:drop-shadow(2px 9px 5px #1f293840);will-change:transform,opacity}
+.arrival-ring{border-color:#d0e0c5;box-shadow:0 0 7px #c2d7b14d,inset 0 0 4px #ffffff70}
+.correct-check{position:fixed;z-index:29;pointer-events:none;translate:-50% -50%;display:grid;place-items:center;width:29px;height:29px;border:2px solid #fff;border-radius:50%;background:#40b879;color:white;box-shadow:0 3px 0 #248052,0 4px 9px #264c3b33;will-change:transform,opacity}
+.correct-check svg{width:22px;height:22px}.correct-check path{stroke-dasharray:24;stroke-dashoffset:0;animation:correct-stroke .16s ease-out both}
+@keyframes correct-stroke{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.correct-check path{animation:none}}
+:root[data-motion=off] .correct-check path{animation:none}
+/* Bright Cozy Days material system: ivory plastic, mint, sky and coral. Layout is unchanged. */
+:root{--cream:#fffdf5;--green:#38ae7e;--gold:#f6c55c;--wood:#46665c;color:#35564e}
+.app:not([data-view=home]){background:#eaf5e9}
+.app:not([data-view=home]):after{background:linear-gradient(#e2f5ee36,transparent 60%,#ccebd336)}
+#content{background:#f7fcf5f5;color:#35564e}
+#content>h1,#content>h3{color:#315c50;text-shadow:0 2px #fff}
+.screen-intro,.muted,.settings-note{color:#647b70}
+.app[data-view=game] #content{background:linear-gradient(#f4fbec,#e5f4e7)}
+.account>span,.round-button,.board-zoom{border-color:#fffef6;background:linear-gradient(#fffef7,#edf5e4);color:#49665b;box-shadow:0 3px 0 #a9c3a2,0 4px 7px #385c3b1c}
+.app[data-view=game] .game-head h2{background:linear-gradient(#fffef8,#e6f2df);border-color:#fff;color:#496b54;box-shadow:0 3px 0 #adc5a1;text-shadow:none}
+.app[data-view=game] .bay,.app[data-view=game] .bay.request-category{background:linear-gradient(#fffffb,#f3f7e9);border-color:#fff;color:#3c6055;text-shadow:none;box-shadow:0 4px 0 #adc8a3,inset 0 2px 0 #fff}
+.bay:after{height:7px;background:#e6efdb;border-color:#d7e7cb}
+.bay:before{height:5px;background:linear-gradient(90deg,#68c980,#3ab68a)}
+.app[data-view=game] .bay.locked{background:linear-gradient(#edf5e8,#dcebd5);color:#8da187;opacity:1;box-shadow:0 4px 0 #b5cbb0}
+.bay img{filter:drop-shadow(0 2px 1px #335c4128)}
+.tray,.app[data-view=game] .tray{background:linear-gradient(#c1dfbd,#d9ebcc);border-color:#f8fff2;box-shadow:0 3px 0 #92b58c}
+.cell,.app[data-view=game] .cell{background:linear-gradient(#e5efdd,#fbfff3);border-color:#b5cfa8;box-shadow:inset 0 2px 3px #5c80542b,0 1px #fff}
+.cell.locked,.app[data-view=game] .cell.locked{background:#d7e6cf;color:#879f7b;border-color:#bed2b2;box-shadow:inset 0 2px 2px #6e8f5d1a}
+.tools button,.app[data-view=game] .tools button{background:linear-gradient(#8bdcba,#4cbb90);border-color:#f8fff8;box-shadow:0 3px 0 #36946e;color:#254f44}
+.tools button:nth-child(2),.app[data-view=game] .tools button:nth-child(2){background:linear-gradient(#a5dcf1,#72bce5);box-shadow:0 3px 0 #579bbd}
+.tools button:nth-child(3),.app[data-view=game] .tools button:nth-child(3){background:linear-gradient(#ffe5a0,#f5ca6b);box-shadow:0 3px 0 #cda451}
+.tools button:nth-child(4),.app[data-view=game] .tools button:nth-child(4){background:linear-gradient(#ffcbc3,#efa89f);box-shadow:0 3px 0 #c77e76}
+.tools button:disabled{filter:none;opacity:.67}.tool-count{background:#fffffa;border-color:#b4cba4;color:#547348}
+.game-status,.app[data-view=game] .game-status{color:#4d685d}
+.app[data-view=game] #play-left,.app[data-view=game] #play-time{background:#fffff0e8;color:#506956;box-shadow:0 1px 3px #37534212}
+.board-tip{background:#fbfff1ed;border-color:#d5e5c6;color:#52704e;box-shadow:0 2px 6px #45683c1c}
+.navigation{background:linear-gradient(#fbfff6,#e5f2dc);border-top-color:#fff;box-shadow:0 -2px 0 #bdd6ad,0 -6px 13px #4c743414}
+.navigation button{color:#557250}.navigation button[aria-current]{background:linear-gradient(#d9f3bc,#bce59b);box-shadow:inset 0 0 0 2px #efffe1,0 3px 0 #92bc75}
+.primary,.row button,.event-card button,.milestones button{background:linear-gradient(#72ce9e,#36ad7b);border-color:#f9fff8;color:#fff;box-shadow:0 4px 0 #25865f;text-shadow:0 1px #298c65}
+.secondary,.result .row button:not(.primary){background:linear-gradient(#fffef6,#e6f1db);border-color:#fff;color:#4f6c4c;box-shadow:0 3px 0 #a9c39a;text-shadow:none}
+dialog{background:linear-gradient(#fffffa,#f0f8e8);border-color:#fffef5;color:#456353;box-shadow:0 6px 0 #a9c49a,0 20px 60px #18392a52}
+dialog h2{color:#3f6a52}dialog::backdrop{background:#173d315c;backdrop-filter:blur(4px)}
+.result{background:linear-gradient(#fffffaf7,#eff9e4f7);border-color:#fffef6;box-shadow:0 7px 0 #a7c88e,0 14px 28px #345a3833}.result h1{color:#3c7653}
+.photo-card{background:#fffffb;border-color:#d2e3c7;box-shadow:0 3px 0 #acc39d,0 4px 7px #52734217;color:#55724c}.photo-card:disabled{background:#e8f0e0}
+.achievement,.event-card,.product-card{background:linear-gradient(#fffffb,#f3f9eb);border-color:#d7e9c8;box-shadow:0 3px 0 #b3cfa3}
+.achievement h3,.event-card h3,.product-card h3{color:#456b4e}.achievement small,.event-card p{color:#6c8062}.achievement progress{accent-color:#4abb82}
+.lock-banner,.rank-summary{background:#e0efcf;color:#4f7044;box-shadow:inset 0 2px #d1e5bb}
+.product-card button:disabled,.app[data-view=ranking] .primary:disabled{background:linear-gradient(#e2ebd9,#cddcc1);border-color:#f8fff2;color:#728568;box-shadow:0 3px 0 #adbea0;text-shadow:none}
+.level-tile{background:linear-gradient(#a6deee,#78bfdc);border-color:#fff;box-shadow:0 5px 0 #589bb8;text-shadow:0 1px #4d8fab}
+.level-tile.current{background:linear-gradient(#8bd76b,#4cb66b);border-color:#fff;box-shadow:0 5px 0 #398852,0 0 0 5px #efffe880}
+.level-tile.cleared{background:linear-gradient(#ffe39a,#ffc75a);box-shadow:0 5px 0 #c99b3c}
+.level-tile:disabled{background:linear-gradient(#d4e9cb,#b6d3ad);border-color:#eef8e7;color:#f6fff1;box-shadow:0 5px 0 #97b78c}
+
+/* Finish the bright material palette in secondary screens. */
+.photo-image{background-color:#e8efdf}
+.photo-image .glyph{color:#8aab91}
+.milestones button:disabled{background:#e2eada;color:#8c9b88;box-shadow:none}
+.setting-row{border-top-color:#d8e5d3}
+.setting-row select{border-color:#aec5aa;background:#fffef4;color:#365e50}
+.setting-row input[type=checkbox]{border-color:#a7bba0;background:#d4dfcb}
+.setting-row input[type=checkbox]:before{background:#fffef4}
+.setting-row input[type=checkbox]:checked{background:#53aa83;border-color:#438c70}

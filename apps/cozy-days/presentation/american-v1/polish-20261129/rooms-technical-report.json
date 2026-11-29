@@ -1,0 +1,98 @@
+[
+  {
+    "room": "porch",
+    "native": [
+      1086,
+      1448
+    ],
+    "pixels": [
+      1086,
+      1448
+    ],
+    "path": "presentation/american-v1/polish-20261129/room-porch.webp"
+  },
+  {
+    "room": "laundry",
+    "native": [
+      1086,
+      1448
+    ],
+    "pixels": [
+      1086,
+      1448
+    ],
+    "path": "presentation/american-v1/polish-20261129/room-laundry.webp"
+  },
+  {
+    "room": "garage",
+    "native": [
+      1086,
+      1448
+    ],
+    "pixels": [
+      1086,
+      1448
+    ],
+    "path": "presentation/american-v1/polish-20261129/room-garage.webp"
+  },
+  {
+    "room": "playroom",
+    "native": [
+      1086,
+      1448
+    ],
+    "pixels": [
+      1086,
+      1448
+    ],
+    "path": "presentation/american-v1/polish-20261129/room-playroom.webp"
+  },
+  {
+    "room": "kitchen",
+    "native": [
+      1086,
+      1448
+    ],
+    "pixels": [
+      1086,
+      1448
+    ],
+    "path": "presentation/american-v1/polish-20261129/room-kitchen.webp"
+  },
+  {
+    "room": "studio",
+    "native": [
+      1086,
+      1448
+    ],
+    "pixels": [
+      1086,
+      1448
+    ],
+    "path": "presentation/american-v1/polish-20261129/room-studio.webp"
+  },
+  {
+    "room": "garden",
+    "native": [
+      1086,
+      1448
+    ],
+    "pixels": [
+      1086,
+      1448
+    ],
+    "path": "presentation/american-v1/polish-20261129/room-garden.webp"
+  },
+  {
+    "room": "market",
+    "native": [
+      1086,
+      1448
+    ],
+    "pixels": [
+      1086,
+      1448
+    ],
+    "path": "presentation/american-v1/polish-20261129/room-market.webp"
+  }
+]

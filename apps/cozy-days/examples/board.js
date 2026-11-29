@@ -1,7 +1,7 @@
 import { resolvePose } from '../src/poses.js';
 import {frameFor,viewTransform} from '../src/view.js';
 export async function loadPictures(payload) {
-  const paths = new Set([...Object.values(payload.scene.sprites), payload.scene.background]);
+  const paths = new Set([...Object.values(payload.scene.sprites), payload.scene.background,...(payload.scene.decorations??[]).map(x=>x.path)]);
   return new Map(await Promise.all([...paths].map(src => new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve([src, image]);
