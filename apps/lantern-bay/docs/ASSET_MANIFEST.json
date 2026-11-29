@@ -169,32 +169,32 @@
   },
   {
     "path": "assets/fonts/BayJP.ttf",
-    "bytes": 231216,
-    "sha256": "3dbb41241fb80a741c4ab9c2bd6a3c8bec193577fbd4649c1b2dfb068f2aa422",
+    "bytes": 232552,
+    "sha256": "c7afb2614f4b04ba3bb3d6389d3c23847dede9ef4d9f67816f1cacdbc37a2444",
     "source": "Bundled OFL font and license"
   },
   {
     "path": "assets/fonts/BayKR.ttf",
-    "bytes": 270196,
-    "sha256": "5013a1f7ac01ea2d3180acfdcd41ec31d50fdec510078c19324f8a1e507c03a6",
+    "bytes": 272068,
+    "sha256": "a432c58023a365fe3f12273bf881febbd0a8b3e35dcc10ee0ac5b5718e3fa4e3",
     "source": "Bundled OFL font and license"
   },
   {
     "path": "assets/fonts/BayRanks.ttf",
-    "bytes": 21652,
-    "sha256": "bb5de679d6b835ceec7fee81adcc5e2ebc4b4a903f2db2e35c9f253d906eec08",
+    "bytes": 21720,
+    "sha256": "07ce61e2190c68dff0b334bbb240b86f40d619796d16757e5f3fa536cff88a81",
     "source": "Bundled OFL font and license"
   },
   {
     "path": "assets/fonts/BayTC.ttf",
-    "bytes": 232552,
-    "sha256": "6c9f8c45c6f6dd58b41951670f1c245a045116ce2a84e864a60f429d53a8d414",
+    "bytes": 233872,
+    "sha256": "aed6336e37dc354a496790567fb657da97191657089dedacf6ee18d098f45347",
     "source": "Bundled OFL font and license"
   },
   {
     "path": "assets/fonts/BayText.ttf",
-    "bytes": 265708,
-    "sha256": "2c4fefb7857ece201a9b6e715f454dafc266b82b8d88b668b8903e820b0da985",
+    "bytes": 267040,
+    "sha256": "dd519d7fb8dc0fb967c5507c6c8380a1e70fdf45d675cb30b9d705844a38d637",
     "source": "Bundled OFL font and license"
   },
   {

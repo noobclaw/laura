@@ -2,7 +2,7 @@
   {
     "file": "assets/fonts/BayText.ttf",
     "source": "NotoSansSC.ttf",
-    "size": 265708,
+    "size": 267040,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "가",
@@ -47,6 +47,7 @@
       "날",
       "남",
       "내",
+      "낼",
       "너",
       "네",
       "념",
@@ -81,6 +82,7 @@
       "둘",
       "뒷",
       "드",
+      "득",
       "들",
       "등",
       "따",
@@ -107,6 +109,7 @@
       "를",
       "름",
       "리",
+      "린",
       "마",
       "막",
       "만",
@@ -309,19 +312,20 @@
       "확",
       "황",
       "회",
+      "획",
       "효",
       "후",
       "훌",
       "히",
       "힌"
     ],
-    "cmap_count": 900,
+    "cmap_count": 905,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
     "file": "assets/fonts/BayJP.ttf",
     "source": "NotoSansJP.ttf",
-    "size": 231216,
+    "size": 232552,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "为",
@@ -464,6 +468,7 @@
       "날",
       "남",
       "내",
+      "낼",
       "너",
       "네",
       "념",
@@ -498,6 +503,7 @@
       "둘",
       "뒷",
       "드",
+      "득",
       "들",
       "등",
       "따",
@@ -524,6 +530,7 @@
       "를",
       "름",
       "리",
+      "린",
       "마",
       "막",
       "만",
@@ -726,19 +733,20 @@
       "확",
       "황",
       "회",
+      "획",
       "효",
       "후",
       "훌",
       "히",
       "힌"
     ],
-    "cmap_count": 802,
+    "cmap_count": 807,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
     "file": "assets/fonts/BayKR.ttf",
     "source": "NotoSansKR.ttf",
-    "size": 270196,
+    "size": 272068,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "个",
@@ -883,13 +891,13 @@
       "鸥",
       "麼"
     ],
-    "cmap_count": 1068,
+    "cmap_count": 1077,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
     "file": "assets/fonts/BayTC.ttf",
     "source": "NotoSansTC.ttf",
-    "size": 232552,
+    "size": 233872,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "为",
@@ -1046,6 +1054,7 @@
       "날",
       "남",
       "내",
+      "낼",
       "너",
       "네",
       "념",
@@ -1080,6 +1089,7 @@
       "둘",
       "뒷",
       "드",
+      "득",
       "들",
       "등",
       "따",
@@ -1106,6 +1116,7 @@
       "를",
       "름",
       "리",
+      "린",
       "마",
       "막",
       "만",
@@ -1308,22 +1319,23 @@
       "확",
       "황",
       "회",
+      "획",
       "효",
       "후",
       "훌",
       "히",
       "힌"
     ],
-    "cmap_count": 788,
+    "cmap_count": 793,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
     "file": "assets/fonts/BayRanks.ttf",
     "source": "NotoSerif.ttf",
-    "size": 21652,
+    "size": 21720,
     "requested_weight": 700,
     "missing_characters_in_this_face": [],
-    "cmap_count": 128,
+    "cmap_count": 129,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
@@ -1340,6 +1352,6 @@
       "it",
       "pt_BR"
     ],
-    "required_characters": 1210
+    "required_characters": 1219
   }
 ]
