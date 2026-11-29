@@ -39,3 +39,6 @@ P0 崩溃、丢曲库、付费不生效、密码泄露、审核红线 → 阻断
 - 已由截屏证实：TC-IAP-06（模拟器连不到 App Store 时显示错误与重试、不显示假价格）、TC-STORE-01（listing 每条卖点 App 内可达；副标题已改为「NAS, WebDAV & offline music」，不再暗示原生 SMB）、TC-UX-04（与 Accord/Groovelens 首屏骨架：原型、字体、形状、图形语言、首屏结构 5 项均不同）。
 - 待真机（需用户）：TC-IAP-02/03（沙盒购买与恢复）、TC-PLY-03/04（锁屏/后台、耳机拔出）、TC-SRC-04/06（真实 Synology）、TC-OFF-03、TC-IAP-08 等 D 类，以及 P2 的 TC-PLY-08/13、TC-SHR-04。
 
+### 5.4 隐私页规矩（2026-11-29 用户定，tool-app-sop 铁律 6）
+build f1d69ec：95 例 78 过 / 0 败 / 0 未测 / 17 待人工。设置第一屏「语言」下一行即「隐私政策」（TC-SET-04 自动通过，10 语言截屏已看），App 内 SFSafariViewController 打开 `256btc.com/privacy/spindle/?lang=<当前语言>`；付费页底部有隐私链接。隐私页源 `privacy/spindle/index.html`（main 分支，10 语言同页）。**待办**：部署到 256btc.com 并 10 语言各开一次（TC-SET-05，M）。
+
