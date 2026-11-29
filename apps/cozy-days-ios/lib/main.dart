@@ -131,6 +131,10 @@ class _CozyDaysAppState extends State<CozyDaysApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // iOS may reclaim the listening socket while the app is in the background; bind again on return.
     if (state == AppLifecycleState.resumed) {
+      // WebKit does not always dispatch a visibility change after an audio interruption.
+      unawaited(_controller.runJavaScript(
+        "window.dispatchEvent(new Event('cozy-resume'));",
+      ).catchError((Object _) {}));
       unawaited(_LocalServer.start().then((ok) {
         if (!ok) debugPrint('Cozy Days: local server could not rebind on port $_port');
       }));

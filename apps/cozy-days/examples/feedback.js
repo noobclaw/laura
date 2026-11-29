@@ -1,6 +1,19 @@
 import { streakProfile, VICTORY_PARTICLES } from '../src/feedback-profile.js';
 import { animate } from 'animejs';
-let audio, master, buzzed=false;
+import { createAudioChannel } from '../src/audio-channel.js';
+let buzzed=false;
+const audioChannel=createAudioChannel({
+  createContext:()=>new (globalThis.AudioContext??globalThis.webkitAudioContext)(),
+  enabled:()=>localStorage.getItem('sorting-sound')!=='off',
+  visible:()=>!document.hidden,
+});
+for(const event of ['visibilitychange','pageshow','focus','cozy-resume']){
+  globalThis.addEventListener?.(event,()=>{
+    if(document.hidden)audioChannel.invalidate();else audioChannel.recover();
+  });
+}
+// Retry in the user gesture too: WebKit may reject a foreground-only resume.
+document.addEventListener('pointerdown',()=>audioChannel.recover(),{capture:true,passive:true});
 const pops=new Map(), transient=new Set(), timers=new Set();
 export const motionAllowed=()=>localStorage.getItem('sorting-motion')!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const flashAllowed=()=>localStorage.getItem('sorting-flash')!=='off';
@@ -24,10 +37,7 @@ export function cleanupFeedback(){
   transient.clear();for(const id of timers)clearTimeout(id);timers.clear();
 }
 export function sound(kind,material='soft',pitch=1){
-  if(localStorage.getItem('sorting-sound')==='off')return;
-  try{
-    audio??=new AudioContext();if(audio.state==='suspended')audio.resume();
-    if(!master){master=audio.createGain();master.gain.value=.55;master.connect(audio.destination);}
+  audioChannel.play((audio,master)=>{
     const hard=/metal|glass/.test(material),notes=kind==='win'?[523,659,784,1047]:kind==='combo'?[523,659,784]:kind==='box'?[392,587,784]:kind==='blocked'?[185,155]:kind==='tool'?[440,880]:[kind==='pickup'?(hard?920:620):520];
     notes.forEach((frequency,index)=>{
       const at=audio.currentTime+index*.065,osc=audio.createOscillator(),gain=audio.createGain();
@@ -46,7 +56,7 @@ export function sound(kind,material='soft',pitch=1){
       noise.buffer=buffer;noise.connect(filter);filter.connect(gain);gain.connect(master);noise.start();
       noise.onended=()=>{noise.disconnect();filter.disconnect();gain.disconnect();};
     }
-  }catch{/* Optional presentation never prevents input or saving. */}
+  });
 }
 export function pop(node){
   if(!node||!motionAllowed())return;
