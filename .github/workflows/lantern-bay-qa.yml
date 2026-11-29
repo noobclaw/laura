@@ -82,21 +82,13 @@ jobs:
       - name: Commit downscaled review evidence to the QA branch
         if: always()
         run: |
-          python3 -m pip install --quiet pillow==11.0.0
-          python3 - <<'PY'
-          import glob, os, shutil
-          from PIL import Image
-          root = 'apps/lantern-bay/qa'
-          out = os.path.join(root, 'evidence', 'claude-r2')
-          os.makedirs(out, exist_ok=True)
-          for src in sorted(glob.glob(root + '/results/claude/*.png') + glob.glob(root + '/results/expansion/*.png') + glob.glob(root + '/results/claude/movie/*.png')):
-              im = Image.open(src).convert('RGB')
-              if im.width > 520: im = im.resize((520, round(im.height * 520 / im.width)))
-              name = os.path.basename(os.path.dirname(src)) + '-' + os.path.splitext(os.path.basename(src))[0] + '.jpg'
-              im.save(os.path.join(out, name), quality=82)
-          for src in glob.glob(root + '/results/claude/movie/*.mp4') + glob.glob(root + '/results/claude/notes.json'):
-              shutil.copy(src, out)
-          PY
+          root=apps/lantern-bay/qa; out=$root/evidence/claude-r2; mkdir -p "$out"
+          for src in $root/results/claude/*.png $root/results/expansion/*.png $root/results/claude/movie/*.png; do
+            [ -f "$src" ] || continue
+            name="$(basename "$(dirname "$src")")-$(basename "${src%.png}").jpg"
+            ffmpeg -loglevel error -y -i "$src" -vf "scale='min(520,iw)':-2" -q:v 4 "$out/$name"
+          done
+          cp $root/results/claude/movie/*.mp4 $root/results/claude/notes.json "$out"/ 2>/dev/null || true
           git config user.name "lantern-bay-qa[bot]"
           git config user.email "noreply@github.com"
           git add apps/lantern-bay/qa/evidence/claude-r2
