@@ -14,4 +14,4 @@ Bundle id `com.laura.cozydays` (App Store Connect app "Cozy Days: Sort & Tidy Up
 Build to TestFlight: Actions → "Build iOS" → app `apps/cozy-days-ios`, upload on.
 
 Not in this shell yet (CR-17): StoreKit purchases and restore, native review prompt, native haptics, splash art.
-The app icon is rendered from `apps/cozy-days/icon.svg` as a placeholder; the store icon is an art task.
+The app icon uses the homepage-inspired original cottage illustration in `apps/cozy-days/icon.png`. Native icon sizes are committed under AppIcon.appiconset; see `apps/cozy-days/presentation/american-v1/branding/manifest.json` for provenance.

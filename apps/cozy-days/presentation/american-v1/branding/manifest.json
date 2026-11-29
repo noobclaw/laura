@@ -1,0 +1,15 @@
+{
+  "version": "cozy-days-icon-v2",
+  "created": "2026-11-29",
+  "tool": "built-in image_gen; model identifier not exposed",
+  "source": "../source/cozy-days-icon-v2-generated.png",
+  "reference": "../home-world.webp",
+  "licence": "AI-generated for this project, subject to applicable tool terms; no third-party stock asset used. Not a trademark clearance claim.",
+  "style": "American cream cottage, sage shutters, coral front door, tidy wicker basket, blue blanket and hydrangeas; matches homepage",
+  "production": "opaque RGB square, no baked rounded corners; deterministic resize only",
+  "master": "../../../icon.png",
+  "sha256": "40e6a72d85c66354d57db8a339bf8c45ceb906b91bc4f4f00e18a8ab9af06602",
+  "technical_checks_passed": true,
+  "nativeFiles": 20,
+  "notes": "Original generated PNG metadata preserved in source copy. iOS/macOS build not run locally; CI must compile and upload before TestFlight changes."
+}
