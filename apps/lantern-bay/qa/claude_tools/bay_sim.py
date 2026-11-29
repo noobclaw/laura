@@ -29,6 +29,8 @@ class Round:
         self.run = 0
         self.outcome = 0
         self.n = len(self.field)
+        self.wilds = 0
+        self.use_wilds = True
 
     def exposed(self, s):
         if self.gone >> s & 1:
@@ -41,16 +43,28 @@ class Round:
     def left(self):
         return self.n - bin(self.gone).count("1")
 
-    def play(self, s):
-        if self.outcome or s not in self.legal():
+    def stuck(self):
+        wild_ok = self.use_wilds and self.wilds > 0 and any(self.exposed(t) for t in range(self.n))
+        return self.ri >= len(self.res) and not self.legal() and not wild_ok
+
+    def play(self, s, wild=False):
+        if self.outcome:
+            return False
+        if wild:
+            if not (self.use_wilds and self.wilds > 0 and self.exposed(s) and s not in self.legal()):
+                return False
+            self.wilds -= 1
+        elif s not in self.legal():
             return False
         self.gone |= 1 << s
         self.top = self.field[s]
         self.run += 1
+        if self.use_wilds and self.run % 8 == 0 and self.wilds < 2:
+            self.wilds += 1
         if self.left() == 0:
             self.bank += self.run * self.run + self.n
             self.outcome = 1
-        elif self.ri >= len(self.res) and not self.legal():
+        elif self.stuck():
             self.bank += self.run * self.run
             self.outcome = -1
         return True
@@ -62,7 +76,7 @@ class Round:
         self.run = 0
         self.top = self.res[self.ri]
         self.ri += 1
-        if self.ri >= len(self.res) and not self.legal():
+        if self.stuck():
             self.outcome = -1
         return True
 
@@ -147,8 +161,9 @@ def best_score(spec, shape, limit=3_000_000):
         return None
 
 
-def bot(spec, shape, rng, policy):
+def bot(spec, shape, rng, policy, wilds=False):
     r = Round(spec, shape)
+    r.use_wilds = wilds
     moves = 0
     plays = 0
     while r.outcome == 0:
@@ -167,7 +182,11 @@ def bot(spec, shape, rng, policy):
             plays += 1
         else:
             if not r.deal():
-                break
+                exposed = [t for t in range(r.n) if r.exposed(t)]
+                if r.use_wilds and r.wilds > 0 and exposed:
+                    r.play(rng.choice(exposed), wild=True)
+                else:
+                    break
         moves += 1
     return r.outcome == 1, r.bank, moves, r.left()
 

@@ -499,6 +499,7 @@ func _refresh() -> void:
 	else:
 		var r: int = int(logic.surface.back()) % 13
 		tip_label.text = s("pick") % [_rank(posmod(r-1,13)), _rank((r+1)%13)]
+	if logic.wilds > 0 and not _learning(): tip_label.text += "  ·  " + s("wild_count") % logic.wilds
 	_sync_tabletop()
 	_guide_layout()
 	painted.queue_redraw()
@@ -556,7 +557,10 @@ func _pick(index: int) -> void:
 	var previously_open: Array = []
 	for i in logic.origin.field.size():
 		if logic.exposed(i): previously_open.append(i)
+	var used_wild: bool = false
 	if not logic.play(index):
+		used_wild = logic.play_wild(index)
+	if not used_wild and logic.vanished & (1 << index) == 0:
 		tabletop.reject(index)
 		_notice(s("wrong"))
 		_sound("invalid")
@@ -579,7 +583,9 @@ func _pick(index: int) -> void:
 			sparkles.append({"p":spot+Vector2(40,55),"v":Vector2.from_angle(float(i)*TAU/8)*70,"life":.65})
 	pulse = 1.0 if profile.motion else 0.0
 	_sound("pick", 1.0 + minf(logic.run,10)*.035)
-	_notice((s("combo") % [logic.run,logic.run*logic.run]) if logic.run>=3 else "")
+	if logic.wild_earned: _notice(s("wild_earned"))
+	elif used_wild: _notice(s("wild_used"))
+	else: _notice((s("combo") % [logic.run,logic.run*logic.run]) if logic.run>=3 else "")
 	highlight = -1
 	_after_move()
 

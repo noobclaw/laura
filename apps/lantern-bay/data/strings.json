@@ -198,7 +198,10 @@
     "tip_large_title": "扬起彩帆",
     "tip_large_desc": "获得一艘彩帆小船，仅作装饰。",
     "isles_title": "群岛新航程",
-    "isles_desc": "后续章节内容制作中，暂不销售。"
+    "isles_desc": "后续章节内容制作中，暂不销售。",
+    "wild_earned": "8 连！获得一张万能牌：点任意一张翻开的牌就能接上",
+    "wild_used": "用掉一张万能牌，连消继续",
+    "wild_count": "万能牌 ×%d"
   },
   "zh_TW": {
     "title": "燈灣接龍",
@@ -399,7 +402,10 @@
     "tip_large_title": "揚起彩帆",
     "tip_large_desc": "獲得一艘彩帆小船，僅作裝飾。",
     "isles_title": "群島新航程",
-    "isles_desc": "後續章節內容製作中，暫不銷售。"
+    "isles_desc": "後續章節內容製作中，暫不銷售。",
+    "wild_earned": "8 連！獲得一張萬能牌：點任意一張翻開的牌就能接上",
+    "wild_used": "用掉一張萬能牌，連消繼續",
+    "wild_count": "萬能牌 ×%d"
   },
   "en": {
     "title": "LANTERN BAY",
@@ -600,7 +606,10 @@
     "tip_large_title": "Colorful sails",
     "tip_large_desc": "A colorful little sailboat, purely decorative.",
     "isles_title": "Island voyage",
-    "isles_desc": "Future chapters are in production and not for sale yet."
+    "isles_desc": "Future chapters are in production and not for sale yet.",
+    "wild_earned": "8 in a row! Wild card earned: tap any uncovered card to play it",
+    "wild_used": "Wild card used. The chain goes on.",
+    "wild_count": "Wild ×%d"
   },
   "ja": {
     "title": "ランタンベイ",
@@ -801,7 +810,10 @@
     "tip_large_title": "彩りの帆",
     "tip_large_desc": "彩り豊かな小さな帆船。飾り専用です。",
     "isles_title": "島々への新航海",
-    "isles_desc": "今後の章は制作中です。まだ販売していません。"
+    "isles_desc": "今後の章は制作中です。まだ販売していません。",
+    "wild_earned": "8連続！ワイルドカード獲得：表向きのカードならどれでも出せます",
+    "wild_used": "ワイルドカードを使用。連続は続きます",
+    "wild_count": "ワイルド ×%d"
   },
   "ko": {
     "title": "랜턴 베이",
@@ -1002,7 +1014,10 @@
     "tip_large_title": "알록달록한 돛",
     "tip_large_desc": "작은 색색의 돛단배를 받으세요. 장식 전용입니다.",
     "isles_title": "섬으로 떠나는 항해",
-    "isles_desc": "후속 챕터 제작 중입니다. 아직 판매하지 않습니다."
+    "isles_desc": "후속 챕터 제작 중입니다. 아직 판매하지 않습니다.",
+    "wild_earned": "8연속! 와일드 카드 획득: 열린 카드를 아무거나 낼 수 있어요",
+    "wild_used": "와일드 카드 사용. 연속은 이어져요",
+    "wild_count": "와일드 ×%d"
   },
   "de": {
     "title": "LANTERN BAY",
@@ -1203,7 +1218,10 @@
     "tip_large_title": "Bunte Segel",
     "tip_large_desc": "Ein buntes kleines Segelboot, rein dekorativ.",
     "isles_title": "Inselreise",
-    "isles_desc": "Weitere Kapitel sind in Arbeit und noch nicht erhältlich."
+    "isles_desc": "Weitere Kapitel sind in Arbeit und noch nicht erhältlich.",
+    "wild_earned": "8 in Folge! Joker erhalten: Tippe eine beliebige offene Karte an",
+    "wild_used": "Joker eingesetzt. Die Serie geht weiter.",
+    "wild_count": "Joker ×%d"
   },
   "fr": {
     "title": "LANTERN BAY",
@@ -1404,7 +1422,10 @@
     "tip_large_title": "Voiles colorées",
     "tip_large_desc": "Un petit voilier coloré, purement décoratif.",
     "isles_title": "Voyage des îles",
-    "isles_desc": "Les prochains chapitres sont en préparation, pas encore en vente."
+    "isles_desc": "Les prochains chapitres sont en préparation, pas encore en vente.",
+    "wild_earned": "8 d’affilée ! Joker gagné : touchez n’importe quelle carte découverte",
+    "wild_used": "Joker utilisé. La série continue.",
+    "wild_count": "Joker ×%d"
   },
   "es": {
     "title": "LANTERN BAY",
@@ -1605,7 +1626,10 @@
     "tip_large_title": "Velas de colores",
     "tip_large_desc": "Un pequeño velero colorido, solo decorativo.",
     "isles_title": "Viaje por las islas",
-    "isles_desc": "Los próximos capítulos están en desarrollo y aún no se venden."
+    "isles_desc": "Los próximos capítulos están en desarrollo y aún no se venden.",
+    "wild_earned": "¡8 seguidas! Comodín ganado: toca cualquier carta descubierta",
+    "wild_used": "Comodín usado. La racha sigue.",
+    "wild_count": "Comodín ×%d"
   },
   "it": {
     "title": "LANTERN BAY",
@@ -1806,7 +1830,10 @@
     "tip_large_title": "Vele colorate",
     "tip_large_desc": "Una piccola barca a vela colorata, solo decorativa.",
     "isles_title": "Viaggio tra le isole",
-    "isles_desc": "I prossimi capitoli sono in sviluppo e non sono ancora in vendita."
+    "isles_desc": "I prossimi capitoli sono in sviluppo e non sono ancora in vendita.",
+    "wild_earned": "8 di fila! Jolly ottenuto: tocca una qualsiasi carta scoperta",
+    "wild_used": "Jolly usato. La serie continua.",
+    "wild_count": "Jolly ×%d"
   },
   "pt_BR": {
     "title": "LANTERN BAY",
@@ -2007,6 +2034,9 @@
     "tip_large_title": "Velas coloridas",
     "tip_large_desc": "Um pequeno veleiro colorido, apenas decorativo.",
     "isles_title": "Viagem pelas ilhas",
-    "isles_desc": "Os próximos capítulos estão em produção e ainda não estão à venda."
+    "isles_desc": "Os próximos capítulos estão em produção e ainda não estão à venda.",
+    "wild_earned": "8 seguidas! Curinga ganho: toque em qualquer carta descoberta",
+    "wild_used": "Curinga usado. A sequência continua.",
+    "wild_count": "Curinga ×%d"
   }
 }

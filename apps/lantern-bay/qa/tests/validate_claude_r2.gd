@@ -56,6 +56,77 @@ func run_checks() -> void:
 	check("r2-harbor-footer-chapter-four-rule", view.s("chapter_job_desc_3") in footer and not view.s("star_rule") in footer)
 	view.queue_free()
 	if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	await settle()
+
+	# Wild cards: earned on the 8th card of a chain, play any uncovered card, survive undo and saves.
+	var Rules = preload("res://code/round_rules.gd")
+	var shapes: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/shapes.json"))
+	var journey: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/journey.json"))
+	var routes: Array = JSON.parse_string(FileAccess.get_file_as_string("res://qa/fixtures/journey-solutions.json"))
+	var route: Dictionary = routes[0]
+	var rules = Rules.new()
+	rules.begin(journey[int(route.stage)-1], shapes[int(journey[int(route.stage)-1].shape)])
+	var steps: int = 0
+	var earned_at: int = -1
+	for action in route.actions:
+		if int(action) < 0: rules.deal()
+		else: rules.play(int(action))
+		steps += 1
+		if rules.wild_earned and earned_at < 0: earned_at = rules.run
+		if rules.wilds > 0: break
+	check("r2-wild-earned-on-eighth-card", earned_at == 8 and rules.wilds == 1)
+	var odd_slot: int = -1
+	for slot in rules.origin.field.size():
+		if rules.exposed(slot) and slot not in rules.available(): odd_slot = slot
+	var run_before: int = rules.run
+	check("r2-wild-refuses-legal-or-covered-cards", not rules.play_wild(rules.available().front() if not rules.available().is_empty() else 99))
+	check("r2-wild-plays-non-matching-uncovered-card", odd_slot >= 0 and rules.play_wild(odd_slot) and rules.wilds == 0 and rules.run == run_before + 1)
+	rules.step_back()
+	check("r2-undo-returns-the-wild", rules.wilds == 1 and rules.run == run_before)
+	var stored: Dictionary = JSON.parse_string(JSON.stringify(rules.archive()))
+	var reloaded = Rules.new()
+	check("r2-wild-survives-save", reloaded.load_archive(stored, shapes) and reloaded.wilds == 1)
+	stored.current.wilds = 5
+	check("r2-save-rejects-impossible-wild-count", not Rules.new().load_archive(stored, shapes))
+	var plain = Rules.new()
+	plain.begin(journey[int(route.stage)-1], shapes[int(journey[int(route.stage)-1].shape)])
+	for action in route.actions:
+		if int(action) < 0: plain.deal()
+		else: plain.play(int(action))
+	check("r2-fixture-route-score-unchanged-with-wilds", plain.outcome == 1 and plain.bank == int(route.reference_route_score))
+	var dead = Rules.new()
+	dead.begin(journey[0], shapes[int(journey[0].shape)])
+	dead.reserve = []
+	var blocked_value: int = -1
+	for value in 13:
+		dead.surface = [value]
+		if dead.available().is_empty(): blocked_value = value
+	dead.surface = [blocked_value]
+	var lost_without: bool = dead.stuck()
+	dead.wilds = 1
+	check("r2-held-wild-prevents-loss", blocked_value >= 0 and lost_without and not dead.stuck())
+
+	view = View.new()
+	view.size = Vector2(720,1280)
+	view.save_path = path
+	view.auto_home = false
+	view.profile.lesson_seen = true
+	view.profile.music = false
+	view.profile.sound = false
+	view.profile.motion = false
+	root.add_child(view)
+	await settle()
+	view._begin(int(route.stage)-1)
+	await settle()
+	for i in steps:
+		var action: int = int(route.actions[i])
+		if action < 0: view._draw_card()
+		else: view._pick(action)
+	check("r2-view-shows-wild-count", view.logic.wilds == 1 and view.tip_label.text.contains(view.s("wild_count") % 1))
+	view._pick(odd_slot)
+	check("r2-view-tap-uses-wild", view.logic.wilds == 0 and view.logic.vanished & (1 << odd_slot) != 0 and view.notice_label.text == view.s("wild_used"))
+	view.queue_free()
+	if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 	var report: Dictionary = {"version":"0.4.3+claude-r2","date":"2026-11-29","checks":checks,"count":checks.size(),"failures":failures,"scope":"Chapter 2-4 rule text and harbor footer; isolated save."}
 	var output := FileAccess.open("res://qa/results/claude-r2-report.json",FileAccess.WRITE)
