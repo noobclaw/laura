@@ -143,7 +143,7 @@ test('tool unlocks are progressive and the offline shop never grants purchases',
   assert.equal((await game.use('scan')).status, 'applied');
   assert.deepEqual(['scan', 'return', 'sweep', 'rub'].map(k => toolUnlock(k)), [3, 4, 5, 7]);
   assert.equal(shopProducts(4).length, 0);
-  assert.equal(shopProducts(5).length, 1);
+  assert.equal(shopProducts(5).length, 2); // welcome pack + space pack (C-21)
   const before = game.inspect();
   for (const product of shopProducts(9)) {
     const shown = productPresentation(product);

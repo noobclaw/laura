@@ -1,3 +1,4 @@
+import { stageGift, DAILY_REWARDS } from './shop.js';
 import { InvalidSaveError } from './save-recovery.js';
 import {
   ACCOUNT_LIMITS,
@@ -200,6 +201,11 @@ export class PlayerJournal {
       s.frontier = Math.max(s.frontier, next);
       s.cursor = next;
       s.attempt = null;
+      const gift = first ? stageGift(number) : null;
+      if (gift) {
+        s.credits[gift] = (s.credits[gift] ?? 0) + 1;
+        s.acquired[gift] = true;
+      }
       if (improved) s.ratingAt = Math.max(s.ratingAt ?? 0, Math.max(0, Math.floor(this.#clock())));
       return {
         stars,
@@ -207,6 +213,7 @@ export class PlayerJournal {
         newBest: record,
         next,
         firstClear: first,
+        ...(gift ? { gift } : {}),
         ...(credited > 0 ? {
           energy: credited
         } : {})
@@ -227,12 +234,13 @@ export class PlayerJournal {
     });
   }
   // A store purchase (C-19): grants every item of a product once per transaction id. Paid energy is never clipped.
-  grantProduct(receipt, contents) {
+  grantProduct(receipt, contents, mark = null) {
     return this.#write(s => {
       const entries = Object.entries(contents ?? {});
       if (typeof receipt !== 'string' || !receipt || !entries.length || entries.some(([kind, n]) => !['sweep', 'return', 'scan', 'rub', 'bay', 'tray', 'stamina'].includes(kind) || !Number.isInteger(n) || n < 1 || n > 99)) return 'invalid';
       if (s.receipts.includes(receipt)) return 'duplicate';
       s.receipts.push(receipt);
+      if (mark && !s.receipts.includes(mark)) s.receipts.push(mark);
       for (const [kind, n] of entries) {
         if (kind === 'stamina') {
           const power = this.#projectPower(s);
@@ -244,6 +252,37 @@ export class PlayerJournal {
         }
       }
       return 'granted';
+    });
+  }
+  #grant(s, contents) {
+    for (const [kind, n] of Object.entries(contents)) {
+      if (kind === 'stamina') {
+        const power = this.#projectPower(s);
+        s.power = power.amount + n;
+        s.powerAt = s.power >= s.capacity ? this.#clock() : power.anchor;
+      } else {
+        s.credits[kind] = (s.credits[kind] ?? 0) + n;
+        if (['sweep', 'return', 'scan', 'rub'].includes(kind)) s.acquired[kind] = true;
+      }
+    }
+  }
+  // Daily check-in (C-22). dateKey is the player's local date, YYYY-MM-DD. One claim per date, and only for a date
+  // later than the last claimed one, so setting the clock back gives nothing.
+  dailyStatus(dateKey) {
+    const days = this.#record.receipts.filter(r => r.startsWith('daily:'));
+    const last = days.at(-1)?.slice(6) ?? '';
+    const day = days.length % DAILY_REWARDS.length;
+    return { claimable: /^\d{4}-\d{2}-\d{2}$/.test(dateKey) && dateKey > last, day: day + 1, claimed: days.length, reward: DAILY_REWARDS[day] };
+  }
+  claimDaily(dateKey) {
+    return this.#write(s => {
+      const days = s.receipts.filter(r => r.startsWith('daily:'));
+      const last = days.at(-1)?.slice(6) ?? '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || dateKey <= last) return null;
+      const day = days.length % DAILY_REWARDS.length;
+      s.receipts.push(`daily:${dateKey}`);
+      this.#grant(s, DAILY_REWARDS[day]);
+      return { day: day + 1, reward: DAILY_REWARDS[day] };
     });
   }
   grantStarterTools() {

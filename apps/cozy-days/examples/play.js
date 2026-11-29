@@ -16,6 +16,7 @@ import {
 import {
   shopProducts,
   SHOP_PRODUCTS,
+  DAILY_REWARDS,
   productPresentation
 } from '../src/shop.js';
 import { requestLabel, requestPictures, requestExamples } from '../src/requests.js';
@@ -260,6 +261,11 @@ function home() {
   for (let i = 0; i < 7; i++) light.append(el('i'));
   scene.append(light, title, subtitle, album, events, map, toys, play, progress);
   content.replaceChildren(scene);
+  // Offer today's check-in once per launch, after the first level so it never covers the tutorial.
+  if (!dailyOffered && player.frontier >= 2 && game.daily().claimable) {
+    dailyOffered = true;
+    setTimeout(() => { if (view === 'home' && !modal.open && !uiBusy) openDaily(); }, 700);
+  }
   packing = attachPacking(toys,{onToss:()=>sound('box')});
 }
 
@@ -719,6 +725,8 @@ function resultScreen() {
   actions.append(button(t('retry'), () => openRound(result.number, true)), button(t('back'), () => task(async () => {
     view = 'home';
   })));
+  if (result.gift) box.append(el('p', 'stage-gift', t('stageGift', { tool: t(`${result.gift}Short`) })));
+  if (result.albumGift) box.append(el('p', 'stage-gift album-gift', t('albumGift', { tool: t(`${result.albumGift}Short`) })));
   if (native.available()) actions.append(button(t('share'), () => { native.share(t('shareText', { n: result.number })).catch(() => {}); }));
   if (native.available() && !result.reviewChecked) {
     result.reviewChecked = true;
@@ -924,6 +932,30 @@ document.documentElement.dir=directionFor(locale);
 byId('language').replaceChildren(...languageOptions.map(([value,name])=>{const option=el('option','',name);option.value=value;return option;}));
 byId('language').onchange = () => changeLocale(byId('language').value);
 
+// Daily check-in (C-22): seven-day cycle, one claim per local day; missing a day never resets the cycle.
+const rewardText = reward => Object.entries(reward).map(([kind, n]) => `${t(kind === 'stamina' ? 'powerName' : `${kind}Short`)} × ${n}`).join(' · ');
+let dailyOffered = false;
+function openDaily() {
+  const status = game.daily();
+  dialog(t('dailyTitle'), t('dailyInfo'));
+  modal.dataset.kind = 'daily';
+  const box = byId('modal-content'), list = el('div', 'daily-list');
+  DAILY_REWARDS.forEach((reward, index) => {
+    const row = el('div', 'setting-row daily-day');
+    const done = index < status.day - 1, today = index === status.day - 1;
+    row.dataset.state = done ? 'claimed' : today ? (status.claimable ? 'today' : 'next') : 'later';
+    row.append(el('span', '', `${done ? '✓ ' : ''}${t('dailyDay', { n: index + 1 })}`), el('b', '', rewardText(reward)));
+    list.append(row);
+  });
+  box.append(list);
+  const claim = button(t(status.claimable ? 'dailyClaim' : 'dailyDone'), () => task(async () => {
+    const got = await game.claimDaily();
+    modal.close();
+    if (got) { sound('box'); toast(t('dailyGot', { reward: rewardText(got.reward) })); }
+  }), 'primary');
+  claim.disabled = !status.claimable;
+  box.append(claim);
+}
 // Store (C-19). Prices come only from the App Store; without the app shell the shop stays a preview.
 const native = createNativeBridge();
 let storefront = null, buying = false;
@@ -950,13 +982,14 @@ function openShop(kind) {
   if(frontier<5){dialog(t('shop'),'');byId('modal-content').append(previewCard('sweep',t('locked',{n:5}),t('shopInfo')));return;}
   dialog(t('shop'), t('shopInfo'));
   modal.classList.add('shop-dialog');
-  const products = shopProducts(frontier, kind);
+  const receipts = game.inspect().player.receipts ?? [];
+  const products = shopProducts(frontier, kind, receipts);
   const box = byId('modal-content');
   const cards = el('div', 'product-list');
   box.append(cards);
   const draw = () => {
     cards.replaceChildren();
-    for (const item of (products.length ? products : shopProducts(frontier))) {
+    for (const item of (products.length ? products : shopProducts(frontier, undefined, game.inspect().player.receipts ?? []))) {
       const offer = productPresentation(item, storefront),
         card = el('section', 'product-card'),
         head = el('div', 'product-heading');
@@ -1034,6 +1067,7 @@ function openSettings() {
     box.append(row);
   }
   box.append(el('p', 'settings-note', t(game.inspect().player.attempt && !String(game.inspect().roundEdition).startsWith('neighborhood-') ? 'classicEntry' : 'entry')), el('p', 'settings-note', t('intro')));
+  if (game.inspect().player.frontier >= 2) box.append(button(t('dailyTitle'), openDaily, 'secondary'));
   if (native.available()) {
     const row = el('div', 'row');
     row.append(button(t('rateApp'), () => { native.openStorePage().catch(() => {}); }, 'secondary'), button(t('share'), () => { native.share(t('shareText', { n: game.inspect().player.frontier })).catch(() => {}); }, 'secondary'));

@@ -1,4 +1,5 @@
-import { SHOP_PRODUCTS } from './shop.js';
+import { SHOP_PRODUCTS, ownedMark, albumGift } from './shop.js';
+import { LocalCalendar } from './calendar.js';
 import {
   isNeighborhood,
   toolUnlock
@@ -196,16 +197,30 @@ export class Playthrough {
       ...photoContext,
       confirmed: photo
     });
+    // Completing an album page gives one tool (C-22); the receipt makes it once per page.
+    const pagesNow = collectionView(context.data.album).pages.length;
+    const pageTool = photo ? albumGift(pagesNow) : null;
+    const albumTool = pageTool && await context.journal.grantProduct(`album:page:${pagesNow / 6}`, { [pageTool]: 1 }) === 'granted' ? pageTool : null;
     context.data.result = {
       ...result,
       number,
       seconds: state.seconds,
       photo,
+      ...(albumTool ? { albumGift: albumTool } : {}),
       attemptId
     };
   }
   save() {
     return this.#change(() => true);
+  }
+  #today() {
+    return new LocalCalendar(this.#context.data.zone).dateLabel(this.#clock());
+  }
+  daily() {
+    return this.#context.journal.dailyStatus(this.#today());
+  }
+  claimDaily() {
+    return this.#change(context => context.journal.claimDaily(this.#today()));
   }
   start(number, {
     restart = false
@@ -239,7 +254,7 @@ export class Playthrough {
   redeem(productId, transactionId) {
     return this.#change(context => {
       const product = SHOP_PRODUCTS.find(item => item.id === productId);
-      return product ? context.journal.grantProduct(`store:${transactionId}`, product.contents) : 'invalid';
+      return product ? context.journal.grantProduct(`store:${transactionId}`, product.contents, product.once ? ownedMark(product.id) : null) : 'invalid';
     });
   }
   move(action) {
