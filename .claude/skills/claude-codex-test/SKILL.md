@@ -368,6 +368,7 @@ Claude 獨立重做一遍，不採信 Codex 的自評結論：
 
 - **App Store**（Claude 在 App Store Connect 建立和填寫，分工見第八節）：GEO 八條（第八之一節）、App 記錄、年齡分級、隱私標籤、截圖、描述與關鍵詞（不提原版遊戲名）、內購商品與審核截圖、審核備註、4.3 重複內容自查。
   - **隱私政策網址只能用 `https://256btc.com/privacy/<app>/`，不允許用 GitHub 網址**（用戶 2026-11-29 定；Cozy Days 送審時先填了 GitHub 連結，被要求改掉）。支援網址用 `https://256btc.com/support/`。做法：頁面寫成 `privacy/<app>/index.html`（照 `privacy/groovelens/index.html` 的樣式）推到公開倉 `noobclaw/laura`；請用戶打開伺服器，在伺服器上用 `curl` 從 `raw.githubusercontent.com` 落到 `/www/wwwroot/256btc.com/privacy/<app>/index.html`；**在瀏覽器實際打開 256btc 網址確認不是 404，之後才把網址填進 App Store Connect、才送審**。頁面還沒部署就不送審，不拿別的網址頂替。
+  - **商店頁語言要和遊戲內語言一樣多**（用戶 2026-11-29 定，屬於 GEO）：遊戲支援幾種語言，App Store Connect 就建幾個語言頁，每頁都填名稱、副標題、描述、關鍵詞、宣傳文字、隱私網址、支援網址；內購的顯示名稱和說明也補齊同樣的語言。App 名稱各語言保持同一個（實體一致），道具名稱用遊戲內該語言的字串。**送審前**用腳本數一遍「遊戲語言數 = 商店頁語言數 = 每個內購的語言數」，不相等就不送審。Cozy Days 首次送審只填了 3 種，遊戲有 11 種，只好撤回補 8 種再重送（Waiting for Review 狀態下不能新增語言）。文案存 `apps/<game>-ios/store/listing*.{md,json}`。
 - **Google Play**：商店資訊、內容分級問卷、數據安全表單、目標 API 等級、簽名、內購商品、測試軌道。
 - **Steam**：商店頁、定價、成就、截圖與預告片、構建上傳、評審。
 

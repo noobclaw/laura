@@ -138,3 +138,10 @@ Status: Waiting for Review. Release option: automatically after approval.
 
 Known cosmetic issue for Codex (UX-14): on 393–402 pt wide iPhones the bottom tab label "Achievements" wraps to two
 lines ("Achievement / s"). Fix by font size or letter spacing; do not rename the tab.
+
+Update 2026-11-29 (later the same day): the first submission was withdrawn about an hour after it was sent so that the
+store page could cover all 11 in-game languages. Added ja, ko, de-DE, fr-FR, es-ES, it, pt-BR, ar-SA (text in
+`listing-locales.json`): name, subtitle, description, keywords, promotional text, privacy and support URLs, plus
+display names and descriptions for the 4 in-app purchases. Resubmitted the same 6 items; status Waiting for Review.
+Known site issue: `https://256btc.com/privacy/cozy-days` without the trailing slash redirects to `http://`, which does
+not load; the URL stored in App Store Connect has the trailing slash and loads.
