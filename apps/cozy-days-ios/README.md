@@ -15,3 +15,13 @@ Build to TestFlight: Actions → "Build iOS" → app `apps/cozy-days-ios`, uploa
 
 Not in this shell yet (CR-17): StoreKit purchases and restore, native review prompt, native haptics, splash art.
 The app icon uses the homepage-inspired original cottage illustration in `apps/cozy-days/icon.png`. Native icon sizes are committed under AppIcon.appiconset; see `apps/cozy-days/presentation/american-v1/branding/manifest.json` for provenance.
+
+## Store, review and share (C-19, 2026-11-29)
+
+`lib/main.dart` exposes a `CozyNative` JavaScript channel (see `apps/cozy-days/src/native-bridge.js`):
+`products`, `buy`, `finish`, `review`, `storePage`, `share`. Products are the four consumables in App Store
+Connect (`cozy.toolbox.welcome`, `cozy.toolbox.helpers`, `cozy.space.bundle`, `cozy.energy.refill`).
+A paid transaction is finished only after the game confirms it granted the items; unfinished ones are sent
+again on the next launch. Not compiled locally (no Flutter here): the first CI build is the compile check, and
+purchases must be tried on a device with a sandbox account.
+

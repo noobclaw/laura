@@ -44,3 +44,6 @@ node qa/tools/record-motion.mjs [--reduced]
 | C-15 | 本提交 | 關卡內容版本 `neighborhood-5`：第 21–160 關疊放順序按難度曲線重排（`src/stage-tuning.js`、`data/stage-tuning.json`、`src/campaign.js`）；第 1–20 關不變；舊存檔繼續原版本 | `qa/LEVEL-TUNING-20261128.md`；`test/stage-tuning.test.js`；`qa/tools/verify-tuned-stages.mjs` 160/160 |
 | C-16 | 本提交 | 新增 iOS 殼 `apps/cozy-days-ios`（Flutter + WKWebView，包名 `com.laura.cozydays`），建置時在 macOS runner 從源碼重建網頁版並打包 | `apps/cozy-days-ios/README.md` |
 | C-17 | 本提交 | 審計 agent 的修正：App 殼裡隱藏關卡沙盒（`?shell=app`，`examples/play.js`）；iOS 殼部署目標 16.4、內容進程被殺自動重載、伺服器重試、禁止長按選單與縮放；`prepare_assets.sh` 改用 pnpm 10.28 並在出包前跑測試 | `qa/AUDIT-AGENT-20261128.md` |
+| C-18 | `73a87d2` | 試玩修正：觸控誤觸（`careful` 判定）、失敗前可用道具救一局、裝箱首次確認、暫存欄說明與預警、未解鎖道具有提示、App 文案 | `test/claude-qa.test.js` C-18；`qa/UX-PLAYTEST-20261129.md` |
+| C-19 | 本提交 | 內購、評分、分享：`src/native-bridge.js`、`Playthrough.redeem()`、`PlayerJournal.grantProduct()`、`examples/play.js` 補給站接商店價格與購買；iOS 殼 `lib/main.dart` 接 `in_app_purchase`、`in_app_review`、`share_plus`。**Dart 部分沒有在本機編譯過（沒有 Flutter），靠 CI；購買要真機沙盒驗** | `test/native-bridge.test.js` 6 項 |
+| C-20 | 本提交 | 關卡版本 `neighborhood-6`：第 21–160 關降到 124–160 件並重調疊放順序 | `qa/LEVEL-TUNING-20261128.md` 末節；`test/stage-tuning.test.js`；`verify-tuned-stages.mjs` 160/160 |

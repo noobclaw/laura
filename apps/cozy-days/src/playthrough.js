@@ -1,3 +1,4 @@
+import { SHOP_PRODUCTS } from './shop.js';
 import {
   isNeighborhood,
   toolUnlock
@@ -232,6 +233,13 @@ export class Playthrough {
       });
       if (number >= 3) await context.journal.grantStarterTools();
       return 'ok';
+    });
+  }
+  // Deliver a verified store transaction (C-19). Unknown products and repeated transaction ids grant nothing.
+  redeem(productId, transactionId) {
+    return this.#change(context => {
+      const product = SHOP_PRODUCTS.find(item => item.id === productId);
+      return product ? context.journal.grantProduct(`store:${transactionId}`, product.contents) : 'invalid';
     });
   }
   move(action) {

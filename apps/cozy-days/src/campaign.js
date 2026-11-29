@@ -1,5 +1,5 @@
 import { repairStage } from './stage-repair.js';
-import { tuneStage } from './stage-tuning.js';
+import { tuneStage, tuningFor } from './stage-tuning.js';
 import {
   readStage
 } from './catalog.js';
@@ -7,8 +7,13 @@ import { normalizeCategories } from './categories.js';
 
 // neighborhood-5 (2026-11-28): stacking order tuned to a difficulty curve (src/stage-tuning.js). Saves made on an
 // older edition keep reading that edition until the player restarts the round.
-export const CAMPAIGN_EDITION = 'neighborhood-5';
-export const isNeighborhood = edition => ['neighborhood-1', 'neighborhood-2', 'neighborhood-3', 'neighborhood-4', CAMPAIGN_EDITION].includes(edition);
+// neighborhood-6 (2026-11-29): stages 21-160 carry 124-160 items instead of 181-200 (playtest: stage 21 was a pile of
+// tiny items), one request per category, restacked to the difficulty curve.
+export const CAMPAIGN_EDITION = 'neighborhood-6';
+const TUNED_EDITIONS = ['neighborhood-5', CAMPAIGN_EDITION];
+export const isNeighborhood = edition => ['neighborhood-1', 'neighborhood-2', 'neighborhood-3', 'neighborhood-4', ...TUNED_EDITIONS].includes(edition);
+// Item count for stages after the opening twenty (neighborhood-6): 124 at stage 21, 160 at stage 160.
+export const lateCount = number => Math.round(124 + 36 * (number - 21) / 139);
 export const TOOL_UNLOCKS = Object.freeze({
   scan: 3,
   return: 4,
@@ -29,12 +34,13 @@ export function campaignProfile(number) {
 }
 export function balanceStage(payload, number, edition = CAMPAIGN_EDITION, { tuning } = {}) {
   const balanced = balanceBase(payload, number, edition);
-  return edition === CAMPAIGN_EDITION ? tuneStage(balanced, number, tuning) : balanced;
+  return TUNED_EDITIONS.includes(edition) ? tuneStage(balanced, number, tuning === undefined ? tuningFor(number, edition) : tuning) : balanced;
 }
 function balanceBase(payload, number, edition) {
-  if (['neighborhood-3', 'neighborhood-4', CAMPAIGN_EDITION].includes(edition)) payload = normalizeCategories(payload);
+  if (['neighborhood-3', 'neighborhood-4', ...TUNED_EDITIONS].includes(edition)) payload = normalizeCategories(payload);
   if (edition === 'neighborhood-4') payload = repairStage(payload, number);
   const profile = campaignProfile(number);
+  if (profile.target === null && edition === 'neighborhood-6') profile.target = lateCount(number);
   if (profile.target === null) return {
     ...payload,
     campaign: {

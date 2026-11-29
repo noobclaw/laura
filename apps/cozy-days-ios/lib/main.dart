@@ -8,10 +8,16 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_review/in_app_review.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 const int _port = 47321;
+// Store products created in App Store Connect (all consumable). Anything else is refused.
+const Set<String> _productIds = {'cozy.toolbox.welcome', 'cozy.toolbox.helpers', 'cozy.space.bundle', 'cozy.energy.refill'};
+const String _appStoreId = '6840346021';
 // ?shell=app hides web-preview-only controls (the level sandbox) in the game.
 final Uri _home = Uri.parse('http://127.0.0.1:$_port/index.html?shell=app');
 // App feel inside WKWebView: no long-press callout or text selection, no pinch zoom of the whole page.
@@ -105,6 +111,124 @@ class _CozyDaysAppState extends State<CozyDaysApp> with WidgetsBindingObserver {
   static const _gameCenter=MethodChannel('com.laura.cozydays/game-center');
   bool _rankingBusy=false;
 
+  // ---- Store, review prompt and share sheet (C-19). Messages: {id, action, ...} on CozyNative;
+  // replies: 'cozy-native-result' {id, ok, code?, data?}; finished purchases: 'cozy-native-purchase'.
+  final InAppPurchase _iap = InAppPurchase.instance;
+  StreamSubscription<List<PurchaseDetails>>? _purchaseSub;
+  final Map<String, ProductDetails> _products = {};
+  // Paid, waiting for the game to grant the items; finished only after the game confirms.
+  final Map<String, PurchaseDetails> _undelivered = {};
+  String? _buyRequest;
+  bool _gameReady = false;
+
+  Future<void> _nativeReply(String id, bool ok, {String code = 'ok', Object? data}) async {
+    if (!mounted) return;
+    try {
+      await _controller.runJavaScript(
+        "window.dispatchEvent(new CustomEvent('cozy-native-result',{detail:${jsonEncode({'id': id, 'ok': ok, 'code': code, 'data': data})}}));",
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _announcePurchase(PurchaseDetails purchase) async {
+    final transactionId = purchase.purchaseID;
+    if (!mounted || !_gameReady || transactionId == null || transactionId.isEmpty) return;
+    try {
+      await _controller.runJavaScript(
+        "window.dispatchEvent(new CustomEvent('cozy-native-purchase',{detail:${jsonEncode({'productId': purchase.productID, 'transactionId': transactionId})}}));",
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
+    for (final purchase in purchases) {
+      final request = _buyRequest;
+      switch (purchase.status) {
+        case PurchaseStatus.pending:
+          if (request != null) { _buyRequest = null; await _nativeReply(request, false, code: 'pending'); }
+          break;
+        case PurchaseStatus.purchased:
+        case PurchaseStatus.restored:
+          final transactionId = purchase.purchaseID;
+          if (transactionId == null || transactionId.isEmpty || !_productIds.contains(purchase.productID)) {
+            if (purchase.pendingCompletePurchase) await _iap.completePurchase(purchase);
+            break;
+          }
+          _undelivered[transactionId] = purchase;
+          await _announcePurchase(purchase);
+          if (request != null) { _buyRequest = null; await _nativeReply(request, true); }
+          break;
+        case PurchaseStatus.canceled:
+          if (purchase.pendingCompletePurchase) await _iap.completePurchase(purchase);
+          if (request != null) { _buyRequest = null; await _nativeReply(request, false, code: 'cancelled'); }
+          break;
+        case PurchaseStatus.error:
+          if (purchase.pendingCompletePurchase) await _iap.completePurchase(purchase);
+          if (request != null) { _buyRequest = null; await _nativeReply(request, false, code: 'failed'); }
+          break;
+      }
+    }
+  }
+
+  Future<void> _handleNative(JavaScriptMessage message) async {
+    String? id;
+    try {
+      final request = jsonDecode(message.message) as Map<String, dynamic>;
+      id = request['id'] as String?;
+      if (id == null || id.length > 32) return;
+      switch (request['action']) {
+        case 'products':
+          _gameReady = true;
+          if (!await _iap.isAvailable()) { await _nativeReply(id, false, code: 'storeUnavailable'); break; }
+          final response = await _iap.queryProductDetails(_productIds);
+          for (final product in response.productDetails) { _products[product.id] = product; }
+          await _nativeReply(id, true, data: [for (final product in response.productDetails) {'id': product.id, 'price': product.price}]);
+          // Purchases that were paid earlier but not yet granted by the game.
+          for (final purchase in _undelivered.values.toList()) { await _announcePurchase(purchase); }
+          break;
+        case 'buy':
+          final product = _products[request['productId']];
+          if (product == null) { await _nativeReply(id, false, code: 'unknownProduct'); break; }
+          if (_buyRequest != null) { await _nativeReply(id, false, code: 'busy'); break; }
+          _buyRequest = id;
+          try {
+            final started = await _iap.buyConsumable(purchaseParam: PurchaseParam(productDetails: product));
+            if (!started && _buyRequest == id) { _buyRequest = null; await _nativeReply(id, false, code: 'failed'); }
+          } catch (_) {
+            if (_buyRequest == id) { _buyRequest = null; await _nativeReply(id, false, code: 'failed'); }
+          }
+          break;
+        case 'finish':
+          final purchase = _undelivered.remove(request['transactionId']);
+          if (purchase != null && purchase.pendingCompletePurchase) await _iap.completePurchase(purchase);
+          await _nativeReply(id, true);
+          break;
+        case 'review':
+          final review = InAppReview.instance;
+          if (await review.isAvailable()) await review.requestReview();
+          await _nativeReply(id, true);
+          break;
+        case 'storePage':
+          await InAppReview.instance.openStoreListing(appStoreId: _appStoreId);
+          await _nativeReply(id, true);
+          break;
+        case 'share':
+          final text = request['text'];
+          if (text is! String || text.isEmpty || text.length > 600) { await _nativeReply(id, false, code: 'invalid'); break; }
+          await Share.share(text);
+          await _nativeReply(id, true);
+          break;
+        default:
+          await _nativeReply(id, false, code: 'unknownAction');
+      }
+    } catch (_) {
+      if (id != null) {
+        if (_buyRequest == id) _buyRequest = null;
+        await _nativeReply(id, false, code: 'failed');
+      }
+    }
+  }
+
   Future<void> _handleGameCenter(JavaScriptMessage message) async {
     String? id;
     try {
@@ -136,6 +260,7 @@ class _CozyDaysAppState extends State<CozyDaysApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _purchaseSub = _iap.purchaseStream.listen(_onPurchases, onError: (Object _) {});
     final params = WebKitWebViewControllerCreationParams(
       allowsInlineMediaPlayback: true,
       mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{},
@@ -143,6 +268,7 @@ class _CozyDaysAppState extends State<CozyDaysApp> with WidgetsBindingObserver {
     _controller = WebViewController.fromPlatformCreationParams(params)
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..addJavaScriptChannel('CozyGameCenter',onMessageReceived:_handleGameCenter)
+      ..addJavaScriptChannel('CozyNative', onMessageReceived: _handleNative)
       ..setBackgroundColor(_paper)
       ..setNavigationDelegate(NavigationDelegate(
         onNavigationRequest:(request) {
@@ -150,6 +276,8 @@ class _CozyDaysAppState extends State<CozyDaysApp> with WidgetsBindingObserver {
           return uri?.scheme=='http' && uri?.host=='127.0.0.1' && uri?.port==_port
             ? NavigationDecision.navigate : NavigationDecision.prevent;
         },
+        // A reload starts a new page: wait for it to ask for products before re-sending purchases.
+        onPageStarted: (_) { _gameReady = false; },
         onPageFinished: (_) => _controller.runJavaScript(_appFeel),
         onWebResourceError: (error) {
           // iOS may kill the WebContent process in the background (WebGL + many images); reload instead of a white page.
@@ -180,6 +308,7 @@ class _CozyDaysAppState extends State<CozyDaysApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _purchaseSub?.cancel();
     super.dispose();
   }
 

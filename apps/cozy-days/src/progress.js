@@ -226,6 +226,26 @@ export class PlayerJournal {
       return 'granted';
     });
   }
+  // A store purchase (C-19): grants every item of a product once per transaction id. Paid energy is never clipped.
+  grantProduct(receipt, contents) {
+    return this.#write(s => {
+      const entries = Object.entries(contents ?? {});
+      if (typeof receipt !== 'string' || !receipt || !entries.length || entries.some(([kind, n]) => !['sweep', 'return', 'scan', 'rub', 'bay', 'tray', 'stamina'].includes(kind) || !Number.isInteger(n) || n < 1 || n > 99)) return 'invalid';
+      if (s.receipts.includes(receipt)) return 'duplicate';
+      s.receipts.push(receipt);
+      for (const [kind, n] of entries) {
+        if (kind === 'stamina') {
+          const power = this.#projectPower(s);
+          s.power = power.amount + n;
+          s.powerAt = s.power >= s.capacity ? this.#clock() : power.anchor;
+        } else {
+          s.credits[kind] = (s.credits[kind] ?? 0) + n;
+          if (['sweep', 'return', 'scan', 'rub'].includes(kind)) s.acquired[kind] = true;
+        }
+      }
+      return 'granted';
+    });
+  }
   grantStarterTools() {
     return this.#write(s => {
       if (s.giveaways) return false;
