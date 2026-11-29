@@ -12,5 +12,13 @@ const recover=()=>{if(unlocked)player.recover();};
 document.addEventListener('pointerdown',updateMusic,{capture:true,passive:true});
 document.addEventListener('keydown',updateMusic,{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>document.hidden?player.stop():recover());
-for(const event of ['pageshow','focus','cozy-resume'])globalThis.addEventListener(event,()=>document.hidden?player.stop():recover());
+// C-24: on return from the background WKWebView may still report hidden, or an interrupted audio context, for a
+// moment. Do not stop on these events (visibilitychange handles hiding); try now and again shortly after.
+let retries=[];
+const comeBack=()=>{
+ for(const id of retries)clearTimeout(id);
+ recover();
+ retries=[300,1000,2500].map(delay=>setTimeout(recover,delay));
+};
+for(const event of ['pageshow','focus','cozy-resume'])globalThis.addEventListener(event,comeBack);
 globalThis.addEventListener('pagehide',()=>player.stop());

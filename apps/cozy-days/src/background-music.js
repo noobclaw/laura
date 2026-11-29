@@ -14,8 +14,8 @@ export function scoreStep(step,theme='home'){
  if(melody>=0)notes.push({midi:melody+(bar>=8&&beat===3?12:0),volume:.045,duration:.85});
  return notes;
 }
-export function createBackgroundMusic({createContext,enabled,visible,setTimer=setInterval,clearTimer=clearInterval}){
- let context,bus,timer=null,step=0,nextAt=0,epoch=0,pending=null,theme='home';
+export function createBackgroundMusic({createContext,enabled,visible,setTimer=setInterval,clearTimer=clearInterval,now=()=>Date.now()}){
+ let context,bus,timer=null,step=0,nextAt=0,epoch=0,pending=null,pendingAt=0,theme='home';
  const voices=new Set(),allowed=()=>enabled()&&visible();
  function note({midi,volume,duration},at){
   const oscillator=context.createOscillator(),gain=context.createGain();
@@ -42,20 +42,25 @@ export function createBackgroundMusic({createContext,enabled,visible,setTimer=se
  }
  function recover(){
   if(!allowed()){stop();return;}
-  if(timer!==null&&context?.state==='running'||pending)return;
+  // A resume() that never settles (seen on iOS when called outside a gesture) must not block later attempts.
+  if(timer!==null&&context?.state==='running')return;
+  if(pending&&now()-pendingAt<1200)return;
   try{
    if(!context||context.state==='closed'){
     context=createContext();bus=context.createGain();bus.gain.value=.55;bus.connect(context.destination);
    }
    const current=context,version=epoch;
    const resume=Promise.resolve(current.resume());
-   pending=resume;
+   pending=resume;pendingAt=now();
    void resume.then(()=>{
+    // C-24: always release the guard for this attempt. If the context is still not running (WebKit reports
+    // "interrupted" after backgrounding and resume() can settle without starting it), the next gesture or
+    // resume event must be able to try again; before, `pending` stayed set and music never came back.
+    if(version===epoch&&pending===resume)pending=null;
     if(version!==epoch||current!==context||!allowed()||current.state!=='running')return;
-    pending=null;
     if(timer!==null)clearTimer(timer);
     nextAt=current.currentTime+.04;tick();timer=setTimer(tick,100);
-   },()=>{if(version===epoch)pending=null;});
+   },()=>{if(version===epoch&&pending===resume)pending=null;});
   }catch{pending=null;}
  }
  return {recover,stop,setTheme(value){

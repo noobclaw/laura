@@ -50,3 +50,4 @@ node qa/tools/record-motion.mjs [--reduced]
 | C-21 | 本提交 | 內購合理性：小幫手包 8/8/8/5、歡迎包限購一次、空間包第 5 關開放；每 5 關首次通關送 1 個道具 | `test/claude-qa.test.js` C-21 ×2 |
 | C-22 | 本提交 | 每日簽到（7 天一輪）；相冊每集滿一頁送 1 個道具；11 種語言文案 | `test/claude-qa.test.js` C-22 ×2 |
 | C-23 | 本提交 | 提示道具：點擊後的文字改成說明結果（已標出 N 件）；畫面沒有標記的問題定位後交 Codex（UX-13） | `qa/CODEX-UX-REQUESTS-20261129.md` UX-13 |
+| C-24 | 本提交 | 背景音樂從後台回來不響：`src/background-music.js` 的 `pending` 在「resume 結束但音訊仍未啟動」和「resume 永不結束」時會卡住，之後所有恢復都被擋掉；改成每次嘗試都釋放、逾 1.2 秒可重試。`examples/music.js` 回前台時不再因頁面仍報 hidden 而停止，並在 0.3／1／2.5 秒各重試一次。需真機確認 | `test/background-music.test.js` 新增 2 項（修前失敗、修後通過） |
