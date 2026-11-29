@@ -57,20 +57,23 @@ export function productPresentation(product, storefront) {
 }
 
 // Free tools (C-21): the first clear of every fifth level from level 10 gives one tool, in rotation.
-const GIFT_ROTATION = ['scan', 'return', 'sweep', 'rub'];
+// Hints come up twice as often; Erase is not part of the level gifts.
+const GIFT_ROTATION = ['scan', 'return', 'scan', 'sweep'];
 export function stageGift(number) {
   return Number.isInteger(number) && number >= 10 && number % 5 === 0 ? GIFT_ROTATION[(number / 5) % GIFT_ROTATION.length] : null;
 }
 
 // Daily check-in (C-22): a seven-day cycle. A missed day does not reset anything; the next visit continues the cycle.
+// Kept small on purpose so free gifts give a taste without replacing purchases: 4 tools and 4 energy a week,
+// mostly hints; Erase and the tray/request slots (the rescue items) are never given away here.
 export const DAILY_REWARDS = Object.freeze([
   Object.freeze({ scan: 1 }),
+  Object.freeze({ stamina: 1 }),
   Object.freeze({ return: 1 }),
+  Object.freeze({ stamina: 1 }),
+  Object.freeze({ scan: 1 }),
   Object.freeze({ stamina: 2 }),
-  Object.freeze({ sweep: 1 }),
-  Object.freeze({ rub: 1 }),
-  Object.freeze({ stamina: 3 }),
-  Object.freeze({ scan: 1, return: 1, sweep: 1 })
+  Object.freeze({ sweep: 1 })
 ]);
 // Completing an album page (6 photos) gives one tool, in rotation.
 const ALBUM_ROTATION = ['rub', 'sweep', 'return', 'scan'];

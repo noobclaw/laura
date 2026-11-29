@@ -259,7 +259,11 @@ function home() {
   const light = el('div', 'scene-motes');
   light.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < 7; i++) light.append(el('i'));
-  scene.append(light, title, subtitle, album, events, map, toys, play, progress);
+  const daily = button('', openDaily, 'daily-shortcut');
+  daily.setAttribute('aria-label', t('dailyTitle'));
+  daily.dataset.claimable = String(game.daily().claimable);
+  daily.append(icon('events'), el('span', '', t('dailyTitle')));
+  scene.append(light, title, subtitle, album, events, map, toys, play, progress, daily);
   content.replaceChildren(scene);
   // Offer today's check-in once per launch, after the first level so it never covers the tutorial.
   if (!dailyOffered && player.frontier >= 2 && game.daily().claimable) {
@@ -725,8 +729,8 @@ function resultScreen() {
   actions.append(button(t('retry'), () => openRound(result.number, true)), button(t('back'), () => task(async () => {
     view = 'home';
   })));
-  if (result.gift) box.append(el('p', 'stage-gift', t('stageGift', { tool: t(`${result.gift}Short`) })));
-  if (result.albumGift) box.append(el('p', 'stage-gift album-gift', t('albumGift', { tool: t(`${result.albumGift}Short`) })));
+  if (result.gift) box.append(rewardCard(result.gift, t('stageGift', { tool: t(`${result.gift}Short`) }), 'stage-gift'));
+  if (result.albumGift) box.append(rewardCard(result.albumGift, t('albumGift', { tool: t(`${result.albumGift}Short`) }), 'stage-gift album-gift'));
   if (native.available()) actions.append(button(t('share'), () => { native.share(t('shareText', { n: result.number })).catch(() => {}); }));
   if (native.available() && !result.reviewChecked) {
     result.reviewChecked = true;
@@ -935,23 +939,35 @@ byId('language').onchange = () => changeLocale(byId('language').value);
 // Daily check-in (C-22): seven-day cycle, one claim per local day; missing a day never resets the cycle.
 const rewardText = reward => Object.entries(reward).map(([kind, n]) => `${t(kind === 'stamina' ? 'powerName' : `${kind}Short`)} × ${n}`).join(' · ');
 let dailyOffered = false;
+function rewardCard(tool, text, className) {
+  const card = el('div', className);
+  card.append(icon(tool), el('span', '', text));
+  return card;
+}
 function openDaily() {
   const status = game.daily();
+  const displayDay = !status.claimable && status.claimed > 0 ? (status.claimed - 1) % DAILY_REWARDS.length + 1 : status.day;
   dialog(t('dailyTitle'), t('dailyInfo'));
   modal.dataset.kind = 'daily';
   const box = byId('modal-content'), list = el('div', 'daily-list');
   DAILY_REWARDS.forEach((reward, index) => {
-    const row = el('div', 'setting-row daily-day');
-    const done = index < status.day - 1, today = index === status.day - 1;
+    const row = el('div', 'daily-day');
+    const today = index === displayDay - 1, done = index < displayDay - 1 || (today && !status.claimable);
     row.dataset.state = done ? 'claimed' : today ? (status.claimable ? 'today' : 'next') : 'later';
-    row.append(el('span', '', `${done ? '✓ ' : ''}${t('dailyDay', { n: index + 1 })}`), el('b', '', rewardText(reward)));
+    row.append(el('span', '', `${done ? '✓ ' : ''}${t('dailyDay', { n: index + 1 })}`), icon(Object.keys(reward)[0] === 'stamina' ? 'heart' : Object.keys(reward)[0]), el('b', '', rewardText(reward)));
+    if (today) row.setAttribute('aria-current', 'date');
     list.append(row);
   });
   box.append(list);
   const claim = button(t(status.claimable ? 'dailyClaim' : 'dailyDone'), () => task(async () => {
     const got = await game.claimDaily();
     modal.close();
-    if (got) { sound('box'); toast(t('dailyGot', { reward: rewardText(got.reward) })); }
+    if (got) {
+      sound('box'); home();
+      const target = document.querySelector('.daily-shortcut');
+      if (target) { pop(target); target.classList.add('reward-received'); }
+      toast(t('dailyGot', { reward: rewardText(got.reward) }));
+    }
   }), 'primary');
   claim.disabled = !status.claimable;
   box.append(claim);
@@ -995,6 +1011,8 @@ function openShop(kind) {
         head = el('div', 'product-heading');
       head.append(icon(item.kind === 'energyPack' ? 'heart' : 'sweep'), el('h3', '', t(item.kind)));
       card.append(head);
+      if (item.once) card.append(el('span', 'offer-badge', t('onceOffer')));
+      if (item.kind === 'helpers') card.append(el('span', 'offer-badge', t('toolBundleCount', { n: Object.values(item.contents).reduce((a, b) => a + b, 0) })));
       const items = el('div', 'product-contents');
       for (const [tool, count] of Object.entries(item.contents)) {
         const row = el('div', 'product-item');

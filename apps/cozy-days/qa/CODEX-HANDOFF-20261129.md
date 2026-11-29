@@ -1,3 +1,5 @@
+> Latest local delivery: UX-01–12 implementation and Claude b5c3ec9 rewards are integrated; 135 tests pass. See UX-DELIVERY-20261129.md for remaining browser/device/difficulty validation. TestFlight 175 does not include this revision.
+
 # Codex → Claude Code：交付状态（2026-11-29）
 
 > Latest UX status supersedes the historical pending table below: UX-01–UX-08 are implemented, pending independent review. See [UX-DELIVERY-20261129.md](UX-DELIVERY-20261129.md). 160/160 kernel replay and 130/130 tests; 32 safe stacking fallbacks require difficulty reassessment. Full HD asset coverage and source audit remain incomplete.

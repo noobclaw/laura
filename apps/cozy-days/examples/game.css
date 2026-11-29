@@ -258,3 +258,24 @@ dialog h2{color:#3f6a52}dialog::backdrop{background:#173d315c;backdrop-filter:bl
 .first-pick-guide{position:fixed;z-index:25;width:42px;height:48px;pointer-events:none;transform-origin:20% 5%;filter:drop-shadow(0 3px 2px #24433845);animation:first-pick 1.1s ease-in-out infinite}.first-pick-guide svg{width:100%;height:100%}@keyframes first-pick{0%,100%{transform:translate(-4px,-2px) rotate(-12deg)}50%{transform:translate(1px,9px) rotate(-4deg)}}
 html[data-motion="off"] .first-pick-guide,html[data-motion="off"] #play-tray[data-warning="last"] .cell.empty{animation:none}@media(prefers-reduced-motion:reduce){.first-pick-guide,#play-tray[data-warning="last"] .cell.empty{animation:none}}
 .lost-card .rescue{font-size:14px;line-height:1.45;text-wrap:balance}
+
+/* Daily rewards share the bright home palette and preserve the play button's priority. */
+.daily-shortcut{position:absolute;inset-inline-start:5%;top:43%;z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 12px;border-radius:20px;background:#fff8e5;color:#385d4d;box-shadow:0 4px 0 #a2b994;max-width:30%;font-size:12px}
+.daily-shortcut .game-icon,.daily-shortcut .glyph{width:36px;height:36px}
+.daily-shortcut[data-claimable=true]::before{content:'';position:absolute;right:4px;top:4px;width:12px;height:12px;border:2px solid white;border-radius:50%;background:#ed6557}
+.daily-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.daily-day{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;border:2px solid #d5dfce;border-radius:15px;padding:10px 4px;background:#f2f7ec;min-width:0}
+.daily-day b{font-size:11px;overflow-wrap:anywhere}.daily-day>span{font-size:12px;font-weight:800}
+.daily-day .game-icon,.daily-day .glyph{width:36px;height:36px}
+.daily-day[data-state=today]{background:#fff1bc;border-color:#e9b654;box-shadow:0 3px 0 #d4a242}
+.daily-day[data-state=claimed]{background:#dbeedb;color:#527953}.daily-day[data-state=later]{opacity:.62}
+.stage-gift{display:flex;align-items:center;gap:10px;padding:12px;border-radius:18px;background:#eef6dc;border:2px solid #c7ddaa;animation:reward-rise .45s ease-out both}
+.stage-gift .game-icon,.stage-gift .glyph{width:44px;height:44px;flex-shrink:0}.album-gift{background:#fff1cc;animation-delay:.12s}
+.offer-badge{display:inline-block;padding:4px 9px;margin:4px 0 9px;border-radius:20px;background:#fff0c2;color:#755628;font-size:12px;font-weight:800}
+.reward-received::after{content:'';position:absolute;inset:-4px;border:3px solid #e8ba55;border-radius:24px;pointer-events:none;animation:reward-ring .65s ease-out forwards}
+@keyframes reward-rise{from{transform:translateY(8px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+@keyframes reward-ring{to{transform:scale(1.35);opacity:0}}
+html[data-motion=off] .stage-gift,html[data-motion=off] .reward-received::after{animation:none}
+html[data-motion=off] .reward-received::after{display:none}
+@media(prefers-reduced-motion:reduce){.stage-gift,.reward-received::after{animation:none}.reward-received::after{display:none}}
+@media(max-width:350px){.daily-list{gap:4px}.daily-day{padding:8px 2px}.daily-day b{font-size:10px}}

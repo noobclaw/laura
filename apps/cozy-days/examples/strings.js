@@ -1,6 +1,8 @@
 import {localizedMerit} from './locales/merits.js';
 import {translations} from './locales/index.js';
 export const rows = {
+  onceOffer: ['限购一次','限購一次','One-time offer'],
+  toolBundleCount: ['共 {n} 件道具','共 {n} 件道具','{n} tools included'],
   requestHelp:['使用增加需求箱道具，开启第三个需求箱；道具不足时可前往补给站。','使用增加需求箱道具，開啟第三個需求箱；道具不足時可前往補給站。','Use an Add request booster to open the third request box. Find more boosters in the supply shop.'],
   toyBounce: ['轻点让玩具弹起来','輕點讓玩具彈起來','Tap to bounce the toys'],
   gameCenterInfo:['与 Game Center 玩家比一比累计星星。','與 Game Center 玩家比一比累計星星。','Compare total stars with Game Center players.'],

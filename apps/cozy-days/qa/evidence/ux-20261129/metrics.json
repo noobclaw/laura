@@ -1,0 +1,77 @@
+[
+  {
+    "stage": 21,
+    "count": 124,
+    "phone": [
+      390,
+      844
+    ],
+    "board": [
+      368,
+      662
+    ],
+    "minimumLongEdge": 55.714222716224604,
+    "medianLongEdge": 55.714222716224654,
+    "floorBoundingBoxCoverage": 0.7273333333333334
+  },
+  {
+    "stage": 30,
+    "count": 126,
+    "phone": [
+      390,
+      844
+    ],
+    "board": [
+      368,
+      662
+    ],
+    "minimumLongEdge": 56.82714047022226,
+    "medianLongEdge": 56.82714047022229,
+    "floorBoundingBoxCoverage": 0.7545801526717557
+  },
+  {
+    "stage": 60,
+    "count": 134,
+    "phone": [
+      390,
+      844
+    ],
+    "board": [
+      368,
+      662
+    ],
+    "minimumLongEdge": 56.345934971372586,
+    "medianLongEdge": 56.34593497137262,
+    "floorBoundingBoxCoverage": 0.7414728682170543
+  },
+  {
+    "stage": 100,
+    "count": 144,
+    "phone": [
+      390,
+      844
+    ],
+    "board": [
+      368,
+      662
+    ],
+    "minimumLongEdge": 57.871582804980996,
+    "medianLongEdge": 59.35393479536282,
+    "floorBoundingBoxCoverage": 0.7489717223650385
+  },
+  {
+    "stage": 160,
+    "count": 160,
+    "phone": [
+      390,
+      844
+    ],
+    "board": [
+      368,
+      662
+    ],
+    "minimumLongEdge": 51.84605546684219,
+    "medianLongEdge": 57.34492007612811,
+    "floorBoundingBoxCoverage": 0.7247978436657682
+  }
+]

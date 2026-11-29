@@ -16,4 +16,16 @@ for(const n of [1,21,30,60,100,160]){
  }
 }
 fixtures['Fresh home']=structuredClone(fixtures['Stage 1']);fixtures['Fresh home'].player.attempt=null;
+// Engine-produced first-clear reward, without changing a real player's save.
+{
+ const record=structuredClone(base);record.player.attempt=null;record.player.frontier=160;record.player.power=5;record.player.powerAt=Date.now();record.result=null;delete record.player.ratings['10'];
+ let save;const game=await new Playthrough({record,contentEdition:CAMPAIGN_EDITION,loadStage,persist:async s=>{save=structuredClone(s);}}).initialize();await game.start(10);
+ for(let step=0;step<300&&game.round.inspect().phase==='live';step++){
+  const state=game.round.inspect();const id=[...state.board].reverse().find(t=>!game.round.isObstructed(t)&&state.bays.some(b=>b.available&&b.group===game.round.tokenInfo(t).group&&b.filled<b.required));
+  if(id===undefined)throw Error('Stage 10 reward fixture cannot clear');
+  if(state.board.length===1){await game.save();fixtures['Reward finish']=structuredClone(save);}
+  await game.move({kind:'collect',tokenId:id});
+ }
+ await game.save();if(!save.result?.gift)throw Error('Missing actual stage gift');fixtures['Reward result']=structuredClone(save);
+}
 await writeFile(new URL('../evidence/ux-20261129/fixtures.json',import.meta.url),JSON.stringify(fixtures));console.log(Object.keys(fixtures));

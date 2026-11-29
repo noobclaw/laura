@@ -37,12 +37,12 @@
       "format": "esm"
     },
     "examples/locales/ux.js": {
-      "bytes": 8530,
+      "bytes": 11695,
       "imports": [],
       "format": "esm"
     },
     "examples/locales/index.js": {
-      "bytes": 2286,
+      "bytes": 2841,
       "imports": [
         {
           "path": "examples/locales/ar.js",
@@ -98,7 +98,12 @@
       "format": "esm"
     },
     "src/shop.js": {
-      "bytes": 1250,
+      "bytes": 2964,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/calendar.js": {
+      "bytes": 1930,
       "imports": [],
       "format": "esm"
     },
@@ -257,8 +262,13 @@
       "format": "esm"
     },
     "src/progress.js": {
-      "bytes": 13785,
+      "bytes": 15566,
       "imports": [
+        {
+          "path": "src/shop.js",
+          "kind": "import-statement",
+          "original": "./shop.js"
+        },
         {
           "path": "src/save-recovery.js",
           "kind": "import-statement",
@@ -270,11 +280,6 @@
           "original": "./policies.js"
         }
       ],
-      "format": "esm"
-    },
-    "src/calendar.js": {
-      "bytes": 1930,
-      "imports": [],
       "format": "esm"
     },
     "src/collections.js?v=0.2.0": {
@@ -300,12 +305,17 @@
       "format": "esm"
     },
     "src/playthrough.js?v=0.2.0": {
-      "bytes": 12169,
+      "bytes": 12980,
       "imports": [
         {
           "path": "src/shop.js",
           "kind": "import-statement",
           "original": "./shop.js"
+        },
+        {
+          "path": "src/calendar.js",
+          "kind": "import-statement",
+          "original": "./calendar.js"
         },
         {
           "path": "src/campaign.js",
@@ -425,7 +435,7 @@
       "format": "esm"
     },
     "examples/strings.js?v=0.2.0-2": {
-      "bytes": 22292,
+      "bytes": 23321,
       "imports": [
         {
           "path": "examples/locales/merits.js",
@@ -473,7 +483,7 @@
       "format": "esm"
     },
     "examples/strings.js": {
-      "bytes": 22292,
+      "bytes": 23321,
       "imports": [
         {
           "path": "examples/locales/merits.js",
@@ -8011,7 +8021,7 @@
       "format": "esm"
     },
     "examples/play.js": {
-      "bytes": 48949,
+      "bytes": 52075,
       "imports": [
         {
           "path": "examples/music.js",
@@ -8108,13 +8118,13 @@
     }
   },
   "outputs": {
-    "build/game-XHKC6Z4Q.js.LEGAL.txt": {
+    "build/game-HCZS77ZK.js.LEGAL.txt": {
       "imports": [],
       "exports": [],
       "inputs": {},
       "bytes": 5061
     },
-    "build/game-XHKC6Z4Q.js": {
+    "build/game-HCZS77ZK.js": {
       "imports": [
         {
           "path": "build/shared-GLU3AG2U.js",
@@ -8189,10 +8199,10 @@
           "bytesInOutput": 28498
         },
         "examples/locales/ux.js": {
-          "bytesInOutput": 11714
+          "bytesInOutput": 16143
         },
         "examples/locales/index.js": {
-          "bytesInOutput": 2529
+          "bytesInOutput": 3160
         },
         "src/game-center.js": {
           "bytesInOutput": 904
@@ -8210,7 +8220,10 @@
           "bytesInOutput": 742
         },
         "src/shop.js": {
-          "bytesInOutput": 688
+          "bytesInOutput": 1177
+        },
+        "src/calendar.js": {
+          "bytesInOutput": 1170
         },
         "data/repair-stages.json": {
           "bytesInOutput": 246
@@ -8252,10 +8265,7 @@
           "bytesInOutput": 17402
         },
         "src/progress.js": {
-          "bytesInOutput": 7016
-        },
-        "src/calendar.js": {
-          "bytesInOutput": 1170
+          "bytesInOutput": 7881
         },
         "src/collections.js?v=0.2.0": {
           "bytesInOutput": 4767
@@ -8264,7 +8274,7 @@
           "bytesInOutput": 8967
         },
         "src/playthrough.js?v=0.2.0": {
-          "bytesInOutput": 5985
+          "bytesInOutput": 6338
         },
         "src/locales/categories-2.js": {
           "bytesInOutput": 15711
@@ -8291,7 +8301,7 @@
           "bytesInOutput": 4484
         },
         "examples/strings.js?v=0.2.0-2": {
-          "bytesInOutput": 30654
+          "bytesInOutput": 32062
         },
         "src/view.js": {
           "bytesInOutput": 1258
@@ -8300,7 +8310,7 @@
           "bytesInOutput": 301
         },
         "examples/strings.js": {
-          "bytesInOutput": 28665
+          "bytesInOutput": 30073
         },
         "src/room-frame.js": {
           "bytesInOutput": 347
@@ -8312,7 +8322,7 @@
           "bytesInOutput": 169682
         },
         "../../../../research/sorting-engine/node_modules/.pnpm/three@0.187.0/node_modules/three/build/three.module.js": {
-          "bytesInOutput": 367020
+          "bytesInOutput": 367042
         },
         "../../../../research/sorting-engine/node_modules/.pnpm/three@0.187.0/node_modules/three/build/three.core.js": {
           "bytesInOutput": 383662
@@ -8468,10 +8478,10 @@
           "bytesInOutput": 8148
         },
         "examples/play.js": {
-          "bytesInOutput": 29448
+          "bytesInOutput": 31336
         }
       },
-      "bytes": 3042119
+      "bytes": 3053612
     },
     "build/shared-J56UDQZX.js": {
       "imports": [
