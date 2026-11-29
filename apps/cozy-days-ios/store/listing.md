@@ -115,10 +115,25 @@ Cozy Days: Sort & Tidy Up 是一款治愈系的整理收纳解谜游戏。每一
 
 ## Review information
 
-- App Review notes: The game runs fully offline and needs no account. In-app purchases (4 consumables) are in the Supply shop, which opens after level 5: tap the brush icon at the top right of the home screen. To reach level 5 quickly, levels 1–4 take about one minute each. Game Center is optional (Rankings tab).
+- App Review notes: The game runs fully offline and needs no account or sign-in. In-app purchases are 4 consumables sold in the Supply shop (round button at the top right of the home screen, next to Settings). The shop opens once level 5 is reached: Welcome Kit and Extra Space appear from level 5, Energy Refill from level 8, Helper Pack from level 9. Each early level takes about one minute. Game Center is optional (Rankings tab). The app shows no ads and collects no data.
 - Age rating: no violence, no gambling, no user-generated content, no web access → expected 4+.
 - App Privacy: Data Not Collected. No tracking. No third-party SDKs for ads or analytics (qa/evidence/no-ads-scan.json).
 - Export compliance: no non-exempt encryption (Info.plist `ITSAppUsesNonExemptEncryption = false`).
 - Content rights: all art generated for this game; see presentation/american-v1 manifests. Trademark search for "Cozy Days" is still pending (user).
 - Privacy Policy URL: https://github.com/noobclaw/laura/blob/claude/cozy-days-qa/privacy/cozy-days.md for now (source: privacy/cozy-days.md); switch to https://256btc.com/privacy/cozy-days/ once the page is deployed there. Support URL: https://256btc.com/support/
-- Screenshots: store/screenshots/iphone-6.9-*.jpg (1290×2796, captured from the same source as build 180).
+- Screenshots: store/screenshots/1..5-*.jpg (1206×2622, the size App Store Connect asks for in the iPhone medium-display slot; captured from the same web source as build 180; 4-home is the 430-pt capture scaled down). Order: mid-game board, early board, late board, home, daily check-in.
+- IAP review screenshot: store/iap-review-shop.jpg (Supply shop rendered from the same web build with the store bridge answering the four App Store Connect prices; not a device capture).
+
+## App Store Connect state (2026-11-29)
+
+Filled: name, subtitle, privacy URL (3 locales); category Games › Puzzle + Casual; age rating 4+; description, keywords,
+promotional text, support URL (3 locales); copyright `2026 noobclaw`; build 180 attached; review contact and notes;
+5 screenshots; price Free; availability 174 regions (China mainland excluded: games there need a licence number);
+App Privacy answered "Data Not Collected" (not yet published); Game Center enabled on the version; draft submission
+holds 4 in-app purchases + leaderboard `com.laura.cozydays.totalstars`. Helpful Bundle description updated to x8/x8/x8/x5.
+
+Still open before "Submit for Review": Content Rights declaration (owner's statement), publishing the App Privacy
+answers, adding the version to the draft submission, and the final submit. Release option is "automatically after approval".
+
+Known cosmetic issue for Codex (UX-14): on 393–402 pt wide iPhones the bottom tab label "Achievements" wraps to two
+lines ("Achievement / s"). Fix by font size or letter spacing; do not rename the tab.
