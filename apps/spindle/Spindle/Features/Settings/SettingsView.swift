@@ -4,6 +4,7 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var showSources = false
+    @State private var showPrivacy = false
 
     var body: some View {
         NavigationStack {
@@ -19,6 +20,17 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("settings-language")
+                    // Privacy sits on the first screen of Settings, right under Language, and opens in the app.
+                    Button { showPrivacy = true } label: {
+                        HStack {
+                            Label("Privacy policy", systemImage: "hand.raised")
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.sub)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .foregroundStyle(Theme.ink)
+                    .accessibilityIdentifier("settings-privacy")
                     NavigationLink { SourcesView() } label: { Label("Sources", systemImage: "externaldrive.connected.to.line.below") }
                         .accessibilityIdentifier("settings-sources")
                 }
@@ -29,7 +41,6 @@ struct SettingsView: View {
                     Link(destination: ReviewGate.feedbackURL(appVersion: AppInfo.version, osVersion: UIDevice.current.systemVersion)) {
                         Label("Send feedback", systemImage: "envelope")
                     }
-                    Link(destination: AppInfo.privacyURL) { Label("Privacy policy", systemImage: "hand.raised") }
                 } footer: {
                     Text("Spindle collects no data. Your server passwords stay in this iPhone’s Keychain and your music goes straight from your server to you.")
                 }
@@ -46,6 +57,9 @@ struct SettingsView: View {
             .navigationTitle(Text("Settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .sheet(isPresented: $showPrivacy) {
+                SafariView(url: AppInfo.privacyURL(language: AppLanguage.currentCode)).ignoresSafeArea()
+            }
         }
     }
 
@@ -165,6 +179,12 @@ struct PaywallView: View {
                     if let m = pro.message {
                         Text(verbatim: m).font(.footnote).foregroundStyle(Theme.sub)
                     }
+                    Link(destination: AppInfo.privacyURL(language: AppLanguage.currentCode)) {
+                        Text("Privacy policy").font(.footnote).underline()
+                    }
+                    .foregroundStyle(Theme.sub)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("paywall-privacy")
                 }
                 .padding(Theme.s3)
             }
@@ -204,4 +224,17 @@ struct ReviewCard: View {
         .overlay(RoundedRectangle(cornerRadius: Theme.rCard).stroke(Theme.hairline, lineWidth: 1))
         .shadow(color: .black.opacity(0.15), radius: 12, y: 6)
     }
+}
+
+import SafariServices
+
+/// In-app browser for the privacy page, so the user stays in Spindle.
+struct SafariView: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        let vc = SFSafariViewController(url: url)
+        vc.preferredControlTintColor = UIColor(Theme.accent)
+        return vc
+    }
+    func updateUIViewController(_ vc: SFSafariViewController, context: Context) {}
 }

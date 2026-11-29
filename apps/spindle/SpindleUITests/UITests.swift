@@ -210,6 +210,17 @@ final class UITests: XCTestCase {
         shot(app, "settings")
     }
 
+    func test_TC_SET_04_privacyRowOnFirstScreen() {
+        let app = launch()
+        waitForShelf(app)
+        app.buttons["home-settings"].tap()
+        let privacy = app.buttons["settings-privacy"]
+        XCTAssertTrue(privacy.waitForExistence(timeout: 5))
+        XCTAssertTrue(privacy.isHittable, "privacy is visible without scrolling")
+        XCTAssertLessThan(app.buttons["settings-language"].frame.minY, privacy.frame.minY, "privacy sits right under Language")
+        XCTAssertLessThan(privacy.frame.maxY, app.windows.firstMatch.frame.maxY)
+    }
+
     func test_TC_SET_02_languageSwitchesInstantlyAndPersists() {
         let app = launch()
         waitForShelf(app)

@@ -73,6 +73,12 @@ enum AppInfo {
     /// Filled in once App Store Connect assigns the ID; until then "Rate" uses the system prompt.
     static let appStoreID: String? = nil
     static let privacyURL = URL(string: "https://256btc.com/privacy/spindle/")!
+    /// The privacy page in the language the app is showing (the page has all 10 app languages).
+    static func privacyURL(language: String) -> URL {
+        var c = URLComponents(url: privacyURL, resolvingAgainstBaseURL: false)!
+        c.queryItems = [URLQueryItem(name: "lang", value: language)]
+        return c.url!
+    }
     static let supportURL = URL(string: "https://256btc.com/support/")!
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0" }
     static var writeReviewURL: URL? {

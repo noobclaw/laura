@@ -128,6 +128,8 @@
 |---|---|---|---|---|---|---|---|
 | TC-SET-01 | 铁律 7 | — | 首屏齿轮 | 1 次点击进设置；Pro 卡片下第一行是「Language」 | P0 | M1 | A |
 | TC-SET-02 | 铁律 7 | — | 选日本語 | 立即全 App 变日语，不跳系统设置；重启后保持 | P0 | M1 | A |
+| TC-SET-04 | 隐私页规矩 | — | 进设置 | 「Privacy policy」在 Language 正下方，不滚动可见；点开在 App 内打开 `256btc.com/privacy/spindle/?lang=<当前 App 语言>`；付费页底部也有隐私链接 | P1 | M1 | A |
+| TC-SET-05 | 隐私页规矩 | 隐私页已部署 | 10 种语言各开一次隐私页 | 页面显示对应语言；页内语言菜单可切换；内容与 App 隐私声明一致（不收集数据） | P1 | M1 | M |
 | TC-SET-03 | 6 | — | 设置各行 | Language、Pro、Sources、Rate、Feedback、Privacy、About 均可进入并返回 | P1 | M1 | A |
 | TC-L10N-01 | 铁律 7 | — | CI 覆盖率闸门 | 10 语言 × 全部 key 已翻译，占位符一致 | P0 | M1 | U（CI） |
 | TC-L10N-02 | 铁律 7 | de / zh-Hant / ja | CI 截屏 | 主要页面无截断、无方框字 | P0 | M1 | A+M |
