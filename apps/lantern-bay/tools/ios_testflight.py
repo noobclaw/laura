@@ -115,7 +115,7 @@ def distribute():
     print('TESTFLIGHT_DISTRIBUTED:',json.dumps({'app_id':app_id,'build_id':build['id'],'build':build_number,'group':group['attributes']['name']},ensure_ascii=False))
     summary=os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:
-        with open(summary,'a') as f:f.write(f"Lantern Bay 0.4.2 ({build_number}) uploaded, processed, assigned to {group['attributes']['name']}.\n")
+        with open(summary,'a') as f:f.write(f"Lantern Bay 0.4.3 ({build_number}) uploaded, processed, assigned to {group['attributes']['name']}.\n")
 
 if __name__=='__main__':
     import sys

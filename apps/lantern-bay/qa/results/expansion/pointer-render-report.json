@@ -1,0 +1,78 @@
+{
+  "checks": [
+    {
+      "name": "calendar-zh-labels-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "calendar-zh_TW-labels-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "calendar-en-labels-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "calendar-ja-labels-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "calendar-ko-labels-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "calendar-de-labels-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "calendar-fr-labels-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "calendar-es-labels-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "calendar-it-labels-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "calendar-pt_BR-labels-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "actual-pointer-opens-calendar",
+      "status": "passed"
+    },
+    {
+      "name": "actual-pointer-claims-one-shell",
+      "status": "passed"
+    },
+    {
+      "name": "actual-pointer-closes-calendar",
+      "status": "passed"
+    },
+    {
+      "name": "actual-pointer-fixed-route-clears",
+      "status": "passed"
+    },
+    {
+      "name": "victory-finishes-and-input-restores",
+      "status": "passed"
+    },
+    {
+      "name": "share-zh-1080x1350",
+      "status": "passed"
+    },
+    {
+      "name": "share-en-1080x1350",
+      "status": "passed"
+    },
+    {
+      "name": "share-de-1080x1350",
+      "status": "passed"
+    }
+  ],
+  "physical_device": "not_run",
+  "source": "Godot Window.push_input pointer dispatch with viewport coordinates; no direct gameplay method calls in clear replay"
+}

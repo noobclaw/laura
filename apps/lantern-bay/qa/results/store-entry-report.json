@@ -1,0 +1,56 @@
+{
+  "billing_adapter": "not_included_by_user_scope",
+  "checks": [
+    {
+      "name": "three-tip-slots-and-two-future-products",
+      "status": "passed"
+    },
+    {
+      "name": "all-apple-product-ids-unique",
+      "status": "passed"
+    },
+    {
+      "name": "no-active-payment-or-price-in-test-build",
+      "status": "passed"
+    },
+    {
+      "name": "catalog-load-callback-arrives",
+      "status": "passed"
+    },
+    {
+      "name": "tip-small-does-not-charge-or-grant",
+      "status": "passed"
+    },
+    {
+      "name": "tip-medium-does-not-charge-or-grant",
+      "status": "passed"
+    },
+    {
+      "name": "tip-large-does-not-charge-or-grant",
+      "status": "passed"
+    },
+    {
+      "name": "failed-callback-identifies-unknown-product",
+      "status": "passed"
+    },
+    {
+      "name": "no-fake-success-event",
+      "status": "passed"
+    },
+    {
+      "name": "restore-interface-is-explicitly-unconfigured",
+      "status": "passed"
+    },
+    {
+      "name": "unfinished-theme-and-chapter-not-sellable",
+      "status": "passed"
+    },
+    {
+      "name": "config-toggle-alone-cannot-enable-charging",
+      "status": "passed"
+    }
+  ],
+  "count": 12,
+  "failures": 0,
+  "sandbox_transactions": "not_run"
+}

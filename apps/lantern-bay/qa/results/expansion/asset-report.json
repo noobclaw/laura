@@ -1,0 +1,527 @@
+[
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/chapter-2-base.png",
+        "format": "PNG",
+        "mode": "RGB",
+        "width": 1080,
+        "height": 1920,
+        "bytes": 2340356,
+        "color_count": ">65535",
+        "has_alpha": false,
+        "alpha_min": 255,
+        "alpha_max": 255,
+        "transparent_pixels": 0,
+        "content_bounds": [
+          0,
+          0,
+          1080,
+          1920
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/chapter-3-base.png",
+        "format": "PNG",
+        "mode": "RGB",
+        "width": 1080,
+        "height": 1920,
+        "bytes": 2155276,
+        "color_count": ">65535",
+        "has_alpha": false,
+        "alpha_min": 255,
+        "alpha_max": 255,
+        "transparent_pixels": 0,
+        "content_bounds": [
+          0,
+          0,
+          1080,
+          1920
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/chapter-4-base.png",
+        "format": "PNG",
+        "mode": "RGB",
+        "width": 1080,
+        "height": 1920,
+        "bytes": 2319047,
+        "color_count": ">65535",
+        "has_alpha": false,
+        "alpha_min": 255,
+        "alpha_max": 255,
+        "transparent_pixels": 0,
+        "content_bounds": [
+          0,
+          0,
+          1080,
+          1920
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/conservatory.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 170811,
+        "color_count": 55844,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 75619,
+        "content_bounds": [
+          1,
+          18,
+          384,
+          384
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/deco_bench.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 140287,
+        "color_count": 39475,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 84653,
+        "content_bounds": [
+          0,
+          8,
+          383,
+          384
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/deco_chime.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 94704,
+        "color_count": 26652,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 108242,
+        "content_bounds": [
+          0,
+          16,
+          367,
+          384
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/deco_flag.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 85191,
+        "color_count": 24119,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 114583,
+        "content_bounds": [
+          22,
+          16,
+          384,
+          384
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/deco_planter.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 125024,
+        "color_count": 36311,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 95652,
+        "content_bounds": [
+          0,
+          20,
+          383,
+          384
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/decorations-atlas.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 1774,
+        "height": 887,
+        "bytes": 1009804,
+        "color_count": ">65535",
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 1130734,
+        "content_bounds": [
+          25,
+          9,
+          1758,
+          887
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/landmarks-atlas.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1733647,
+        "color_count": ">65535",
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 784448,
+        "content_bounds": [
+          0,
+          9,
+          1252,
+          1254
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/lemon-cottage.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 170952,
+        "color_count": 50482,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 71905,
+        "content_bounds": [
+          1,
+          15,
+          371,
+          384
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/lemon-market.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 140765,
+        "color_count": 40113,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 87177,
+        "content_bounds": [
+          0,
+          8,
+          384,
+          384
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/sail-jetty.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 156678,
+        "color_count": 44240,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 84258,
+        "content_bounds": [
+          0,
+          0,
+          384,
+          384
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/sailing-school.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 185708,
+        "color_count": 53717,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 62414,
+        "content_bounds": [
+          1,
+          0,
+          382,
+          384
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/shell-bridge.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 118155,
+        "color_count": 29662,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 94290,
+        "content_bounds": [
+          0,
+          0,
+          384,
+          384
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/shell-stage.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 185586,
+        "color_count": 48871,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 50117,
+        "content_bounds": [
+          0,
+          0,
+          384,
+          384
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/shell-workshop.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 188988,
+        "color_count": 55524,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 61014,
+        "content_bounds": [
+          0,
+          0,
+          371,
+          384
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/tip_lantern.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 96008,
+        "color_count": 31686,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 107395,
+        "content_bounds": [
+          22,
+          0,
+          384,
+          362
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/tip_sailboat.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 139073,
+        "color_count": 39583,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 86519,
+        "content_bounds": [
+          0,
+          0,
+          384,
+          384
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/tip_seagull.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 100880,
+        "color_count": 29807,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 104256,
+        "content_bounds": [
+          0,
+          0,
+          384,
+          384
+        ],
+        "problems": []
+      }
+    ]
+  },
+  {
+    "ok": true,
+    "assets": [
+      {
+        "path": "apps/lantern-bay/assets/expansion/windmill.png",
+        "format": "PNG",
+        "mode": "RGBA",
+        "width": 384,
+        "height": 384,
+        "bytes": 165768,
+        "color_count": 41761,
+        "has_alpha": true,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "transparent_pixels": 75468,
+        "content_bounds": [
+          0,
+          0,
+          384,
+          384
+        ],
+        "problems": []
+      }
+    ]
+  }
+]

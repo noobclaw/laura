@@ -52,6 +52,9 @@ func run_checks() -> void:
 	var original: Dictionary=view.logic.archive().duplicate(true)
 	for language in ["zh","en"]:
 		view.profile.language=language
+		view._apply_locale()
+		view._build_hud()
+		view._refresh()
 		view._harbor()
 		await settle()
 		inspect_screen(view,"home-empty-"+language)
@@ -83,6 +86,9 @@ func run_checks() -> void:
 	view.harbor.built=3
 	for language in ["zh","en"]:
 		view.profile.language=language
+		view._apply_locale()
+		view._build_hud()
+		view._refresh()
 		view._collection()
 		await settle()
 		inspect_screen(view,"collection-"+language)
@@ -95,6 +101,9 @@ func run_checks() -> void:
 	await settle(15)
 	for language in ["zh","en"]:
 		view.profile.language=language
+		view._apply_locale()
+		view._build_hud()
+		view._refresh()
 		view._harbor()
 		await settle()
 		inspect_screen(view,"phone-home-"+language)

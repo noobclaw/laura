@@ -1,0 +1,105 @@
+{
+  "checks": [
+    {
+      "name": "daily-365-legal-decks",
+      "status": "passed"
+    },
+    {
+      "name": "daily-date-roundtrip",
+      "status": "passed"
+    },
+    {
+      "name": "daily-same-date-same-deal",
+      "status": "passed"
+    },
+    {
+      "name": "daily-cycles-after-last-day",
+      "status": "passed"
+    },
+    {
+      "name": "daily-first-win-counts",
+      "status": "passed"
+    },
+    {
+      "name": "daily-second-win-same-day-not-counted-but-best-kept",
+      "status": "passed"
+    },
+    {
+      "name": "daily-yesterdays-deal-after-midnight-not-counted",
+      "status": "passed"
+    },
+    {
+      "name": "daily-rolled-back-clock-not-counted",
+      "status": "passed"
+    },
+    {
+      "name": "daily-streak-eight-days",
+      "status": "passed"
+    },
+    {
+      "name": "daily-milestone-rewards-3-and-7",
+      "status": "passed"
+    },
+    {
+      "name": "daily-no-trial-while-theme-not-ready",
+      "status": "passed"
+    },
+    {
+      "name": "daily-trial-once-when-theme-ready",
+      "status": "passed"
+    },
+    {
+      "name": "daily-trial-never-twice",
+      "status": "passed"
+    },
+    {
+      "name": "daily-missed-day-resets-streak-keeps-rewards",
+      "status": "passed"
+    },
+    {
+      "name": "daily-rewards-overlap-paid-zero",
+      "status": "passed"
+    },
+    {
+      "name": "daily-archive-roundtrip",
+      "status": "passed"
+    },
+    {
+      "name": "daily-restore-cleans-junk",
+      "status": "passed"
+    },
+    {
+      "name": "daily-entry-in-voyage-panel",
+      "status": "passed"
+    },
+    {
+      "name": "daily-view-uses-todays-deal",
+      "status": "passed"
+    },
+    {
+      "name": "daily-route-clears-with-expected-score",
+      "status": "passed"
+    },
+    {
+      "name": "daily-win-recorded-not-as-chapter-progress",
+      "status": "passed"
+    },
+    {
+      "name": "daily-result-panel-shows-streak",
+      "status": "passed"
+    },
+    {
+      "name": "daily-progress-saved",
+      "status": "passed"
+    },
+    {
+      "name": "daily-restart-keeps-streak",
+      "status": "passed"
+    }
+  ],
+  "count": 24,
+  "date": "2026-11-29",
+  "failures": 0,
+  "scope": "Daily Deal data, streak rules, trial gate, paid-content overlap, save hygiene, real view clear with fixed clock; isolated save.",
+  "version": "0.4.2+daily"
+}

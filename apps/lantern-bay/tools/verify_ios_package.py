@@ -14,15 +14,17 @@ with zipfile.ZipFile(ipa) as archive:
     assert len(info_paths)==1
     info=plistlib.loads(archive.read(info_paths[0]))
     assert info['CFBundleIdentifier']=='com.laura.lanternbay'
-    assert info['CFBundleShortVersionString']=='0.4.2'
+    assert info['CFBundleShortVersionString']=='0.4.3'
     assert info.get('ITSAppUsesNonExemptEncryption') is False
-    assert info['MinimumOSVersion']>='14.0'
+    assert tuple(int(part) for part in info['MinimumOSVersion'].split('.'))>=(14,0)
     assert any(n.endswith('.pck') for n in archive.namelist()), 'Game pack missing'
     assert any(n.endswith('PrivacyInfo.xcprivacy') for n in archive.namelist()), 'Privacy manifest missing'
 report={'bundle_id':info['CFBundleIdentifier'],'version':info['CFBundleShortVersionString'],
         'build':info['CFBundleVersion'],'minimum_ios':info['MinimumOSVersion'],
         'bytes':ipa.stat().st_size,'sha256':hashlib.sha256(ipa.read_bytes()).hexdigest(),
         'signed_ipa':'exported_by_xcode','physical_device_test':'not_run',
-        'testflight_upload':'not_yet_run','claude_art_followups':'open'}
+        'testflight_upload':'not_yet_run','iap_plugin':'not_included_by_user_scope',
+        'iap_sandbox_test':'not_run','payments_enabled':False,
+        'icon_source_sha256':hashlib.sha256((app/'assets/branding/lantern-bay-icon-v2.png').read_bytes()).hexdigest()}
 (ipa.parent/'package-check.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report))

@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "independent_generated_images": 5,
+  "derived_sprites": 16,
+  "assets": [
+    {
+      "path": "assets/expansion/chapter-2-base.png",
+      "source": "built-in image_gen",
+      "original_source_file": "exec-5138219c-f6bf-43e0-a8bf-771e95b2cc7d.png",
+      "license": "Project generated art",
+      "sha256": "c2d9729c2f626846f8b093ca49752fdf5f5216b56b05cad67a0ada2718332e23",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/chapter-3-base.png",
+      "source": "built-in image_gen",
+      "original_source_file": "exec-f3eec2ff-9a03-494b-97ce-2bb66e537d81.png",
+      "license": "Project generated art",
+      "sha256": "bd4149cff40e631167bad903c7c963a1e02542c311bf2b58b94733ebbb470d06",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/chapter-4-base.png",
+      "source": "built-in image_gen",
+      "original_source_file": "exec-168e7eb4-5667-4a79-aa8f-6609896cc11f.png",
+      "license": "Project generated art",
+      "sha256": "ce85ed1206f72b1e68543dedcbe4236ea671f84f26c74c7cdb1f9c7c92f075d3",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/landmarks-atlas.png",
+      "source": "built-in image_gen",
+      "original_source_file": "exec-7981a6b0-c59b-438b-b66e-854d242e9a95.png",
+      "license": "Project generated art",
+      "sha256": "58a6deadacf45d245ca9b5cc95cdfda038e527ad31d51ce0df65e3b5f76c49e2",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/decorations-atlas.png",
+      "source": "built-in image_gen",
+      "original_source_file": "exec-ea3ebed8-bd10-4997-8b15-2fd88f4a29ea.png",
+      "license": "Project generated art",
+      "sha256": "980a17b0823db3b0b54ba52be502626b9289d73ee273bcf8706bcb2ce6a41dfb",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/conservatory.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "74655eac66f978d04fc6e36ecedb53c60cf776b0a7c6d6bb39744de9474d7c17",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/deco_bench.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "f87b2c9666c0736997b09646b9317bad7f5e324e4b1a210550f71b5b277a31c2",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/deco_chime.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "da53dd6369ef13ea697df7373f6f6fe7be7b792df9594bad37c07f82cd3700a0",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/deco_flag.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "02f37121e436d72b6a822e14e89c608dcac4a512917f44316cfc8b51c30d62b3",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/deco_planter.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "8d24eb0f21b2c303bea4aadab11b1b0f9bb183dbb8907ca1f5a5fdd7b77736f0",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/lemon-cottage.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "9d4a7825e710b9293c4a4953752d734676fb3391af1bde1d2753faecf5e951f5",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/lemon-market.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "6b81ff731e4a6f67e013d52d26689b68c0ca8a3087158a04e404953eeb6cc2a4",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/sail-jetty.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "d49ba60e722e032666d6bcb97e9aa354f07b5b2a98f0fd328b5d24c259057542",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/sailing-school.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "3941f09bcbccf8f9219f4372019a9e711d9cd25d9045a270d1bd2b83ffd58aa8",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/shell-bridge.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "d9bef925ff1765f6f67accc028900f614f82f7cdd34e9bdd9978541f90194007",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/shell-stage.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "a1e8ec005ce3e815a760e98e5bb6e2680ba35b042d0f0431a572816c31cbec05",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/shell-workshop.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "19590a215c36a2f46a01bddc9e0843273e2e68635d995919a0df3c0b088ff7f4",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/tip_lantern.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "54a47960724105ae2f62853358be9b8e33045592cde91baa9323ab3abafd1e73",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/tip_sailboat.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "96ab471e6f9c6b95a5a0d71496bfaa166e2d6fad972db151491e9f42e5a5d78c",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/tip_seagull.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "ad032d2c074ae415309c4ca610d0fb29ca63f1a5ee4b63c955bea2c8c692b89e",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/expansion/windmill.png",
+      "source": "deterministic cell slice of original generated atlas",
+      "license": "Project generated art",
+      "sha256": "403e52845bc8f713908b286475efd4ff13b65a7a30cd540705a6db65fbe6de6d",
+      "technical_checks_passed": true
+    }
+  ]
+}

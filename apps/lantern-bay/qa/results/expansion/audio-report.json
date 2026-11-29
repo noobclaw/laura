@@ -1,0 +1,41 @@
+{
+  "checks": [
+    {
+      "file": "baylight.wav",
+      "duration_seconds": 16.0,
+      "peak": 0.5191,
+      "rms_db": -22.06,
+      "clipped_samples": 0
+    },
+    {
+      "file": "pick.wav",
+      "duration_seconds": 0.22,
+      "peak": 0.6613,
+      "rms_db": -18.0,
+      "clipped_samples": 0
+    },
+    {
+      "file": "tick.wav",
+      "duration_seconds": 0.09,
+      "peak": 0.3204,
+      "rms_db": -23.0,
+      "clipped_samples": 0
+    },
+    {
+      "file": "victory.wav",
+      "duration_seconds": 1.6,
+      "peak": 0.4896,
+      "rms_db": -20.0,
+      "clipped_samples": 0
+    },
+    {
+      "file": "draw.wav",
+      "duration_seconds": 0.2,
+      "peak": 0.5026,
+      "rms_db": -20.0,
+      "clipped_samples": 0
+    }
+  ],
+  "manual_listening": "not_run",
+  "lifecycle": "covered by actual Godot tests"
+}

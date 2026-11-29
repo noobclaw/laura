@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-29",
+  "version": "0.4.3",
+  "surface": "native macOS application through CUA",
+  "checks": [
+    {
+      "name": "updated window shows 0.4.3",
+      "status": "passed"
+    },
+    {
+      "name": "existing 3 wins and 3 stars preserved",
+      "status": "passed"
+    },
+    {
+      "name": "pointer opens daily calendar from harbor",
+      "status": "passed"
+    },
+    {
+      "name": "calendar close returns to harbor",
+      "status": "passed"
+    },
+    {
+      "name": "gear opens settings from harbor",
+      "status": "passed"
+    },
+    {
+      "name": "music sound motion preferences all visible and enabled",
+      "status": "passed"
+    }
+  ],
+  "normal_profile_today_reward_claimed_by_agent": false,
+  "physical_ios": "not_run"
+}

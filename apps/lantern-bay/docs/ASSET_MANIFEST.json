@@ -1,5 +1,17 @@
 [
   {
+    "path": "assets/baylight.wav",
+    "bytes": 1411244,
+    "sha256": "9f0d2ea4707ca34cf61739ebc9b3147180f314393698f00eef2bf6129ebb607f",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/branding/lantern-bay-icon-v2.png",
+    "bytes": 1549170,
+    "sha256": "be14349832a892b3164dc6d7109b15642944107b6c9462626e137379b12702a5",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
     "path": "assets/build.wav",
     "bytes": 46348,
     "sha256": "a31725936f7bdb983b9b0ffb56077144b60dc5cae9544f051ed2e76f2c4237a4",
@@ -26,74 +38,194 @@
   {
     "path": "assets/draw.wav",
     "bytes": 8864,
-    "sha256": "eef0ac0d33628e2c57c04a7a7459caaf3b03eba68787789790c1f86a705a2b47",
+    "sha256": "02aea79285399c8cdeb859d815eabc4caa8d95b7edb7ef5fc54a48e3ca7b7cdb",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/chapter-2-base.png",
+    "bytes": 2340356,
+    "sha256": "c2d9729c2f626846f8b093ca49752fdf5f5216b56b05cad67a0ada2718332e23",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/chapter-3-base.png",
+    "bytes": 2155276,
+    "sha256": "bd4149cff40e631167bad903c7c963a1e02542c311bf2b58b94733ebbb470d06",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/chapter-4-base.png",
+    "bytes": 2319047,
+    "sha256": "ce85ed1206f72b1e68543dedcbe4236ea671f84f26c74c7cdb1f9c7c92f075d3",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/conservatory.png",
+    "bytes": 170811,
+    "sha256": "74655eac66f978d04fc6e36ecedb53c60cf776b0a7c6d6bb39744de9474d7c17",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/deco_bench.png",
+    "bytes": 140287,
+    "sha256": "f87b2c9666c0736997b09646b9317bad7f5e324e4b1a210550f71b5b277a31c2",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/deco_chime.png",
+    "bytes": 94704,
+    "sha256": "da53dd6369ef13ea697df7373f6f6fe7be7b792df9594bad37c07f82cd3700a0",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/deco_flag.png",
+    "bytes": 85191,
+    "sha256": "02f37121e436d72b6a822e14e89c608dcac4a512917f44316cfc8b51c30d62b3",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/deco_planter.png",
+    "bytes": 125024,
+    "sha256": "8d24eb0f21b2c303bea4aadab11b1b0f9bb183dbb8907ca1f5a5fdd7b77736f0",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/decorations-atlas.png",
+    "bytes": 1009804,
+    "sha256": "980a17b0823db3b0b54ba52be502626b9289d73ee273bcf8706bcb2ce6a41dfb",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/landmarks-atlas.png",
+    "bytes": 1733647,
+    "sha256": "58a6deadacf45d245ca9b5cc95cdfda038e527ad31d51ce0df65e3b5f76c49e2",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/lemon-cottage.png",
+    "bytes": 170952,
+    "sha256": "9d4a7825e710b9293c4a4953752d734676fb3391af1bde1d2753faecf5e951f5",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/lemon-market.png",
+    "bytes": 140765,
+    "sha256": "6b81ff731e4a6f67e013d52d26689b68c0ca8a3087158a04e404953eeb6cc2a4",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/sail-jetty.png",
+    "bytes": 156678,
+    "sha256": "d49ba60e722e032666d6bcb97e9aa354f07b5b2a98f0fd328b5d24c259057542",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/sailing-school.png",
+    "bytes": 185708,
+    "sha256": "3941f09bcbccf8f9219f4372019a9e711d9cd25d9045a270d1bd2b83ffd58aa8",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/shell-bridge.png",
+    "bytes": 118155,
+    "sha256": "d9bef925ff1765f6f67accc028900f614f82f7cdd34e9bdd9978541f90194007",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/shell-stage.png",
+    "bytes": 185586,
+    "sha256": "a1e8ec005ce3e815a760e98e5bb6e2680ba35b042d0f0431a572816c31cbec05",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/shell-workshop.png",
+    "bytes": 188988,
+    "sha256": "19590a215c36a2f46a01bddc9e0843273e2e68635d995919a0df3c0b088ff7f4",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/tip_lantern.png",
+    "bytes": 96008,
+    "sha256": "54a47960724105ae2f62853358be9b8e33045592cde91baa9323ab3abafd1e73",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/tip_sailboat.png",
+    "bytes": 139073,
+    "sha256": "96ab471e6f9c6b95a5a0d71496bfaa166e2d6fad972db151491e9f42e5a5d78c",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/tip_seagull.png",
+    "bytes": 100880,
+    "sha256": "ad032d2c074ae415309c4ca610d0fb29ca63f1a5ee4b63c955bea2c8c692b89e",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/expansion/windmill.png",
+    "bytes": 165768,
+    "sha256": "403e52845bc8f713908b286475efd4ff13b65a7a30cd540705a6db65fbe6de6d",
     "source": "Original project generated/procedural/code-native"
   },
   {
     "path": "assets/fonts/BayJP.ttf",
-    "bytes": 187076,
-    "sha256": "6374f247a14eda2f6f04f72142c6de28e111226290a334c41b94fe7156489a1c",
-    "source": "OFL licensed Noto subset or its license"
+    "bytes": 231588,
+    "sha256": "103e7d52decb46254f86b0dc8d751badac9397feda9b073a81754b8d60759d29",
+    "source": "Bundled OFL font and license"
   },
   {
     "path": "assets/fonts/BayKR.ttf",
-    "bytes": 218432,
-    "sha256": "9e8f6b38aba27828375160f10206e71d24fbffe97457cfe710fdaae3b398b332",
-    "source": "OFL licensed Noto subset or its license"
+    "bytes": 270356,
+    "sha256": "c4f18fd641a5cfddea5d84a61ba1d3abf5cac641b228400ae8d7246aa57cc27a",
+    "source": "Bundled OFL font and license"
   },
   {
     "path": "assets/fonts/BayRanks.ttf",
-    "bytes": 21560,
-    "sha256": "51539080c4eb699445ac903b081ffdf727160cb6d469da97cebaa0bd0784a573",
-    "source": "OFL licensed Noto subset or its license"
+    "bytes": 21652,
+    "sha256": "d9ad06c9f3556f453d78fd69382ad621e4725efe58b27cf8a76bff2c361bcf25",
+    "source": "Bundled OFL font and license"
   },
   {
     "path": "assets/fonts/BayTC.ttf",
-    "bytes": 185524,
-    "sha256": "2c9093198de6848c15050eddf434e7d0a04c77656b309467bdc7bba750f6ce33",
-    "source": "OFL licensed Noto subset or its license"
+    "bytes": 232928,
+    "sha256": "fdfd3b32c00267d4c758957e57171ece74ad170905b54c0efeee3419d8587336",
+    "source": "Bundled OFL font and license"
   },
   {
     "path": "assets/fonts/BayText.ttf",
-    "bytes": 209584,
-    "sha256": "fcb45d945819f30241a5b55e480916c52231a47d080db4e35a100a724cecf8f9",
-    "source": "OFL licensed Noto subset or its license"
+    "bytes": 266072,
+    "sha256": "f889e97630761469dd007c9c4baea53f7e2250337096c0696389977118c42a53",
+    "source": "Bundled OFL font and license"
   },
   {
     "path": "assets/fonts/OFL-NotoSansJP.txt",
     "bytes": 4388,
     "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
-    "source": "OFL licensed Noto subset or its license"
+    "source": "Bundled OFL font and license"
   },
   {
     "path": "assets/fonts/OFL-NotoSansKR.txt",
     "bytes": 4388,
     "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
-    "source": "OFL licensed Noto subset or its license"
+    "source": "Bundled OFL font and license"
   },
   {
     "path": "assets/fonts/OFL-NotoSansSC.txt",
     "bytes": 4388,
     "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
-    "source": "OFL licensed Noto subset or its license"
+    "source": "Bundled OFL font and license"
   },
   {
     "path": "assets/fonts/OFL-NotoSansTC.txt",
     "bytes": 4388,
     "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
-    "source": "OFL licensed Noto subset or its license"
+    "source": "Bundled OFL font and license"
   },
   {
     "path": "assets/fonts/OFL-NotoSerif.txt",
     "bytes": 4396,
     "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
-    "source": "OFL licensed Noto subset or its license"
-  },
-  {
-    "path": "assets/harbor-soft.png",
-    "bytes": 1651794,
-    "sha256": "821802a182f99fb377f230c325b31d18887465386a5b4f6f07c76436bda35e52",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Bundled OFL font and license"
   },
   {
     "path": "assets/harbor/card-back-shell.png",
@@ -132,6 +264,12 @@
     "source": "Original project generated/procedural/code-native"
   },
   {
+    "path": "assets/harbor-soft.png",
+    "bytes": 1651794,
+    "sha256": "821802a182f99fb377f230c325b31d18887465386a5b4f6f07c76436bda35e52",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
     "path": "assets/invalid.wav",
     "bytes": 7100,
     "sha256": "5ad45bcc032f5aab6bb7105bf532ffaeb65b7a068d8aa905764b14d94eff543f",
@@ -147,7 +285,7 @@
     "path": "assets/lantern-ios-icon.svg",
     "bytes": 1089,
     "sha256": "0ec5086f64c9bbd2755f89138388d7d52c59aa21bbcfe80031108264abe6b416",
-    "source": "Original project code-native vector; opaque iOS adaptation of lantern-icon.svg, no third-party game art"
+    "source": "Original project generated/procedural/code-native"
   },
   {
     "path": "assets/moonwater.wav",
@@ -158,7 +296,13 @@
   {
     "path": "assets/pick.wav",
     "bytes": 9746,
-    "sha256": "6c7fe068fa3d96ea1bf24b7ff702c7f7b12dfb3a54480f6d689449ac33dad63c",
+    "sha256": "a93d25fab1d46374e830967de64fc2e2d59ae7349c913670d1d1392a7bd46595",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/tick.wav",
+    "bytes": 7982,
+    "sha256": "5681416cca118d0a42dfa19da1ae30fd92c6ff949949106595ba5b4e408028f5",
     "source": "Original project generated/procedural/code-native"
   },
   {
@@ -171,6 +315,12 @@
     "path": "assets/undo.wav",
     "bytes": 7982,
     "sha256": "ab5c364484d1020af76a7fb06bec9a6ee2f5c847dc92759408c44cb29ca0619c",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/victory.wav",
+    "bytes": 141164,
+    "sha256": "fca7a91e00ed0ab693bc980373e86186d2eb7650f6959d5c53a64f2cf07d084e",
     "source": "Original project generated/procedural/code-native"
   }
 ]

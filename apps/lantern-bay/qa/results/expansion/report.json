@@ -1,0 +1,196 @@
+{
+  "checks": [
+    {
+      "name": "first-visit-claims-one-keepsake",
+      "status": "passed"
+    },
+    {
+      "name": "same-day-idempotent",
+      "status": "passed"
+    },
+    {
+      "name": "next-day-claims",
+      "status": "passed"
+    },
+    {
+      "name": "clock-rollback-refused",
+      "status": "passed"
+    },
+    {
+      "name": "visit-inventory-roundtrip",
+      "status": "passed"
+    },
+    {
+      "name": "midnight-reason-is-expired-not-claimed",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-1-wrong-stage-no-star",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-1-ten-first-win-stars",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-1-235-costs",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-1-save-roundtrip",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-2-wrong-stage-no-star",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-2-ten-first-win-stars",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-2-235-costs",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-2-save-roundtrip",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-3-wrong-stage-no-star",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-3-ten-first-win-stars",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-3-235-costs",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-3-save-roundtrip",
+      "status": "passed"
+    },
+    {
+      "name": "review-never-on-first-day",
+      "status": "passed"
+    },
+    {
+      "name": "review-eligible-after-achievement-next-day",
+      "status": "passed"
+    },
+    {
+      "name": "review-cooldown-29-days",
+      "status": "passed"
+    },
+    {
+      "name": "review-cooldown-31-days",
+      "status": "passed"
+    },
+    {
+      "name": "review-maximum-three-requests",
+      "status": "passed"
+    },
+    {
+      "name": "home-calendar-and-settings-entries",
+      "status": "passed"
+    },
+    {
+      "name": "calendar-opens-from-home",
+      "status": "passed"
+    },
+    {
+      "name": "claim-delivers-and-disables-button",
+      "status": "passed"
+    },
+    {
+      "name": "double-ui-claim-no-extra",
+      "status": "passed"
+    },
+    {
+      "name": "calendar-close-restores-home",
+      "status": "passed"
+    },
+    {
+      "name": "settings-open-from-home",
+      "status": "passed"
+    },
+    {
+      "name": "settings-all-targets-at-least-82",
+      "status": "passed"
+    },
+    {
+      "name": "settings-close-restores-home",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-1-opens-correct-ledger",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-1-completes-three-original-buildings",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-2-opens-correct-ledger",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-2-completes-three-original-buildings",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-3-opens-correct-ledger",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-3-completes-three-original-buildings",
+      "status": "passed"
+    },
+    {
+      "name": "muted-sfx-do-not-start",
+      "status": "passed"
+    },
+    {
+      "name": "reduced-motion-celebration-finishes",
+      "status": "passed"
+    },
+    {
+      "name": "effects-do-not-change-round",
+      "status": "passed"
+    },
+    {
+      "name": "button-sound-is-new-original-tick",
+      "status": "passed"
+    },
+    {
+      "name": "background-stops-click-voices",
+      "status": "passed"
+    },
+    {
+      "name": "background-pauses-new-music",
+      "status": "passed"
+    },
+    {
+      "name": "foreground-restores-music-preference",
+      "status": "passed"
+    },
+    {
+      "name": "calendar-and-chapters-persist",
+      "status": "passed"
+    },
+    {
+      "name": "save-failure-rolls-back-reward",
+      "status": "passed"
+    },
+    {
+      "name": "restart-keeps-claimed-reward",
+      "status": "passed"
+    }
+  ],
+  "count": 47,
+  "failures": 0,
+  "physical_phone": "not_run",
+  "scope": "isolated calendar claim, atomic save rollback, all chapter ledgers/builds, settings and reduced-motion lifecycle"
+}

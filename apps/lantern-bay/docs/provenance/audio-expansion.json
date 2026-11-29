@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "created": "2026-11-29",
+  "source": "Original additive synthesis, Python standard wave/math. No third-party samples.",
+  "files": [
+    {
+      "path": "assets/tick.wav",
+      "purpose": "UI button response",
+      "license": "Project original audio",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/victory.wav",
+      "purpose": "1.6s victory jingle",
+      "license": "Project original audio",
+      "technical_checks_passed": true
+    },
+    {
+      "path": "assets/baylight.wav",
+      "purpose": "quiet original 16s background score",
+      "license": "Project original audio",
+      "technical_checks_passed": true
+    }
+  ]
+}

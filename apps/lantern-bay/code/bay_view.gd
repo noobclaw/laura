@@ -9,6 +9,8 @@ const HarborScreen = preload("res://code/harbor_screen.gd")
 const BayLocale = preload("res://code/bay_locale.gd")
 const CommerceGateway = preload("res://code/commerce_gateway.gd")
 const DailyLog = preload("res://code/daily_log.gd")
+const Celebration = preload("res://code/celebration.gd")
+const DailyScreen = preload("res://code/daily_screen.gd")
 const DAILY_STAGE: int = -2
 const INK = Color("1d5260")
 const GOLD = Color("efc782")
@@ -16,12 +18,21 @@ const UI_TEXT = Color("1d5260")
 const UI_SUBTLE = Color("346774")
 const HAND = preload("res://assets/tutorial-hand.png")
 var harbor = HarborProgress.new()
+var later_chapters: Array = [preload("res://code/chapter_progress.gd").new(1),preload("res://code/chapter_progress.gd").new(2),preload("res://code/chapter_progress.gd").new(3)]
+var selected_chapter: int = 0
 var screen_mode: String = "board"
 var shell_active: bool = true
 var commerce = CommerceGateway.new()
 var daily = DailyLog.new()
+var review_policy = preload("res://code/review_policy.gd").new()
 var daily_date: String = ""
 var daily_result: Dictionary = {}
+var celebration: Control
+var settings_origin: String = "board"
+var calendar_origin: String = "harbor"
+var calendar_tick: float = 0
+var round_seconds: float = 0
+var draws_used: int = 0
 var clock_override: int = 0
 var auto_home: bool = true
 var last_award: bool = false
@@ -29,7 +40,7 @@ var logic = Rules.new()
 var shapes: Array
 var voyage: Array
 var words: Dictionary
-var profile: Dictionary = {"language":"", "card_back":"shell", "music":true, "sound":true, "motion":true, "peek":false, "empty":false, "stage":0, "best":{}, "help_seen":false, "lesson_seen":false}
+var profile: Dictionary = {"language":"", "card_back":"shell", "music":true, "sound":true, "motion":true, "peek":false, "empty":false, "stage":0, "best":{}, "help_seen":false, "lesson_seen":false, "haptics":true, "reduce_flash":false}
 var stage: int = 0
 var longest: int = 0
 var painted: Control
@@ -107,6 +118,8 @@ func _ready() -> void:
 	add_child(bg)
 	tabletop = Tabletop.new()
 	add_child(tabletop)
+	tabletop.card_landed.connect(func(center: Vector2):
+		if is_instance_valid(celebration): celebration.burst(center,10))
 	table_picture = TextureRect.new()
 	table_picture.texture = tabletop.get_texture()
 	table_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -117,11 +130,11 @@ func _ready() -> void:
 	painted.custom_minimum_size = Vector2(720, 1280)
 	add_child(painted)
 	painted.draw.connect(_paint)
-	for name in ["pick", "draw", "undo", "invalid", "clear", "build"]:
+	for name in ["pick", "draw", "undo", "invalid", "clear", "build", "tick", "victory"]:
 		effects[name] = load("res://assets/" + name + ".wav")
 	music_player = AudioStreamPlayer.new()
-	music_player.stream = load("res://assets/moonwater.wav")
-	music_player.volume_db = -12
+	music_player.stream = load("res://assets/baylight.wav")
+	music_player.volume_db = -8
 	add_child(music_player)
 	music_player.finished.connect(func():
 		if profile.music and not application_in_background: music_player.play())
@@ -130,6 +143,10 @@ func _ready() -> void:
 		player.volume_db = -5
 		add_child(player)
 		voices.append(player)
+	celebration = Celebration.new()
+	celebration.face = font
+	painted.add_child(celebration)
+	celebration.finished.connect(_ending)
 	var loaded: bool = false
 	if FileAccess.file_exists(save_path):
 		var raw: String = FileAccess.get_file_as_string(save_path)
@@ -150,7 +167,12 @@ func _ready() -> void:
 	shell_active = profile.card_back == "shell"
 	tabletop.set_shell_back(shell_active)
 	harbor.restore(profile.get("harbor", {}), profile.best)
+	var stored_chapters: Variant=profile.get("chapters",{})
+	for i in 3:
+		later_chapters[i].restore(stored_chapters.get(str(i+1),{}) if stored_chapters is Dictionary else {},profile.best)
+	selected_chapter=clampi(maxi(stage,0)/10,0,3)
 	daily.restore(profile.get("daily", {}))
+	review_policy.restore(profile.get("review",{}),_now())
 	daily_date = str(profile.get("daily_date", "")) if DailyLog.valid_key(profile.get("daily_date", "")) else ""
 	if not loaded: _begin(maxi(stage, 0))
 	_build_hud()
@@ -165,7 +187,7 @@ func _ready() -> void:
 
 # QA 2026-11-29: a hand-edited or damaged save must not crash typed calls (harbor.restore(best), shapes[form], normalize(language)).
 func _clean_profile() -> void:
-	var flags: Dictionary = {"music":true, "sound":true, "motion":true, "peek":false, "empty":false, "help_seen":false, "lesson_seen":false}
+	var flags: Dictionary = {"music":true, "sound":true, "motion":true, "peek":false, "empty":false, "help_seen":false, "lesson_seen":false, "haptics":true, "reduce_flash":false}
 	for key in flags:
 		if not profile.get(key) is bool: profile[key] = flags[key]
 	if not profile.get("language") is String: profile.language = ""
@@ -254,7 +276,7 @@ func _button(text: String, rect: Rect2, callback: Callable, parent: Control = pa
 		button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_disabled_color","font_hover_pressed_color"]:
 		button.add_theme_color_override(state,Color(0,0,0,0))
-	button.pressed.connect(callback)
+	button.pressed.connect(func(): _sound("tick"); callback.call())
 	parent.add_child(button)
 	return button
 
@@ -328,12 +350,21 @@ func _icon_button(name: String, rect: Rect2, callback: Callable, caption: String
 	return button
 
 func _build_hud() -> void:
-	for child in painted.get_children(): child.queue_free()
+	for child in painted.get_children():
+		if child != celebration: child.queue_free()
 	title_label=_label("",Rect2(128,_y(24),464,56),36)
 	title_label.add_theme_font_override("font",font)
 	stage_label=_label("",Rect2(128,_y(83),464,42),25)
 	_icon_button("back",Rect2(22,_y(12),84,84),_finish_lesson if _learning() else _harbor)
 	_icon_button("gear",Rect2(614,_y(12),84,84),_settings)
+	for area in [Rect2(32,_y(239),210,48),Rect2(248,_y(239),220,48),Rect2(474,_y(239),212,48)]:
+		var backing := Control.new()
+		backing.position=area.position
+		backing.size=area.size
+		backing.modulate.a=.65
+		backing.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		backing.draw.connect(func(): HarborSkin.draw_on(backing,Rect2(Vector2.ZERO,backing.size)))
+		painted.add_child(backing)
 	score_label=_label("",Rect2(34,_y(246),216,36),23)
 	chain_label=_label("",Rect2(244,_y(246),232,36),23)
 	bank_label=_label("",Rect2(477,_y(246),208,36),22,UI_SUBTLE)
@@ -406,6 +437,8 @@ func _lesson_hint() -> void:
 
 func _begin(index: int) -> void:
 	last_award = false
+	round_seconds = 0
+	draws_used = 0
 	stage = index
 	profile.stage = index
 	var spec: Dictionary
@@ -444,8 +477,14 @@ func _begin(index: int) -> void:
 
 func _refresh() -> void:
 	if not is_instance_valid(score_label): return
-	DisplayServer.window_set_title(s("title")+" · 0.4.2")
-	score_label.text = s("score") + "  " + str(logic.bank)
+	DisplayServer.window_set_title(s("title")+" · 0.4.3")
+	var score_text: String = s("score") + "  " + str(logic.bank)
+	if score_label.text!=score_text and profile.motion:
+		score_label.pivot_offset=score_label.size/2
+		var tween:=score_label.create_tween()
+		tween.tween_property(score_label,"scale",Vector2.ONE*1.08,.08)
+		tween.tween_property(score_label,"scale",Vector2.ONE,.14)
+	score_label.text = score_text
 	chain_label.text = s("chain") + "  " + str(logic.run)
 	bank_label.text = s("bank") % (logic.run * logic.run)
 	title_label.text=s("chapter0") if _learning() else (s("daily_title") if stage==DAILY_STAGE else (s("classic") if stage<0 else s("chapter"+str(stage/10))))
@@ -508,6 +547,7 @@ func _pick(index: int) -> void:
 		_sound("invalid")
 		return
 	if not logic.exposed(index):
+		tabletop.reject(index)
 		_notice(s("blocked"))
 		_sound("invalid")
 		return
@@ -517,6 +557,7 @@ func _pick(index: int) -> void:
 	for i in logic.origin.field.size():
 		if logic.exposed(i): previously_open.append(i)
 	if not logic.play(index):
+		tabletop.reject(index)
 		_notice(s("wrong"))
 		_sound("invalid")
 		highlight = index
@@ -524,6 +565,12 @@ func _pick(index: int) -> void:
 		return
 	tabletop.fly_card(index)
 	longest = maxi(longest, logic.run)
+	_haptic(15)
+	celebration.motion = profile.motion
+	celebration.reduced_flash = profile.get("reduce_flash",false)
+	celebration.size = Vector2(720,view_height)
+	celebration.face = font
+	celebration.combo(logic.run,s("combo_praise"+str(1 if logic.run<5 else (2 if logic.run<8 else (3 if logic.run<11 else 4)))))
 	for i in logic.origin.field.size():
 		if logic.exposed(i) and i not in previously_open: reveal_glow[i] = .4
 	if profile.motion:
@@ -542,6 +589,8 @@ func _draw_card() -> void:
 		_sound("invalid")
 		return
 	if logic.deal():
+		draws_used += 1
+		_haptic(15)
 		tabletop.fly_draw(int(logic.surface.back()))
 		_sound("draw")
 		_notice("")
@@ -565,11 +614,13 @@ func _after_move() -> void:
 		if stage >= 0:
 			var key: String = str(stage)
 			profile.best[key] = maxi(int(profile.best.get(key,0)), logic.bank)
-			last_award = harbor.grant(stage)
+			last_award = _chapter_state(stage/10).grant(stage)
+			selected_chapter = clampi(stage/10,0,3)
 		elif stage == DAILY_STAGE:
 			daily_result = daily.record_win(daily_date, logic.bank, _now(), _trial_offer())
-		_sound("clear")
-		call_deferred("_ending")
+		_sound("victory")
+		_haptic(60)
+		call_deferred("_celebrate_win")
 	elif logic.outcome == -1: call_deferred("_ending")
 	_save()
 
@@ -603,6 +654,12 @@ func _hint() -> void:
 
 func _process(dt: float) -> void:
 	elapsed += dt
+	calendar_tick += dt
+	if calendar_tick>=1:
+		calendar_tick=0
+		if screen_mode=="calendar" and is_instance_valid(modal) and DailyLog.key_for(modal.now)!=DailyLog.key_for(_now()): call_deferred("_daily_calendar")
+	if screen_mode=="board" and not is_instance_valid(modal) and logic.outcome==0 and not application_in_background: round_seconds += dt
+	bg.material.set_shader_parameter("motion_time",elapsed if profile.motion else 0.0)
 	pulse = maxf(0,pulse-dt*4)
 	if is_instance_valid(chain_label):
 		chain_label.pivot_offset = chain_label.size/2
@@ -620,6 +677,11 @@ func _process(dt: float) -> void:
 	if profile.motion or not flights.is_empty() or highlight_time > 0: painted.queue_redraw()
 
 func _paint() -> void:
+	if profile.motion:
+		for i in 2:
+			var bird := Vector2(130+i*420+sin(elapsed*.18+i)*16,_y(155)+sin(elapsed*.34+i)*3)
+			painted.draw_arc(bird+Vector2(-5,0),6,PI*1.15,PI*1.85,10,Color(.96,.97,.87,.65),1.6,true)
+			painted.draw_arc(bird+Vector2(5,0),6,PI*1.15,PI*1.85,10,Color(.96,.97,.87,.65),1.6,true)
 	var cap: float=_y(55)
 	for center_x in [203.0,517.0]:
 		var wave:=PackedVector2Array()
@@ -636,7 +698,10 @@ func _paint() -> void:
 			painted.draw_colored_polygon(tail,Color("f9edcf"))
 			painted.draw_polyline(tail,Color("f9edcf"),1.2,true)
 	else:
-		for i in 3: painted.draw_circle(Vector2(334+i*26,_y(207)),5.0,Color("f27d56") if logic.run>=[3,5,8][i] else Color("fbefd5"))
+		for i in 3:
+			var center := Vector2(326+i*34,_y(207))
+			var lit: bool = logic.run>=[3,5,8][i]
+			painted.draw_circle(center,7.5+(sin(elapsed*6)*1.3 if lit and profile.motion else 0.0),Color("f27d56") if lit else Color("fbefd5"))
 	if not logic.reserve.is_empty():
 		var counter: Vector2=_draw_rect().end+Vector2(-24,-19)
 		HarborSkin.draw_on(painted,Rect2(counter-Vector2(18,18),Vector2(44,36)))
@@ -662,7 +727,10 @@ func _paint() -> void:
 		if not outline.is_empty():
 			outline.append(outline[0])
 			painted.draw_polyline(outline,Color("f27d56"),3,true)
-	for part in sparkles: painted.draw_circle(part.p,2,Color(1,.85,.5,minf(1,part.life*2)))
+	for flight in tabletop.flights:
+		if flight.trail.size()>1:
+			painted.draw_polyline(PackedVector2Array(flight.trail),Color(1,.9,.65,.3),8,true)
+	for part in sparkles: painted.draw_circle(part.p,5,Color(1,.85,.5,minf(1,part.life*2)))
 
 func _guide_tail() -> PackedVector2Array:
 	var a:=Vector2(clampf(guide_pointer.x,guide_rect.position.x+42,guide_rect.end.x-42),guide_rect.end.y-7)
@@ -783,6 +851,7 @@ func _apply_locale() -> void:
 
 func _language() -> void:
 	var panel := _panel(s("locale_title"), 824)
+	screen_mode = "language"
 	var options := BayLocale.choices()
 	for i in options.size():
 		var option: Dictionary = options[i]
@@ -801,23 +870,36 @@ func _select_language(code: String) -> void:
 	_language()
 
 func _settings() -> void:
-	var panel: Control=_panel(s("settings"),760)
-	# QA 2026-11-29: language is the first settings row (handoff skill 4.5).
-	_button(s("language"),Rect2(58,100,516,54),_language,panel)
-	var list: Array=["music","sound","motion","peek","empty"]
+	if screen_mode not in ["settings","language"]: settings_origin = screen_mode
+	var panel: Control=_panel(s("settings"),1120)
+	screen_mode = "settings"
+	_button(s("language"),Rect2(58,96,516,82),_language,panel)
+	var list: Array=["music","sound","motion","haptics","reduce_flash","peek","empty"]
 	for i in list.size():
 		var key: String=list[i]
-		_button(s(key)+"  /  "+s("on" if profile[key] else "off"),Rect2(58,166+i*66,516,54),func():
-			profile[key]=not profile[key]
+		_button(s(key)+"  /  "+s("on" if profile.get(key,false) else "off"),Rect2(58,192+i*94,516,82),func():
+			profile[key]=not profile.get(key,false)
 			if key=="music":
-				if profile.music: music_player.play()
+				if profile.music and not application_in_background: music_player.play()
 				else: music_player.stop()
+			if key=="sound" and not profile.sound:
+				for player in voices: player.stop()
 			_save()
 			_refresh()
 			_settings(),panel)
-	_button(s("help"),Rect2(58,552,245,58),_help,panel)
-	_button(s("close"),Rect2(329,552,245,58),_close,panel,true).grab_focus()
-	_label(s("version"),Rect2(30,671,572,32),16,UI_SUBTLE,panel)
+	_button(s("help"),Rect2(58,866,245,82),_help,panel)
+	_button(s("share"),Rect2(329,866,245,82),_share,panel)
+	_button(s("feedback"),Rect2(58,962,245,82),_feedback,panel)
+	_button(s("dismiss"),Rect2(329,962,245,82),_return_settings_origin,panel,true).grab_focus()
+	_label(s("version"),Rect2(30,1062,572,32),16,UI_SUBTLE,panel)
+
+func _return_settings_origin() -> void:
+	var destination: String = settings_origin
+	_close()
+	if destination=="harbor": _harbor()
+	elif destination=="collection": _collection()
+	elif destination=="shop": _shop()
+	elif logic.outcome!=0: _ending()
 
 func _confirm_retry() -> void:
 	var panel: Control = _panel(s("again"),310)
@@ -848,7 +930,7 @@ func _back_from_retry() -> void:
 	if logic.outcome != 0 and not _learning(): _ending()
 
 func _map() -> void:
-	var panel: Control = _panel(s("journey"),880)
+	var panel: Control = _panel(s("journey"),980)
 	var streak_now: int = daily.current_streak(_now())
 	var daily_line: String = (s("daily_done") if daily.done_today(_now()) else s("daily_play")) % streak_now
 	_label(s("completed") % profile.best.size() + "  ·  " + daily_line,Rect2(30,82,572,52),21,UI_TEXT,panel)
@@ -859,7 +941,8 @@ func _map() -> void:
 		_button(label,Rect2(46+(i%5)*110,144+int(i/5)*66,100,56),func(): _begin(target),panel, target==stage)
 	_button(s("classic"),Rect2(46,714,265,60),_free_menu,panel)
 	_button(s("daily_title") + ("  ✓" if daily.done_today(_now()) else ""),Rect2(321,714,265,60),func(): _begin(DAILY_STAGE),panel,stage==DAILY_STAGE)
-	_button(s("close"),Rect2(156,796,320,58),_close,panel,true).grab_focus()
+	_button(s("daily_calendar"),Rect2(46,796,540,82),_daily_calendar,panel)
+	_button(s("close"),Rect2(156,890,320,58),_close,panel,true).grab_focus()
 
 func _free_menu() -> void:
 	var panel: Control = _panel(s("classic"),640)
@@ -874,21 +957,22 @@ func _free_menu() -> void:
 
 func _ending() -> void:
 	var won: bool = logic.outcome == 1
-	var chapter_reward: bool = won and stage >= 0 and stage < 10
+	var chapter_reward: bool = won and stage >= 0 and stage < 40
 	var daily_win: bool = won and stage == DAILY_STAGE
-	var panel: Control = _panel(s("won" if won else "lost"),550 if chapter_reward or daily_win else 460)
+	var panel: Control = _panel(s("won" if won else "lost"),650 if chapter_reward or daily_win else 560)
+	if won: _button(s("share"),Rect2(90,548 if chapter_reward or daily_win else 458,452,82),_share,panel)
 	var body: String = (s("winbody") % [logic.bank,longest]) if won else s("losebody")
 	var text: Label = _label(body,Rect2(45,105,542,140),25,UI_TEXT,panel)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if chapter_reward:
 		_label(s("star_new") if last_award else s("star_claimed"),Rect2(44,255,544,42),28,INK,panel)
-		_label(s("star_balance") % harbor.balance(),Rect2(44,301,544,36),23,UI_SUBTLE,panel)
+		_label(s("star_balance") % _chapter_state(stage/10).balance(),Rect2(44,301,544,36),23,UI_SUBTLE,panel)
 		_button(s("return_harbor"),Rect2(90,360,452,70),_harbor,panel,true).grab_focus()
-		_button(s("next"),Rect2(90,458,452,58),func(): _begin(harbor.following(stage)),panel)
+		_button(s("next"),Rect2(90,458,452,58),func(): _map() if stage==39 else _begin(harbor.following(stage)),panel)
 	elif daily_win:
 		var counted: bool = bool(daily_result.get("counted", false))
 		var streak: int = int(daily_result.get("streak", daily.current_streak(_now())))
-		_label(s("daily_won") % streak if counted else s("daily_again"),Rect2(44,255,544,42),26,INK,panel)
+		_label(s("daily_won") % streak if counted else s("daily_expired" if daily_result.get("reason","")=="expired" else ("daily_clock" if daily_result.get("reason","")=="clock" else "daily_again")),Rect2(44,255,544,42),26,INK,panel)
 		var extra: String = ""
 		var upcoming: int = daily.next_milestone(_now())
 		if bool(daily_result.get("trial", false)): extra = s("daily_trial")
@@ -910,6 +994,7 @@ func _ending() -> void:
 func _harbor(previous: int = -1) -> void:
 	_open_harbor_screen("home")
 	if previous >= 0: modal.reveal(previous)
+	_maybe_review()
 
 func _collection() -> void:
 	_open_harbor_screen("collection")
@@ -920,7 +1005,9 @@ func _open_harbor_screen(mode: String) -> void:
 	var screen := HarborScreen.new()
 	screen.face_font = font
 	screen.text = words.get(profile.language, words.zh)
-	screen.state = harbor
+	screen.state = _chapter_state(selected_chapter)
+	screen.chapter_index = selected_chapter
+	screen.decorations = daily.rewards.duplicate()
 	screen.tall = view_height
 	screen.mode = mode
 	screen.motion = profile.motion
@@ -937,7 +1024,13 @@ func _open_harbor_screen(mode: String) -> void:
 	screen.home_requested.connect(_harbor)
 	screen.appearance_requested.connect(_set_card_back)
 	screen.shop_requested.connect(_shop)
+	screen.ui_clicked.connect(func(): _sound("tick"))
+	screen.purchase_requested.connect(_request_purchase)
 	screen.restore_requested.connect(_restore_purchases)
+	screen.settings_requested.connect(_settings)
+	screen.daily_requested.connect(_daily_calendar)
+	screen.share_requested.connect(_share)
+	screen.chapter_requested.connect(_select_chapter)
 	modal = screen
 	painted.add_child(screen)
 	table_picture.hide()
@@ -945,7 +1038,7 @@ func _open_harbor_screen(mode: String) -> void:
 	_save()
 
 func _build_site(expected: int) -> void:
-	if not harbor.build(expected): return
+	if not _chapter_state(selected_chapter).build(expected): return
 	_save()
 	_sound("build")
 	_harbor(expected)
@@ -959,7 +1052,9 @@ func _harbor_play() -> void:
 	if logic.outcome == 0 and not logic.rewind.is_empty():
 		_harbor_resume()
 	else:
-		_begin(harbor.next_stage(profile.best))
+		var target: int = _chapter_state(selected_chapter).next_stage(profile.best)
+		if target>=40: _map()
+		else: _begin(target)
 
 func _set_card_back(active: bool) -> void:
 	shell_active = active
@@ -970,26 +1065,36 @@ func _set_card_back(active: bool) -> void:
 	_notice(s("shell_on") if active else s("compass_on"))
 
 func _shop() -> void:
+	if not commerce.catalog_requested: commerce.load_products()
 	_open_harbor_screen("shop")
+
+func _request_purchase(product_id: String) -> void:
+	var result: Dictionary=commerce.purchase(product_id)
+	if result.status!="success" and screen_mode=="shop" and is_instance_valid(modal):
+		modal.restore_label.text=s("shop_no_payment")
 
 func _restore_purchases() -> void:
 	var result: Dictionary = commerce.restore_purchases()
 	if result.status == "not_configured" and is_instance_valid(modal) and screen_mode == "shop":
 		modal.restore_status()
 
-func _save() -> void:
+func _save() -> bool:
 	profile.harbor = harbor.archive()
+	profile.chapters = {}
+	for i in 3: profile.chapters[str(i+1)] = later_chapters[i].archive()
 	profile.daily = daily.archive()
+	profile.review = review_policy.archive()
 	var round_to_save: RefCounted = held_round if _learning() else logic
 	var data: Dictionary = {"preferences":profile,"round":round_to_save.archive(),"longest":held_longest if _learning() else longest}
 	var file := FileAccess.open(save_path+".tmp",FileAccess.WRITE)
 	if file == null:
 		push_warning("Lantern Bay save failed: %s" % FileAccess.get_open_error())
-		return
+		return false
 	file.store_string(JSON.stringify(data))
 	file.close()
 	var moved: Error = DirAccess.rename_absolute(ProjectSettings.globalize_path(save_path+".tmp"),ProjectSettings.globalize_path(save_path))
 	if moved != OK: push_warning("Lantern Bay save rename failed: %s" % moved)
+	return moved == OK
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
@@ -1003,3 +1108,86 @@ func _notification(what: int) -> void:
 			music_player.stream_paused = not profile.music
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		if is_instance_valid(painted): _save()
+
+func _haptic(milliseconds: int) -> void:
+	if profile.get("haptics",true) and not application_in_background:
+		Input.vibrate_handheld(milliseconds)
+
+func _celebrate_win() -> void:
+	if logic.outcome!=1: return
+	celebration.size=Vector2(720,view_height)
+	celebration.face=font
+	celebration.motion=profile.motion
+	celebration.reduced_flash=profile.get("reduce_flash",false)
+	painted.move_child(celebration,painted.get_child_count()-1)
+	celebration.win(s("victory_praise"),last_award)
+
+func _daily_calendar() -> void:
+	if screen_mode!="calendar": calendar_origin=screen_mode
+	_close()
+	screen_mode="calendar"
+	var screen := DailyScreen.new()
+	screen.face=font
+	screen.words=words.get(profile.language,words.zh)
+	screen.logbook=daily
+	screen.now=_now()
+	screen.tall=view_height
+	screen.ui_clicked.connect(func(): _sound("tick"))
+	screen.close_requested.connect(_return_calendar_origin)
+	screen.play_requested.connect(func(): _begin(DAILY_STAGE))
+	screen.claim_requested.connect(_claim_daily)
+	modal=screen
+	painted.add_child(screen)
+
+func _return_calendar_origin() -> void:
+	var origin: String=calendar_origin
+	_close()
+	if origin=="harbor": _harbor()
+	elif origin=="collection": _collection()
+	elif origin=="shop": _shop()
+
+func _claim_daily() -> void:
+	var before: Dictionary=daily.archive()
+	var result: Dictionary=daily.claim_visit(_now())
+	if result.status=="claimed":
+		if not _save():
+			daily.restore(before)
+			_notice(s("save_failed"))
+			return
+		_sound("build")
+		_haptic(30)
+	_daily_calendar()
+
+func _share() -> void:
+	var exporter = preload("res://code/share_card.gd").new()
+	exporter.face=font
+	exporter.background=load("res://assets/harbor/stage-%d.png"%harbor.built) if selected_chapter==0 else load("res://assets/expansion/chapter-%d-base.png"%(selected_chapter+1))
+	exporter.words=words.get(profile.language,words.zh)
+	exporter.stats={"stage":harbor.ordinal(stage) if stage>=0 else 0,"score":logic.bank,"longest":longest,"seconds":int(round_seconds),"draws":draws_used}
+	add_child(exporter)
+	exporter.completed.connect(func(path: String):
+		var panel: Control=_panel(s("share"),330)
+		_label(s("share_exported") if not path.is_empty() else s("share_failed"),Rect2(40,96,552,110),24,UI_TEXT,panel)
+		_button(s("close"),Rect2(90,230,452,82),_return_settings_origin,panel,true)
+		exporter.queue_free())
+	exporter.export_card()
+
+func _feedback() -> void:
+	OS.shell_open("https://apps.apple.com/app/id6840567995?action=write-review")
+
+func _chapter_state(index: int) -> RefCounted:
+	return harbor if index<=0 else later_chapters[clampi(index,1,3)-1]
+
+func _select_chapter(index: int) -> void:
+	selected_chapter=clampi(index,0,3)
+	_harbor()
+
+func _maybe_review() -> void:
+	if screen_mode!="harbor" or application_in_background or logic.outcome!=1: return
+	if not review_policy.eligible(_now(),profile.best.size(),harbor.built>0,profile.best.size()>=40): return
+	# The native adapter must explicitly report support; never fake a system prompt.
+	if not Engine.has_singleton("LanternNative"): return
+	var adapter: Object=Engine.get_singleton("LanternNative")
+	if not adapter.has_method("request_review"): return
+	review_policy.mark_requested(_now())
+	if _save(): adapter.call("request_review")

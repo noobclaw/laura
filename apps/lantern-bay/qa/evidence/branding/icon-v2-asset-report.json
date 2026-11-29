@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "assets": [
+    {
+      "path": "apps/lantern-bay/assets/branding/lantern-bay-icon-v2.png",
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1549170,
+      "color_count": ">65535",
+      "has_alpha": false,
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "transparent_pixels": 0,
+      "content_bounds": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "problems": []
+    }
+  ]
+}

@@ -19,6 +19,9 @@ var last_spec: String = ""
 var back_art: Texture2D = preload("res://assets/harbor/card-back-shell.png")
 var draw_bounds := Rect2()
 var base_bounds := Rect2()
+var landings: Array = []
+var reject_time: Dictionary = {}
+signal card_landed(center: Vector2)
 var lamp_materials: Array = []
 
 func _init() -> void:
@@ -253,17 +256,22 @@ func fly_card(slot: int) -> void:
 	if not cards.has(slot) or reduced: return
 	var item: Node3D = cards[slot]
 	cards.erase(slot)
-	flights.append({"node":item,"from":item.position,"to":point(base_bounds.get_center())+Vector3(0,.12,0),"age":0.0})
+	flights.append({"node":item,"from":item.position,"to":point(base_bounds.get_center())+Vector3(0,.12,0),"age":0.0,"trail":[]})
 
 func fly_draw(value: int) -> void:
 	if reduced: return
 	var item: Node3D = make_card(value,draw_bounds)
-	flights.append({"node":item,"from":item.position,"to":point(base_bounds.get_center())+Vector3(0,.12,0),"age":0.0})
+	flights.append({"node":item,"from":item.position,"to":point(base_bounds.get_center())+Vector3(0,.12,0),"age":0.0,"trail":[]})
+
+func reject(slot: int) -> void:
+	if not reduced and cards.has(slot): reject_time[slot] = .24
 
 func clear_motion() -> void:
 	for flight in flights: flight.node.queue_free()
 	flights.clear()
 	hover_slot=-1
+	reject_time.clear()
+	landings.clear()
 
 func _process(dt: float) -> void:
 	elapsed+=dt
@@ -272,13 +280,28 @@ func _process(dt: float) -> void:
 		var rest: Vector3 = item.get_meta("rest")
 		var lift: float = .17 if slot==hover_slot and not reduced else 0.0
 		item.position=item.position.lerp(rest+Vector3.UP*lift,minf(1,dt*15))
+		if reject_time.has(slot):
+			reject_time[slot]-=dt
+			if reject_time[slot]<=0:
+				reject_time.erase(slot)
+				item.position=rest
+			else: item.position=rest+Vector3.RIGHT*sin((.24-reject_time[slot])*PI*24)*.045
 	for flight in flights:
 		flight.age+=dt
 		var t: float = clampf(flight.age/.34,0,1)
 		var ease: float = 1-pow(1-t,3)
 		flight.node.position=flight.from.lerp(flight.to,ease)+Vector3.UP*sin(t*PI)*.9
 		flight.node.rotation.z=sin(t*PI)*.14
-		if t>=1: flight.node.queue_free()
+		flight.trail.append(camera.unproject_position(flight.node.position)/render_scale)
+		while flight.trail.size()>4: flight.trail.pop_front()
+		if t>=1:
+			flight.node.queue_free()
+			card_landed.emit(base_bounds.get_center())
+			if is_instance_valid(base):
+				var landed: Node3D = base
+				var tween := landed.create_tween()
+				tween.tween_property(landed,"scale",Vector3.ONE*1.06,.07)
+				tween.tween_property(landed,"scale",Vector3.ONE,.09)
 	flights=flights.filter(func(f): return f.age<.34)
 
 func set_shell_back(active: bool) -> void:

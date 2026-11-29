@@ -64,9 +64,34 @@
       "assertions": 5,
       "failures": 0,
       "report": "ios-lifecycle-report.json"
+    },
+    {
+      "suite": "validate_daily",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 24,
+      "failures": 0,
+      "report": "daily-report.json"
+    },
+    {
+      "suite": "validate_expansion",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 47,
+      "failures": 0,
+      "report": "expansion/report.json"
+    },
+    {
+      "suite": "validate_store_entry",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 12,
+      "failures": 0,
+      "report": "store-entry-report.json",
+      "invocation": "supplemental headless run after full ten-suite regression"
     }
   ],
-  "assertions_passed": 633,
+  "assertions_passed": 716,
   "all_suites_passed": true,
   "physical_phone_test": "not_run",
   "native_language_review": "not_run"

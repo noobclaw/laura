@@ -1,0 +1,29 @@
+{
+  "created": "2026-11-29",
+  "tool": "built-in image_gen",
+  "reference": "own assets/harbor/stage-2.png",
+  "style_source": "https://gameartstyle.loopyhop.com/styles/miniature-diorama/",
+  "style_retrieved": "2026-11-29",
+  "master_dimensions": [
+    1254,
+    1254
+  ],
+  "asset": "assets/branding/lantern-bay-icon-v2.png",
+  "output_dimensions": [
+    1024,
+    1024
+  ],
+  "alpha": "absent_opaque_full_bleed",
+  "source_prompt": "icon-v2-prompt.txt",
+  "normalization": "sips deterministic resize only; no manual redraw or compositing",
+  "platforms": "project icon and iOS export presets; existing cloud IPA not rebuilt",
+  "approval": "pending_user_feedback",
+  "technical_checks_passed": true,
+  "native_size_visual_check": [
+    64,
+    128,
+    180
+  ],
+  "godot_import": "passed",
+  "mac_bundle_resigned_and_verified": true
+}

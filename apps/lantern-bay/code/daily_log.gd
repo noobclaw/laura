@@ -17,6 +17,8 @@ var rewards: Array = []
 var trial_used: bool = false
 var trial_until: int = 0
 var last_seen: int = 0
+var visits: Array = []
+var shells: int = 0
 
 func _init(source: Variant = null) -> void:
 	if source is Dictionary: data = source
@@ -71,8 +73,15 @@ func next_milestone(now: int) -> int:
 
 # Only today's deal counts, so a deal finished after midnight UTC does not extend the streak.
 func record_win(key: String, score: int, now: int, trial_offer: bool) -> Dictionary:
-	var result: Dictionary = {"counted":false, "streak":current_streak(now), "reward":"", "trial":false}
-	if not valid_key(key) or key != key_for(now) or not clock_ok(now):
+	var result: Dictionary = {"counted":false, "streak":current_streak(now), "reward":"", "trial":false, "reason":"already_done"}
+	if not valid_key(key):
+		result.reason = "invalid_date"
+		return result
+	if not clock_ok(now):
+		result.reason = "clock"
+		return result
+	if key != key_for(now):
+		result.reason = "expired"
 		touch(now)
 		return result
 	best[key] = maxi(int(best.get(key, 0)), score)
@@ -83,6 +92,7 @@ func record_win(key: String, score: int, now: int, trial_offer: bool) -> Diction
 	while done.size() > KEEP_DAYS: best.erase(done.pop_front())
 	var streak: int = streak_ending(key)
 	result.counted = true
+	result.reason = "counted"
 	result.streak = streak
 	for entry in MILESTONES:
 		if streak >= int(entry[0]) and str(entry[1]) not in rewards:
@@ -97,17 +107,38 @@ func record_win(key: String, score: int, now: int, trial_offer: bool) -> Diction
 func trial_active(now: int) -> bool:
 	return trial_until > now
 
+func claim_visit(now: int) -> Dictionary:
+	var key: String = key_for(now)
+	if not clock_ok(now): return {"status":"clock", "amount":0}
+	if key in visits: return {"status":"already_done", "amount":0}
+	visits.append(key)
+	visits.sort()
+	while visits.size()>KEEP_DAYS: visits.pop_front()
+	shells += 1
+	touch(now)
+	return {"status":"claimed", "amount":1}
+
 func archive() -> Dictionary:
-	return {"schema":1, "done":done.duplicate(), "best":best.duplicate(), "rewards":rewards.duplicate(), "trial_used":trial_used, "trial_until":trial_until, "last_seen":last_seen}
+	return {"schema":2, "visits":visits.duplicate(), "shells":shells, "done":done.duplicate(), "best":best.duplicate(), "rewards":rewards.duplicate(), "trial_used":trial_used, "trial_until":trial_until, "last_seen":last_seen}
 
 func restore(saved: Variant) -> void:
 	done.clear()
+	visits.clear()
+	shells = 0
 	best.clear()
 	rewards.clear()
 	trial_used = false
 	trial_until = 0
 	last_seen = 0
 	if not saved is Dictionary: return
+	if saved.get("visits") is Array:
+		for key in saved.visits:
+			if valid_key(key) and key not in visits: visits.append(key)
+	visits.sort()
+	while visits.size()>KEEP_DAYS: visits.pop_front()
+	var stored_shells: Variant = saved.get("shells",0)
+	if (stored_shells is int or stored_shells is float) and stored_shells==stored_shells:
+		shells=clampi(int(stored_shells),visits.size(),1000000)
 	if saved.get("done") is Array:
 		for key in saved.done:
 			if valid_key(key) and key not in done: done.append(key)
