@@ -18,3 +18,9 @@ _ref/
 # Gradle output under any app
 **/android/build/
 **/android/app/build/
+
+# Keep external research attachments outside the public source repository.
+/reference/roomsort-1.0.24/
+/apps/cozy-days/qa/evidence/**/reference-google-play.png
+/apps/cozy-days/qa/evidence/**/reference-match-factory.png
+/apps/cozy-days/qa/evidence/**/reference-comparison.jpg

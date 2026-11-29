@@ -14,8 +14,8 @@ Captured with Codex in-app browser on isolated localhost port 18773; user save o
 
 ## Reference provenance (downloaded 2026-11-28, QA only)
 
-`reference-match-factory.png`: official Google Play store media, https://play.google.com/store/apps/details?hl=en-US&id=net.peakgames.match . This is publisher store imagery, not a recording of our play session. `reference-comparison.jpg` compares category presentation only, different game/level/object count.
+External reference (image not distributed): official Google Play store media, https://play.google.com/store/apps/details?hl=en-US&id=net.peakgames.match . This is publisher store imagery, not a recording of our play session. The comparison concerned category presentation only, with different games, levels and object counts.
 
-`reference-google-play.png`: original package current listing, https://play.google.com/store/apps/details?id=com.gamefactory.roomsort&hl=en . Current media is promotional room art, not treated as raw gameplay evidence.
+External reference (image not distributed): original package current listing, https://play.google.com/store/apps/details?id=com.gamefactory.roomsort&hl=en . Current media is promotional room art, not treated as raw gameplay evidence.
 
 Third-party references retain their owners' rights and are not used by the runtime. These comparisons do not certify legal clearance or Claude acceptance.
