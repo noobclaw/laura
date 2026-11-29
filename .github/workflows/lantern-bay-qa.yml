@@ -46,7 +46,7 @@ jobs:
   godot-tests:
     needs: fonts
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,8 +58,37 @@ jobs:
           curl --fail --location --retry 3 -o godot.zip https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
           unzip -q godot.zip
           echo "GODOT=$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64" >> "$GITHUB_ENV"
-      - name: Run headless acceptance suites
-        run: python3 "$APP_DIR/tools/run_acceptance.py" --godot "$GODOT" --headless-only
+      - name: Install virtual display and software OpenGL
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 ffmpeg > /dev/null
+      - name: Run all acceptance suites (including rendering) on a virtual display
+        run: xvfb-run -a -s "-screen 0 1600x1800x24" python3 "$APP_DIR/tools/run_acceptance.py" --godot "$GODOT"
+      - name: Claude review captures
+        if: always()
+        run: |
+          cd "$APP_DIR"
+          xvfb-run -a -s "-screen 0 1600x1800x24" "$GODOT" --path . --resolution 780x1688 --script qa/tests/claude_capture.gd 2>&1 | tail -20
+          xvfb-run -a -s "-screen 0 1600x1800x24" "$GODOT" --path . --resolution 780x1688 --script qa/tests/capture_expansion.gd 2>&1 | tail -20 || true
+      - name: Record fixed-route replay movie
+        if: always()
+        run: |
+          cd "$APP_DIR" && mkdir -p qa/results/claude/movie
+          timeout 300 xvfb-run -a -s "-screen 0 1600x1800x24" "$GODOT" --path . --resolution 780x1688 --fixed-fps 30 --write-movie qa/results/claude/movie/feel.avi --script qa/tests/record_feel.gd 2>&1 | tail -5 || true
+          if [ -f qa/results/claude/movie/feel.avi ]; then
+            ffmpeg -loglevel error -y -i qa/results/claude/movie/feel.avi -vf scale=390:-2 -c:v libx264 -pix_fmt yuv420p -c:a aac qa/results/claude/movie/feel.mp4
+            ffmpeg -loglevel error -y -i qa/results/claude/movie/feel.avi -vf "fps=2,scale=260:-2,tile=8x4" -frames:v 2 qa/results/claude/movie/sheet-%d.png
+            rm qa/results/claude/movie/feel.avi
+          fi
+      - name: Upload review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lantern-bay-qa-evidence
+          path: |
+            apps/lantern-bay/qa/results/**/*.png
+            apps/lantern-bay/qa/results/**/*.json
+            apps/lantern-bay/qa/results/**/*.log
+            apps/lantern-bay/qa/results/claude/movie/*.mp4
+          retention-days: 14
       - name: Show results
         if: always()
         run: |
