@@ -29,3 +29,7 @@ Generation uses built-in image_gen; prompts, original generated files, normalize
 ## Follow-up from the homepage comparison
 
 The user identified a remaining quality gap in stage 8: low-resolution legacy items and uniform floor lighting still flatten the result. Prioritize full category coverage in each reviewed scene, believable ceramic/canvas/paper/plastic surfaces, and restrained directional floor light. Bright colors alone do not satisfy the material-quality gate. The first six HD categories are a first pass, not an approved endpoint for the whole game.
+
+## Natural room composition after build 174
+
+Furniture must occupy a believable rear or side zone and leave navigable floor space. Do not insert a large central prop and push all conflicting items into a dense lower strip. Surface placements require room-appropriate objects and actual support contact. Leave a surface empty rather than filling it with unrelated items. Inspect the whole phone frame and all room families; isolated attractive prop art is insufficient.

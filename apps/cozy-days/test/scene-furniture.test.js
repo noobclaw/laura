@@ -39,3 +39,19 @@ test('furniture supports item footprints and clears floor clutter without changi
  }
  assert.ok(decorated>=150,`Furniture present in only ${decorated} stages`);
 });
+
+// The reported regression was a giant central prop pushing almost every item
+// into one dense strip at the bottom. Check distribution independently of poses.
+test('dense office stage uses the whole floor instead of a lower pile',async()=>{
+ const raw=balanceStage(JSON.parse(await readFile(new URL('../data/stage-008.json',import.meta.url))),8),p=applyAmericanArt(raw),frame=playFrameFor(p);
+ const [cx,cy]=frame.center,[w,h]=frame.extent;
+ const points=p.stage.specimens.map((raw,id)=>resolvePose(raw,p.forms[raw.form],id).at);
+ const bottom=points.filter(([,y])=>y<cy-h/6).length;
+ assert.ok(bottom/points.length<.5,'Most items must not be squeezed into the bottom third');
+ assert.ok(points.some(([x,y])=>x<cx&&y>cy),'Upper-left floor remains usable');
+ assert.ok(points.some(([x,y])=>x>cx&&y<cy),'Lower-right floor remains usable');
+ for(const prop of p.scene.decorations){
+  assert.ok(prop.extent[0]<w*.75,'Furniture must leave a clear side lane');
+  assert.ok(prop.at[1]>cy,'Furniture belongs near the back of the room');
+ }
+});

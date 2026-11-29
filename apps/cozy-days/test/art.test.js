@@ -31,7 +31,6 @@ test('contextual portrait layout shares the same pose for rendering and hit test
     p.stage.specimens.forEach((token,id)=>{
       const pose=resolvePose(token,p.forms[token.form],id);
       assert.deepEqual(game.tokenInfo(id).at,pose.at);
-      if(!p.scene.decorations.some(prop=>prop.tokenIds.includes(id)))assert.equal(pose.at[0],token.at[0]);
     });
   }
 });

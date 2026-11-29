@@ -6364,7 +6364,7 @@
       }
     },
     "src/scene-furniture.js": {
-      "bytes": 4028,
+      "bytes": 5201,
       "imports": [
         {
           "path": "presentation/american-v1/furniture.json",
@@ -8046,13 +8046,13 @@
     }
   },
   "outputs": {
-    "build/game-52534SIT.js.LEGAL.txt": {
+    "build/game-MKYJIARU.js.LEGAL.txt": {
       "imports": [],
       "exports": [],
       "inputs": {},
       "bytes": 5061
     },
-    "build/game-52534SIT.js": {
+    "build/game-MKYJIARU.js": {
       "imports": [
         {
           "path": "build/shared-GLU3AG2U.js",
@@ -8235,7 +8235,7 @@
           "bytesInOutput": 169507
         },
         "../../../../research/sorting-engine/node_modules/.pnpm/three@0.187.0/node_modules/three/build/three.module.js": {
-          "bytesInOutput": 366952
+          "bytesInOutput": 366954
         },
         "../../../../research/sorting-engine/node_modules/.pnpm/three@0.187.0/node_modules/three/build/three.core.js": {
           "bytesInOutput": 383662
@@ -8319,7 +8319,7 @@
           "bytesInOutput": 2548
         },
         "src/scene-furniture.js": {
-          "bytesInOutput": 2400
+          "bytesInOutput": 3058
         },
         "src/art.js": {
           "bytesInOutput": 3667
@@ -8394,7 +8394,7 @@
           "bytesInOutput": 24953
         }
       },
-      "bytes": 2943314
+      "bytes": 2943974
     },
     "build/shared-J56UDQZX.js": {
       "imports": [
