@@ -9,7 +9,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 GAME="$HERE/../cozy-days"
 
 echo "== web build"
-if [ "${SKIP_WEB_BUILD:-}" != "1" ]; then ( cd "$GAME" && npx --yes pnpm@10.28.0 install --frozen-lockfile --ignore-scripts && node web/build.mjs && if [ -f "$GAME/.ci-preview" ]; then node --test test/art.test.js test/room-frame.test.js test/scene-furniture.test.js test/localization.test.js; else node --test test/*.test.js; fi ); fi
+if [ "${SKIP_WEB_BUILD:-}" != "1" ]; then ( cd "$GAME" && npx --yes pnpm@10.28.0 install --frozen-lockfile --ignore-scripts && node web/build.mjs && if [ -f "$GAME/.ci-preview" ]; then node --test test/art.test.js test/room-frame.test.js test/scene-furniture.test.js test/localization.test.js test/audio-channel.test.js test/background-music.test.js; else node --test test/*.test.js; fi ); fi
 if [ ! -f "$GAME/.ci-preview" ]; then ( cd "$GAME" && node tools/verify-hd-release.mjs ); fi
 
 echo "== copy runtime files"
