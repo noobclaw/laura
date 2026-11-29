@@ -144,9 +144,60 @@ test('C-18 careful taps snap to requested items only; unrequested items need a n
 test('C-18 new strings exist in every language', async () => {
   const { translator } = await import('../examples/strings.js');
   const { languageOptions } = await import('../examples/locales/index.js');
-  for (const [id] of languageOptions) for (const key of ['priceLoading', 'shopStore', 'purchaseDone', 'purchaseFailed', 'purchasePending', 'shareText', 'rateApp', 'localDevice', 'closeMenu', 'useNow', 'sweepConfirm', 'trayIntro', 'trayLast', 'rescueReturn', 'rescueTray']) {
-    const text = translator(id)(key, { n: 2 });
+  for (const [id] of languageOptions) for (const key of ['albumGift', 'dailyTitle', 'dailyInfo', 'dailyDay', 'dailyClaim', 'dailyDone', 'dailyGot', 'stageGift', 'priceLoading', 'shopStore', 'purchaseDone', 'purchaseFailed', 'purchasePending', 'shareText', 'rateApp', 'localDevice', 'closeMenu', 'useNow', 'sweepConfirm', 'trayIntro', 'trayLast', 'rescueReturn', 'rescueTray']) {
+    const text = translator(id)(key, { n: 2, tool: 'X', reward: 'Y' });
     assert.ok(text && text !== key, `${id}.${key}`);
-    if (!['zh-CN', 'zh-TW', 'en'].includes(id)) assert.notEqual(text, translator('en')(key, { n: 2 }), `${id}.${key} is translated`);
+    if (!['zh-CN', 'zh-TW', 'en'].includes(id)) assert.notEqual(text, translator('en')(key, { n: 2, tool: 'X', reward: 'Y' }), `${id}.${key} is translated`);
   }
+});
+
+// C-21: shop sanity and free tools.
+test('C-21 larger tool pack is cheaper per tool; welcome pack is offered once; space pack opens with the rescue', async () => {
+  const { SHOP_PRODUCTS, shopProducts, ownedMark, stageGift } = await import('../src/shop.js');
+  const usd = { 'cozy.toolbox.welcome': 1.99, 'cozy.toolbox.helpers': 4.99 }; // App Store Connect base prices
+  const per = id => usd[id] / Object.values(SHOP_PRODUCTS.find(p => p.id === id).contents).reduce((a, b) => a + b, 0);
+  assert.ok(per('cozy.toolbox.helpers') < per('cozy.toolbox.welcome'));
+  assert.ok(shopProducts(5, 'tray').some(p => p.id === 'cozy.space.bundle'));
+  assert.ok(shopProducts(9).some(p => p.id === 'cozy.toolbox.welcome'));
+  assert.ok(!shopProducts(9, undefined, [ownedMark('cozy.toolbox.welcome')]).some(p => p.id === 'cozy.toolbox.welcome'));
+  assert.deepEqual([5, 9, 10, 15, 20, 25, 30, 31].map(stageGift), [null, null, 'sweep', 'rub', 'scan', 'return', 'sweep', null]);
+});
+test('C-21 first clear of a gift level grants one tool once; buying the welcome pack marks it owned', async () => {
+  const journal = new PlayerJournal({ clock: clockAt(Date.UTC(2026, 0, 2)), persist: async () => {} });
+  const { ownedMark } = await import('../src/shop.js');
+  const s0 = journal.inspect(); s0.frontier = 10;
+  const j = new PlayerJournal({ clock: clockAt(Date.UTC(2026, 0, 2)), record: s0, persist: async () => {} });
+  await j.openRound(10, 'a', 'bonus1');
+  const first = await j.completeRound(10, 30, 84);
+  assert.equal(first.gift, 'sweep');
+  assert.equal(j.inspect().credits.sweep, 1);
+  await j.openRound(10, 'b', 'bonus1');
+  const again = await j.completeRound(10, 20, 84);
+  assert.equal(again.gift, undefined);
+  assert.equal(j.inspect().credits.sweep, 1);
+  assert.equal(await j.grantProduct('store:w1', { sweep: 2 }, ownedMark('cozy.toolbox.welcome')), 'granted');
+  assert.ok(j.inspect().receipts.includes(ownedMark('cozy.toolbox.welcome')));
+});
+
+// C-22: daily check-in and album page gift.
+test('C-22 daily check-in: one claim per local date, seven-day cycle, a missed day does not reset, clock rollback gives nothing', async () => {
+  const { DAILY_REWARDS } = await import('../src/shop.js');
+  const j = new PlayerJournal({ clock: clockAt(Date.UTC(2026, 0, 2)), persist: async () => {} });
+  assert.equal(j.dailyStatus('2026-01-02').claimable, true);
+  assert.deepEqual(await j.claimDaily('2026-01-02'), { day: 1, reward: DAILY_REWARDS[0] });
+  assert.equal(await j.claimDaily('2026-01-02'), null);
+  assert.equal(j.dailyStatus('2026-01-02').claimable, false);
+  assert.equal(await j.claimDaily('2026-01-01'), null, 'earlier date');
+  assert.equal((await j.claimDaily('2026-01-05')).day, 2, 'missed days continue the cycle');
+  const power = j.powerStatus().amount;
+  assert.equal((await j.claimDaily('2026-01-06')).day, 3);
+  assert.equal(j.powerStatus().amount, power + 2);
+  for (const d of ['07', '08', '09', '10']) await j.claimDaily(`2026-01-${d}`);
+  assert.equal((await j.claimDaily('2026-01-11')).day, 1, 'cycle restarts after day 7');
+  assert.equal(await j.claimDaily('bad'), null);
+  assert.equal(j.inspect().credits.scan, 3);
+});
+test('C-22 album page gift rotates and only on a completed page', async () => {
+  const { albumGift } = await import('../src/shop.js');
+  assert.deepEqual([1, 5, 6, 12, 18, 24, 48].map(albumGift), [null, null, 'sweep', 'return', 'scan', 'rub', 'rub']);
 });

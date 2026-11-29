@@ -47,3 +47,5 @@ node qa/tools/record-motion.mjs [--reduced]
 | C-18 | `73a87d2` | 試玩修正：觸控誤觸（`careful` 判定）、失敗前可用道具救一局、裝箱首次確認、暫存欄說明與預警、未解鎖道具有提示、App 文案 | `test/claude-qa.test.js` C-18；`qa/UX-PLAYTEST-20261129.md` |
 | C-19 | 本提交 | 內購、評分、分享：`src/native-bridge.js`、`Playthrough.redeem()`、`PlayerJournal.grantProduct()`、`examples/play.js` 補給站接商店價格與購買；iOS 殼 `lib/main.dart` 接 `in_app_purchase`、`in_app_review`、`share_plus`。**Dart 部分沒有在本機編譯過（沒有 Flutter），靠 CI；購買要真機沙盒驗** | `test/native-bridge.test.js` 6 項 |
 | C-20 | 本提交 | 關卡版本 `neighborhood-6`：第 21–160 關降到 124–160 件並重調疊放順序 | `qa/LEVEL-TUNING-20261128.md` 末節；`test/stage-tuning.test.js`；`verify-tuned-stages.mjs` 160/160 |
+| C-21 | 本提交 | 內購合理性：小幫手包 8/8/8/5、歡迎包限購一次、空間包第 5 關開放；每 5 關首次通關送 1 個道具 | `test/claude-qa.test.js` C-21 ×2 |
+| C-22 | 本提交 | 每日簽到（7 天一輪）；相冊每集滿一頁送 1 個道具；11 種語言文案 | `test/claude-qa.test.js` C-22 ×2 |
