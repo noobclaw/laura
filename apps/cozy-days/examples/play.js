@@ -668,7 +668,11 @@ async function applyTool(kind, id) {
   else if (response.status === 'unavailable') toast(t('unavailable'));
   else {
     showSignals(response.signals);
-    if (kind === 'scan') toast(t('introScan'));
+    if (kind === 'scan') {
+      // Say what happened, not how hints are priced (C-23): n items are now marked on the board.
+      const marked = game.round?.inspect().scanTokens.length ?? 0;
+      toast(marked ? t('scanShown', { n: marked }) : t('introScan'));
+    }
   }
 }
 

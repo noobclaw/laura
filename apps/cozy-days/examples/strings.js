@@ -121,6 +121,7 @@ export const rows = {
   dailyClaim: ['领取今天的礼物', '領取今天的禮物', 'Claim today’s gift'],
   dailyDone: ['今天领过了，明天见', '今天領過了，明天見', 'Claimed today. See you tomorrow'],
   dailyGot: ['签到成功：{reward}', '簽到成功：{reward}', 'Checked in: {reward}'],
+  scanShown: ['已标出 {n} 件能直接装箱的物品，找找发光的轮廓', '已標出 {n} 件能直接裝箱的物品，找找發光的輪廓', '{n} item(s) you can pack right now are glowing'],
   stageGift: ['过关礼物：{tool} × 1', '過關禮物：{tool} × 1', 'Level gift: {tool} × 1'],
   localDevice: ['进度保存在这台设备', '進度保存在這台裝置', 'Progress is saved on this device'],
   closeMenu: ['关闭', '關閉', 'Close'],

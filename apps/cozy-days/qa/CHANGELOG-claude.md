@@ -49,3 +49,4 @@ node qa/tools/record-motion.mjs [--reduced]
 | C-20 | 本提交 | 關卡版本 `neighborhood-6`：第 21–160 關降到 124–160 件並重調疊放順序 | `qa/LEVEL-TUNING-20261128.md` 末節；`test/stage-tuning.test.js`；`verify-tuned-stages.mjs` 160/160 |
 | C-21 | 本提交 | 內購合理性：小幫手包 8/8/8/5、歡迎包限購一次、空間包第 5 關開放；每 5 關首次通關送 1 個道具 | `test/claude-qa.test.js` C-21 ×2 |
 | C-22 | 本提交 | 每日簽到（7 天一輪）；相冊每集滿一頁送 1 個道具；11 種語言文案 | `test/claude-qa.test.js` C-22 ×2 |
+| C-23 | 本提交 | 提示道具：點擊後的文字改成說明結果（已標出 N 件）；畫面沒有標記的問題定位後交 Codex（UX-13） | `qa/CODEX-UX-REQUESTS-20261129.md` UX-13 |
