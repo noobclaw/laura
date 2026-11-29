@@ -53,5 +53,7 @@
     "Export preset excludes docs/QA/tools and uses build/web",
     "Entry handoff file links the review documents"
   ],
-  "not_included": "Caches, binaries, original source/APK/media, user saves or credentials"
+  "not_included": "Caches, binaries, original source/APK/media, user saves or credentials",
+  "status": "historical_baseline_before_claude_and_ios_changes",
+  "note": "Records the 0.4.2 source upload. Claude fixes and iOS adaptation live in the GitHub app; equality with the earlier local preview is no longer claimed."
 }

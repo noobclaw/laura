@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "name": "background-pauses-music",
+      "status": "passed"
+    },
+    {
+      "name": "background-persists-round",
+      "status": "passed"
+    },
+    {
+      "name": "foreground-resumes-enabled-music",
+      "status": "passed"
+    },
+    {
+      "name": "foreground-keeps-disabled-music-off",
+      "status": "passed"
+    },
+    {
+      "name": "desktop-usable-rect-unchanged",
+      "status": "passed"
+    }
+  ],
+  "count": 5,
+  "failures": 0,
+  "physical_iOS": "not_run",
+  "scope": "Synthetic lifecycle notifications and desktop safe-area fallback; not a physical-device claim"
+}

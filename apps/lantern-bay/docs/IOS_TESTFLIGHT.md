@@ -32,3 +32,17 @@ AF-06 中“先问是否喜欢，再只让喜欢者评分”不能直接照搬�
 - https://developer.apple.com/documentation/appstoreconnectapi/apps
 - https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/
 - https://developer.apple.com/documentation/appstoreconnectapi/post-v1-betagroups-_id_-relationships-builds
+
+## 本次实际产物
+
+- 构建提交：`3a1bc6199d2c242c6e1acf3dd2228b2faf87c205`。
+- 工作流：https://github.com/noobclaw/laura/actions/runs/46244940103
+- IPA 制品：https://github.com/noobclaw/laura/actions/runs/46244940103/artifacts/15303697350
+- 版本 0.4.2 / build 3，42,316,440 bytes，iOS 14+；Xcode 26.3 归档、App Store Connect 分发签名导出成功。
+- SHA256：`5cb2e11f923275a342316f6fa106b8dedb75f729ff655ab26dc11f3693863260`。
+- `ARCHIVE SUCCEEDED` / `EXPORT SUCCEEDED` / 制品上传成功。最终上传步骤以 `LANTERN_APP_RECORD_MISSING` 失败；没有上传 Apple、没有分发或发送测试邀请。
+- 签名制品的保留时间至 2026-12-29；应在过期前完成分发。
+
+应用记录和自己的 Internal 测试组建好后，可直接手动运行同一工作流：`mode=distribute`，`source_run_id=46244940103`，不必重新构建。会再次核验下载 IPA 的 bundle / SHA256，沿用其 build 3，只选择灯湾自己的组；必须处理为 VALID 并回读组中包含该 build 才报告分发完成。
+
+本地新增 `qa/tests/validate_ios_lifecycle.gd`：5 项后台声音、保存、前台恢复及桌面安全区回退检查。它使用合成生命周期事件，未冒充手机硬件验证。对应当前 source 的完整八组检查结果见 `qa/results/summary.json`。

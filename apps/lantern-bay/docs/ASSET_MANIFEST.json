@@ -90,6 +90,12 @@
     "source": "OFL licensed Noto subset or its license"
   },
   {
+    "path": "assets/harbor-soft.png",
+    "bytes": 1651794,
+    "sha256": "821802a182f99fb377f230c325b31d18887465386a5b4f6f07c76436bda35e52",
+    "source": "Original project generated/procedural/code-native"
+  },
+  {
     "path": "assets/harbor/card-back-shell.png",
     "bytes": 2682506,
     "sha256": "df4a6d69fdd3ed8589d956be35171d61bf91ead7b8c52999dced86ad97f2932e",
@@ -126,12 +132,6 @@
     "source": "Original project generated/procedural/code-native"
   },
   {
-    "path": "assets/harbor-soft.png",
-    "bytes": 1651794,
-    "sha256": "821802a182f99fb377f230c325b31d18887465386a5b4f6f07c76436bda35e52",
-    "source": "Original project generated/procedural/code-native"
-  },
-  {
     "path": "assets/invalid.wav",
     "bytes": 7100,
     "sha256": "5ad45bcc032f5aab6bb7105bf532ffaeb65b7a068d8aa905764b14d94eff543f",
@@ -142,6 +142,12 @@
     "bytes": 1038,
     "sha256": "793b0e4de3806961e0167fc1eefd1173726ad2a637a501d469b7856657f73aa2",
     "source": "Original project generated/procedural/code-native"
+  },
+  {
+    "path": "assets/lantern-ios-icon.svg",
+    "bytes": 1089,
+    "sha256": "0ec5086f64c9bbd2755f89138388d7d52c59aa21bbcfe80031108264abe6b416",
+    "source": "Original project code-native vector; opaque iOS adaptation of lantern-icon.svg, no third-party game art"
   },
   {
     "path": "assets/moonwater.wav",

@@ -1,0 +1,20 @@
+{
+  "bundle": "com.laura.lanternbay",
+  "version": "0.4.2",
+  "build": "3",
+  "codesign_verify_exit_code": 0,
+  "distribution_profile": true,
+  "profile_matches_bundle": true,
+  "profile_expires": "2027-08-30 13:26:52",
+  "sha256": "5cb2e11f923275a342316f6fa106b8dedb75f729ff655ab26dc11f3693863260",
+  "physical_device_test": "not_run",
+  "testflight_upload": "blocked_missing_app_record",
+  "source_commit": "3a1bc6199d2c242c6e1acf3dd2228b2faf87c205",
+  "workflow_run_id": 46244940103,
+  "artifact_id": 15303697350,
+  "artifact_url": "https://github.com/noobclaw/laura/actions/runs/46244940103/artifacts/15303697350",
+  "artifact_expires": "2026-12-29",
+  "upload_to_apple": "not_started",
+  "test_group_delivery": "not_started",
+  "required_external_state": "App Store Connect app record and its own internal test group"
+}

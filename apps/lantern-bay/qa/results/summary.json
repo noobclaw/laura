@@ -27,21 +27,27 @@
     },
     {
       "suite": "validate_screen",
-      "status": "not_run",
-      "expected_assertions": 56,
-      "reason": "headless-only excludes rendering"
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 56,
+      "failures": 0,
+      "report": "screen-render-report.json"
     },
     {
       "suite": "validate_chapter_render",
-      "status": "not_run",
-      "expected_assertions": 48,
-      "reason": "headless-only excludes rendering"
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 48,
+      "failures": 0,
+      "report": "chapter-render-report.json"
     },
     {
       "suite": "validate_localization_store",
-      "status": "not_run",
-      "expected_assertions": 349,
-      "reason": "headless-only excludes rendering"
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 349,
+      "failures": 0,
+      "report": "localization/report.json"
     },
     {
       "suite": "validate_claude_fixes",
@@ -50,10 +56,18 @@
       "assertions": 18,
       "failures": 0,
       "report": "claude-fixes-report.json"
+    },
+    {
+      "suite": "validate_ios_lifecycle",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 5,
+      "failures": 0,
+      "report": "ios-lifecycle-report.json"
     }
   ],
-  "assertions_passed": 175,
-  "all_suites_passed": false,
+  "assertions_passed": 633,
+  "all_suites_passed": true,
   "physical_phone_test": "not_run",
   "native_language_review": "not_run"
 }

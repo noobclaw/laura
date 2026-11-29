@@ -4,18 +4,22 @@ on:
     inputs:
       mode:
         type: choice
-        options: [inspect, build]
+        options: [inspect, build, distribute]
         default: build
         description: Inspect Apple configuration, or build Godot and upload
       upload:
         type: boolean
         default: true
         description: Upload signed IPA and distribute to the app's internal testing group
+      source_run_id:
+        description: Existing Lantern Bay build run ID for distribute-only mode
+        required: false
       group_id:
         description: Lantern Bay TestFlight group ID (empty selects its sole Internal group)
         required: false
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: lantern-bay-ios
   cancel-in-progress: false
@@ -149,3 +153,51 @@ jobs:
         run: |
           rm -rf "$RUNNER_TEMP/asc" "$HOME/.appstoreconnect/private_keys"
           security delete-keychain build.keychain || true
+  distribute-existing:
+    if: inputs.mode == 'distribute'
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/lantern-bay
+      - name: Validate source run
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo 'source_run_id must be a previous Lantern Bay build run'; exit 1; }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lantern-bay-ios-*
+          path: apps/lantern-bay/build/ipa
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run_id }}
+      - name: Verify the retained IPA hash and original build number
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          folder=Path('apps/lantern-bay/build/ipa')
+          report=json.loads((folder/'package-check.json').read_text())
+          ipas=list(folder.glob('*.ipa'))
+          assert len(ipas)==1
+          assert report['bundle_id']=='com.laura.lanternbay'
+          assert hashlib.sha256(ipas[0].read_bytes()).hexdigest()==report['sha256']
+          assert str(report['build']).isdigit()
+          with open(os.environ['GITHUB_ENV'],'a') as f:f.write('IOS_BUILD_NUMBER='+str(report['build'])+'\n')
+          PY
+          python3 apps/lantern-bay/tools/verify_ios_package.py
+      - name: Upload and distribute the verified existing IPA
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          TESTFLIGHT_GROUP_ID: ${{ inputs.group_id }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/asc-venv"
+          "$RUNNER_TEMP/asc-venv/bin/pip" -q install cryptography
+          "$RUNNER_TEMP/asc-venv/bin/python" apps/lantern-bay/tools/ios_testflight.py distribute
+      - name: Clean upload key
+        if: always()
+        run: rm -rf "$HOME/.appstoreconnect/private_keys"
