@@ -8,6 +8,8 @@ const HarborProgress = preload("res://code/harbor_progress.gd")
 const HarborScreen = preload("res://code/harbor_screen.gd")
 const BayLocale = preload("res://code/bay_locale.gd")
 const CommerceGateway = preload("res://code/commerce_gateway.gd")
+const DailyLog = preload("res://code/daily_log.gd")
+const DAILY_STAGE: int = -2
 const INK = Color("1d5260")
 const GOLD = Color("efc782")
 const UI_TEXT = Color("1d5260")
@@ -17,6 +19,10 @@ var harbor = HarborProgress.new()
 var screen_mode: String = "board"
 var shell_active: bool = true
 var commerce = CommerceGateway.new()
+var daily = DailyLog.new()
+var daily_date: String = ""
+var daily_result: Dictionary = {}
+var clock_override: int = 0
 var auto_home: bool = true
 var last_award: bool = false
 var logic = Rules.new()
@@ -131,7 +137,7 @@ func _ready() -> void:
 		if saved is Dictionary and saved.get("preferences") is Dictionary:
 			profile.merge(saved.preferences, true)
 			_clean_profile()
-			stage = clampi(int(profile.stage), -1, 39)
+			stage = clampi(int(profile.stage), DAILY_STAGE, 39)
 			if saved.get("round") is Dictionary: loaded = logic.load_archive(saved.round, shapes)
 			var saved_longest: Variant = saved.get("longest", 0)
 			longest = clampi(int(saved_longest), 0, 52) if saved_longest is int or saved_longest is float else 0
@@ -144,6 +150,8 @@ func _ready() -> void:
 	shell_active = profile.card_back == "shell"
 	tabletop.set_shell_back(shell_active)
 	harbor.restore(profile.get("harbor", {}), profile.best)
+	daily.restore(profile.get("daily", {}))
+	daily_date = str(profile.get("daily_date", "")) if DailyLog.valid_key(profile.get("daily_date", "")) else ""
 	if not loaded: _begin(maxi(stage, 0))
 	_build_hud()
 	resized.connect(_resize)
@@ -401,7 +409,12 @@ func _begin(index: int) -> void:
 	stage = index
 	profile.stage = index
 	var spec: Dictionary
-	if stage < 0:
+	if stage == DAILY_STAGE:
+		spec = daily.deal_for(DailyLog.key_for(_now()))
+		daily_date = str(spec.date)
+		profile.daily_date = daily_date
+		daily_result = {}
+	elif stage < 0:
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
 		var form: int = int(profile.get("form",0))
@@ -435,8 +448,8 @@ func _refresh() -> void:
 	score_label.text = s("score") + "  " + str(logic.bank)
 	chain_label.text = s("chain") + "  " + str(logic.run)
 	bank_label.text = s("bank") % (logic.run * logic.run)
-	title_label.text=s("chapter0") if _learning() else (s("classic") if stage<0 else s("chapter"+str(stage/10)))
-	stage_label.text=s("classic") if stage<0 else s("stage") % harbor.ordinal(stage)
+	title_label.text=s("chapter0") if _learning() else (s("daily_title") if stage==DAILY_STAGE else (s("classic") if stage<0 else s("chapter"+str(stage/10))))
+	stage_label.text=daily_date if stage==DAILY_STAGE else (s("classic") if stage<0 else s("stage") % harbor.ordinal(stage))
 	if _learning():
 		stage_label.text = s("lesson_progress") % mini(lesson_step+1,7)
 
@@ -553,6 +566,8 @@ func _after_move() -> void:
 			var key: String = str(stage)
 			profile.best[key] = maxi(int(profile.best.get(key,0)), logic.bank)
 			last_award = harbor.grant(stage)
+		elif stage == DAILY_STAGE:
+			daily_result = daily.record_win(daily_date, logic.bank, _now(), _trial_offer())
 		_sound("clear")
 		call_deferred("_ending")
 	elif logic.outcome == -1: call_deferred("_ending")
@@ -819,6 +834,15 @@ func _confirm_retry() -> void:
 		_save(),panel,true).grab_focus()
 
 # QA 2026-11-29: cancelling "retry" from a win/loss panel used to leave a finished board with no panel.
+func _now() -> int:
+	return clock_override if clock_override > 0 else int(Time.get_unix_time_from_system())
+
+# The garden trial is only offered once the paid theme really exists (store.json content_ready).
+func _trial_offer() -> bool:
+	for product in commerce.settings.products:
+		if product.id == "garden_theme": return bool(product.get("content_ready", false))
+	return false
+
 func _back_from_retry() -> void:
 	_close()
 	if logic.outcome != 0 and not _learning(): _ending()
@@ -831,7 +855,9 @@ func _map() -> void:
 		var label: String = str(i+1)
 		if profile.best.has(str(target)): label += " ·"
 		_button(label,Rect2(46+(i%5)*110,144+int(i/5)*66,100,56),func(): _begin(target),panel, target==stage)
-	_button(s("classic"),Rect2(46,714,540,60),_free_menu,panel)
+	_button(s("classic"),Rect2(46,714,265,60),_free_menu,panel)
+	var streak_now: int = daily.current_streak(_now())
+	_button((s("daily_done") if daily.done_today(_now()) else s("daily_play")) % streak_now,Rect2(321,714,265,60),func(): _begin(DAILY_STAGE),panel,stage==DAILY_STAGE)
 	_button(s("close"),Rect2(156,796,320,58),_close,panel,true).grab_focus()
 
 func _free_menu() -> void:
@@ -848,7 +874,8 @@ func _free_menu() -> void:
 func _ending() -> void:
 	var won: bool = logic.outcome == 1
 	var chapter_reward: bool = won and stage >= 0 and stage < 10
-	var panel: Control = _panel(s("won" if won else "lost"),550 if chapter_reward else 460)
+	var daily_win: bool = won and stage == DAILY_STAGE
+	var panel: Control = _panel(s("won" if won else "lost"),550 if chapter_reward or daily_win else 460)
 	var body: String = (s("winbody") % [logic.bank,longest]) if won else s("losebody")
 	var text: Label = _label(body,Rect2(45,105,542,140),25,UI_TEXT,panel)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -857,6 +884,18 @@ func _ending() -> void:
 		_label(s("star_balance") % harbor.balance(),Rect2(44,301,544,36),23,UI_SUBTLE,panel)
 		_button(s("return_harbor"),Rect2(90,360,452,70),_harbor,panel,true).grab_focus()
 		_button(s("next"),Rect2(90,458,452,58),func(): _begin(harbor.following(stage)),panel)
+	elif daily_win:
+		var counted: bool = bool(daily_result.get("counted", false))
+		var streak: int = int(daily_result.get("streak", daily.current_streak(_now())))
+		_label(s("daily_won") % streak if counted else s("daily_again"),Rect2(44,255,544,42),26,INK,panel)
+		var extra: String = ""
+		var upcoming: int = daily.next_milestone(_now())
+		if bool(daily_result.get("trial", false)): extra = s("daily_trial")
+		elif str(daily_result.get("reward", "")) != "": extra = s("daily_reward") % s(str(daily_result.reward))
+		elif upcoming > 0: extra = s("daily_next") % upcoming
+		_label(extra,Rect2(44,301,544,36),22,UI_SUBTLE,panel)
+		_button(s("return_harbor"),Rect2(90,360,452,70),_harbor,panel,true).grab_focus()
+		_button(s("again"),Rect2(90,458,452,58),_confirm_retry,panel)
 	else:
 		if won:
 			_button(s("next") if stage < 39 else s("finished"),Rect2(90,280,452,66),func():
@@ -939,6 +978,7 @@ func _restore_purchases() -> void:
 
 func _save() -> void:
 	profile.harbor = harbor.archive()
+	profile.daily = daily.archive()
 	var round_to_save: RefCounted = held_round if _learning() else logic
 	var data: Dictionary = {"preferences":profile,"round":round_to_save.archive(),"longest":held_longest if _learning() else longest}
 	var file := FileAccess.open(save_path+".tmp",FileAccess.WRITE)

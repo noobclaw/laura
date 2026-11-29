@@ -1,0 +1,75 @@
+name: Lantern Bay QA
+# Claude QA (2026-11-29): on every push to the Claude QA branch, re-subset the bundled
+# OFL fonts for the current strings (commits them back if they changed) and run the
+# headless Godot 4.4.1 acceptance suites. Never signs, uploads or publishes anything.
+on:
+  push:
+    branches: [claude/lantern-bay-qa]
+    paths: [apps/lantern-bay/**, .github/workflows/lantern-bay-qa.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: lantern-bay-qa-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  APP_DIR: apps/lantern-bay
+jobs:
+  fonts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      head: ${{ steps.commit.outputs.head }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/lantern-bay
+      - name: Re-subset bundled fonts for current strings
+        run: |
+          python3 -m pip install --quiet fonttools==4.55.3
+          python3 "$APP_DIR/tools/fetch_font_sources.py"
+          mkdir -p "$APP_DIR/qa/results"
+          python3 "$APP_DIR/tools/prepare_fonts.py" > /dev/null
+      - id: commit
+        name: Commit fonts if they changed
+        run: |
+          git config user.name "lantern-bay-qa[bot]"
+          git config user.email "noreply@github.com"
+          git add "$APP_DIR/assets/fonts" "$APP_DIR/qa/results/font-report.json"
+          if git diff --cached --quiet; then
+            echo "Fonts already cover all strings."
+          else
+            git commit -m "lantern-bay: re-subset bundled fonts for current strings [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+          echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  godot-tests:
+    needs: fonts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.fonts.outputs.head }}
+          sparse-checkout: apps/lantern-bay
+      - name: Install official Godot 4.4.1 (Linux)
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 -o godot.zip https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          echo "GODOT=$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Run headless acceptance suites
+        run: python3 "$APP_DIR/tools/run_acceptance.py" --godot "$GODOT" --headless-only
+      - name: Show results
+        if: always()
+        run: |
+          cat "$APP_DIR/qa/results/summary.json" || true
+          for f in "$APP_DIR"/qa/results/*.log; do echo "== $f"; tail -40 "$f"; done
+          python3 - <<'PY' || true
+          import json,glob
+          for p in glob.glob('apps/lantern-bay/qa/results/**/*.json',recursive=True):
+              try: d=json.load(open(p))
+              except Exception: continue
+              for c in d.get('checks',[]) if isinstance(d,dict) else []:
+                  if isinstance(c,dict) and c.get('status')=='failed': print('FAILED',p,c.get('name'),c.get('detail',''))
+          PY

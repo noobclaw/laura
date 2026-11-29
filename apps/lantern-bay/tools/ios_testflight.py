@@ -100,9 +100,18 @@ def distribute():
             if state in ['FAILED','INVALID']:raise RuntimeError('Apple rejected the uploaded build: '+state)
         time.sleep(30)
     else:raise RuntimeError('Upload completed but Apple processing is still pending; distribution was not claimed.')
-    api('/v1/betaGroups/'+group['id']+'/relationships/builds',{'data':[{'type':'builds','id':build['id']}]},'POST')
-    linked=all_pages('/v1/betaGroups/'+group['id']+'/builds?limit=200')
-    if not any(b['id']==build['id'] for b in linked):raise RuntimeError('Group assignment could not be verified')
+    try:
+        api('/v1/betaGroups/'+group['id']+'/relationships/builds',{'data':[{'type':'builds','id':build['id']}]},'POST')
+    except RuntimeError as error:
+        # Internal groups with automatic distribution receive every build themselves and
+        # reject manual assignment with 422; the read-back below is the real proof.
+        if 'ASC HTTP 422' not in str(error) or 'Cannot add internal group' not in str(error):raise
+        print('Group uses automatic distribution; verifying by read-back.',flush=True)
+    for attempt in range(10):
+        linked=all_pages('/v1/betaGroups/'+group['id']+'/builds?limit=200')
+        if any(b['id']==build['id'] for b in linked):break
+        time.sleep(30)
+    else:raise RuntimeError('Group assignment could not be verified')
     print('TESTFLIGHT_DISTRIBUTED:',json.dumps({'app_id':app_id,'build_id':build['id'],'build':build_number,'group':group['attributes']['name']},ensure_ascii=False))
     summary=os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:

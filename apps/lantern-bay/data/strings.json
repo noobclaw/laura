@@ -139,7 +139,19 @@
     "form0": "三峰",
     "form1": "菱镜",
     "form2": "山谷",
-    "form3": "剧场"
+    "form3": "剧场",
+    "daily_title": "每日一局",
+    "daily_play": "每日一局 · 连续 %d 天",
+    "daily_done": "今日已完成 · 连续 %d 天",
+    "daily_won": "每日一局完成 · 连续 %d 天",
+    "daily_again": "今天已经领过，明天再来",
+    "daily_reward": "新港湾装饰：%s",
+    "daily_next": "下一件装饰：连续 %d 天",
+    "daily_trial": "花园主题试玩 24 小时已开启",
+    "deco_flag": "小旗",
+    "deco_planter": "花盆",
+    "deco_bench": "长椅",
+    "deco_chime": "风铃"
   },
   "zh_TW": {
     "title": "燈灣接龍",
@@ -281,7 +293,19 @@
     "form0": "三峰",
     "form1": "菱鏡",
     "form2": "山谷",
-    "form3": "劇場"
+    "form3": "劇場",
+    "daily_title": "每日一局",
+    "daily_play": "每日一局 · 連續 %d 天",
+    "daily_done": "今日已完成 · 連續 %d 天",
+    "daily_won": "每日一局完成 · 連續 %d 天",
+    "daily_again": "今天已經領過，明天再來",
+    "daily_reward": "新港灣裝飾：%s",
+    "daily_next": "下一件裝飾：連續 %d 天",
+    "daily_trial": "花園主題試玩 24 小時已開啟",
+    "deco_flag": "小旗",
+    "deco_planter": "花盆",
+    "deco_bench": "長椅",
+    "deco_chime": "風鈴"
   },
   "en": {
     "title": "LANTERN BAY",
@@ -423,7 +447,19 @@
     "form0": "Three peaks",
     "form1": "Diamonds",
     "form2": "Valley",
-    "form3": "Theatre"
+    "form3": "Theatre",
+    "daily_title": "Daily Deal",
+    "daily_play": "Daily Deal · %d-day streak",
+    "daily_done": "Done today · %d-day streak",
+    "daily_won": "Daily Deal cleared · %d-day streak",
+    "daily_again": "Already counted today. Come back tomorrow.",
+    "daily_reward": "New harbor decoration: %s",
+    "daily_next": "Next decoration at a %d-day streak",
+    "daily_trial": "Garden theme unlocked for 24 hours",
+    "deco_flag": "Pennant",
+    "deco_planter": "Flower pot",
+    "deco_bench": "Bench",
+    "deco_chime": "Wind chime"
   },
   "ja": {
     "title": "ランタンベイ",
@@ -565,7 +601,19 @@
     "form0": "三つの山",
     "form1": "ダイヤモンド",
     "form2": "谷",
-    "form3": "劇場"
+    "form3": "劇場",
+    "daily_title": "デイリー",
+    "daily_play": "デイリー · %d日連続",
+    "daily_done": "今日はクリア · %d日連続",
+    "daily_won": "デイリークリア · %d日連続",
+    "daily_again": "今日の分は記録済み。また明日。",
+    "daily_reward": "新しい港の飾り：%s",
+    "daily_next": "次の飾り：%d日連続",
+    "daily_trial": "ガーデンテーマを24時間お試し中",
+    "deco_flag": "小旗",
+    "deco_planter": "植木鉢",
+    "deco_bench": "ベンチ",
+    "deco_chime": "風鈴"
   },
   "ko": {
     "title": "랜턴 베이",
@@ -707,7 +755,19 @@
     "form0": "세 봉우리",
     "form1": "다이아몬드",
     "form2": "계곡",
-    "form3": "극장"
+    "form3": "극장",
+    "daily_title": "오늘의 판",
+    "daily_play": "오늘의 판 · %d일 연속",
+    "daily_done": "오늘 완료 · %d일 연속",
+    "daily_won": "오늘의 판 완료 · %d일 연속",
+    "daily_again": "오늘은 이미 기록됐어요. 내일 또 만나요.",
+    "daily_reward": "새 항구 장식: %s",
+    "daily_next": "다음 장식: %d일 연속",
+    "daily_trial": "정원 테마 24시간 체험 시작",
+    "deco_flag": "작은 깃발",
+    "deco_planter": "화분",
+    "deco_bench": "벤치",
+    "deco_chime": "풍경"
   },
   "de": {
     "title": "LANTERN BAY",
@@ -849,7 +909,19 @@
     "form0": "Drei Gipfel",
     "form1": "Diamanten",
     "form2": "Tal",
-    "form3": "Theater"
+    "form3": "Theater",
+    "daily_title": "Tagesspiel",
+    "daily_play": "Tagesspiel · %d Tage in Folge",
+    "daily_done": "Heute geschafft · %d Tage in Folge",
+    "daily_won": "Tagesspiel geschafft · %d Tage in Folge",
+    "daily_again": "Heute schon gezählt. Bis morgen!",
+    "daily_reward": "Neue Hafendeko: %s",
+    "daily_next": "Nächste Deko ab %d Tagen in Folge",
+    "daily_trial": "Garten-Design 24 Stunden freigeschaltet",
+    "deco_flag": "Wimpel",
+    "deco_planter": "Blumentopf",
+    "deco_bench": "Bank",
+    "deco_chime": "Windspiel"
   },
   "fr": {
     "title": "LANTERN BAY",
@@ -991,7 +1063,19 @@
     "form0": "Trois sommets",
     "form1": "Diamants",
     "form2": "Vallée",
-    "form3": "Théâtre"
+    "form3": "Théâtre",
+    "daily_title": "Donne du jour",
+    "daily_play": "Donne du jour · %d jours de suite",
+    "daily_done": "Fait aujourd'hui · %d jours de suite",
+    "daily_won": "Donne du jour réussie · %d jours de suite",
+    "daily_again": "Déjà compté aujourd'hui. À demain !",
+    "daily_reward": "Nouvelle décoration du port : %s",
+    "daily_next": "Prochaine décoration : %d jours de suite",
+    "daily_trial": "Thème jardin débloqué pour 24 heures",
+    "deco_flag": "Fanion",
+    "deco_planter": "Pot de fleurs",
+    "deco_bench": "Banc",
+    "deco_chime": "Carillon"
   },
   "es": {
     "title": "LANTERN BAY",
@@ -1133,7 +1217,19 @@
     "form0": "Tres picos",
     "form1": "Diamantes",
     "form2": "Valle",
-    "form3": "Teatro"
+    "form3": "Teatro",
+    "daily_title": "Partida diaria",
+    "daily_play": "Partida diaria · %d días seguidos",
+    "daily_done": "Hecho hoy · %d días seguidos",
+    "daily_won": "Partida diaria superada · %d días seguidos",
+    "daily_again": "Ya contó hoy. ¡Vuelve mañana!",
+    "daily_reward": "Nueva decoración del puerto: %s",
+    "daily_next": "Próxima decoración: %d días seguidos",
+    "daily_trial": "Tema jardín desbloqueado 24 horas",
+    "deco_flag": "Banderín",
+    "deco_planter": "Maceta",
+    "deco_bench": "Banco",
+    "deco_chime": "Campanilla"
   },
   "it": {
     "title": "LANTERN BAY",
@@ -1275,7 +1371,19 @@
     "form0": "Tre picchi",
     "form1": "Diamanti",
     "form2": "Valle",
-    "form3": "Teatro"
+    "form3": "Teatro",
+    "daily_title": "Partita del giorno",
+    "daily_play": "Partita del giorno · %d giorni di fila",
+    "daily_done": "Fatto oggi · %d giorni di fila",
+    "daily_won": "Partita del giorno vinta · %d giorni di fila",
+    "daily_again": "Già contata oggi. A domani!",
+    "daily_reward": "Nuova decorazione del porto: %s",
+    "daily_next": "Prossima decorazione: %d giorni di fila",
+    "daily_trial": "Tema giardino sbloccato per 24 ore",
+    "deco_flag": "Bandierina",
+    "deco_planter": "Vaso di fiori",
+    "deco_bench": "Panchina",
+    "deco_chime": "Campanella a vento"
   },
   "pt_BR": {
     "title": "LANTERN BAY",
@@ -1417,6 +1525,18 @@
     "form0": "Três picos",
     "form1": "Diamantes",
     "form2": "Vale",
-    "form3": "Teatro"
+    "form3": "Teatro",
+    "daily_title": "Jogo do dia",
+    "daily_play": "Jogo do dia · %d dias seguidos",
+    "daily_done": "Feito hoje · %d dias seguidos",
+    "daily_won": "Jogo do dia concluído · %d dias seguidos",
+    "daily_again": "Já contou hoje. Volte amanhã!",
+    "daily_reward": "Nova decoração do porto: %s",
+    "daily_next": "Próxima decoração: %d dias seguidos",
+    "daily_trial": "Tema jardim liberado por 24 horas",
+    "deco_flag": "Bandeirinha",
+    "deco_planter": "Vaso de flores",
+    "deco_bench": "Banco",
+    "deco_chime": "Sino dos ventos"
   }
 }

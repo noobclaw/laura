@@ -12,7 +12,8 @@ SUITES = [('validate_rules',83,False,'rules-report.json'),
           ('validate_chapter_render',48,True,'chapter-render-report.json'),
           ('validate_localization_store',349,True,'localization/report.json'),
           ('validate_claude_fixes',18,False,'claude-fixes-report.json'),
-          ('validate_ios_lifecycle',5,False,'ios-lifecycle-report.json')]
+          ('validate_ios_lifecycle',5,False,'ios-lifecycle-report.json'),
+          ('validate_daily',24,False,'daily-report.json')]
 
 def main():
     parser=argparse.ArgumentParser()
