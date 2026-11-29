@@ -188,7 +188,7 @@ func _home() -> void:
 	button("voyage",s("back"),Rect2(24,y(1154),212,84),func(): voyage_requested.emit())
 	button("looks",s("looks"),Rect2(254,y(1154),212,84),func(): collection_requested.emit())
 	button("shop",s("shop"),Rect2(484,y(1154),212,84),func(): shop_requested.emit())
-	label(s("star_rule"),Rect2(40,y(1240),640,38),18)
+	label(s("star_rule") if chapter_index <= 0 else s("chapter_job_desc_%d" % chapter_index),Rect2(40,y(1240),640,38),18)
 
 func _site_info(index: int) -> void:
 	if index == state.built and state.balance() >= int(state.settings.jobs[index].cost):
