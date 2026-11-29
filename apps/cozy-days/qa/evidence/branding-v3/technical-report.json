@@ -1,0 +1,12 @@
+{
+  "master": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB"
+  },
+  "native_icons": 20,
+  "checks": "dimensions and opaque RGB passed",
+  "device_visual_check": "not_run"
+}
