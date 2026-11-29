@@ -2,7 +2,7 @@
   {
     "file": "assets/fonts/BayText.ttf",
     "source": "NotoSansSC.ttf",
-    "size": 266072,
+    "size": 265708,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "가",
@@ -321,7 +321,7 @@
   {
     "file": "assets/fonts/BayJP.ttf",
     "source": "NotoSansJP.ttf",
-    "size": 231588,
+    "size": 231216,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "为",
@@ -738,7 +738,7 @@
   {
     "file": "assets/fonts/BayKR.ttf",
     "source": "NotoSansKR.ttf",
-    "size": 270356,
+    "size": 270196,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "个",
@@ -889,7 +889,7 @@
   {
     "file": "assets/fonts/BayTC.ttf",
     "source": "NotoSansTC.ttf",
-    "size": 232928,
+    "size": 232552,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "为",
