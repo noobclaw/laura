@@ -1,4 +1,4 @@
-"""Run only the six named Godot acceptance suites, in isolated saves, never publish."""
+"""Run only the named Godot acceptance suites, in isolated saves, never publish."""
 import argparse
 import json
 import subprocess
@@ -10,7 +10,8 @@ SUITES = [('validate_rules',83,False,'rules-report.json'),
           ('validate_chapter',58,False,'chapter-report.json'),
           ('validate_screen',56,True,'screen-render-report.json'),
           ('validate_chapter_render',48,True,'chapter-render-report.json'),
-          ('validate_localization_store',349,True,'localization/report.json')]
+          ('validate_localization_store',349,True,'localization/report.json'),
+          ('validate_claude_fixes',18,False,'claude-fixes-report.json')]
 
 def main():
     parser=argparse.ArgumentParser()
@@ -39,7 +40,7 @@ def main():
         entries.append({'suite':name,'status':'passed' if passed else 'failed','exit_code':result.returncode,'assertions':details.get('count'),'failures':details.get('failures'),'report':report_path})
         print(name,entries[-1]['status'],flush=True)
         if not passed: break
-    summary={'engine':version,'suites':entries,'assertions_passed':sum(e.get('assertions',0) for e in entries if e['status']=='passed'),'all_six_suites_passed':len(entries)==6 and all(e['status']=='passed' for e in entries),'physical_phone_test':'not_run','native_language_review':'not_run'}
+    summary={'engine':version,'suites':entries,'assertions_passed':sum(e.get('assertions',0) for e in entries if e['status']=='passed'),'all_suites_passed':len(entries)==len(SUITES) and all(e['status']=='passed' for e in entries),'physical_phone_test':'not_run','native_language_review':'not_run'}
     (output/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
     return 1 if any(e['status']=='failed' for e in entries) else 0
 

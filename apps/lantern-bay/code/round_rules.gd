@@ -98,6 +98,25 @@ func retry() -> void:
 func archive() -> Dictionary:
 	return {"schema": 1, "origin": origin, "current": snapshot(), "rewind": rewind}
 
+static func valid_state(state: Dictionary, spec: Dictionary) -> bool:
+	for key in ["vanished", "bank", "run", "outcome", "reserve", "surface"]:
+		if not state.has(key): return false
+	for key in ["vanished", "bank", "run", "outcome"]:
+		if (not state[key] is int and not state[key] is float) or int(state[key])!=state[key]: return false
+	if not state.reserve is Array or not state.surface is Array or state.bank < 0 or state.run < 0 or state.run > spec.field.size():
+		return false
+	if int(state.vanished) < 0 or int(state.vanished) >= (1 << spec.field.size()) or int(state.outcome) not in [-1, 0, 1]:
+		return false
+	var current_pack: Array = state.reserve + state.surface
+	for i in spec.field.size():
+		if not int(state.vanished) & (1 << i): current_pack.append(spec.field[i])
+	if current_pack.size()!=52: return false
+	var unique: Dictionary = {}
+	for value in current_pack:
+		if (not value is int and not value is float) or int(value)!=value or value<0 or value>51 or unique.has(int(value)): return false
+		unique[int(value)] = true
+	return true
+
 func load_archive(data: Dictionary, shapes: Array) -> bool:
 	if data.get("schema") != 1 or not data.get("origin") is Dictionary or not data.get("current") is Dictionary or not data.get("rewind") is Array:
 		return false
@@ -115,28 +134,11 @@ func load_archive(data: Dictionary, shapes: Array) -> bool:
 		if (not value is int and not value is float) or int(value) != value or value < 0 or value > 51 or unique.has(int(value)):
 			return false
 		unique[int(value)] = true
-	var state: Dictionary = data.current
-	for key in ["vanished", "bank", "run", "outcome", "reserve", "surface"]:
-		if not state.has(key): return false
-	for key in ["vanished", "bank", "run", "outcome"]:
-		if (not state[key] is int and not state[key] is float) or int(state[key])!=state[key]: return false
-	if not state.reserve is Array or not state.surface is Array or state.bank < 0 or state.run < 0 or state.run > spec.field.size():
-		return false
-	if int(state.vanished) < 0 or int(state.vanished) >= (1 << spec.field.size()) or int(state.outcome) not in [-1, 0, 1]:
-		return false
-	var current_pack: Array = state.reserve + state.surface
-	for i in spec.field.size():
-		if not int(state.vanished) & (1 << i): current_pack.append(spec.field[i])
-	if current_pack.size()!=52 or data.rewind.size()>100: return false
-	unique.clear()
-	for value in current_pack:
-		if (not value is int and not value is float) or int(value)!=value or value<0 or value>51 or unique.has(int(value)): return false
-		unique[int(value)] = true
+	if not valid_state(data.current, spec) or data.rewind.size() > 100: return false
+	# QA 2026-11-29: undo entries get the same checks as the current state, so a damaged history cannot be restored later.
 	for entry in data.rewind:
-		if not entry is Dictionary: return false
-		for key in ["vanished", "bank", "run", "outcome"]:
-			if not entry.get(key) is int and not entry.get(key) is float: return false
-		if not entry.get("reserve") is Array or not entry.get("surface") is Array: return false
+		if not entry is Dictionary or not valid_state(entry, spec) or int(entry.outcome) != 0: return false
+	var state: Dictionary = data.current
 	begin(spec, shapes[index])
 	restore(state)
 	rewind = data.rewind.duplicate(true)

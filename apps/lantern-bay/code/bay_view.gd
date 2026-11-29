@@ -125,19 +125,25 @@ func _ready() -> void:
 		voices.append(player)
 	var loaded: bool = false
 	if FileAccess.file_exists(save_path):
-		var saved = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+		var raw: String = FileAccess.get_file_as_string(save_path)
+		var saved = JSON.parse_string(raw)
 		if saved is Dictionary and saved.get("preferences") is Dictionary:
 			profile.merge(saved.preferences, true)
+			_clean_profile()
 			stage = clampi(int(profile.stage), -1, 39)
-			loaded = logic.load_archive(saved.get("round", {}), shapes)
-			longest = int(saved.get("longest", 0))
+			if saved.get("round") is Dictionary: loaded = logic.load_archive(saved.round, shapes)
+			var saved_longest: Variant = saved.get("longest", 0)
+			longest = clampi(int(saved_longest), 0, 52) if saved_longest is int or saved_longest is float else 0
+		elif not raw.is_empty():
+			# QA 2026-11-29: keep an unreadable save instead of silently overwriting all progress.
+			DirAccess.copy_absolute(ProjectSettings.globalize_path(save_path), ProjectSettings.globalize_path(save_path + ".corrupt"))
 	profile.language = BayLocale.normalize(profile.language if not str(profile.language).is_empty() else OS.get_locale())
 	_apply_locale()
 	profile.card_back = "compass" if profile.get("card_back") == "compass" else "shell"
 	shell_active = profile.card_back == "shell"
 	tabletop.set_shell_back(shell_active)
 	harbor.restore(profile.get("harbor", {}), profile.best)
-	if not loaded: _begin(0)
+	if not loaded: _begin(maxi(stage, 0))
 	_build_hud()
 	resized.connect(_resize)
 	_resize()
@@ -147,6 +153,28 @@ func _ready() -> void:
 	elif loaded and logic.outcome != 0: call_deferred("_ending")
 	elif auto_home: call_deferred("_harbor")
 	call_deferred("_refresh")
+
+# QA 2026-11-29: a hand-edited or damaged save must not crash typed calls (harbor.restore(best), shapes[form], normalize(language)).
+func _clean_profile() -> void:
+	var flags: Dictionary = {"music":true, "sound":true, "motion":true, "peek":false, "empty":false, "help_seen":false, "lesson_seen":false}
+	for key in flags:
+		if not profile.get(key) is bool: profile[key] = flags[key]
+	if not profile.get("language") is String: profile.language = ""
+	if not profile.get("card_back") is String: profile.card_back = "shell"
+	var saved_stage: Variant = profile.get("stage", 0)
+	if not (saved_stage is int or saved_stage is float) or saved_stage != saved_stage: profile.stage = 0
+	var saved_form: Variant = profile.get("form", 0)
+	if not (saved_form is int or saved_form is float) or int(saved_form) != saved_form or int(saved_form) < 0 or int(saved_form) >= shapes.size():
+		profile.form = 0
+	else:
+		profile.form = int(saved_form)
+	var clean_best: Dictionary = {}
+	if profile.get("best") is Dictionary:
+		for key in profile.best:
+			var value: Variant = profile.best[key]
+			if str(key).is_valid_int() and int(str(key)) >= 0 and int(str(key)) < voyage.size() and (value is int or value is float) and value == value and value > 0 and value < 100000:
+				clean_best[str(int(str(key)))] = int(value)
+	profile.best = clean_best
 
 func _resize() -> void:
 	if size.x <= 0 or size.y <= 0: return
@@ -169,6 +197,7 @@ func _resize() -> void:
 		elif previous_screen == "harbor": call_deferred("_harbor")
 		elif previous_screen == "collection": call_deferred("_collection")
 		elif previous_screen == "shop": call_deferred("_shop")
+		elif logic.outcome != 0 and not _learning(): call_deferred("_ending")
 	_sync_tabletop()
 	_guide_layout()
 	painted.queue_redraw()
@@ -742,14 +771,16 @@ func _select_language(code: String) -> void:
 	_build_hud()
 	_refresh()
 	_save()
-	_settings()
+	_language()
 
 func _settings() -> void:
 	var panel: Control=_panel(s("settings"),760)
+	# QA 2026-11-29: language is the first settings row (handoff skill 4.5).
+	_button(s("language"),Rect2(58,100,516,54),_language,panel)
 	var list: Array=["music","sound","motion","peek","empty"]
 	for i in list.size():
 		var key: String=list[i]
-		_button(s(key)+"  /  "+s("on" if profile[key] else "off"),Rect2(58,100+i*66,516,54),func():
+		_button(s(key)+"  /  "+s("on" if profile[key] else "off"),Rect2(58,166+i*66,516,54),func():
 			profile[key]=not profile[key]
 			if key=="music":
 				if profile.music: music_player.play()
@@ -757,7 +788,6 @@ func _settings() -> void:
 			_save()
 			_refresh()
 			_settings(),panel)
-	_button(s("language"),Rect2(58,442,516,54),_language,panel)
 	_button(s("help"),Rect2(58,552,245,58),_help,panel)
 	_button(s("close"),Rect2(329,552,245,58),_close,panel,true).grab_focus()
 	_label(s("version"),Rect2(30,671,572,32),16,UI_SUBTLE,panel)
@@ -765,7 +795,7 @@ func _settings() -> void:
 func _confirm_retry() -> void:
 	var panel: Control = _panel(s("again"),310)
 	_label(s("confirm"),Rect2(42,90,548,90),21,UI_TEXT,panel).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_button(s("close"),Rect2(48,212,250,62),_close,panel)
+	_button(s("close"),Rect2(48,212,250,62),_back_from_retry,panel)
 	_button(s("yes"),Rect2(330,212,250,62),func():
 		logic.retry()
 		longest = 0
@@ -775,6 +805,11 @@ func _confirm_retry() -> void:
 		_close()
 		_refresh()
 		_save(),panel,true).grab_focus()
+
+# QA 2026-11-29: cancelling "retry" from a win/loss panel used to leave a finished board with no panel.
+func _back_from_retry() -> void:
+	_close()
+	if logic.outcome != 0 and not _learning(): _ending()
 
 func _map() -> void:
 	var panel: Control = _panel(s("journey"),880)
@@ -895,11 +930,14 @@ func _save() -> void:
 	var round_to_save: RefCounted = held_round if _learning() else logic
 	var data: Dictionary = {"preferences":profile,"round":round_to_save.archive(),"longest":held_longest if _learning() else longest}
 	var file := FileAccess.open(save_path+".tmp",FileAccess.WRITE)
-	if file == null: return
+	if file == null:
+		push_warning("Lantern Bay save failed: %s" % FileAccess.get_open_error())
+		return
 	file.store_string(JSON.stringify(data))
 	file.close()
-	DirAccess.rename_absolute(ProjectSettings.globalize_path(save_path+".tmp"),ProjectSettings.globalize_path(save_path))
+	var moved: Error = DirAccess.rename_absolute(ProjectSettings.globalize_path(save_path+".tmp"),ProjectSettings.globalize_path(save_path))
+	if moved != OK: push_warning("Lantern Bay save rename failed: %s" % moved)
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		if is_instance_valid(painted): _save()
