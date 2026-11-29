@@ -120,7 +120,7 @@ Cozy Days: Sort & Tidy Up 是一款治愈系的整理收纳解谜游戏。每一
 - App Privacy: Data Not Collected. No tracking. No third-party SDKs for ads or analytics (qa/evidence/no-ads-scan.json).
 - Export compliance: no non-exempt encryption (Info.plist `ITSAppUsesNonExemptEncryption = false`).
 - Content rights: all art generated for this game; see presentation/american-v1 manifests. Trademark search for "Cozy Days" is still pending (user).
-- Privacy Policy URL: https://github.com/noobclaw/laura/blob/claude/cozy-days-qa/privacy/cozy-days.md for now (source: privacy/cozy-days.md); switch to https://256btc.com/privacy/cozy-days/ once the page is deployed there. Support URL: https://256btc.com/support/
+- Privacy Policy URL: https://256btc.com/privacy/cozy-days/ (source: privacy/cozy-days/index.html; deployed to the server and opened in a browser on 2026-11-29; set for en-US, zh-Hant, zh-Hans). Support URL: https://256btc.com/support/
 - Screenshots: store/screenshots/1..5-*.jpg (1206×2622, the size App Store Connect asks for in the iPhone medium-display slot; captured from the same web source as build 180; 4-home is the 430-pt capture scaled down). Order: mid-game board, early board, late board, home, daily check-in.
 - IAP review screenshot: store/iap-review-shop.jpg (Supply shop rendered from the same web build with the store bridge answering the four App Store Connect prices; not a device capture).
 
