@@ -2,7 +2,7 @@
   {
     "file": "assets/fonts/BayText.ttf",
     "source": "NotoSansSC.ttf",
-    "size": 267040,
+    "size": 267176,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "가",
@@ -70,6 +70,7 @@
       "던",
       "덮",
       "데",
+      "덱",
       "도",
       "돌",
       "동",
@@ -319,13 +320,13 @@
       "히",
       "힌"
     ],
-    "cmap_count": 905,
+    "cmap_count": 906,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
     "file": "assets/fonts/BayJP.ttf",
     "source": "NotoSansJP.ttf",
-    "size": 232552,
+    "size": 232688,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "为",
@@ -491,6 +492,7 @@
       "던",
       "덮",
       "데",
+      "덱",
       "도",
       "돌",
       "동",
@@ -740,13 +742,13 @@
       "히",
       "힌"
     ],
-    "cmap_count": 807,
+    "cmap_count": 808,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
     "file": "assets/fonts/BayKR.ttf",
     "source": "NotoSansKR.ttf",
-    "size": 272068,
+    "size": 272340,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "个",
@@ -891,13 +893,13 @@
       "鸥",
       "麼"
     ],
-    "cmap_count": 1077,
+    "cmap_count": 1079,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
     "file": "assets/fonts/BayTC.ttf",
     "source": "NotoSansTC.ttf",
-    "size": 233872,
+    "size": 234016,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "为",
@@ -1077,6 +1079,7 @@
       "던",
       "덮",
       "데",
+      "덱",
       "도",
       "돌",
       "동",
@@ -1326,7 +1329,7 @@
       "히",
       "힌"
     ],
-    "cmap_count": 793,
+    "cmap_count": 794,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
@@ -1352,6 +1355,6 @@
       "it",
       "pt_BR"
     ],
-    "required_characters": 1219
+    "required_characters": 1221
   }
 ]
