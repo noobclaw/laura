@@ -32,6 +32,9 @@ dependencies:
     sdk: flutter
   webview_flutter: ^4.10.0
   webview_flutter_wkwebview: ^3.18.0
+  in_app_purchase: ^3.2.0
+  in_app_review: ^2.0.9
+  share_plus: ^10.1.4
 
 dev_dependencies:
   flutter_test:

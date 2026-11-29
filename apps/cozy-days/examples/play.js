@@ -1,6 +1,7 @@
 import {updateMusic,setMusicScene} from './music.js';
 import {languageOptions,supportedLocale,directionFor} from './locales/index.js';
 import { createGameCenterBridge,starScore } from '../src/game-center.js';
+import { createNativeBridge, shouldAskReview } from '../src/native-bridge.js';
 import { loadFailureKey } from '../src/load-failure.js';
 import { neighborNoteKey } from '../src/feedback-profile.js';
 import { restoreSavedGame } from '../src/save-recovery.js';
@@ -14,6 +15,7 @@ import {
 } from '../src/campaign.js';
 import {
   shopProducts,
+  SHOP_PRODUCTS,
   productPresentation
 } from '../src/shop.js';
 import { requestLabel, requestPictures, requestExamples } from '../src/requests.js';
@@ -689,6 +691,16 @@ function resultScreen() {
   actions.append(button(t('retry'), () => openRound(result.number, true)), button(t('back'), () => task(async () => {
     view = 'home';
   })));
+  if (native.available()) actions.append(button(t('share'), () => { native.share(t('shareText', { n: result.number })).catch(() => {}); }));
+  if (native.available() && !result.reviewChecked) {
+    result.reviewChecked = true;
+    const last = Number(localStorage.getItem('sorting-review-at'));
+    if (shouldAskReview({ stars: result.stars, number: result.number, lastAskedAt: last || NaN, now: Date.now() })) {
+      try { localStorage.setItem('sorting-review-at', String(Date.now())); } catch {}
+      // After the celebration; the system decides whether the prompt is actually shown.
+      setTimeout(() => { native.review().catch(() => {}); }, 2600);
+    }
+  }
   const note=el('aside','neighbor-note');note.append(el('small','',t('neighborFrom')),el('p','',t(neighborNoteKey(result.number))));
   box.append(el('p','victory-praise',t('victoryPraise')),note,actions);
   content.replaceChildren(box);
@@ -886,6 +898,27 @@ document.documentElement.dir=directionFor(locale);
 byId('language').replaceChildren(...languageOptions.map(([value,name])=>{const option=el('option','',name);option.value=value;return option;}));
 byId('language').onchange = () => changeLocale(byId('language').value);
 
+// Store (C-19). Prices come only from the App Store; without the app shell the shop stays a preview.
+const native = createNativeBridge();
+let storefront = null, buying = false;
+async function loadStorefront() {
+  if (!native.available()) return null;
+  try { storefront = await native.products(SHOP_PRODUCTS.map(item => item.id)); } catch { storefront = storefront ?? null; }
+  return storefront;
+}
+async function deliverPurchase({ productId, transactionId }) {
+  const outcome = await game.redeem(productId, transactionId);
+  // 'duplicate' means it was granted before the shell heard back; finishing is still right.
+  if (outcome === 'granted' || outcome === 'duplicate') {
+    await game.save();
+    native.finish(transactionId).catch(() => {});
+  }
+  if (outcome === 'granted') {
+    toast(t('purchaseDone'));
+    if (view === 'game') updateGame(); else await renderCurrent();
+  }
+}
+native.onPurchase(detail => { deliverPurchase(detail).catch(error => console.error('Purchase delivery failed', error)); });
 function openShop(kind) {
   const frontier = game.inspect().player.frontier;
   if (frontier < 5) return dialog(t('shop'), t('locked', {
@@ -895,25 +928,45 @@ function openShop(kind) {
   modal.classList.add('shop-dialog');
   const products = shopProducts(frontier, kind);
   const box = byId('modal-content');
-  for (const item of (products.length ? products : shopProducts(frontier))) {
-    const offer = productPresentation(item),
-      card = el('section', 'product-card'),
-      head = el('div', 'product-heading');
-    head.append(icon(item.kind === 'energyPack' ? 'heart' : 'sweep'), el('h3', '', t(item.kind)));
-    card.append(head);
-    const items = el('div', 'product-contents');
-    for (const [tool, count] of Object.entries(item.contents)) {
-      const row = el('div', 'product-item');
-      row.append(icon(tool === 'stamina' ? 'heart' : ['bay', 'tray'].includes(tool) ? 'sweep' : tool), el('span', '', `${t(tool==='stamina'?'powerName':tool==='bay'?'request':tool)} × ${count}`));
-      items.append(row);
+  const cards = el('div', 'product-list');
+  box.append(cards);
+  const draw = () => {
+    cards.replaceChildren();
+    for (const item of (products.length ? products : shopProducts(frontier))) {
+      const offer = productPresentation(item, storefront),
+        card = el('section', 'product-card'),
+        head = el('div', 'product-heading');
+      head.append(icon(item.kind === 'energyPack' ? 'heart' : 'sweep'), el('h3', '', t(item.kind)));
+      card.append(head);
+      const items = el('div', 'product-contents');
+      for (const [tool, count] of Object.entries(item.contents)) {
+        const row = el('div', 'product-item');
+        row.append(icon(tool === 'stamina' ? 'heart' : ['bay', 'tray'].includes(tool) ? 'sweep' : tool), el('span', '', `${t(tool==='stamina'?'powerName':tool==='bay'?'request':tool)} × ${count}`));
+        items.append(row);
+      }
+      card.append(items);
+      const buy = button(offer.displayPrice ?? t(native.available() ? 'priceLoading' : 'purchaseUnavailable'), async () => {
+        if (buying) return;
+        buying = true;
+        buy.disabled = true;
+        try {
+          await native.buy(item.id); // the items arrive through onPurchase
+        } catch (error) {
+          if (!/cancel/i.test(error.message)) toast(t(/pending/i.test(error.message) ? 'purchasePending' : 'purchaseFailed'));
+        } finally {
+          buying = false;
+          if (modal.open && modal.classList.contains('shop-dialog')) draw();
+        }
+      }, 'primary');
+      buy.dataset.product = item.id;
+      buy.disabled = !offer.purchasable || buying;
+      card.append(buy);
+      cards.append(card);
     }
-    card.append(items);
-    const buy = button(offer.displayPrice ?? t('purchaseUnavailable'), () => {}, 'primary');
-    buy.disabled = !offer.purchasable;
-    card.append(buy);
-    box.append(card);
-  }
-  box.append(el('p', 'settings-note', t('shopOffline')));
+  };
+  draw();
+  box.append(el('p', 'settings-note', t(native.available() ? 'shopStore' : 'shopOffline')));
+  if (native.available()) loadStorefront().then(() => { if (modal.open && modal.classList.contains('shop-dialog')) draw(); });
 }
 byId('shop').replaceChildren(icon('sweep'));
 byId('shop').onclick = () => openShop();
@@ -957,6 +1010,11 @@ function openSettings() {
     box.append(row);
   }
   box.append(el('p', 'settings-note', t(game.inspect().player.attempt && !String(game.inspect().roundEdition).startsWith('neighborhood-') ? 'classicEntry' : 'entry')), el('p', 'settings-note', t('intro')));
+  if (native.available()) {
+    const row = el('div', 'row');
+    row.append(button(t('rateApp'), () => { native.openStorePage().catch(() => {}); }, 'secondary'), button(t('share'), () => { native.share(t('shareText', { n: game.inspect().player.frontier })).catch(() => {}); }, 'secondary'));
+    box.append(row);
+  }
   // The level sandbox (unlimited test tools) is a web preview aid only; app builds do not ship lab.html (C-17).
   if (!IN_APP_SHELL) box.append(button(t('lab'), () => task(async () => {
     await game.save();
@@ -1090,6 +1148,8 @@ try {
   await renderCurrent();
   if (recovered) toast(t('saveRecovered'));
   scheduleFrame();
+  // Asks the shell for prices; the shell also re-sends purchases that were paid but not yet delivered.
+  if (native.available()) loadStorefront();
 } catch (error) {
   // The save is untouched here; offer a reload instead of a dead end.
   content.replaceChildren(el('h1', '', t('loadFailureTitle')), el('p', '', t(loadFailureKey(error))), button(t('reload'), () => location.reload(), 'primary'));

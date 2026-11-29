@@ -144,7 +144,7 @@ test('C-18 careful taps snap to requested items only; unrequested items need a n
 test('C-18 new strings exist in every language', async () => {
   const { translator } = await import('../examples/strings.js');
   const { languageOptions } = await import('../examples/locales/index.js');
-  for (const [id] of languageOptions) for (const key of ['localDevice', 'closeMenu', 'useNow', 'sweepConfirm', 'trayIntro', 'trayLast', 'rescueReturn', 'rescueTray']) {
+  for (const [id] of languageOptions) for (const key of ['priceLoading', 'shopStore', 'purchaseDone', 'purchaseFailed', 'purchasePending', 'shareText', 'rateApp', 'localDevice', 'closeMenu', 'useNow', 'sweepConfirm', 'trayIntro', 'trayLast', 'rescueReturn', 'rescueTray']) {
     const text = translator(id)(key, { n: 2 });
     assert.ok(text && text !== key, `${id}.${key}`);
     if (!['zh-CN', 'zh-TW', 'en'].includes(id)) assert.notEqual(text, translator('en')(key, { n: 2 }), `${id}.${key} is translated`);

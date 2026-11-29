@@ -21,10 +21,10 @@ test('HD family uses individually generated native detail, actual alpha and matc
   assert.ok(Object.values(p.scene.sprites).every(path=>path.includes('/polish-20261129/')),`stage ${n} HD coverage`);
  }
 });
-test('all 160 stages clear with refreshed alpha geometry without changing stage configuration',async()=>{
+test('neighborhood-5: all 160 stages clear with refreshed alpha geometry without changing stage configuration',async()=>{
  const overrides=JSON.parse(await readFile(new URL('../qa/evidence/polish-20261129/solutions.json',import.meta.url)));
  for(let n=1;n<=160;n++){
-  const base=balanceStage(await load(n),n,CAMPAIGN_EDITION),p=applyAmericanArt(base);
+  const base=balanceStage(await load(n),n,'neighborhood-5'),p=applyAmericanArt(base);
   assert.deepEqual(p.stage,base.stage);
   const r=new SortingSession(p.stage,p.forms,{});
   let path=overrides[n]?.path;

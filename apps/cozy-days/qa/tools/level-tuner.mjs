@@ -16,9 +16,9 @@ import { SortingSession, model, initial, pick, destination, playoutCheck } from 
 
 const argv = process.argv.slice(2);
 const opt = (name, fallback) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : fallback);
-const OUT = opt('--out', new URL('../evidence/tuning/', import.meta.url).pathname);
+const OUT = opt('--out', new URL('../evidence/tuning-6/', import.meta.url).pathname);
 const K = Number(opt('--games', 30));
-const stages = argv.filter((a, i) => /^\d+$/.test(a) && !['--out', '--games'].includes(argv[i - 1])).map(Number);
+const stages = argv.filter((a, i) => /^\d+$/.test(a) && !['--out', '--games', '--d'].includes(argv[i - 1])).map(Number);
 
 // Target win rate of the ordinary player. Gentle start after the tutorial (1-10), steady climb,
 // x5 stages are breathers (+0.08), x0 stages are challenges (-0.10).
@@ -28,7 +28,7 @@ export function target(n) {
   if (n % 10 === 0) t -= 0.1;
   return Math.max(0.3, Math.min(0.98, t));
 }
-const D = [0, 4, 8, 12, 16, 20, 25, 30, 40, 50, 60, 80];
+const D = argv.includes('--d') ? opt('--d').split(',').map(Number) : [0, 4, 8, 12, 16, 20, 25, 30, 40, 50, 60, 80];
 const SEEDS = [1, 2, 3];
 
 function rng(seed) {
