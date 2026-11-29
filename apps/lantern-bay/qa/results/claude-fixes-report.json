@@ -1,0 +1,81 @@
+{
+  "checks": [
+    {
+      "name": "c05-valid-history-loads",
+      "status": "passed"
+    },
+    {
+      "name": "c05-history-duplicate-card-rejected",
+      "status": "passed"
+    },
+    {
+      "name": "c05-history-finished-entry-rejected",
+      "status": "passed"
+    },
+    {
+      "name": "c05-history-missing-key-rejected",
+      "status": "passed"
+    },
+    {
+      "name": "c01-corrupt-save-copied-aside",
+      "status": "passed"
+    },
+    {
+      "name": "c01-game-still-starts",
+      "status": "passed"
+    },
+    {
+      "name": "c02-best-reset-to-dictionary",
+      "status": "passed"
+    },
+    {
+      "name": "c02-form-out-of-range-reset",
+      "status": "passed"
+    },
+    {
+      "name": "c02-flag-type-reset",
+      "status": "passed"
+    },
+    {
+      "name": "c02-language-normalized",
+      "status": "passed"
+    },
+    {
+      "name": "c02-card-back-free-default",
+      "status": "passed"
+    },
+    {
+      "name": "c02-best-keeps-only-valid-entries",
+      "status": "passed"
+    },
+    {
+      "name": "c02-missing-round-restarts-saved-stage",
+      "status": "passed"
+    },
+    {
+      "name": "c02-harbor-credit-from-clean-best",
+      "status": "passed"
+    },
+    {
+      "name": "c03-language-first-settings-row",
+      "status": "passed"
+    },
+    {
+      "name": "c03-picker-stays-open-after-choice",
+      "status": "passed"
+    },
+    {
+      "name": "c04-fixture-route-wins",
+      "status": "passed"
+    },
+    {
+      "name": "c04-result-panel-back-after-cancel",
+      "status": "passed"
+    }
+  ],
+  "count": 18,
+  "date": "2026-11-29",
+  "failures": 0,
+  "scope": "Regression checks for Claude QA fixes C-01..C-05; isolated save path.",
+  "version": "0.4.2+claude-qa"
+}

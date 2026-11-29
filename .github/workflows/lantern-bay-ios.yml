@@ -5,10 +5,14 @@ on:
       mode:
         type: choice
         options: [inspect, build]
-        default: inspect
-        description: Inspect Apple app and testing groups, or build and upload
+        default: build
+        description: Inspect Apple configuration, or build Godot and upload
+      upload:
+        type: boolean
+        default: true
+        description: Upload signed IPA and distribute to the app's internal testing group
       group_id:
-        description: Existing Lantern Bay TestFlight group ID (required for distribution)
+        description: Lantern Bay TestFlight group ID (empty selects its sole Internal group)
         required: false
 permissions:
   contents: read
@@ -17,11 +21,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   apple-status:
+    if: inputs.mode == 'inspect'
     runs-on: macos-15
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect App Store Connect (no tester identities logged)
+        with:
+          sparse-checkout: apps/lantern-bay
+      - name: Inspect Apple app and group metadata
         env:
           ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
@@ -30,3 +37,115 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/asc-venv"
           "$RUNNER_TEMP/asc-venv/bin/pip" -q install cryptography
           "$RUNNER_TEMP/asc-venv/bin/python" apps/lantern-bay/tools/ios_testflight.py inspect
+  build-ios:
+    if: inputs.mode == 'build'
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      APP_DIR: apps/lantern-bay
+      GODOT_VERSION: 4.4.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/lantern-bay
+      - name: Select newest Xcode and check SDK
+        run: |
+          LATEST=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$LATEST/Contents/Developer"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+      - name: Install official pinned Godot and iOS template
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot"
+          cd "$RUNNER_TEMP/godot"
+          BASE=https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable
+          curl --fail --location --retry 3 -o editor.zip "$BASE/Godot_v4.4.1-stable_macos.universal.zip"
+          curl --fail --location --retry 3 -o templates.tpz "$BASE/Godot_v4.4.1-stable_export_templates.tpz"
+          cat > SHA512 <<'SUMS'
+          e72933ed15db495a29c918b27adc83596b6a4dc59ec72c927e1591333df14f0eb57c515a94f9f5a0ed8a13053d55f6aedf56f2a2d828add2ef3f79c698db714b  editor.zip
+          8f461c7d6e91a0fbabfc95b1e4ca70ff1732c6f2920956a16b086ec2a85b5f7e238baf4dbce60dcc5630fae3bcb9a1fa2ae2027b92cb495c02d082705715e441  templates.tpz
+          SUMS
+          shasum -a 512 --check SHA512
+          unzip -q editor.zip
+          TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/4.4.1.stable"
+          mkdir -p "$TEMPLATE_DIR"
+          unzip -j -q templates.tpz templates/ios.zip -d "$TEMPLATE_DIR"
+          echo "GODOT=$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: Import and validate rules, guide, progress and Claude fixes
+        run: python3 "$APP_DIR/tools/run_acceptance.py" --godot "$GODOT" --headless-only
+      - name: Import existing signing credentials
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          P12_B64: ${{ secrets.IOS_DEV_CERT_P12 }}
+          P12_PASS: ${{ secrets.IOS_CERT_PASSWORD }}
+        run: |
+          test -n "$ASC_KEY_P8" && test -n "$P12_B64"
+          umask 077
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey.p8"
+          printf '%s' "$P12_B64" | base64 -d > "$RUNNER_TEMP/asc/dev.p12"
+          security create-keychain -p ci build.keychain
+          security set-keychain-settings -lut 21600 build.keychain
+          security unlock-keychain -p ci build.keychain
+          security import "$RUNNER_TEMP/asc/dev.p12" -k build.keychain -P "$P12_PASS" -A -f pkcs12
+          security list-keychains -d user -s build.keychain login.keychain
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci build.keychain >/dev/null
+      - name: Export Godot Xcode project
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          IOS_BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          "$GODOT" --headless --path "$APP_DIR" --script res://tools/prepare_ios.gd
+          mkdir -p "$APP_DIR/build/ios"
+          "$GODOT" --headless --path "$APP_DIR" --export-release "iOS TestFlight" build/ios/lanternbay.ipa
+          test -d "$APP_DIR/build/ios/lanternbay.xcodeproj"
+      - name: Archive and export signed IPA
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          cd "$APP_DIR"
+          xcodebuild -project build/ios/lanternbay.xcodeproj -scheme lanternbay \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/ios/LanternBay.xcarchive archive \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          python3 - <<'PY'
+          import os,plistlib
+          with open('build/ios/ExportOptions.plist','wb') as f:
+              plistlib.dump({'method':'app-store-connect','signingStyle':'automatic',
+                  'teamID':os.environ['TEAM_ID'],'uploadSymbols':True},f)
+          PY
+          xcodebuild -exportArchive -archivePath build/ios/LanternBay.xcarchive \
+            -exportOptionsPlist build/ios/ExportOptions.plist -exportPath build/ipa \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          python3 tools/verify_ios_package.py
+      - name: Preserve signed IPA and package verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: lantern-bay-ios-${{ github.run_number }}
+          path: |
+            apps/lantern-bay/build/ipa/*.ipa
+            apps/lantern-bay/build/ipa/package-check.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload to TestFlight and assign testing group
+        if: inputs.upload
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          TESTFLIGHT_GROUP_ID: ${{ inputs.group_id }}
+          IOS_BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/asc-venv"
+          "$RUNNER_TEMP/asc-venv/bin/pip" -q install cryptography
+          "$RUNNER_TEMP/asc-venv/bin/python" "$APP_DIR/tools/ios_testflight.py" distribute
+      - name: Clean signing material
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/asc" "$HOME/.appstoreconnect/private_keys"
+          security delete-keychain build.keychain || true

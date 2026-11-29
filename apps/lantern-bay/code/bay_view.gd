@@ -41,6 +41,7 @@ var panel_buttons: Array = []
 var music_player: AudioStreamPlayer
 var voices: Array = []
 var voice: int = 0
+var application_in_background: bool = false
 var flights: Array = []
 var sparkles: Array = []
 var pulse: float = 0.0
@@ -117,7 +118,7 @@ func _ready() -> void:
 	music_player.volume_db = -12
 	add_child(music_player)
 	music_player.finished.connect(func():
-		if profile.music: music_player.play())
+		if profile.music and not application_in_background: music_player.play())
 	for i in 6:
 		var player := AudioStreamPlayer.new()
 		player.volume_db = -5
@@ -176,14 +177,25 @@ func _clean_profile() -> void:
 				clean_best[str(int(str(key)))] = int(value)
 	profile.best = clean_best
 
+func _usable_rect() -> Rect2:
+	var full := Rect2(Vector2.ZERO,size)
+	if OS.get_name() != "iOS": return full
+	var pixels := Vector2(DisplayServer.window_get_size())
+	if pixels.x <= 0 or pixels.y <= 0: return full
+	var safe := DisplayServer.get_display_safe_area()
+	if safe.size.x <= 0 or safe.size.y <= 0: return full
+	var unit: Vector2 = size / pixels
+	return Rect2(Vector2(safe.position)*unit,Vector2(safe.size)*unit).intersection(full)
+
 func _resize() -> void:
 	if size.x <= 0 or size.y <= 0: return
 	bg.size = size
 	bg.material.set_shader_parameter("height_ratio",size.y/(size.x*16.0/9.0))
-	var factor: float = minf(size.x / 720.0, size.y / 1280.0)
-	var next_height: float = maxf(1280,size.y/factor)
+	var usable: Rect2 = _usable_rect()
+	var factor: float = minf(usable.size.x / 720.0, usable.size.y / 1280.0)
+	var next_height: float = maxf(1280,usable.size.y/factor)
 	painted.scale = Vector2.ONE * factor
-	painted.position = Vector2((size.x-720*factor)/2,0)
+	painted.position = usable.position + Vector2((usable.size.x-720*factor)/2,0)
 	var card_pixels: float = float(DisplayServer.window_get_size().x) * 720 * factor / size.x
 	tabletop.configure(next_height, card_pixels)
 	table_picture.position = painted.position
@@ -939,5 +951,14 @@ func _save() -> void:
 	if moved != OK: push_warning("Lantern Bay save rename failed: %s" % moved)
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		application_in_background = true
+		if is_instance_valid(music_player): music_player.stream_paused = true
+		for player in voices:
+			if is_instance_valid(player): player.stop()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_RESUMED:
+		application_in_background = false
+		if is_instance_valid(music_player):
+			music_player.stream_paused = not profile.music
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		if is_instance_valid(painted): _save()

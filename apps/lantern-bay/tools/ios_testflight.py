@@ -11,7 +11,7 @@ from cryptography.hazmat.primitives.serialization import load_pem_private_key
 from cryptography.hazmat.primitives.asymmetric import ec, utils
 from cryptography.hazmat.primitives import hashes
 
-BUNDLE_ID = 'com.noobclaw.lanternbay'
+BUNDLE_ID = 'com.laura.lanternbay'
 
 def b64(raw):
     return base64.urlsafe_b64encode(raw).rstrip(b'=')
@@ -62,5 +62,54 @@ def inspect():
     found=[a for a in apps if a['attributes']['bundleId']==BUNDLE_ID]
     print('LANTERN_APP_RECORD_PRESENT='+str(bool(found)).lower())
 
+def app_record():
+    rows=api('/v1/apps?'+urllib.parse.urlencode({'filter[bundleId]':BUNDLE_ID}))['data']
+    if len(rows)!=1:
+        raise RuntimeError('LANTERN_APP_RECORD_MISSING: Create Lantern Bay in App Store Connect, iOS, bundle '+BUNDLE_ID+', SKU lantern-bay-ios. The signed IPA has already been preserved as a workflow artifact.')
+    return rows[0]['id']
+
+def distribute():
+    import subprocess
+    from pathlib import Path
+    app_id=app_record()
+    groups=all_pages('/v1/apps/'+app_id+'/betaGroups?limit=200')
+    selected=os.environ.get('TESTFLIGHT_GROUP_ID','')
+    matching=[g for g in groups if g['id']==selected] if selected else [g for g in groups if g['attributes'].get('isInternalGroup')]
+    if len(matching)!=1:
+        raise RuntimeError('TESTFLIGHT_GROUP_REQUIRED: Select a testing group belonging to Lantern Bay. No unrelated app group was used.')
+    group=matching[0]
+    if not group['attributes'].get('isInternalGroup'):
+        raise RuntimeError('External testing needs a separate beta-review check; this workflow distributes internal builds only.')
+    ipa=next((Path(__file__).resolve().parents[1]/'build/ipa').glob('*.ipa'))
+    key_dir=Path.home()/'.appstoreconnect/private_keys'
+    key_dir.mkdir(parents=True,exist_ok=True)
+    key_path=key_dir/('AuthKey_'+os.environ['ASC_KEY_ID']+'.p8')
+    key_path.write_text(os.environ['ASC_KEY_P8']);key_path.chmod(0o600)
+    result=subprocess.run(['xcrun','altool','--upload-app','-f',str(ipa),'-t','ios',
+        '--apiKey',os.environ['ASC_KEY_ID'],'--apiIssuer',os.environ['ASC_ISSUER_ID']],capture_output=True,text=True)
+    print(result.stdout);print(result.stderr)
+    if result.returncode or 'ERROR:' in result.stdout+result.stderr:
+        raise RuntimeError('Apple upload failed; IPA is retained for retry.')
+    build_number=os.environ['IOS_BUILD_NUMBER']
+    for attempt in range(50):
+        builds=api('/v1/builds?'+urllib.parse.urlencode({'filter[app]':app_id,'filter[version]':build_number,'limit':10}))['data']
+        if builds:
+            build=builds[0];state=build['attributes']['processingState']
+            print('Apple build processing:',state,flush=True)
+            if state=='VALID':break
+            if state in ['FAILED','INVALID']:raise RuntimeError('Apple rejected the uploaded build: '+state)
+        time.sleep(30)
+    else:raise RuntimeError('Upload completed but Apple processing is still pending; distribution was not claimed.')
+    api('/v1/betaGroups/'+group['id']+'/relationships/builds',{'data':[{'type':'builds','id':build['id']}]},'POST')
+    linked=all_pages('/v1/betaGroups/'+group['id']+'/builds?limit=200')
+    if not any(b['id']==build['id'] for b in linked):raise RuntimeError('Group assignment could not be verified')
+    print('TESTFLIGHT_DISTRIBUTED:',json.dumps({'app_id':app_id,'build_id':build['id'],'build':build_number,'group':group['attributes']['name']},ensure_ascii=False))
+    summary=os.environ.get('GITHUB_STEP_SUMMARY')
+    if summary:
+        with open(summary,'a') as f:f.write(f"Lantern Bay 0.4.2 ({build_number}) uploaded, processed, assigned to {group['attributes']['name']}.\n")
+
 if __name__=='__main__':
-    inspect()
+    import sys
+    if sys.argv[1]=='inspect':inspect()
+    elif sys.argv[1]=='distribute':distribute()
+    else:raise SystemExit('Unknown command')

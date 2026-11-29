@@ -27,31 +27,33 @@
     },
     {
       "suite": "validate_screen",
-      "status": "passed",
-      "exit_code": 0,
-      "assertions": 56,
-      "failures": 0,
-      "report": "screen-render-report.json"
+      "status": "not_run",
+      "expected_assertions": 56,
+      "reason": "headless-only excludes rendering"
     },
     {
       "suite": "validate_chapter_render",
-      "status": "passed",
-      "exit_code": 0,
-      "assertions": 48,
-      "failures": 0,
-      "report": "chapter-render-report.json"
+      "status": "not_run",
+      "expected_assertions": 48,
+      "reason": "headless-only excludes rendering"
     },
     {
       "suite": "validate_localization_store",
+      "status": "not_run",
+      "expected_assertions": 349,
+      "reason": "headless-only excludes rendering"
+    },
+    {
+      "suite": "validate_claude_fixes",
       "status": "passed",
       "exit_code": 0,
-      "assertions": 349,
+      "assertions": 18,
       "failures": 0,
-      "report": "localization/report.json"
+      "report": "claude-fixes-report.json"
     }
   ],
-  "assertions_passed": 610,
-  "all_six_suites_passed": true,
+  "assertions_passed": 175,
+  "all_suites_passed": false,
   "physical_phone_test": "not_run",
   "native_language_review": "not_run"
 }
