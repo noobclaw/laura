@@ -1,0 +1,32 @@
+name: Lantern Bay iOS
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [inspect, build]
+        default: inspect
+        description: Inspect Apple app and testing groups, or build and upload
+      group_id:
+        description: Existing Lantern Bay TestFlight group ID (required for distribution)
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: lantern-bay-ios
+  cancel-in-progress: false
+jobs:
+  apple-status:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect App Store Connect (no tester identities logged)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/asc-venv"
+          "$RUNNER_TEMP/asc-venv/bin/pip" -q install cryptography
+          "$RUNNER_TEMP/asc-venv/bin/python" apps/lantern-bay/tools/ios_testflight.py inspect
