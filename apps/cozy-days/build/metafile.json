@@ -36,8 +36,13 @@
       "imports": [],
       "format": "esm"
     },
+    "examples/locales/ux.js": {
+      "bytes": 4076,
+      "imports": [],
+      "format": "esm"
+    },
     "examples/locales/index.js": {
-      "bytes": 1131,
+      "bytes": 1259,
       "imports": [
         {
           "path": "examples/locales/ar.js",
@@ -58,6 +63,11 @@
           "path": "examples/locales/europe.js",
           "kind": "import-statement",
           "original": "./europe.js"
+        },
+        {
+          "path": "examples/locales/ux.js",
+          "kind": "import-statement",
+          "original": "./ux.js"
         }
       ],
       "format": "esm"
@@ -195,7 +205,7 @@
       "format": "esm"
     },
     "src/session.js?v=0.2.0": {
-      "bytes": 31808,
+      "bytes": 32378,
       "imports": [
         {
           "path": "src/save-recovery.js",
@@ -389,7 +399,7 @@
       "format": "esm"
     },
     "examples/strings.js?v=0.2.0-2": {
-      "bytes": 19635,
+      "bytes": 20694,
       "imports": [
         {
           "path": "examples/locales/merits.js",
@@ -437,7 +447,7 @@
       "format": "esm"
     },
     "examples/strings.js": {
-      "bytes": 19635,
+      "bytes": 20694,
       "imports": [
         {
           "path": "examples/locales/merits.js",
@@ -7975,7 +7985,7 @@
       "format": "esm"
     },
     "examples/play.js": {
-      "bytes": 41427,
+      "bytes": 43750,
       "imports": [
         {
           "path": "examples/music.js",
@@ -8067,13 +8077,13 @@
     }
   },
   "outputs": {
-    "build/game-KRY7WFL4.js.LEGAL.txt": {
+    "build/game-7PBAY7FS.js.LEGAL.txt": {
       "imports": [],
       "exports": [],
       "inputs": {},
       "bytes": 5061
     },
-    "build/game-KRY7WFL4.js": {
+    "build/game-7PBAY7FS.js": {
       "imports": [
         {
           "path": "build/shared-GLU3AG2U.js",
@@ -8147,8 +8157,11 @@
         "examples/locales/europe.js": {
           "bytesInOutput": 28498
         },
+        "examples/locales/ux.js": {
+          "bytesInOutput": 5643
+        },
         "examples/locales/index.js": {
-          "bytesInOutput": 934
+          "bytesInOutput": 1014
         },
         "src/game-center.js": {
           "bytesInOutput": 904
@@ -8196,7 +8209,7 @@
           "bytesInOutput": 65
         },
         "src/session.js?v=0.2.0": {
-          "bytesInOutput": 17248
+          "bytesInOutput": 17402
         },
         "src/progress.js": {
           "bytesInOutput": 6476
@@ -8241,7 +8254,7 @@
           "bytesInOutput": 4484
         },
         "examples/strings.js?v=0.2.0-2": {
-          "bytesInOutput": 26845
+          "bytesInOutput": 28396
         },
         "src/view.js": {
           "bytesInOutput": 1258
@@ -8250,7 +8263,7 @@
           "bytesInOutput": 301
         },
         "examples/strings.js": {
-          "bytesInOutput": 24856
+          "bytesInOutput": 26407
         },
         "src/room-frame.js": {
           "bytesInOutput": 347
@@ -8262,7 +8275,7 @@
           "bytesInOutput": 169507
         },
         "../../../../research/sorting-engine/node_modules/.pnpm/three@0.187.0/node_modules/three/build/three.module.js": {
-          "bytesInOutput": 366980
+          "bytesInOutput": 366988
         },
         "../../../../research/sorting-engine/node_modules/.pnpm/three@0.187.0/node_modules/three/build/three.core.js": {
           "bytesInOutput": 383662
@@ -8418,10 +8431,10 @@
           "bytesInOutput": 8148
         },
         "examples/play.js": {
-          "bytesInOutput": 25015
+          "bytesInOutput": 26352
         }
       },
-      "bytes": 2947767
+      "bytes": 2958091
     },
     "build/shared-J56UDQZX.js": {
       "imports": [

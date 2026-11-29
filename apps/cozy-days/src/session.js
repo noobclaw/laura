@@ -345,6 +345,14 @@ export class SortingSession {
       }))
       .filter(entry => entry.distance <= radius).sort((a, b) => a.distance - b.distance || b.id - a.id);
     const available = entry => !this.isObstructed(entry.id);
+    // 'careful' (touch play, C-18): a tap that misses every item may snap to a nearby item only when an open request
+    // wants it. An item no request wants needs a near-direct hit, so a stray tap does not cost a tray slot.
+    if (preference === 'careful') {
+      if (exact !== undefined) return exact;
+      const wanted = eligible.find(entry => this.#destination(this.#tokens[entry.id].group) >= 0 && available(entry));
+      if (wanted) return wanted.id;
+      return eligible.find(entry => entry.distance <= radius * 0.3 && available(entry))?.id ?? null;
+    }
     if (exact === undefined && preference === 'requested') {
       const preferred = eligible.find(entry => this.#destination(this.#tokens[entry.id].group) >= 0 && available(entry));
       if (preferred) return preferred.id;
