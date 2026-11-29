@@ -96,7 +96,7 @@ func run_checks() -> void:
 	await settle()
 	var daily_button: bool = false
 	for node in view.modal.find_children("*","Button",true,false):
-		if node.text == view.s("daily_play") % 0: daily_button = true
+		if node.text == view.s("daily_title"): daily_button = true
 	check("daily-entry-in-voyage-panel", daily_button)
 	view._begin(-2)
 	await settle()

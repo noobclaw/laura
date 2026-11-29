@@ -849,15 +849,16 @@ func _back_from_retry() -> void:
 
 func _map() -> void:
 	var panel: Control = _panel(s("journey"),880)
-	_label(s("completed") % profile.best.size(),Rect2(30,82,572,36),21,UI_TEXT,panel)
+	var streak_now: int = daily.current_streak(_now())
+	var daily_line: String = (s("daily_done") if daily.done_today(_now()) else s("daily_play")) % streak_now
+	_label(s("completed") % profile.best.size() + "  ·  " + daily_line,Rect2(30,82,572,52),21,UI_TEXT,panel)
 	for i in 40:
 		var target: int = int(harbor.settings.chapter_route[i]) if i<10 else i
 		var label: String = str(i+1)
 		if profile.best.has(str(target)): label += " ·"
 		_button(label,Rect2(46+(i%5)*110,144+int(i/5)*66,100,56),func(): _begin(target),panel, target==stage)
 	_button(s("classic"),Rect2(46,714,265,60),_free_menu,panel)
-	var streak_now: int = daily.current_streak(_now())
-	_button((s("daily_done") if daily.done_today(_now()) else s("daily_play")) % streak_now,Rect2(321,714,265,60),func(): _begin(DAILY_STAGE),panel,stage==DAILY_STAGE)
+	_button(s("daily_title") + ("  ✓" if daily.done_today(_now()) else ""),Rect2(321,714,265,60),func(): _begin(DAILY_STAGE),panel,stage==DAILY_STAGE)
 	_button(s("close"),Rect2(156,796,320,58),_close,panel,true).grab_focus()
 
 func _free_menu() -> void:
