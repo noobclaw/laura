@@ -1,0 +1,57 @@
+{
+  "status": "testflight_distributed",
+  "verified_at": "2026-11-29 21:06:46 Asia/Shanghai",
+  "version": "0.4.3",
+  "build": "6",
+  "bundle_id": "com.laura.lanternbay",
+  "app_id": "6840567995",
+  "apple_build_id": "c1978e18-8e4c-4253-a411-99aecce4493d",
+  "source_commit": "c0bafcad0eb402b30b8c155323217ca572c0f084",
+  "workflow_run": 46265113419,
+  "workflow_url": "https://github.com/noobclaw/laura/actions/runs/46265113419",
+  "artifact_id": 15311444094,
+  "signed_ipa": {
+    "bytes": 58239389,
+    "sha256": "031ce548600efcd0e05850619509eaf0a6bc90eb68299883fa83d080453d683b",
+    "minimum_ios": "14.0",
+    "supported_families": [
+      "iPhone",
+      "iPad"
+    ]
+  },
+  "apple_processing": "VALID",
+  "testflight_group": {
+    "name": "Lantern Bay Internal",
+    "readback_confirmed": true
+  },
+  "icon_source_sha256": "be14349832a892b3164dc6d7109b15642944107b6c9462626e137379b12702a5",
+  "embedded_pack": {
+    "all_passed": true,
+    "checks": {
+      "chapter_scenes_present": true,
+      "five_reserved_products": true,
+      "forty_original_deals": true,
+      "new_calendar_module_present": true,
+      "new_icon_resource_present": true,
+      "new_music_present": true,
+      "payments_disabled": true,
+      "three_tip_images_present": true,
+      "three_tip_slots": true
+    },
+    "journey_sha256": "58cf43fc49cea1961088342a5753900ef628534ef6795ebf282caee3c99e045a",
+    "scope": "Read the actual game pack extracted from the signed iOS IPA. Resource existence, not physical device rendering.",
+    "store_sha256": "274f47d21e1248bef462b6caa74686fb61bfb90cfa7f6c52931ce7b13c985e37"
+  },
+  "iap_entry": "three_tip_slots_and_restore_reserved",
+  "iap_plugin": "not_included_by_user_scope",
+  "iap_sandbox_test": "not_run",
+  "payments_enabled": false,
+  "payment_owner": "Claude",
+  "handoff": "docs/CLAUDE_IAP_HANDOFF.md",
+  "local_checks": {
+    "regression_and_contract": 716,
+    "pointer_and_render": 18
+  },
+  "physical_device_test": "not_run",
+  "public_app_store_release": "not_submitted"
+}
