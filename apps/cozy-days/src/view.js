@@ -29,3 +29,14 @@ export function viewTransform(frame, width, height, magnification = 1, pan = [0,
 }
 export const worldToScreen = (point, view, width, height) => [width / 2 + (point[0] - view.center[0]) * view.zoom, height / 2 - (point[1] - view.center[1]) * view.zoom];
 export const screenToWorld = (point, view, width, height) => [(point[0] - width / 2) / view.zoom + view.center[0], -(point[1] - height / 2) / view.zoom + view.center[1]];
+
+// Modest camera-only tightening: keep every resolved sprite inside the view,
+// reclaim excess room margins, and share the transform with picking/flight origins.
+export function playFrameFor(payload){
+  const base=frameFor(payload);
+  if(!payload.stage.specimens.length)return base;
+  const boxes=payload.stage.specimens.map((raw,id)=>rectangularEnvelope(payload.forms[raw.form].extent,resolvePose(raw,payload.forms[raw.form],id)));
+  const left=Math.min(...boxes.map(x=>x.left)),right=Math.max(...boxes.map(x=>x.right));
+  const bottom=Math.min(...boxes.map(x=>x.bottom)),top=Math.max(...boxes.map(x=>x.top));
+  return {center:[(left+right)/2,(bottom+top)/2],extent:[Math.max(base.extent[0]*.85,right-left+24),Math.max(base.extent[1]*.85,top-bottom+24)]};
+}

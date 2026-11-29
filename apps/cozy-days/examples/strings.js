@@ -1,4 +1,12 @@
-const rows = {
+import {localizedMerit} from './locales/merits.js';
+import {translations} from './locales/index.js';
+export const rows = {
+  gameCenterInfo:['与 Game Center 玩家比一比累计星星。','與 Game Center 玩家比一比累計星星。','Compare total stars with Game Center players.'],
+  gameCenterOpen:['同步星星并打开 Game Center','同步星星並開啟 Game Center','Sync stars & open Game Center'],
+  gameCenterConsent:['点击后会登录 Game Center，并将累计星星提交到排行榜。重复通关仅保留每关最高星数；不影响本地存档。','點擊後會登入 Game Center，並將累計星星提交至排行榜。重玩僅保留每關最高星數；不影響本機存檔。','Tapping signs in to Game Center and submits your total stars. Only your best stars per level count. Your local save is unchanged.'],
+  gameCenterIOS:['请在 iOS App 中使用 Game Center；网页不提供模拟排名。','請在 iOS App 中使用 Game Center；網頁不提供模擬排名。','Game Center is available in the iOS app. This web preview does not show simulated rankings.'],
+  gameCenterSignIn:['尚未登录 Game Center，可在系统设置中登录后重试。','尚未登入 Game Center，可在系統設定中登入後重試。','Sign in to Game Center in Settings, then try again.'],
+  gameCenterError:['暂时无法打开排行榜，请稍后重试。你的进度已保留。','暫時無法開啟排行榜，請稍後再試。你的進度已保留。','The leaderboard is unavailable. Try again later; your progress is safe.'],
   loadFailureTitle: ['暂时无法打开游戏','暫時無法開啟遊戲','The game could not open'],
   storageUnavailable: ['浏览器暂时无法保存数据。请检查设备可用空间和浏览器存储设置，再重新载入。原存档会保留。','瀏覽器暫時無法儲存資料。請檢查裝置可用空間和瀏覽器儲存設定，再重新載入。原存檔會保留。','Browser storage is unavailable. Check free device space and browser storage settings, then reload. Your original save is kept.'],
   haptics: ['震动（设备支持时）','震動（裝置支援時）','Vibration (if supported)'],
@@ -158,11 +166,15 @@ export const meritNames = {
   'days-7': ['游玩 7 天', 'Play on 7 days']
 };
 export function translator(locale) {
-  const column = locale === 'en' ? 2 : locale === 'zh-TW' ? 1 : 0;
-  return (key, values = {}) => (rows[key]?.[column] ?? key).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
+  const column = locale === 'zh-CN' ? 0 : locale === 'zh-TW' ? 1 : 2;
+  return (key, values = {}) => (translations[locale]?.[key] ?? rows[key]?.[column] ?? rows[key]?.[2] ?? key).replace(/\{(\w+)\}/g, (_, name) => {
+    const value=values[name]??'';
+    return locale==='ar'?`\u2068${value}\u2069`:value;
+  });
 }
 export function meritTitle(key, locale) {
-  const name = meritNames[key]?.[locale === 'en' ? 1 : 0] ?? key;
+  const localized=localizedMerit(key,locale);if(localized)return localized;
+  const name = meritNames[key]?.[locale.startsWith('zh') ? 0 : 1] ?? key;
   if (locale !== 'zh-TW') return name;
   const characters = {
     装: '裝',

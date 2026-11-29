@@ -4,6 +4,7 @@
 // the same origin across launches so the game's localStorage save survives.
 import 'dart:async';
 import 'dart:io';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -101,6 +102,35 @@ class CozyDaysApp extends StatefulWidget {
 
 class _CozyDaysAppState extends State<CozyDaysApp> with WidgetsBindingObserver {
   late final WebViewController _controller;
+  static const _gameCenter=MethodChannel('com.laura.cozydays/game-center');
+  bool _rankingBusy=false;
+
+  Future<void> _handleGameCenter(JavaScriptMessage message) async {
+    String? id;
+    try {
+      final request=jsonDecode(message.message) as Map<String,dynamic>;
+      id=request['id'] as String?;
+      final score=request['score'];
+      if(id==null || id.length>32 || request['action']!='open' || score is! int || score<0 || score>480) return;
+      if(_rankingBusy) { await _rankingReply(id,false,'busy'); return; }
+      _rankingBusy=true;
+      try {
+        await _gameCenter.invokeMethod<void>('open',{'score':score});
+        await _rankingReply(id,true,'ok');
+      } on PlatformException catch(error) {
+        await _rankingReply(id,false,error.code);
+      } finally { _rankingBusy=false; }
+    } catch (_) { if(id!=null) await _rankingReply(id,false,'unavailable'); }
+  }
+
+  Future<void> _rankingReply(String id,bool ok,String code) async {
+    if(!mounted) return;
+    try {
+      await _controller.runJavaScript(
+        "window.dispatchEvent(new CustomEvent('cozy-game-center-result',{detail:${jsonEncode({'id':id,'ok':ok,'code':code})}}));",
+      );
+    } catch (_) { /* A navigation must not break the native shell. */ }
+  }
 
   @override
   void initState() {
@@ -112,8 +142,14 @@ class _CozyDaysAppState extends State<CozyDaysApp> with WidgetsBindingObserver {
     );
     _controller = WebViewController.fromPlatformCreationParams(params)
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..addJavaScriptChannel('CozyGameCenter',onMessageReceived:_handleGameCenter)
       ..setBackgroundColor(_paper)
       ..setNavigationDelegate(NavigationDelegate(
+        onNavigationRequest:(request) {
+          final uri=Uri.tryParse(request.url);
+          return uri?.scheme=='http' && uri?.host=='127.0.0.1' && uri?.port==_port
+            ? NavigationDecision.navigate : NavigationDecision.prevent;
+        },
         onPageFinished: (_) => _controller.runJavaScript(_appFeel),
         onWebResourceError: (error) {
           // iOS may kill the WebContent process in the background (WebGL + many images); reload instead of a white page.

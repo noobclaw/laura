@@ -1,4 +1,4 @@
-import { frameFor,viewTransform,worldToScreen,screenToWorld } from '../src/view.js';
+import { playFrameFor,viewTransform,worldToScreen,screenToWorld } from '../src/view.js';
 import { resolvePose } from '../src/poses.js';
 import React, { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -103,10 +103,23 @@ function Sparks({ bridge, unit = 1 }) {
   });
   return null;
 }
-function PicturePlane({ texture, extent, position = [0, 0, 0], stretch = [1, 1], heading = 0, order = 0 }) {
+// Cool only the lower floor region. Furniture, sprites and hit geometry retain
+// their original colors and coordinates; floor continuation uses the same grade.
+function quietFloorShader(shader) {
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>', `
+    #include <map_fragment>
+    float floorMask = 1.0 - smoothstep(0.58, 0.78, vMapUv.y);
+    float floorLuma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+    vec3 quietWood = mix(diffuseColor.rgb, vec3(floorLuma), 0.68);
+    quietWood *= vec3(0.91, 0.98, 1.08);
+    diffuseColor.rgb = mix(diffuseColor.rgb, quietWood, floorMask);
+  `);
+}
+const floorMaterialProps={onBeforeCompile:quietFloorShader,customProgramCacheKey:()=> 'quiet-floor-v1'};
+function PicturePlane({ texture, extent, position = [0, 0, 0], stretch = [1, 1], heading = 0, order = 0, quietFloor = false, tint = 'white', opacity = 1 }) {
   return <mesh position={position} rotation={[0, 0, heading * Math.PI / 180]} scale={[stretch[0], stretch[1], 1]} renderOrder={order}>
     <planeGeometry args={extent} />
-    <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
+    <meshBasicMaterial map={texture} color={tint} opacity={opacity} transparent depthWrite={false} toneMapped={false} {...(quietFloor?floorMaterialProps:{})} />
   </mesh>;
 }
 function ContactShadows({payload,ids}) {
@@ -149,7 +162,7 @@ function RoomBackdrop({ texture, extent: [width, height] }) {
   });
   return <group ref={room}>
     <FloorContinuation texture={texture} extent={[width, height]} />
-    <PicturePlane texture={texture} extent={[width, height]} position={[0, 0, -2]} order={-1} />
+    <PicturePlane texture={texture} extent={[width, height]} position={[0, 0, -2]} order={-1} quietFloor />
   </group>;
 }
 function FloorContinuation({ texture, extent: [width, height] }) {
@@ -172,7 +185,7 @@ function FloorContinuation({ texture, extent: [width, height] }) {
   });
   return <group ref={planes}>{Array.from({ length: 64 }, (_, index) => <PicturePlane key={index}
     texture={strips[index % 2]} extent={[width * 7, height * .04]}
-    position={[0, -height / 2 - (index + .5) * height * .04, -3]} order={-2} />)}</group>;
+    position={[0, -height / 2 - (index + .5) * height * .04, -3]} order={-2} quietFloor />)}</group>;
 }
 function BoardWorld({ bridge, payload, pictures, state, focusToken }) {
   const { camera, size } = useThree();
@@ -192,6 +205,11 @@ function BoardWorld({ bridge, payload, pictures, state, focusToken }) {
       const raw=payload.stage.specimens[id],form=payload.forms[raw.form],token=resolvePose(raw,form,id);
       const marked = state.promptToken === id || state.scanTokens.includes(id) || focusToken === id;
       return <group key={id}>
+        {/* A silhouette-matched cast shadow separates pale/warm objects from wood.
+            This is 2.5D presentation; it never changes collision or stacking. */}
+        <PicturePlane texture={textures.get(payload.scene.sprites[token.form])} extent={form.extent}
+          position={[token.at[0]+4,token.at[1]-6,id*.01-.001]} stretch={token.stretch} heading={token.heading}
+          order={id-.01} tint="#382d36" opacity={.24} />
         <PicturePlane texture={textures.get(payload.scene.sprites[token.form])} extent={form.extent} position={[...token.at, id * .01]} stretch={token.stretch} heading={token.heading} order={id} />
         {marked && <group position={[...token.at, 8]} rotation={[0, 0, token.heading * Math.PI / 180]} scale={[...token.stretch, 1]}>
           <Line points={[...form.outline, form.outline[0]].map(([x,y]) => [x,y,0])} color={focusToken === id ? '#fff8d4' : '#ffe164'} lineWidth={3} depthTest={false} />
@@ -286,7 +304,7 @@ export function attachPacking(host,{onToss}={}) {
   return { dispose: () => { host.removeEventListener('click',toss);host.removeEventListener('keydown',key);bridge.cleanupGraphics?.(); root.unmount(); }, metrics: () => bridge.metrics };
 }
 export function attachThreeBoard(host, { payload, pictures, currentRound, onPick, label }) {
-  const root = createRoot(host), bridge = { host, sparks: [], zoom: 1, board: true,frame:frameFor(payload),magnification:1,pan:[0,0] };
+  const root = createRoot(host), bridge = { host, sparks: [], zoom: 1, board: true,frame:playFrameFor(payload),magnification:1,pan:[0,0] };
   let focusToken = null;
   const props=canvasProps(host,bridge),camera={position:[0,0,2000],zoom:1,near:.1,far:5000};
   const project = tokenId => {
@@ -310,7 +328,7 @@ export function attachThreeBoard(host, { payload, pictures, currentRound, onPick
   const move=event=>{if(!drag||bridge.magnification===1)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;if(!drag.moved)return;const r=host.getBoundingClientRect(),v=viewTransform(bridge.frame,r.width,r.height,bridge.magnification,bridge.pan);const pan=[bridge.pan[0]-(event.clientX-drag.lastX)/v.zoom,bridge.pan[1]+(event.clientY-drag.lastY)/v.zoom];const bounded=viewTransform(bridge.frame,r.width,r.height,bridge.magnification,pan);bridge.pan=bounded.center.map((x,i)=>x-bridge.frame.center[i]);drag.lastX=event.clientX;drag.lastY=event.clientY;};
   const pointer=event=>{if(!drag)return;const moved=drag.moved;drag=null;if(moved)return;
     const rect=host.getBoundingClientRect(),v=viewTransform(bridge.frame,rect.width,rect.height,bridge.magnification,bridge.pan);
-    onPick(screenToWorld([event.clientX-rect.left,event.clientY-rect.top],v,rect.width,rect.height),12/v.zoom);
+    onPick(screenToWorld([event.clientX-rect.left,event.clientY-rect.top],v,rect.width,rect.height),(event.pointerType==='touch'?22:event.pointerType==='pen'?16:12)/v.zoom);
   };
   const cancel=()=>{drag=null;};
   const keyboard = event => {

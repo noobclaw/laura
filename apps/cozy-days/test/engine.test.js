@@ -50,6 +50,15 @@ test('visible touch selection never redirects a blocked direct hit to another re
   assert.equal(round.takeSignals().at(-1).kind, 'selectionBlocked');
 });
 
+test('finger margin recovers a near miss but keeps exact object identity',()=>{
+  const round=fresh();
+  assert.equal(round.locate([-30,0],12,'visible'),null);
+  assert.equal(round.locate([-30,0],22,'visible'),0);
+  assert.equal(round.locate([40,0],22,'visible'),1);
+  round.dispatch({kind:'pointer',point:[-30,0],radius:22,preference:'visible'});
+  assert.ok(!round.inspect().board.includes(0));
+});
+
 test('a stored token returns to its original stacking position', () => {
   const round = fresh();
   round.dispatch({

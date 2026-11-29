@@ -1,3 +1,5 @@
+import {languageOptions,supportedLocale,directionFor} from './locales/index.js';
+import { createGameCenterBridge,starScore } from '../src/game-center.js';
 import { loadFailureKey } from '../src/load-failure.js';
 import { neighborNoteKey } from '../src/feedback-profile.js';
 import { restoreSavedGame } from '../src/save-recovery.js';
@@ -17,9 +19,6 @@ import { requestLabel, requestPictures, requestExamples } from '../src/requests.
 import {
   meritCatalog
 } from '../src/collections.js?v=0.2.0';
-import {
-  RivalField
-} from '../src/opponents.js';
 import {
   translator,
   meritTitle
@@ -52,18 +51,11 @@ const content = byId('content'),
   modal = byId('modal');
 const SAVE_KEY = 'sorting-playthrough-v1';
 // First launch follows the system language; unsupported languages fall back to English.
-const systemLocale = () => {
-  for (const tag of navigator.languages ?? [navigator.language]) {
-    const lower = String(tag).toLowerCase();
-    if (/^zh-(tw|hk|mo|hant)/.test(lower)) return 'zh-TW';
-    if (lower.startsWith('zh')) return 'zh-CN';
-    if (lower.startsWith('en')) return 'en';
-  }
-  return 'en';
-};
+const systemLocale=()=>supportedLocale(navigator.languages??[navigator.language]);
 let locale = localStorage.getItem('sorting-language') ?? systemLocale();
-if (!['zh-CN', 'zh-TW', 'en'].includes(locale)) locale = systemLocale();
+if (!languageOptions.some(([id])=>id===locale)) locale=systemLocale();
 document.documentElement.lang = locale;
+document.documentElement.dir=directionFor(locale);
 // Set by the iOS/Android shell (apps/cozy-days-ios loads index.html?shell=app).
 const IN_APP_SHELL = new URLSearchParams(location.search).get('shell') === 'app';
 let t = translator(locale),
@@ -174,7 +166,9 @@ function header() {
   byId('lab-link').textContent = t('lab');
   byId('save-status').textContent = t('local');
   byId('language').value = locale;
+  byId('shop').setAttribute('aria-label',t('shop'));byId('settings').setAttribute('aria-label',t('settings'));byId('navigation').setAttribute('aria-label',t('home'));
   document.documentElement.lang = locale;
+document.documentElement.dir=directionFor(locale);
   byId('navigation').replaceChildren(...['home', 'album', 'merits', 'events', 'ranking'].map(name => {
     const node = button('', () => task(async () => {
       await game.save();
@@ -809,31 +803,18 @@ function claimEvent(kind, target) {
     }));
   });
 }
-let rivalModel;
+const gameCenter=createGameCenterBridge();
 async function rankingsScreen() {
-  screenTitle('ranking', 'rankingInfo');
-  if (!rivalModel) {
-    const response = await fetch('./data/opponents.json');
-    if (!response.ok) throw new Error('Opponent data unavailable');
-    rivalModel = new RivalField(await response.json());
-  }
-  const key = 'sorting-rivals-v1',
-    player = game.inspect().player;
-  const existing = localStorage.getItem(key);
-  let record = existing ? JSON.parse(existing) : rivalModel.create(Date.now(), 480);
-  record = rivalModel.advance(record, Date.now(), 480);
-  const table = rivalModel.standings(record, {
-    id: -1,
-    rating: Object.values(player.ratings).reduce((sum, n) => sum + n, 0),
-    at: player.ratingAt ?? Date.now()
-  });
-  localStorage.setItem(key, JSON.stringify(record));
-  const self = table.find(row => row.self),
-    rows = table.slice(0, 20);
-  if (self.rank > 20) rows.push(self);
-  content.append(el('p', 'rank-summary', t('yourRank', {
-    n: self.rank
-  })), standingTable(rows, 'rating'));
+  screenTitle('ranking','gameCenterInfo');
+  const score=starScore(game.inspect().player.ratings);
+  content.append(el('p','rank-summary',t('totalStars',{n:score})));
+  const open=button(t('gameCenterOpen'),async()=>{
+    open.disabled=true;
+    try{await gameCenter.open(score);}catch(error){toast(t(error.message==='notAuthenticated'?'gameCenterSignIn':'gameCenterError'));}
+    finally{open.disabled=!gameCenter.available();}
+  },'primary');
+  open.disabled=!gameCenter.available();content.append(open);
+  content.append(el('p','settings-note',t(gameCenter.available()?'gameCenterConsent':'gameCenterIOS')));
 }
 async function renderCurrent() {
   if (view === 'game' && game.inspect().result && !game.inspect().player.attempt) view = 'result';
@@ -851,12 +832,14 @@ async function renderCurrent() {
 function changeLocale(next) {
   if (uiBusy) {
     byId('language').value = locale;
+  byId('shop').setAttribute('aria-label',t('shop'));byId('settings').setAttribute('aria-label',t('settings'));byId('navigation').setAttribute('aria-label',t('home'));
     return;
   }
   task(async () => {
     const keepSettings = modal.open && modal.dataset.kind === 'settings';
     locale = next;
     document.documentElement.lang = locale;
+document.documentElement.dir=directionFor(locale);
     t = translator(locale);
     localStorage.setItem('sorting-language', locale);
     disposeBoard();
@@ -864,6 +847,7 @@ function changeLocale(next) {
     else if (modal.open) modal.close();
   });
 }
+byId('language').replaceChildren(...languageOptions.map(([value,name])=>{const option=el('option','',name);option.value=value;return option;}));
 byId('language').onchange = () => changeLocale(byId('language').value);
 
 function openShop(kind) {
@@ -904,11 +888,7 @@ function openSettings() {
   const box = byId('modal-content'),
     language = el('select');
   language.setAttribute('aria-label', t('language'));
-  for (const [value, name] of [
-      ['zh-CN', '简体中文'],
-      ['zh-TW', '繁體中文'],
-      ['en', 'English']
-    ]) {
+  for (const [value, name] of languageOptions) {
     const option = el('option', '', name);
     option.value = value;
     language.append(option);

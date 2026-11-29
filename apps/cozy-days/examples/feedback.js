@@ -7,7 +7,10 @@ const audioChannel=createAudioChannel({
   enabled:()=>localStorage.getItem('sorting-sound')!=='off',
   visible:()=>!document.hidden,
 });
-for(const event of ['visibilitychange','pageshow','focus','cozy-resume']){
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)audioChannel.invalidate();else audioChannel.recover();
+});
+for(const event of ['pageshow','focus','cozy-resume']){
   globalThis.addEventListener?.(event,()=>{
     if(document.hidden)audioChannel.invalidate();else audioChannel.recover();
   });

@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {applyAmericanArt,newArt} from '../src/art.js';
 import {balanceStage} from '../src/campaign.js';
 import {SortingSession} from '../src/session.js';
-import {frameFor,viewTransform,worldToScreen,screenToWorld} from '../src/view.js';
+import {playFrameFor,frameFor,viewTransform,worldToScreen,screenToWorld} from '../src/view.js';
 import {composeOutline,containsPoint,moveVertices,rectangularEnvelope} from '../src/spatial.js';
 import { resolvePose } from '../src/poses.js';
 const load=async n=>JSON.parse(await readFile(new URL(`../data/stage-${String(n).padStart(3,'0')}.json`,import.meta.url)));
@@ -89,5 +89,23 @@ test('opening twenty stages remain completable without tools with the new silhou
       assert.notEqual(id,undefined,`Stage ${n}`);game.dispatch({kind:'collect',tokenId:id});
     }
     assert.equal(game.inspect().phase,'done',`Stage ${n}`);
+  }
+});
+
+test('tighter camera keeps every sprite and input projection inside the phone view',async()=>{
+  for(let n=1;n<=160;n++){
+    const p=applyAmericanArt(balanceStage(await load(n),n)),before=JSON.stringify(p.stage),frame=playFrameFor(p);
+    for(const [width,height]of [[320,450],[390,600],[430,750]]){
+      const view=viewTransform(frame,width,height);
+      for(const [id,raw]of p.stage.specimens.entries()){
+        const form=p.forms[raw.form],pose=resolvePose(raw,form,id),box=rectangularEnvelope(form.extent,pose);
+        for(const point of [[box.left,box.bottom],[box.right,box.top]]){
+          const screen=worldToScreen(point,view,width,height),back=screenToWorld(screen,view,width,height);
+          assert.ok(screen[0]>=0&&screen[0]<=width&&screen[1]>=0&&screen[1]<=height,`stage ${n}`);
+          assert.ok(Math.abs(back[0]-point[0])<1e-8&&Math.abs(back[1]-point[1])<1e-8);
+        }
+      }
+    }
+    assert.equal(JSON.stringify(p.stage),before);
   }
 });
