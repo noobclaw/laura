@@ -105,6 +105,6 @@ struct LibrarySnapshot: Codable {
 
 /// Placeholders shown when tags and folders give no name.
 enum Unknown {
-    static let artist = "Unknown Artist"
-    static let album = "Unknown Album"
+    static var artist: String { String(localized: "Unknown Artist", bundle: .l10n) }
+    static var album: String { String(localized: "Unknown Album", bundle: .l10n) }
 }

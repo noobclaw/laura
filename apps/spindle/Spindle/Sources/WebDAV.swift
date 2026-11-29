@@ -62,6 +62,7 @@ enum SourceError: Error, Equatable, LocalizedError {
              NSURLErrorServerCertificateHasBadDate, NSURLErrorServerCertificateNotYetValid, NSURLErrorSecureConnectionFailed:
             return .untrustedCertificate
         case NSURLErrorBadURL, NSURLErrorUnsupportedURL: return .badAddress
+        case NSURLErrorUserCancelledAuthentication, NSURLErrorUserAuthenticationRequired: return .unauthorized
         default:
             // The local-network prompt was declined: iOS reports it as "not connected" with this extra key.
             if let reason = ns.userInfo["_NSURLErrorNWPathKey"] as? String, reason.contains("local network") { return .localNetworkDenied }
@@ -258,11 +259,30 @@ final class WebDAVClient: NSObject, URLSessionTaskDelegate, @unchecked Sendable 
             return
         }
         guard let credential, challenge.previousFailureCount == 0 else {
-            completionHandler(.cancelAuthenticationChallenge, nil)
+            // Wrong or missing password: drop any stored one and let the 401 come back,
+            // so the user sees "rejected the user name or password", not "cancelled".
+            WebDAVClient.forgetCredentials(for: challenge.protectionSpace)
+            completionHandler(.rejectProtectionSpace, nil)
             return
         }
         // Register for the exact protection space so AVPlayer's own requests authenticate too.
         URLCredentialStorage.shared.setDefaultCredential(credential, for: challenge.protectionSpace)
         completionHandler(.useCredential, credential)
+    }
+
+    // MARK: Stored credentials
+
+    static func forgetCredentials(for space: URLProtectionSpace) {
+        let store = URLCredentialStorage.shared
+        for c in store.credentials(for: space)?.values ?? [:].values { store.remove(c, for: space) }
+    }
+
+    /// Removes every credential iOS stored for this server (called when a source is removed or its sign-in changes).
+    static func forgetCredentials(forServer base: URL) {
+        let store = URLCredentialStorage.shared
+        for (space, _) in store.allCredentials where space.host == base.host
+            && (space.port == (base.port ?? (base.scheme == "https" ? 443 : 80))) {
+            forgetCredentials(for: space)
+        }
     }
 }

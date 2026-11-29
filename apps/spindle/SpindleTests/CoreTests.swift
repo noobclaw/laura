@@ -77,6 +77,20 @@ final class CoreTests: XCTestCase {
         XCTAssertNotNil(SourceError.badAddress.errorDescription)
     }
 
+    func test_TC_SRC_05_wrongPasswordIsNotCancelled() {
+        // A rejected challenge must read as a sign-in problem, never as "cancelled".
+        XCTAssertEqual(SourceError.from(NSError(domain: NSURLErrorDomain, code: NSURLErrorUserCancelledAuthentication)), .unauthorized)
+        XCTAssertEqual(SourceError.from(NSError(domain: NSURLErrorDomain, code: NSURLErrorUserAuthenticationRequired)), .unauthorized)
+    }
+
+    func test_TC_PLY_06_networkFailurePausesInsteadOfSkipping() {
+        let wrapped = NSError(domain: AVFoundationErrorDomain, code: -11800,
+                              userInfo: [NSUnderlyingErrorKey: NSError(domain: NSURLErrorDomain, code: NSURLErrorNetworkConnectionLost)])
+        XCTAssertTrue(PlayerEngine.isNetworkFailure(wrapped))
+        XCTAssertEqual(SourceError.from(PlayerEngine.underlying(wrapped)), .offline)
+        XCTAssertFalse(PlayerEngine.isNetworkFailure(NSError(domain: AVFoundationErrorDomain, code: -11828)))
+    }
+
     func test_TC_SRC_05_TC_ERR_01_mapsErrors() {
         XCTAssertEqual(SourceError.from(status: 401), .unauthorized)
         XCTAssertEqual(SourceError.from(status: 403), .forbidden)

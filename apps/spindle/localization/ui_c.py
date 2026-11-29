@@ -78,4 +78,8 @@ T = {
  "Spindle sichert die erstellte Teilen-Karte in deiner Fotomediathek.", "Spindle enregistre la carte de partage créée dans votre photothèque.",
  "Spindle guarda la tarjeta para compartir en tu fototeca.", "O Spindle salva o cartão de compartilhamento na sua fototeca.",
  "Spindle salva la scheda di condivisione nella libreria foto."],
+"Unknown Artist": ["未知演出者", "未知艺人", "不明なアーティスト", "알 수 없는 아티스트", "Unbekannter Interpret", "Artiste inconnu", "Artista desconocido", "Artista desconhecido", "Artista sconosciuto"],
+"Unknown Album": ["未知專輯", "未知专辑", "不明なアルバム", "알 수 없는 앨범", "Unbekanntes Album", "Album inconnu", "Álbum desconocido", "Álbum desconhecido", "Album sconosciuto"],
+"Update sign-in": ["更新登入資料", "更新登录信息", "サインイン情報を更新", "로그인 정보 업데이트", "Anmeldung ändern", "Modifier l’identification", "Actualizar inicio de sesión", "Atualizar login", "Aggiorna accesso"],
+"Your songs, playlists and downloads stay as they are.": ["你的歌曲、播放清單和下載都會保留。", "你的歌曲、播放列表和下载都会保留。", "曲、プレイリスト、ダウンロードはそのまま残ります。", "노래, 재생목록, 다운로드는 그대로 유지됩니다.", "Deine Titel, Playlists und Downloads bleiben erhalten.", "Vos morceaux, playlists et téléchargements sont conservés.", "Tus canciones, listas y descargas se conservan.", "Suas músicas, playlists e downloads continuam como estão.", "Brani, playlist e download restano come sono."],
 }

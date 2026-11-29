@@ -34,12 +34,21 @@ final class PlayerEngine {
     @ObservationIgnored private var wantsToPlay = false
     @ObservationIgnored private var sessionReady = false
     @ObservationIgnored private var skipsInARow = 0
+    @ObservationIgnored private var watchTimer: Timer?
+    @ObservationIgnored private var fadeTask: Task<Void, Never>?
 
     init() {
         player.automaticallyWaitsToMinimizeStalling = true
         timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
+        // The time observer follows the item's clock, which stops while a stream is stuck,
+        // so the stall watchdog and sleep timer run on their own wall-clock timer.
+        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.watch() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        watchTimer = timer
         let nc = NotificationCenter.default
         nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
             let info = n.userInfo
@@ -70,6 +79,7 @@ final class PlayerEngine {
 
     func resume() {
         guard queue.current != nil else { return }
+        cancelFade()
         activateSession()
         wantsToPlay = true
         if player.currentItem == nil { load(queue.current, at: currentTime, autoplay: true); return }
@@ -154,9 +164,10 @@ final class PlayerEngine {
 
     // MARK: Loading
 
-    private func load(_ track: Track?, at time: Double, autoplay: Bool) {
+    private func load(_ track: Track?, at time: Double, autoplay: Bool, isReconnect: Bool = false) {
         guard let track else { stop(); return }
-        watchdog.trackChanged()
+        // Reconnects keep the retry count, so a song that keeps stalling is eventually skipped.
+        if !isReconnect { watchdog.trackChanged() }
         currentTime = time
         duration = track.duration ?? 0
         guard track.isPlayable, let url = resolveURL(track) else {
@@ -207,7 +218,7 @@ final class PlayerEngine {
                         if secs.isFinite && secs > 0 { self.duration = secs }
                         self.updateNowPlaying()
                     } else if failed {
-                        self.skipUnplayable()
+                        self.itemFailed(item.error)
                     }
                 }
             }
@@ -230,8 +241,31 @@ final class PlayerEngine {
         guard let t = queue.current else { return }
         let at = currentTime
         status = .reconnecting
-        load(t, at: at, autoplay: true)
+        load(t, at: at, autoplay: true, isReconnect: true)
         status = .reconnecting
+    }
+
+    /// A network failure pauses with the reason; only a file iOS can't decode is skipped.
+    private func itemFailed(_ error: Error?) {
+        if let error, PlayerEngine.isNetworkFailure(error) {
+            wantsToPlay = false
+            player.pause()
+            status = .paused
+            notice = SourceError.from(PlayerEngine.underlying(error)).errorDescription
+            updateNowPlaying()
+        } else {
+            skipUnplayable()
+        }
+    }
+
+    nonisolated static func underlying(_ error: Error) -> Error {
+        let ns = error as NSError
+        if ns.domain == NSURLErrorDomain { return ns }
+        return (ns.userInfo[NSUnderlyingErrorKey] as? NSError).map(underlying) ?? ns
+    }
+
+    nonisolated static func isNetworkFailure(_ error: Error) -> Bool {
+        (underlying(error) as NSError).domain == NSURLErrorDomain
     }
 
     private func tick() {
@@ -245,6 +279,9 @@ final class PlayerEngine {
             default: break
             }
         }
+    }
+
+    private func watch() {
         let waiting = player.timeControlStatus == .waitingToPlayAtSpecifiedRate
         switch watchdog.update(waiting: waiting, wantsToPlay: wantsToPlay, now: Date()) {
         case .wait: break
@@ -258,14 +295,23 @@ final class PlayerEngine {
 
     private func fadeOutAndPause() {
         sleep = .off
-        Task { @MainActor in
+        fadeTask?.cancel()
+        fadeTask = Task { @MainActor in
             for step in stride(from: 1.0, through: 0.0, by: -0.1) {
                 player.volume = Float(step)
                 try? await Task.sleep(nanoseconds: 300_000_000)
+                if Task.isCancelled { return }
             }
             pause()
             player.volume = 1
         }
+    }
+
+    /// Pressing play during the fade keeps playing at full volume.
+    private func cancelFade() {
+        fadeTask?.cancel()
+        fadeTask = nil
+        player.volume = 1
     }
 
     // MARK: Audio session
@@ -284,6 +330,7 @@ final class PlayerEngine {
         switch type {
         case .began:
             if wantsToPlay { status = .paused }
+            updateNowPlaying()
         case .ended:
             let opts = AVAudioSession.InterruptionOptions(rawValue: info?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
             if AudioSessionPolicy.shouldResume(after: opts, wasPlaying: wantsToPlay) {

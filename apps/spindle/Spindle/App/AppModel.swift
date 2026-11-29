@@ -113,6 +113,17 @@ final class AppModel {
         }
     }
 
+    /// New user name / password for a WebDAV source; keeps its songs, playlists and downloads.
+    func updateSignIn(_ s: SourceConfig, username: String, password: String) {
+        var updated = s
+        updated.username = username
+        library.updateSource(updated)
+        _ = Keychain.setPassword(password, for: s.id)
+        if let a = s.address, let url = URL(string: a) { WebDAVClient.forgetCredentials(forServer: url) }
+        clients[s.id] = nil
+        scan(updated)
+    }
+
     func removeSource(_ s: SourceConfig) {
         scanTasks[s.id]?.cancel()
         scanTasks[s.id] = nil
@@ -120,6 +131,7 @@ final class AppModel {
         player.removeTracks(of: s.id)
         library.removeSource(s.id)
         Keychain.remove(for: s.id)
+        if let a = s.address, let url = URL(string: a) { WebDAVClient.forgetCredentials(forServer: url) }
         clients[s.id] = nil
         if let root = folderRoots.removeValue(forKey: s.id) { root.stopAccessingSecurityScopedResource() }
         if s.kind == .demo { UserDefaults.standard.set(true, forKey: "demo.removed") }
@@ -136,9 +148,16 @@ final class AppModel {
     private func openSource(_ s: SourceConfig) {
         switch s.kind {
         case .folder:
-            if folderRoots[s.id] == nil, let b = s.bookmark, let url = FolderSource.resolve(b) {
+            if folderRoots[s.id] == nil, let b = s.bookmark, let resolved = FolderSource.resolve(b) {
+                let url = resolved.0, stale = resolved.stale
                 _ = url.startAccessingSecurityScopedResource()
                 folderRoots[s.id] = url
+                // A moved or renamed folder still resolves; save a fresh bookmark so it keeps working.
+                if stale, let fresh = try? FolderSource.bookmark(for: url) {
+                    var updated = s
+                    updated.bookmark = fresh
+                    library.updateSource(updated)
+                }
             }
         case .webdav: _ = client(for: s)
         case .demo: break
@@ -168,6 +187,8 @@ final class AppModel {
 
     func scan(_ s: SourceConfig) {
         scanTasks[s.id]?.cancel()
+        // "Scan again" also retries a folder that couldn't be opened at launch (e.g. SMB not mounted yet).
+        openSource(s)
         library.scanStates[s.id] = .scanning(found: 0)
         scanTasks[s.id] = Task { [weak self] in
             guard let self else { return }

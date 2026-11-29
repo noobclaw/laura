@@ -99,6 +99,10 @@ struct SourceDetailView: View {
                     SourceRow(source: s)
                     if let a = s.address { LabeledContent("Address") { Text(verbatim: a).font(Theme.mono).lineLimit(1) } }
                     if let u = s.username, !u.isEmpty { LabeledContent("User") { Text(verbatim: u) } }
+                    if s.kind == .webdav {
+                        NavigationLink { EditSignInView(source: s) } label: { Label("Update sign-in", systemImage: "key") }
+                            .accessibilityIdentifier("source-signin")
+                    }
                     if let d = s.lastScan { LabeledContent("Last scan") { Text(d, style: .relative) } }
                     Button { model.scan(s) } label: { Label("Scan again", systemImage: "arrow.clockwise") }
                         .disabled(model.library.scanStates[s.id]?.isBusy == true)
@@ -139,6 +143,83 @@ struct SourceDetailView: View {
             }
         } else {
             Text("This source was removed.").foregroundStyle(Theme.sub)
+        }
+    }
+}
+
+/// Changes the user name or password of a WebDAV source without losing its songs, playlists or downloads.
+struct EditSignInView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let source: SourceConfig
+    @State private var user = ""
+    @State private var password = ""
+    @State private var testing = false
+    @State private var result: String?
+    @State private var resultOK = false
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("User name", text: $user).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .textContentType(.username)
+                SecureField("Password", text: $password).textContentType(.password)
+                    .accessibilityIdentifier("signin-password")
+            } footer: {
+                Text("Your songs, playlists and downloads stay as they are.")
+            }
+            Section {
+                Button {
+                    test()
+                } label: {
+                    HStack {
+                        Text("Test connection")
+                        Spacer()
+                        if testing { ProgressView() }
+                    }
+                }
+                .disabled(testing)
+                if let result {
+                    Label { Text(verbatim: result) } icon: {
+                        Image(systemName: resultOK ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                            .foregroundStyle(resultOK ? Theme.accent : Theme.signal)
+                    }
+                    .font(.subheadline)
+                }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Theme.bg.ignoresSafeArea())
+        .navigationTitle(Text("Update sign-in"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { user = source.username ?? "" }
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") {
+                    model.updateSignIn(source, username: user, password: password)
+                    Haptics.success()
+                    dismiss()
+                }
+                .accessibilityIdentifier("signin-save")
+            }
+        }
+    }
+
+    private func test() {
+        guard let a = source.address, let url = URL(string: a) else { return }
+        testing = true
+        result = nil
+        Task {
+            let r = await AppModel.testConnection(address: url, username: user, password: password)
+            testing = false
+            switch r {
+            case .success(let (folders, files)):
+                resultOK = true
+                result = String(localized: "Connected. Found \(folders) folders and \(files) songs at the top level.", bundle: .l10n)
+            case .failure(let e):
+                resultOK = false
+                result = e.errorDescription
+            }
         }
     }
 }

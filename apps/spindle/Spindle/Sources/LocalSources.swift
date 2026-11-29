@@ -18,8 +18,17 @@ enum AppPaths {
     static var library: URL { root.appendingPathComponent("library.json") }
     static var libraryBackup: URL { root.appendingPathComponent("library.backup.json") }
     static var artwork: URL { dir("Artwork") }
-    static var offline: URL { dir("Offline") }
-    static var demo: URL { dir("Demo") }
+    /// Downloads and the demo songs can be fetched or generated again, so they stay out of iCloud backups.
+    static var offline: URL { excludedFromBackup(dir("Offline")) }
+    static var demo: URL { excludedFromBackup(dir("Demo")) }
+
+    private static func excludedFromBackup(_ url: URL) -> URL {
+        var u = url
+        var v = URLResourceValues()
+        v.isExcludedFromBackup = true
+        try? u.setResourceValues(v)
+        return url
+    }
 }
 
 /// A folder the user picked in the Files sheet (local, iCloud, or an SMB server connected in Files).
@@ -32,9 +41,10 @@ enum FolderSource {
         return try url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
     }
 
-    static func resolve(_ bookmark: Data) -> URL? {
+    static func resolve(_ bookmark: Data) -> (URL, stale: Bool)? {
         var stale = false
-        return try? URL(resolvingBookmarkData: bookmark, options: [], relativeTo: nil, bookmarkDataIsStale: &stale)
+        guard let url = try? URL(resolvingBookmarkData: bookmark, options: [], relativeTo: nil, bookmarkDataIsStale: &stale) else { return nil }
+        return (url, stale)
     }
 
     /// Recursively lists music files under `root` (caller holds security-scoped access).
