@@ -489,7 +489,7 @@ final class CoreTests: XCTestCase {
         let titles = reasons.map(\.headline)
         XCTAssertTrue(titles.allSatisfy { !$0.isEmpty })
         XCTAssertEqual(Set(titles).count, reasons.count, "each entry point says why the sheet opened")
-        XCTAssertEqual(ProStore.productID, "com.noobclaw.spindle.pro_unlock")
+        XCTAssertEqual(ProStore.productID, "com.laura.spindle.pro_unlock")
     }
 
     func gate(installedDaysAgo: Double, songs: Int = 0, scan: Int = 0, lastAskedDaysAgo: Double? = nil, now: Date) -> ReviewGate {

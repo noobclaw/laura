@@ -22,7 +22,7 @@ enum ProReason: String, Identifiable {
 @MainActor
 @Observable
 final class ProStore {
-    static let productID = "com.noobclaw.spindle.pro_unlock"
+    static let productID = "com.laura.spindle.pro_unlock"
 
     private(set) var product: Product?
     private(set) var isPro: Bool

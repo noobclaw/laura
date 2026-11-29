@@ -3,7 +3,7 @@ import Security
 
 /// Source passwords live only here (never in the library file or UserDefaults).
 enum Keychain {
-    private static let service = "com.noobclaw.spindle.source"
+    private static let service = "com.laura.spindle.source"
 
     @discardableResult
     static func setPassword(_ password: String, for id: UUID) -> OSStatus {

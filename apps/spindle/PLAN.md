@@ -1,6 +1,6 @@
 # Spindle — PLAN（tool-app-sop 统一模板）
 
-> 状态：🟢在做（M1）　路线：原生 SwiftUI（iOS 17+，只 iPhone 竖屏）　Bundle：`com.noobclaw.spindle`
+> 状态：🟢在做（M1）　路线：原生 SwiftUI（iOS 17+，只 iPhone 竖屏）　Bundle：`com.laura.spindle`
 > 链接：[TEARDOWN-nas-music.md](TEARDOWN-nas-music.md) · [TEST-CASES.md](TEST-CASES.md) · [ACCEPTANCE.md](ACCEPTANCE.md)
 > 立项：用户 2026-11-28 点名开工（「直接开工吧，不用验证了」）→ 按 `08` 规则不退回挑刺关，第 13 节补评分并写明风险。
 
@@ -147,7 +147,7 @@ DS audio 能连但难用（★2.71），DS Music 免费但只有 3 种语言，E
 | 后台音频 `UIBackgroundModes: audio` | — | — | — |
 
 ## 10. 变现
-- 免费 + **Spindle Pro 一次买断 $9.99**（`com.noobclaw.spindle.pro_unlock`，非消耗型，家人共享）。
+- 免费 + **Spindle Pro 一次买断 $9.99**（`com.laura.spindle.pro_unlock`，非消耗型，家人共享）。
 - 依据：CloudBeats $9.99、MusicStreamer €9.99、play:Sub $4.99、Evermusic 终身 $29.99；DS audio / DS Music 免费，所以免费层必须真能用（1 个来源完整可用）。
 - 免费额度：来源 1 个（示范不算；删除来源后额度回来）；歌单 2 个；离线 20 首（按「已下载完成的歌曲数」计，失败不计，删除离线文件后额度回来）。
 - 付费墙按铁律 4，入口：加第 2 个来源、建第 3 个歌单、第 21 首离线、睡眠定时、设置里的 Pro 卡片。
