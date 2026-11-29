@@ -54,7 +54,7 @@ jobs:
             echo "Fonts already cover all strings."
           else
             git commit -m "lantern-bay: re-subset bundled fonts for current strings [skip ci]"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
           echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   godot-tests:
@@ -94,7 +94,7 @@ jobs:
             rm qa/results/claude/movie/feel.avi
           fi
       - name: Commit downscaled review evidence to the QA branch
-        if: always()
+        if: always() && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[evidence]'))
         run: |
           root=apps/lantern-bay/qa; out=$root/evidence/claude-r2; mkdir -p "$out"
           for src in $root/results/claude/*.png $root/results/expansion/*.png $root/results/claude/movie/*.png; do
