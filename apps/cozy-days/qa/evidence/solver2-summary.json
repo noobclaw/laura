@@ -1,0 +1,1122 @@
+{
+"1": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 4
+},
+"2": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 6
+},
+"3": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 7
+},
+"4": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 10
+},
+"5": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 9
+},
+"6": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 11
+},
+"7": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 12
+},
+"8": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 13
+},
+"9": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 11
+},
+"10": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 16
+},
+"11": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 14
+},
+"12": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 16
+},
+"13": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 17
+},
+"14": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 14
+},
+"15": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 19
+},
+"16": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 21
+},
+"17": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 20
+},
+"18": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 25
+},
+"19": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 25
+},
+"20": {
+"result": "solved",
+"method": "dfs",
+"stashes": 0,
+"bestOrdersDone": 0,
+"orders": 28
+},
+"21": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 4,
+"orders": 36
+},
+"22": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 1,
+"orders": 37
+},
+"23": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 1,
+"orders": 40
+},
+"24": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 1,
+"orders": 41
+},
+"25": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 1,
+"orders": 37
+},
+"26": {
+"result": "solved",
+"method": "beam",
+"stashes": 8,
+"bestOrdersDone": 36,
+"orders": 43
+},
+"27": {
+"result": "solved",
+"method": "beam",
+"stashes": 4,
+"bestOrdersDone": 53,
+"orders": 58
+},
+"28": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 18,
+"orders": 56
+},
+"29": {
+"result": "solved",
+"method": "dfs",
+"stashes": 26,
+"bestOrdersDone": 30,
+"orders": 41
+},
+"30": {
+"result": "solved",
+"method": "beam",
+"stashes": 6,
+"bestOrdersDone": 17,
+"orders": 45
+},
+"31": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 19,
+"orders": 52
+},
+"32": {
+"result": "solved",
+"method": "dfs",
+"stashes": 26,
+"bestOrdersDone": 28,
+"orders": 38
+},
+"33": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 1,
+"orders": 56
+},
+"34": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 0,
+"orders": 48
+},
+"35": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 2,
+"orders": 63
+},
+"36": {
+"result": "solved",
+"method": "dfs",
+"stashes": 58,
+"bestOrdersDone": 37,
+"orders": 40
+},
+"37": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 13,
+"orders": 45
+},
+"38": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 5,
+"orders": 41
+},
+"39": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 3,
+"orders": 45
+},
+"40": {
+"result": "solved",
+"method": "dfs",
+"stashes": 15,
+"bestOrdersDone": 33,
+"orders": 39
+},
+"41": {
+"result": "solved",
+"method": "dfs",
+"stashes": 7,
+"bestOrdersDone": 23,
+"orders": 35
+},
+"42": {
+"result": "solved",
+"method": "dfs",
+"stashes": 23,
+"bestOrdersDone": 24,
+"orders": 39
+},
+"43": {
+"result": "solved",
+"method": "dfs",
+"stashes": 18,
+"bestOrdersDone": 27,
+"orders": 34
+},
+"44": {
+"result": "solved",
+"method": "dfs",
+"stashes": 34,
+"bestOrdersDone": 32,
+"orders": 35
+},
+"45": {
+"result": "solved",
+"method": "dfs",
+"stashes": 28,
+"bestOrdersDone": 35,
+"orders": 39
+},
+"46": {
+"result": "solved",
+"method": "dfs",
+"stashes": 11,
+"bestOrdersDone": 28,
+"orders": 38
+},
+"47": {
+"result": "solved",
+"method": "dfs",
+"stashes": 33,
+"bestOrdersDone": 32,
+"orders": 38
+},
+"48": {
+"result": "solved",
+"method": "dfs",
+"stashes": 24,
+"bestOrdersDone": 30,
+"orders": 41
+},
+"49": {
+"result": "solved",
+"method": "dfs",
+"stashes": 28,
+"bestOrdersDone": 35,
+"orders": 40
+},
+"50": {
+"result": "solved",
+"method": "dfs",
+"stashes": 14,
+"bestOrdersDone": 33,
+"orders": 39
+},
+"51": {
+"result": "solved",
+"method": "dfs",
+"stashes": 12,
+"bestOrdersDone": 23,
+"orders": 35
+},
+"52": {
+"result": "solved",
+"method": "dfs",
+"stashes": 20,
+"bestOrdersDone": 24,
+"orders": 39
+},
+"53": {
+"result": "solved",
+"method": "dfs",
+"stashes": 18,
+"bestOrdersDone": 27,
+"orders": 34
+},
+"54": {
+"result": "solved",
+"method": "dfs",
+"stashes": 36,
+"bestOrdersDone": 32,
+"orders": 35
+},
+"55": {
+"result": "solved",
+"method": "dfs",
+"stashes": 29,
+"bestOrdersDone": 35,
+"orders": 39
+},
+"56": {
+"result": "solved",
+"method": "dfs",
+"stashes": 14,
+"bestOrdersDone": 29,
+"orders": 38
+},
+"57": {
+"result": "solved",
+"method": "dfs",
+"stashes": 46,
+"bestOrdersDone": 32,
+"orders": 38
+},
+"58": {
+"result": "solved",
+"method": "dfs",
+"stashes": 26,
+"bestOrdersDone": 30,
+"orders": 41
+},
+"59": {
+"result": "solved",
+"method": "dfs",
+"stashes": 28,
+"bestOrdersDone": 35,
+"orders": 40
+},
+"60": {
+"result": "solved",
+"method": "beam",
+"stashes": 13,
+"bestOrdersDone": 52,
+"orders": 57
+},
+"61": {
+"result": "solved",
+"method": "beam",
+"stashes": 7,
+"bestOrdersDone": 19,
+"orders": 45
+},
+"62": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 21,
+"orders": 52
+},
+"63": {
+"result": "solved",
+"method": "beam",
+"stashes": 8,
+"bestOrdersDone": 36,
+"orders": 43
+},
+"64": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 17,
+"orders": 49
+},
+"65": {
+"result": "solved",
+"method": "beam",
+"stashes": 4,
+"bestOrdersDone": 53,
+"orders": 58
+},
+"66": {
+"result": "solved",
+"method": "beam",
+"stashes": 7,
+"bestOrdersDone": 32,
+"orders": 48
+},
+"67": {
+"result": "solved",
+"method": "beam",
+"stashes": 12,
+"bestOrdersDone": 40,
+"orders": 51
+},
+"68": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 18,
+"orders": 56
+},
+"69": {
+"result": "solved",
+"method": "beam",
+"stashes": 12,
+"bestOrdersDone": 52,
+"orders": 57
+},
+"70": {
+"result": "solved",
+"method": "beam",
+"stashes": 6,
+"bestOrdersDone": 17,
+"orders": 45
+},
+"71": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 19,
+"orders": 52
+},
+"72": {
+"result": "solved",
+"method": "dfs",
+"stashes": 37,
+"bestOrdersDone": 36,
+"orders": 43
+},
+"73": {
+"result": "solved",
+"method": "beam",
+"stashes": 11,
+"bestOrdersDone": 42,
+"orders": 49
+},
+"74": {
+"result": "solved",
+"method": "beam",
+"stashes": 5,
+"bestOrdersDone": 53,
+"orders": 58
+},
+"75": {
+"result": "solved",
+"method": "beam",
+"stashes": 7,
+"bestOrdersDone": 32,
+"orders": 48
+},
+"76": {
+"result": "solved",
+"method": "dfs",
+"stashes": 41,
+"bestOrdersDone": 40,
+"orders": 51
+},
+"77": {
+"result": "solved",
+"method": "beam",
+"stashes": 12,
+"bestOrdersDone": 37,
+"orders": 56
+},
+"78": {
+"result": "solved",
+"method": "dfs",
+"stashes": 23,
+"bestOrdersDone": 28,
+"orders": 31
+},
+"79": {
+"result": "solved",
+"method": "dfs",
+"stashes": 21,
+"bestOrdersDone": 32,
+"orders": 42
+},
+"80": {
+"result": "solved",
+"method": "dfs",
+"stashes": 20,
+"bestOrdersDone": 27,
+"orders": 41
+},
+"81": {
+"result": "solved",
+"method": "dfs",
+"stashes": 33,
+"bestOrdersDone": 29,
+"orders": 38
+},
+"82": {
+"result": "solved",
+"method": "dfs",
+"stashes": 10,
+"bestOrdersDone": 30,
+"orders": 34
+},
+"83": {
+"result": "solved",
+"method": "dfs",
+"stashes": 29,
+"bestOrdersDone": 24,
+"orders": 35
+},
+"84": {
+"result": "solved",
+"method": "dfs",
+"stashes": 26,
+"bestOrdersDone": 28,
+"orders": 38
+},
+"85": {
+"result": "solved",
+"method": "dfs",
+"stashes": 9,
+"bestOrdersDone": 21,
+"orders": 37
+},
+"86": {
+"result": "solved",
+"method": "dfs",
+"stashes": 17,
+"bestOrdersDone": 31,
+"orders": 40
+},
+"87": {
+"result": "solved",
+"method": "dfs",
+"stashes": 12,
+"bestOrdersDone": 20,
+"orders": 41
+},
+"88": {
+"result": "solved",
+"method": "dfs",
+"stashes": 23,
+"bestOrdersDone": 32,
+"orders": 38
+},
+"89": {
+"result": "solved",
+"method": "dfs",
+"stashes": 9,
+"bestOrdersDone": 27,
+"orders": 34
+},
+"90": {
+"result": "solved",
+"method": "dfs",
+"stashes": 18,
+"bestOrdersDone": 24,
+"orders": 37
+},
+"91": {
+"result": "solved",
+"method": "dfs",
+"stashes": 25,
+"bestOrdersDone": 28,
+"orders": 39
+},
+"92": {
+"result": "solved",
+"method": "dfs",
+"stashes": 19,
+"bestOrdersDone": 26,
+"orders": 39
+},
+"93": {
+"result": "solved",
+"method": "dfs",
+"stashes": 14,
+"bestOrdersDone": 18,
+"orders": 41
+},
+"94": {
+"result": "solved",
+"method": "dfs",
+"stashes": 32,
+"bestOrdersDone": 31,
+"orders": 36
+},
+"95": {
+"result": "solved",
+"method": "dfs",
+"stashes": 22,
+"bestOrdersDone": 21,
+"orders": 36
+},
+"96": {
+"result": "solved",
+"method": "dfs",
+"stashes": 19,
+"bestOrdersDone": 34,
+"orders": 38
+},
+"97": {
+"result": "solved",
+"method": "dfs",
+"stashes": 12,
+"bestOrdersDone": 34,
+"orders": 39
+},
+"98": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 8,
+"orders": 34
+},
+"99": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 18,
+"orders": 40
+},
+"100": {
+"result": "solved",
+"method": "dfs",
+"stashes": 33,
+"bestOrdersDone": 38,
+"orders": 42
+},
+"101": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 8,
+"orders": 39
+},
+"102": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 5,
+"orders": 37
+},
+"103": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 4,
+"orders": 38
+},
+"104": {
+"result": "solved",
+"method": "dfs",
+"stashes": 17,
+"bestOrdersDone": 31,
+"orders": 40
+},
+"105": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 8,
+"orders": 38
+},
+"106": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 0,
+"orders": 40
+},
+"107": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 0,
+"orders": 45
+},
+"108": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 0,
+"orders": 41
+},
+"109": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 0,
+"orders": 38
+},
+"110": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 2,
+"orders": 39
+},
+"111": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 8,
+"orders": 53
+},
+"112": {
+"result": "solved",
+"method": "beam",
+"stashes": 6,
+"bestOrdersDone": 15,
+"orders": 36
+},
+"113": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 13,
+"orders": 83
+},
+"114": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 13,
+"orders": 82
+},
+"115": {
+"result": "solved",
+"method": "dfs",
+"stashes": 31,
+"bestOrdersDone": 34,
+"orders": 38
+},
+"116": {
+"result": "solved",
+"method": "dfs",
+"stashes": 20,
+"bestOrdersDone": 34,
+"orders": 39
+},
+"117": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 61,
+"orders": 81
+},
+"118": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 19,
+"orders": 89
+},
+"119": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 13,
+"orders": 85
+},
+"120": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 20,
+"orders": 70
+},
+"121": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 2,
+"orders": 39
+},
+"122": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 22,
+"orders": 93
+},
+"123": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 20,
+"orders": 70
+},
+"124": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 13,
+"orders": 83
+},
+"125": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 25,
+"orders": 82
+},
+"126": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 2,
+"orders": 39
+},
+"127": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 11,
+"orders": 66
+},
+"128": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 62,
+"orders": 81
+},
+"129": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 9,
+"orders": 79
+},
+"130": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 13,
+"orders": 85
+},
+"131": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 15,
+"orders": 70
+},
+"132": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 2,
+"orders": 39
+},
+"133": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 18,
+"orders": 93
+},
+"134": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 1,
+"orders": 82
+},
+"135": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 5,
+"orders": 50
+},
+"136": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 6,
+"orders": 37
+},
+"137": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 39,
+"orders": 83
+},
+"138": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 7,
+"orders": 70
+},
+"139": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 8,
+"orders": 61
+},
+"140": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 11,
+"orders": 66
+},
+"141": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 4,
+"orders": 67
+},
+"142": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 11,
+"orders": 57
+},
+"143": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 5,
+"orders": 77
+},
+"144": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 7,
+"orders": 54
+},
+"145": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 1,
+"orders": 54
+},
+"146": {
+"result": "solved",
+"method": "dfs",
+"stashes": 23,
+"bestOrdersDone": 28,
+"orders": 39
+},
+"147": {
+"result": "solved",
+"method": "beam",
+"stashes": 7,
+"bestOrdersDone": 27,
+"orders": 40
+},
+"148": {
+"result": "solved",
+"method": "dfs",
+"stashes": 30,
+"bestOrdersDone": 32,
+"orders": 40
+},
+"149": {
+"result": "solved",
+"method": "dfs",
+"stashes": 33,
+"bestOrdersDone": 32,
+"orders": 38
+},
+"150": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 0,
+"orders": 41
+},
+"151": {
+"result": "solved",
+"method": "dfs",
+"stashes": 28,
+"bestOrdersDone": 35,
+"orders": 40
+},
+"152": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 1,
+"orders": 39
+},
+"153": {
+"result": "solved",
+"method": "dfs",
+"stashes": 15,
+"bestOrdersDone": 32,
+"orders": 39
+},
+"154": {
+"result": "solved",
+"method": "dfs",
+"stashes": 19,
+"bestOrdersDone": 34,
+"orders": 38
+},
+"155": {
+"result": "solved",
+"method": "dfs",
+"stashes": 12,
+"bestOrdersDone": 34,
+"orders": 39
+},
+"156": {
+"result": "unsolvable",
+"method": "dfs",
+"stashes": null,
+"bestOrdersDone": 0,
+"orders": 41
+},
+"157": {
+"result": "solved",
+"method": "dfs",
+"stashes": 41,
+"bestOrdersDone": 40,
+"orders": 51
+},
+"158": {
+"result": "solved",
+"method": "dfs",
+"stashes": 33,
+"bestOrdersDone": 32,
+"orders": 38
+},
+"159": {
+"result": "unknown",
+"method": "-",
+"stashes": null,
+"bestOrdersDone": 7,
+"orders": 54
+},
+"160": {
+"result": "solved",
+"method": "beam",
+"stashes": 7,
+"bestOrdersDone": 32,
+"orders": 48
+}
+}

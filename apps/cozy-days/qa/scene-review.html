@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Cozy Days scene review</title>
+<style>body{margin:0;background:#263b35;color:white;font:14px system-ui;display:flex;justify-content:center;padding:12px;gap:20px}.phone{width:320px;height:692px}iframe{width:390px;height:844px;border:0;border-radius:25px;background:white;transform:scale(.82);transform-origin:top left}aside{width:210px}button{min-height:40px;margin:3px;padding:5px 12px}pre{white-space:pre-wrap}</style>
+<div class="phone"><iframe title="Isolated production-game viewport"></iframe></div><aside><h3>Scene review</h3><p>Separate QA origin only. Synthetic saves; no player progress or purchases.</p><nav id="stages"></nav><pre id="stats"></pre></aside>
+<script type="module">
+if(location.port!=='18775')throw Error('This fixture runner must use isolated QA port 18775');
+const fixtures=await(await fetch('./evidence/polish-20261129/scene-fixtures.json')).json(),frame=document.querySelector('iframe');
+async function choose(n){frame.src='about:blank';await new Promise(resolve=>frame.onload=resolve);localStorage.setItem('sorting-playthrough-v1',JSON.stringify(fixtures[n]));localStorage.setItem('sorting-language','zh-CN');frame.src='../index.html';}
+for(let n=1;n<=8;n++){const b=document.createElement('button');b.textContent='Scene '+n;b.onclick=()=>choose(n);document.querySelector('#stages').append(b);}
+setInterval(()=>{document.querySelector('#stats').textContent=frame.contentDocument?.querySelector('#play-board')?.dataset.renderStats??'Open Continue to inspect';},1000);
+choose(1);
+</script>

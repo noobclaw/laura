@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex Game Super Skill"
+  short_description: "统一处理游戏制作、独立重写、美术动效、声音、Web 技术与二次验收"
+  default_prompt: "使用 $codex-game-super-skill 按当前项目范围制作或升级游戏，按需研究蓝本、独立实现、完善美术动效与声音，并交付两轮验收证据。"

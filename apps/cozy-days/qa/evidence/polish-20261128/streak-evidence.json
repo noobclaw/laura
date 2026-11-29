@@ -1,0 +1,23 @@
+[
+  {
+    "banners": 1,
+    "count": "3",
+    "font": "16px",
+    "particles": 4,
+    "text": "Nice! 3 in a row"
+  },
+  {
+    "banners": 1,
+    "count": "5",
+    "font": "20px",
+    "particles": 8,
+    "text": "Lovely flow! 5 in a row"
+  },
+  {
+    "banners": 1,
+    "count": "8",
+    "font": "24px",
+    "particles": 12,
+    "text": "Tidy genius! 8 in a row"
+  }
+]

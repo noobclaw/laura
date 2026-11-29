@@ -1,0 +1,125 @@
+{
+  "ok": true,
+  "assets": [
+    {
+      "path": "presentation/american-v1/polish-20261129/books.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 768,
+      "height": 752,
+      "bytes": 454546,
+      "color_count": 39635,
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 80101,
+      "content_bounds": [
+        12,
+        12,
+        756,
+        740
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/plush.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 556,
+      "height": 768,
+      "bytes": 384576,
+      "color_count": 61398,
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 99601,
+      "content_bounds": [
+        12,
+        12,
+        544,
+        756
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/pens.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 688,
+      "height": 768,
+      "bytes": 176680,
+      "color_count": 38702,
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 379875,
+      "content_bounds": [
+        12,
+        12,
+        676,
+        756
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/keyboard.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 768,
+      "height": 356,
+      "bytes": 241038,
+      "color_count": 47148,
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 33990,
+      "content_bounds": [
+        12,
+        12,
+        756,
+        344
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/mouse.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 595,
+      "height": 768,
+      "bytes": 335628,
+      "color_count": 43988,
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 105463,
+      "content_bounds": [
+        12,
+        12,
+        583,
+        756
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/headphones.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 768,
+      "height": 761,
+      "bytes": 406980,
+      "color_count": 60729,
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 232870,
+      "content_bounds": [
+        12,
+        12,
+        756,
+        749
+      ],
+      "problems": []
+    }
+  ]
+}

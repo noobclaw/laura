@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Polish QA fixtures</title>
+<style>body{font:17px system-ui;padding:20px;background:#fff5df;color:#4c382a}button,select{padding:10px;margin:6px;min-height:44px}label{display:block;margin:12px}output{white-space:pre-wrap}</style>
+<h1>Polish QA fixtures</h1><p>Isolated QA origin only. Uses actual game save snapshots; never changes stage data or the player origin.</p>
+<label>Language <select id="language"><option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option></select></label>
+<label><input type="checkbox" id="reduced"> Reduce motion</label><label><input type="checkbox" id="flash"> Reduce light effects</label><label><input type="checkbox" id="vibration"> Vibration</label>
+<div id="stages"></div><button id="win">Near-win checkpoint (18 original objects, 17 preplayed)</button><button id="win21">Near-win stage 21</button><output id="status"></output>
+<script type="module">
+const allowed=location.hostname==='127.0.0.1'&&location.port==='18773',status=document.querySelector('#status');
+async function seed(name){if(!allowed)return;const response=await fetch(`./fixtures/${name}.json`);if(!response.ok)throw new Error('Missing fixture');const raw=await response.text();JSON.parse(raw);
+ localStorage.setItem('sorting-playthrough-v1',raw);localStorage.setItem('sorting-language',document.querySelector('#language').value);
+ localStorage.setItem('sorting-motion',document.querySelector('#reduced').checked?'off':'on');localStorage.setItem('sorting-flash',document.querySelector('#flash').checked?'off':'on');localStorage.setItem('sorting-haptics',document.querySelector('#vibration').checked?'on':'off');location.href='../';}
+for(const n of [1,2,3,4,5,6,21]){const button=document.createElement('button');button.textContent=`Stage ${n}`;button.disabled=!allowed;button.onclick=()=>seed(`stage-${n}`).catch(e=>status.textContent=e.message);document.querySelector('#stages').append(button);}
+document.querySelector('#win21').disabled=!allowed;document.querySelector('#win21').onclick=()=>seed('near-win-21').catch(e=>status.textContent=e.message);
+document.querySelector('#win').disabled=!allowed;document.querySelector('#win').onclick=()=>seed('near-win').catch(e=>status.textContent=e.message);
+status.textContent=allowed?'QA fixtures enabled.':'Disabled on the player preview origin.';
+</script></html>

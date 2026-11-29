@@ -1,0 +1,308 @@
+[
+  {
+    "key": "item-046",
+    "category": "Books",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      768,
+      752
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/books.webp",
+    "sha256": "b5776e616e7761dcde69d5faaf886ad56ee5593cb6d160348d48e0426b612c31"
+  },
+  {
+    "key": "item-056",
+    "category": "Plush Toys",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      556,
+      768
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/plush.webp",
+    "sha256": "6e218c838ed0fb14228550be1c00e5cc731ebffb63819562437b0b2fd4589584"
+  },
+  {
+    "key": "item-103",
+    "category": "Pens",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      688,
+      768
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/pens.webp",
+    "sha256": "f6ba271dfa8e5286acdda2c0568d25393798be3c3fb9764b0b291b40a6ce1277"
+  },
+  {
+    "key": "item-060",
+    "category": "PC Accessories",
+    "native": [
+      1672,
+      941
+    ],
+    "pixels": [
+      768,
+      356
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/keyboard.webp",
+    "sha256": "4bd45bf96b8b9e4d526e93696907f8b84dbf69132b5355efa6d09aaf770d34ff"
+  },
+  {
+    "key": "item-388",
+    "category": "computer mouse",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      595,
+      768
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/mouse.webp",
+    "sha256": "ee0a7c9eb3b1ac55b5d1ed7555cfa1cae610e40053cccf4cd6cd00e8c71d0cfd"
+  },
+  {
+    "key": "item-389",
+    "category": "over ear headphones",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      768,
+      761
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/headphones.webp",
+    "sha256": "7d2625e02d026b1e5853abf0dd045e75ef3440d091c792193e8bda9e10d227c9"
+  },
+  {
+    "key": "item-035",
+    "category": "Cushions",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      768,
+      754
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/cushion.webp",
+    "sha256": "78f751925b5ed0a189a9ffb69e626f4012289e107e89bfaf38147ed9a185dfc4"
+  },
+  {
+    "key": "item-048",
+    "category": "Folders",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      768,
+      613
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/folder.webp",
+    "sha256": "792416417e7c6ec9e93179107f2de04d37068abe3131a2166da678fcea0c53de"
+  },
+  {
+    "key": "item-109",
+    "category": "Correction Tools",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      768,
+      747
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/correction.webp",
+    "sha256": "3ba4772740b040b1771de3e6eb78bfbff06384885c2fa0b3fe0f36b7f8f3431a"
+  },
+  {
+    "key": "item-013",
+    "category": "School Bags",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      661,
+      768
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/backpack.webp",
+    "sha256": "f9b3cdf48d829404833567a988dd360d24f238206bc49ddf229580ea11e67024"
+  },
+  {
+    "key": "item-004",
+    "category": "Scrap Paper",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      744,
+      768
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/paper.webp",
+    "sha256": "410bba2a9c0cf20aff566e3a52edb3cb0db0ed62afce36fc7a4e83568d91c563"
+  },
+  {
+    "key": "item-113",
+    "category": "Staplers",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      768,
+      663
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/stapler.webp",
+    "sha256": "43c4b038c9aa20df60d2cbe1a18b649d2c8011ad527f4bc65b8d2278636cc6a5"
+  },
+  {
+    "key": "item-007",
+    "category": "Glasses",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      768,
+      420
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/glasses.webp",
+    "sha256": "926dbb098686dca8ae64b4f7a81b9efe49cf740e9619c70168ecfda12d2f1742"
+  },
+  {
+    "key": "item-025",
+    "category": "Notebooks",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      725,
+      768
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/notebook.webp",
+    "sha256": "a9d1a6e01f98078f3c5b9ac57acddd014ca6a7011aa07fd4c8669f4a1e47dc27"
+  },
+  {
+    "key": "item-006",
+    "category": "Cups",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      768,
+      753
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/mug.webp",
+    "sha256": "514080d86ae7afe8f1d88218e37dc505c8d83635eb7b48ef9de0ad9e244d78a0"
+  },
+  {
+    "key": "item-031",
+    "category": "Tote Bags",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      620,
+      768
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/tote.webp",
+    "sha256": "d5515be2ae8dff48920a1816a9a17301cfb26e2eff4fe3dae16ad319086ad711"
+  },
+  {
+    "key": "item-158",
+    "category": "Tape",
+    "native": [
+      1254,
+      1254
+    ],
+    "pixels": [
+      689,
+      768
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "path": "presentation/american-v1/polish-20261129/tape.webp",
+    "sha256": "9b300ad9162fe2e9062007a8928006233345363ba6c9ba922be897e25b4bde46"
+  }
+]

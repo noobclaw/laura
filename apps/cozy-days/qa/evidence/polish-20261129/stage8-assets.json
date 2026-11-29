@@ -1,0 +1,225 @@
+{
+  "ok": true,
+  "assets": [
+    {
+      "path": "presentation/american-v1/polish-20261129/cushion.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 768,
+      "height": 754,
+      "bytes": 645502,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 220563,
+      "content_bounds": [
+        12,
+        12,
+        756,
+        742
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/folder.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 768,
+      "height": 613,
+      "bytes": 481906,
+      "color_count": 52777,
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 76753,
+      "content_bounds": [
+        12,
+        12,
+        756,
+        601
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/correction.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 768,
+      "height": 747,
+      "bytes": 448520,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 215308,
+      "content_bounds": [
+        12,
+        12,
+        756,
+        735
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/backpack.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 661,
+      "height": 768,
+      "bytes": 644072,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 111435,
+      "content_bounds": [
+        12,
+        12,
+        649,
+        756
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/paper.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 744,
+      "height": 768,
+      "bytes": 503576,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 182305,
+      "content_bounds": [
+        12,
+        12,
+        732,
+        756
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/stapler.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 768,
+      "height": 663,
+      "bytes": 457176,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 146508,
+      "content_bounds": [
+        12,
+        12,
+        756,
+        651
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/glasses.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 768,
+      "height": 420,
+      "bytes": 259384,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 152163,
+      "content_bounds": [
+        12,
+        12,
+        756,
+        408
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/notebook.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 725,
+      "height": 768,
+      "bytes": 864334,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 74247,
+      "content_bounds": [
+        12,
+        12,
+        713,
+        756
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/mug.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 768,
+      "height": 753,
+      "bytes": 450418,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 193815,
+      "content_bounds": [
+        12,
+        12,
+        756,
+        741
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/tote.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 620,
+      "height": 768,
+      "bytes": 516270,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 147642,
+      "content_bounds": [
+        12,
+        12,
+        608,
+        756
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/tape.webp",
+      "format": "WEBP",
+      "mode": "RGBA",
+      "width": 689,
+      "height": 768,
+      "bytes": 442916,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 151804,
+      "content_bounds": [
+        12,
+        12,
+        677,
+        756
+      ],
+      "problems": []
+    }
+  ]
+}

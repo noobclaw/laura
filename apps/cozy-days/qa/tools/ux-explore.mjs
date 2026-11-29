@@ -1,0 +1,22 @@
+import { createRequire } from 'node:module';
+const require = createRequire('/opt/npm-tools/node_modules/');
+const { chromium } = require('playwright');
+const OUT='/tmp/ux/';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+const ctx = await b.newContext({ viewport:{width:390,height:844}, deviceScaleFactor:2, locale:'zh-TW', hasTouch:true, isMobile:true });
+const p = await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,150))); p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,150))});
+const w=ms=>new Promise(r=>setTimeout(r,ms)); const shot=n=>p.screenshot({path:OUT+n+'.jpg',type:'jpeg',quality:60});
+await p.goto('http://127.0.0.1:18771/index.html?shell=app'); await w(4000); await shot('01-home');
+const nav = await p.evaluate(()=>[...document.querySelectorAll('#navigation button, #navigation a')].map(x=>x.innerText.trim()));
+console.log('nav',nav);
+for (let i=1;i<nav.length;i++){ await p.locator('#navigation button, #navigation a').nth(i).tap(); await w(1500); await shot('02-tab'+i); }
+await p.locator('#navigation button, #navigation a').nth(0).tap(); await w(800);
+await p.tap('#shop'); await w(1200); await shot('03-shop'); await p.keyboard.press('Escape'); await w(400);
+await p.evaluate(()=>document.querySelector('#modal')?.close?.());
+await p.tap('#settings'); await w(1200); await shot('04-settings');
+console.log('settings', await p.evaluate(()=>document.querySelector('#modal-content')?.innerText.replace(/\s+/g,' ').slice(0,500)));
+await p.evaluate(()=>document.querySelector('#modal')?.close?.()); await w(300);
+await p.tap('.play-button'); await p.waitForSelector('#play-board'); await w(3500); await shot('05-stage1');
+console.log('board', await p.evaluate(()=>{const b=document.querySelector('#play-board');const r=b.getBoundingClientRect();return {tag:b.tagName,rect:[r.x,r.y,r.width,r.height],kids:b.children.length,html:b.outerHTML.slice(0,300), text:document.querySelector('#content').innerText.replace(/\s+/g,' ').slice(0,400)}}));
+console.log('errs',errs.slice(0,5));
+await b.close();

@@ -1,0 +1,165 @@
+{
+  "ok": true,
+  "assets": [
+    {
+      "path": "presentation/american-v1/polish-20261129/room-garage.webp",
+      "format": "WEBP",
+      "mode": "RGB",
+      "width": 1086,
+      "height": 1448,
+      "bytes": 126350,
+      "color_count": 58508,
+      "has_alpha": false,
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "transparent_pixels": 0,
+      "content_bounds": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/room-garden.webp",
+      "format": "WEBP",
+      "mode": "RGB",
+      "width": 1086,
+      "height": 1448,
+      "bytes": 145204,
+      "color_count": 62571,
+      "has_alpha": false,
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "transparent_pixels": 0,
+      "content_bounds": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/room-kitchen.webp",
+      "format": "WEBP",
+      "mode": "RGB",
+      "width": 1086,
+      "height": 1448,
+      "bytes": 129582,
+      "color_count": 51220,
+      "has_alpha": false,
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "transparent_pixels": 0,
+      "content_bounds": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/room-laundry.webp",
+      "format": "WEBP",
+      "mode": "RGB",
+      "width": 1086,
+      "height": 1448,
+      "bytes": 137344,
+      "color_count": 55459,
+      "has_alpha": false,
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "transparent_pixels": 0,
+      "content_bounds": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/room-market.webp",
+      "format": "WEBP",
+      "mode": "RGB",
+      "width": 1086,
+      "height": 1448,
+      "bytes": 118512,
+      "color_count": 36516,
+      "has_alpha": false,
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "transparent_pixels": 0,
+      "content_bounds": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/room-playroom.webp",
+      "format": "WEBP",
+      "mode": "RGB",
+      "width": 1086,
+      "height": 1448,
+      "bytes": 113362,
+      "color_count": 53876,
+      "has_alpha": false,
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "transparent_pixels": 0,
+      "content_bounds": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/room-porch.webp",
+      "format": "WEBP",
+      "mode": "RGB",
+      "width": 1086,
+      "height": 1448,
+      "bytes": 149974,
+      "color_count": 62084,
+      "has_alpha": false,
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "transparent_pixels": 0,
+      "content_bounds": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "problems": []
+    },
+    {
+      "path": "presentation/american-v1/polish-20261129/room-studio.webp",
+      "format": "WEBP",
+      "mode": "RGB",
+      "width": 1086,
+      "height": 1448,
+      "bytes": 151092,
+      "color_count": ">65535",
+      "has_alpha": false,
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "transparent_pixels": 0,
+      "content_bounds": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "problems": []
+    }
+  ]
+}

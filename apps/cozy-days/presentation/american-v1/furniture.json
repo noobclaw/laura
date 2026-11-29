@@ -1,0 +1,122 @@
+{
+  "desk": {
+    "path": "presentation/american-v1/polish-20261129/furniture-desk.webp",
+    "pixels": [
+      1024,
+      561
+    ],
+    "surface": [
+      0.14,
+      0.12,
+      0.86,
+      0.43
+    ],
+    "sha256": "90279c665bc11ef745181c49ddb9583db9b563a2fb902762ec3857f7d6780403",
+    "source": {
+      "kind": "built-in image_gen",
+      "source": "presentation/american-v1/polish-20261129/furniture-desk-source.png",
+      "prompt": "presentation/american-v1/polish-20261129/furniture-desk-prompt.txt"
+    },
+    "technical_checks_passed": true
+  },
+  "folding-table": {
+    "path": "presentation/american-v1/polish-20261129/furniture-folding-table.webp",
+    "pixels": [
+      1024,
+      565
+    ],
+    "surface": [
+      0.14,
+      0.1,
+      0.86,
+      0.43
+    ],
+    "sha256": "7a40f63281340b14cd0555728201b84cafde620e6085c920ff60d40ae3822ac0",
+    "source": {
+      "kind": "built-in image_gen",
+      "source": "presentation/american-v1/polish-20261129/furniture-folding-table-source.png",
+      "prompt": "presentation/american-v1/polish-20261129/furniture-folding-table-prompt.txt"
+    },
+    "technical_checks_passed": true
+  },
+  "garden-table": {
+    "path": "presentation/american-v1/polish-20261129/furniture-garden-table.webp",
+    "pixels": [
+      1024,
+      666
+    ],
+    "surface": [
+      0.14,
+      0.13,
+      0.86,
+      0.43
+    ],
+    "sha256": "3d14af63753ddf7ad168bbb9ea0ae79ee42ff6210eccbe88f11c3606d66584ee",
+    "source": {
+      "kind": "built-in image_gen",
+      "source": "presentation/american-v1/polish-20261129/furniture-garden-table-source.png",
+      "prompt": "presentation/american-v1/polish-20261129/furniture-garden-table-prompt.txt"
+    },
+    "technical_checks_passed": true
+  },
+  "island": {
+    "path": "presentation/american-v1/polish-20261129/furniture-island.webp",
+    "pixels": [
+      1024,
+      641
+    ],
+    "surface": [
+      0.14,
+      0.1,
+      0.86,
+      0.43
+    ],
+    "sha256": "82a62620dc3aac5a5223c458a113313109fbc9a7a32d17f2d78588dc166af8bb",
+    "source": {
+      "kind": "built-in image_gen",
+      "source": "presentation/american-v1/polish-20261129/furniture-island-source.png",
+      "prompt": "presentation/american-v1/polish-20261129/furniture-island-prompt.txt"
+    },
+    "technical_checks_passed": true
+  },
+  "sofa": {
+    "path": "presentation/american-v1/polish-20261129/furniture-sofa.webp",
+    "pixels": [
+      1024,
+      585
+    ],
+    "surface": [
+      0.18,
+      0.4,
+      0.82,
+      0.67
+    ],
+    "sha256": "bb42a70f792a887398f147ed500231d864d6a8db7f029cd3cc0e6a26bed6d3c8",
+    "source": {
+      "kind": "built-in image_gen",
+      "source": "presentation/american-v1/polish-20261129/furniture-sofa-source.png",
+      "prompt": "presentation/american-v1/polish-20261129/furniture-sofa-prompt.txt"
+    },
+    "technical_checks_passed": true
+  },
+  "workbench": {
+    "path": "presentation/american-v1/polish-20261129/furniture-workbench.webp",
+    "pixels": [
+      1024,
+      534
+    ],
+    "surface": [
+      0.13,
+      0.11,
+      0.87,
+      0.41
+    ],
+    "sha256": "0b50dd430f26bf44a6fe5265a2a21a5f6d3c1bccdecdcc1f1f6acace24330ffc",
+    "source": {
+      "kind": "built-in image_gen",
+      "source": "presentation/american-v1/polish-20261129/furniture-workbench-source.png",
+      "prompt": "presentation/american-v1/polish-20261129/furniture-workbench-prompt.txt"
+    },
+    "technical_checks_passed": true
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.zip
+release/
+!data/
+!data/*.json
+qa/tools/probe/

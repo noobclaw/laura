@@ -1,0 +1,98 @@
+[
+  {
+    "name": "desk",
+    "native": [
+      1672,
+      941
+    ],
+    "pixels": [
+      1024,
+      561
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "sha256": "90279c665bc11ef745181c49ddb9583db9b563a2fb902762ec3857f7d6780403"
+  },
+  {
+    "name": "folding-table",
+    "native": [
+      1672,
+      941
+    ],
+    "pixels": [
+      1024,
+      565
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "sha256": "7a40f63281340b14cd0555728201b84cafde620e6085c920ff60d40ae3822ac0"
+  },
+  {
+    "name": "garden-table",
+    "native": [
+      1536,
+      1024
+    ],
+    "pixels": [
+      1024,
+      666
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "sha256": "3d14af63753ddf7ad168bbb9ea0ae79ee42ff6210eccbe88f11c3606d66584ee"
+  },
+  {
+    "name": "island",
+    "native": [
+      1672,
+      941
+    ],
+    "pixels": [
+      1024,
+      641
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "sha256": "82a62620dc3aac5a5223c458a113313109fbc9a7a32d17f2d78588dc166af8bb"
+  },
+  {
+    "name": "sofa",
+    "native": [
+      1672,
+      941
+    ],
+    "pixels": [
+      1024,
+      585
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "sha256": "bb42a70f792a887398f147ed500231d864d6a8db7f029cd3cc0e6a26bed6d3c8"
+  },
+  {
+    "name": "workbench",
+    "native": [
+      1774,
+      887
+    ],
+    "pixels": [
+      1024,
+      534
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "sha256": "0b50dd430f26bf44a6fe5265a2a21a5f6d3c1bccdecdcc1f1f6acace24330ffc"
+  }
+]

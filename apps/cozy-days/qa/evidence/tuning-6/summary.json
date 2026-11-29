@@ -1,0 +1,1445 @@
+{
+ "edition": "neighborhood-6",
+ "stages": [
+  {
+   "n": 1,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 18,
+   "orders": 4
+  },
+  {
+   "n": 2,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 28,
+   "orders": 6
+  },
+  {
+   "n": 3,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 36,
+   "orders": 7
+  },
+  {
+   "n": 4,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 44,
+   "orders": 10
+  },
+  {
+   "n": 5,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 52,
+   "orders": 9
+  },
+  {
+   "n": 6,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 60,
+   "orders": 11
+  },
+  {
+   "n": 7,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 66,
+   "orders": 12
+  },
+  {
+   "n": 8,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 72,
+   "orders": 13
+  },
+  {
+   "n": 9,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 64,
+   "orders": 11
+  },
+  {
+   "n": 10,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 84,
+   "orders": 16
+  },
+  {
+   "n": 11,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 76,
+   "orders": 14
+  },
+  {
+   "n": 12,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 90,
+   "orders": 16
+  },
+  {
+   "n": 13,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 98,
+   "orders": 17
+  },
+  {
+   "n": 14,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 84,
+   "orders": 14
+  },
+  {
+   "n": 15,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 108,
+   "orders": 19
+  },
+  {
+   "n": 16,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 116,
+   "orders": 21
+  },
+  {
+   "n": 17,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 104,
+   "orders": 20
+  },
+  {
+   "n": 18,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 128,
+   "orders": 25
+  },
+  {
+   "n": 19,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 144,
+   "orders": 25
+  },
+  {
+   "n": 20,
+   "tuned": false,
+   "target": null,
+   "winRate": null,
+   "d": null,
+   "items": 164,
+   "orders": 28
+  },
+  {
+   "n": 21,
+   "tuned": true,
+   "target": 0.916,
+   "winRate": 1,
+   "d": 0,
+   "items": 124,
+   "orders": 16
+  },
+  {
+   "n": 22,
+   "tuned": true,
+   "target": 0.913,
+   "winRate": 0.9111111111111111,
+   "d": 100,
+   "items": 124,
+   "orders": 24
+  },
+  {
+   "n": 23,
+   "tuned": true,
+   "target": 0.91,
+   "winRate": 0.9666666666666667,
+   "d": 40,
+   "items": 125,
+   "orders": 19
+  },
+  {
+   "n": 24,
+   "tuned": true,
+   "target": 0.906,
+   "winRate": 1,
+   "d": 60,
+   "items": 125,
+   "orders": 23
+  },
+  {
+   "n": 25,
+   "tuned": true,
+   "target": 0.98,
+   "winRate": 1,
+   "d": 0,
+   "items": 125,
+   "orders": 16
+  },
+  {
+   "n": 26,
+   "tuned": true,
+   "target": 0.9,
+   "winRate": 0.9222222222222223,
+   "d": 60,
+   "items": 125,
+   "orders": 21
+  },
+  {
+   "n": 27,
+   "tuned": true,
+   "target": 0.896,
+   "winRate": 1,
+   "d": 0,
+   "items": 126,
+   "orders": 21
+  },
+  {
+   "n": 28,
+   "tuned": true,
+   "target": 0.893,
+   "winRate": 0.9444444444444444,
+   "d": 60,
+   "items": 126,
+   "orders": 22
+  },
+  {
+   "n": 29,
+   "tuned": true,
+   "target": 0.89,
+   "winRate": 0.9333333333333333,
+   "d": 80,
+   "items": 126,
+   "orders": 24
+  },
+  {
+   "n": 30,
+   "tuned": true,
+   "target": 0.786,
+   "winRate": 0.8,
+   "d": 60,
+   "items": 126,
+   "orders": 20
+  },
+  {
+   "n": 31,
+   "tuned": true,
+   "target": 0.883,
+   "winRate": 0.8666666666666667,
+   "d": 40,
+   "items": 127,
+   "orders": 22
+  },
+  {
+   "n": 32,
+   "tuned": true,
+   "target": 0.88,
+   "winRate": 0.8888888888888888,
+   "d": 60,
+   "items": 127,
+   "orders": 23
+  },
+  {
+   "n": 33,
+   "tuned": true,
+   "target": 0.876,
+   "winRate": 0.9222222222222223,
+   "d": 60,
+   "items": 127,
+   "orders": 22
+  },
+  {
+   "n": 34,
+   "tuned": true,
+   "target": 0.873,
+   "winRate": 0.7888888888888889,
+   "d": 60,
+   "items": 127,
+   "orders": 20
+  },
+  {
+   "n": 35,
+   "tuned": true,
+   "target": 0.949,
+   "winRate": 0.7555555555555555,
+   "d": 60,
+   "items": 128,
+   "orders": 21
+  },
+  {
+   "n": 36,
+   "tuned": true,
+   "target": 0.866,
+   "winRate": 0.8888888888888888,
+   "d": 60,
+   "items": 128,
+   "orders": 21
+  },
+  {
+   "n": 37,
+   "tuned": true,
+   "target": 0.863,
+   "winRate": 1,
+   "d": 0,
+   "items": 128,
+   "orders": 22
+  },
+  {
+   "n": 38,
+   "tuned": true,
+   "target": 0.859,
+   "winRate": 0.8444444444444444,
+   "d": 80,
+   "items": 128,
+   "orders": 22
+  },
+  {
+   "n": 39,
+   "tuned": true,
+   "target": 0.856,
+   "winRate": 0.7888888888888889,
+   "d": 60,
+   "items": 129,
+   "orders": 19
+  },
+  {
+   "n": 40,
+   "tuned": true,
+   "target": 0.753,
+   "winRate": 0.8111111111111111,
+   "d": 60,
+   "items": 129,
+   "orders": 23
+  },
+  {
+   "n": 41,
+   "tuned": true,
+   "target": 0.849,
+   "winRate": 0.8333333333333334,
+   "d": 80,
+   "items": 129,
+   "orders": 25
+  },
+  {
+   "n": 42,
+   "tuned": true,
+   "target": 0.846,
+   "winRate": 0.9333333333333333,
+   "d": 60,
+   "items": 129,
+   "orders": 24
+  },
+  {
+   "n": 43,
+   "tuned": true,
+   "target": 0.843,
+   "winRate": 0.9555555555555556,
+   "d": 60,
+   "items": 130,
+   "orders": 24
+  },
+  {
+   "n": 44,
+   "tuned": true,
+   "target": 0.839,
+   "winRate": 0.8777777777777778,
+   "d": 60,
+   "items": 130,
+   "orders": 23
+  },
+  {
+   "n": 45,
+   "tuned": true,
+   "target": 0.916,
+   "winRate": 0.8333333333333334,
+   "d": 60,
+   "items": 130,
+   "orders": 24
+  },
+  {
+   "n": 46,
+   "tuned": true,
+   "target": 0.833,
+   "winRate": 0.9222222222222223,
+   "d": 80,
+   "items": 130,
+   "orders": 24
+  },
+  {
+   "n": 47,
+   "tuned": true,
+   "target": 0.829,
+   "winRate": 0.9111111111111111,
+   "d": 60,
+   "items": 131,
+   "orders": 24
+  },
+  {
+   "n": 48,
+   "tuned": true,
+   "target": 0.826,
+   "winRate": 0.8333333333333334,
+   "d": 100,
+   "items": 131,
+   "orders": 24
+  },
+  {
+   "n": 49,
+   "tuned": true,
+   "target": 0.822,
+   "winRate": 0.8555555555555555,
+   "d": 60,
+   "items": 131,
+   "orders": 24
+  },
+  {
+   "n": 50,
+   "tuned": true,
+   "target": 0.719,
+   "winRate": 0.7777777777777778,
+   "d": 80,
+   "items": 132,
+   "orders": 24
+  },
+  {
+   "n": 51,
+   "tuned": true,
+   "target": 0.816,
+   "winRate": 0.7888888888888889,
+   "d": 100,
+   "items": 132,
+   "orders": 26
+  },
+  {
+   "n": 52,
+   "tuned": true,
+   "target": 0.812,
+   "winRate": 0.8444444444444444,
+   "d": 60,
+   "items": 132,
+   "orders": 24
+  },
+  {
+   "n": 53,
+   "tuned": true,
+   "target": 0.809,
+   "winRate": 0.8888888888888888,
+   "d": 60,
+   "items": 132,
+   "orders": 25
+  },
+  {
+   "n": 54,
+   "tuned": true,
+   "target": 0.806,
+   "winRate": 1,
+   "d": 0,
+   "items": 133,
+   "orders": 23
+  },
+  {
+   "n": 55,
+   "tuned": true,
+   "target": 0.882,
+   "winRate": 0.8222222222222222,
+   "d": 60,
+   "items": 133,
+   "orders": 25
+  },
+  {
+   "n": 56,
+   "tuned": true,
+   "target": 0.799,
+   "winRate": 0.9444444444444444,
+   "d": 40,
+   "items": 133,
+   "orders": 24
+  },
+  {
+   "n": 57,
+   "tuned": true,
+   "target": 0.796,
+   "winRate": 0.9777777777777777,
+   "d": 60,
+   "items": 133,
+   "orders": 25
+  },
+  {
+   "n": 58,
+   "tuned": true,
+   "target": 0.792,
+   "winRate": 0.8444444444444444,
+   "d": 80,
+   "items": 134,
+   "orders": 25
+  },
+  {
+   "n": 59,
+   "tuned": true,
+   "target": 0.789,
+   "winRate": 0.7222222222222222,
+   "d": 60,
+   "items": 134,
+   "orders": 25
+  },
+  {
+   "n": 60,
+   "tuned": true,
+   "target": 0.686,
+   "winRate": 0.7333333333333333,
+   "d": 80,
+   "items": 134,
+   "orders": 20
+  },
+  {
+   "n": 61,
+   "tuned": true,
+   "target": 0.782,
+   "winRate": 0.9444444444444444,
+   "d": 60,
+   "items": 134,
+   "orders": 21
+  },
+  {
+   "n": 62,
+   "tuned": true,
+   "target": 0.779,
+   "winRate": 0.6333333333333333,
+   "d": 60,
+   "items": 135,
+   "orders": 23
+  },
+  {
+   "n": 63,
+   "tuned": true,
+   "target": 0.776,
+   "winRate": 0.8222222222222222,
+   "d": 40,
+   "items": 135,
+   "orders": 20
+  },
+  {
+   "n": 64,
+   "tuned": true,
+   "target": 0.772,
+   "winRate": 0.9333333333333333,
+   "d": 60,
+   "items": 135,
+   "orders": 21
+  },
+  {
+   "n": 65,
+   "tuned": true,
+   "target": 0.849,
+   "winRate": 0.8555555555555555,
+   "d": 60,
+   "items": 135,
+   "orders": 23
+  },
+  {
+   "n": 66,
+   "tuned": true,
+   "target": 0.765,
+   "winRate": 0.7777777777777778,
+   "d": 60,
+   "items": 136,
+   "orders": 23
+  },
+  {
+   "n": 67,
+   "tuned": true,
+   "target": 0.762,
+   "winRate": 0.9,
+   "d": 60,
+   "items": 136,
+   "orders": 23
+  },
+  {
+   "n": 68,
+   "tuned": true,
+   "target": 0.759,
+   "winRate": 0.8555555555555555,
+   "d": 60,
+   "items": 136,
+   "orders": 21
+  },
+  {
+   "n": 69,
+   "tuned": true,
+   "target": 0.755,
+   "winRate": 0.8444444444444444,
+   "d": 80,
+   "items": 136,
+   "orders": 20
+  },
+  {
+   "n": 70,
+   "tuned": true,
+   "target": 0.652,
+   "winRate": 0.7222222222222222,
+   "d": 80,
+   "items": 137,
+   "orders": 21
+  },
+  {
+   "n": 71,
+   "tuned": true,
+   "target": 0.749,
+   "winRate": 0.7444444444444445,
+   "d": 60,
+   "items": 137,
+   "orders": 23
+  },
+  {
+   "n": 72,
+   "tuned": true,
+   "target": 0.745,
+   "winRate": 0.7777777777777778,
+   "d": 40,
+   "items": 137,
+   "orders": 20
+  },
+  {
+   "n": 73,
+   "tuned": true,
+   "target": 0.742,
+   "winRate": 0.7666666666666667,
+   "d": 60,
+   "items": 137,
+   "orders": 21
+  },
+  {
+   "n": 74,
+   "tuned": true,
+   "target": 0.739,
+   "winRate": 0.7888888888888889,
+   "d": 80,
+   "items": 138,
+   "orders": 23
+  },
+  {
+   "n": 75,
+   "tuned": true,
+   "target": 0.815,
+   "winRate": 0.7777777777777778,
+   "d": 40,
+   "items": 138,
+   "orders": 23
+  },
+  {
+   "n": 76,
+   "tuned": true,
+   "target": 0.732,
+   "winRate": 0.7444444444444445,
+   "d": 60,
+   "items": 138,
+   "orders": 23
+  },
+  {
+   "n": 77,
+   "tuned": true,
+   "target": 0.729,
+   "winRate": 0.9222222222222223,
+   "d": 40,
+   "items": 139,
+   "orders": 21
+  },
+  {
+   "n": 78,
+   "tuned": true,
+   "target": 0.725,
+   "winRate": 0.7777777777777778,
+   "d": 80,
+   "items": 139,
+   "orders": 25
+  },
+  {
+   "n": 79,
+   "tuned": true,
+   "target": 0.722,
+   "winRate": 0.7555555555555555,
+   "d": 80,
+   "items": 139,
+   "orders": 26
+  },
+  {
+   "n": 80,
+   "tuned": true,
+   "target": 0.618,
+   "winRate": 0.4777777777777778,
+   "d": 80,
+   "items": 139,
+   "orders": 25
+  },
+  {
+   "n": 81,
+   "tuned": true,
+   "target": 0.715,
+   "winRate": 0.9222222222222223,
+   "d": 80,
+   "items": 140,
+   "orders": 24
+  },
+  {
+   "n": 82,
+   "tuned": true,
+   "target": 0.712,
+   "winRate": 0.7888888888888889,
+   "d": 80,
+   "items": 140,
+   "orders": 26
+  },
+  {
+   "n": 83,
+   "tuned": true,
+   "target": 0.708,
+   "winRate": 0.7111111111111111,
+   "d": 80,
+   "items": 140,
+   "orders": 25
+  },
+  {
+   "n": 84,
+   "tuned": true,
+   "target": 0.705,
+   "winRate": 0.8444444444444444,
+   "d": 60,
+   "items": 140,
+   "orders": 26
+  },
+  {
+   "n": 85,
+   "tuned": true,
+   "target": 0.782,
+   "winRate": 0.7555555555555555,
+   "d": 80,
+   "items": 141,
+   "orders": 27
+  },
+  {
+   "n": 86,
+   "tuned": true,
+   "target": 0.698,
+   "winRate": 0.6777777777777778,
+   "d": 60,
+   "items": 141,
+   "orders": 25
+  },
+  {
+   "n": 87,
+   "tuned": true,
+   "target": 0.695,
+   "winRate": 0.7888888888888889,
+   "d": 80,
+   "items": 141,
+   "orders": 26
+  },
+  {
+   "n": 88,
+   "tuned": true,
+   "target": 0.692,
+   "winRate": 0.7333333333333333,
+   "d": 80,
+   "items": 141,
+   "orders": 26
+  },
+  {
+   "n": 89,
+   "tuned": true,
+   "target": 0.688,
+   "winRate": 0.6888888888888889,
+   "d": 80,
+   "items": 142,
+   "orders": 26
+  },
+  {
+   "n": 90,
+   "tuned": true,
+   "target": 0.585,
+   "winRate": 0.6111111111111112,
+   "d": 80,
+   "items": 142,
+   "orders": 26
+  },
+  {
+   "n": 91,
+   "tuned": true,
+   "target": 0.682,
+   "winRate": 0.7,
+   "d": 80,
+   "items": 142,
+   "orders": 26
+  },
+  {
+   "n": 92,
+   "tuned": true,
+   "target": 0.678,
+   "winRate": 0.7555555555555555,
+   "d": 80,
+   "items": 142,
+   "orders": 26
+  },
+  {
+   "n": 93,
+   "tuned": true,
+   "target": 0.675,
+   "winRate": 0.7666666666666667,
+   "d": 80,
+   "items": 143,
+   "orders": 26
+  },
+  {
+   "n": 94,
+   "tuned": true,
+   "target": 0.671,
+   "winRate": 0.8111111111111111,
+   "d": 100,
+   "items": 143,
+   "orders": 28
+  },
+  {
+   "n": 95,
+   "tuned": true,
+   "target": 0.748,
+   "winRate": 0.7222222222222222,
+   "d": 80,
+   "items": 143,
+   "orders": 28
+  },
+  {
+   "n": 96,
+   "tuned": true,
+   "target": 0.665,
+   "winRate": 0.8777777777777778,
+   "d": 60,
+   "items": 143,
+   "orders": 25
+  },
+  {
+   "n": 97,
+   "tuned": true,
+   "target": 0.661,
+   "winRate": 0.6111111111111112,
+   "d": 80,
+   "items": 144,
+   "orders": 26
+  },
+  {
+   "n": 98,
+   "tuned": true,
+   "target": 0.658,
+   "winRate": 0.8888888888888888,
+   "d": 60,
+   "items": 144,
+   "orders": 15
+  },
+  {
+   "n": 99,
+   "tuned": true,
+   "target": 0.655,
+   "winRate": 0.9111111111111111,
+   "d": 40,
+   "items": 144,
+   "orders": 24
+  },
+  {
+   "n": 100,
+   "tuned": true,
+   "target": 0.551,
+   "winRate": 0.9777777777777777,
+   "d": 60,
+   "items": 144,
+   "orders": 28
+  },
+  {
+   "n": 101,
+   "tuned": true,
+   "target": 0.648,
+   "winRate": 0.5888888888888889,
+   "d": 60,
+   "items": 145,
+   "orders": 21
+  },
+  {
+   "n": 102,
+   "tuned": true,
+   "target": 0.645,
+   "winRate": 0.5555555555555556,
+   "d": 60,
+   "items": 145,
+   "orders": 26
+  },
+  {
+   "n": 103,
+   "tuned": true,
+   "target": 0.641,
+   "winRate": 0.7111111111111111,
+   "d": 60,
+   "items": 145,
+   "orders": 28
+  },
+  {
+   "n": 104,
+   "tuned": true,
+   "target": 0.638,
+   "winRate": 0.7444444444444445,
+   "d": 60,
+   "items": 145,
+   "orders": 26
+  },
+  {
+   "n": 105,
+   "tuned": true,
+   "target": 0.715,
+   "winRate": 0.7111111111111111,
+   "d": 60,
+   "items": 146,
+   "orders": 27
+  },
+  {
+   "n": 106,
+   "tuned": true,
+   "target": 0.631,
+   "winRate": 0.7111111111111111,
+   "d": 40,
+   "items": 146,
+   "orders": 20
+  },
+  {
+   "n": 107,
+   "tuned": true,
+   "target": 0.628,
+   "winRate": 0.7222222222222222,
+   "d": 40,
+   "items": 146,
+   "orders": 22
+  },
+  {
+   "n": 108,
+   "tuned": true,
+   "target": 0.624,
+   "winRate": 0.5777777777777777,
+   "d": 40,
+   "items": 147,
+   "orders": 20
+  },
+  {
+   "n": 109,
+   "tuned": true,
+   "target": 0.621,
+   "winRate": 0.5444444444444444,
+   "d": 40,
+   "items": 147,
+   "orders": 17
+  },
+  {
+   "n": 110,
+   "tuned": true,
+   "target": 0.518,
+   "winRate": 0.6555555555555556,
+   "d": 40,
+   "items": 147,
+   "orders": 19
+  },
+  {
+   "n": 111,
+   "tuned": true,
+   "target": 0.614,
+   "winRate": 0.7333333333333333,
+   "d": 60,
+   "items": 147,
+   "orders": 24
+  },
+  {
+   "n": 112,
+   "tuned": true,
+   "target": 0.611,
+   "winRate": 0.9111111111111111,
+   "d": 60,
+   "items": 148,
+   "orders": 27
+  },
+  {
+   "n": 113,
+   "tuned": true,
+   "target": 0.608,
+   "winRate": 0.7666666666666667,
+   "d": 60,
+   "items": 148,
+   "orders": 19
+  },
+  {
+   "n": 114,
+   "tuned": true,
+   "target": 0.604,
+   "winRate": 0.43333333333333335,
+   "d": 80,
+   "items": 148,
+   "orders": 25
+  },
+  {
+   "n": 115,
+   "tuned": true,
+   "target": 0.681,
+   "winRate": 0.7888888888888889,
+   "d": 60,
+   "items": 148,
+   "orders": 26
+  },
+  {
+   "n": 116,
+   "tuned": true,
+   "target": 0.598,
+   "winRate": 0.7666666666666667,
+   "d": 80,
+   "items": 149,
+   "orders": 27
+  },
+  {
+   "n": 117,
+   "tuned": true,
+   "target": 0.594,
+   "winRate": 0.5333333333333333,
+   "d": 60,
+   "items": 149,
+   "orders": 20
+  },
+  {
+   "n": 118,
+   "tuned": true,
+   "target": 0.591,
+   "winRate": 0.6777777777777778,
+   "d": 40,
+   "items": 149,
+   "orders": 19
+  },
+  {
+   "n": 119,
+   "tuned": true,
+   "target": 0.588,
+   "winRate": 1,
+   "d": 40,
+   "items": 149,
+   "orders": 20
+  },
+  {
+   "n": 120,
+   "tuned": true,
+   "target": 0.484,
+   "winRate": 0.32222222222222224,
+   "d": 60,
+   "items": 150,
+   "orders": 18
+  },
+  {
+   "n": 121,
+   "tuned": true,
+   "target": 0.581,
+   "winRate": 0.6888888888888889,
+   "d": 40,
+   "items": 150,
+   "orders": 19
+  },
+  {
+   "n": 122,
+   "tuned": true,
+   "target": 0.578,
+   "winRate": 0.6333333333333333,
+   "d": 60,
+   "items": 150,
+   "orders": 20
+  },
+  {
+   "n": 123,
+   "tuned": true,
+   "target": 0.574,
+   "winRate": 0.37777777777777777,
+   "d": 60,
+   "items": 150,
+   "orders": 18
+  },
+  {
+   "n": 124,
+   "tuned": true,
+   "target": 0.571,
+   "winRate": 0.8555555555555555,
+   "d": 60,
+   "items": 151,
+   "orders": 19
+  },
+  {
+   "n": 125,
+   "tuned": true,
+   "target": 0.647,
+   "winRate": 0.6222222222222222,
+   "d": 60,
+   "items": 151,
+   "orders": 24
+  },
+  {
+   "n": 126,
+   "tuned": true,
+   "target": 0.564,
+   "winRate": 0.8111111111111111,
+   "d": 40,
+   "items": 151,
+   "orders": 18
+  },
+  {
+   "n": 127,
+   "tuned": true,
+   "target": 0.561,
+   "winRate": 0.36666666666666664,
+   "d": 40,
+   "items": 151,
+   "orders": 21
+  },
+  {
+   "n": 128,
+   "tuned": true,
+   "target": 0.557,
+   "winRate": 0.6111111111111112,
+   "d": 40,
+   "items": 152,
+   "orders": 20
+  },
+  {
+   "n": 129,
+   "tuned": true,
+   "target": 0.554,
+   "winRate": 0.7111111111111111,
+   "d": 40,
+   "items": 152,
+   "orders": 20
+  },
+  {
+   "n": 130,
+   "tuned": true,
+   "target": 0.451,
+   "winRate": 0.9777777777777777,
+   "d": 60,
+   "items": 152,
+   "orders": 20
+  },
+  {
+   "n": 131,
+   "tuned": true,
+   "target": 0.547,
+   "winRate": 0.5666666666666667,
+   "d": 40,
+   "items": 152,
+   "orders": 18
+  },
+  {
+   "n": 132,
+   "tuned": true,
+   "target": 0.544,
+   "winRate": 0.9555555555555556,
+   "d": 40,
+   "items": 153,
+   "orders": 18
+  },
+  {
+   "n": 133,
+   "tuned": true,
+   "target": 0.541,
+   "winRate": 0.6,
+   "d": 60,
+   "items": 153,
+   "orders": 21
+  },
+  {
+   "n": 134,
+   "tuned": true,
+   "target": 0.537,
+   "winRate": 0.3888888888888889,
+   "d": 80,
+   "items": 153,
+   "orders": 30
+  },
+  {
+   "n": 135,
+   "tuned": true,
+   "target": 0.614,
+   "winRate": 0.6666666666666666,
+   "d": 40,
+   "items": 154,
+   "orders": 18
+  },
+  {
+   "n": 136,
+   "tuned": true,
+   "target": 0.531,
+   "winRate": 0.5,
+   "d": 60,
+   "items": 154,
+   "orders": 19
+  },
+  {
+   "n": 137,
+   "tuned": true,
+   "target": 0.527,
+   "winRate": 0.7666666666666667,
+   "d": 60,
+   "items": 154,
+   "orders": 27
+  },
+  {
+   "n": 138,
+   "tuned": true,
+   "target": 0.524,
+   "winRate": 0.5222222222222223,
+   "d": 80,
+   "items": 154,
+   "orders": 31
+  },
+  {
+   "n": 139,
+   "tuned": true,
+   "target": 0.52,
+   "winRate": 0.5888888888888889,
+   "d": 25,
+   "items": 155,
+   "orders": 19
+  },
+  {
+   "n": 140,
+   "tuned": true,
+   "target": 0.417,
+   "winRate": 0.6888888888888889,
+   "d": 40,
+   "items": 155,
+   "orders": 19
+  },
+  {
+   "n": 141,
+   "tuned": true,
+   "target": 0.514,
+   "winRate": 0.9333333333333333,
+   "d": 40,
+   "items": 155,
+   "orders": 24
+  },
+  {
+   "n": 142,
+   "tuned": true,
+   "target": 0.51,
+   "winRate": 0.5,
+   "d": 40,
+   "items": 155,
+   "orders": 22
+  },
+  {
+   "n": 143,
+   "tuned": true,
+   "target": 0.507,
+   "winRate": 0.5555555555555556,
+   "d": 80,
+   "items": 156,
+   "orders": 34
+  },
+  {
+   "n": 144,
+   "tuned": true,
+   "target": 0.504,
+   "winRate": 0.4444444444444444,
+   "d": 80,
+   "items": 156,
+   "orders": 24
+  },
+  {
+   "n": 145,
+   "tuned": true,
+   "target": 0.58,
+   "winRate": 0.5444444444444444,
+   "d": 80,
+   "items": 156,
+   "orders": 26
+  },
+  {
+   "n": 146,
+   "tuned": true,
+   "target": 0.497,
+   "winRate": 0.5777777777777777,
+   "d": 40,
+   "items": 156,
+   "orders": 18
+  },
+  {
+   "n": 147,
+   "tuned": true,
+   "target": 0.494,
+   "winRate": 0.7666666666666667,
+   "d": 40,
+   "items": 157,
+   "orders": 21
+  },
+  {
+   "n": 148,
+   "tuned": true,
+   "target": 0.49,
+   "winRate": 0.6333333333333333,
+   "d": 40,
+   "items": 157,
+   "orders": 19
+  },
+  {
+   "n": 149,
+   "tuned": true,
+   "target": 0.487,
+   "winRate": 0.35555555555555557,
+   "d": 100,
+   "items": 157,
+   "orders": 29
+  },
+  {
+   "n": 150,
+   "tuned": true,
+   "target": 0.384,
+   "winRate": 0.32222222222222224,
+   "d": 60,
+   "items": 157,
+   "orders": 23
+  },
+  {
+   "n": 151,
+   "tuned": true,
+   "target": 0.48,
+   "winRate": 0.5222222222222223,
+   "d": 80,
+   "items": 158,
+   "orders": 29
+  },
+  {
+   "n": 152,
+   "tuned": true,
+   "target": 0.477,
+   "winRate": 0.5888888888888889,
+   "d": 80,
+   "items": 158,
+   "orders": 30
+  },
+  {
+   "n": 153,
+   "tuned": true,
+   "target": 0.473,
+   "winRate": 0.5777777777777777,
+   "d": 80,
+   "items": 158,
+   "orders": 32
+  },
+  {
+   "n": 154,
+   "tuned": true,
+   "target": 0.47,
+   "winRate": 0.7333333333333333,
+   "d": 80,
+   "items": 158,
+   "orders": 28
+  },
+  {
+   "n": 155,
+   "tuned": true,
+   "target": 0.547,
+   "winRate": 0.6555555555555556,
+   "d": 80,
+   "items": 159,
+   "orders": 29
+  },
+  {
+   "n": 156,
+   "tuned": true,
+   "target": 0.463,
+   "winRate": 0.35555555555555557,
+   "d": 40,
+   "items": 159,
+   "orders": 23
+  },
+  {
+   "n": 157,
+   "tuned": true,
+   "target": 0.46,
+   "winRate": 0.5666666666666667,
+   "d": 40,
+   "items": 159,
+   "orders": 23
+  },
+  {
+   "n": 158,
+   "tuned": true,
+   "target": 0.457,
+   "winRate": 0.5555555555555556,
+   "d": 60,
+   "items": 159,
+   "orders": 29
+  },
+  {
+   "n": 159,
+   "tuned": true,
+   "target": 0.453,
+   "winRate": 0.35555555555555557,
+   "d": 80,
+   "items": 156,
+   "orders": 24
+  },
+  {
+   "n": 160,
+   "tuned": true,
+   "target": 0.35,
+   "winRate": 0.5222222222222223,
+   "d": 40,
+   "items": 160,
+   "orders": 21
+  }
+ ]
+}

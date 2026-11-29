@@ -1,0 +1,15 @@
+{
+  "version": "cozy-days-icon-v4-selected",
+  "created": "2026-11-29",
+  "tool": "built-in image_gen; model identifier not exposed",
+  "source": "../source/cozy-days-icon-v4-selected.png",
+  "reference": "User selected option 06 on 2026-11-29",
+  "licence": "AI-generated for this project, subject to applicable tool terms; no third-party stock asset used. Not a trademark clearance claim.",
+  "style": "COZY DAYS wordmark, apricot/sage color blocks, cream compartment organizer with varsity top, cap and basketball; no star",
+  "production": "opaque RGB square, no baked rounded corners; deterministic resize only",
+  "master": "../../../icon.png",
+  "sha256": "bcd78bd66d2dd291974a00128c8d35c9fb35961b286945cb849f89f729615961",
+  "technical_checks_passed": true,
+  "nativeFiles": 20,
+  "notes": "Original generated PNG metadata preserved in source copy. iOS/macOS build not run locally; CI must compile and upload before TestFlight changes."
+}
