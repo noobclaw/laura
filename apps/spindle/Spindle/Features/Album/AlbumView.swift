@@ -38,10 +38,6 @@ struct AlbumView: View {
                             Label("Shuffle", systemImage: "shuffle").lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
                         }
                             .buttonStyle(SecondaryButtonStyle())
-                        Button { model.download(a.tracks) } label: { Image(systemName: downloadIcon(a)).frame(width: 24) }
-                            .buttonStyle(SecondaryButtonStyle())
-                            .accessibilityIdentifier("album-download")
-                            .accessibilityLabel(Text("Download"))
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -63,6 +59,14 @@ struct AlbumView: View {
         .scrollContentBackground(.hidden)
         .background(Theme.bg.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                // Download lives in the bar so Play and Shuffle get the full width in every language.
+                Button { model.download(live.tracks) } label: { Image(systemName: downloadIcon(live)) }
+                    .accessibilityIdentifier("album-download")
+                    .accessibilityLabel(Text("Download"))
+            }
+        }
         .sheet(item: Binding(get: { addToPlaylist.map(TrackBatch.init) }, set: { addToPlaylist = $0?.tracks })) {
             AddToPlaylistSheet(tracks: $0.tracks).sheetLayer()
         }

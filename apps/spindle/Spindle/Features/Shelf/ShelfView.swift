@@ -7,6 +7,7 @@ struct ShelfView: View {
     @State private var showSources = false
     @State private var shareImage: ShareItem?
     @State private var spin = 0.0
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private let columns = [GridItem(.flexible(), spacing: Theme.s3), GridItem(.flexible(), spacing: Theme.s3)]
 
@@ -79,7 +80,11 @@ struct ShelfView: View {
             SpindleStack.Disc(id: s.id, name: s.name, count: max(1, model.library.count(of: s.id)), active: s.id == playingSource)
         }
         return Button { showSources = true } label: {
-            HStack(alignment: .center, spacing: Theme.s3) {
+            // At accessibility sizes the text gets its own full-width row under the stack.
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.s3))
+                : AnyLayout(HStackLayout(alignment: .center, spacing: Theme.s3))
+            layout {
                 SpindleStack(discs: discs, spin: spin)
                     .frame(width: 150, height: 150)
                 VStack(alignment: .leading, spacing: Theme.s2) {
