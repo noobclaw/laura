@@ -1,0 +1,979 @@
+{
+  "ok": true,
+  "reference_file_count": 93,
+  "candidate_file_count": 13,
+  "forbidden_terms": [
+    "tripeaks_neue"
+  ],
+  "forbidden_matches": [],
+  "identical_files": [],
+  "window_tokens": 60,
+  "matching_windows": 0,
+  "fragment_examples": [],
+  "shared_identifiers": [
+    {
+      "identifier": "int",
+      "candidate_occurrences": 151,
+      "reference_occurrences": 364
+    },
+    {
+      "identifier": "s",
+      "candidate_occurrences": 117,
+      "reference_occurrences": 264
+    },
+    {
+      "identifier": "size",
+      "candidate_occurrences": 117,
+      "reference_occurrences": 31
+    },
+    {
+      "identifier": "i",
+      "candidate_occurrences": 102,
+      "reference_occurrences": 70
+    },
+    {
+      "identifier": "not",
+      "candidate_occurrences": 76,
+      "reference_occurrences": 180
+    },
+    {
+      "identifier": "logic",
+      "candidate_occurrences": 72,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "item",
+      "candidate_occurrences": 68,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "x",
+      "candidate_occurrences": 67,
+      "reference_occurrences": 12
+    },
+    {
+      "identifier": "and",
+      "candidate_occurrences": 60,
+      "reference_occurrences": 506
+    },
+    {
+      "identifier": "Color",
+      "candidate_occurrences": 58,
+      "reference_occurrences": 292
+    },
+    {
+      "identifier": "value",
+      "candidate_occurrences": 56,
+      "reference_occurrences": 125
+    },
+    {
+      "identifier": "position",
+      "candidate_occurrences": 55,
+      "reference_occurrences": 6
+    },
+    {
+      "identifier": "or",
+      "candidate_occurrences": 52,
+      "reference_occurrences": 561
+    },
+    {
+      "identifier": "String",
+      "candidate_occurrences": 46,
+      "reference_occurrences": 421
+    },
+    {
+      "identifier": "key",
+      "candidate_occurrences": 46,
+      "reference_occurrences": 162
+    },
+    {
+      "identifier": "label",
+      "candidate_occurrences": 45,
+      "reference_occurrences": 44
+    },
+    {
+      "identifier": "state",
+      "candidate_occurrences": 44,
+      "reference_occurrences": 6
+    },
+    {
+      "identifier": "button",
+      "candidate_occurrences": 40,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "bool",
+      "candidate_occurrences": 37,
+      "reference_occurrences": 149
+    },
+    {
+      "identifier": "is",
+      "candidate_occurrences": 36,
+      "reference_occurrences": 271
+    },
+    {
+      "identifier": "settings",
+      "candidate_occurrences": 36,
+      "reference_occurrences": 91
+    },
+    {
+      "identifier": "c",
+      "candidate_occurrences": 34,
+      "reference_occurrences": 346
+    },
+    {
+      "identifier": "pixels",
+      "candidate_occurrences": 34,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "text",
+      "candidate_occurrences": 33,
+      "reference_occurrences": 65
+    },
+    {
+      "identifier": "d",
+      "candidate_occurrences": 32,
+      "reference_occurrences": 24
+    },
+    {
+      "identifier": "color",
+      "candidate_occurrences": 31,
+      "reference_occurrences": 133
+    },
+    {
+      "identifier": "run",
+      "candidate_occurrences": 28,
+      "reference_occurrences": 5
+    },
+    {
+      "identifier": "surface",
+      "candidate_occurrences": 28,
+      "reference_occurrences": 16
+    },
+    {
+      "identifier": "origin",
+      "candidate_occurrences": 27,
+      "reference_occurrences": 20
+    },
+    {
+      "identifier": "outline",
+      "candidate_occurrences": 23,
+      "reference_occurrences": 7
+    },
+    {
+      "identifier": "cards",
+      "candidate_occurrences": 22,
+      "reference_occurrences": 14
+    },
+    {
+      "identifier": "index",
+      "candidate_occurrences": 22,
+      "reference_occurrences": 206
+    },
+    {
+      "identifier": "rect",
+      "candidate_occurrences": 21,
+      "reference_occurrences": 3
+    },
+    {
+      "identifier": "shape",
+      "candidate_occurrences": 21,
+      "reference_occurrences": 14
+    },
+    {
+      "identifier": "a",
+      "candidate_occurrences": 20,
+      "reference_occurrences": 366
+    },
+    {
+      "identifier": "best",
+      "candidate_occurrences": 18,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "clear",
+      "candidate_occurrences": 18,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "part",
+      "candidate_occurrences": 17,
+      "reference_occurrences": 40
+    },
+    {
+      "identifier": "b",
+      "candidate_occurrences": 16,
+      "reference_occurrences": 28
+    },
+    {
+      "identifier": "name",
+      "candidate_occurrences": 16,
+      "reference_occurrences": 217
+    },
+    {
+      "identifier": "event",
+      "candidate_occurrences": 15,
+      "reference_occurrences": 27
+    },
+    {
+      "identifier": "has",
+      "candidate_occurrences": 14,
+      "reference_occurrences": 25
+    },
+    {
+      "identifier": "motion",
+      "candidate_occurrences": 14,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "claimed",
+      "candidate_occurrences": 13,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "radius",
+      "candidate_occurrences": 13,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "target",
+      "candidate_occurrences": 13,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "v",
+      "candidate_occurrences": 13,
+      "reference_occurrences": 30
+    },
+    {
+      "identifier": "angle",
+      "candidate_occurrences": 12,
+      "reference_occurrences": 5
+    },
+    {
+      "identifier": "child",
+      "candidate_occurrences": 12,
+      "reference_occurrences": 346
+    },
+    {
+      "identifier": "compact",
+      "candidate_occurrences": 12,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "data",
+      "candidate_occurrences": 12,
+      "reference_occurrences": 5
+    },
+    {
+      "identifier": "points",
+      "candidate_occurrences": 12,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "end",
+      "candidate_occurrences": 11,
+      "reference_occurrences": 22
+    },
+    {
+      "identifier": "material",
+      "candidate_occurrences": 11,
+      "reference_occurrences": 15
+    },
+    {
+      "identifier": "primary",
+      "candidate_occurrences": 11,
+      "reference_occurrences": 21
+    },
+    {
+      "identifier": "result",
+      "candidate_occurrences": 11,
+      "reference_occurrences": 47
+    },
+    {
+      "identifier": "bg",
+      "candidate_occurrences": 10,
+      "reference_occurrences": 7
+    },
+    {
+      "identifier": "card",
+      "candidate_occurrences": 10,
+      "reference_occurrences": 35
+    },
+    {
+      "identifier": "center",
+      "candidate_occurrences": 10,
+      "reference_occurrences": 24
+    },
+    {
+      "identifier": "code",
+      "candidate_occurrences": 10,
+      "reference_occurrences": 77
+    },
+    {
+      "identifier": "curve",
+      "candidate_occurrences": 10,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "language",
+      "candidate_occurrences": 10,
+      "reference_occurrences": 18
+    },
+    {
+      "identifier": "r",
+      "candidate_occurrences": 10,
+      "reference_occurrences": 5
+    },
+    {
+      "identifier": "width",
+      "candidate_occurrences": 10,
+      "reference_occurrences": 113
+    },
+    {
+      "identifier": "world",
+      "candidate_occurrences": 10,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "count",
+      "candidate_occurrences": 9,
+      "reference_occurrences": 7
+    },
+    {
+      "identifier": "mode",
+      "candidate_occurrences": 9,
+      "reference_occurrences": 3
+    },
+    {
+      "identifier": "options",
+      "candidate_occurrences": 9,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "t",
+      "candidate_occurrences": 9,
+      "reference_occurrences": 51
+    },
+    {
+      "identifier": "expected",
+      "candidate_occurrences": 8,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "image",
+      "candidate_occurrences": 8,
+      "reference_occurrences": 19
+    },
+    {
+      "identifier": "paper",
+      "candidate_occurrences": 8,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "product",
+      "candidate_occurrences": 8,
+      "reference_occurrences": 51
+    },
+    {
+      "identifier": "products",
+      "candidate_occurrences": 8,
+      "reference_occurrences": 7
+    },
+    {
+      "identifier": "shader",
+      "candidate_occurrences": 8,
+      "reference_occurrences": 7
+    },
+    {
+      "identifier": "tween",
+      "candidate_occurrences": 8,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "fill",
+      "candidate_occurrences": 7,
+      "reference_occurrences": 11
+    },
+    {
+      "identifier": "hide",
+      "candidate_occurrences": 7,
+      "reference_occurrences": 5
+    },
+    {
+      "identifier": "j",
+      "candidate_occurrences": 7,
+      "reference_occurrences": 9
+    },
+    {
+      "identifier": "object",
+      "candidate_occurrences": 7,
+      "reference_occurrences": 25
+    },
+    {
+      "identifier": "play",
+      "candidate_occurrences": 7,
+      "reference_occurrences": 8
+    },
+    {
+      "identifier": "previous",
+      "candidate_occurrences": 7,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "row",
+      "candidate_occurrences": 7,
+      "reference_occurrences": 3
+    },
+    {
+      "identifier": "top",
+      "candidate_occurrences": 7,
+      "reference_occurrences": 23
+    },
+    {
+      "identifier": "back",
+      "candidate_occurrences": 6,
+      "reference_occurrences": 51
+    },
+    {
+      "identifier": "baseline",
+      "candidate_occurrences": 6,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "begin",
+      "candidate_occurrences": 6,
+      "reference_occurrences": 9
+    },
+    {
+      "identifier": "body",
+      "candidate_occurrences": 6,
+      "reference_occurrences": 6
+    },
+    {
+      "identifier": "callback",
+      "candidate_occurrences": 6,
+      "reference_occurrences": 10
+    },
+    {
+      "identifier": "cost",
+      "candidate_occurrences": 6,
+      "reference_occurrences": 3
+    },
+    {
+      "identifier": "dx",
+      "candidate_occurrences": 6,
+      "reference_occurrences": 8
+    },
+    {
+      "identifier": "dy",
+      "candidate_occurrences": 6,
+      "reference_occurrences": 14
+    },
+    {
+      "identifier": "entry",
+      "candidate_occurrences": 6,
+      "reference_occurrences": 4
+    },
+    {
+      "identifier": "map",
+      "candidate_occurrences": 6,
+      "reference_occurrences": 19
+    },
+    {
+      "identifier": "max",
+      "candidate_occurrences": 6,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "normal",
+      "candidate_occurrences": 6,
+      "reference_occurrences": 40
+    },
+    {
+      "identifier": "source",
+      "candidate_occurrences": 6,
+      "reference_occurrences": 91
+    },
+    {
+      "identifier": "stock",
+      "candidate_occurrences": 6,
+      "reference_occurrences": 33
+    },
+    {
+      "identifier": "available",
+      "candidate_occurrences": 5,
+      "reference_occurrences": 22
+    },
+    {
+      "identifier": "extent",
+      "candidate_occurrences": 5,
+      "reference_occurrences": 8
+    },
+    {
+      "identifier": "id",
+      "candidate_occurrences": 5,
+      "reference_occurrences": 8
+    },
+    {
+      "identifier": "left",
+      "candidate_occurrences": 5,
+      "reference_occurrences": 19
+    },
+    {
+      "identifier": "load",
+      "candidate_occurrences": 5,
+      "reference_occurrences": 6
+    },
+    {
+      "identifier": "option",
+      "candidate_occurrences": 5,
+      "reference_occurrences": 3
+    },
+    {
+      "identifier": "path",
+      "candidate_occurrences": 5,
+      "reference_occurrences": 7
+    },
+    {
+      "identifier": "restore",
+      "candidate_occurrences": 5,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "scale",
+      "candidate_occurrences": 5,
+      "reference_occurrences": 94
+    },
+    {
+      "identifier": "_collection",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "archive",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "controls",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "draw",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 9
+    },
+    {
+      "identifier": "enough",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "environment",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "f",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "file",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 87
+    },
+    {
+      "identifier": "filter",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "form",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 71
+    },
+    {
+      "identifier": "loaded",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 4
+    },
+    {
+      "identifier": "message",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 19
+    },
+    {
+      "identifier": "n",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 4
+    },
+    {
+      "identifier": "order",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 4
+    },
+    {
+      "identifier": "output",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "right",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 16
+    },
+    {
+      "identifier": "rng",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 9
+    },
+    {
+      "identifier": "sx",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 4
+    },
+    {
+      "identifier": "sy",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 4
+    },
+    {
+      "identifier": "title",
+      "candidate_occurrences": 4,
+      "reference_occurrences": 63
+    },
+    {
+      "identifier": "Tween",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 4
+    },
+    {
+      "identifier": "action",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 14
+    },
+    {
+      "identifier": "alpha",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "at",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 36
+    },
+    {
+      "identifier": "build",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 114
+    },
+    {
+      "identifier": "direction",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 13
+    },
+    {
+      "identifier": "entries",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "height",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 102
+    },
+    {
+      "identifier": "known",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "lerp",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 21
+    },
+    {
+      "identifier": "light",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 22
+    },
+    {
+      "identifier": "list",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 7
+    },
+    {
+      "identifier": "min",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 19
+    },
+    {
+      "identifier": "offset",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 9
+    },
+    {
+      "identifier": "preferred",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 8
+    },
+    {
+      "identifier": "rank",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 25
+    },
+    {
+      "identifier": "remaining",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 9
+    },
+    {
+      "identifier": "short",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "sort",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "suit",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 20
+    },
+    {
+      "identifier": "visible",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "what",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 3
+    },
+    {
+      "identifier": "z",
+      "candidate_occurrences": 3,
+      "reference_occurrences": 150
+    },
+    {
+      "identifier": "Ink",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 5
+    },
+    {
+      "identifier": "_draw",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 3
+    },
+    {
+      "identifier": "_paint",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 17
+    },
+    {
+      "identifier": "canvas",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 28
+    },
+    {
+      "identifier": "deal",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 24
+    },
+    {
+      "identifier": "elevation",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 4
+    },
+    {
+      "identifier": "empty",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 7
+    },
+    {
+      "identifier": "find",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 8
+    },
+    {
+      "identifier": "following",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 70
+    },
+    {
+      "identifier": "grant",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 11
+    },
+    {
+      "identifier": "keys",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "kind",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "names",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 12
+    },
+    {
+      "identifier": "number",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "opacity",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 5
+    },
+    {
+      "identifier": "other",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 115
+    },
+    {
+      "identifier": "temp",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "time",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 6
+    },
+    {
+      "identifier": "where",
+      "candidate_occurrences": 2,
+      "reference_occurrences": 13
+    },
+    {
+      "identifier": "Material",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 13
+    },
+    {
+      "identifier": "Platform",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 13
+    },
+    {
+      "identifier": "This",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 58
+    },
+    {
+      "identifier": "abs",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "close",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 6
+    },
+    {
+      "identifier": "commit",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "covers",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 2
+    },
+    {
+      "identifier": "description",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 157
+    },
+    {
+      "identifier": "grants",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 12
+    },
+    {
+      "identifier": "length",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 30
+    },
+    {
+      "identifier": "merge",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 24
+    },
+    {
+      "identifier": "never",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "open",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 14
+    },
+    {
+      "identifier": "replace",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 11
+    },
+    {
+      "identifier": "rights",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 58
+    },
+    {
+      "identifier": "show",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 13
+    },
+    {
+      "identifier": "sound",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 7
+    },
+    {
+      "identifier": "status",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 1
+    },
+    {
+      "identifier": "stop",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 9
+    },
+    {
+      "identifier": "to",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 621
+    },
+    {
+      "identifier": "transparency",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 7
+    },
+    {
+      "identifier": "values",
+      "candidate_occurrences": 1,
+      "reference_occurrences": 34
+    }
+  ],
+  "manual_review_required": true,
+  "limits": [
+    "Lexical screening only; no AST/control-flow equivalence analysis.",
+    "Renaming, no matches, or any numeric score does not establish independent authorship or non-infringement.",
+    "Reports locations and identifiers, never matched source strings or literal contents."
+  ],
+  "date": "2026-11-29",
+  "version": "0.4.2",
+  "scope_note": "Lexical screening with Dart/GDScript/shaders enabled in memory only. Not AST, authorship, or legal proof."
+}

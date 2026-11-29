@@ -1,0 +1,536 @@
+{
+  "checks": [
+    {
+      "detail": {
+        "actions": 49,
+        "apk_score": 184.0,
+        "score": 184
+      },
+      "name": "layout-0-random-original-apk-result",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-0-random-undo-each-step",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-0-random-won-save-roundtrip",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-0-random-retry",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "actions": 40,
+        "apk_score": 386.0,
+        "score": 386
+      },
+      "name": "layout-0-solvable-original-apk-result",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-0-solvable-undo-each-step",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-0-solvable-won-save-roundtrip",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-0-solvable-retry",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "actions": 41,
+        "apk_score": 138.0,
+        "score": 138
+      },
+      "name": "layout-1-random-original-apk-result",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-1-random-undo-each-step",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-1-random-won-save-roundtrip",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-1-random-retry",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "actions": 44,
+        "apk_score": 168.0,
+        "score": 168
+      },
+      "name": "layout-1-solvable-original-apk-result",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-1-solvable-undo-each-step",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-1-solvable-won-save-roundtrip",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-1-solvable-retry",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "actions": 47,
+        "apk_score": 172.0,
+        "score": 172
+      },
+      "name": "layout-2-random-original-apk-result",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-2-random-undo-each-step",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-2-random-won-save-roundtrip",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-2-random-retry",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "actions": 44,
+        "apk_score": 164.0,
+        "score": 164
+      },
+      "name": "layout-2-solvable-original-apk-result",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-2-solvable-undo-each-step",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-2-solvable-won-save-roundtrip",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-2-solvable-retry",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "actions": 50,
+        "apk_score": 186.0,
+        "score": 186
+      },
+      "name": "layout-3-random-original-apk-result",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-3-random-undo-each-step",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-3-random-won-save-roundtrip",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-3-random-retry",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "actions": 38,
+        "apk_score": 242.0,
+        "score": 242
+      },
+      "name": "layout-3-solvable-original-apk-result",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-3-solvable-undo-each-step",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-3-solvable-won-save-roundtrip",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "layout-3-solvable-retry",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 212
+      },
+      "name": "new-journey-01",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 120
+      },
+      "name": "new-journey-02",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 142
+      },
+      "name": "new-journey-03",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 146
+      },
+      "name": "new-journey-04",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 132
+      },
+      "name": "new-journey-05",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 146
+      },
+      "name": "new-journey-06",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 112
+      },
+      "name": "new-journey-07",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 180
+      },
+      "name": "new-journey-08",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 118
+      },
+      "name": "new-journey-09",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 134
+      },
+      "name": "new-journey-10",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 134
+      },
+      "name": "new-journey-11",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 124
+      },
+      "name": "new-journey-12",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 136
+      },
+      "name": "new-journey-13",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 98
+      },
+      "name": "new-journey-14",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 126
+      },
+      "name": "new-journey-15",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 96
+      },
+      "name": "new-journey-16",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 152
+      },
+      "name": "new-journey-17",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 130
+      },
+      "name": "new-journey-18",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 120
+      },
+      "name": "new-journey-19",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 104
+      },
+      "name": "new-journey-20",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 142
+      },
+      "name": "new-journey-21",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 158
+      },
+      "name": "new-journey-22",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 144
+      },
+      "name": "new-journey-23",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 184
+      },
+      "name": "new-journey-24",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 156
+      },
+      "name": "new-journey-25",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 202
+      },
+      "name": "new-journey-26",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 186
+      },
+      "name": "new-journey-27",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 136
+      },
+      "name": "new-journey-28",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 178
+      },
+      "name": "new-journey-29",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 164
+      },
+      "name": "new-journey-30",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 152
+      },
+      "name": "new-journey-31",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 126
+      },
+      "name": "new-journey-32",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 164
+      },
+      "name": "new-journey-33",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 148
+      },
+      "name": "new-journey-34",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 136
+      },
+      "name": "new-journey-35",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 190
+      },
+      "name": "new-journey-36",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 154
+      },
+      "name": "new-journey-37",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 120
+      },
+      "name": "new-journey-38",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 132
+      },
+      "name": "new-journey-39",
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "score": 118
+      },
+      "name": "new-journey-40",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "rank-cycle-K-A-2",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "empty-history-undo",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "covered-pick-rejected",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "reject-duplicate-card-save",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "empty-start-any-open-0",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "empty-start-any-open-1",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "empty-start-any-open-2",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "empty-start-any-open-3",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "reject-string-score",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "reject-negative-mask",
+      "status": "passed"
+    },
+    {
+      "detail": {},
+      "name": "reject-bad-history",
+      "status": "passed"
+    }
+  ],
+  "count": 83,
+  "engine": "4.4.1-stable (official)",
+  "failures": 0,
+  "native_ui_test": false,
+  "scope": "8 original APK final outcomes plus new independent undo/save checks; 40 fresh journey routes. Not full per-step original APK state traces or blind player testing."
+}

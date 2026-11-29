@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-29",
+  "version": "0.4.2",
+  "locales": {
+    "zh": {
+      "keys": 140,
+      "missing": [],
+      "placeholder_errors": []
+    },
+    "zh_TW": {
+      "keys": 140,
+      "missing": [],
+      "placeholder_errors": []
+    },
+    "en": {
+      "keys": 140,
+      "missing": [],
+      "placeholder_errors": []
+    },
+    "ja": {
+      "keys": 140,
+      "missing": [],
+      "placeholder_errors": []
+    },
+    "ko": {
+      "keys": 140,
+      "missing": [],
+      "placeholder_errors": []
+    },
+    "de": {
+      "keys": 140,
+      "missing": [],
+      "placeholder_errors": []
+    },
+    "fr": {
+      "keys": 140,
+      "missing": [],
+      "placeholder_errors": []
+    },
+    "es": {
+      "keys": 140,
+      "missing": [],
+      "placeholder_errors": []
+    },
+    "it": {
+      "keys": 140,
+      "missing": [],
+      "placeholder_errors": []
+    },
+    "pt_BR": {
+      "keys": 140,
+      "missing": [],
+      "placeholder_errors": []
+    }
+  },
+  "human_native_review": "not_run",
+  "RTL": "not_implemented"
+}

@@ -1,0 +1,13 @@
+{
+  "kind": "numeric behavioral test evidence",
+  "date": "2026-11-29",
+  "source": "8 captured original TriPeaks NEUE APK rounds plus 4 empty-start snapshots; numeric fields only. Earlier local full-audit captures retained outside this delivery. New journey solutions refer to the independently generated Lantern Bay deals.",
+  "not_included": [
+    "Original APK",
+    "Original Dart program",
+    "Original artwork or audio",
+    "Original statistics/date/user/device fields",
+    "Normal player save"
+  ],
+  "limitations": "Final-score and independent undo/save comparisons; not full per-step original APK state traces."
+}

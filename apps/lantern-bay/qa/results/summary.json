@@ -1,0 +1,57 @@
+{
+  "engine": "4.4.1.stable.official.49a5bc7b6",
+  "suites": [
+    {
+      "suite": "validate_rules",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 83,
+      "failures": 0,
+      "report": "rules-report.json"
+    },
+    {
+      "suite": "validate_lesson",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 16,
+      "failures": 0,
+      "report": "lesson-report.json"
+    },
+    {
+      "suite": "validate_chapter",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 58,
+      "failures": 0,
+      "report": "chapter-report.json"
+    },
+    {
+      "suite": "validate_screen",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 56,
+      "failures": 0,
+      "report": "screen-render-report.json"
+    },
+    {
+      "suite": "validate_chapter_render",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 48,
+      "failures": 0,
+      "report": "chapter-render-report.json"
+    },
+    {
+      "suite": "validate_localization_store",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 349,
+      "failures": 0,
+      "report": "localization/report.json"
+    }
+  ],
+  "assertions_passed": 610,
+  "all_six_suites_passed": true,
+  "physical_phone_test": "not_run",
+  "native_language_review": "not_run"
+}

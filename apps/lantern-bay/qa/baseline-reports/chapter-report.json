@@ -1,0 +1,241 @@
+{
+  "checks": [
+    {
+      "name": "chapter-route-is-complete-unique-and-numbered",
+      "status": "passed"
+    },
+    {
+      "name": "legacy-best-retrocredits-only-first-ten",
+      "status": "passed"
+    },
+    {
+      "name": "duplicate-first-win-does-not-award",
+      "status": "passed"
+    },
+    {
+      "name": "free-and-later-stages-do-not-award",
+      "status": "passed"
+    },
+    {
+      "name": "construction-cannot-skip-order",
+      "status": "passed"
+    },
+    {
+      "name": "first-build-costs-two",
+      "status": "passed"
+    },
+    {
+      "name": "repeated-construction-cannot-charge-twice",
+      "status": "passed"
+    },
+    {
+      "name": "insufficient-stars-cannot-build",
+      "status": "passed"
+    },
+    {
+      "name": "invalid-ledger-normalized-without-negative-balance",
+      "status": "passed"
+    },
+    {
+      "name": "harbor-entry-preserves-live-game",
+      "status": "passed"
+    },
+    {
+      "name": "zero-stars-shows-disabled-build",
+      "status": "passed"
+    },
+    {
+      "name": "stop-01-legal-route-clears-and-awards-one",
+      "status": "passed"
+    },
+    {
+      "name": "stop-01-reward-and-win-persist-together",
+      "status": "passed"
+    },
+    {
+      "name": "stop-01-navigation-does-not-reward-again",
+      "status": "passed"
+    },
+    {
+      "name": "stop-02-legal-route-clears-and-awards-one",
+      "status": "passed"
+    },
+    {
+      "name": "stop-02-reward-and-win-persist-together",
+      "status": "passed"
+    },
+    {
+      "name": "construction-0-right-scene-and-budget",
+      "status": "passed"
+    },
+    {
+      "name": "construction-0-double-tap-is-idempotent",
+      "status": "passed"
+    },
+    {
+      "name": "stop-02-navigation-does-not-reward-again",
+      "status": "passed"
+    },
+    {
+      "name": "stop-03-legal-route-clears-and-awards-one",
+      "status": "passed"
+    },
+    {
+      "name": "stop-03-reward-and-win-persist-together",
+      "status": "passed"
+    },
+    {
+      "name": "stop-03-navigation-does-not-reward-again",
+      "status": "passed"
+    },
+    {
+      "name": "stop-04-legal-route-clears-and-awards-one",
+      "status": "passed"
+    },
+    {
+      "name": "stop-04-reward-and-win-persist-together",
+      "status": "passed"
+    },
+    {
+      "name": "stop-04-navigation-does-not-reward-again",
+      "status": "passed"
+    },
+    {
+      "name": "stop-05-legal-route-clears-and-awards-one",
+      "status": "passed"
+    },
+    {
+      "name": "stop-05-reward-and-win-persist-together",
+      "status": "passed"
+    },
+    {
+      "name": "construction-1-right-scene-and-budget",
+      "status": "passed"
+    },
+    {
+      "name": "construction-1-double-tap-is-idempotent",
+      "status": "passed"
+    },
+    {
+      "name": "stop-05-navigation-does-not-reward-again",
+      "status": "passed"
+    },
+    {
+      "name": "stop-06-legal-route-clears-and-awards-one",
+      "status": "passed"
+    },
+    {
+      "name": "stop-06-reward-and-win-persist-together",
+      "status": "passed"
+    },
+    {
+      "name": "stop-06-navigation-does-not-reward-again",
+      "status": "passed"
+    },
+    {
+      "name": "stop-07-legal-route-clears-and-awards-one",
+      "status": "passed"
+    },
+    {
+      "name": "stop-07-reward-and-win-persist-together",
+      "status": "passed"
+    },
+    {
+      "name": "stop-07-navigation-does-not-reward-again",
+      "status": "passed"
+    },
+    {
+      "name": "stop-08-legal-route-clears-and-awards-one",
+      "status": "passed"
+    },
+    {
+      "name": "stop-08-reward-and-win-persist-together",
+      "status": "passed"
+    },
+    {
+      "name": "stop-08-navigation-does-not-reward-again",
+      "status": "passed"
+    },
+    {
+      "name": "stop-09-legal-route-clears-and-awards-one",
+      "status": "passed"
+    },
+    {
+      "name": "stop-09-reward-and-win-persist-together",
+      "status": "passed"
+    },
+    {
+      "name": "stop-09-navigation-does-not-reward-again",
+      "status": "passed"
+    },
+    {
+      "name": "stop-10-legal-route-clears-and-awards-one",
+      "status": "passed"
+    },
+    {
+      "name": "stop-10-reward-and-win-persist-together",
+      "status": "passed"
+    },
+    {
+      "name": "construction-2-right-scene-and-budget",
+      "status": "passed"
+    },
+    {
+      "name": "construction-2-double-tap-is-idempotent",
+      "status": "passed"
+    },
+    {
+      "name": "stop-10-navigation-does-not-reward-again",
+      "status": "passed"
+    },
+    {
+      "name": "ten-stars-exactly-cover-all-three-jobs",
+      "status": "passed"
+    },
+    {
+      "name": "replay-wins-update-score-without-extra-star",
+      "status": "passed"
+    },
+    {
+      "name": "appearance-after-win-preserves-completed-deal",
+      "status": "passed"
+    },
+    {
+      "name": "cosmetics-preview-is-separate-from-building-progress",
+      "status": "passed"
+    },
+    {
+      "name": "free-shell-selection-keeps-round-and-stars",
+      "status": "passed"
+    },
+    {
+      "name": "appearance-saved-without-purchase-rights",
+      "status": "passed"
+    },
+    {
+      "name": "restart-keeps-construction-progress-and-round",
+      "status": "passed"
+    },
+    {
+      "name": "restart-keeps-selected-free-shell",
+      "status": "passed"
+    },
+    {
+      "name": "tutorial-never-awards-construction-stars",
+      "status": "passed"
+    },
+    {
+      "name": "english-construction-screen-has-focus",
+      "status": "passed"
+    },
+    {
+      "name": "all-construction-collection-strings-localized",
+      "status": "passed"
+    }
+  ],
+  "count": 58,
+  "date": "2026-11-29",
+  "failures": 0,
+  "scope": "Isolated ledger migration, all ten actual screen/core scripted clears, 2/3/5 star builds, duplicate input, restart and persistent free appearance. Not real-pointer or player preference evidence.",
+  "version": "0.4.2"
+}

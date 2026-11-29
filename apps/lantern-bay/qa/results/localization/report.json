@@ -1,0 +1,1405 @@
+{
+  "checks": [
+    {
+      "name": "ten-explicit-locales",
+      "status": "passed"
+    },
+    {
+      "name": "locale-fallback-and-region",
+      "status": "passed"
+    },
+    {
+      "name": "legacy-profile-gets-free-shell-default",
+      "status": "passed"
+    },
+    {
+      "name": "catalog-has-no-price-or-purchasable-items",
+      "status": "passed"
+    },
+    {
+      "name": "unknown-product-cannot-grant",
+      "status": "passed"
+    },
+    {
+      "name": "known-placeholder-cannot-grant",
+      "status": "passed"
+    },
+    {
+      "name": "zh-all-ui-keys-present",
+      "status": "passed"
+    },
+    {
+      "name": "zh-bundled-glyph-coverage",
+      "status": "passed"
+    },
+    {
+      "name": "zh-settings-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-language-picker-fit-and-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh-board-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-map-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-free-layouts-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-home-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-home-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh-collection-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-collection-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh-shop-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-shop-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh-540-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "zh-540-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "zh-540-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-home-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-home-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh-collection-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-collection-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh-shop-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-shop-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-guide-0-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-guide-1-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-guide-2-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-guide-3-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-guide-4-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-guide-5-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-guide-6-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-tutorial-summary-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh-navigation-keeps-round-and-stars",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-all-ui-keys-present",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-bundled-glyph-coverage",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-settings-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-language-picker-fit-and-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-board-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-map-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-free-layouts-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-home-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-home-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-collection-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-collection-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-shop-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-shop-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-540-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-540-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-540-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-home-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-home-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-collection-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-collection-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-shop-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-shop-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-390-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-390-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-390-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-guide-0-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-guide-1-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-guide-2-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-guide-3-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-guide-4-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-guide-5-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-guide-6-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-tutorial-summary-fit",
+      "status": "passed"
+    },
+    {
+      "name": "zh_TW-navigation-keeps-round-and-stars",
+      "status": "passed"
+    },
+    {
+      "name": "en-all-ui-keys-present",
+      "status": "passed"
+    },
+    {
+      "name": "en-bundled-glyph-coverage",
+      "status": "passed"
+    },
+    {
+      "name": "en-settings-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-language-picker-fit-and-focus",
+      "status": "passed"
+    },
+    {
+      "name": "en-board-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-map-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-free-layouts-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-home-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-home-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "en-collection-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-collection-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "en-shop-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-shop-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "en-540-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "en-540-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "en-540-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-home-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-home-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "en-collection-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-collection-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "en-shop-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-shop-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "en-390-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "en-390-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "en-390-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-guide-0-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-guide-1-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-guide-2-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-guide-3-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-guide-4-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-guide-5-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-guide-6-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-tutorial-summary-fit",
+      "status": "passed"
+    },
+    {
+      "name": "en-navigation-keeps-round-and-stars",
+      "status": "passed"
+    },
+    {
+      "name": "ja-all-ui-keys-present",
+      "status": "passed"
+    },
+    {
+      "name": "ja-bundled-glyph-coverage",
+      "status": "passed"
+    },
+    {
+      "name": "ja-settings-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-language-picker-fit-and-focus",
+      "status": "passed"
+    },
+    {
+      "name": "ja-board-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-map-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-free-layouts-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-home-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-home-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "ja-collection-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-collection-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "ja-shop-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-shop-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "ja-540-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "ja-540-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "ja-540-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-home-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-home-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "ja-collection-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-collection-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "ja-shop-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-shop-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "ja-390-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "ja-390-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "ja-390-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-guide-0-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-guide-1-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-guide-2-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-guide-3-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-guide-4-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-guide-5-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-guide-6-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-tutorial-summary-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ja-navigation-keeps-round-and-stars",
+      "status": "passed"
+    },
+    {
+      "name": "ko-all-ui-keys-present",
+      "status": "passed"
+    },
+    {
+      "name": "ko-bundled-glyph-coverage",
+      "status": "passed"
+    },
+    {
+      "name": "ko-settings-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-language-picker-fit-and-focus",
+      "status": "passed"
+    },
+    {
+      "name": "ko-board-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-map-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-free-layouts-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-home-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-home-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "ko-collection-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-collection-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "ko-shop-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-shop-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "ko-540-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "ko-540-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "ko-540-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-home-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-home-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "ko-collection-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-collection-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "ko-shop-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-shop-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "ko-390-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "ko-390-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "ko-390-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-guide-0-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-guide-1-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-guide-2-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-guide-3-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-guide-4-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-guide-5-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-guide-6-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-tutorial-summary-fit",
+      "status": "passed"
+    },
+    {
+      "name": "ko-navigation-keeps-round-and-stars",
+      "status": "passed"
+    },
+    {
+      "name": "de-all-ui-keys-present",
+      "status": "passed"
+    },
+    {
+      "name": "de-bundled-glyph-coverage",
+      "status": "passed"
+    },
+    {
+      "name": "de-settings-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-language-picker-fit-and-focus",
+      "status": "passed"
+    },
+    {
+      "name": "de-board-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-map-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-free-layouts-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-home-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-home-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "de-collection-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-collection-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "de-shop-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-shop-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "de-540-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "de-540-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "de-540-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-home-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-home-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "de-collection-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-collection-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "de-shop-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-shop-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "de-390-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "de-390-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "de-390-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-guide-0-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-guide-1-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-guide-2-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-guide-3-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-guide-4-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-guide-5-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-guide-6-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-tutorial-summary-fit",
+      "status": "passed"
+    },
+    {
+      "name": "de-navigation-keeps-round-and-stars",
+      "status": "passed"
+    },
+    {
+      "name": "fr-all-ui-keys-present",
+      "status": "passed"
+    },
+    {
+      "name": "fr-bundled-glyph-coverage",
+      "status": "passed"
+    },
+    {
+      "name": "fr-settings-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-language-picker-fit-and-focus",
+      "status": "passed"
+    },
+    {
+      "name": "fr-board-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-map-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-free-layouts-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-home-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-home-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "fr-collection-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-collection-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "fr-shop-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-shop-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "fr-540-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "fr-540-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "fr-540-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-home-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-home-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "fr-collection-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-collection-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "fr-shop-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-shop-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-guide-0-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-guide-1-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-guide-2-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-guide-3-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-guide-4-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-guide-5-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-guide-6-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-tutorial-summary-fit",
+      "status": "passed"
+    },
+    {
+      "name": "fr-navigation-keeps-round-and-stars",
+      "status": "passed"
+    },
+    {
+      "name": "es-all-ui-keys-present",
+      "status": "passed"
+    },
+    {
+      "name": "es-bundled-glyph-coverage",
+      "status": "passed"
+    },
+    {
+      "name": "es-settings-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-language-picker-fit-and-focus",
+      "status": "passed"
+    },
+    {
+      "name": "es-board-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-map-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-free-layouts-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-home-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-home-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "es-collection-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-collection-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "es-shop-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-shop-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "es-540-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "es-540-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "es-540-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-home-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-home-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "es-collection-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-collection-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "es-shop-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-shop-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "es-390-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "es-390-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "es-390-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-guide-0-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-guide-1-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-guide-2-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-guide-3-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-guide-4-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-guide-5-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-guide-6-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-tutorial-summary-fit",
+      "status": "passed"
+    },
+    {
+      "name": "es-navigation-keeps-round-and-stars",
+      "status": "passed"
+    },
+    {
+      "name": "it-all-ui-keys-present",
+      "status": "passed"
+    },
+    {
+      "name": "it-bundled-glyph-coverage",
+      "status": "passed"
+    },
+    {
+      "name": "it-settings-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-language-picker-fit-and-focus",
+      "status": "passed"
+    },
+    {
+      "name": "it-board-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-map-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-free-layouts-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-home-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-home-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "it-collection-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-collection-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "it-shop-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-shop-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "it-540-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "it-540-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "it-540-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-home-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-home-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "it-collection-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-collection-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "it-shop-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-shop-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "it-390-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "it-390-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "it-390-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-guide-0-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-guide-1-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-guide-2-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-guide-3-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-guide-4-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-guide-5-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-guide-6-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-tutorial-summary-fit",
+      "status": "passed"
+    },
+    {
+      "name": "it-navigation-keeps-round-and-stars",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-all-ui-keys-present",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-bundled-glyph-coverage",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-settings-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-language-picker-fit-and-focus",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-board-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-map-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-free-layouts-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-home-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-home-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-collection-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-collection-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-shop-540-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-shop-540-focus",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-540-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-540-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-540-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-home-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-home-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-collection-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-collection-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-shop-390-text-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-shop-390-focus",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-390-buy-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-390-restore-honest",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-390-restore-label-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-guide-0-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-guide-1-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-guide-2-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-guide-3-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-guide-4-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-guide-5-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-guide-6-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-tutorial-summary-fit",
+      "status": "passed"
+    },
+    {
+      "name": "pt_BR-navigation-keeps-round-and-stars",
+      "status": "passed"
+    },
+    {
+      "name": "restart-restores-language-and-free-compass",
+      "status": "passed"
+    },
+    {
+      "name": "restart-preserves-all-moves-and-stars",
+      "status": "passed"
+    },
+    {
+      "name": "shell-selection-saved-without-paid-rights",
+      "status": "passed"
+    }
+  ],
+  "count": 349,
+  "date": "2026-11-29",
+  "failures": 0,
+  "scope": "Real Godot GL renderer at 540x960 and 390x844 desktop windows, ten locale resource/glyph/layout checks, full guided sequence, safe navigation/save persistence, unavailable purchase/restore. Not native phone, paid transaction, or native-language human review.",
+  "version": "0.4.2"
+}

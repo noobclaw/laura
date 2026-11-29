@@ -1,0 +1,89 @@
+{
+  "date": "2026-11-29",
+  "version": "0.3.0",
+  "style_source": "https://gameartstyle.loopyhop.com/styles/miniature-diorama/",
+  "global_prompt_usage": "Adapted and paraphrased; actual complete target prompt and per-asset prompts stored alongside manifest. Approved original generated target, not competitor art, was used as reference for all new images.",
+  "approved_target": {
+    "file": "approved-target.png",
+    "source_file": "generated_images/exec-51d68a15-4b65-4d80-a9c7-ef8b95a7a634.png",
+    "status": "Human user approved overall concept on 2026-11-29; playable implementation still awaits separate aesthetic acceptance"
+  },
+  "assets": [
+    {
+      "file": "assets/harbor-soft.png",
+      "origin": "built-in image_gen, original generated project asset",
+      "source_file": "generated_images/exec-2f92b397-9da9-4ff8-8aff-2f3f9c40d9a9.png",
+      "sha256": "821802a182f99fb377f230c325b31d18887465386a5b4f6f07c76436bda35e52",
+      "dimensions": [
+        941,
+        1672
+      ],
+      "has_alpha": false,
+      "prompt": "background-prompt.txt",
+      "technical_checks_passed": true,
+      "integrated": true
+    },
+    {
+      "file": "assets/card-face-soft.png",
+      "origin": "built-in image_gen, original generated project asset",
+      "source_file": "generated_images/exec-55e45b31-8e0b-40e9-aeff-cf0ea88b4279.png",
+      "sha256": "df75bae01853e6c2f072d0687eac140867552cfb13e6eca552d2b51337f977a6",
+      "dimensions": [
+        1086,
+        1448
+      ],
+      "has_alpha": true,
+      "prompt": "face-prompt.txt",
+      "technical_checks_passed": true,
+      "integrated": true
+    },
+    {
+      "file": "assets/card-back-compass.png",
+      "origin": "built-in image_gen, original generated project asset",
+      "source_file": "generated_images/exec-f6aad62b-fa91-445c-87af-b0e031891eda.png",
+      "sha256": "c1e36115e3c7a99798c49f138d36e29079877ab4243e94925934ce8755fc582e",
+      "dimensions": [
+        1086,
+        1448
+      ],
+      "has_alpha": true,
+      "prompt": "back-prompt.txt",
+      "technical_checks_passed": true,
+      "integrated": true
+    },
+    {
+      "file": "assets/tutorial-hand.png",
+      "origin": "built-in image_gen, original generated project asset",
+      "source_file": "generated_images/exec-a2e4d734-58fd-4de2-8302-9adeca734a6e.png",
+      "sha256": "a13dec1e5c98075ddd5f2a4fe05d01146ae90bb46dd9f72f60d301b88bc7ded5",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "has_alpha": true,
+      "prompt": "hand-prompt.txt",
+      "technical_checks_passed": true,
+      "integrated": true
+    }
+  ],
+  "runtime_visual_system": [
+    "Quiet jade harbor panorama with clear sky for compact level header",
+    "Simple ivory paper face, blue raised compass back, Georgia ranks and deep teal/coral ink",
+    "Orthographic mesh card bodies and side lighting, baked face/bevel texture",
+    "Code-native shaded porcelain circles and coral draw pill, with independently drawn navigation/tool symbols",
+    "A single localized tutorial bubble and curved tail, seven progress dots, original hand cue and restrained pulsing outline",
+    "Settings language selector replaces permanent EN gameplay block",
+    "Actual gameplay and localized words remain live; approved full-screen concept is excluded from runtime"
+  ],
+  "technical_checks_passed": true,
+  "renderer_evidence": "../validation/screen-render-report.json",
+  "original_APK_visual_audio_used": false,
+  "scope_limitations": [
+    "Screenshots at 390x844 and 540x960 are macOS content-viewport tests, not physical phone verification",
+    "Chinese/English supported on tested macOS; mobile font bundling not completed",
+    "No realtime GI or physical contact between cards and water",
+    "No preference study or claim of superiority over original games",
+    "Narrow exposed card strips remain below 44px; actual phone touch error rate untested"
+  ],
+  "native_validation": "../validation/native-screen-report.json"
+}

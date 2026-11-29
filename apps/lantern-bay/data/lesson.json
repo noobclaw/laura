@@ -1,0 +1,88 @@
+{
+  "spec": {
+    "shape": -2,
+    "field": [
+      10,
+      46,
+      21,
+      35,
+      2,
+      42
+    ],
+    "reserve": [
+      1
+    ],
+    "head": [
+      6
+    ]
+  },
+  "geometry": {
+    "points": [
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        7,
+        3
+      ],
+      [
+        11,
+        3
+      ],
+      [
+        15,
+        3
+      ]
+    ],
+    "covers": [
+      [
+        1,
+        2
+      ],
+      [],
+      [],
+      [],
+      [],
+      []
+    ]
+  },
+  "steps": [
+    {
+      "target": 1,
+      "message": "lesson_step0"
+    },
+    {
+      "target": 2,
+      "message": "lesson_step1"
+    },
+    {
+      "target": 3,
+      "message": "lesson_step2"
+    },
+    {
+      "target": 0,
+      "message": "lesson_step3"
+    },
+    {
+      "target": -1,
+      "message": "lesson_step4"
+    },
+    {
+      "target": 4,
+      "message": "lesson_step5"
+    },
+    {
+      "target": 5,
+      "message": "lesson_step6"
+    }
+  ]
+}

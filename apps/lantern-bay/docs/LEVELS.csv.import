@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cc047xsxbrxsm"
+
+[deps]
+
+files=["res://docs/LEVELS.stable.translation", "res://docs/LEVELS.layout.translation", "res://docs/LEVELS.seed.translation", "res://docs/LEVELS.board.translation", "res://docs/LEVELS.initial.translation", "res://docs/LEVELS.reserve.translation", "res://docs/LEVELS.known.translation", "res://docs/LEVELS.known.translation", "res://docs/LEVELS.known.translation", "res://docs/LEVELS.first.translation"]
+
+source_file="res://docs/LEVELS.csv"
+dest_files=["res://docs/LEVELS.stable.translation", "res://docs/LEVELS.layout.translation", "res://docs/LEVELS.seed.translation", "res://docs/LEVELS.board.translation", "res://docs/LEVELS.initial.translation", "res://docs/LEVELS.reserve.translation", "res://docs/LEVELS.known.translation", "res://docs/LEVELS.known.translation", "res://docs/LEVELS.known.translation", "res://docs/LEVELS.first.translation"]
+
+[params]
+
+compress=true
+delimiter=0

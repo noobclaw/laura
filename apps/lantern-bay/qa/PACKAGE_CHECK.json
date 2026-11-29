@@ -1,0 +1,17 @@
+{
+  "version": "0.4.2",
+  "date": "2026-11-29",
+  "scope": "Single app directory export for authorized laura upload",
+  "runtime_source_parity": "runtime-source-parity.json",
+  "clean_directory_acceptance": "results/summary.json",
+  "passed_assertions": 610,
+  "excluded": [
+    ".godot caches",
+    "Engine/native build binaries",
+    "Original APK/program/media",
+    "Normal player saves",
+    "Credentials and local absolute user paths",
+    "Unrelated apps"
+  ],
+  "copy_changes": "QA paths made self-contained; docs/tools added; export preset excludes qa/docs/tools. Runtime source/data/media unchanged."
+}

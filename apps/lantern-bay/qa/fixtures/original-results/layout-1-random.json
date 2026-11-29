@@ -1,0 +1,320 @@
+{
+  "board": [
+    {
+      "card": {
+        "rank": 12,
+        "suit": 0
+      }
+    },
+    {
+      "card": {
+        "rank": 3,
+        "suit": 1
+      }
+    },
+    {
+      "card": {
+        "rank": 4,
+        "suit": 3
+      }
+    },
+    {
+      "card": {
+        "rank": 9,
+        "suit": 3
+      }
+    },
+    {
+      "card": {
+        "rank": 10,
+        "suit": 1
+      }
+    },
+    {
+      "card": {
+        "rank": 1,
+        "suit": 3
+      }
+    },
+    {
+      "card": {
+        "rank": 9,
+        "suit": 1
+      }
+    },
+    {
+      "card": {
+        "rank": 11,
+        "suit": 1
+      }
+    },
+    {
+      "card": {
+        "rank": 7,
+        "suit": 2
+      }
+    },
+    {
+      "card": {
+        "rank": 11,
+        "suit": 3
+      }
+    },
+    {
+      "card": {
+        "rank": 4,
+        "suit": 1
+      }
+    },
+    {
+      "card": {
+        "rank": 12,
+        "suit": 3
+      }
+    },
+    {
+      "card": {
+        "rank": 3,
+        "suit": 2
+      }
+    },
+    {
+      "card": {
+        "rank": 1,
+        "suit": 2
+      }
+    },
+    {
+      "card": {
+        "rank": 10,
+        "suit": 3
+      }
+    },
+    {
+      "card": {
+        "rank": 0,
+        "suit": 1
+      }
+    },
+    {
+      "card": {
+        "rank": 7,
+        "suit": 3
+      }
+    },
+    {
+      "card": {
+        "rank": 5,
+        "suit": 0
+      }
+    },
+    {
+      "card": {
+        "rank": 4,
+        "suit": 0
+      }
+    },
+    {
+      "card": {
+        "rank": 8,
+        "suit": 0
+      }
+    },
+    {
+      "card": {
+        "rank": 8,
+        "suit": 3
+      }
+    },
+    {
+      "card": {
+        "rank": 2,
+        "suit": 0
+      }
+    },
+    {
+      "card": {
+        "rank": 6,
+        "suit": 3
+      }
+    },
+    {
+      "card": {
+        "rank": 9,
+        "suit": 0
+      }
+    },
+    {
+      "card": {
+        "rank": 5,
+        "suit": 2
+      }
+    },
+    {
+      "card": {
+        "rank": 0,
+        "suit": 3
+      }
+    },
+    {
+      "card": {
+        "rank": 11,
+        "suit": 0
+      }
+    }
+  ],
+  "stock": [
+    {
+      "card": {
+        "rank": 8,
+        "suit": 1
+      }
+    },
+    {
+      "card": {
+        "rank": 10,
+        "suit": 2
+      }
+    },
+    {
+      "card": {
+        "rank": 3,
+        "suit": 3
+      }
+    },
+    {
+      "card": {
+        "rank": 0,
+        "suit": 2
+      }
+    },
+    {
+      "card": {
+        "rank": 6,
+        "suit": 0
+      }
+    },
+    {
+      "card": {
+        "rank": 5,
+        "suit": 1
+      }
+    },
+    {
+      "card": {
+        "rank": 1,
+        "suit": 1
+      }
+    },
+    {
+      "card": {
+        "rank": 9,
+        "suit": 2
+      }
+    },
+    {
+      "card": {
+        "rank": 3,
+        "suit": 0
+      }
+    },
+    {
+      "card": {
+        "rank": 12,
+        "suit": 2
+      }
+    },
+    {
+      "card": {
+        "rank": 10,
+        "suit": 0
+      }
+    },
+    {
+      "card": {
+        "rank": 11,
+        "suit": 2
+      }
+    },
+    {
+      "card": {
+        "rank": 5,
+        "suit": 3
+      }
+    },
+    {
+      "card": {
+        "rank": 0,
+        "suit": 0
+      }
+    },
+    {
+      "card": {
+        "rank": 2,
+        "suit": 2
+      }
+    },
+    {
+      "card": {
+        "rank": 6,
+        "suit": 2
+      }
+    },
+    {
+      "card": {
+        "rank": 4,
+        "suit": 2
+      }
+    },
+    {
+      "card": {
+        "rank": 2,
+        "suit": 3
+      }
+    },
+    {
+      "card": {
+        "rank": 2,
+        "suit": 1
+      }
+    },
+    {
+      "card": {
+        "rank": 1,
+        "suit": 0
+      }
+    },
+    {
+      "card": {
+        "rank": 12,
+        "suit": 1
+      }
+    },
+    {
+      "card": {
+        "rank": 6,
+        "suit": 1
+      }
+    },
+    {
+      "card": {
+        "rank": 7,
+        "suit": 0
+      }
+    },
+    {
+      "card": {
+        "rank": 8,
+        "suit": 2
+      }
+    }
+  ],
+  "discard": [
+    {
+      "card": {
+        "rank": 7,
+        "suit": 1
+      }
+    }
+  ]
+}

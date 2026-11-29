@@ -1,0 +1,91 @@
+{
+  "version": "0.4.2",
+  "date": "2026-11-29",
+  "art_direction_source": "https://gameartstyle.loopyhop.com/styles/miniature-diorama/",
+  "prompt_records": "art-prompts.json",
+  "assets": [
+    {
+      "file": "games/lantern-bay/assets/harbor/stage-0.png",
+      "source_kind": "image_gen new original game art",
+      "source_path": "generated_images/exec-65cce2c3-7fe0-4835-9316-133b2f10351f.png",
+      "sha256": "85e49842eab377a8b746a874d28bb490968783b5eaa5ccc41760ac7b21910e29",
+      "technical_checks_passed": true,
+      "evidence": "scene-assets-report.json",
+      "integration": "harbor_screen.gd",
+      "references": "Only original approved Lantern Bay concept / own generated scene or card back; no competitor artwork."
+    },
+    {
+      "file": "games/lantern-bay/assets/harbor/stage-1.png",
+      "source_kind": "image_gen new original game art",
+      "source_path": "generated_images/exec-fbf814f7-bcb1-44ee-92c2-c350f85223d0.png",
+      "sha256": "2ff85363149f61e0aeb402f18867d32fdce113f42febb3056abc94c3ad68b54c",
+      "technical_checks_passed": true,
+      "evidence": "scene-assets-report.json",
+      "integration": "harbor_screen.gd",
+      "references": "Only original approved Lantern Bay concept / own generated scene or card back; no competitor artwork."
+    },
+    {
+      "file": "games/lantern-bay/assets/harbor/stage-2.png",
+      "source_kind": "image_gen new original game art",
+      "source_path": "generated_images/exec-d91de7ae-4de3-471b-9527-f15069bb3830.png",
+      "sha256": "f371df364d979ec80b3dc1517178ca5845af45ceed85501d7f1c7d6b2a8cb090",
+      "technical_checks_passed": true,
+      "evidence": "scene-assets-report.json",
+      "integration": "harbor_screen.gd",
+      "references": "Only original approved Lantern Bay concept / own generated scene or card back; no competitor artwork."
+    },
+    {
+      "file": "games/lantern-bay/assets/harbor/stage-3.png",
+      "source_kind": "image_gen new original game art",
+      "source_path": "generated_images/exec-bc8d2781-539c-4ff2-869a-efe23051e0ad.png",
+      "sha256": "33df1148b19f7d3ad7321e7dc29d2ef41554227cfaf250044dc92395f0725d30",
+      "technical_checks_passed": true,
+      "evidence": "scene-assets-report.json",
+      "integration": "harbor_screen.gd",
+      "references": "Only original approved Lantern Bay concept / own generated scene or card back; no competitor artwork."
+    },
+    {
+      "file": "games/lantern-bay/assets/harbor/garden.png",
+      "source_kind": "image_gen new original game art",
+      "source_path": "generated_images/exec-ee67cfbd-4ec2-4bcf-8a79-6d52b801bfd2.png",
+      "sha256": "50c80b65030d8cbde405024ca3b3adbd36d7aaba4f8d9bd85fd70080d17b0000",
+      "technical_checks_passed": true,
+      "evidence": "scene-assets-report.json",
+      "integration": "harbor_screen.gd",
+      "references": "Only original approved Lantern Bay concept / own generated scene or card back; no competitor artwork."
+    },
+    {
+      "file": "games/lantern-bay/assets/harbor/card-back-shell.png",
+      "source_kind": "image_gen new original game art",
+      "source_path": "generated_images/exec-2b067feb-fc35-46dd-8729-a19faa983edc.png",
+      "sha256": "df4a6d69fdd3ed8589d956be35171d61bf91ead7b8c52999dced86ad97f2932e",
+      "technical_checks_passed": true,
+      "evidence": "shell-asset-report.json",
+      "integration": "harbor_screen.gd / tabletop.gd / card_ink.gd",
+      "references": "Only original approved Lantern Bay concept / own generated scene or card back; no competitor artwork."
+    }
+  ],
+  "audio": {
+    "file": "games/lantern-bay/assets/build.wav",
+    "source": "Independent procedural PCM five-tone bell composition; no source recordings",
+    "sample_rate": 22050,
+    "duration_seconds": 1.05
+  },
+  "fonts": {
+    "report": "font-report.json",
+    "sources": [
+      "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
+      "https://raw.githubusercontent.com/google/fonts/main/ofl/notoserif/NotoSerif%5Bwdth,wght%5D.ttf",
+      "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf",
+      "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf",
+      "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf"
+    ],
+    "license": "SIL OFL 1.1; all five license texts bundled. Renamed static subsets BayText/BayJP/BayKR/BayTC/BayRanks; locale primary and bundled fallbacks."
+  },
+  "acceptance": "User approved overall board direction and shell card back on 2026-11-29. Shell now permanent free default; new store and ten-language screens runtime-inspected by Codex, not human-localization reviewed.",
+  "additional_code_native_asset": {
+    "file": "games/lantern-bay/assets/lantern-icon.svg",
+    "source": "New original vector lighthouse icon; code-native asset",
+    "technical_checks_passed": true
+  }
+}

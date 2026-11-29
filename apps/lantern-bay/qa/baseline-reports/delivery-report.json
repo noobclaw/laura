@@ -1,0 +1,90 @@
+{
+  "version": "0.4.2",
+  "date": "2026-11-29",
+  "artifact": {
+    "version": "0.4.2",
+    "date": "2026-11-29",
+    "engine": "Godot 4.4.1",
+    "pck_sha256": "e1a3208322f3d8e743c8d7becc458313907a32fda6111b51c6ab78aebc310d42",
+    "web_pck_sha256": "880ebe96c16c70009f37f245e2ebd40889a4a916d2306b87c870a0a2a64cbf7b",
+    "web_wasm_sha256": "e4a43dbae28662b2a68f6136857a94db6695430901515800b9883f6327cb7116",
+    "engine_sha256": "82b51e539f61baa707bbfc2a7c9410dfe59fb8f9c35487e803b7a7ce686cc2e7",
+    "source_zip_sha256": "b790c6f2987fcfe0768d2dfb40bf780dd3c370eba392ec6bed99da35eee3967c",
+    "platforms": [
+      "macOS Apple Silicon",
+      "Local single-thread Web"
+    ],
+    "local_only": true,
+    "notarized": false,
+    "signing": "Local ad-hoc; codesign --verify --deep --strict passed"
+  },
+  "checks": [
+    {
+      "name": "rules regression",
+      "status": "passed",
+      "count": 83,
+      "evidence": "rules-report.json"
+    },
+    {
+      "name": "tutorial integration",
+      "status": "passed",
+      "count": 16,
+      "evidence": "lesson-report.json"
+    },
+    {
+      "name": "ten first-win rewards, builds and free appearance persistence",
+      "status": "passed",
+      "count": 58,
+      "evidence": "chapter-report.json"
+    },
+    {
+      "name": "layouts, tutorial and projected hit regions",
+      "status": "passed",
+      "count": 56,
+      "evidence": "screen-render-report.json"
+    },
+    {
+      "name": "construction and appearance rendering",
+      "status": "passed",
+      "count": 48,
+      "evidence": "chapter-render-report.json"
+    },
+    {
+      "name": "ten-language UI, glyphs, tutorial, store, save and unavailable payment",
+      "status": "passed",
+      "count": 349,
+      "evidence": "localization/report.json"
+    },
+    {
+      "name": "Mac existing round, scores and construction preserved exactly",
+      "status": "passed",
+      "evidence": "localization/native-save.json"
+    },
+    {
+      "name": "actual browser pointer: shop, restore unavailable, locale selection, Japanese reload persists, return Chinese",
+      "status": "passed",
+      "evidence": "localization/browser-native-report.json"
+    },
+    {
+      "name": "source lexical screening",
+      "status": "passed",
+      "evidence": "shop-localization-source-review.json",
+      "note": "No 60-token exact windows, 93 reference Dart files vs 13 new GDScript/shaders. Not legal proof."
+    },
+    {
+      "name": "local application signature",
+      "status": "passed"
+    }
+  ],
+  "total_scripted_assertions": 610,
+  "unverified": [
+    "Real payments and entitlements (reserved for Claude Code)",
+    "Ads and account/cloud saves",
+    "Construction after chapter 1",
+    "Android/iOS native packages and physical phone input/performance/audio",
+    "Native-language human review of ten translations",
+    "Human retention, purchase intent and listening tests",
+    "Full per-step original APK trace, aggregate statistics and solvable-generator distribution parity"
+  ],
+  "visual_acceptance": "User approved overall existing board and shell back; new store/language screens inspected in runtime, not an independent user study."
+}

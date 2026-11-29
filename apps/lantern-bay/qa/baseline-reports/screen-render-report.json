@@ -1,0 +1,234 @@
+{
+  "checks": [
+    {
+      "name": "rendering-subviewports-do-not-consume-parent-clicks",
+      "status": "passed"
+    },
+    {
+      "name": "layout-0-visible-rank-hit-polygons",
+      "status": "passed"
+    },
+    {
+      "name": "layout-0-rank-and-suit-area-remains-visible",
+      "status": "passed"
+    },
+    {
+      "name": "layout-0-does-not-touch-draw-pile",
+      "status": "passed"
+    },
+    {
+      "name": "layout-0-render-image",
+      "status": "passed"
+    },
+    {
+      "name": "layout-1-visible-rank-hit-polygons",
+      "status": "passed"
+    },
+    {
+      "name": "layout-1-rank-and-suit-area-remains-visible",
+      "status": "passed"
+    },
+    {
+      "name": "layout-1-does-not-touch-draw-pile",
+      "status": "passed"
+    },
+    {
+      "name": "layout-1-render-image",
+      "status": "passed"
+    },
+    {
+      "name": "layout-2-visible-rank-hit-polygons",
+      "status": "passed"
+    },
+    {
+      "name": "layout-2-rank-and-suit-area-remains-visible",
+      "status": "passed"
+    },
+    {
+      "name": "layout-2-does-not-touch-draw-pile",
+      "status": "passed"
+    },
+    {
+      "name": "layout-2-render-image",
+      "status": "passed"
+    },
+    {
+      "name": "layout-3-visible-rank-hit-polygons",
+      "status": "passed"
+    },
+    {
+      "name": "layout-3-rank-and-suit-area-remains-visible",
+      "status": "passed"
+    },
+    {
+      "name": "layout-3-does-not-touch-draw-pile",
+      "status": "passed"
+    },
+    {
+      "name": "layout-3-render-image",
+      "status": "passed"
+    },
+    {
+      "name": "density-1-layout-0-projects-same-hit-targets",
+      "status": "passed"
+    },
+    {
+      "name": "density-1-layout-1-projects-same-hit-targets",
+      "status": "passed"
+    },
+    {
+      "name": "density-1-layout-2-projects-same-hit-targets",
+      "status": "passed"
+    },
+    {
+      "name": "density-1-layout-3-projects-same-hit-targets",
+      "status": "passed"
+    },
+    {
+      "name": "density-2-layout-0-projects-same-hit-targets",
+      "status": "passed"
+    },
+    {
+      "name": "density-2-layout-1-projects-same-hit-targets",
+      "status": "passed"
+    },
+    {
+      "name": "density-2-layout-2-projects-same-hit-targets",
+      "status": "passed"
+    },
+    {
+      "name": "density-2-layout-3-projects-same-hit-targets",
+      "status": "passed"
+    },
+    {
+      "name": "guide-notice-does-not-cover-base-or-objective",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-0-bubble-clear-of-target",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-0-bubble-clear-of-all-board-cards",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-0-tail-is-valid",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-1-bubble-clear-of-target",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-1-bubble-clear-of-all-board-cards",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-1-tail-is-valid",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-2-bubble-clear-of-target",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-2-bubble-clear-of-all-board-cards",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-2-tail-is-valid",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-3-bubble-clear-of-target",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-3-bubble-clear-of-all-board-cards",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-3-tail-is-valid",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-4-bubble-clear-of-target",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-4-bubble-clear-of-all-board-cards",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-4-tail-is-valid",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-5-bubble-clear-of-target",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-5-bubble-clear-of-all-board-cards",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-5-tail-is-valid",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-6-bubble-clear-of-target",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-6-bubble-clear-of-all-board-cards",
+      "status": "passed"
+    },
+    {
+      "name": "guide-step-6-tail-is-valid",
+      "status": "passed"
+    },
+    {
+      "name": "render-tutorial-preserves-round",
+      "status": "passed"
+    },
+    {
+      "name": "narrow-card-pile-stays-in-bounds",
+      "status": "passed"
+    },
+    {
+      "name": "all-card-and-light-cast-shadows-disabled",
+      "status": "passed"
+    },
+    {
+      "name": "no-card-shadow-plane",
+      "status": "passed"
+    },
+    {
+      "name": "no-sea-panel-overlay",
+      "status": "passed"
+    },
+    {
+      "name": "phone-layout-0-visible-ranks-and-suits",
+      "status": "passed"
+    },
+    {
+      "name": "phone-layout-1-visible-ranks-and-suits",
+      "status": "passed"
+    },
+    {
+      "name": "phone-layout-2-visible-ranks-and-suits",
+      "status": "passed"
+    },
+    {
+      "name": "phone-layout-3-visible-ranks-and-suits",
+      "status": "passed"
+    }
+  ],
+  "count": 56,
+  "date": "2026-11-29",
+  "engine": "4.4.1-stable (official)",
+  "failures": 0,
+  "scope": "Real renderer screenshots and projected visible-rank hit tests for all 4 layouts; Chinese/English tutorial and 390x844 content-window capture. These are engine-driven visual QA, not player input or physical-phone tests.",
+  "version": "0.4.1"
+}

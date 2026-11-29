@@ -1,0 +1,13 @@
+.godot/
+.DS_Store
+build/
+qa/results/**/*.png
+qa/results/**/*.log
+__pycache__/
+*.pyc
+.env
+.env.*
+*.jks
+*.keystore
+!data/
+!data/**

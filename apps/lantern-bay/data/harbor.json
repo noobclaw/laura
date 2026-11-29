@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "reward_stages": 10,
+  "stars_per_first_win": 1,
+  "jobs": [
+    {
+      "id": "pier",
+      "cost": 2,
+      "title": "job_pier",
+      "description": "job_pier_desc",
+      "anchor": [
+        0.24,
+        0.57
+      ]
+    },
+    {
+      "id": "beacon",
+      "cost": 3,
+      "title": "job_beacon",
+      "description": "job_beacon_desc",
+      "anchor": [
+        0.5,
+        0.33
+      ]
+    },
+    {
+      "id": "cottage",
+      "cost": 5,
+      "title": "job_cottage",
+      "description": "job_cottage_desc",
+      "anchor": [
+        0.72,
+        0.54
+      ]
+    }
+  ],
+  "chapter_route": [
+    0,
+    2,
+    9,
+    3,
+    1,
+    4,
+    7,
+    8,
+    6,
+    5
+  ]
+}

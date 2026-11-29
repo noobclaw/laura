@@ -1,0 +1,73 @@
+{
+  "checks": [
+    {
+      "name": "first-entry-guides-without-replacing-round",
+      "status": "passed"
+    },
+    {
+      "name": "wrong-card-early-draw-and-undo-do-not-advance",
+      "status": "passed"
+    },
+    {
+      "name": "first-pick-makes-nine-the-base",
+      "status": "passed"
+    },
+    {
+      "name": "save-during-guide-keeps-real-round",
+      "status": "passed"
+    },
+    {
+      "name": "restart-mid-guide-preserves-round",
+      "status": "passed"
+    },
+    {
+      "name": "two-covering-cards-reveal-queen",
+      "status": "passed"
+    },
+    {
+      "name": "language-change-keeps-guide-and-round",
+      "status": "passed"
+    },
+    {
+      "name": "queen-forces-draw-step",
+      "status": "passed"
+    },
+    {
+      "name": "drawing-three-resets-chain-and-unblocks-four",
+      "status": "passed"
+    },
+    {
+      "name": "guide-clears-six-cards-with-ordinary-rules",
+      "status": "passed"
+    },
+    {
+      "name": "guide-does-not-award-journey-progress",
+      "status": "passed"
+    },
+    {
+      "name": "completion-restores-exact-archive",
+      "status": "passed"
+    },
+    {
+      "name": "replay-then-skip-preserves-ongoing-moves-and-longest",
+      "status": "passed"
+    },
+    {
+      "name": "completed-guide-does-not-auto-repeat-after-restart",
+      "status": "passed"
+    },
+    {
+      "name": "restored-rewind-remains-usable",
+      "status": "passed"
+    },
+    {
+      "name": "chinese-and-english-resource-keys-covered",
+      "status": "passed"
+    }
+  ],
+  "count": 16,
+  "date": "2026-11-29",
+  "engine": "4.4.1-stable (official)",
+  "failures": 0,
+  "scope": "Headless integration of the actual screen and core: tutorial, wrong input, save/resume isolation, localization, completion, skip and replay. Does not establish player comprehension."
+}

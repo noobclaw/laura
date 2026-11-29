@@ -1,0 +1,201 @@
+{
+  "checks": [
+    {
+      "name": "home-empty-zh-labels-fit-height",
+      "status": "passed"
+    },
+    {
+      "name": "home-empty-zh-controls-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "home-empty-zh-all-new-tap-targets-at-least-44px",
+      "status": "passed"
+    },
+    {
+      "name": "home-empty-zh-keyboard-focus",
+      "status": "passed"
+    },
+    {
+      "name": "home-empty-en-labels-fit-height",
+      "status": "passed"
+    },
+    {
+      "name": "home-empty-en-controls-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "home-empty-en-all-new-tap-targets-at-least-44px",
+      "status": "passed"
+    },
+    {
+      "name": "home-empty-en-keyboard-focus",
+      "status": "passed"
+    },
+    {
+      "name": "built-0-labels-fit-height",
+      "status": "passed"
+    },
+    {
+      "name": "built-0-controls-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "built-0-all-new-tap-targets-at-least-44px",
+      "status": "passed"
+    },
+    {
+      "name": "built-0-keyboard-focus",
+      "status": "passed"
+    },
+    {
+      "name": "built-1-labels-fit-height",
+      "status": "passed"
+    },
+    {
+      "name": "built-1-controls-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "built-1-all-new-tap-targets-at-least-44px",
+      "status": "passed"
+    },
+    {
+      "name": "built-1-keyboard-focus",
+      "status": "passed"
+    },
+    {
+      "name": "built-2-labels-fit-height",
+      "status": "passed"
+    },
+    {
+      "name": "built-2-controls-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "built-2-all-new-tap-targets-at-least-44px",
+      "status": "passed"
+    },
+    {
+      "name": "built-2-keyboard-focus",
+      "status": "passed"
+    },
+    {
+      "name": "construction-has-original-star-motion",
+      "status": "passed"
+    },
+    {
+      "name": "construction-effect-cleans-up",
+      "status": "passed"
+    },
+    {
+      "name": "collection-zh-labels-fit-height",
+      "status": "passed"
+    },
+    {
+      "name": "collection-zh-controls-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "collection-zh-all-new-tap-targets-at-least-44px",
+      "status": "passed"
+    },
+    {
+      "name": "collection-zh-keyboard-focus",
+      "status": "passed"
+    },
+    {
+      "name": "collection-en-labels-fit-height",
+      "status": "passed"
+    },
+    {
+      "name": "collection-en-controls-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "collection-en-all-new-tap-targets-at-least-44px",
+      "status": "passed"
+    },
+    {
+      "name": "collection-en-keyboard-focus",
+      "status": "passed"
+    },
+    {
+      "name": "appearance-does-not-alter-live-game",
+      "status": "passed"
+    },
+    {
+      "name": "phone-home-zh-labels-fit-height",
+      "status": "passed"
+    },
+    {
+      "name": "phone-home-zh-controls-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "phone-home-zh-all-new-tap-targets-at-least-44px",
+      "status": "passed"
+    },
+    {
+      "name": "phone-home-zh-keyboard-focus",
+      "status": "passed"
+    },
+    {
+      "name": "phone-collection-zh-labels-fit-height",
+      "status": "passed"
+    },
+    {
+      "name": "phone-collection-zh-controls-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "phone-collection-zh-all-new-tap-targets-at-least-44px",
+      "status": "passed"
+    },
+    {
+      "name": "phone-collection-zh-keyboard-focus",
+      "status": "passed"
+    },
+    {
+      "name": "phone-home-en-labels-fit-height",
+      "status": "passed"
+    },
+    {
+      "name": "phone-home-en-controls-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "phone-home-en-all-new-tap-targets-at-least-44px",
+      "status": "passed"
+    },
+    {
+      "name": "phone-home-en-keyboard-focus",
+      "status": "passed"
+    },
+    {
+      "name": "phone-collection-en-labels-fit-height",
+      "status": "passed"
+    },
+    {
+      "name": "phone-collection-en-controls-in-view",
+      "status": "passed"
+    },
+    {
+      "name": "phone-collection-en-all-new-tap-targets-at-least-44px",
+      "status": "passed"
+    },
+    {
+      "name": "phone-collection-en-keyboard-focus",
+      "status": "passed"
+    },
+    {
+      "name": "resize-keeps-harbor-open",
+      "status": "passed"
+    }
+  ],
+  "count": 48,
+  "date": "2026-11-29",
+  "failures": 0,
+  "scope": "Real GL renderer, home/build/collection, ZH/EN, 540x960 and 390x844 desktop windows, animation lifecycle. Ledger values seeded for screenshots; all ten actual scripted wins verified separately. Not physical mobile or native pointer evidence.",
+  "version": "0.4.2"
+}

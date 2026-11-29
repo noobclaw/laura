@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "payments_enabled": false,
+  "products": [
+    {
+      "id": "garden_theme",
+      "type": "non_consumable",
+      "title_key": "garden_pack",
+      "description_key": "garden_pack_desc",
+      "preview": "shell_garden",
+      "content_ready": false,
+      "platform_ids": {"ios": "", "android": ""}
+    }
+  ],
+  "free_card_backs": ["shell", "compass"]
+}

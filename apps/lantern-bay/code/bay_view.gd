@@ -1,0 +1,905 @@
+extends Control
+
+const Rules = preload("res://code/round_rules.gd")
+const Tabletop = preload("res://code/tabletop.gd")
+const HarborButton = preload("res://code/harbor_button.gd")
+const HarborSkin = preload("res://code/harbor_skin.gd")
+const HarborProgress = preload("res://code/harbor_progress.gd")
+const HarborScreen = preload("res://code/harbor_screen.gd")
+const BayLocale = preload("res://code/bay_locale.gd")
+const CommerceGateway = preload("res://code/commerce_gateway.gd")
+const INK = Color("1d5260")
+const GOLD = Color("efc782")
+const UI_TEXT = Color("1d5260")
+const UI_SUBTLE = Color("346774")
+const HAND = preload("res://assets/tutorial-hand.png")
+var harbor = HarborProgress.new()
+var screen_mode: String = "board"
+var shell_active: bool = true
+var commerce = CommerceGateway.new()
+var auto_home: bool = true
+var last_award: bool = false
+var logic = Rules.new()
+var shapes: Array
+var voyage: Array
+var words: Dictionary
+var profile: Dictionary = {"language":"", "card_back":"shell", "music":true, "sound":true, "motion":true, "peek":false, "empty":false, "stage":0, "best":{}, "help_seen":false, "lesson_seen":false}
+var stage: int = 0
+var longest: int = 0
+var painted: Control
+var modal: Control
+var score_label: Label
+var chain_label: Label
+var bank_label: Label
+var stage_label: Label
+var title_label: Label
+var notice_label: Label
+var tip_label: Label
+var status_label: Label
+var goal_label: Label
+var panel_buttons: Array = []
+var music_player: AudioStreamPlayer
+var voices: Array = []
+var voice: int = 0
+var flights: Array = []
+var sparkles: Array = []
+var pulse: float = 0.0
+var highlight: int = -1
+var highlight_time: float = 0.0
+var tile_rects: Array = []
+var back_texture: Texture2D = preload("res://assets/harbor-soft.png")
+var font: Font
+var title_font: Font
+var bg: TextureRect
+var elapsed: float = 0.0
+var save_path: String = "user://voyage.json"
+var effects: Dictionary = {}
+var reveal_glow: Dictionary = {}
+var view_height: float = 1280
+var lesson_data: Dictionary
+var lesson_step: int = -1
+var held_round: RefCounted
+var held_longest: int = 0
+var guide_label: Label
+var tabletop: SubViewport
+var table_picture: TextureRect
+var guide_rect := Rect2()
+var guide_pointer := Vector2.ZERO
+var guide_back: ColorRect
+
+func _learning() -> bool:
+	return lesson_step >= 0
+
+func _lesson_target() -> int:
+	if not _learning() or lesson_step >= lesson_data.steps.size(): return -2
+	return int(lesson_data.steps[lesson_step].target)
+
+func s(key: String) -> String:
+	return words.get(profile.language, words.zh).get(key, key)
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shapes = JSON.parse_string(FileAccess.get_file_as_string("res://data/shapes.json"))
+	voyage = JSON.parse_string(FileAccess.get_file_as_string("res://data/journey.json"))
+	words = JSON.parse_string(FileAccess.get_file_as_string("res://data/strings.json"))
+	lesson_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/lesson.json"))
+	if "--audit" in OS.get_cmdline_user_args(): save_path = "user://audit.json"
+	if "--tutorial-audit" in OS.get_cmdline_user_args(): save_path = "user://tutorial-audit.json"
+	if "--art-audit" in OS.get_cmdline_user_args(): save_path = "user://art-audit.json"
+	if "--chapter-audit" in OS.get_cmdline_user_args(): save_path = "user://chapter-audit.json"
+	font = BayLocale.face("zh")
+	title_font = font
+	bg = TextureRect.new()
+	bg.texture = back_texture
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	var sea_material := ShaderMaterial.new()
+	sea_material.shader=preload("res://code/harbor_backdrop.gdshader")
+	bg.material=sea_material
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	tabletop = Tabletop.new()
+	add_child(tabletop)
+	table_picture = TextureRect.new()
+	table_picture.texture = tabletop.get_texture()
+	table_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	table_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(table_picture)
+	painted = Control.new()
+	painted.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	painted.custom_minimum_size = Vector2(720, 1280)
+	add_child(painted)
+	painted.draw.connect(_paint)
+	for name in ["pick", "draw", "undo", "invalid", "clear", "build"]:
+		effects[name] = load("res://assets/" + name + ".wav")
+	music_player = AudioStreamPlayer.new()
+	music_player.stream = load("res://assets/moonwater.wav")
+	music_player.volume_db = -12
+	add_child(music_player)
+	music_player.finished.connect(func():
+		if profile.music: music_player.play())
+	for i in 6:
+		var player := AudioStreamPlayer.new()
+		player.volume_db = -5
+		add_child(player)
+		voices.append(player)
+	var loaded: bool = false
+	if FileAccess.file_exists(save_path):
+		var saved = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+		if saved is Dictionary and saved.get("preferences") is Dictionary:
+			profile.merge(saved.preferences, true)
+			stage = clampi(int(profile.stage), -1, 39)
+			loaded = logic.load_archive(saved.get("round", {}), shapes)
+			longest = int(saved.get("longest", 0))
+	profile.language = BayLocale.normalize(profile.language if not str(profile.language).is_empty() else OS.get_locale())
+	_apply_locale()
+	profile.card_back = "compass" if profile.get("card_back") == "compass" else "shell"
+	shell_active = profile.card_back == "shell"
+	tabletop.set_shell_back(shell_active)
+	harbor.restore(profile.get("harbor", {}), profile.best)
+	if not loaded: _begin(0)
+	_build_hud()
+	resized.connect(_resize)
+	_resize()
+	_refresh()
+	if profile.music: music_player.play()
+	if not profile.lesson_seen: call_deferred("_help")
+	elif loaded and logic.outcome != 0: call_deferred("_ending")
+	elif auto_home: call_deferred("_harbor")
+	call_deferred("_refresh")
+
+func _resize() -> void:
+	if size.x <= 0 or size.y <= 0: return
+	bg.size = size
+	bg.material.set_shader_parameter("height_ratio",size.y/(size.x*16.0/9.0))
+	var factor: float = minf(size.x / 720.0, size.y / 1280.0)
+	var next_height: float = maxf(1280,size.y/factor)
+	painted.scale = Vector2.ONE * factor
+	painted.position = Vector2((size.x-720*factor)/2,0)
+	var card_pixels: float = float(DisplayServer.window_get_size().x) * 720 * factor / size.x
+	tabletop.configure(next_height, card_pixels)
+	table_picture.position = painted.position
+	table_picture.size = Vector2(720,next_height)*factor
+	if not is_equal_approx(next_height,view_height):
+		var previous_screen: String = screen_mode
+		view_height = next_height
+		_close()
+		_build_hud()
+		if _learning() and logic.outcome == 1: call_deferred("_lesson_ending")
+		elif previous_screen == "harbor": call_deferred("_harbor")
+		elif previous_screen == "collection": call_deferred("_collection")
+		elif previous_screen == "shop": call_deferred("_shop")
+	_sync_tabletop()
+	_guide_layout()
+	painted.queue_redraw()
+
+func _y(y: float) -> float:
+	return y*view_height/1280
+
+func _style(fill: Color, line: Color, radius: int = 18) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = line
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(radius)
+	box.content_margin_left = 14
+	box.content_margin_right = 14
+	box.shadow_color = Color(0,0,0,0)
+	box.shadow_size = 0
+	box.shadow_offset = Vector2.ZERO
+	return box
+
+func _button(text: String, rect: Rect2, callback: Callable, parent: Control = painted, primary: bool = false) -> Button:
+	var button := HarborButton.new()
+	button.text=text
+	button.clip_text=true
+	button.caption=text
+	button.face_font=font
+	button.primary=primary
+	button.shape="pill" if primary else "plate"
+	button.position=rect.position
+	button.size=rect.size
+	button.add_theme_font_override("font",font)
+	button.add_theme_font_size_override("font_size",26 if rect.size.x < 250 else 24)
+	for state in ["normal","hover","pressed","focus","disabled","hover_pressed"]:
+		button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_disabled_color","font_hover_pressed_color"]:
+		button.add_theme_color_override(state,Color(0,0,0,0))
+	button.pressed.connect(callback)
+	parent.add_child(button)
+	return button
+
+func _label(text: String, rect: Rect2, size_px: int = 22, color: Color = UI_TEXT, parent: Control = painted) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.position = rect.position
+	label.size = rect.size
+	label.set_meta("intended_area", rect)
+	label.set_meta("base_pixels", size_px)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_override("font", font)
+	label.add_theme_font_size_override("font_size", size_px)
+	label.add_theme_color_override("font_color", color)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	_fit_label(label)
+	return label
+
+func _fit_label(label: Label) -> void:
+	var area: Rect2 = label.get_meta("intended_area")
+	if area.size.x <= 0 or area.size.y <= 0: return
+	var pixels: int = label.get_meta("base_pixels")
+	while pixels > 18 and font.get_multiline_string_size(label.text,HORIZONTAL_ALIGNMENT_CENTER,area.size.x,pixels).y > area.size.y:
+		pixels -= 1
+	label.add_theme_font_size_override("font_size",pixels)
+	while pixels > 18 and label.get_minimum_size().y > area.size.y:
+		pixels -= 1
+		label.add_theme_font_size_override("font_size",pixels)
+
+func _draw_rect() -> Rect2:
+	var zoom: float=1+clampf((view_height-1280)/1500,0,.20)
+	var card_size:=Vector2(132,176)*zoom
+	return Rect2(Vector2(228-card_size.x/2,_y(804)),card_size)
+
+func _base_rect() -> Rect2:
+	var rect: Rect2=_draw_rect()
+	return Rect2(Vector2(471-rect.size.x/2,rect.position.y),rect.size)
+
+func _layout_cards() -> Array:
+	var result: Array=[]
+	if _learning():
+		for p in [Vector2(206,338),Vector2(145,436),Vector2(266,436),Vector2(477,345),Vector2(127,602),Vector2(477,602)]:
+			result.append(Rect2(Vector2(p.x,_y(p.y)),Vector2(120,160)))
+	else:
+		var shape: Dictionary=logic.geometry
+		var max_x: float=1
+		var max_y: float=1
+		for p in shape.points:
+			max_x=maxf(max_x,float(p[0]))
+			max_y=maxf(max_y,float(p[1]))
+		var row_step: float=minf(78,234/max_y)
+		for p in shape.points:
+			result.append(Rect2(Vector2(18+float(p[0])*580/max_x,_y(338+float(p[1])*row_step)),Vector2(104,144)))
+	return result
+
+func _sync_tabletop() -> void:
+	if not is_instance_valid(tabletop) or logic.origin.is_empty(): return
+	tile_rects = _layout_cards()
+	tabletop.sync(logic,tile_rects,_draw_rect(),_base_rect(),profile.peek and not _learning(),profile.motion)
+
+func _icon_button(name: String, rect: Rect2, callback: Callable, caption: String="", enabled: bool=true) -> Button:
+	var button = _button(caption,rect,callback)
+	button.shape="circle"
+	button.symbol=name
+	button.disabled=not enabled
+	button.add_theme_font_size_override("font_size",23)
+	button.call_deferred("_update_skin")
+	return button
+
+func _build_hud() -> void:
+	for child in painted.get_children(): child.queue_free()
+	title_label=_label("",Rect2(128,_y(24),464,56),36)
+	title_label.add_theme_font_override("font",font)
+	stage_label=_label("",Rect2(128,_y(83),464,42),25)
+	_icon_button("back",Rect2(22,_y(12),84,84),_finish_lesson if _learning() else _harbor)
+	_icon_button("gear",Rect2(614,_y(12),84,84),_settings)
+	score_label=_label("",Rect2(34,_y(246),216,36),23)
+	chain_label=_label("",Rect2(244,_y(246),232,36),23)
+	bank_label=_label("",Rect2(477,_y(246),208,36),22,UI_SUBTLE)
+	status_label=_label("",Rect2(538,_y(292),144,30),21,UI_SUBTLE)
+	goal_label=_label(s("clear_goal"),Rect2(36,_y(292),400,30),21,UI_SUBTLE)
+	goal_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+	notice_label=_label("",Rect2(40,_y(282),640,48),23,INK)
+	notice_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	guide_label=null
+	guide_back=null
+	if _learning():
+		score_label.hide()
+		chain_label.hide()
+		bank_label.hide()
+		status_label.hide()
+		goal_label.hide()
+		notice_label.hide()
+		guide_back=ColorRect.new()
+		guide_back.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		var glaze:=ShaderMaterial.new()
+		glaze.shader=preload("res://code/porcelain.gdshader")
+		glaze.set_shader_parameter("clay",Color("f9edcf"))
+		glaze.set_shader_parameter("radius",35.0)
+		guide_back.material=glaze
+		painted.add_child(guide_back)
+		guide_label=_label("",Rect2(),27)
+		guide_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var reserve: Rect2=_draw_rect()
+	var base_area: Rect2=_base_rect()
+	_label(s("lesson_base"),Rect2(base_area.position-Vector2(18,37),Vector2(base_area.size.x+36,30)),24,UI_SUBTLE)
+	_button(s("draw"),Rect2(reserve.position+Vector2(-17,reserve.size.y+18),Vector2(reserve.size.x+34,58)),_draw_card,painted,true)
+	tip_label=_label("",Rect2(base_area.position+Vector2(-45,base_area.size.y+17),Vector2(base_area.size.x+90,54)),27)
+	if _learning():
+		_icon_button("undo",Rect2(66,_y(1100),88,120),_undo,s("undo"),false)
+		_icon_button("hint",Rect2(218,_y(1100),88,120),_lesson_hint,s("hint"))
+		_icon_button("retry",Rect2(370,_y(1100),88,120),_help,s("retry"))
+		var skip = _button(s("lesson_exit"),Rect2(510,_y(1114),184,80),_finish_lesson)
+		skip.shape="link"
+		skip.call_deferred("_update_skin")
+	else:
+		_icon_button("undo",Rect2(90,_y(1100),88,120),_undo,s("undo"))
+		_icon_button("hint",Rect2(316,_y(1100),88,120),_hint,s("hint"))
+		_icon_button("retry",Rect2(542,_y(1100),88,120),_confirm_retry,s("retry"))
+	_refresh()
+
+func _guide_layout() -> void:
+	if not _learning() or guide_label==null: return
+	var phase: int=mini(lesson_step,6)
+	var origins: Array=[Vector2(115,252),Vector2(178,252),Vector2(270,252),Vector2(118,252),Vector2(258,630),Vector2(80,488),Vector2(316,488)]
+	var origin: Vector2=origins[phase]
+	guide_rect=Rect2(origin.x,_y(origin.y),354,70)
+	if phase==4: guide_rect.size=Vector2(204,108)
+	guide_back.position=guide_rect.position
+	guide_back.size=guide_rect.size
+	guide_back.material.set_shader_parameter("extent",guide_rect.size)
+	guide_label.position=guide_rect.position+Vector2(15,8)
+	guide_label.size=guide_rect.size-Vector2(30,16)
+	guide_label.text=s("lesson_short"+str(phase))
+	guide_label.set_meta("intended_area", Rect2(guide_label.position,guide_label.size))
+	_fit_label(guide_label)
+	var target: int=_lesson_target()
+	var target_rect: Rect2=tile_rects[target] if target>=0 else _draw_rect()
+	guide_pointer=Vector2(target_rect.position.x+16,target_rect.position.y-10)
+	painted.queue_redraw()
+
+func _lesson_hint() -> void:
+	if not _learning(): return
+	highlight_time=1.5
+	painted.queue_redraw()
+
+func _begin(index: int) -> void:
+	last_award = false
+	stage = index
+	profile.stage = index
+	var spec: Dictionary
+	if stage < 0:
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		var form: int = int(profile.get("form",0))
+		var pack: Array = range(52)
+		for i in range(51,0,-1):
+			var j: int = rng.randi_range(0,i)
+			var temp = pack[i]
+			pack[i] = pack[j]
+			pack[j] = temp
+		var field: Array = []
+		for i in shapes[form].points.size(): field.append(pack.pop_back())
+		var head: Array = []
+		if not profile.empty: head.append(pack.pop_back())
+		pack.reverse()
+		spec = {"shape":form,"field":field,"reserve":pack,"head":head,"empty":profile.empty,"seed":rng.seed}
+	else: spec = voyage[stage]
+	logic.begin(spec, shapes[int(spec.shape)])
+	longest = 0
+	tabletop.clear_motion()
+	flights.clear()
+	sparkles.clear()
+	highlight = -1
+	_close()
+	if is_instance_valid(notice_label): _notice("")
+	_refresh()
+	_save()
+
+func _refresh() -> void:
+	if not is_instance_valid(score_label): return
+	DisplayServer.window_set_title(s("title")+" · 0.4.2")
+	score_label.text = s("score") + "  " + str(logic.bank)
+	chain_label.text = s("chain") + "  " + str(logic.run)
+	bank_label.text = s("bank") % (logic.run * logic.run)
+	title_label.text=s("chapter0") if _learning() else (s("classic") if stage<0 else s("chapter"+str(stage/10)))
+	stage_label.text=s("classic") if stage<0 else s("stage") % harbor.ordinal(stage)
+	if _learning():
+		stage_label.text = s("lesson_progress") % mini(lesson_step+1,7)
+
+
+	goal_label.text = s("chapter_tip"+str(harbor.ordinal(stage)-1)) if stage>=0 and stage<10 and not _learning() else s("clear_goal")
+	status_label.text = s("left") % logic.remaining()
+	if logic.surface.is_empty(): tip_label.text = s("any")
+	else:
+		var r: int = int(logic.surface.back()) % 13
+		tip_label.text = s("pick") % [_rank(posmod(r-1,13)), _rank((r+1)%13)]
+	_sync_tabletop()
+	_guide_layout()
+	painted.queue_redraw()
+
+	for child in painted.get_children():
+		if child is Label and child.has_meta("intended_area"): _fit_label(child)
+
+func _rank(index: int) -> String:
+	return ["2","3","4","5","6","7","8","9","10","J","Q","K","A"][index]
+
+func _notice(message: String) -> void:
+	notice_label.text=message
+	goal_label.visible=message.is_empty() and not _learning()
+	status_label.visible=message.is_empty() and not _learning()
+
+func _sound(kind: String, pitch: float = 1.0) -> void:
+	if not profile.sound: return
+	var player: AudioStreamPlayer = voices[voice % voices.size()]
+	voice += 1
+	player.stream = effects[kind]
+	player.pitch_scale = pitch
+	player.play()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(modal): return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_SPACE: _draw_card()
+		elif event.keycode == KEY_Z: _undo()
+		elif event.keycode == KEY_H: _hint()
+	if event is InputEventMouseMotion:
+		var point_2d: Vector2 = (event.position-painted.position)/painted.scale
+		var slot: int = tabletop.hit(point_2d)
+		tabletop.hover_slot = slot if slot>=0 and logic.exposed(slot) else -1
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var point_2d: Vector2 = (event.position-painted.position)/painted.scale
+		if _draw_rect().grow(10).has_point(point_2d):
+			_draw_card()
+			return
+		var slot: int = tabletop.hit(point_2d)
+		if slot>=0: _pick(slot)
+
+func _pick(index: int) -> void:
+	if logic.outcome != 0: return
+	if _learning() and index != _lesson_target():
+		_notice(s("lesson_follow"))
+		_sound("invalid")
+		return
+	if not logic.exposed(index):
+		_notice(s("blocked"))
+		_sound("invalid")
+		return
+	var card: int = int(logic.origin.field[index])
+	var spot: Vector2 = tile_rects[index].position
+	var previously_open: Array = []
+	for i in logic.origin.field.size():
+		if logic.exposed(i): previously_open.append(i)
+	if not logic.play(index):
+		_notice(s("wrong"))
+		_sound("invalid")
+		highlight = index
+		highlight_time = .5
+		return
+	tabletop.fly_card(index)
+	longest = maxi(longest, logic.run)
+	for i in logic.origin.field.size():
+		if logic.exposed(i) and i not in previously_open: reveal_glow[i] = .4
+	if profile.motion:
+		flights.append({"from":spot,"to":_base_rect().position,"age":0.0,"value":card})
+		for i in 8:
+			sparkles.append({"p":spot+Vector2(40,55),"v":Vector2.from_angle(float(i)*TAU/8)*70,"life":.65})
+	pulse = 1.0 if profile.motion else 0.0
+	_sound("pick", 1.0 + minf(logic.run,10)*.035)
+	_notice((s("combo") % [logic.run,logic.run*logic.run]) if logic.run>=3 else "")
+	highlight = -1
+	_after_move()
+
+func _draw_card() -> void:
+	if _learning() and _lesson_target() != -1:
+		_notice(s("lesson_follow"))
+		_sound("invalid")
+		return
+	if logic.deal():
+		tabletop.fly_draw(int(logic.surface.back()))
+		_sound("draw")
+		_notice("")
+		highlight = -1
+		_after_move()
+	elif logic.outcome == 0: _notice(s("nodraw"))
+
+func _after_move() -> void:
+	_recount_chain()
+	if _learning():
+		lesson_step += 1
+		_notice("")
+		_refresh()
+		if logic.outcome == 1:
+			_sound("clear")
+			call_deferred("_lesson_ending")
+		_save()
+		return
+	_refresh()
+	if logic.outcome == 1:
+		if stage >= 0:
+			var key: String = str(stage)
+			profile.best[key] = maxi(int(profile.best.get(key,0)), logic.bank)
+			last_award = harbor.grant(stage)
+		_sound("clear")
+		call_deferred("_ending")
+	elif logic.outcome == -1: call_deferred("_ending")
+	_save()
+
+func _undo() -> void:
+	if _learning(): return
+	if logic.step_back():
+		_recount_chain()
+		tabletop.clear_motion()
+		flights.clear()
+		sparkles.clear()
+		_sound("undo")
+		_notice("")
+		_close()
+		_refresh()
+		_save()
+
+func _recount_chain() -> void:
+	longest = logic.run
+	for checkpoint in logic.rewind:
+		longest = maxi(longest,int(checkpoint.run))
+
+func _hint() -> void:
+	if _learning(): return
+	var options: Array = logic.available()
+	if options.is_empty(): _notice(s("hintdraw") if not logic.reserve.is_empty() else s("nodraw"))
+	else:
+		highlight = int(options.front())
+		highlight_time = 3.0
+		_notice(s("hintpick"))
+	painted.queue_redraw()
+
+func _process(dt: float) -> void:
+	elapsed += dt
+	pulse = maxf(0,pulse-dt*4)
+	if is_instance_valid(chain_label):
+		chain_label.pivot_offset = chain_label.size/2
+		chain_label.scale = Vector2.ONE*(1+pulse*.08)
+	for key in reveal_glow.keys():
+		reveal_glow[key] -= dt
+		if reveal_glow[key]<=0: reveal_glow.erase(key)
+	highlight_time = maxf(0,highlight_time-dt)
+	for flight in flights: flight.age += dt
+	flights = flights.filter(func(f): return f.age < .25)
+	for part in sparkles:
+		part.p += part.v * dt
+		part.life -= dt
+	sparkles = sparkles.filter(func(p): return p.life > 0)
+	if profile.motion or not flights.is_empty() or highlight_time > 0: painted.queue_redraw()
+
+func _paint() -> void:
+	var cap: float=_y(55)
+	for center_x in [203.0,517.0]:
+		var wave:=PackedVector2Array()
+		for i in 21: wave.append(Vector2(center_x-15+i*1.5,cap+sin(i*PI/10)*2.7))
+		painted.draw_polyline(wave,Color(INK,.7),1.8,true)
+	if _learning():
+		for i in 7:
+			var center:=Vector2(282+i*26,_y(216))
+			painted.draw_circle(center+Vector2(0,1.8),6.6,Color("8caa9d66"))
+			painted.draw_circle(center,6.6,Color("fff2d4"))
+			painted.draw_circle(center,4.8,Color("f27d56") if i==mini(lesson_step,6) else Color("f8eccf"))
+		if guide_rect.has_area():
+			var tail: PackedVector2Array=_guide_tail()
+			painted.draw_colored_polygon(tail,Color("f9edcf"))
+			painted.draw_polyline(tail,Color("f9edcf"),1.2,true)
+	else:
+		for i in 3: painted.draw_circle(Vector2(334+i*26,_y(207)),5.0,Color("f27d56") if logic.run>=[3,5,8][i] else Color("fbefd5"))
+	if not logic.reserve.is_empty():
+		var counter: Vector2=_draw_rect().end+Vector2(-24,-19)
+		HarborSkin.draw_on(painted,Rect2(counter-Vector2(18,18),Vector2(44,36)))
+		_text(str(logic.reserve.size()),counter+Vector2(-7,7),25,UI_TEXT)
+	var base_area: Rect2=_base_rect()
+	var label_y: float=base_area.position.y-23
+	painted.draw_line(Vector2(base_area.position.x-3,label_y),Vector2(base_area.position.x+16,label_y),Color(INK,.5),1.4,true)
+	painted.draw_line(Vector2(base_area.end.x-16,label_y),Vector2(base_area.end.x+3,label_y),Color(INK,.5),1.4,true)
+	if _learning() and _lesson_target()>=-1:
+		var target: int=_lesson_target()
+		var outline: PackedVector2Array=tabletop.polygon(target) if target>=0 else PackedVector2Array([_draw_rect().position,_draw_rect().position+Vector2(_draw_rect().size.x,0),_draw_rect().end,_draw_rect().position+Vector2(0,_draw_rect().size.y)])
+		if outline.size()==4:
+			var pulse_light: float=.88+sin(elapsed*4)*.12 if profile.motion else 1.0
+			var point: Vector2=outline[0].lerp(outline[2],.66)
+			outline=_rounded_contour(outline)
+			painted.draw_polyline(outline,Color(1,.62,.32,.10*pulse_light),15,true)
+			painted.draw_polyline(outline,Color(1,.54,.25,.55*pulse_light),8,true)
+			painted.draw_polyline(outline,Color("ffe3ad"),3,true)
+			var bob: float=sin(elapsed*3)*3 if profile.motion else 0.0
+			painted.draw_texture_rect(HAND,Rect2(point-Vector2(32,30-bob),Vector2(154,154)),false)
+	if highlight>=0 and highlight_time>0:
+		var outline: PackedVector2Array=tabletop.polygon(highlight)
+		if not outline.is_empty():
+			outline.append(outline[0])
+			painted.draw_polyline(outline,Color("f27d56"),3,true)
+	for part in sparkles: painted.draw_circle(part.p,2,Color(1,.85,.5,minf(1,part.life*2)))
+
+func _guide_tail() -> PackedVector2Array:
+	var a:=Vector2(clampf(guide_pointer.x,guide_rect.position.x+42,guide_rect.end.x-42),guide_rect.end.y-7)
+	var b: Vector2=guide_pointer
+	var gap: float=maxf(4,b.y-a.y)
+	var c: Vector2=a+Vector2(-18,gap*.44)
+	var d: Vector2=b+Vector2(-5,-gap*.32)
+	if mini(lesson_step,6)==4:
+		a.x=guide_rect.get_center().x
+		c=a+Vector2(0,gap*.93)
+		d=b+Vector2(126,-3)
+	var left:=PackedVector2Array()
+	var right:=PackedVector2Array()
+	for j in 20:
+		var t: float=j/20.0
+		var center: Vector2=a.bezier_interpolate(c,d,b,t)
+		var ahead: Vector2=a.bezier_interpolate(c,d,b,minf(1,t+.01))
+		var direction: Vector2=(ahead-center).normalized()
+		var normal:=Vector2(-direction.y,direction.x)
+		var width: float=12*pow(1-t,1.25)
+		left.append(center+normal*width)
+		right.append(center-normal*width)
+	left.append(b)
+	right.reverse()
+	left.append_array(right)
+	return left
+
+func _rounded_contour(corners: PackedVector2Array) -> PackedVector2Array:
+	var path:=PackedVector2Array()
+	var rx: float=8/corners[0].distance_to(corners[1])
+	var ry: float=8/corners[0].distance_to(corners[3])
+	var centers: Array=[Vector2(1-rx,ry),Vector2(1-rx,1-ry),Vector2(rx,1-ry),Vector2(rx,ry)]
+	for corner in 4:
+		for i in 9:
+			var angle: float=-PI/2+corner*PI/2+i*PI/16
+			var uv: Vector2=centers[corner]+Vector2(cos(angle)*rx,sin(angle)*ry)
+			path.append(corners[0]*(1-uv.x)*(1-uv.y)+corners[1]*uv.x*(1-uv.y)+corners[2]*uv.x*uv.y+corners[3]*(1-uv.x)*uv.y)
+	path.append(path[0])
+	return path
+
+func _text(text: String, pos: Vector2, size_px: int, color: Color) -> void:
+	painted.draw_string(font,pos,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size_px,color)
+
+
+func _panel(title: String, height: float) -> Control:
+	_close()
+	modal = Control.new()
+	modal.size = Vector2(720,view_height)
+	painted.add_child(modal)
+	var shade := ColorRect.new()
+	shade.color = Color(.12,.30,.36,.28)
+	shade.size = Vector2(720,view_height)
+	modal.add_child(shade)
+	var panel := Panel.new()
+	panel.position = Vector2(44,(view_height-height)/2)
+	panel.size = Vector2(632,height)
+	panel.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
+	panel.draw.connect(func(): HarborSkin.draw_on(panel,Rect2(Vector2.ZERO,panel.size)))
+	modal.add_child(panel)
+	_label(title,Rect2(18,22,596,60),30,INK,panel)
+	return panel
+
+func _close() -> void:
+	screen_mode = "board"
+	if is_instance_valid(table_picture): table_picture.show()
+	if is_instance_valid(tabletop): tabletop.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	if is_instance_valid(modal):
+		modal.queue_free()
+	modal = null
+
+func _help() -> void:
+	if not _learning():
+		held_round = logic
+		held_longest = longest
+	logic = Rules.new()
+	logic.begin(lesson_data.spec,lesson_data.geometry)
+	lesson_step = 0
+	longest = 0
+	tabletop.clear_motion()
+	flights.clear()
+	sparkles.clear()
+	reveal_glow.clear()
+	highlight = -1
+	_close()
+	_build_hud()
+	_refresh()
+	_save()
+
+func _finish_lesson() -> void:
+	if not _learning(): return
+	logic = held_round
+	held_round = null
+	longest = held_longest
+	lesson_step = -1
+	profile.lesson_seen = true
+	profile.help_seen = true
+	tabletop.clear_motion()
+	flights.clear()
+	sparkles.clear()
+	reveal_glow.clear()
+	_close()
+	_build_hud()
+	_refresh()
+	_save()
+	if logic.outcome != 0: call_deferred("_ending")
+
+func _lesson_ending() -> void:
+	if not _learning() or logic.outcome != 1: return
+	var panel: Control = _panel(s("lesson_won"),560)
+	_label(s("lesson_summary"),Rect2(40,108,552,246),24,UI_TEXT,panel).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_button(s("lesson_resume"),Rect2(76,376,480,66),_finish_lesson,panel,true).grab_focus()
+	_button(s("lesson_replay"),Rect2(156,468,320,58),_help,panel)
+
+func _apply_locale() -> void:
+	TranslationServer.set_locale(profile.language)
+	font = BayLocale.face(profile.language)
+	title_font = font
+
+func _language() -> void:
+	var panel := _panel(s("locale_title"), 824)
+	var options := BayLocale.choices()
+	for i in options.size():
+		var option: Dictionary = options[i]
+		var code: String = option.id
+		var caption: String = ("✓ " if profile.language == code else "") + option.name
+		_button(caption,Rect2(42+(i%2)*282,110+int(i/2)*116,266,88),func(): _select_language(code),panel,profile.language==code)
+	_button(s("settings"),Rect2(90,722,452,66),_settings,panel).grab_focus()
+
+func _select_language(code: String) -> void:
+	profile.language = BayLocale.normalize(code)
+	_apply_locale()
+	_close()
+	_build_hud()
+	_refresh()
+	_save()
+	_settings()
+
+func _settings() -> void:
+	var panel: Control=_panel(s("settings"),760)
+	var list: Array=["music","sound","motion","peek","empty"]
+	for i in list.size():
+		var key: String=list[i]
+		_button(s(key)+"  /  "+s("on" if profile[key] else "off"),Rect2(58,100+i*66,516,54),func():
+			profile[key]=not profile[key]
+			if key=="music":
+				if profile.music: music_player.play()
+				else: music_player.stop()
+			_save()
+			_refresh()
+			_settings(),panel)
+	_button(s("language"),Rect2(58,442,516,54),_language,panel)
+	_button(s("help"),Rect2(58,552,245,58),_help,panel)
+	_button(s("close"),Rect2(329,552,245,58),_close,panel,true).grab_focus()
+	_label(s("version"),Rect2(30,671,572,32),16,UI_SUBTLE,panel)
+
+func _confirm_retry() -> void:
+	var panel: Control = _panel(s("again"),310)
+	_label(s("confirm"),Rect2(42,90,548,90),21,UI_TEXT,panel).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_button(s("close"),Rect2(48,212,250,62),_close,panel)
+	_button(s("yes"),Rect2(330,212,250,62),func():
+		logic.retry()
+		longest = 0
+		tabletop.clear_motion()
+		flights.clear()
+		sparkles.clear()
+		_close()
+		_refresh()
+		_save(),panel,true).grab_focus()
+
+func _map() -> void:
+	var panel: Control = _panel(s("journey"),880)
+	_label(s("completed") % profile.best.size(),Rect2(30,82,572,36),21,UI_TEXT,panel)
+	for i in 40:
+		var target: int = int(harbor.settings.chapter_route[i]) if i<10 else i
+		var label: String = str(i+1)
+		if profile.best.has(str(target)): label += " ·"
+		_button(label,Rect2(46+(i%5)*110,144+int(i/5)*66,100,56),func(): _begin(target),panel, target==stage)
+	_button(s("classic"),Rect2(46,714,540,60),_free_menu,panel)
+	_button(s("close"),Rect2(156,796,320,58),_close,panel,true).grab_focus()
+
+func _free_menu() -> void:
+	var panel: Control = _panel(s("classic"),640)
+	var names: Array = [s("form0"),s("form1"),s("form2"),s("form3")]
+	for i in 4:
+		var choice: int = i
+		_button(names[i],Rect2(65,112+i*78,502,62),func():
+			profile.form = choice
+			_free_menu(),panel,int(profile.get("form",0))==i)
+	_button(s("fresh"),Rect2(65,446,502,68),func(): _begin(-1),panel,true).grab_focus()
+	_button(s("close"),Rect2(156,544,320,58),_close,panel)
+
+func _ending() -> void:
+	var won: bool = logic.outcome == 1
+	var chapter_reward: bool = won and stage >= 0 and stage < 10
+	var panel: Control = _panel(s("won" if won else "lost"),550 if chapter_reward else 460)
+	var body: String = (s("winbody") % [logic.bank,longest]) if won else s("losebody")
+	var text: Label = _label(body,Rect2(45,105,542,140),25,UI_TEXT,panel)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if chapter_reward:
+		_label(s("star_new") if last_award else s("star_claimed"),Rect2(44,255,544,42),28,INK,panel)
+		_label(s("star_balance") % harbor.balance(),Rect2(44,301,544,36),23,UI_SUBTLE,panel)
+		_button(s("return_harbor"),Rect2(90,360,452,70),_harbor,panel,true).grab_focus()
+		_button(s("next"),Rect2(90,458,452,58),func(): _begin(harbor.following(stage)),panel)
+	else:
+		if won:
+			_button(s("next") if stage < 39 else s("finished"),Rect2(90,280,452,66),func():
+				if stage == 39: _map()
+				else: _begin(stage+1 if stage>=0 else -1),panel,true).grab_focus()
+		else:
+			_button(s("undo"),Rect2(90,280,452,66),_undo,panel,true).grab_focus()
+		_button(s("again"),Rect2(90,366,213,58),_confirm_retry,panel)
+		_button(s("return_harbor"),Rect2(329,366,213,58),_harbor,panel)
+
+func _harbor(previous: int = -1) -> void:
+	_open_harbor_screen("home")
+	if previous >= 0: modal.reveal(previous)
+
+func _collection() -> void:
+	_open_harbor_screen("collection")
+
+func _open_harbor_screen(mode: String) -> void:
+	_close()
+	screen_mode = "harbor" if mode == "home" else mode
+	var screen := HarborScreen.new()
+	screen.face_font = font
+	screen.text = words.get(profile.language, words.zh)
+	screen.state = harbor
+	screen.tall = view_height
+	screen.mode = mode
+	screen.motion = profile.motion
+	screen.shell_selected = shell_active
+	screen.products = commerce.catalog()
+	screen.best = profile.best
+	screen.resume_stage = stage
+	screen.mid_round = logic.outcome == 0 and not logic.rewind.is_empty()
+	screen.resume_requested.connect(_harbor_resume)
+	screen.play_requested.connect(_harbor_play)
+	screen.voyage_requested.connect(_map)
+	screen.build_requested.connect(_build_site)
+	screen.collection_requested.connect(_collection)
+	screen.home_requested.connect(_harbor)
+	screen.appearance_requested.connect(_set_card_back)
+	screen.shop_requested.connect(_shop)
+	screen.restore_requested.connect(_restore_purchases)
+	modal = screen
+	painted.add_child(screen)
+	table_picture.hide()
+	tabletop.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_save()
+
+func _build_site(expected: int) -> void:
+	if not harbor.build(expected): return
+	_save()
+	_sound("build")
+	_harbor(expected)
+
+func _harbor_resume() -> void:
+	_close()
+	_refresh()
+	if logic.outcome != 0: _ending()
+
+func _harbor_play() -> void:
+	if logic.outcome == 0 and not logic.rewind.is_empty():
+		_harbor_resume()
+	else:
+		_begin(harbor.next_stage(profile.best))
+
+func _set_card_back(active: bool) -> void:
+	shell_active = active
+	profile.card_back = "shell" if active else "compass"
+	tabletop.set_shell_back(active)
+	_save()
+	_harbor_resume()
+	_notice(s("shell_on") if active else s("compass_on"))
+
+func _shop() -> void:
+	_open_harbor_screen("shop")
+
+func _restore_purchases() -> void:
+	var result: Dictionary = commerce.restore_purchases()
+	if result.status == "not_configured" and is_instance_valid(modal) and screen_mode == "shop":
+		modal.restore_status()
+
+func _save() -> void:
+	profile.harbor = harbor.archive()
+	var round_to_save: RefCounted = held_round if _learning() else logic
+	var data: Dictionary = {"preferences":profile,"round":round_to_save.archive(),"longest":held_longest if _learning() else longest}
+	var file := FileAccess.open(save_path+".tmp",FileAccess.WRITE)
+	if file == null: return
+	file.store_string(JSON.stringify(data))
+	file.close()
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(save_path+".tmp"),ProjectSettings.globalize_path(save_path))
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if is_instance_valid(painted): _save()
