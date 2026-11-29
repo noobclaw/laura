@@ -2,7 +2,7 @@ import {readFile,writeFile} from 'node:fs/promises';import {Playthrough} from '.
 const base=JSON.parse(await readFile(new URL('../evidence/polish-20261129/scene-fixtures.json',import.meta.url)))['1'];
 const loadStage=async(n,{edition}={})=>applyAmericanArt(balanceStage(JSON.parse(await readFile(new URL(`../../data/stage-${String(n).padStart(3,'0')}.json`,import.meta.url))),n,edition));
 const fixtures={};
-for(const n of [1,21,30,60,100,160]){
+for(const n of [1,5,21,30,60,100,160]){
  const record=structuredClone(base);record.player.attempt=null;record.player.frontier=n===1?1:160;record.player.power=5;record.player.powerAt=Date.now();record.result=null;
  let save;const game=await new Playthrough({record,contentEdition:CAMPAIGN_EDITION,loadStage,persist:async s=>{save=structuredClone(s);}}).initialize();await game.start(n);await game.save();fixtures['Stage '+n]=structuredClone(save);
  if(n!==21)continue;

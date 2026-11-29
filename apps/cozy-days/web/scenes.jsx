@@ -237,6 +237,17 @@ function RoomLightWash(){
   useFrame(({camera,size})=>{if(!plane.current)return;plane.current.position.set(camera.position.x,camera.position.y,-1.9);plane.current.scale.set(size.width/camera.zoom,size.height/camera.zoom,1);});
   return <mesh ref={plane} renderOrder={-.75} frustumCulled={false}><planeGeometry args={[1,1]}/><meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false}/></mesh>;
 }
+function HintOutline({ token, form, order, focused }) {
+  const light = useRef();
+  const points = useMemo(() => [...form.outline, form.outline[0]].map(([x,y]) => [x,y,0]), [form]);
+  useFrame(({clock}) => {
+    if (light.current) light.current.material.opacity = motionAllowed() ? .82 + .18 * Math.sin(clock.elapsedTime * 4) : 1;
+  });
+  return <group position={[...token.at, 8]} rotation={[0, 0, token.heading * Math.PI / 180]} scale={[...token.stretch, 1]}>
+    <Line points={points} color="#174d57" lineWidth={10} renderOrder={order} depthTest={false} depthWrite={false} transparent toneMapped={false}/>
+    <Line ref={light} points={points} color={focused ? '#ffffff' : '#fff36b'} lineWidth={5} renderOrder={order+1} depthTest={false} depthWrite={false} transparent toneMapped={false}/>
+  </group>;
+}
 function BoardWorld({ bridge, payload, pictures, state, focusToken }) {
   const { camera, size } = useThree();
   const textures = useMemo(() => new Map([...pictures].map(([path, image]) => {
@@ -267,9 +278,7 @@ function BoardWorld({ bridge, payload, pictures, state, focusToken }) {
           position={[token.at[0]+span*.038,token.at[1]-span*.052,id*.01-.001]} stretch={token.stretch} heading={token.heading}
           order={id-.01} tint="#263a40" opacity={.29} softShadow />
         <PicturePlane texture={textures.get(payload.scene.sprites[token.form])} extent={form.extent} position={[...token.at, id * .01]} stretch={token.stretch} heading={token.heading} order={id} />
-        {marked && <group position={[...token.at, 8]} rotation={[0, 0, token.heading * Math.PI / 180]} scale={[...token.stretch, 1]}>
-          <Line points={[...form.outline, form.outline[0]].map(([x,y]) => [x,y,0])} color={focusToken === id ? '#fff8d4' : '#ffe164'} lineWidth={3} depthTest={false} />
-        </group>}
+        {marked && <HintOutline token={token} form={form} order={payload.stage.specimens.length+100} focused={focusToken===id}/> }
       </group>;
     })}
     <Sparks bridge={bridge} />

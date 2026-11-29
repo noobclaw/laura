@@ -75,3 +75,9 @@ Claude 已做的規則（`src/shop.js`、`src/progress.js`、`src/playthrough.js
 - **驗收**：第 5 關點提示，前後截圖在被標記物品周圍要有明顯差異；拿走該物品後標記消失；再點一次（沒有庫存時）進補給站。
 - Claude 已改的部分（C-23）：點提示後的文字改成「已標出 N 件能直接裝箱的物品，找找發光的輪廓」，11 種語言。
 
+
+### UX-13 implementation delivery
+
+Implemented in the shared board renderer: hint outlines render above all item sprites, using a dark outer stroke and bright inner stroke. A gentle opacity pulse becomes a static outline with reduced motion. Picking, obstruction and game rules are unchanged. Tool badges show actual inventory, excluding objects already marked.
+
+Stage 5 browser verification (390×844 game viewport): stock 1→0, visible outline around a requested book; collecting it changes remaining items 52→51 and book progress 0/6→1/6, removing the outline. With no hint inventory, the next click opens the supply shop. Evidence: evidence/ux13-20261129/. Shared implementation covers all stages; the hint interaction was not manually replayed across all 160 stages. Full automated suite: 135/135 pass. Web bundle rebuilt; no TestFlight upload in this delivery.

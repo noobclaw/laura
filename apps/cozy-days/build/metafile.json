@@ -37,7 +37,7 @@
       "format": "esm"
     },
     "examples/locales/ux.js": {
-      "bytes": 11695,
+      "bytes": 12285,
       "imports": [],
       "format": "esm"
     },
@@ -435,7 +435,7 @@
       "format": "esm"
     },
     "examples/strings.js?v=0.2.0-2": {
-      "bytes": 23321,
+      "bytes": 23524,
       "imports": [
         {
           "path": "examples/locales/merits.js",
@@ -483,7 +483,7 @@
       "format": "esm"
     },
     "examples/strings.js": {
-      "bytes": 23321,
+      "bytes": 23524,
       "imports": [
         {
           "path": "examples/locales/merits.js",
@@ -6329,7 +6329,7 @@
       "format": "esm"
     },
     "web/scenes.jsx": {
-      "bytes": 29394,
+      "bytes": 30010,
       "imports": [
         {
           "path": "examples/strings.js",
@@ -8021,7 +8021,7 @@
       "format": "esm"
     },
     "examples/play.js": {
-      "bytes": 52075,
+      "bytes": 52163,
       "imports": [
         {
           "path": "examples/music.js",
@@ -8118,13 +8118,13 @@
     }
   },
   "outputs": {
-    "build/game-HCZS77ZK.js.LEGAL.txt": {
+    "build/game-NK3TSG4V.js.LEGAL.txt": {
       "imports": [],
       "exports": [],
       "inputs": {},
       "bytes": 5061
     },
-    "build/game-HCZS77ZK.js": {
+    "build/game-NK3TSG4V.js": {
       "imports": [
         {
           "path": "build/shared-GLU3AG2U.js",
@@ -8199,7 +8199,7 @@
           "bytesInOutput": 28498
         },
         "examples/locales/ux.js": {
-          "bytesInOutput": 16143
+          "bytesInOutput": 16996
         },
         "examples/locales/index.js": {
           "bytesInOutput": 3160
@@ -8301,7 +8301,7 @@
           "bytesInOutput": 4484
         },
         "examples/strings.js?v=0.2.0-2": {
-          "bytesInOutput": 32062
+          "bytesInOutput": 32379
         },
         "src/view.js": {
           "bytesInOutput": 1258
@@ -8310,13 +8310,13 @@
           "bytesInOutput": 301
         },
         "examples/strings.js": {
-          "bytesInOutput": 30073
+          "bytesInOutput": 30390
         },
         "src/room-frame.js": {
           "bytesInOutput": 347
         },
         "web/scenes.jsx": {
-          "bytesInOutput": 20290
+          "bytesInOutput": 20792
         },
         "../../../../research/sorting-engine/node_modules/.pnpm/@react-three+fiber@9.8.2_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1_three@0.187.0/node_modules/@react-three/fiber/dist/events-e51d7528.esm.js": {
           "bytesInOutput": 169682
@@ -8478,10 +8478,10 @@
           "bytesInOutput": 8148
         },
         "examples/play.js": {
-          "bytesInOutput": 31336
+          "bytesInOutput": 31337
         }
       },
-      "bytes": 3053612
+      "bytes": 3055602
     },
     "build/shared-J56UDQZX.js": {
       "imports": [

@@ -560,7 +560,7 @@ function updateGame() {
       task(() => applyTool(kind));
     }, eraseMode && kind === 'rub' ? 'selected' : '');
     const unlock = toolUnlock(kind, game.inspect().roundEdition ?? 'classic');
-    const count = kind === 'scan' && ((state.scanCredits ?? 0) > 0 || state.scanTokens.length) ? (state.scanCredits ?? 0) + state.scanTokens.length : game.wallet(kind);
+    const count = game.wallet(kind);
     const countBadge=el('b','tool-count');
     if(number<unlock){countBadge.classList.add('tool-locked');countBadge.append(icon('lock'));}else countBadge.textContent=String(count);
     node.append(icon(kind),countBadge,el('span','',t(`${kind}Short`)));
