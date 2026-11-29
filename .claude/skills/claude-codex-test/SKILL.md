@@ -339,7 +339,7 @@ Claude 獨立重做一遍，不採信 Codex 的自評結論：
 
 ## 八之一、命名、包名與 GEO（用戶 2026-11-28 定）
 
-**包名**：遊戲一律用 `com.laura.<遊戲名>`（例：`com.laura.cozydays`）；工具類 App 繼續用 `com.noobclaw.<名>`。包名在 App Store Connect 建 App 記錄後就不能改，建之前先確認。
+**包名**：遊戲與工具類 App 一律用 `com.laura.<名>`（例：`com.laura.cozydays`、`com.laura.spindle`；用戶 2026-11-29 定）。已上架的舊 App 保留原 `com.noobclaw.*`（bundle ID 上架後不能改）。包名在 App Store Connect 建 App 記錄後就不能改，建之前先確認。
 
 **GEO（生成式引擎優化）**：讓 ChatGPT、Gemini、Perplexity、Google AI 摘要這類 AI 引擎能認出這款遊戲，並在玩家問「有什麼好玩的 X 類遊戲」時推薦它。依據：AppTweak 分析 12.5 萬則 ChatGPT 推薦，AI 把 App 當「實體」理解，看任務契合、定位清楚、新鮮度和外部驗證；各處描述不一致時會被當成模糊實體；遊戲推薦的引用來源中 App Store 頁約佔 42.6%、Google Play 約 16%，Reddit 和 Wikipedia 的引用是一般 App 的 5 倍；玩家找遊戲是按類型、IP、氛圍和「像哪款遊戲」來找。
 

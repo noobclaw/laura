@@ -1,6 +1,6 @@
 # <AppName> — PLAN（tool-app-sop 统一模板；有对标竞品时第 4/5 节必填，自选题可写「无对标」）
 
-> 状态：⚪排队 / 🟢在做 / 🧪待验收 / 📦可发布 / ✅已上架　路线：原生 SwiftUI / Flutter 壳　Bundle：`com.noobclaw.<name>`
+> 状态：⚪排队 / 🟢在做 / 🧪待验收 / 📦可发布 / ✅已上架　路线：原生 SwiftUI / Flutter 壳　Bundle：`com.laura.<name>`（内购 `com.laura.<name>.pro_unlock`）
 > 链接：TEARDOWN（如有）· TEST-CASES.md · ACCEPTANCE.md
 
 ## 1. 一句话定位
