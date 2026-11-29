@@ -160,7 +160,7 @@ test('C-21 larger tool pack is cheaper per tool; welcome pack is offered once; s
   assert.ok(shopProducts(5, 'tray').some(p => p.id === 'cozy.space.bundle'));
   assert.ok(shopProducts(9).some(p => p.id === 'cozy.toolbox.welcome'));
   assert.ok(!shopProducts(9, undefined, [ownedMark('cozy.toolbox.welcome')]).some(p => p.id === 'cozy.toolbox.welcome'));
-  assert.deepEqual([5, 9, 10, 15, 20, 25, 30, 31].map(stageGift), [null, null, 'sweep', 'rub', 'scan', 'return', 'sweep', null]);
+  assert.deepEqual([5, 9, 10, 15, 20, 25, 30, 31].map(stageGift), [null, null, 'scan', 'sweep', 'scan', 'return', 'scan', null]);
 });
 test('C-21 first clear of a gift level grants one tool once; buying the welcome pack marks it owned', async () => {
   const journal = new PlayerJournal({ clock: clockAt(Date.UTC(2026, 0, 2)), persist: async () => {} });
@@ -169,12 +169,12 @@ test('C-21 first clear of a gift level grants one tool once; buying the welcome 
   const j = new PlayerJournal({ clock: clockAt(Date.UTC(2026, 0, 2)), record: s0, persist: async () => {} });
   await j.openRound(10, 'a', 'bonus1');
   const first = await j.completeRound(10, 30, 84);
-  assert.equal(first.gift, 'sweep');
-  assert.equal(j.inspect().credits.sweep, 1);
+  assert.equal(first.gift, 'scan');
+  assert.equal(j.inspect().credits.scan, 1);
   await j.openRound(10, 'b', 'bonus1');
   const again = await j.completeRound(10, 20, 84);
   assert.equal(again.gift, undefined);
-  assert.equal(j.inspect().credits.sweep, 1);
+  assert.equal(j.inspect().credits.scan, 1);
   assert.equal(await j.grantProduct('store:w1', { sweep: 2 }, ownedMark('cozy.toolbox.welcome')), 'granted');
   assert.ok(j.inspect().receipts.includes(ownedMark('cozy.toolbox.welcome')));
 });
@@ -189,13 +189,19 @@ test('C-22 daily check-in: one claim per local date, seven-day cycle, a missed d
   assert.equal(j.dailyStatus('2026-01-02').claimable, false);
   assert.equal(await j.claimDaily('2026-01-01'), null, 'earlier date');
   assert.equal((await j.claimDaily('2026-01-05')).day, 2, 'missed days continue the cycle');
-  const power = j.powerStatus().amount;
+  assert.equal(j.powerStatus().amount, 6, 'day 2 gave 1 energy');
   assert.equal((await j.claimDaily('2026-01-06')).day, 3);
-  assert.equal(j.powerStatus().amount, power + 2);
   for (const d of ['07', '08', '09', '10']) await j.claimDaily(`2026-01-${d}`);
   assert.equal((await j.claimDaily('2026-01-11')).day, 1, 'cycle restarts after day 7');
   assert.equal(await j.claimDaily('bad'), null);
   assert.equal(j.inspect().credits.scan, 3);
+});
+test('C-22 free gifts stay small: a week of check-ins gives at most 4 tools, never Erase or slots', async () => {
+  const { DAILY_REWARDS } = await import('../src/shop.js');
+  const total = {};
+  for (const day of DAILY_REWARDS) for (const [k, n] of Object.entries(day)) total[k] = (total[k] ?? 0) + n;
+  const tools = Object.entries(total).filter(([k]) => k !== 'stamina').reduce((a, [, n]) => a + n, 0);
+  assert.ok(tools <= 4 && !total.rub && !total.tray && !total.bay);
 });
 test('C-22 album page gift rotates and only on a completed page', async () => {
   const { albumGift } = await import('../src/shop.js');
