@@ -36,7 +36,7 @@ python3 tools/run_acceptance.py --godot /absolute/path/to/Godot --headless-only
 python3 tools/run_acceptance.py --godot /absolute/path/to/Godot
 ```
 
-第二条包含真实 GL 窗口渲染，需要图形会话；不是手机真机测试。所有脚本、数值夹具、解路径和报告都在此文件夹，无需原作 APK 或研究目录。完整验收共11组716项；其中原六组610项作为基线保留，新增存档修复、生命周期、每日玩法、签到/章节表现和商店接口检查。
+第二条包含真实 GL 窗口渲染，需要图形会话；不是手机真机测试。所有脚本、数值夹具、解路径和报告都在此文件夹，无需原作 APK 或研究目录。本轮 R4 完整验收共17组1561项；包含原规则/关卡/存档/每日奖励回归，以及602项简洁版布局、真实指针入口和十语言检查。详见 `qa/CODEX-HANDOFF-20261130-r4.md`。
 
 ## 构建
 

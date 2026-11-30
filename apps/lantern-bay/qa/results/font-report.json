@@ -2,7 +2,7 @@
   {
     "file": "assets/fonts/BayText.ttf",
     "source": "NotoSansSC.ttf",
-    "size": 302904,
+    "size": 304332,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "가",
@@ -151,6 +151,7 @@
       "방",
       "배",
       "백",
+      "버",
       "번",
       "베",
       "벤",
@@ -165,6 +166,7 @@
       "불",
       "붕",
       "비",
+      "빈",
       "빛",
       "뽑",
       "사",
@@ -345,13 +347,13 @@
       "히",
       "힌"
     ],
-    "cmap_count": 1025,
+    "cmap_count": 1030,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
     "file": "assets/fonts/BayJP.ttf",
     "source": "NotoSansJP.ttf",
-    "size": 261732,
+    "size": 263140,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "为",
@@ -619,6 +621,7 @@
       "방",
       "배",
       "백",
+      "버",
       "번",
       "베",
       "벤",
@@ -633,6 +636,7 @@
       "불",
       "붕",
       "비",
+      "빈",
       "빛",
       "뽑",
       "사",
@@ -813,13 +817,13 @@
       "히",
       "힌"
     ],
-    "cmap_count": 906,
+    "cmap_count": 911,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
     "file": "assets/fonts/BayKR.ttf",
     "source": "NotoSansKR.ttf",
-    "size": 303816,
+    "size": 305480,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "个",
@@ -989,13 +993,13 @@
       "鸥",
       "麼"
     ],
-    "cmap_count": 1198,
+    "cmap_count": 1205,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
     "file": "assets/fonts/BayTC.ttf",
     "source": "NotoSansTC.ttf",
-    "size": 262364,
+    "size": 263912,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "为",
@@ -1280,6 +1284,7 @@
       "방",
       "배",
       "백",
+      "버",
       "번",
       "베",
       "벤",
@@ -1294,6 +1299,7 @@
       "불",
       "붕",
       "비",
+      "빈",
       "빛",
       "뽑",
       "사",
@@ -1474,7 +1480,7 @@
       "히",
       "힌"
     ],
-    "cmap_count": 889,
+    "cmap_count": 894,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
@@ -1500,6 +1506,6 @@
       "it",
       "pt_BR"
     ],
-    "required_characters": 1365
+    "required_characters": 1372
   }
 ]

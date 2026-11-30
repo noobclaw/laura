@@ -68,14 +68,17 @@ func run_checks() -> void:
 		view._harbor()
 		await settle()
 		shot("chapter-before-build-%d"%site)
+		view.selected_chapter=0;view._construction()
 		view._build_site(site)
 		await settle()
 		inspect_screen(view,"built-%d"%site)
 		shot("chapter-home-built-%d"%(site+1))
 	view.profile.motion=true
 	view.harbor.built=0
+	view.profile.best.erase("9") # Keep this animation fixture in chapter one.
 	view._harbor()
 	await settle()
+	view.selected_chapter=0;view._open_harbor_screen("home")
 	var nodes_before_build: int=view.modal.get_child_count()
 	view._build_site(0)
 	await settle(4)

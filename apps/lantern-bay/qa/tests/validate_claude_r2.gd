@@ -48,12 +48,14 @@ func run_checks() -> void:
 	await settle()
 	view._harbor()
 	await settle()
+	view._construction()
+	await settle()
 	var first_rules_accessible: bool=view.modal.controls.has("rules")
 	view.modal.controls.rules.pressed.emit()
 	await settle()
 	check("r2-harbor-info-first-chapter-rule", first_rules_accessible and view.screen_mode=="home_rules" and view.s("star_rule") in labels(view.modal))
 	view.selected_chapter = 3
-	view._harbor()
+	view._construction()
 	await settle()
 	var card_text: Array = labels(view.modal)
 	check("r3-later-building-card-has-own-description", view.s("chapter_job_desc_3_0") in card_text and card_text.count(view.s("chapter_job_desc_3")) == 0)
@@ -152,7 +154,7 @@ func run_checks() -> void:
 		var action: int = int(route.actions[i])
 		if action < 0: view._draw_card()
 		else: view._pick(action)
-	check("r2-view-shows-wild-count", view.logic.wilds == 1 and view.tip_label.text.contains(view.s("wild_count") % 1))
+	check("r2-view-shows-wild-count", view.logic.wilds == 1 and view.wild_label.text == "★×1")
 	# QA r3: the status line under the base card stays on one line in every language, and the
 	# chain-value chip does not repeat the chain chip's word.
 	var one_line: bool = true
@@ -193,7 +195,7 @@ func run_checks() -> void:
 	await settle()
 	counter._harbor()
 	await settle()
-	check("r3-singular-star-text", singular_ok and counter.s("star_balance_one") % 1 in labels(counter.modal) and not counter.s("star_balance") % 1 in labels(counter.modal))
+	check("r3-singular-star-text", singular_ok and "★ 1" in labels(counter.modal) and not counter.s("star_balance") % 1 in labels(counter.modal))
 	counter.queue_free()
 	if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	await settle()

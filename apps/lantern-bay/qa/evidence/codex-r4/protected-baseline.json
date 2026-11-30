@@ -1,0 +1,15 @@
+{
+  "code/round_rules.gd": "488a5789d13e6c1978f3d9b8d40d8d6a5890378dcff309ff82f7fe0e689f9dd4",
+  "code/harbor_progress.gd": "235dd79513aeb88cceb12a3ad575f05e958bd6023d9993cf9ce0f74097852d50",
+  "code/chapter_progress.gd": "bc891b66d6e2e910c5779d08f42c6b2933aaae4dde94a6aa5ce757253f2f63ad",
+  "code/daily_log.gd": "c1e01cef35b643e656af2441896693a4e90dc3daec42b69896290718579f2e23",
+  "code/commerce_gateway.gd": "29392548ee826fa71f5f4f4297778c2c12d908d236961606c6d90864d8a9074a",
+  "code/review_policy.gd": "d22414a5af015c5f9329f93da03ad7319d861e96c78d8831e0966fde70f1b49c",
+  "code/share_card.gd": "371300d7852e59b8e85cffb461a47797d58baff70d9fb2a9c83a32cc48fe154d",
+  "data/journey.json": "c6ef0aacff5c89de4206cc6e1e512aabe4b7cf8c28bca0ae0cbdafbaabb4f696",
+  "data/daily.json": "5373be138b2436df3dca25a160e44fb6c86be17d58b3e95fe94ea62635536156",
+  "data/shapes.json": "84b1401e834e59cea04b08a84e000f88b0353487d2419baa254abbc232c73728",
+  "data/harbor.json": "ed4f5834ff66f2c1b911e52ad29f49a140df036a4ec63635d1ce4c69f237fc57",
+  "data/store.json": "0e4683d462689a6b20fd6d7c0adb7095f5f60b54625caabbdd5882dc4b82c1fd",
+  "data/lesson.json": "05af7e4cecb407f276f88d4ba0dd40ed771a43e95f937ad94e37baff2e0079b5"
+}

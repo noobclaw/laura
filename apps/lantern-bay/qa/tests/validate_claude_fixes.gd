@@ -97,13 +97,8 @@ func run_checks() -> void:
 	# C-03 language is the first settings row; picking a language keeps the picker open
 	view._settings()
 	await settle()
-	var first_button: Button = null
-	var lowest: float = INF
-	for node in view.modal.find_children("*","Button",true,false):
-		if node.position.y < lowest:
-			lowest = node.position.y
-			first_button = node
-	check("c03-language-first-settings-row",first_button != null and first_button.text == view.s("language"))
+	var first_button: Button=view.modal.find_child("LanguageRow",true,false)
+	check("c03-language-first-settings-row",first_button!=null and first_button.position.y==0 and first_button.text.begins_with(view.s("language")))
 	view._select_language("de")
 	await settle()
 	var titles: Array = []

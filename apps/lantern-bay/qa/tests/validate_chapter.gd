@@ -44,7 +44,7 @@ func run_checks() -> void:
 	view._harbor()
 	await settle()
 	check("harbor-entry-preserves-live-game",view.logic.archive()==initial and view.screen_mode=="harbor")
-	check("zero-stars-offers-play-instead-of-dead-build-button",not view.modal.controls.build.disabled and view.modal.controls.build.caption==view.s("site_play_missing")%2 and view.harbor.built==0)
+	check("zero-stars-offers-play-instead-of-dead-build-button",not view.modal.controls.play.disabled and view.modal.controls.play.caption==view.s("r4_depart") and view.harbor.built==0)
 	view._harbor_resume()
 	var routes: Array=JSON.parse_string(FileAccess.get_file_as_string("res://qa/fixtures/journey-solutions.json"))
 	for stage in 10:
@@ -60,10 +60,14 @@ func run_checks() -> void:
 		await settle()
 		if stage in [1,4,9]:
 			var job: int=[1,4,9].find(stage)
+			view.selected_chapter=0
+			view._construction()
 			view._build_site(job)
 			await settle()
 			check("construction-%d-right-scene-and-budget"%job,view.harbor.built==job+1 and view.harbor.balance()==0 and view.modal.scene.texture.resource_path.ends_with("stage-%d.png"%(job+1)))
 			var before: Dictionary=view.harbor.archive()
+			view.selected_chapter=0
+			view._construction()
 			view._build_site(job)
 			check("construction-%d-double-tap-is-idempotent"%job,view.harbor.archive()==before)
 		check("stop-%02d-navigation-does-not-reward-again"%(stage+1),not view.harbor.grant(stage))

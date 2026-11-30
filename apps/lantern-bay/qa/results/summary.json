@@ -117,7 +117,7 @@
       "suite": "validate_claude_r3",
       "status": "passed",
       "exit_code": 0,
-      "assertions": 1,
+      "assertions": 2,
       "failures": 0,
       "report": "claude-r3-report.json"
     },
@@ -128,9 +128,17 @@
       "assertions": 166,
       "failures": 0,
       "report": "codex-r3-report.json"
+    },
+    {
+      "suite": "validate_codex_r4",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 602,
+      "failures": 0,
+      "report": "codex-r4-report.json"
     }
   ],
-  "assertions_passed": 958,
+  "assertions_passed": 1561,
   "all_suites_passed": true,
   "physical_phone_test": "not_run",
   "native_language_review": "not_run"

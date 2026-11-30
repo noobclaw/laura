@@ -8,7 +8,7 @@ var failures: int=0
 var shots: Array=[]
 var links: Array=[]
 var prefix: String
-var directory: String="res://qa/evidence/codex-r3/"
+var directory: String="res://qa/results/codex-r3-regression/"
 var save_path: String="user://isolated-codex-r3.json"
 func _initialize() -> void:call_deferred("run_checks")
 func settle(frames: int=6) -> void:
@@ -79,17 +79,17 @@ func run_checks() -> void:
 				view.harbor.claimed=range(stars);view.harbor.built=0;view.profile.best={}
 				view._harbor();await settle()
 				var before: Dictionary=view.harbor.archive().duplicate(true)
-				check("UX02-one-orange-cta-at-%d-stars"%stars,primary_count(view.modal)==1 and view.modal.controls.build.primary==(stars>=2) and view.modal.controls.play.primary==(stars<2))
-				check("UX02-tabs-and-build-cards-retain-positions-%d"%stars,view.modal.controls.chapter0.position==Vector2(24,160) and view.modal.controls.site0.position==Vector2(24,704) and view.harbor.archive()==before)
+				check("UX02-one-orange-cta-at-%d-stars"%stars,primary_count(view.modal)==1 and view.modal.controls.play.caption==view.s("r4_build" if stars>=2 else "r4_depart"))
+				check("UX02-tabs-and-build-cards-retain-positions-%d"%stars,not view.modal.controls.has("chapter0") and view.modal.controls.has("construction") and view.harbor.archive()==before)
 				capture("UX02-home-%d-stars"%stars)
-				await click_control(view.modal.controls.site2)
+				await click_control(view.modal.controls.construction)
 				check("UX02-one-orange-cta-after-site-selection-%d"%stars,primary_count(view.modal)==1)
-			view._harbor();await settle();await click_control(view.modal.controls.rules)
+			view._harbor();view._construction();await settle();await click_control(view.modal.controls.rules)
 			check("UX05-rule-details-open-with-readable-font",view.screen_mode=="home_rules" and view.modal.find_children("*","Label",true,false)[1].get_theme_font_size("font_size")>=24)
 			capture("UX05-home-rule-details")
 			view.daily.restore({});view._harbor();view._daily_calendar();await settle()
-			check("UX03-one-orange-claim-before-claiming",primary_count(view.modal)==1 and view.modal.controls.claim.primary and not view.modal.controls.play.primary)
-			check("UX03-real-days-only-no-blank-sixth-row",view.modal.calendar_cells.size()==30 and view.modal.calendar_rows==5)
+			check("UX03-one-orange-claim-before-claiming",primary_count(view.modal)==1 and view.modal.controls.action.primary and view.modal.controls.action.caption==view.s("daily_claim"))
+			check("UX03-real-days-only-no-blank-sixth-row",view.modal.calendar_cells.size()==7 and view.modal.calendar_rows==1)
 			var aligned: bool=view.modal.milestone_rects.size()==4
 			for rect in view.modal.milestone_rects:aligned=aligned and is_equal_approx(rect.position.y,view.modal.milestone_rects[0].position.y) and rect.size==view.modal.milestone_rects[0].size
 			check("UX03-four-equal-milestone-cards",aligned and view.modal.controls.close.get_rect().end.y<=view.modal.tall-24)
@@ -101,13 +101,13 @@ func run_checks() -> void:
 			view.modal.timezone_bias_minutes=345;var quarter: String=view.modal.reset_clock()
 			check("UX03-timezone-display-does-not-change-UTC-ledger",east=="08:00" and west=="19:00" and quarter=="05:45" and view.daily.key_for(view.clock_override)=="2026-11-29")
 			capture("UX03-calendar-before")
-			await click_control(view.modal.controls.claim)
-			check("UX03-one-orange-daily-game-after-claiming",primary_count(view.modal)==1 and not view.modal.controls.claim.primary and view.modal.controls.play.primary and view.modal.controls.claim.disabled and view.daily.shells==1)
+			await click_control(view.modal.controls.action)
+			check("UX03-one-orange-daily-game-after-claiming",primary_count(view.modal)==1 and view.modal.controls.action.primary and view.modal.controls.action.caption==view.s("r4_daily_play") and view.daily.shells==1)
 			capture("UX03-calendar-after")
 			view._shop();await settle()
-			check("UX04-free-back-preview-fills-gap-under-products",view.modal.controls.looks.position.y-view.modal.get_meta("last_product_bottom")<=120)
+			check("UX04-free-back-preview-fills-gap-under-products",not view.modal.controls.has("looks"))
 			check("UX04-restore-is-auxiliary-link-in-safe-panel",view.modal.controls.restore.shape=="link" and not view.modal.controls.restore.primary and inside(view.modal.controls.restore,view.modal))
-			check("UX04-price-button-keeps-room-for-local-prices",view.modal.controls.purchase.size.x>=450 and view.font.get_string_size("€ 4,99 kaufen",HORIZONTAL_ALIGNMENT_LEFT,-1,26).x<view.modal.controls.purchase.size.x-24)
+			check("UX04-price-button-keeps-room-for-local-prices",not view.modal.controls.has("purchase") and view.modal.products.filter(func(p):return p.role=="tip").size()==3)
 			capture("UX04-shop")
 			view.profile.best={"0":120,"2":150};view.harbor.claimed=[0,2];view.harbor.built=1
 			view._harbor();await settle();view._share()

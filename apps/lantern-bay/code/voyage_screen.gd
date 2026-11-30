@@ -46,22 +46,26 @@ func _ready() -> void:
 	add_child(trail)
 	button("home","",Rect2(24,24,84,84),func():home_requested.emit(),false,"back")
 	label(s("journey"),Rect2(124,30,478,52),36)
-	label(s("route_instruction"),Rect2(96,88,528,40),22)
-	for i in 4:
-		var index: int=i
-		button("chapter"+str(i),s("chapter_tab")%(i+1),Rect2(24+i*174,148,150,82),func():chapter_requested.emit(index),chapter==i)
+	label(s("chapter"+str(chapter)),Rect2(124,138,472,52),30)
+	button("previous","",Rect2(24,124,88,88),func():chapter_requested.emit(posmod(chapter-1,4)),false,"back")
+	button("next_chapter","",Rect2(608,124,88,88),func():chapter_requested.emit((chapter+1)%4),false,"forward")
 	var positions: Array=[Vector2(210,968),Vector2(424,925),Vector2(510,816),Vector2(319,732),Vector2(170,635),Vector2(318,544),Vector2(510,464),Vector2(426,365),Vector2(220,405),Vector2(230,290)]
 	var ship_index: int=0
+	var next_stage: int=int(route[chapter*10])
+	for target in route.slice(chapter*10,chapter*10+10):
+		if not best.has(str(target)):next_stage=int(target);break
 	for i in 10:
 		var target: int=int(route[chapter*10+i])
 		var center: Vector2=positions[i]
 		center.y+=(tall-1280)*(center.y-240)/800
 		stops.append(center)
 		var done: bool=best.has(str(target))
-		var item: Button=button("stop"+str(i),str(chapter*10+i+1),Rect2(center-Vector2(44,44),Vector2(88,88)),func():stage_requested.emit(target),target==current_stage)
+		var item: Button=button("stop"+str(i),str(chapter*10+i+1),Rect2(center-Vector2(44,44),Vector2(88,88)),func():stage_requested.emit(target),false)
 		item.set_meta("stage_id",target)
-		if done:label("✓",Rect2(center+Vector2(16,-56),Vector2(40,40)),25)
-		if target==current_stage:ship_index=i
+		item.selected=target==next_stage;item._update_skin()
+		if done:item.caption="✓"
+		elif target!=next_stage:item.modulate=Color(.65,.73,.72,.7)
+		if target==next_stage:ship_index=i
 	boat=TextureRect.new()
 	boat.texture=load("res://assets/navigation/voyage-boat.png")
 	boat.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
@@ -71,10 +75,11 @@ func _ready() -> void:
 	boat.position=boat_rest
 	boat.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(boat)
-	label(s("completed")%best.size(),Rect2(124,y(1020),472,42),23)
-	button("daily",s("daily_title"),Rect2(28,y(1084),320,84),func():daily_requested.emit())
-	button("classic",s("classic"),Rect2(372,y(1084),320,84),func():classic_requested.emit())
-	button("return_home",s("return_harbor"),Rect2(162,y(1190),396,84),func():home_requested.emit(),true).grab_focus()
+	var complete: bool=range(chapter*10,chapter*10+10).all(func(i):return best.has(str(route[i])))
+	button("depart",s("classic") if complete else s("play_stop")%(chapter*10+ship_index+1),Rect2(84,tall-164,552,112),func():
+		if complete:classic_requested.emit()
+		else:stage_requested.emit(next_stage),true).grab_focus()
+
 func button(id: String, text: String, rect: Rect2, action: Callable, primary: bool=false, symbol: String="") -> Button:
 	var item:=ButtonSkin.new()
 	item.position=rect.position

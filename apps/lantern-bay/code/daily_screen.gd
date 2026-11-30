@@ -61,63 +61,73 @@ func reset_clock() -> String:
 	var minute: int=posmod(bias,1440)
 	return "%02d:%02d"%[int(minute/60),minute%60]
 
+var panel_rect: Rect2
+var week_keys: Array=[]
+var info_open: bool=false
 func _ready() -> void:
-	size=Vector2(720,tall)
-	mouse_filter=Control.MOUSE_FILTER_STOP
-	label(s("daily_calendar"),Rect2(40,44,640,60),34)
-	label(s("daily_rule_local")%reset_clock(),Rect2(60,112,600,98),24)
+	size=Vector2(720,tall);mouse_filter=Control.MOUSE_FILTER_STOP
+	var height: float=minf(740,tall*.58)
+	panel_rect=Rect2(28,(tall-height)/2,664,height)
+	var top: float=panel_rect.position.y
+	label(s("daily_calendar"),Rect2(50,top+22,430,60),34)
+	var badge:=preload("res://code/shell_badge.gd").new()
+	badge.amount=logbook.shells;badge.face=face;badge.position=Vector2(466,top+32);badge.size=Vector2(116,48);add_child(badge)
+	button("close","",Rect2(594,top+8,88,88),func():close_requested.emit())
+	controls.close.symbol="close";controls.close.shape="circle";controls.close._update_skin()
+	label(s("r4_daily_note"),Rect2(62,top+104,512,44),24)
+	button("info","",Rect2(594,top+86,88,88),func():
+		info_open=not info_open
+		controls.info.tooltip_text=s("daily_rule_local")%reset_clock()
+		var line: Label=get_node("DailyInfo")
+		line.visible=info_open)
+	controls.info.symbol="info";controls.info.shape="circle";controls.info._update_skin()
+	var info:=label(s("daily_rule_local")%reset_clock(),Rect2(46,top+height-174,628,42),22)
+	info.name="DailyInfo";info.hide()
 	var date: Dictionary=Time.get_datetime_dict_from_unix_time(now)
-	label("%04d · %02d"%[date.year,date.month],Rect2(70,218,580,46),29)
-	var first: int=logbook.unix_for("%04d-%02d-01"%[date.year,date.month])
-	var next_month: int=logbook.unix_for("%04d-%02d-01"%[date.year+1 if date.month==12 else date.year,1 if date.month==12 else date.month+1])
-	var days: int=int((next_month-first)/86400)
-	var weekday: int=int(Time.get_datetime_dict_from_unix_time(first).weekday)
-	calendar_rows=ceili(float(weekday+days)/7)
-	var extra: float=maxf(0,tall-1280)
-	var row_height: float=56+extra*.55/calendar_rows
-	for i in 7:label(s("daily_weekdays").split("|")[i],Rect2(55+i*88,272,82,30),22)
-	for day in range(1,days+1):
-		var index: int=weekday+day-1
-		var key: String=logbook.key_for(first+(day-1)*86400)
-		var rect:=Rect2(55+(index%7)*88,310+int(index/7)*row_height,82,row_height-5)
+	var today: int=logbook.unix_for(logbook.key_for(now))
+	var first: int=today-int(date.weekday)*86400
+	calendar_rows=1
+	for i in 7:
+		var key: String=logbook.key_for(first+i*86400)
+		week_keys.append(key)
+		var rect:=Rect2(48+i*90,top+190,84,116)
 		calendar_cells.append(rect)
-		var mark: String="✓" if key in logbook.visits else ("·" if key in logbook.done else "")
-		var item:=label(str(day)+mark,rect,25)
-		if key==logbook.key_for(now):item.add_theme_color_override("font_color",Color("bd5337"))
-	var streak_top: float=310+calendar_rows*row_height+14
-	label(s("daily_streak")%logbook.current_streak(now),Rect2(40,streak_top,640,48),29)
-	var milestone_top: float=streak_top+62
-	var milestone_height: float=172+extra*.45
+		label(s("daily_weekdays").split("|")[i],Rect2(rect.position+Vector2(0,8),Vector2(84,32)),22)
+		label("✓" if key in logbook.visits else str(Time.get_datetime_dict_from_unix_time(first+i*86400).day),Rect2(rect.position+Vector2(0,48),Vector2(84,56)),30).add_theme_color_override("font_color",Color("bb573c") if key==logbook.key_for(now) else (Color("1d526066") if key>logbook.key_for(now) else Color("1d5260")))
+	label(s("daily_streak")%logbook.current_streak(now),Rect2(50,top+336,620,44),26)
 	for i in logbook.MILESTONES.size():
 		var entry: Array=logbook.MILESTONES[i]
-		var owned: bool=str(entry[1]) in logbook.rewards
-		var card:=Rect2(52+i*158,milestone_top,142,milestone_height)
-		milestone_rects.append(card)
+		var at:=Vector2(140+i*158,top+408)
+		milestone_rects.append(Rect2(at-Vector2(34,20),Vector2(68,100)))
 		var art:=TextureRect.new()
 		art.texture=load("res://assets/expansion/"+str(entry[1])+".png")
-		art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-		art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		art.position=card.position+Vector2(35,9)
-		art.size=Vector2(72,72+extra*.22)
-		art.modulate.a=1.0 if owned else .65
-		art.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		add_child(art)
-		label(("✓ " if owned else "")+s(str(entry[1])),Rect2(card.position+Vector2(4,milestone_height-86),Vector2(134,50)),22)
-		label(s("daily_milestone_day")%int(entry[0]),Rect2(card.position+Vector2(4,milestone_height-37),Vector2(134,32)),24)
-	var shells_top: float=milestone_top+milestone_height+12
-	label(s("daily_shells")%logbook.shells,Rect2(40,shells_top,640,44),25)
-	var actions_top: float=shells_top+58
+		art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.position=at-Vector2(30,20);art.size=Vector2(60,60);art.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		art.modulate.a=1 if str(entry[1]) in logbook.rewards else .65;add_child(art)
+		label(str(entry[0]),Rect2(at+Vector2(-34,54),Vector2(68,34)),24)
 	var claimable: bool=not logbook.key_for(now) in logbook.visits
-	button("claim",s("daily_claim") if claimable else s("daily_claimed"),Rect2(110,actions_top,500,82),func():claim_requested.emit(),claimable)
-	controls.claim.disabled=not claimable
-	button("play",s("daily_title")+("  ✓" if logbook.done_today(now) else ""),Rect2(110,actions_top+92,500,82),func():play_requested.emit(),not claimable)
-	button("close",s("dismiss"),Rect2(110,actions_top+184,500,82),func():close_requested.emit())
-	if claimable:controls.claim.grab_focus()
-	else:controls.play.grab_focus()
+	button("action",s("daily_claim") if claimable else s("r4_daily_play"),Rect2(90,top+height-116,540,88),func():
+		if claimable:claim_requested.emit()
+		else:play_requested.emit(),true)
+	controls.action.grab_focus()
 	queue_redraw()
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color(.15,.4,.45,.3))
-	PaperSkin.draw_on(self,Rect2(28,24,664,tall-48))
-	for rect in calendar_cells:PaperSkin.draw_on(self,rect)
-	for rect in milestone_rects:PaperSkin.draw_on(self,rect)
+	PaperSkin.draw_on(self,panel_rect)
+	for i in calendar_cells.size():
+		var rect: Rect2=calendar_cells[i]
+		PaperSkin.draw_on(self,rect,Color(1,1,1,.5) if week_keys[i]>logbook.key_for(now) else Color.WHITE)
+		if week_keys[i]==logbook.key_for(now):draw_rect(rect.grow(-2),Color("dc8d62"),false,3)
+	var left:=Vector2(66,panel_rect.position.y+442)
+	var right:=Vector2(642,left.y)
+	draw_line(left,right,Color("b1c2b2"),8,true)
+	var streak: int=logbook.current_streak(now)
+	var days: Array=[0,3,7,14,30]
+	var nodes: Array=[66.0,140.0,298.0,456.0,614.0]
+	var marker_x: float=614
+	for i in range(1,days.size()):
+		if streak<=days[i]:
+			marker_x=lerpf(nodes[i-1],nodes[i],clampf(float(streak-days[i-1])/float(days[i]-days[i-1]),0,1));break
+	draw_line(left,Vector2(marker_x,left.y),Color("3b7b77"),8,true)
+	draw_circle(Vector2(marker_x,left.y),6,Color("3b7b77"))

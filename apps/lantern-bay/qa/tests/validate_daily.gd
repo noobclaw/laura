@@ -92,15 +92,14 @@ func run_checks() -> void:
 	view.profile.motion = false
 	root.add_child(view)
 	await settle()
-	view._map()
+	view._harbor()
 	await settle()
-	var daily_button: bool = false
-	for node in view.modal.find_children("*","Button",true,false):
-		if node.text == view.s("daily_title"): daily_button = true
-	check("daily-entry-in-voyage-panel", daily_button)
+	view.modal.controls.daily.pressed.emit()
+	await settle()
+	check("daily-entry-in-voyage-panel",view.screen_mode=="calendar" and view.modal.controls.has("action"))
 	view._begin(-2)
 	await settle()
-	check("daily-view-uses-todays-deal", view.logic.origin.field.map(func(v): return int(v)) == view.daily.deal_for("2026-12-03").field.map(func(v): return int(v)) and view.title_label.text == view.s("daily_title") and view.stage_label.text == "2026-12-03")
+	check("daily-view-uses-todays-deal", view.logic.origin.field.map(func(v): return int(v)) == view.daily.deal_for("2026-12-03").field.map(func(v): return int(v)) and view.stage_label.text == view.s("daily_title") and view.daily_date == "2026-12-03")
 	var routes: Array = read("res://qa/fixtures/daily-solutions.json")
 	var route: Dictionary = routes.filter(func(r): return r.date == "2026-12-03")[0]
 	for action in route.actions:
@@ -109,10 +108,12 @@ func run_checks() -> void:
 	await settle()
 	check("daily-route-clears-with-expected-score", view.logic.outcome == 1 and view.logic.bank == int(route.score))
 	check("daily-win-recorded-not-as-chapter-progress", view.daily.done == ["2026-12-03"] and not view.profile.best.has("-2") and view.harbor.claimed.is_empty())
+	view._daily_calendar()
+	await settle()
 	var labels: Array = []
 	if is_instance_valid(view.modal):
 		for node in view.modal.find_children("*","Label",true,false): labels.append(node.text)
-	check("daily-result-panel-shows-streak", view.s("daily_won") % 1 in labels)
+	check("daily-result-panel-shows-streak", view.s("daily_streak") % 1 in labels and view.daily.current_streak(view._now())==1)
 	var saved: Dictionary = read(path)
 	check("daily-progress-saved", saved.preferences.daily.done == ["2026-12-03"] and saved.preferences.daily_date == "2026-12-03")
 	view.queue_free()

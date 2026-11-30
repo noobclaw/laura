@@ -31,3 +31,6 @@ BayText/BayJP/BayKR/BayTC/BayRanks为有SIL OFL许可的Noto静态重命名子�
 ## 验收证据
 
 `qa/evidence`是隔离状态的实际Godot渲染，覆盖主牌局、语言面板、商店和代表性外语。不是概念图、真机或真人偏好研究。source parity记录当前运行素材与0.4.2源码一致；本仓库不包含参照游戏APK/美术/音乐。
+
+
+2026-11-30 R4：界面重排复用灯湾既有港湾、贝壳牌背、纸面与瓷釉材质。导航图示、开关和贝壳余额图示由项目代码独立绘制（`harbor_button.gd`、`harbor_toggle.gd`、`shell_badge.gd`），没有新增外部图片、音乐或音效。Cozy Days 首页仅在 qa 作为自家结构参照，不导入灯湾运行时。

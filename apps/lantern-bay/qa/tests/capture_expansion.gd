@@ -57,8 +57,8 @@ func run_capture() -> void:
 	await click(view.modal.controls.daily.get_rect().get_center())
 	check("actual-pointer-opens-calendar",view.screen_mode=="calendar")
 	if view.screen_mode=="calendar":
-		await click(view.modal.controls.claim.get_rect().get_center())
-		check("actual-pointer-claims-one-shell",view.daily.shells==1 and view.modal.controls.claim.disabled)
+		await click(view.modal.controls.action.get_rect().get_center())
+		check("actual-pointer-claims-one-shell",view.daily.shells==1 and view.modal.controls.action.caption==view.s("r4_daily_play"))
 		await click(view.modal.controls.close.get_rect().get_center())
 		check("actual-pointer-closes-calendar",view.screen_mode=="harbor")
 	view._harbor_resume()

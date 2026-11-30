@@ -61,6 +61,7 @@ var title_label: Label
 var notice_label: Label
 var tip_label: Label
 var status_label: Label
+var wild_label: Label
 var goal_label: Label
 var panel_buttons: Array = []
 var music_player: AudioStreamPlayer
@@ -367,6 +368,7 @@ func _icon_button(name: String, rect: Rect2, callback: Callable, caption: String
 	var button = _button(caption,rect,callback)
 	button.shape="circle"
 	button.symbol=name
+	button.tooltip_text=s("return_harbor" if name=="back" else ("settings" if name=="gear" else name))
 	button.disabled=not enabled
 	button.add_theme_font_size_override("font_size",23)
 	button.call_deferred("_update_skin")
@@ -375,33 +377,24 @@ func _icon_button(name: String, rect: Rect2, callback: Callable, caption: String
 func _build_hud() -> void:
 	for child in painted.get_children():
 		if child != celebration: child.queue_free()
-	title_label=_label("",Rect2(128,_y(24),464,56),36)
+	title_label=_label("",Rect2(128,_y(24),464,56),36);title_label.visible=false
 	title_label.add_theme_font_override("font",font)
-	stage_label=_label("",Rect2(128,_y(83),464,42),25)
+	stage_label=_label("",Rect2(128,_y(24),464,56),32)
 	_icon_button("back",Rect2(22,_y(12),84,84),_finish_lesson if _learning() else _harbor)
 	_icon_button("gear",Rect2(614,_y(12),84,84),_settings)
-	for area in [Rect2(32,_y(239),210,48),Rect2(248,_y(239),220,48),Rect2(474,_y(239),212,48)]:
-		var backing := Control.new()
-		backing.position=area.position
-		backing.size=area.size
-		backing.modulate.a=.65
-		backing.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		backing.draw.connect(func(): HarborSkin.draw_on(backing,Rect2(Vector2.ZERO,backing.size)))
-		painted.add_child(backing)
-	score_label=_label("",Rect2(34,_y(246),216,36),23)
-	chain_label=_label("",Rect2(244,_y(246),232,36),23)
-	bank_label=_label("",Rect2(477,_y(246),208,36),22,UI_SUBTLE)
-	status_label=_label("",Rect2(538,_y(292),144,30),21,UI_SUBTLE)
-	goal_label=_label(s("clear_goal"),Rect2(36,_y(292),400,30),21,UI_SUBTLE)
-	goal_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
-	notice_label=_label("",Rect2(40,_y(282),640,48),23,INK)
-	notice_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	score_label=_label("",Rect2(180,_y(112),360,58),36)
+	chain_label=_label("",Rect2(184,_y(244),352,44),25)
+	bank_label=_label("",Rect2(0,0,1,1),22);bank_label.visible=false
+	status_label=_label("",Rect2(0,0,1,1),21);status_label.hide()
+	goal_label=_label(s("clear_goal"),Rect2(40,_y(292),640,34),23,UI_SUBTLE)
+	notice_label=_label("",Rect2(40,_y(292),640,36),23,INK)
+	notice_label.hide()
 	guide_label=null
 	guide_back=null
 	if _learning():
 		score_label.hide()
 		chain_label.hide()
-		bank_label.hide()
+		bank_label.visible=false
 		status_label.hide()
 		goal_label.hide()
 		notice_label.hide()
@@ -417,21 +410,21 @@ func _build_hud() -> void:
 		guide_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var reserve: Rect2=_draw_rect()
 	var base_area: Rect2=_base_rect()
-	_label(s("lesson_base"),Rect2(base_area.position-Vector2(18,37),Vector2(base_area.size.x+36,30)),24,UI_SUBTLE)
-	_button(s("draw"),Rect2(reserve.position+Vector2(-17,reserve.size.y+18),Vector2(reserve.size.x+34,58)),_draw_card,painted,true)
+	_button(s("draw"),Rect2(reserve.position+Vector2(-17,reserve.size.y+18),Vector2(reserve.size.x+34,82)),_draw_card,painted,true)
 	# QA r3: 290 px wide, centred on the base card, clear of the draw button even on tall screens (zoom 1.2).
 	tip_label=_label("",Rect2(base_area.get_center().x-145,base_area.end.y+17,290,54),27)
+	wild_label=_label("",Rect2(base_area.position+Vector2(base_area.size.x-60,2),Vector2(60,40)),24)
 	if _learning():
 		_icon_button("undo",Rect2(66,_y(1100),88,120),_undo,s("undo"),false)
-		_icon_button("hint",Rect2(218,_y(1100),88,120),_lesson_hint,s("hint"))
+		_icon_button("hint",Rect2(218,_y(1100),88,120),_lesson_hint)
 		_icon_button("retry",Rect2(370,_y(1100),88,120),_help,s("retry"))
 		var skip = _button(s("lesson_exit"),Rect2(510,_y(1114),184,80),_finish_lesson)
 		skip.shape="link"
 		skip.call_deferred("_update_skin")
 	else:
-		_icon_button("undo",Rect2(90,_y(1100),88,120),_undo,s("undo"))
-		_icon_button("hint",Rect2(316,_y(1100),88,120),_hint,s("hint"))
-		_icon_button("retry",Rect2(542,_y(1100),88,120),_confirm_retry,s("retry"))
+		_icon_button("undo",Rect2(90,_y(1100),88,120),_undo)
+		_icon_button("hint",Rect2(316,_y(1100),88,120),_hint)
+		_icon_button("retry",Rect2(542,_y(1100),88,120),_confirm_retry)
 	_refresh()
 
 func _guide_layout() -> void:
@@ -509,21 +502,25 @@ func _refresh() -> void:
 		tween.tween_property(score_label,"scale",Vector2.ONE*1.08,.08)
 		tween.tween_property(score_label,"scale",Vector2.ONE,.14)
 	score_label.text = score_text
-	chain_label.text = s("chain") + "  " + str(logic.run)
+	chain_label.text = s("r4_combo")%[logic.run,logic.run*logic.run]
+	chain_label.visible=logic.run>=2 and not _learning()
 	bank_label.text = s("bank") % (logic.run * logic.run)
 	title_label.text=s("chapter0") if _learning() else (s("daily_title") if stage==DAILY_STAGE else (s("classic") if stage<0 else s("chapter"+str(stage/10))))
-	stage_label.text=daily_date if stage==DAILY_STAGE else (s("classic") if stage<0 else s("stage") % harbor.ordinal(stage))
+	stage_label.text=s("daily_title") if stage==DAILY_STAGE else (s("classic") if stage<0 else s("r4_stop") % harbor.ordinal(stage))
 	if _learning():
 		stage_label.text = s("lesson_progress") % mini(lesson_step+1,7)
 
 
-	goal_label.text = s("chapter_tip"+str(harbor.ordinal(stage)-1)) if stage>=0 and stage<10 and not _learning() else s("clear_goal")
-	status_label.text = s("left") % logic.remaining()
-	if logic.surface.is_empty(): tip_label.text = s("any")
+	goal_label.text=s("chapter_tip0")
+	goal_label.visible=notice_label.text.is_empty() and stage>=0 and harbor.ordinal(stage)<=3 and logic.run<2 and not _learning()
+	bank_label.hide();status_label.hide();title_label.hide()
+	status_label.text=""
+	if logic.surface.is_empty():tip_label.text=s("any")
 	else:
-		var r: int = int(logic.surface.back()) % 13
-		tip_label.text = s("pick") % [_rank(posmod(r-1,13)), _rank((r+1)%13)]
-	if logic.wilds > 0 and not _learning(): tip_label.text += "  ·  " + s("wild_count") % logic.wilds
+		var r: int=int(logic.surface.back())%13
+		tip_label.text=s("pick")%[_rank(posmod(r-1,13)),_rank((r+1)%13)]
+	tip_label.visible=_learning() or (stage>=0 and stage<10) or bool(profile.peek)
+	wild_label.text="★×%d"%logic.wilds if logic.wilds>0 and not _learning() else ""
 	_fit_line(tip_label)
 	_sync_tabletop()
 	_guide_layout()
@@ -537,8 +534,9 @@ func _rank(index: int) -> String:
 
 func _notice(message: String) -> void:
 	notice_label.text=message
-	goal_label.visible=message.is_empty() and not _learning()
-	status_label.visible=message.is_empty() and not _learning()
+	notice_label.visible=not message.is_empty() and not _learning()
+	goal_label.visible=message.is_empty() and stage>=0 and harbor.ordinal(stage)<=3 and logic.run<2 and not _learning()
+	status_label.visible=false
 
 func _sound(kind: String, pitch: float = 1.0) -> void:
 	if not profile.sound: return
@@ -731,20 +729,10 @@ func _paint() -> void:
 			var tail: PackedVector2Array=_guide_tail()
 			painted.draw_colored_polygon(tail,Color("f9edcf"))
 			painted.draw_polyline(tail,Color("f9edcf"),1.2,true)
-	else:
-		for i in 3:
-			var center := Vector2(326+i*34,_y(207))
-			if celebration.praise_age<1.1: continue
-			var lit: bool = logic.run>=[3,5,8][i]
-			painted.draw_circle(center,7.5+(sin(elapsed*6)*1.3 if lit and profile.motion else 0.0),Color("f27d56") if lit else Color("fbefd5"))
 	if not logic.reserve.is_empty():
 		var counter: Vector2=_draw_rect().end+Vector2(-24,-19)
 		HarborSkin.draw_on(painted,Rect2(counter-Vector2(18,18),Vector2(44,36)))
 		_text(str(logic.reserve.size()),counter+Vector2(-7,7),25,UI_TEXT)
-	var base_area: Rect2=_base_rect()
-	var label_y: float=base_area.position.y-23
-	painted.draw_line(Vector2(base_area.position.x-3,label_y),Vector2(base_area.position.x+16,label_y),Color(INK,.5),1.4,true)
-	painted.draw_line(Vector2(base_area.end.x-16,label_y),Vector2(base_area.end.x+3,label_y),Color(INK,.5),1.4,true)
 	if _learning() and _lesson_target()>=-1:
 		var target: int=_lesson_target()
 		var outline: PackedVector2Array=tabletop.polygon(target) if target>=0 else PackedVector2Array([_draw_rect().position,_draw_rect().position+Vector2(_draw_rect().size.x,0),_draw_rect().end,_draw_rect().position+Vector2(0,_draw_rect().size.y)])
@@ -812,6 +800,7 @@ func _text(text: String, pos: Vector2, size_px: int, color: Color) -> void:
 
 func _panel(title: String, height: float) -> Control:
 	_close()
+	_board_chrome(false)
 	modal = Control.new()
 	modal.size = Vector2(720,view_height)
 	painted.add_child(modal)
@@ -828,7 +817,24 @@ func _panel(title: String, height: float) -> Control:
 	_label(title,Rect2(18,22,596,60),30,INK,panel)
 	return panel
 
+func _panel_close(panel: Control, callback: Callable) -> Button:
+	var item:=_button("",Rect2(panel.size.x-92,8,84,84),callback,panel)
+	item.symbol="close";item.shape="circle";item.name="CloseIcon";item.tooltip_text=s("dismiss")
+	item._update_skin()
+	return item
+
+func _list_row(caption: String, rect: Rect2, callback: Callable, parent: Control) -> Button:
+	var item:=_button(caption,rect,callback,parent)
+	item.shape="row";item.set_meta("list_row",true);item._update_skin()
+	return item
+
+func _board_chrome(visible_chrome: bool) -> void:
+	for node in painted.get_children():
+		if node is Label or node is BaseButton:node.modulate.a=1.0 if visible_chrome else 0.0
+		if node is BaseButton:node.focus_mode=Control.FOCUS_ALL if visible_chrome else Control.FOCUS_NONE
+
 func _close() -> void:
+	_board_chrome(true)
 	screen_mode = "board"
 	if is_instance_valid(table_picture): table_picture.show()
 	if is_instance_valid(tabletop): tabletop.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -893,7 +899,7 @@ func _language() -> void:
 		var code: String = option.id
 		var caption: String = ("✓ " if profile.language == code else "") + option.name
 		_button(caption,Rect2(42+(i%2)*282,110+int(i/2)*116,266,88),func(): _select_language(code),panel,profile.language==code)
-	_button(s("settings"),Rect2(90,722,452,66),_settings,panel).grab_focus()
+	_panel_close(panel,_settings).grab_focus()
 
 func _select_language(code: String) -> void:
 	profile.language = BayLocale.normalize(code)
@@ -905,29 +911,47 @@ func _select_language(code: String) -> void:
 	_language()
 
 func _settings() -> void:
-	if screen_mode not in ["settings","language"]: settings_origin = screen_mode
-	var panel: Control=_panel(s("settings"),1200)
-	screen_mode = "settings"
-	_button(s("language"),Rect2(58,90,516,82),_language,panel)
-	var list: Array=["music","sound","motion","haptics","reduce_flash","peek","empty"]
-	for i in list.size():
-		var key: String=list[i]
-		_button(s(key)+"  /  "+s("on" if profile.get(key,false) else "off"),Rect2(58,182+i*86,516,82),func():
-			profile[key]=not profile.get(key,false)
-			if key=="music":
-				if profile.music and not application_in_background: music_player.play()
-				else: music_player.stop()
-			if key=="sound" and not profile.sound:
-				for player in voices: player.stop()
-			_save()
-			_refresh()
-			_settings(),panel)
-	_button(s("help"),Rect2(58,792,245,82),_help,panel)
-	_button(s("share"),Rect2(329,792,245,82),_share,panel).name="ShareButton"
-	_button(s("review_action"),Rect2(58,890,245,82),_feedback,panel).name="ReviewButton"
-	_button(s("support_action"),Rect2(329,890,245,82),_support,panel).name="SupportButton"
-	_button(s("dismiss"),Rect2(58,992,516,82),_return_settings_origin,panel,true).grab_focus()
-	_label(s("version"),Rect2(30,1112,572,40),20,UI_SUBTLE,panel)
+	if screen_mode not in ["settings","language"]:settings_origin=screen_mode
+	var panel: Control=_panel(s("settings"),view_height-16)
+	screen_mode="settings"
+	_panel_close(panel,_return_settings_origin).grab_focus()
+	var scroll:=ScrollContainer.new()
+	scroll.position=Vector2(30,98);scroll.size=Vector2(572,panel.size.y-142)
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	var list:=Control.new();list.custom_minimum_size=Vector2(552,1260);scroll.add_child(list)
+	var language_name: String=""
+	for option in BayLocale.choices():
+		if option.id==profile.language:language_name=option.name
+	_list_row(s("language")+" · "+language_name+" ›",Rect2(0,0,552,88),_language,list).name="LanguageRow"
+	var top: float=88
+	for group in [["r4_sound",["music","sound","haptics","motion","reduce_flash"]],["r4_gameplay",["peek","empty"]]]:
+		_label(s(group[0]),Rect2(0,top,552,32),22,UI_SUBTLE,list).horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+		top+=28
+		for key_value in group[1]:
+			var key: String=key_value
+			var text:=_label(s("r4_empty") if key=="empty" else s(key),Rect2(4,top,430,88),26,INK,list)
+			text.autowrap_mode=TextServer.AUTOWRAP_OFF;text.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+			var toggle:=preload("res://code/harbor_toggle.gd").new()
+			toggle.name="Toggle_"+key;toggle.position=Vector2(438,top);toggle.size=Vector2(106,88)
+			toggle.button_pressed=bool(profile.get(key,false));toggle.tooltip_text=s(key)
+			list.add_child(toggle)
+			toggle.toggled.connect(func(value: bool):
+				_sound("tick");profile[key]=value
+				if key=="music":
+					if profile.music and not application_in_background:music_player.play()
+					else:music_player.stop()
+				if key=="sound" and not profile.sound:
+					for player in voices:player.stop()
+				_save();_refresh();_sync_tabletop())
+			top+=88
+	_label(s("r4_more"),Rect2(0,top,552,32),22,UI_SUBTLE,list).horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+	top+=28
+	for entry in [["help","HelpButton",_help],["share","ShareButton",_share],["review_action","ReviewButton",_feedback],["support_action","SupportButton",_support]]:
+		var row:=_list_row(s(entry[0])+" ›",Rect2(0,top,552,88),entry[2],list);row.name=entry[1]
+		row.add_theme_font_size_override("font_size",26);top+=88
+	list.custom_minimum_size.y=top
+	_label(s("version"),Rect2(30,panel.size.y-44,572,32),20,UI_SUBTLE,panel)
 
 func _return_settings_origin() -> void:
 	var destination: String = settings_origin
@@ -939,10 +963,10 @@ func _return_settings_origin() -> void:
 	elif logic.outcome!=0: _ending()
 
 func _confirm_retry() -> void:
-	var panel: Control = _panel(s("again"),310)
+	var panel: Control = _panel(s("again"),340)
 	_label(s("confirm"),Rect2(42,90,548,90),21,UI_TEXT,panel).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_button(s("close"),Rect2(48,212,250,62),_back_from_retry,panel)
-	_button(s("yes"),Rect2(330,212,250,62),func():
+	_panel_close(panel,_back_from_retry)
+	_button(s("yes"),Rect2(76,212,480,88),func():
 		logic.retry()
 		longest = 0
 		tabletop.clear_motion()
@@ -997,53 +1021,60 @@ func _start_stop(index: int) -> void:
 	else:_begin(index)
 
 func _free_menu() -> void:
-	var panel: Control = _panel(s("classic"),640)
+	var panel: Control = _panel(s("classic"),700)
 	var names: Array = [s("form0"),s("form1"),s("form2"),s("form3")]
 	for i in 4:
 		var choice: int = i
-		_button(names[i],Rect2(65,112+i*78,502,62),func():
+		var option:=_button(names[i],Rect2(65,110+i*96,502,88),func():
 			profile.form = choice
-			_free_menu(),panel,int(profile.get("form",0))==i)
-	_button(s("fresh"),Rect2(65,446,502,68),func(): _begin(-1),panel,true).grab_focus()
-	_button(s("close"),Rect2(156,544,320,58),_map,panel)
+			_free_menu(),panel)
+		option.selected=int(profile.get("form",0))==i;option._update_skin()
+	_button(s("fresh"),Rect2(65,532,502,88),func(): _begin(-1),panel,true).grab_focus()
+	_panel_close(panel,_map)
 
 func _ending() -> void:
-	var won: bool = logic.outcome == 1
-	var chapter_reward: bool = won and stage >= 0 and stage < 40
-	var daily_win: bool = won and stage == DAILY_STAGE
-	var panel: Control = _panel(s("won" if won else "lost"),650 if chapter_reward or daily_win else 560)
-	if won: _button(s("share"),Rect2(90,548 if chapter_reward or daily_win else 458,452,82),_share,panel)
-	var body: String = (s("winbody") % [logic.bank,longest]) if won else s("losebody")
-	var text: Label = _label(body,Rect2(45,105,542,140),25,UI_TEXT,panel)
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if chapter_reward:
-		_label(s("star_new") if last_award else s("star_claimed"),Rect2(44,255,544,42),28,INK,panel)
-		_label(s("star_balance_one" if _chapter_state(stage/10).balance()==1 else "star_balance") % _chapter_state(stage/10).balance(),Rect2(44,301,544,36),23,UI_SUBTLE,panel)
-		_button(s("return_harbor"),Rect2(90,360,452,70),_harbor,panel,true).grab_focus()
-		_button(s("next"),Rect2(90,458,452,58),func(): _map() if stage==39 else _begin(harbor.following(stage)),panel)
-	elif daily_win:
-		var counted: bool = bool(daily_result.get("counted", false))
-		var streak: int = int(daily_result.get("streak", daily.current_streak(_now())))
-		_label(s("daily_won") % streak if counted else s("daily_expired" if daily_result.get("reason","")=="expired" else ("daily_clock" if daily_result.get("reason","")=="clock" else "daily_again")),Rect2(44,255,544,42),26,INK,panel)
-		var extra: String = ""
-		var upcoming: int = daily.next_milestone(_now())
-		if bool(daily_result.get("trial", false)): extra = s("daily_trial")
-		elif str(daily_result.get("reward", "")) != "": extra = s("daily_reward") % s(str(daily_result.reward))
-		elif upcoming > 0: extra = s("daily_next") % upcoming
-		_label(extra,Rect2(44,301,544,36),22,UI_SUBTLE,panel)
-		_button(s("return_harbor"),Rect2(90,360,452,70),_harbor,panel,true).grab_focus()
-		_button(s("again"),Rect2(90,458,452,58),_confirm_retry,panel)
-	else:
-		if won:
-			_button(s("next") if stage < 39 else s("finished"),Rect2(90,280,452,66),func():
-				if stage == 39: _map()
-				else: _begin(stage+1 if stage>=0 else -1),panel,true).grab_focus()
-		else:
-			_button(s("undo"),Rect2(90,280,452,66),_undo,panel,true).grab_focus()
-		_button(s("again"),Rect2(90,366,213,58),_confirm_retry,panel)
-		_button(s("return_harbor"),Rect2(329,366,213,58),_harbor,panel)
+	var won: bool=logic.outcome==1
+	var panel: Control=_panel(s("won" if won else "lost"),minf(550,view_height*.43))
+	screen_mode="ending"
+	_label(str(logic.bank),Rect2(44,92,544,100),78,INK,panel).name="ResultScore"
+	_label(s("r4_longest")%longest,Rect2(30,198,572,52),26,UI_SUBTLE,panel)
+	var chapter_state: RefCounted=_chapter_state(clampi(maxi(stage,0)/10,0,3))
+	var can_build: bool=won and stage>=0 and stage<40 and chapter_state.built<3 and chapter_state.balance()>=int(chapter_state.settings.jobs[chapter_state.built].cost)
+	var onward: Callable=func():
+		if stage==39:_map()
+		elif stage>=0:_begin(harbor.following(stage))
+		else:_begin(-1)
+	var build: Callable=func():selected_chapter=clampi(stage/10,0,3);_construction()
+	var primary: Callable=(build if can_build else onward) if won else _undo
+	var primary_key: String=("r4_go_build" if can_build else "next") if won else "undo"
+	if won and stage==DAILY_STAGE:
+		primary=_daily_calendar;primary_key="daily_calendar"
+	var main:=_button(s(primary_key),Rect2(76,panel.size.y-194,480,96),primary,panel,true)
+	main.name="ResultPrimary";main.grab_focus()
+	var secondary:=_button(s("next") if can_build else s("return_harbor"),Rect2(126,panel.size.y-88,380,80),onward if can_build else _harbor,panel)
+	secondary.shape="link";secondary.name="ResultSecondary";secondary._update_skin()
+	if won:
+		var share:=_button("",Rect2(540,8,84,84),_share,panel)
+		share.symbol="share";share.shape="circle";share.tooltip_text=s("share");share.name="ResultShare";share._update_skin()
+	if won and stage>=0 and stage<40:
+		var capsule:=Control.new()
+		capsule.position=Vector2(280,_y(172));capsule.size=Vector2(160,64);capsule.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		capsule.draw.connect(func():HarborSkin.draw_on(capsule,Rect2(Vector2.ZERO,capsule.size)))
+		modal.add_child(capsule)
+		var balance:=_label("★ %d"%chapter_state.balance(),Rect2(280,_y(172),160,64),28,INK,modal)
+		balance.name="ResultStarBalance"
+		if last_award:
+			var star:=_label("+1 ★",Rect2(280,panel.position.y+220,160,52),32,INK,modal)
+			star.name="StarFlight"
+			if profile.motion:
+				var tween:=star.create_tween()
+				tween.tween_property(star,"position",Vector2(280,_y(172)),.65).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+				tween.parallel().tween_property(star,"modulate:a",0.0,.65)
+				tween.tween_callback(star.queue_free)
+			else:star.queue_free()
 
 func _harbor(previous: int = -1) -> void:
+	selected_chapter=_progress_chapter()
 	_open_harbor_screen("home")
 	if previous >= 0: modal.reveal(previous)
 	_maybe_review()
@@ -1083,6 +1114,9 @@ func _open_harbor_screen(mode: String) -> void:
 	screen.daily_requested.connect(_daily_calendar)
 	screen.share_requested.connect(_share)
 	screen.chapter_requested.connect(_select_chapter)
+	screen.construction_requested.connect(_construction)
+	screen.set_meta("shells",daily.shells)
+	screen.set_meta("claimable",not daily.key_for(_now()) in daily.visits)
 	screen.rules_requested.connect(_home_rules)
 	modal = screen
 	painted.add_child(screen)
@@ -1090,18 +1124,28 @@ func _open_harbor_screen(mode: String) -> void:
 	tabletop.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_save()
 
+func _construction() -> void:
+	_open_harbor_screen("construction")
+
 func _home_rules() -> void:
-	var panel:=_panel(s("home_rules"),430)
+	var panel:=_panel(s("home_rules"),590)
 	screen_mode="home_rules"
 	var explanation:=_label(s("star_rule") if selected_chapter==0 else s("chapter_job_desc_%d"%selected_chapter),Rect2(44,106,544,190),26,UI_TEXT,panel)
 	explanation.size=Vector2(544,190)
-	_button(s("dismiss"),Rect2(90,322,452,82),_harbor,panel,true).grab_focus()
+	for i in 4:
+		var index: int=i
+		var tab:=_button(s("chapter_tab")%(i+1),Rect2(30+i*146,428,134,88),func():_select_chapter(index),panel)
+		tab.selected=i==selected_chapter;tab._update_skin()
+	_panel_close(panel,_construction).grab_focus()
 
 func _build_site(expected: int) -> void:
 	if not _chapter_state(selected_chapter).build(expected): return
 	_save()
 	_sound("build")
-	_harbor(expected)
+	if screen_mode=="construction":
+		_construction()
+		modal.reveal(expected)
+	else:_harbor(expected)
 
 func _harbor_resume() -> void:
 	_close()
@@ -1190,6 +1234,7 @@ func _daily_calendar() -> void:
 	if screen_mode!="calendar": calendar_origin=screen_mode
 	_close()
 	screen_mode="calendar"
+	_board_chrome(false)
 	var screen := DailyScreen.new()
 	screen.face=font
 	screen.words=words.get(profile.language,words.zh)
@@ -1210,6 +1255,7 @@ func _return_calendar_origin() -> void:
 	elif origin=="collection": _collection()
 	elif origin=="shop": _shop()
 	elif origin=="voyage": _map()
+	elif logic.outcome!=0:_ending()
 
 func _claim_daily() -> void:
 	var before: Dictionary=daily.archive()
@@ -1273,7 +1319,7 @@ func _share_prepared(path: String) -> void:
 	var action: Button=_button(s("share_send") if OS.get_name()=="iOS" else s("share_save"),Rect2(60,780,512,82),_send_share,panel,true)
 	action.disabled=path.is_empty() or (OS.get_name()=="iOS" and not native_ready)
 	if OS.get_name()=="iOS" and not native_ready:share_status.text=s("share_native_unavailable")
-	_button(s("dismiss"),Rect2(60,884,512,82),_return_share,panel)
+	_panel_close(panel,_return_share)
 
 func _send_share() -> void:
 	if share_path.is_empty():return
@@ -1363,19 +1409,19 @@ func _feedback() -> void:
 	explanation.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	explanation.size=Vector2(544,220)
 	explanation.name="ReviewExplanation"
-	_button(s("dismiss"),Rect2(90,370,452,82),func():
+	_panel_close(panel,func():
 		_close()
 		if origin=="settings":
 			screen_mode="settings"
 			_settings()
-		else:_harbor(),panel,true)
+		else:_harbor())
 
 func _chapter_state(index: int) -> RefCounted:
 	return harbor if index<=0 else later_chapters[clampi(index,1,3)-1]
 
 func _select_chapter(index: int) -> void:
 	selected_chapter=clampi(index,0,3)
-	_harbor()
+	_construction()
 
 func _maybe_review() -> void:
 	if screen_mode!="harbor" or application_in_background or logic.outcome!=1: return

@@ -1,0 +1,32 @@
+{
+  "base": "cb560f7",
+  "all_unchanged": true,
+  "checks": {
+    "code/round_rules.gd": true,
+    "code/harbor_progress.gd": true,
+    "code/chapter_progress.gd": true,
+    "code/daily_log.gd": true,
+    "code/commerce_gateway.gd": true,
+    "code/review_policy.gd": true,
+    "code/share_card.gd": true,
+    "data/journey.json": true,
+    "data/daily.json": true,
+    "data/shapes.json": true,
+    "data/harbor.json": true,
+    "data/store.json": true,
+    "data/lesson.json": true,
+    "bay_view._save": true,
+    "bay_view._clean_profile": true,
+    "bay_view._begin": true,
+    "bay_view._pick": true,
+    "bay_view._draw_card": true,
+    "bay_view._after_move": true,
+    "bay_view._undo": true,
+    "bay_view._now": true,
+    "bay_view._trial_offer": true,
+    "bay_view._claim_daily": true,
+    "bay_view._progress_chapter": true,
+    "bay_view._maybe_review": true,
+    "existing_translation_values_unchanged": true
+  }
+}

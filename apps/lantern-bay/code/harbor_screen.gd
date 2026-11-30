@@ -15,6 +15,7 @@ signal home_requested
 signal appearance_requested(shell: bool)
 signal shop_requested
 signal restore_requested
+signal construction_requested
 signal rules_requested
 
 const BUTTON = preload("res://code/harbor_button.gd")
@@ -64,8 +65,9 @@ func _ready() -> void:
 		atmosphere.motion=motion
 		atmosphere.size=size
 		add_child(atmosphere)
-	button("settings","",Rect2(612,24,84,84),func(): settings_requested.emit(),false,"gear")
-	if mode == "collection": _collection()
+	if mode!="construction":button("settings","",Rect2(612,24,84,84),func():settings_requested.emit(),false,"gear")
+	if mode == "construction": _construction()
+	elif mode == "collection": _collection()
 	elif mode == "shop": _shop()
 	else: _home()
 	fx = Control.new()
@@ -94,7 +96,9 @@ func label(value: String, area: Rect2, pixels: int = 24) -> Label:
 	item.size = area.size
 	item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	item.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	item.autowrap_mode = TextServer.AUTOWRAP_OFF
+	item.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	item.clip_text=true
 	item.add_theme_font_override("font", face_font)
 	while pixels > 18 and face_font.get_multiline_string_size(value,HORIZONTAL_ALIGNMENT_CENTER,area.size.x,pixels).y > area.size.y:
 		pixels -= 1
@@ -159,42 +163,58 @@ func _home() -> void:
 		art.size=Vector2(114,114)
 		art.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		add_child(art)
-	label(s("title"),Rect2(190,26,410,58),34)
-	plate(Rect2(24,28,152,70))
-	label(s("star_balance_one" if state.balance()==1 else "star_balance") % state.balance(),Rect2(30,33,140,60),25)
-	label(s("home_tagline"),Rect2(72,102,576,40),22)
-	for i in 4:
-		var index: int=i
-		var tab:=button("chapter"+str(i),s("chapter_tab")%(i+1),Rect2(24+i*174,160,150,82),func(): chapter_requested.emit(index))
-		tab.selected=i==chapter_index
-		tab._update_skin()
-	label(s("chapter"+str(chapter_index)),Rect2(130,252,460,48),31)
-	plate(Rect2(126,622,468,60))
-	label((s("harbor_progress") if chapter_index==0 else s("later_progress")) % [state.claimed.size(),state.built],Rect2(140,630,440,42),22)
-	for i in 3:
-		var target: int=i
-		button("site"+str(i),"",Rect2(24+i*232,704,208,96),func(): _site_info(target))
-		label(s("site_short"+str(i)) if chapter_index==0 else s(state.settings.jobs[i].title),Rect2(34+i*232,712,188,44),20)
-		label(s("site_built") if i<state.built else (s("site_next") if i==state.built else s("site_later")),Rect2(34+i*232,760,188,30),18)
-	plate(Rect2(24,y(820),672,220))
-	job_title=label("",Rect2(44,y(834),632,42),28)
-	job_description=label("",Rect2(52,y(880),616,52),21)
-	job_action=button("build","",Rect2(114,y(942),492,82),_activate_site,true)
-	selected_site=mini(state.built,2)
-	_refresh_site()
-	var caption: String
-	if mid_round: caption=s("resume_stop") % state.ordinal(resume_stage) if resume_stage>=0 else s("continue_game")
-	elif state.next_stage(best)<(chapter_index+1)*10:caption=s("play_stop")%state.ordinal(state.next_stage(best))
-	else:caption=s("sail_on")
-	button("voyage",s("journey"),Rect2(24,y(1044),242,88),func(): voyage_requested.emit())
-	button("play",caption,Rect2(286,y(1044),410,88),func(): play_requested.emit(),true).grab_focus()
-	_sync_home_primary()
-	for entry in [["daily","nav_checkin"],["looks","looks"],["shop","shop"],["share","share"]]:
+	var zoom: float=1.18
+	scene.scale=Vector2.ONE*zoom
+	scene.position=Vector2(-64.8,-38)
+	for child in get_children():
+		if child is TextureRect and child!=scene:
+			child.scale=scene.scale;child.position=child.position*zoom+scene.position
+	# The island remains the scene. Navigation floats over it, never inside a dashboard.
+	plate(Rect2(24,28,142,70))
+	label("★ %d"%state.balance(),Rect2(30,33,130,60),28)
+	if int(get_meta("shells",0))>0:
+		plate(Rect2(180,28,142,70))
+		var badge:=preload("res://code/shell_badge.gd").new()
+		badge.amount=int(get_meta("shells"));badge.face=face_font;badge.position=Vector2(187,34);badge.size=Vector2(128,56);add_child(badge)
+	label(s("title"),Rect2(72,126,576,72),48)
+	label(s("chapter"+str(chapter_index)),Rect2(72,208,576,44),28)
+	var claimable: bool=bool(get_meta("claimable",false))
+	var build_ready: bool=state.built<3 and state.balance()>=int(state.settings.jobs[state.built].cost)
+	var icon_y: float=348
+	icon_entry("daily",s("r4_checkin"),Vector2(24,icon_y),"calendar",func():daily_requested.emit(),claimable)
+	icon_entry("construction",s("r4_build"),Vector2(568,icon_y),"build",func():construction_requested.emit(),build_ready)
+	label("%d/3"%state.built,Rect2(568,icon_y+126,128,32),24)
+	if not build_ready and state.built<3:
+		label(s("r4_missing")%(int(state.settings.jobs[state.built].cost)-state.balance()),Rect2(552,icon_y+164,160,36),22)
+	icon_entry("voyage",s("r4_route"),Vector2(24,760),"route",func():voyage_requested.emit())
+	var title: String=s("r4_build") if build_ready else s("r4_depart")
+	var detail: String=s(state.settings.jobs[state.built].title) if build_ready else s("r4_stop")%state.ordinal(state.next_stage(best))
+	if mid_round and not build_ready:detail=s("r4_stop")%state.ordinal(resume_stage) if resume_stage>=0 else s("continue_game")
+	if state.next_stage(best)>=40 and not build_ready:detail=s("journey")
+	var action:=button("play",title,Rect2(84,tall-330,552,128),func():
+		if build_ready:construction_requested.emit()
+		else:play_requested.emit(),true)
+	action.subtitle=detail
+	action.add_theme_font_size_override("font_size",38)
+	action.grab_focus()
+	label(s("completed")%best.size(),Rect2(60,tall-192,600,36),24)
+	for entry in [["home","r4_harbor","home"],["nav_route","r4_route","route"],["looks","looks","cards"],["shop","shop","shop"]]:
 		var id: String=entry[0]
-		var index: int=["daily","looks","shop","share"].find(id)
-		button(id,s(entry[1]),Rect2(24+index*174,y(1150),150,84),func(): _utility(id))
-	var rules:=button("rules","",Rect2(612,610,84,84),func(): rules_requested.emit(),false,"info")
-	rules.text=s("home_rules")
+		var i: int=["home","nav_route","looks","shop"].find(id)
+		var nav:=button(id,"",Rect2(24+i*174,tall-128,150,104),func():_nav(id))
+		nav.shape="nav";nav.symbol=entry[2];nav.caption=s(entry[1]);nav.selected=id=="home"
+		nav._update_skin()
+
+func icon_entry(id: String, caption: String, at: Vector2, symbol: String, callback: Callable, badge: bool=false) -> void:
+	var item:=button(id,"",Rect2(at,Vector2(128,124)),callback,false,symbol)
+	item.shape="tile";item.caption=caption;item.set_meta("badge",badge);item._update_skin()
+
+func _nav(id: String) -> void:
+	match id:
+		"home":home_requested.emit()
+		"nav_route":voyage_requested.emit()
+		"looks":collection_requested.emit()
+		"shop":shop_requested.emit()
 
 func _utility(id: String) -> void:
 	match id:
@@ -227,20 +247,34 @@ func _refresh_site() -> void:
 		label_item.add_theme_font_size_override("font_size",pixels)
 
 func _sync_home_primary() -> void:
-	var can_build: bool=selected_site==state.built and selected_site<state.settings.jobs.size() and state.balance()>=int(state.settings.jobs[selected_site].cost)
-	job_action.primary=can_build
-	job_action.shape="pill" if can_build else "plate"
+	if not is_instance_valid(job_action):return
+	job_action.primary=true
+	job_action.shape="pill"
 	job_action._update_skin()
-	if controls.has("play"):
-		controls.play.primary=not can_build
-		controls.play.shape="plate" if can_build else "pill"
-		controls.play._update_skin()
 
 func _activate_site() -> void:
 	if selected_site<state.built:collection_requested.emit()
 	elif selected_site>state.built:_site_info(state.built)
 	elif state.balance()>=int(state.settings.jobs[selected_site].cost):build_requested.emit(selected_site)
 	else:play_requested.emit()
+
+func _construction() -> void:
+	plate(Rect2(28,(tall-680)/2,664,680))
+	var top: float=(tall-680)/2
+	label(s("r4_build"),Rect2(100,top+28,520,52),34)
+	button("close","",Rect2(600,top+12,88,88),func():home_requested.emit(),false,"close")
+	for i in 3:
+		var target: int=i
+		button("site"+str(i),"",Rect2(54+i*208,top+116,196,112),func():_site_info(target))
+		label(s("site_short"+str(i)) if chapter_index==0 else s(state.settings.jobs[i].title),Rect2(62+i*208,top+120,180,56),24)
+		label("✓" if i<state.built else ("+" if i==state.built else "-"),Rect2(62+i*208,top+179,180,36),24)
+	job_title=label("",Rect2(62,top+258,596,48),32)
+	job_description=label("",Rect2(62,top+318,596,64),24)
+	job_action=button("build","",Rect2(90,top+472,540,112),_activate_site,true)
+	job_action.grab_focus()
+	button("rules","",Rect2(600,top+376,88,88),func():rules_requested.emit(),false,"info")
+	selected_site=mini(state.built,2)
+	_refresh_site()
 
 func _collection() -> void:
 	button("home","",Rect2(24,28,84,84),func(): home_requested.emit(),false,"back")
@@ -259,59 +293,37 @@ func _collection() -> void:
 	plate(Rect2(28,y(1020),664,168))
 	label(s("collection_desc"),Rect2(55,y(1030),610,55),21)
 	button("appearance",s("use_compass") if shell_selected else s("use_shell"),Rect2(112,y(1094),496,84),func(): appearance_requested.emit(not shell_selected),true).grab_focus()
-	button("home_bottom",s("return_harbor"),Rect2(28,y(1191),320,84),func(): home_requested.emit())
 	button("shop",s("shop"),Rect2(372,y(1191),320,84),func(): shop_requested.emit())
 
 func _shop() -> void:
-	button("home","",Rect2(24,28,84,84),func(): home_requested.emit(),false,"back")
+	button("home","",Rect2(24,28,84,84),func():home_requested.emit(),false,"back")
 	label(s("shop_title"),Rect2(118,27,478,54),34)
-	plate(Rect2(30,116,660,86))
-	label(s("shop_optional"),Rect2(52,124,616,70),22)
-	var tips: Array = products.filter(func(product): return product.get("role","")=="tip")
-	var footer_top: float=tall-294
-	var product_bottom: float=footer_top-130
-	var card_height: float=(product_bottom-224-24)/3
+	label(s("r4_shop_beta"),Rect2(30,126,660,48),24)
+	var tips: Array=products.filter(func(product):return product.get("role","")=="tip")
 	for i in tips.size():
 		var product: Dictionary=tips[i]
-		var top: float=224+i*(card_height+12)
-		plate(Rect2(30,top,660,card_height))
+		var top: float=230+i*202
+		plate(Rect2(24,top,672,180))
 		var art:=TextureRect.new()
 		art.texture=load("res://assets/expansion/"+str(product.preview)+".png")
 		art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		art.position=Vector2(46,top+(card_height-170)/2)
-		art.size=Vector2(152,170)
-		art.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		add_child(art)
-		label(s(product.title_key),Rect2(208,top+12,452,42),27)
-		label(s(product.description_key),Rect2(210,top+54,448,60),22)
+		art.position=Vector2(36,top+12);art.size=Vector2(134,156)
+		art.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(art)
+		label(s(product.title_key),Rect2(178,top+28,304,44),28)
+		label(s("r4_decor_"+str(i)),Rect2(178,top+80,304,44),22)
 		var ready: bool=product.get("available",false) and product.get("content_ready",false) and not str(product.get("localized_price","")).is_empty()
-		var id: String=str(product.id)
-		var caption: String=str(product.localized_price) if ready else s("shop_not_open")
-		var buy:=button("purchase" if i==0 else "purchase_"+id,caption,Rect2(210,top+card_height-92,450,82),func():purchase_requested.emit(id),true)
-		buy.disabled=not ready
-		buy.call_deferred("_update_skin")
-	set_meta("last_product_bottom",product_bottom)
-	var preview_top: float=product_bottom+18
-	plate(Rect2(30,preview_top,660,100))
-	for i in 2:
-		var art:=TextureRect.new()
-		art.texture=BACKS[i]
-		art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-		art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		art.position=Vector2(52+i*70,preview_top+10)
-		art.size=Vector2(60,80)
-		art.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		add_child(art)
-	button("looks",s("shop_looks"),Rect2(216,preview_top+9,456,82),func():collection_requested.emit())
-	restore_label=label(s("shop_no_payment"),Rect2(48,footer_top+8,624,96),23)
+		if ready:
+			var id: String=str(product.id)
+			button("purchase" if i==0 else "purchase_"+id,str(product.localized_price),Rect2(494,top+46,184,88),func():purchase_requested.emit(id),i==0)
+		else:
+			label(s("r4_soon"),Rect2(490,top+46,188,88),23).add_theme_color_override("font_color",Color("688785"))
+	restore_label=label("",Rect2(42,tall-224,636,64),23)
 	var restore:=button("restore",s("restore_purchases"),Rect2(110,tall-122,500,82),func():restore_requested.emit())
-	restore.shape="link"
-	restore._update_skin()
-	restore.grab_focus()
+	restore.shape="link";restore._update_skin();restore.grab_focus()
 
 func restore_status() -> void:
-	restore_label.text=s("restore_unavailable")
+	restore_label.text=s("r4_restore_unavailable")
 	var pixels: int=23
 	while pixels>18 and face_font.get_multiline_string_size(restore_label.text,HORIZONTAL_ALIGNMENT_CENTER,624,pixels).y>118: pixels-=1
 	restore_label.add_theme_font_size_override("font_size",pixels)
@@ -323,6 +335,7 @@ func reveal(previous: int) -> void:
 			particles.append({"p":Vector2(360,580),"v":Vector2.from_angle(i*TAU/24)*120,"age":0.0,"rotation":float(i),"radius":6.0})
 		return
 	var veil := _scene(SCENES[previous])
+	veil.scale=scene.scale;veil.position=scene.position
 	move_child(veil,1)
 	var tween := create_tween()
 	tween.tween_property(veil,"modulate:a",0.0,.7).set_trans(Tween.TRANS_SINE)
@@ -334,6 +347,8 @@ func reveal(previous: int) -> void:
 
 func _process(dt: float) -> void:
 	if motion: time+=dt
+	if mode=="home" and controls.has("construction") and controls.construction.get_meta("badge",false):
+		controls.construction.surface.position.y=sin(time*2)*2 if motion else 0
 	if is_instance_valid(scene): scene.material.set_shader_parameter("motion_time",time if motion else 0.0)
 	for part in particles:
 		part.age+=dt

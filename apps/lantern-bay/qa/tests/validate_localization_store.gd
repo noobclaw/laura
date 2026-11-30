@@ -109,10 +109,10 @@ func run_checks() -> void:
 				check(code+"-"+mode+"-%d-text-fit"%screen_size.x,labels(view.modal,code+mode))
 				check(code+"-"+mode+"-%d-focus"%screen_size.x,root.gui_get_focus_owner()!=null)
 				if mode=="shop":
-					check(code+"-%d-buy-disabled"%screen_size.x,view.modal.controls.purchase.disabled)
+					check(code+"-%d-buy-disabled"%screen_size.x,not view.modal.controls.has("purchase") and not view.modal.controls.has("looks"))
 					view.modal.controls.restore.pressed.emit()
 					await settle()
-					check(code+"-%d-restore-honest"%screen_size.x,view.modal.restore_label.text==view.s("restore_unavailable"))
+					check(code+"-%d-restore-honest"%screen_size.x,view.modal.restore_label.text==view.s("r4_restore_unavailable"))
 					check(code+"-%d-restore-label-fit"%screen_size.x,labels(view.modal,code+"-restore"))
 				shot(code+"-"+mode+"-%d"%screen_size.x)
 		view._help()

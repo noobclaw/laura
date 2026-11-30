@@ -18,7 +18,7 @@ func clear_text() -> bool:
 	var label: Label=view.celebration.praise_label
 	var rect: Rect2=label.get_global_rect()
 	for hud in [view.score_label,view.chain_label,view.bank_label,view.goal_label,view.status_label,view.notice_label,view.tip_label,view.title_label,view.stage_label]:
-		if rect.intersects(hud.get_global_rect()):
+		if hud.is_visible_in_tree() and rect.intersects(hud.get_global_rect()):
 			print("INTERSECT ",label.text," ",rect," HUD ",hud.text," ",hud.get_global_rect())
 			return false
 	var ok: bool=rect.position.x>=0 and rect.end.x<=view.size.x and label.get_minimum_size().x<=label.size.x and label.get_minimum_size().y<=label.size.y

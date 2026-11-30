@@ -1,11 +1,15 @@
 {
   "checks": [
     {
+      "name": "r3-share-card-uses-progress-chapter",
+      "status": "passed"
+    },
+    {
       "name": "r3-share-preview-fits-and-leaves-buttons-free",
       "status": "passed"
     }
   ],
-  "count": 1,
+  "count": 2,
   "date": "2026-11-30",
   "failures": 0,
   "scope": "Share preview layout on native (non-web) builds; isolated save.",

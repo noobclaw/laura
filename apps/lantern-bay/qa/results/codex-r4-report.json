@@ -1,0 +1,3000 @@
+{
+  "base": "cb560f7",
+  "checks": [
+    {
+      "name": "zh-390x844-UX06-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-hero-size-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-progress-chapter-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-hero-size-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-progress-chapter-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-hero-size-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-progress-chapter-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-state3-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-state3-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-state3-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-hero-size-3",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-progress-chapter-3",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-construction-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-construction-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-construction-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-construction-opens-without-spending",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX06-original-build-transaction",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-stage0-run0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-stage0-run0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-stage0-run0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-text-budget-stage0-run0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-duplicate-labels-removed-0-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-stage0-run5-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-stage0-run5-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-stage0-run5-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-text-budget-stage0-run5",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-duplicate-labels-removed-0-5",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-stage14-run0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-stage14-run0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-stage14-run0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-text-budget-stage14-run0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-duplicate-labels-removed-14-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-stage14-run5-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-stage14-run5-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-stage14-run5-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-text-budget-stage14-run5",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX07-duplicate-labels-removed-14-5",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-small-result-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-context-action-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-primary-dispatch-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-small-result-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-context-action-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-primary-dispatch-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-small-result-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-context-action-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX08-primary-dispatch-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX09-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX09-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX09-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX09-navigation-count-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX09-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX09-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX09-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX09-navigation-count-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX09-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX09-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX09-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX09-navigation-count-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX10-settings-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX10-settings-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX10-settings-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX10-seven-real-toggles",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX10-toggle-input-and-save",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX11-shop-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX11-shop-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX11-shop-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX11-no-disabled-placeholder-purchases",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX12-claimedfalse-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX12-claimedfalse-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX12-claimedfalse-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX12-week-and-short-panel-false",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX12-single-action-label-false",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX12-claimedtrue-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX12-claimedtrue-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX12-claimedtrue-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX12-week-and-short-panel-true",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX12-single-action-label-true",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX12-one-shell-only",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-hero-size-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-progress-chapter-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-hero-size-1",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-progress-chapter-1",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-hero-size-2",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-progress-chapter-2",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-state3-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-state3-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-state3-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-hero-size-3",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-progress-chapter-3",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-construction-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-construction-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-construction-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-construction-opens-without-spending",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX06-original-build-transaction",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-stage0-run0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-stage0-run0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-stage0-run0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-text-budget-stage0-run0",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-duplicate-labels-removed-0-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-stage0-run5-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-stage0-run5-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-stage0-run5-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-text-budget-stage0-run5",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-duplicate-labels-removed-0-5",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-stage14-run0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-stage14-run0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-stage14-run0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-text-budget-stage14-run0",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-duplicate-labels-removed-14-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-stage14-run5-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-stage14-run5-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-stage14-run5-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-text-budget-stage14-run5",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX07-duplicate-labels-removed-14-5",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-small-result-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-context-action-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-primary-dispatch-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-small-result-1",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-context-action-1",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-primary-dispatch-1",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-small-result-2",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-context-action-2",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX08-primary-dispatch-2",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX09-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX09-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX09-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX09-navigation-count-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX09-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX09-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX09-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX09-navigation-count-1",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX09-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX09-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX09-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX09-navigation-count-2",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX10-settings-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX10-settings-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX10-settings-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX10-seven-real-toggles",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX10-toggle-input-and-save",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX11-shop-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX11-shop-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX11-shop-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX11-no-disabled-placeholder-purchases",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX12-claimedfalse-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX12-claimedfalse-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX12-claimedfalse-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX12-week-and-short-panel-false",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX12-single-action-label-false",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX12-claimedtrue-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX12-claimedtrue-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX12-claimedtrue-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX12-week-and-short-panel-true",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX12-single-action-label-true",
+      "status": "passed"
+    },
+    {
+      "name": "en-390x844-UX12-one-shell-only",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-hero-size-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-progress-chapter-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-hero-size-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-progress-chapter-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-hero-size-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-progress-chapter-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-state3-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-state3-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-state3-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-hero-size-3",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-progress-chapter-3",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-construction-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-construction-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-construction-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-construction-opens-without-spending",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX06-original-build-transaction",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-stage0-run0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-stage0-run0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-stage0-run0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-text-budget-stage0-run0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-duplicate-labels-removed-0-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-stage0-run5-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-stage0-run5-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-stage0-run5-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-text-budget-stage0-run5",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-duplicate-labels-removed-0-5",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-stage14-run0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-stage14-run0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-stage14-run0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-text-budget-stage14-run0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-duplicate-labels-removed-14-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-stage14-run5-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-stage14-run5-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-stage14-run5-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-text-budget-stage14-run5",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX07-duplicate-labels-removed-14-5",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-small-result-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-context-action-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-primary-dispatch-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-small-result-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-context-action-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-primary-dispatch-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-small-result-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-context-action-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX08-primary-dispatch-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX09-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX09-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX09-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX09-navigation-count-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX09-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX09-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX09-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX09-navigation-count-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX09-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX09-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX09-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX09-navigation-count-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX10-settings-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX10-settings-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX10-settings-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX10-seven-real-toggles",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX10-toggle-input-and-save",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX11-shop-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX11-shop-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX11-shop-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX11-no-disabled-placeholder-purchases",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX12-claimedfalse-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX12-claimedfalse-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX12-claimedfalse-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX12-week-and-short-panel-false",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX12-single-action-label-false",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX12-claimedtrue-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX12-claimedtrue-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX12-claimedtrue-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX12-week-and-short-panel-true",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX12-single-action-label-true",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX12-one-shell-only",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX11-shop-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX11-shop-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX11-shop-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-hero-size-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-progress-chapter-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-hero-size-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-progress-chapter-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-hero-size-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-progress-chapter-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-state3-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-state3-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-state3-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-hero-size-3",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-progress-chapter-3",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-construction-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-construction-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-construction-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-construction-opens-without-spending",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX06-original-build-transaction",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-stage0-run0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-stage0-run0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-stage0-run0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-text-budget-stage0-run0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-duplicate-labels-removed-0-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-stage0-run5-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-stage0-run5-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-stage0-run5-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-text-budget-stage0-run5",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-duplicate-labels-removed-0-5",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-stage14-run0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-stage14-run0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-stage14-run0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-text-budget-stage14-run0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-duplicate-labels-removed-14-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-stage14-run5-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-stage14-run5-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-stage14-run5-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-text-budget-stage14-run5",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX07-duplicate-labels-removed-14-5",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-small-result-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-context-action-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-primary-dispatch-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-small-result-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-context-action-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-primary-dispatch-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-small-result-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-context-action-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX08-primary-dispatch-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX09-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX09-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX09-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX09-navigation-count-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX09-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX09-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX09-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX09-navigation-count-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX09-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX09-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX09-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX09-navigation-count-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX10-settings-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX10-settings-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX10-settings-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX10-seven-real-toggles",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX10-toggle-input-and-save",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX11-shop-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX11-shop-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX11-shop-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX11-no-disabled-placeholder-purchases",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX12-claimedfalse-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX12-claimedfalse-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX12-claimedfalse-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX12-week-and-short-panel-false",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX12-single-action-label-false",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX12-claimedtrue-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX12-claimedtrue-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX12-claimedtrue-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX12-week-and-short-panel-true",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX12-single-action-label-true",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX12-one-shell-only",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-hero-size-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-progress-chapter-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-hero-size-1",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-progress-chapter-1",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-hero-size-2",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-progress-chapter-2",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-state3-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-state3-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-state3-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-hero-size-3",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-progress-chapter-3",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-construction-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-construction-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-construction-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-construction-opens-without-spending",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX06-original-build-transaction",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-stage0-run0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-stage0-run0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-stage0-run0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-text-budget-stage0-run0",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-duplicate-labels-removed-0-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-stage0-run5-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-stage0-run5-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-stage0-run5-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-text-budget-stage0-run5",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-duplicate-labels-removed-0-5",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-stage14-run0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-stage14-run0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-stage14-run0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-text-budget-stage14-run0",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-duplicate-labels-removed-14-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-stage14-run5-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-stage14-run5-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-stage14-run5-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-text-budget-stage14-run5",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX07-duplicate-labels-removed-14-5",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-small-result-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-context-action-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-primary-dispatch-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-small-result-1",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-context-action-1",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-primary-dispatch-1",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-small-result-2",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-context-action-2",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX08-primary-dispatch-2",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX09-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX09-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX09-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX09-navigation-count-0",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX09-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX09-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX09-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX09-navigation-count-1",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX09-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX09-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX09-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX09-navigation-count-2",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX10-settings-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX10-settings-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX10-settings-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX10-seven-real-toggles",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX10-toggle-input-and-save",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX11-shop-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX11-shop-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX11-shop-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX11-no-disabled-placeholder-purchases",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX12-claimedfalse-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX12-claimedfalse-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX12-claimedfalse-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX12-week-and-short-panel-false",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX12-single-action-label-false",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX12-claimedtrue-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX12-claimedtrue-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX12-claimedtrue-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX12-week-and-short-panel-true",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX12-single-action-label-true",
+      "status": "passed"
+    },
+    {
+      "name": "en-720x1280-UX12-one-shell-only",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-hero-size-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-progress-chapter-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-hero-size-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-progress-chapter-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-hero-size-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-progress-chapter-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-state3-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-state3-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-state3-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-hero-size-3",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-progress-chapter-3",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-construction-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-construction-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-construction-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-construction-opens-without-spending",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX06-original-build-transaction",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-stage0-run0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-stage0-run0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-stage0-run0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-text-budget-stage0-run0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-duplicate-labels-removed-0-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-stage0-run5-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-stage0-run5-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-stage0-run5-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-text-budget-stage0-run5",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-duplicate-labels-removed-0-5",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-stage14-run0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-stage14-run0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-stage14-run0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-text-budget-stage14-run0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-duplicate-labels-removed-14-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-stage14-run5-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-stage14-run5-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-stage14-run5-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-text-budget-stage14-run5",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX07-duplicate-labels-removed-14-5",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-small-result-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-context-action-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-primary-dispatch-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-small-result-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-context-action-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-primary-dispatch-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-small-result-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-context-action-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX08-primary-dispatch-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX09-state0-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX09-state0-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX09-state0-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX09-navigation-count-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX09-state1-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX09-state1-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX09-state1-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX09-navigation-count-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX09-state2-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX09-state2-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX09-state2-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX09-navigation-count-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX10-settings-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX10-settings-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX10-settings-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX10-seven-real-toggles",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX10-toggle-input-and-save",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX11-shop-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX11-shop-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX11-shop-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX11-no-disabled-placeholder-purchases",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX12-claimedfalse-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX12-claimedfalse-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX12-claimedfalse-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX12-week-and-short-panel-false",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX12-single-action-label-false",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX12-claimedtrue-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX12-claimedtrue-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX12-claimedtrue-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX12-week-and-short-panel-true",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX12-single-action-label-true",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX12-one-shell-only",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX11-shop-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX11-shop-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX11-shop-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-zh-hero-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-zh-toggle-row-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-zh_TW-hero-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-zh_TW-toggle-row-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-en-hero-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-en-toggle-row-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-ja-hero-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-ja-toggle-row-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-ko-hero-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-ko-toggle-row-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-de-hero-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-de-toggle-row-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-fr-hero-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-fr-toggle-row-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-es-hero-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-es-toggle-row-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-it-hero-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-it-toggle-row-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-pt_BR-hero-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-pt_BR-toggle-row-no-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-free-layout-picker-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-free-layout-picker-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-free-layout-picker-no-full-width-close",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-retry-confirmation-one-primary",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-retry-confirmation-click-count",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-retry-confirmation-no-full-width-close",
+      "status": "passed"
+    }
+  ],
+  "count": 602,
+  "failures": 0,
+  "physical_ios": "not_run",
+  "primary_exceptions": "settings is a preferences list; unconfigured beta shop has no purchase CTA. Both intentionally zero, never a primary close or fake purchase.",
+  "save": "isolated",
+  "screenshots": [
+    {
+      "file": "zh-390x844-UX06-home-state0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX06-home-state1.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX06-home-state2.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX06-home-state3.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX06-construction.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX07-board-stage0-run0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX07-board-stage0-run5.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX07-board-stage14-run0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX07-board-stage14-run5.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX08-result-state0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX08-result-state1.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX08-result-state2.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX09-route-state0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX09-route-state1.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX09-route-state2.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX10-settings.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX11-shop.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX12-daily-before.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX12-daily-after.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX06-home-state0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX06-home-state1.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX06-home-state2.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX06-home-state3.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX06-construction.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX07-board-stage0-run0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX07-board-stage0-run5.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX07-board-stage14-run0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX07-board-stage14-run5.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX08-result-state0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX08-result-state1.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX08-result-state2.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX09-route-state0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX09-route-state1.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX09-route-state2.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX10-settings.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX11-shop.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX12-daily-before.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "en-390x844-UX12-daily-after.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX06-home-state0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX06-home-state1.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX06-home-state2.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX06-home-state3.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX06-construction.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX07-board-stage0-run0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX07-board-stage0-run5.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX07-board-stage14-run0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX07-board-stage14-run5.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX08-result-state0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX08-result-state1.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX08-result-state2.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX09-route-state0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX09-route-state1.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX09-route-state2.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX10-settings.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX11-shop.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX12-daily-before.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX12-daily-after.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "fr-390x844-UX11-shop.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-720x1280-UX06-home-state0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX06-home-state1.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX06-home-state2.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX06-home-state3.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX06-construction.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX07-board-stage0-run0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX07-board-stage0-run5.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX07-board-stage14-run0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX07-board-stage14-run5.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX08-result-state0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX08-result-state1.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX08-result-state2.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX09-route-state0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX09-route-state1.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX09-route-state2.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX10-settings.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX11-shop.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX12-daily-before.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX12-daily-after.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX06-home-state0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX06-home-state1.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX06-home-state2.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX06-home-state3.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX06-construction.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX07-board-stage0-run0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX07-board-stage0-run5.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX07-board-stage14-run0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX07-board-stage14-run5.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX08-result-state0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX08-result-state1.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX08-result-state2.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX09-route-state0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX09-route-state1.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX09-route-state2.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX10-settings.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX11-shop.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX12-daily-before.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "en-720x1280-UX12-daily-after.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX06-home-state0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX06-home-state1.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX06-home-state2.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX06-home-state3.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX06-construction.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX07-board-stage0-run0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX07-board-stage0-run5.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX07-board-stage14-run0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX07-board-stage14-run5.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX08-result-state0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX08-result-state1.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX08-result-state2.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX09-route-state0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX09-route-state1.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX09-route-state2.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX10-settings.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX11-shop.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX12-daily-before.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX12-daily-after.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "fr-720x1280-UX11-shop.png",
+      "height": 1280,
+      "width": 720
+    }
+  ]
+}
