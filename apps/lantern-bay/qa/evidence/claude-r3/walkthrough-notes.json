@@ -2,9 +2,9 @@
   "de-cold-start-screen": "harbor",
   "de-first-play-lesson": true,
   "de-restart-screen": "harbor",
-  "de-won": false,
+  "de-won": true,
   "zh-cold-start-screen": "harbor",
   "zh-first-play-lesson": true,
   "zh-restart-screen": "harbor",
-  "zh-won": false
+  "zh-won": true
 }
