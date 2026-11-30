@@ -1223,6 +1223,11 @@ func _claim_daily() -> void:
 		_haptic(30)
 	_daily_calendar()
 
+func _progress_chapter() -> int:
+	for i in 40:
+		if not profile.best.has(str(i)): return i/10
+	return 3
+
 func _share() -> void:
 	if share_busy:return
 	share_busy=true
@@ -1230,10 +1235,12 @@ func _share() -> void:
 	share_exporter=preload("res://code/share_card.gd").new()
 	share_exporter.face=font
 	share_exporter.share_url=str(commerce.settings.get("share_url",""))
-	share_exporter.background=load("res://assets/harbor/stage-%d.png"%harbor.built) if selected_chapter==0 else load("res://assets/expansion/chapter-%d-base.png"%(selected_chapter+1))
+	# QA r3: the card shows the player's progress chapter, not the chapter last browsed on the voyage map.
+	var progress_chapter: int=_progress_chapter()
+	share_exporter.background=load("res://assets/harbor/stage-%d.png"%harbor.built) if progress_chapter==0 else load("res://assets/expansion/chapter-%d-base.png"%(progress_chapter+1))
 	share_exporter.words=words.get(profile.language,words.zh)
 	var home_card: bool=screen_mode in ["harbor","collection","shop"] or (screen_mode=="settings" and settings_origin in ["harbor","collection","shop"])
-	share_exporter.stats={"stage":harbor.ordinal(stage) if stage>=0 else 0,"score":logic.bank,"longest":longest,"seconds":int(round_seconds),"draws":draws_used,"kind":"harbor" if home_card else "round","wins":profile.best.size(),"buildings":harbor.built+later_chapters[0].built+later_chapters[1].built+later_chapters[2].built,"chapter":selected_chapter+1,"shells":daily.shells}
+	share_exporter.stats={"stage":harbor.ordinal(stage) if stage>=0 else 0,"score":logic.bank,"longest":longest,"seconds":int(round_seconds),"draws":draws_used,"kind":"harbor" if home_card else "round","wins":profile.best.size(),"buildings":harbor.built+later_chapters[0].built+later_chapters[1].built+later_chapters[2].built,"chapter":progress_chapter+1,"shells":daily.shells}
 	add_child(share_exporter)
 	share_exporter.completed.connect(_share_prepared,CONNECT_ONE_SHOT)
 	share_exporter.export_card()

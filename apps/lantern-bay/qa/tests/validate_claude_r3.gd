@@ -28,11 +28,15 @@ func run_checks() -> void:
 	sharer.profile.music = false
 	sharer.profile.sound = false
 	sharer.profile.motion = false
+	sharer.profile.best = {"0": 120}
 	root.add_child(sharer)
 	await settle()
 	sharer._harbor()
 	await settle()
+	# Browsing chapter 3 on the voyage map must not make the card claim chapter 3 (round 3 finding).
+	sharer.selected_chapter = 2
 	sharer._share()
+	check("r3-share-card-uses-progress-chapter", sharer._progress_chapter() == 0 and int(sharer.share_exporter.stats.chapter) == 1)
 	for i in 240:
 		await process_frame
 		if is_instance_valid(sharer.modal) and sharer.modal.find_child("SharePreview",true,false) != null: break
