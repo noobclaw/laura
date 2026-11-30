@@ -15,6 +15,7 @@ signal home_requested
 signal appearance_requested(shell: bool)
 signal shop_requested
 signal restore_requested
+signal rules_requested
 
 const BUTTON = preload("res://code/harbor_button.gd")
 const SKIN = preload("res://code/harbor_skin.gd")
@@ -164,7 +165,9 @@ func _home() -> void:
 	label(s("home_tagline"),Rect2(72,102,576,40),22)
 	for i in 4:
 		var index: int=i
-		button("chapter"+str(i),s("chapter_tab")%(i+1),Rect2(24+i*174,160,150,82),func(): chapter_requested.emit(index),i==chapter_index)
+		var tab:=button("chapter"+str(i),s("chapter_tab")%(i+1),Rect2(24+i*174,160,150,82),func(): chapter_requested.emit(index))
+		tab.selected=i==chapter_index
+		tab._update_skin()
 	label(s("chapter"+str(chapter_index)),Rect2(130,252,460,48),31)
 	plate(Rect2(126,622,468,60))
 	label((s("harbor_progress") if chapter_index==0 else s("later_progress")) % [state.claimed.size(),state.built],Rect2(140,630,440,42),22)
@@ -185,11 +188,13 @@ func _home() -> void:
 	else:caption=s("sail_on")
 	button("voyage",s("journey"),Rect2(24,y(1044),242,88),func(): voyage_requested.emit())
 	button("play",caption,Rect2(286,y(1044),410,88),func(): play_requested.emit(),true).grab_focus()
+	_sync_home_primary()
 	for entry in [["daily","nav_checkin"],["looks","looks"],["shop","shop"],["share","share"]]:
 		var id: String=entry[0]
 		var index: int=["daily","looks","shop","share"].find(id)
 		button(id,s(entry[1]),Rect2(24+index*174,y(1150),150,84),func(): _utility(id))
-	label(s("star_rule") if chapter_index<=0 else s("chapter_job_desc_%d"%chapter_index),Rect2(40,y(1240),640,38),18)
+	var rules:=button("rules","",Rect2(612,610,84,84),func(): rules_requested.emit(),false,"info")
+	rules.text=s("home_rules")
 
 func _utility(id: String) -> void:
 	match id:
@@ -214,11 +219,22 @@ func _refresh_site() -> void:
 	else:caption=s("site_play_missing_one" if int(job.cost)-state.balance()==1 else "site_play_missing")%(int(job.cost)-state.balance())
 	job_action.text=caption
 	job_action.caption=caption
+	_sync_home_primary()
 	job_action.call_deferred("_update_skin")
 	for label_item in [job_title,job_description]:
 		var pixels: int=28 if label_item==job_title else 21
 		while pixels>18 and face_font.get_multiline_string_size(label_item.text,HORIZONTAL_ALIGNMENT_CENTER,label_item.size.x,pixels).y>label_item.size.y:pixels-=1
 		label_item.add_theme_font_size_override("font_size",pixels)
+
+func _sync_home_primary() -> void:
+	var can_build: bool=selected_site==state.built and selected_site<state.settings.jobs.size() and state.balance()>=int(state.settings.jobs[selected_site].cost)
+	job_action.primary=can_build
+	job_action.shape="pill" if can_build else "plate"
+	job_action._update_skin()
+	if controls.has("play"):
+		controls.play.primary=not can_build
+		controls.play.shape="plate" if can_build else "pill"
+		controls.play._update_skin()
 
 func _activate_site() -> void:
 	if selected_site<state.built:collection_requested.emit()
@@ -252,29 +268,47 @@ func _shop() -> void:
 	plate(Rect2(30,116,660,86))
 	label(s("shop_optional"),Rect2(52,124,616,70),22)
 	var tips: Array = products.filter(func(product): return product.get("role","")=="tip")
+	var footer_top: float=tall-294
+	var product_bottom: float=footer_top-130
+	var card_height: float=(product_bottom-224-24)/3
 	for i in tips.size():
-		var product: Dictionary = tips[i]
-		var top: float = 224+i*244
-		plate(Rect2(30,top,660,224))
+		var product: Dictionary=tips[i]
+		var top: float=224+i*(card_height+12)
+		plate(Rect2(30,top,660,card_height))
 		var art:=TextureRect.new()
 		art.texture=load("res://assets/expansion/"+str(product.preview)+".png")
 		art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		art.position=Vector2(46,top+25)
+		art.position=Vector2(46,top+(card_height-170)/2)
 		art.size=Vector2(152,170)
 		art.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		add_child(art)
-		label(s(product.title_key),Rect2(208,top+14,452,42),27)
-		label(s(product.description_key),Rect2(210,top+58,448,60),22)
+		label(s(product.title_key),Rect2(208,top+12,452,42),27)
+		label(s(product.description_key),Rect2(210,top+54,448,60),22)
 		var ready: bool=product.get("available",false) and product.get("content_ready",false) and not str(product.get("localized_price","")).is_empty()
 		var id: String=str(product.id)
 		var caption: String=str(product.localized_price) if ready else s("shop_not_open")
-		var buy:=button("purchase" if i==0 else "purchase_"+id,caption,Rect2(210,top+128,450,82),func(): purchase_requested.emit(id),true)
+		var buy:=button("purchase" if i==0 else "purchase_"+id,caption,Rect2(210,top+card_height-92,450,82),func():purchase_requested.emit(id),true)
 		buy.disabled=not ready
 		buy.call_deferred("_update_skin")
-	restore_label=label(s("shop_no_payment"),Rect2(48,y(1000),624,118),23)
-	button("restore",s("restore_purchases"),Rect2(28,y(1191),320,84),func(): restore_requested.emit()).grab_focus()
-	button("looks",s("shop_looks"),Rect2(372,y(1191),320,84),func(): collection_requested.emit())
+	set_meta("last_product_bottom",product_bottom)
+	var preview_top: float=product_bottom+18
+	plate(Rect2(30,preview_top,660,100))
+	for i in 2:
+		var art:=TextureRect.new()
+		art.texture=BACKS[i]
+		art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.position=Vector2(52+i*70,preview_top+10)
+		art.size=Vector2(60,80)
+		art.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		add_child(art)
+	button("looks",s("shop_looks"),Rect2(216,preview_top+9,456,82),func():collection_requested.emit())
+	restore_label=label(s("shop_no_payment"),Rect2(48,footer_top+8,624,96),23)
+	var restore:=button("restore",s("restore_purchases"),Rect2(110,tall-122,500,82),func():restore_requested.emit())
+	restore.shape="link"
+	restore._update_skin()
+	restore.grab_focus()
 
 func restore_status() -> void:
 	restore_label.text=s("restore_unavailable")

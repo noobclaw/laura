@@ -9,11 +9,15 @@
       "status": "passed"
     },
     {
-      "name": "r2-harbor-footer-first-chapter-rule",
+      "name": "r2-harbor-info-first-chapter-rule",
       "status": "passed"
     },
     {
-      "name": "r2-harbor-footer-chapter-four-rule",
+      "name": "r3-later-building-card-has-own-description",
+      "status": "passed"
+    },
+    {
+      "name": "r2-harbor-info-chapter-four-rule",
       "status": "passed"
     },
     {
@@ -57,11 +61,23 @@
       "status": "passed"
     },
     {
+      "name": "r3-status-line-one-line-all-languages",
+      "status": "passed"
+    },
+    {
+      "name": "r3-chain-value-chip-not-same-word-as-chain",
+      "status": "passed"
+    },
+    {
       "name": "r2-view-tap-uses-wild",
+      "status": "passed"
+    },
+    {
+      "name": "r3-singular-star-text",
       "status": "passed"
     }
   ],
-  "count": 15,
+  "count": 19,
   "date": "2026-11-29",
   "failures": 0,
   "scope": "Chapter 2-4 rule text and harbor footer; isolated save.",

@@ -2,7 +2,7 @@
   {
     "file": "assets/fonts/BayText.ttf",
     "source": "NotoSansSC.ttf",
-    "size": 300180,
+    "size": 302904,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "가",
@@ -15,6 +15,7 @@
       "거",
       "건",
       "게",
+      "견",
       "결",
       "경",
       "계",
@@ -344,13 +345,13 @@
       "히",
       "힌"
     ],
-    "cmap_count": 1016,
+    "cmap_count": 1025,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
     "file": "assets/fonts/BayJP.ttf",
     "source": "NotoSansJP.ttf",
-    "size": 259776,
+    "size": 261732,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "为",
@@ -358,6 +359,7 @@
       "买",
       "亲",
       "仅",
+      "们",
       "农",
       "剧",
       "动",
@@ -431,6 +433,7 @@
       "评",
       "试",
       "语",
+      "说",
       "请",
       "课",
       "败",
@@ -460,6 +463,7 @@
       "间",
       "闹",
       "顶",
+      "项",
       "顺",
       "须",
       "预",
@@ -479,6 +483,7 @@
       "거",
       "건",
       "게",
+      "견",
       "결",
       "경",
       "계",
@@ -808,13 +813,13 @@
       "히",
       "힌"
     ],
-    "cmap_count": 900,
+    "cmap_count": 906,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
     "file": "assets/fonts/BayKR.ttf",
     "source": "NotoSansKR.ttf",
-    "size": 301928,
+    "size": 303816,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "个",
@@ -825,6 +830,7 @@
       "亲",
       "仅",
       "从",
+      "们",
       "你",
       "価",
       "关",
@@ -936,6 +942,7 @@
       "评",
       "试",
       "语",
+      "说",
       "请",
       "课",
       "败",
@@ -969,6 +976,7 @@
       "阳",
       "隠",
       "顶",
+      "项",
       "顺",
       "须",
       "预",
@@ -981,13 +989,13 @@
       "鸥",
       "麼"
     ],
-    "cmap_count": 1191,
+    "cmap_count": 1198,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
     "file": "assets/fonts/BayTC.ttf",
     "source": "NotoSansTC.ttf",
-    "size": 260388,
+    "size": 262364,
     "requested_weight": 600,
     "missing_characters_in_this_face": [
       "为",
@@ -995,6 +1003,7 @@
       "买",
       "亲",
       "仅",
+      "们",
       "価",
       "关",
       "内",
@@ -1087,6 +1096,7 @@
       "评",
       "试",
       "语",
+      "说",
       "请",
       "课",
       "败",
@@ -1113,6 +1123,7 @@
       "闹",
       "隠",
       "顶",
+      "项",
       "顺",
       "须",
       "预",
@@ -1133,6 +1144,7 @@
       "거",
       "건",
       "게",
+      "견",
       "결",
       "경",
       "계",
@@ -1462,7 +1474,7 @@
       "히",
       "힌"
     ],
-    "cmap_count": 883,
+    "cmap_count": 889,
     "note": "Subset/renamed OFL font. Locale-specific primary with bundled fallback faces covers all current UI; not a full character library."
   },
   {
@@ -1488,6 +1500,6 @@
       "it",
       "pt_BR"
     ],
-    "required_characters": 1355
+    "required_characters": 1365
   }
 ]

@@ -1,0 +1,1067 @@
+{
+  "base": "06d21c7",
+  "checks": [
+    {
+      "name": "zh-390x844-UX01-separate-clickable-buttons-in-panel",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX01-review-support-share-same-font-without-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX01-unpublished-rating-explains-without-link",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX01-unpublished-support-still-opens-support",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX01-published-rating-opens-configured-review-url",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX01-published-support-remains-independent",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX02-one-orange-cta-at-0-stars",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX02-tabs-and-build-cards-retain-positions-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX02-one-orange-cta-after-site-selection-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX02-one-orange-cta-at-1-stars",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX02-tabs-and-build-cards-retain-positions-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX02-one-orange-cta-after-site-selection-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX02-one-orange-cta-at-2-stars",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX02-tabs-and-build-cards-retain-positions-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX02-one-orange-cta-after-site-selection-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX05-rule-details-open-with-readable-font",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX03-one-orange-claim-before-claiming",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX03-real-days-only-no-blank-sixth-row",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX03-four-equal-milestone-cards",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX03-local-reset-label-no-UTC-jargon",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX03-timezone-display-does-not-change-UTC-ledger",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX03-one-orange-daily-game-after-claiming",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX04-free-back-preview-fills-gap-under-products",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX04-restore-is-auxiliary-link-in-safe-panel",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX04-price-button-keeps-room-for-local-prices",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX05-share-key-numbers-repeated-at-normal-size",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX01-separate-clickable-buttons-in-panel",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX01-review-support-share-same-font-without-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX01-unpublished-rating-explains-without-link",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX01-unpublished-support-still-opens-support",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX01-published-rating-opens-configured-review-url",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX01-published-support-remains-independent",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX02-one-orange-cta-at-0-stars",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX02-tabs-and-build-cards-retain-positions-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX02-one-orange-cta-after-site-selection-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX02-one-orange-cta-at-1-stars",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX02-tabs-and-build-cards-retain-positions-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX02-one-orange-cta-after-site-selection-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX02-one-orange-cta-at-2-stars",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX02-tabs-and-build-cards-retain-positions-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX02-one-orange-cta-after-site-selection-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX05-rule-details-open-with-readable-font",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX03-one-orange-claim-before-claiming",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX03-real-days-only-no-blank-sixth-row",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX03-four-equal-milestone-cards",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX03-local-reset-label-no-UTC-jargon",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX03-timezone-display-does-not-change-UTC-ledger",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX03-one-orange-daily-game-after-claiming",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX04-free-back-preview-fills-gap-under-products",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX04-restore-is-auxiliary-link-in-safe-panel",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX04-price-button-keeps-room-for-local-prices",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX05-share-key-numbers-repeated-at-normal-size",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX01-separate-clickable-buttons-in-panel",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX01-review-support-share-same-font-without-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX01-unpublished-rating-explains-without-link",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX01-unpublished-support-still-opens-support",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX01-published-rating-opens-configured-review-url",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX01-published-support-remains-independent",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX02-one-orange-cta-at-0-stars",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX02-tabs-and-build-cards-retain-positions-0",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX02-one-orange-cta-after-site-selection-0",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX02-one-orange-cta-at-1-stars",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX02-tabs-and-build-cards-retain-positions-1",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX02-one-orange-cta-after-site-selection-1",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX02-one-orange-cta-at-2-stars",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX02-tabs-and-build-cards-retain-positions-2",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX02-one-orange-cta-after-site-selection-2",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX05-rule-details-open-with-readable-font",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX03-one-orange-claim-before-claiming",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX03-real-days-only-no-blank-sixth-row",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX03-four-equal-milestone-cards",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX03-local-reset-label-no-UTC-jargon",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX03-timezone-display-does-not-change-UTC-ledger",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX03-one-orange-daily-game-after-claiming",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX04-free-back-preview-fills-gap-under-products",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX04-restore-is-auxiliary-link-in-safe-panel",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX04-price-button-keeps-room-for-local-prices",
+      "status": "passed"
+    },
+    {
+      "name": "fr-390x844-UX05-share-key-numbers-repeated-at-normal-size",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX01-separate-clickable-buttons-in-panel",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX01-review-support-share-same-font-without-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX01-unpublished-rating-explains-without-link",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX01-unpublished-support-still-opens-support",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX01-published-rating-opens-configured-review-url",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX01-published-support-remains-independent",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX02-one-orange-cta-at-0-stars",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX02-tabs-and-build-cards-retain-positions-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX02-one-orange-cta-after-site-selection-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX02-one-orange-cta-at-1-stars",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX02-tabs-and-build-cards-retain-positions-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX02-one-orange-cta-after-site-selection-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX02-one-orange-cta-at-2-stars",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX02-tabs-and-build-cards-retain-positions-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX02-one-orange-cta-after-site-selection-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX05-rule-details-open-with-readable-font",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX03-one-orange-claim-before-claiming",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX03-real-days-only-no-blank-sixth-row",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX03-four-equal-milestone-cards",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX03-local-reset-label-no-UTC-jargon",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX03-timezone-display-does-not-change-UTC-ledger",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX03-one-orange-daily-game-after-claiming",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX04-free-back-preview-fills-gap-under-products",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX04-restore-is-auxiliary-link-in-safe-panel",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX04-price-button-keeps-room-for-local-prices",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX05-share-key-numbers-repeated-at-normal-size",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX01-separate-clickable-buttons-in-panel",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX01-review-support-share-same-font-without-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX01-unpublished-rating-explains-without-link",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX01-unpublished-support-still-opens-support",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX01-published-rating-opens-configured-review-url",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX01-published-support-remains-independent",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX02-one-orange-cta-at-0-stars",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX02-tabs-and-build-cards-retain-positions-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX02-one-orange-cta-after-site-selection-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX02-one-orange-cta-at-1-stars",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX02-tabs-and-build-cards-retain-positions-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX02-one-orange-cta-after-site-selection-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX02-one-orange-cta-at-2-stars",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX02-tabs-and-build-cards-retain-positions-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX02-one-orange-cta-after-site-selection-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX05-rule-details-open-with-readable-font",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX03-one-orange-claim-before-claiming",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX03-real-days-only-no-blank-sixth-row",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX03-four-equal-milestone-cards",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX03-local-reset-label-no-UTC-jargon",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX03-timezone-display-does-not-change-UTC-ledger",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX03-one-orange-daily-game-after-claiming",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX04-free-back-preview-fills-gap-under-products",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX04-restore-is-auxiliary-link-in-safe-panel",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX04-price-button-keeps-room-for-local-prices",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX05-share-key-numbers-repeated-at-normal-size",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX01-separate-clickable-buttons-in-panel",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX01-review-support-share-same-font-without-shrink",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX01-unpublished-rating-explains-without-link",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX01-unpublished-support-still-opens-support",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX01-published-rating-opens-configured-review-url",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX01-published-support-remains-independent",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX02-one-orange-cta-at-0-stars",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX02-tabs-and-build-cards-retain-positions-0",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX02-one-orange-cta-after-site-selection-0",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX02-one-orange-cta-at-1-stars",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX02-tabs-and-build-cards-retain-positions-1",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX02-one-orange-cta-after-site-selection-1",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX02-one-orange-cta-at-2-stars",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX02-tabs-and-build-cards-retain-positions-2",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX02-one-orange-cta-after-site-selection-2",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX05-rule-details-open-with-readable-font",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX03-one-orange-claim-before-claiming",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX03-real-days-only-no-blank-sixth-row",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX03-four-equal-milestone-cards",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX03-local-reset-label-no-UTC-jargon",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX03-timezone-display-does-not-change-UTC-ledger",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX03-one-orange-daily-game-after-claiming",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX04-free-back-preview-fills-gap-under-products",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX04-restore-is-auxiliary-link-in-safe-panel",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX04-price-button-keeps-room-for-local-prices",
+      "status": "passed"
+    },
+    {
+      "name": "fr-720x1280-UX05-share-key-numbers-repeated-at-normal-size",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-zh-review-support-font-26-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-zh_TW-review-support-font-26-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-en-review-support-font-26-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-ja-review-support-font-26-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-ko-review-support-font-26-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-de-review-support-font-26-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-fr-review-support-font-26-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-es-review-support-font-26-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-it-review-support-font-26-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-pt_BR-review-support-font-26-fits",
+      "status": "passed"
+    }
+  ],
+  "count": 166,
+  "external_urls": "intercepted at app dispatch seam; no real store/support navigation from automated tests",
+  "failures": 0,
+  "physical_ios": "not_run",
+  "renderer": "Godot 4.4.1 OpenGL; desktop windows at exact requested sizes; not physical phones",
+  "save": "isolated",
+  "screenshots": [
+    {
+      "file": "zh-390x844-UX01-settings-beta.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX01-rating-beta.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX01-settings-published.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX02-home-0-stars.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX02-home-1-stars.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX02-home-2-stars.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX05-home-rule-details.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX03-calendar-before.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX03-calendar-after.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX04-shop.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX05-share-home.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-AF15-board.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-AF15-result.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-AF15-growth.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX01-settings-beta.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX01-rating-beta.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX01-settings-published.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX02-home-0-stars.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX02-home-1-stars.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX02-home-2-stars.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX05-home-rule-details.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX03-calendar-before.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX03-calendar-after.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX04-shop.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX05-share-home.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-AF15-board.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-AF15-result.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-AF15-growth.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "fr-390x844-UX01-settings-beta.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "fr-390x844-UX01-rating-beta.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "fr-390x844-UX01-settings-published.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "fr-390x844-UX02-home-0-stars.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "fr-390x844-UX02-home-1-stars.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "fr-390x844-UX02-home-2-stars.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "fr-390x844-UX05-home-rule-details.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "fr-390x844-UX03-calendar-before.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "fr-390x844-UX03-calendar-after.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "fr-390x844-UX04-shop.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "fr-390x844-UX05-share-home.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-720x1280-UX01-settings-beta.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX01-rating-beta.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX01-settings-published.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX02-home-0-stars.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX02-home-1-stars.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX02-home-2-stars.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX05-home-rule-details.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX03-calendar-before.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX03-calendar-after.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX04-shop.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX05-share-home.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-AF15-board.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-AF15-result.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-AF15-growth.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX01-settings-beta.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX01-rating-beta.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX01-settings-published.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX02-home-0-stars.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX02-home-1-stars.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX02-home-2-stars.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX05-home-rule-details.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX03-calendar-before.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX03-calendar-after.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX04-shop.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX05-share-home.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-AF15-board.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-AF15-result.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-AF15-growth.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "fr-720x1280-UX01-settings-beta.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "fr-720x1280-UX01-rating-beta.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "fr-720x1280-UX01-settings-published.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "fr-720x1280-UX02-home-0-stars.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "fr-720x1280-UX02-home-1-stars.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "fr-720x1280-UX02-home-2-stars.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "fr-720x1280-UX05-home-rule-details.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "fr-720x1280-UX03-calendar-before.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "fr-720x1280-UX03-calendar-after.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "fr-720x1280-UX04-shop.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "fr-720x1280-UX05-share-home.png",
+      "height": 1280,
+      "width": 720
+    }
+  ]
+}

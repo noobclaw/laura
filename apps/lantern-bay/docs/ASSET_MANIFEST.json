@@ -225,16 +225,16 @@
   },
   {
     "path": "assets/fonts/BayJP.ttf",
-    "bytes": 259776,
-    "sha256": "5c86503644a7d912bdbbd6a134b4f420575aeb2c94a912a27e4ea81b44cc61c6",
+    "bytes": 261732,
+    "sha256": "1ed6ee702ecd057bd1dd558a1813743596f5425eb6676caca9c236465a919e46",
     "source": "Bundled OFL font and license",
     "license": "SIL Open Font License 1.1; bundled OFL notices apply",
     "tool": "fontTools static subset/rename"
   },
   {
     "path": "assets/fonts/BayKR.ttf",
-    "bytes": 301928,
-    "sha256": "5c2754f90bc5b43f6a32ddcf8f19258136b6f000abf09b3fdc861ea43e60b93a",
+    "bytes": 303816,
+    "sha256": "51359884ec4666008393d55cd3ada9e66c141070c0badb831fb808257cf50c36",
     "source": "Bundled OFL font and license",
     "license": "SIL Open Font License 1.1; bundled OFL notices apply",
     "tool": "fontTools static subset/rename"
@@ -242,23 +242,23 @@
   {
     "path": "assets/fonts/BayRanks.ttf",
     "bytes": 22356,
-    "sha256": "8b1779a471c641d1e2db91b4f4802f7786bfc6626685aea047d63fb44397d3fe",
+    "sha256": "4536993ae33dd2ae901114efd9b4461b1be171418710c0d2d1ed4614e971812b",
     "source": "Bundled OFL font and license",
     "license": "SIL Open Font License 1.1; bundled OFL notices apply",
     "tool": "fontTools static subset/rename"
   },
   {
     "path": "assets/fonts/BayTC.ttf",
-    "bytes": 260388,
-    "sha256": "9b2159811bafae94a113c21d111e7b2b5790fde5bd556379ccdd87223051f664",
+    "bytes": 262364,
+    "sha256": "a29d759e98f7088b332a5bffeaa0d13a12faec837a66a27a220711c8930f33e5",
     "source": "Bundled OFL font and license",
     "license": "SIL Open Font License 1.1; bundled OFL notices apply",
     "tool": "fontTools static subset/rename"
   },
   {
     "path": "assets/fonts/BayText.ttf",
-    "bytes": 300180,
-    "sha256": "de342630044cdf4c77f909e0a94e4dbe66017b083171f58d62ff1349ed4572c5",
+    "bytes": 302904,
+    "sha256": "b415b26ccacaf9dcdc929103133325fee8363e9d68cc4265bb92d0bfb8fc9179",
     "source": "Bundled OFL font and license",
     "license": "SIL Open Font License 1.1; bundled OFL notices apply",
     "tool": "fontTools static subset/rename"

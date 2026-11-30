@@ -1,0 +1,13 @@
+{
+  "checks": [
+    {
+      "name": "r3-share-preview-fits-and-leaves-buttons-free",
+      "status": "passed"
+    }
+  ],
+  "count": 1,
+  "date": "2026-11-30",
+  "failures": 0,
+  "scope": "Share preview layout on native (non-web) builds; isolated save.",
+  "version": "0.4.3+claude-r3"
+}

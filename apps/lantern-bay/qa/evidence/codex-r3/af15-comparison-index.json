@@ -1,0 +1,100 @@
+{
+  "date": "2026-11-30",
+  "reference": "Solitaire Grand Harvest",
+  "source_url": "https://www.youtube.com/watch?v=Uo_OvqdmCfI",
+  "publisher": "JesKats Gaming",
+  "source_published": "2021-07-25",
+  "source_kind": "third-party recorded gameplay walkthrough, game build not specified; historical visual sample",
+  "frame_timestamps": [
+    {
+      "scene": "board",
+      "seconds": 28
+    },
+    {
+      "scene": "growth",
+      "seconds": 92
+    },
+    {
+      "scene": "result",
+      "seconds": 84
+    }
+  ],
+  "private_panels": [
+    {
+      "file": "comparison-zh-390x844-board.png",
+      "sha256": "05e084db89eac0db51ba81efdf5562da1ffd9d59b3161ef3bbc57b9d5d8426cd",
+      "own_screenshot": "zh-390x844-AF15-board.png",
+      "own_sha256": "e5dfb82111858676c247a0fb0ec6b9bac5404968973e904b867120742deaf765"
+    },
+    {
+      "file": "comparison-zh-390x844-growth.png",
+      "sha256": "d1576d05dfc8be7ce1477a356e206edae7270bfc981667585edaf3ddd1cd64cd",
+      "own_screenshot": "zh-390x844-AF15-growth.png",
+      "own_sha256": "61e7ead9e058bf4ba4f1f072c7033b87629ca1834c101c89032330e51619e4e0"
+    },
+    {
+      "file": "comparison-zh-390x844-result.png",
+      "sha256": "b64c0bcae6fd31e5dd1105ba0543ffbc334fa7ee17566dd9fe1f0bbb2d46f410",
+      "own_screenshot": "zh-390x844-AF15-result.png",
+      "own_sha256": "e9acdeead12fc12bb7e34df167d327a96cbce47959c6c0d0aa14b37d00913545"
+    },
+    {
+      "file": "comparison-zh-720x1280-board.png",
+      "sha256": "844ec8f451d581c40403fd920919606d84b971a1bb1267d1d7537a784c14f2fc",
+      "own_screenshot": "zh-720x1280-AF15-board.png",
+      "own_sha256": "30094dc0c19ed4825bf191be4628b19ccddeb7bfcf7c7132e627cb6443352b18"
+    },
+    {
+      "file": "comparison-zh-720x1280-growth.png",
+      "sha256": "604465ac105830d5399e276914a29c350d87354340a75f79e0c314b1b71b3692",
+      "own_screenshot": "zh-720x1280-AF15-growth.png",
+      "own_sha256": "d8db252dec2ea7baa3d190af21db4fce5bc6fba1ac2e53e9d308f6d6f0744783"
+    },
+    {
+      "file": "comparison-zh-720x1280-result.png",
+      "sha256": "4af1b334bde51ca9b768fbd19541408b1e0da7fdf53fb4b2ca377a6c1bb07dc2",
+      "own_screenshot": "zh-720x1280-AF15-result.png",
+      "own_sha256": "1a9165369b35bd479c52d94be7b5785f13274eace54405dc3450436df9d6add9"
+    },
+    {
+      "file": "comparison-de-390x844-board.png",
+      "sha256": "c1d07002e1d94379ab96f65a69582f35e7c4c23ae68d00a00bb54a1941634166",
+      "own_screenshot": "de-390x844-AF15-board.png",
+      "own_sha256": "debc92e6b2ce8a2bc9562a8f895368fd376fd6870b048554776a87b9f36cefbe"
+    },
+    {
+      "file": "comparison-de-390x844-growth.png",
+      "sha256": "13c616e92abdbcd2f826e4c0ad1724e3a79e32466ab76cfb81d68778e7d817fd",
+      "own_screenshot": "de-390x844-AF15-growth.png",
+      "own_sha256": "e3c1dc37753abe7eb9f14184a95694ab31c7d91dd504ef337f33d7aa1bc74c48"
+    },
+    {
+      "file": "comparison-de-390x844-result.png",
+      "sha256": "cdf542cb892d14bb4e3d567e2a2a36e8ff17a39de35d411258d2128c8e43c456",
+      "own_screenshot": "de-390x844-AF15-result.png",
+      "own_sha256": "39a2a32c24ec9ec16061233b425f18387befc8e9bc2f27ad9c89f8bc806afbf0"
+    },
+    {
+      "file": "comparison-de-720x1280-board.png",
+      "sha256": "ea944f7e432369d0b8c88eb21a01da304c678b2da7b0cbadf00d0786296b2fb5",
+      "own_screenshot": "de-720x1280-AF15-board.png",
+      "own_sha256": "79e8c50ce22dbdc46b02fbb83ad24215c9c6b83d9b7c3cf37024340d7db8db65"
+    },
+    {
+      "file": "comparison-de-720x1280-growth.png",
+      "sha256": "cd2eded5a8d79b17d2b04f156abbfb02930b1c10f205f50b9646a89307c0b960",
+      "own_screenshot": "de-720x1280-AF15-growth.png",
+      "own_sha256": "6b3517ca644adc41b67c72c4b4fc091f7a75e8ffb39f4e5f816b2647a481184e"
+    },
+    {
+      "file": "comparison-de-720x1280-result.png",
+      "sha256": "cc5a3b1f3e6e01ff28ca9e5ef105d1619e9bbc09e9db34124f7471c41d9407e3",
+      "own_screenshot": "de-720x1280-AF15-result.png",
+      "own_sha256": "820a8162713e86c2eeca9db0adf5e3391dcf47394ada2b765bf327ebc12fcd57"
+    }
+  ],
+  "private_directory": "workspace research/lantern-bay/r3-private-comparison (outside Git repository)",
+  "third_party_frames_in_repository": false,
+  "conclusions": "AF15-COMPARISON-20261130.md",
+  "overall": "已修待複驗"
+}

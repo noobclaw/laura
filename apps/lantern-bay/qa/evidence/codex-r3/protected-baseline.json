@@ -1,0 +1,62 @@
+{
+  "files": [
+    {
+      "path": "code/round_rules.gd",
+      "sha256": "488a5789d13e6c1978f3d9b8d40d8d6a5890378dcff309ff82f7fe0e689f9dd4",
+      "unchanged_from": "06d21c7"
+    },
+    {
+      "path": "code/harbor_progress.gd",
+      "sha256": "235dd79513aeb88cceb12a3ad575f05e958bd6023d9993cf9ce0f74097852d50",
+      "unchanged_from": "06d21c7"
+    },
+    {
+      "path": "code/chapter_progress.gd",
+      "sha256": "bc891b66d6e2e910c5779d08f42c6b2933aaae4dde94a6aa5ce757253f2f63ad",
+      "unchanged_from": "06d21c7"
+    },
+    {
+      "path": "code/daily_log.gd",
+      "sha256": "c1e01cef35b643e656af2441896693a4e90dc3daec42b69896290718579f2e23",
+      "unchanged_from": "06d21c7"
+    },
+    {
+      "path": "code/commerce_gateway.gd",
+      "sha256": "29392548ee826fa71f5f4f4297778c2c12d908d236961606c6d90864d8a9074a",
+      "unchanged_from": "06d21c7"
+    },
+    {
+      "path": "code/review_policy.gd",
+      "sha256": "d22414a5af015c5f9329f93da03ad7319d861e96c78d8831e0966fde70f1b49c",
+      "unchanged_from": "06d21c7"
+    },
+    {
+      "path": "data/journey.json",
+      "sha256": "c6ef0aacff5c89de4206cc6e1e512aabe4b7cf8c28bca0ae0cbdafbaabb4f696",
+      "unchanged_from": "06d21c7"
+    },
+    {
+      "path": "data/daily.json",
+      "sha256": "5373be138b2436df3dca25a160e44fb6c86be17d58b3e95fe94ea62635536156",
+      "unchanged_from": "06d21c7"
+    },
+    {
+      "path": "data/shapes.json",
+      "sha256": "84b1401e834e59cea04b08a84e000f88b0353487d2419baa254abbc232c73728",
+      "unchanged_from": "06d21c7"
+    },
+    {
+      "path": "data/harbor.json",
+      "sha256": "ed4f5834ff66f2c1b911e52ad29f49a140df036a4ec63635d1ce4c69f237fc57",
+      "unchanged_from": "06d21c7"
+    },
+    {
+      "path": "data/store.json",
+      "sha256": "0e4683d462689a6b20fd6d7c0adb7095f5f60b54625caabbdd5882dc4b82c1fd",
+      "unchanged_from": "06d21c7"
+    }
+  ],
+  "all_existing_translation_values_unchanged": true,
+  "claude_share_image_block_unchanged": true,
+  "claude_fit_line_hud_and_review_policy_functions_unchanged": true
+}

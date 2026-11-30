@@ -30,6 +30,7 @@ var daily_result: Dictionary = {}
 var ambient: Control
 var celebration: Control
 var settings_origin: String = "board"
+var external_link_handler: Callable
 var calendar_origin: String = "harbor"
 var share_origin: String = "harbor"
 var share_busy: bool = false
@@ -905,13 +906,13 @@ func _select_language(code: String) -> void:
 
 func _settings() -> void:
 	if screen_mode not in ["settings","language"]: settings_origin = screen_mode
-	var panel: Control=_panel(s("settings"),1120)
+	var panel: Control=_panel(s("settings"),1200)
 	screen_mode = "settings"
-	_button(s("language"),Rect2(58,96,516,82),_language,panel)
+	_button(s("language"),Rect2(58,90,516,82),_language,panel)
 	var list: Array=["music","sound","motion","haptics","reduce_flash","peek","empty"]
 	for i in list.size():
 		var key: String=list[i]
-		_button(s(key)+"  /  "+s("on" if profile.get(key,false) else "off"),Rect2(58,192+i*94,516,82),func():
+		_button(s(key)+"  /  "+s("on" if profile.get(key,false) else "off"),Rect2(58,182+i*86,516,82),func():
 			profile[key]=not profile.get(key,false)
 			if key=="music":
 				if profile.music and not application_in_background: music_player.play()
@@ -921,11 +922,12 @@ func _settings() -> void:
 			_save()
 			_refresh()
 			_settings(),panel)
-	_button(s("help"),Rect2(58,866,245,82),_help,panel)
-	_button(s("share"),Rect2(329,866,245,82),_share,panel)
-	_button(s("feedback"),Rect2(58,962,245,82),_feedback,panel)
-	_button(s("dismiss"),Rect2(329,962,245,82),_return_settings_origin,panel,true).grab_focus()
-	_label(s("version"),Rect2(30,1062,572,32),16,UI_SUBTLE,panel)
+	_button(s("help"),Rect2(58,792,245,82),_help,panel)
+	_button(s("share"),Rect2(329,792,245,82),_share,panel).name="ShareButton"
+	_button(s("review_action"),Rect2(58,890,245,82),_feedback,panel).name="ReviewButton"
+	_button(s("support_action"),Rect2(329,890,245,82),_support,panel).name="SupportButton"
+	_button(s("dismiss"),Rect2(58,992,516,82),_return_settings_origin,panel,true).grab_focus()
+	_label(s("version"),Rect2(30,1112,572,40),20,UI_SUBTLE,panel)
 
 func _return_settings_origin() -> void:
 	var destination: String = settings_origin
@@ -1081,11 +1083,19 @@ func _open_harbor_screen(mode: String) -> void:
 	screen.daily_requested.connect(_daily_calendar)
 	screen.share_requested.connect(_share)
 	screen.chapter_requested.connect(_select_chapter)
+	screen.rules_requested.connect(_home_rules)
 	modal = screen
 	painted.add_child(screen)
 	table_picture.hide()
 	tabletop.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_save()
+
+func _home_rules() -> void:
+	var panel:=_panel(s("home_rules"),430)
+	screen_mode="home_rules"
+	var explanation:=_label(s("star_rule") if selected_chapter==0 else s("chapter_job_desc_%d"%selected_chapter),Rect2(44,106,544,190),26,UI_TEXT,panel)
+	explanation.size=Vector2(544,190)
+	_button(s("dismiss"),Rect2(90,322,452,82),_harbor,panel,true).grab_focus()
 
 func _build_site(expected: int) -> void:
 	if not _chapter_state(selected_chapter).build(expected): return
@@ -1233,7 +1243,7 @@ func _share_prepared(path: String) -> void:
 	if OS.has_feature("web") and not path.is_empty():
 		web_share=preload("res://code/web_share.gd").new()
 		web_share.closed.connect(_share_cleanup)
-		web_share.present(FileAccess.get_file_as_bytes(path),words.get(profile.language,words.zh))
+		web_share.present(FileAccess.get_file_as_bytes(path),words.get(profile.language,words.zh),_share_summary())
 		return
 	var panel: Control=_panel(s("share"),1050)
 	screen_mode="share"
@@ -1248,7 +1258,10 @@ func _share_prepared(path: String) -> void:
 		picture.position=Vector2(105,100)
 		picture.size=Vector2(422,528)
 		panel.add_child(picture)
-	share_status=_label(s("share_ready") if not path.is_empty() else s("share_failed"),Rect2(40,646,552,100),23,UI_TEXT,panel)
+	var summary:=_label(_share_summary(),Rect2(40,640,552,64),28,UI_TEXT,panel)
+	summary.size=Vector2(552,64)
+	summary.name="ShareSummary"
+	share_status=_label(s("share_ready") if not path.is_empty() else s("share_failed"),Rect2(40,710,552,58),23,UI_TEXT,panel)
 	var native_ready: bool=Engine.has_singleton("SharePlugin") or Engine.has_singleton("LanternNative")
 	var action: Button=_button(s("share_send") if OS.get_name()=="iOS" else s("share_save"),Rect2(60,780,512,82),_send_share,panel,true)
 	action.disabled=path.is_empty() or (OS.get_name()=="iOS" and not native_ready)
@@ -1318,13 +1331,26 @@ func _return_share() -> void:
 		_settings()
 	elif logic.outcome!=0:_ending()
 
+func _share_summary() -> String:
+	if not is_instance_valid(share_exporter):return ""
+	var stats: Dictionary=share_exporter.stats
+	if stats.get("kind","")=="harbor":return s("share_summary_harbor")%[stats.wins,stats.buildings]
+	return s("share_summary_round")%[stats.score,stats.longest]
+
+func _open_external_link(url: String) -> void:
+	if external_link_handler.is_valid():external_link_handler.call(url)
+	else:OS.shell_open(url)
+
+func _support() -> void:
+	_open_external_link("https://256btc.com/support/")
+
 func _feedback() -> void:
 	var url: String=str(commerce.settings.get("review_url",""))
 	if bool(commerce.settings.get("store_public",false)) and url.begins_with("https://apps.apple.com/"):
-		OS.shell_open(url)
+		_open_external_link(url)
 		return
 	var origin: String=screen_mode
-	var panel: Control=_panel(s("feedback"),490)
+	var panel: Control=_panel(s("review_action"),490)
 	screen_mode="feedback"
 	var explanation: Label=_label(s("review_preview"),Rect2(44,110,544,220),24,UI_TEXT,panel)
 	explanation.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART

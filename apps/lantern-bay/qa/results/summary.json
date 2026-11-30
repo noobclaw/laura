@@ -93,7 +93,7 @@
       "suite": "validate_claude_r2",
       "status": "passed",
       "exit_code": 0,
-      "assertions": 15,
+      "assertions": 19,
       "failures": 0,
       "report": "claude-r2-report.json"
     },
@@ -112,9 +112,25 @@
       "assertions": 33,
       "failures": 0,
       "report": "navigation-report.json"
+    },
+    {
+      "suite": "validate_claude_r3",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 1,
+      "failures": 0,
+      "report": "claude-r3-report.json"
+    },
+    {
+      "suite": "validate_codex_r3",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 166,
+      "failures": 0,
+      "report": "codex-r3-report.json"
     }
   ],
-  "assertions_passed": 787,
+  "assertions_passed": 958,
   "all_suites_passed": true,
   "physical_phone_test": "not_run",
   "native_language_review": "not_run"

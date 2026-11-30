@@ -253,7 +253,14 @@
     "chapter_job_desc_2_2": "贝壳在这里变成风铃和挂饰。",
     "chapter_job_desc_3_0": "在水边缝出崭新的彩帆。",
     "chapter_job_desc_3_1": "海风让老磨坊重新转起来。",
-    "chapter_job_desc_3_2": "小船启航，在浪上学第一课。"
+    "chapter_job_desc_3_2": "小船启航，在浪上学第一课。",
+    "review_action": "给我们评分",
+    "support_action": "意见反馈",
+    "home_rules": "建设说明",
+    "daily_rule_local": "每天一枚贝壳，赢每日牌局收集连胜装饰。每天 %s 更新（本地时间）。",
+    "daily_milestone_day": "第 %d 天",
+    "share_summary_harbor": "通关 %d 站 · 建设 %d 项",
+    "share_summary_round": "得分 %d · 最长连消 %d"
   },
   "zh_TW": {
     "title": "燈灣接龍",
@@ -509,7 +516,14 @@
     "chapter_job_desc_2_2": "貝殼在這裡變成風鈴和掛飾。",
     "chapter_job_desc_3_0": "在水邊縫出嶄新的彩帆。",
     "chapter_job_desc_3_1": "海風讓老磨坊重新轉起來。",
-    "chapter_job_desc_3_2": "小船啟航，在浪上學第一課。"
+    "chapter_job_desc_3_2": "小船啟航，在浪上學第一課。",
+    "review_action": "給我們評分",
+    "support_action": "意見回饋",
+    "home_rules": "建設說明",
+    "daily_rule_local": "每天一枚貝殼，贏每日牌局收集連勝裝飾。每天 %s 更新（本地時間）。",
+    "daily_milestone_day": "第 %d 天",
+    "share_summary_harbor": "通關 %d 站 · 建設 %d 項",
+    "share_summary_round": "得分 %d · 最長連消 %d"
   },
   "en": {
     "title": "LANTERN BAY",
@@ -765,7 +779,14 @@
     "chapter_job_desc_2_2": "Where shells become chimes and charms.",
     "chapter_job_desc_3_0": "Bright new sails stitched right by the water.",
     "chapter_job_desc_3_1": "Sea breeze turning the old mill again.",
-    "chapter_job_desc_3_2": "Little boats and first lessons on the waves."
+    "chapter_job_desc_3_2": "Little boats and first lessons on the waves.",
+    "review_action": "Rate us",
+    "support_action": "Feedback",
+    "home_rules": "Building guide",
+    "daily_rule_local": "A shell each day. Daily wins earn streak decorations. Refreshes at %s local time.",
+    "daily_milestone_day": "Day %d",
+    "share_summary_harbor": "Stops: %d · Buildings: %d",
+    "share_summary_round": "Score %d · Best chain %d"
   },
   "ja": {
     "title": "ランタンベイ",
@@ -1021,7 +1042,14 @@
     "chapter_job_desc_2_2": "貝がらが風鈴やお守りに変わる工房。",
     "chapter_job_desc_3_0": "水辺で新しい帆を縫い上げよう。",
     "chapter_job_desc_3_1": "海風で古い風車がまた回りだす。",
-    "chapter_job_desc_3_2": "小さな船で、波の上の初めてのレッスン。"
+    "chapter_job_desc_3_2": "小さな船で、波の上の初めてのレッスン。",
+    "review_action": "評価する",
+    "support_action": "ご意見",
+    "home_rules": "建設ガイド",
+    "daily_rule_local": "毎日、貝を1個。デイリー勝利で連勝の飾り。毎日%s更新（現地時間）。",
+    "daily_milestone_day": "%d日目",
+    "share_summary_harbor": "%d駅クリア · 建設%d件",
+    "share_summary_round": "得点 %d · 最長連続 %d"
   },
   "ko": {
     "title": "랜턴 베이",
@@ -1277,7 +1305,14 @@
     "chapter_job_desc_2_2": "조개껍데기가 풍경과 장식이 되는 곳.",
     "chapter_job_desc_3_0": "물가에서 새 돛을 꿰매요.",
     "chapter_job_desc_3_1": "바닷바람에 낡은 풍차가 다시 돌아요.",
-    "chapter_job_desc_3_2": "작은 배로 파도 위 첫 수업을 해요."
+    "chapter_job_desc_3_2": "작은 배로 파도 위 첫 수업을 해요.",
+    "review_action": "평가하기",
+    "support_action": "의견 보내기",
+    "home_rules": "건설 안내",
+    "daily_rule_local": "매일 조개 1개. 일일 승리로 연승 장식을 모아요. 현지 시간 %s에 갱신.",
+    "daily_milestone_day": "%d일째",
+    "share_summary_harbor": "%d개 항구 완료 · 건설 %d개",
+    "share_summary_round": "점수 %d · 최고 연속 %d"
   },
   "de": {
     "title": "LANTERN BAY",
@@ -1533,7 +1568,14 @@
     "chapter_job_desc_2_2": "Hier werden Muscheln zu Windspielen und Anhängern.",
     "chapter_job_desc_3_0": "Neue Segel, direkt am Wasser genäht.",
     "chapter_job_desc_3_1": "Die Meeresbrise dreht die alte Mühle wieder.",
-    "chapter_job_desc_3_2": "Kleine Boote und erste Stunden auf den Wellen."
+    "chapter_job_desc_3_2": "Kleine Boote und erste Stunden auf den Wellen.",
+    "review_action": "Bewerten",
+    "support_action": "Feedback",
+    "home_rules": "Bauhinweise",
+    "daily_rule_local": "Täglich eine Muschel. Tagessiege bringen Serien-Deko. Wechsel um %s Ortszeit.",
+    "daily_milestone_day": "Tag %d",
+    "share_summary_harbor": "Ziele: %d · Bauten: %d",
+    "share_summary_round": "Punkte %d · Beste Serie %d"
   },
   "fr": {
     "title": "LANTERN BAY",
@@ -1789,7 +1831,14 @@
     "chapter_job_desc_2_2": "Ici, les coquillages deviennent carillons et breloques.",
     "chapter_job_desc_3_0": "De nouvelles voiles cousues au bord de l'eau.",
     "chapter_job_desc_3_1": "La brise marine fait de nouveau tourner le vieux moulin.",
-    "chapter_job_desc_3_2": "Petits bateaux et premières leçons sur les vagues."
+    "chapter_job_desc_3_2": "Petits bateaux et premières leçons sur les vagues.",
+    "review_action": "Noter le jeu",
+    "support_action": "Votre avis",
+    "home_rules": "Guide du port",
+    "daily_rule_local": "Une coquille par jour. Les victoires offrent des décors. Renouvellement à %s, heure locale.",
+    "daily_milestone_day": "Jour %d",
+    "share_summary_harbor": "Étapes : %d · Bâtiments : %d",
+    "share_summary_round": "Score %d · Meilleure série %d"
   },
   "es": {
     "title": "LANTERN BAY",
@@ -2045,7 +2094,14 @@
     "chapter_job_desc_2_2": "Aquí las conchas se vuelven campanillas y colgantes.",
     "chapter_job_desc_3_0": "Velas nuevas cosidas junto al agua.",
     "chapter_job_desc_3_1": "La brisa del mar vuelve a mover el viejo molino.",
-    "chapter_job_desc_3_2": "Barquitos y primeras clases sobre las olas."
+    "chapter_job_desc_3_2": "Barquitos y primeras clases sobre las olas.",
+    "review_action": "Valóranos",
+    "support_action": "Comentarios",
+    "home_rules": "Guía del puerto",
+    "daily_rule_local": "Una concha diaria. Las victorias dan adornos de racha. Se renueva a las %s, hora local.",
+    "daily_milestone_day": "Día %d",
+    "share_summary_harbor": "Etapas: %d · Edificios: %d",
+    "share_summary_round": "Puntos %d · Mejor racha %d"
   },
   "it": {
     "title": "LANTERN BAY",
@@ -2301,7 +2357,14 @@
     "chapter_job_desc_2_2": "Qui le conchiglie diventano campanelle e ciondoli.",
     "chapter_job_desc_3_0": "Vele nuove cucite in riva al mare.",
     "chapter_job_desc_3_1": "La brezza marina fa girare di nuovo il vecchio mulino.",
-    "chapter_job_desc_3_2": "Piccole barche e prime lezioni sulle onde."
+    "chapter_job_desc_3_2": "Piccole barche e prime lezioni sulle onde.",
+    "review_action": "Valutaci",
+    "support_action": "Commenti",
+    "home_rules": "Guida al porto",
+    "daily_rule_local": "Una conchiglia al giorno. Le vittorie danno decori. Si rinnova alle %s, ora locale.",
+    "daily_milestone_day": "Giorno %d",
+    "share_summary_harbor": "Tappe: %d · Edifici: %d",
+    "share_summary_round": "Punti %d · Serie migliore %d"
   },
   "pt_BR": {
     "title": "LANTERN BAY",
@@ -2557,6 +2620,13 @@
     "chapter_job_desc_2_2": "Aqui as conchas viram sinos de vento e pingentes.",
     "chapter_job_desc_3_0": "Velas novas costuradas à beira d'água.",
     "chapter_job_desc_3_1": "A brisa do mar faz o velho moinho girar de novo.",
-    "chapter_job_desc_3_2": "Barquinhos e primeiras aulas sobre as ondas."
+    "chapter_job_desc_3_2": "Barquinhos e primeiras aulas sobre as ondas.",
+    "review_action": "Avalie-nos",
+    "support_action": "Sua opinião",
+    "home_rules": "Guia do porto",
+    "daily_rule_local": "Uma concha por dia. Vitórias dão enfeites de sequência. Renova às %s, horário local.",
+    "daily_milestone_day": "Dia %d",
+    "share_summary_harbor": "Etapas: %d · Construções: %d",
+    "share_summary_round": "Pontos %d · Melhor sequência %d"
   }
 }

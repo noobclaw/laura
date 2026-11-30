@@ -2,6 +2,7 @@ extends Button
 
 const PORCELAIN = preload("res://code/porcelain.gdshader")
 var primary: bool=false
+var selected: bool=false
 var face_font: Font
 var caption: String=""
 var symbol: String=""
@@ -27,7 +28,7 @@ func _update_skin() -> void:
 	var finish: ShaderMaterial=surface.material
 	finish.set_shader_parameter("extent",surface.size)
 	finish.set_shader_parameter("radius",surface.size.y*.5 if shape in ["circle","pill"] else 18.0)
-	finish.set_shader_parameter("clay",Color("f6805b") if primary else Color("f9edcf"))
+	finish.set_shader_parameter("clay",Color("f6805b") if primary else (Color("376c70") if selected else Color("f9edcf")))
 	finish.set_shader_parameter("pressed",1.0 if is_pressed() else 0.0)
 	finish.set_shader_parameter("hover",1.0 if is_hovered() else 0.0)
 	finish.set_shader_parameter("opacity",.48 if disabled else 1.0)
@@ -39,6 +40,10 @@ func line(points: Array, color: Color, width: float=4) -> void:
 
 func _draw_icon(c: Vector2, color: Color) -> void:
 	match symbol:
+		"info":
+			draw_arc(c,20,0,TAU,48,color,3,true)
+			draw_circle(c+Vector2(0,-10),2.5,color)
+			line([c+Vector2(0,-1),c+Vector2(0,12)],color,3)
 		"back": line([c+Vector2(8,-15),c+Vector2(-7,0),c+Vector2(8,15)],color,5)
 		"gear":
 			var outline:=PackedVector2Array()
@@ -69,7 +74,7 @@ func _draw_icon(c: Vector2, color: Color) -> void:
 func _draw() -> void:
 	if face_font==null: return
 	var offset: float=2.5 if is_pressed() else 0
-	var color:=Color("fff9df") if primary else Color("1d5260")
+	var color:=Color("fff9df") if primary or selected else Color("1d5260")
 	if disabled: color.a=.45
 	if not symbol.is_empty(): _draw_icon(Vector2(size.x/2,size.x/2-2+offset),color)
 	if not caption.is_empty():
