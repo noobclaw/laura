@@ -39,11 +39,11 @@ Spindle plays MP3, AAC/M4A, ALAC, FLAC, WAV and AIFF. Synology and QNAP are trad
 # locale: (name, subtitle, keywords, promotional text, description or None for EN_DESC)
 LOCALES = {
     "en-US": ("Spindle: NAS Music Player", "NAS, WebDAV & offline music",
-              "nas,webdav,smb,flac,music player,offline,server,nextcloud,qnap,library,lossless,stream,home",
+              "nas,webdav,smb,flac,music player,offline,server,private cloud,home server,library,lossless,stream",
               "Your own music, from your own server, on a shelf that looks like records. No account, no subscription, no data collected.",
               None),
     "zh-Hant": ("Spindle：NAS 音樂播放器", "NAS、WebDAV 與離線音樂",
-                "NAS,WebDAV,SMB,FLAC,音樂播放器,離線,伺服器,無損,串流,曲庫,家用伺服器,私有雲,Nextcloud,QNAP",
+                "NAS,WebDAV,SMB,FLAC,音樂播放器,離線,伺服器,無損,串流,曲庫,家用伺服器,私有雲,黑膠",
                 "你自己的音樂，從你自己的伺服器，排成一整排唱片。不用帳號、不用訂閱、不收集任何資料。",
                 """Spindle 播放你存在 NAS 或伺服器上的音樂，並把它們重新排成一整排唱片。
 
@@ -79,7 +79,7 @@ Pro：來源、播放清單、離線歌曲無限，外加會慢慢淡出的睡�
 
 支援 MP3、AAC/M4A、ALAC、FLAC、WAV、AIFF。Synology 與 QNAP 為其各自擁有者的商標，Spindle 與其無關聯。"""),
     "zh-Hans": ("Spindle：NAS 音乐播放器", "NAS、WebDAV 与离线音乐",
-                "NAS,WebDAV,SMB,FLAC,音乐播放器,离线,服务器,无损,串流,曲库,家用服务器,私有云,Nextcloud,QNAP",
+                "NAS,WebDAV,SMB,FLAC,音乐播放器,离线,服务器,无损,串流,曲库,家用服务器,私有云,黑胶",
                 "你自己的音乐，来自你自己的服务器，排成一整排唱片。不用账号、不用订阅、不收集任何数据。",
                 """Spindle 播放你存在 NAS 或服务器上的音乐，并把它们重新排成一整排唱片。
 
@@ -115,7 +115,7 @@ Pro：来源、播放列表、离线歌曲无限，外加会慢慢淡出的睡�
 
 支持 MP3、AAC/M4A、ALAC、FLAC、WAV、AIFF。Synology 与 QNAP 为其各自所有者的商标，Spindle 与其无关联。"""),
     "ja": ("Spindle：NAS 音楽プレーヤー", "NAS・WebDAV・オフライン再生",
-           "NAS,WebDAV,SMB,FLAC,音楽プレーヤー,オフライン,サーバー,ハイレゾ,ロスレス,ライブラリ,Nextcloud,QNAP",
+           "NAS,WebDAV,SMB,FLAC,音楽プレーヤー,オフライン,サーバー,ハイレゾ,ロスレス,ライブラリ,ホームサーバー,レコード",
            "自分の音楽を、自分のサーバーから、レコード棚のように。アカウント不要、サブスクなし、データ収集なし。",
            """Spindle は NAS やサーバーに保存した音楽を再生し、もう一度レコード棚のように並べます。
 
@@ -151,7 +151,7 @@ Pro：ソース・プレイリスト・オフライン曲が無制限、ゆっ�
 
 MP3、AAC/M4A、ALAC、FLAC、WAV、AIFF に対応。Synology と QNAP は各社の商標であり、Spindle とは無関係です。"""),
     "ko": ("Spindle: NAS 음악 플레이어", "NAS, WebDAV, 오프라인 음악",
-           "NAS,WebDAV,SMB,FLAC,음악플레이어,오프라인,서버,무손실,스트리밍,라이브러리,Nextcloud,QNAP,홈서버",
+           "NAS,WebDAV,SMB,FLAC,음악플레이어,오프라인,서버,무손실,스트리밍,라이브러리,홈서버,개인클라우드",
            "내 음악을, 내 서버에서, 레코드 선반처럼. 계정도 구독도 데이터 수집도 없습니다.",
            """Spindle은 NAS나 서버에 보관한 음악을 재생하고, 다시 레코드 선반처럼 보여 줍니다.
 
@@ -187,7 +187,7 @@ Pro: 소스, 재생목록, 오프라인 노래 무제한, 서서히 줄어드는
 
 MP3, AAC/M4A, ALAC, FLAC, WAV, AIFF 재생. Synology와 QNAP은 각 소유자의 상표이며 Spindle과 무관합니다."""),
     "de-DE": ("Spindle: NAS-Musikplayer", "NAS, WebDAV & Offline-Musik",
-              "nas,webdav,smb,flac,musikplayer,offline,server,nextcloud,qnap,mediathek,lossless,streaming",
+              "nas,webdav,smb,flac,musikplayer,offline,server,heimserver,private cloud,mediathek,lossless,streaming",
               "Deine Musik, von deinem eigenen Server, auf einem Regal voller Platten. Kein Konto, kein Abo, keine Datensammlung.",
               """Spindle spielt die Musik, die du auf deinem NAS oder Server hast – und stellt sie wieder wie Platten ins Regal.
 
@@ -223,7 +223,7 @@ Pro: unbegrenzt Quellen, Playlists und Offline-Titel, dazu ein Schlaftimer mit s
 
 Spielt MP3, AAC/M4A, ALAC, FLAC, WAV und AIFF. Synology und QNAP sind Marken ihrer Inhaber; Spindle steht in keiner Verbindung zu ihnen."""),
     "fr-FR": ("Spindle : lecteur NAS", "NAS, WebDAV, écoute hors ligne",
-              "nas,webdav,smb,flac,lecteur,musique,hors ligne,serveur,nextcloud,qnap,bibliothèque,lossless",
+              "nas,webdav,smb,flac,lecteur,musique,hors ligne,serveur,cloud privé,bibliothèque,lossless,vinyle",
               "Votre musique, depuis votre propre serveur, rangée comme des vinyles. Sans compte, sans abonnement, sans collecte de données.",
               """Spindle lit la musique que vous gardez sur votre NAS ou votre serveur – et la range à nouveau comme une étagère de vinyles.
 
@@ -259,7 +259,7 @@ Pro : sources, playlists et titres hors ligne illimités, plus une minuterie de 
 
 Lit MP3, AAC/M4A, ALAC, FLAC, WAV et AIFF. Synology et QNAP sont des marques de leurs propriétaires ; Spindle n’y est pas affilié."""),
     "es-ES": ("Spindle: reproductor NAS", "NAS, WebDAV y música offline",
-              "nas,webdav,smb,flac,reproductor,música,offline,servidor,nextcloud,qnap,biblioteca,sin pérdida",
+              "nas,webdav,smb,flac,reproductor,música,offline,servidor,nube privada,biblioteca,sin pérdida",
               "Tu propia música, desde tu propio servidor, en una estantería de vinilos. Sin cuenta, sin suscripción, sin recopilar datos.",
               """Spindle reproduce la música que guardas en tu NAS o servidor, y la vuelve a ordenar como una estantería de vinilos.
 
@@ -295,7 +295,7 @@ Pro: fuentes, listas y canciones offline ilimitadas, y temporizador de sueño co
 
 Reproduce MP3, AAC/M4A, ALAC, FLAC, WAV y AIFF. Synology y QNAP son marcas de sus propietarios; Spindle no está afiliado a ellas."""),
     "pt-BR": ("Spindle: player de música NAS", "NAS, WebDAV e música offline",
-              "nas,webdav,smb,flac,player,música,offline,servidor,nextcloud,qnap,biblioteca,sem perdas",
+              "nas,webdav,smb,flac,player,música,offline,servidor,nuvem privada,biblioteca,sem perdas,vinil",
               "Sua própria música, do seu próprio servidor, numa estante de discos. Sem conta, sem assinatura, sem coleta de dados.",
               """O Spindle toca a música que você guarda no seu NAS ou servidor, e a organiza de novo como uma estante de discos.
 
@@ -331,7 +331,7 @@ Pro: fontes, playlists e músicas offline ilimitadas, mais timer de sono com fad
 
 Toca MP3, AAC/M4A, ALAC, FLAC, WAV e AIFF. Synology e QNAP são marcas de seus proprietários; o Spindle não tem afiliação com elas."""),
     "it": ("Spindle: lettore musicale NAS", "NAS, WebDAV e musica offline",
-           "nas,webdav,smb,flac,lettore,musica,offline,server,nextcloud,qnap,libreria,lossless,streaming",
+           "nas,webdav,smb,flac,lettore,musica,offline,server,cloud privato,libreria,lossless,streaming",
            "La tua musica, dal tuo server, su uno scaffale di dischi. Nessun account, nessun abbonamento, nessuna raccolta di dati.",
            """Spindle riproduce la musica che tieni sul tuo NAS o server, e la rimette in ordine come uno scaffale di dischi.
 
@@ -375,8 +375,9 @@ REVIEW_NOTES = ("No account or server is needed to test. On first launch the Dem
                 "by the app itself (no third-party content); every playback feature works with it: queue, shuffle, lock screen, "
                 "offline download, playlists and share cards. To test a server, any WebDAV address can be added with the "
                 "'WebDAV server' button at the top of the home screen (or Sources > Add a Source). Spindle Pro is a one-time "
-                "non-consumable purchase submitted with this version: Settings > Spindle Pro, or adding a second source, opens "
-                "the paywall with Restore Purchases. Local Network permission is requested only when the user adds a server on "
+                "non-consumable purchase submitted with this version. To see the paywall without a NAS: Settings (gear on the "
+                "home screen) > Spindle Pro opens it directly, with Restore Purchases; or add one folder from Files (On My iPhone) "
+                "and then try to add a second source (the demo shelf does not count). Local Network permission is requested only when the user adds a server on "
                 "their home network. Photo Library 'add only' is used only to save a share card. The app collects no data and "
                 "has no server; privacy policy: https://256btc.com/privacy/spindle/ . A screen recording of the full flow is attached.")
 
@@ -390,5 +391,5 @@ if __name__ == "__main__":
         assert len(kw) <= 100, (loc, "keywords", len(kw))
         assert len(promo) <= 170, (loc, "promo", len(promo))
         assert len(desc or EN_DESC) <= 4000, (loc, "description", len(desc or EN_DESC))
-        assert not any(t in (name + sub + kw).lower() for t in ("synology", "群暉", "群晖", "시놀로지", "シノロジー")), (loc, "trademark in name/subtitle/keywords")
+        assert not any(t in (name + sub + kw).lower() for t in ("synology", "群暉", "群晖", "시놀로지", "シノロジー", "qnap", "威聯通", "威联通", "큐냅", "nextcloud", "plex")), (loc, "trademark in name/subtitle/keywords")
         print(f"{loc:8} name {len(name):2} sub {len(sub):2} kw {len(kw):3} promo {len(promo):3} desc {len(desc or EN_DESC)}")

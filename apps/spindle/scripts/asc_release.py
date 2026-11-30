@@ -80,6 +80,12 @@ def editable(items, key="appStoreState"):
 
 
 def meta(app_id):
+    for folder in set(SHOT_DIRS.values()):   # never delete store screenshots unless the new ones are here
+        d = os.path.join(STORE, "screenshots", folder)
+        if not os.path.isdir(d) or not [f for f in os.listdir(d) if f.endswith(".jpg")]:
+            raise SystemExit("missing store screenshots in " + d + " (run scripts/store_shots.py and commit)")
+    if not os.path.exists(os.path.join(STORE, "review", "spindle-tour.mp4")):
+        raise SystemExit("missing store/review/spindle-tour.mp4 (the review notes promise a recording)")
     # Reference app of the same account (for age rating + review contact).
     ref = None
     for a in all_pages("/v1/apps?limit=50"):
