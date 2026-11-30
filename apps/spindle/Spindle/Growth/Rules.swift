@@ -71,7 +71,7 @@ final class ReviewTracker {
 
 enum AppInfo {
     /// Filled in once App Store Connect assigns the ID; until then "Rate" uses the system prompt.
-    static let appStoreID: String? = nil
+    static let appStoreID: String? = "6840793076"
     static let privacyURL = URL(string: "https://256btc.com/privacy/spindle/")!
     /// The privacy page in the language the app is showing (the page has all 10 app languages).
     static func privacyURL(language: String) -> URL {

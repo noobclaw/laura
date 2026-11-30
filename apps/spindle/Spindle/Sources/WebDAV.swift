@@ -55,6 +55,12 @@ enum SourceError: Error, Equatable, LocalizedError {
         if let e = error as? SourceError { return e }
         let ns = error as NSError
         guard ns.domain == NSURLErrorDomain else { return .other(ns.localizedDescription) }
+        // A blocked local-network request arrives as "not connected to the internet"; the path
+        // description in userInfo is what tells the two apart, so check it before the offline case.
+        if ns.code == NSURLErrorNotConnectedToInternet,
+           String(describing: ns.userInfo).localizedCaseInsensitiveContains("local network") {
+            return .localNetworkDenied
+        }
         switch ns.code {
         case NSURLErrorTimedOut, NSURLErrorCannotConnectToHost, NSURLErrorCannotFindHost: return .timeout
         case NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost, NSURLErrorDataNotAllowed: return .offline
@@ -64,8 +70,6 @@ enum SourceError: Error, Equatable, LocalizedError {
         case NSURLErrorBadURL, NSURLErrorUnsupportedURL: return .badAddress
         case NSURLErrorUserCancelledAuthentication, NSURLErrorUserAuthenticationRequired: return .unauthorized
         default:
-            // The local-network prompt was declined: iOS reports it as "not connected" with this extra key.
-            if let reason = ns.userInfo["_NSURLErrorNWPathKey"] as? String, reason.contains("local network") { return .localNetworkDenied }
             return .other(ns.localizedDescription)
         }
     }
@@ -259,9 +263,9 @@ final class WebDAVClient: NSObject, URLSessionTaskDelegate, @unchecked Sendable 
             return
         }
         guard let credential, challenge.previousFailureCount == 0 else {
-            // Wrong or missing password: drop any stored one and let the 401 come back,
-            // so the user sees "rejected the user name or password", not "cancelled".
-            WebDAVClient.forgetCredentials(for: challenge.protectionSpace)
+            // Wrong or missing password: let the 401 come back, so the user sees
+            // "rejected the user name or password", not "cancelled". Stored credentials are left alone:
+            // another source on the same server may still be using them.
             completionHandler(.rejectProtectionSpace, nil)
             return
         }

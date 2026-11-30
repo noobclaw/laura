@@ -118,10 +118,21 @@ final class AppModel {
         var updated = s
         updated.username = username
         library.updateSource(updated)
-        _ = Keychain.setPassword(password, for: s.id)
-        if let a = s.address, let url = URL(string: a) { WebDAVClient.forgetCredentials(forServer: url) }
+        // An empty field means "keep the current password" (e.g. only the user name changed).
+        if !password.isEmpty { _ = Keychain.setPassword(password, for: s.id) }
+        forgetServerCredentials(of: s)
         clients[s.id] = nil
         scan(updated)
+    }
+
+    /// Clears the credentials iOS stored for this source's server, then drops the cached clients of
+    /// every source on that server so their next request signs in again with their own password.
+    private func forgetServerCredentials(of s: SourceConfig) {
+        guard let a = s.address, let url = URL(string: a) else { return }
+        WebDAVClient.forgetCredentials(forServer: url)
+        for other in library.sources where other.kind == .webdav {
+            if let oa = other.address, URL(string: oa)?.host == url.host { clients[other.id] = nil }
+        }
     }
 
     func removeSource(_ s: SourceConfig) {
@@ -131,7 +142,7 @@ final class AppModel {
         player.removeTracks(of: s.id)
         library.removeSource(s.id)
         Keychain.remove(for: s.id)
-        if let a = s.address, let url = URL(string: a) { WebDAVClient.forgetCredentials(forServer: url) }
+        forgetServerCredentials(of: s)
         clients[s.id] = nil
         if let root = folderRoots.removeValue(forKey: s.id) { root.stopAccessingSecurityScopedResource() }
         if s.kind == .demo { UserDefaults.standard.set(true, forKey: "demo.removed") }

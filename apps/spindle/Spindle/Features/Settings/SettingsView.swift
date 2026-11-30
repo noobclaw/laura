@@ -9,7 +9,6 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section { proCard }.listRowBackground(Theme.surface)
                 Section {
                     NavigationLink { LanguagePicker() } label: {
                         HStack {
@@ -34,6 +33,7 @@ struct SettingsView: View {
                     NavigationLink { SourcesView() } label: { Label("Sources", systemImage: "externaldrive.connected.to.line.below") }
                         .accessibilityIdentifier("settings-sources")
                 }
+                Section { proCard }.listRowBackground(Theme.surface)
                 .listRowBackground(Theme.surface)
                 Section {
                     Button { model.rateFromSettings() } label: { Label("Rate Spindle", systemImage: "star") }
@@ -119,6 +119,7 @@ struct PaywallView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let reason: ProReason
+    @State private var showPrivacy = false
 
     var body: some View {
         let pro = model.pro
@@ -179,7 +180,7 @@ struct PaywallView: View {
                     if let m = pro.message {
                         Text(verbatim: m).font(.footnote).foregroundStyle(Theme.sub)
                     }
-                    Link(destination: AppInfo.privacyURL(language: AppLanguage.currentCode)) {
+                    Button { showPrivacy = true } label: {
                         Text("Privacy policy").font(.footnote).underline()
                     }
                     .foregroundStyle(Theme.sub)
@@ -190,6 +191,9 @@ struct PaywallView: View {
             }
             .background(Theme.bg.ignoresSafeArea())
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() }.accessibilityIdentifier("paywall-close") } }
+            .sheet(isPresented: $showPrivacy) {
+                SafariView(url: AppInfo.privacyURL(language: AppLanguage.currentCode)).ignoresSafeArea()
+            }
         }
         .accessibilityIdentifier("paywall")
         .onDisappear { pro.message = nil }

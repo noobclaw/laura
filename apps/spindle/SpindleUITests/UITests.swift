@@ -204,7 +204,8 @@ final class UITests: XCTestCase {
         let lang = app.buttons["settings-language"]
         XCTAssertTrue(lang.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["settings-pro"].exists)
-        XCTAssertLessThan(app.buttons["settings-pro"].frame.minY, lang.frame.minY)
+        // Language is the first row; the Pro card sits below the Language / Privacy / Sources group.
+        XCTAssertLessThan(lang.frame.minY, app.buttons["settings-pro"].frame.minY)
         XCTAssertLessThan(lang.frame.minY, app.buttons["settings-sources"].frame.minY, "language is the first row after Pro")
         XCTAssertTrue(app.buttons["settings-rate"].exists)
         shot(app, "settings")

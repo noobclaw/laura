@@ -65,6 +65,7 @@ final class PlayerEngine {
 
     func play(_ tracks: [Track], startAt: Int = 0, shuffle: Bool = false) {
         guard !tracks.isEmpty else { return }
+        cancelFade()
         let mode = queue.repeatMode
         queue = PlayQueue(tracks: tracks, startAt: startAt, shuffle: shuffle)
         queue.repeatMode = mode
