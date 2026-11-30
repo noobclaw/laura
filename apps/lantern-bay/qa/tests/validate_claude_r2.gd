@@ -157,7 +157,7 @@ func run_checks() -> void:
 		view._refresh()
 		var area: Rect2 = view.tip_label.get_meta("intended_area")
 		var pixels: int = view.tip_label.get_theme_font_size("font_size")
-		one_line = one_line and view.font.get_string_size(view.tip_label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x <= area.size.x and pixels >= 20
+		one_line = one_line and view.font.get_string_size(view.tip_label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x <= area.size.x and pixels >= 18
 		distinct_chips = distinct_chips and str(words[language]["bank"]).replace(" +%d","").strip_edges() != str(words[language]["chain"])
 	view.profile.language = "en"
 	view._refresh()

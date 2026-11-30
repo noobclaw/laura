@@ -324,7 +324,7 @@ func _fit_label(label: Label) -> void:
 		label.add_theme_font_size_override("font_size",pixels)
 
 # QA r3: a live status line keeps to one line ("10 oder Q spielen · Joker ×1" wrapped its count onto a second line).
-func _fit_line(label: Label, smallest: int = 20) -> void:
+func _fit_line(label: Label, smallest: int = 18) -> void:
 	var area: Rect2 = label.get_meta("intended_area")
 	var pixels: int = label.get_meta("base_pixels")
 	while pixels > smallest and font.get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x > area.size.x - 8:
@@ -418,7 +418,8 @@ func _build_hud() -> void:
 	var base_area: Rect2=_base_rect()
 	_label(s("lesson_base"),Rect2(base_area.position-Vector2(18,37),Vector2(base_area.size.x+36,30)),24,UI_SUBTLE)
 	_button(s("draw"),Rect2(reserve.position+Vector2(-17,reserve.size.y+18),Vector2(reserve.size.x+34,58)),_draw_card,painted,true)
-	tip_label=_label("",Rect2(base_area.position+Vector2(-45,base_area.size.y+17),Vector2(base_area.size.x+90,54)),27)
+	# QA r3: 290 px wide, centred on the base card, clear of the draw button even on tall screens (zoom 1.2).
+	tip_label=_label("",Rect2(base_area.get_center().x-145,base_area.end.y+17,290,54),27)
 	if _learning():
 		_icon_button("undo",Rect2(66,_y(1100),88,120),_undo,s("undo"),false)
 		_icon_button("hint",Rect2(218,_y(1100),88,120),_lesson_hint,s("hint"))
