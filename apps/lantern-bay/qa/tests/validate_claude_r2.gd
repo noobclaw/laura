@@ -146,6 +146,21 @@ func run_checks() -> void:
 		if action < 0: view._draw_card()
 		else: view._pick(action)
 	check("r2-view-shows-wild-count", view.logic.wilds == 1 and view.tip_label.text.contains(view.s("wild_count") % 1))
+	# QA r3: the status line under the base card stays on one line in every language, and the
+	# chain-value chip does not repeat the chain chip's word.
+	var one_line: bool = true
+	var distinct_chips: bool = true
+	for language in words:
+		view.profile.language = language
+		view._refresh()
+		var area: Rect2 = view.tip_label.get_meta("intended_area")
+		var pixels: int = view.tip_label.get_theme_font_size("font_size")
+		one_line = one_line and view.font.get_string_size(view.tip_label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x <= area.size.x and pixels >= 20
+		distinct_chips = distinct_chips and str(words[language]["bank"]).replace(" +%d","").strip_edges() != str(words[language]["chain"])
+	view.profile.language = "en"
+	view._refresh()
+	check("r3-status-line-one-line-all-languages", one_line)
+	check("r3-chain-value-chip-not-same-word-as-chain", distinct_chips)
 	view._pick(odd_slot)
 	check("r2-view-tap-uses-wild", view.logic.wilds == 0 and view.logic.vanished & (1 << odd_slot) != 0 and view.notice_label.text == view.s("wild_used"))
 	view.queue_free()

@@ -323,6 +323,14 @@ func _fit_label(label: Label) -> void:
 		pixels -= 1
 		label.add_theme_font_size_override("font_size",pixels)
 
+# QA r3: a live status line keeps to one line ("10 oder Q spielen · Joker ×1" wrapped its count onto a second line).
+func _fit_line(label: Label, smallest: int = 20) -> void:
+	var area: Rect2 = label.get_meta("intended_area")
+	var pixels: int = label.get_meta("base_pixels")
+	while pixels > smallest and font.get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x > area.size.x - 8:
+		pixels -= 1
+	label.add_theme_font_size_override("font_size",pixels)
+
 func _draw_rect() -> Rect2:
 	var zoom: float=1+clampf((view_height-1280)/1500,0,.20)
 	var card_size:=Vector2(132,176)*zoom
@@ -514,6 +522,7 @@ func _refresh() -> void:
 		var r: int = int(logic.surface.back()) % 13
 		tip_label.text = s("pick") % [_rank(posmod(r-1,13)), _rank((r+1)%13)]
 	if logic.wilds > 0 and not _learning(): tip_label.text += "  ·  " + s("wild_count") % logic.wilds
+	_fit_line(tip_label)
 	_sync_tabletop()
 	_guide_layout()
 	painted.queue_redraw()
