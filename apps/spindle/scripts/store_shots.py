@@ -9,8 +9,8 @@ from PIL import Image
 SRC = sys.argv[1]
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "store", "screenshots")
 LANGS = {"en": "en-US", "zh-Hant": "zh-Hant", "ja": "ja", "de": "de-DE"}
-# Shelf, albums, album, now playing, queue, add a server.
-PICK = ["01-shelf", "02-shelf-albums", "03-album", "04-now-playing", "05-queue", "11-add-source"]
+# Shelf with the add-music card, album, now playing, queue, search, add a server.
+PICK = ["01-shelf", "03-album", "04-now-playing", "05-queue", "06-search", "11-add-source"]
 SIZE = (1290, 2796)
 
 
