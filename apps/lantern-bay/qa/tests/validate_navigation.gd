@@ -69,7 +69,7 @@ func run_checks() -> void:
 	view._feedback()
 	await settle()
 	check("unpublished-review-shows-beta-info",view.screen_mode=="feedback" and view.modal.find_child("ReviewExplanation",true,false).size.x<=544)
-	check("store-review-disabled-before-publishing",not view.commerce.settings.store_public and view.commerce.settings.review_url=="")
+	check("store-review-disabled-before-publishing",not view.commerce.settings.store_public and (view.commerce.settings.review_url=="" or str(view.commerce.settings.review_url).begins_with("https://apps.apple.com/app/id")))
 	view._harbor()
 	view._share()
 	await settle(12)

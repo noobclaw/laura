@@ -1229,11 +1229,14 @@ func _share_prepared(path: String) -> void:
 	screen_mode="share"
 	if not path.is_empty():
 		var picture:=TextureRect.new()
+		picture.name="SharePreview"
+		# Claude 2026-11-30: expand_mode must be set before size, or the rect is clamped
+		# to the 1080x1350 texture and the preview spills over the panel and its buttons.
+		picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		picture.texture=ImageTexture.create_from_image(Image.load_from_file(path))
 		picture.position=Vector2(105,100)
 		picture.size=Vector2(422,528)
-		picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-		picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		panel.add_child(picture)
 	share_status=_label(s("share_ready") if not path.is_empty() else s("share_failed"),Rect2(40,646,552,100),23,UI_TEXT,panel)
 	var native_ready: bool=Engine.has_singleton("SharePlugin") or Engine.has_singleton("LanternNative")

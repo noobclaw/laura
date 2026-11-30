@@ -44,8 +44,8 @@ func run() -> void:
 		await settle(20)
 		notes[p + "first-play-lesson"] = view._learning()
 		await shot(p + "02-first-play")
-		view.profile.lesson_seen = true
-		view._close()
+		view._finish_lesson()
+		await settle(10)
 		view._begin(0)
 		await settle(20)
 		await shot(p + "03-board-start")
