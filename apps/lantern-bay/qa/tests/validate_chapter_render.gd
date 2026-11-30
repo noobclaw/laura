@@ -76,12 +76,13 @@ func run_checks() -> void:
 	view.harbor.built=0
 	view._harbor()
 	await settle()
+	var nodes_before_build: int=view.modal.get_child_count()
 	view._build_site(0)
 	await settle(4)
 	check("construction-has-original-star-motion",not view.modal.particles.is_empty())
 	await create_timer(1.6).timeout
 	await settle(4)
-	check("construction-effect-cleans-up",view.modal.particles.is_empty() and view.modal.get_child_count()<30)
+	check("construction-effect-cleans-up",view.modal.particles.is_empty() and view.modal.get_child_count()==nodes_before_build)
 	view.profile.motion=false
 	view.harbor.built=3
 	for language in ["zh","en"]:

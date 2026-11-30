@@ -22,6 +22,11 @@ var base_bounds := Rect2()
 var landings: Array = []
 var reject_time: Dictionary = {}
 signal card_landed(center: Vector2)
+signal final_card_settled
+var finale_age: float = -1
+const FINALE_HOLD: float = .1
+const FINALE_SLOW: float = .3
+const FINALE_SPEED: float = .5
 var lamp_materials: Array = []
 
 func _init() -> void:
@@ -252,11 +257,11 @@ func hit(point_2d: Vector2) -> int:
 		if Geometry2D.is_point_in_polygon(point_2d,polygon(int(slot))): return int(slot)
 	return -1
 
-func fly_card(slot: int) -> void:
+func fly_card(slot: int, final_card: bool = false) -> void:
 	if not cards.has(slot) or reduced: return
 	var item: Node3D = cards[slot]
 	cards.erase(slot)
-	flights.append({"node":item,"from":item.position,"to":point(base_bounds.get_center())+Vector3(0,.12,0),"age":0.0,"trail":[]})
+	flights.append({"node":item,"from":item.position,"to":point(base_bounds.get_center())+Vector3(0,.12,0),"age":0.0,"trail":[],"final":final_card})
 
 func fly_draw(value: int) -> void:
 	if reduced: return
@@ -272,9 +277,19 @@ func clear_motion() -> void:
 	hover_slot=-1
 	reject_time.clear()
 	landings.clear()
+	finale_age=-1
+	if is_instance_valid(base): base.scale=Vector3.ONE
 
 func _process(dt: float) -> void:
 	elapsed+=dt
+	if finale_age>=0:
+		finale_age+=dt
+		if is_instance_valid(base):
+			var t: float = clampf((finale_age-FINALE_HOLD)*FINALE_SPEED/.15,0,1)
+			base.scale=Vector3.ONE*(1.0+sin(t*PI)*.06)
+		if finale_age>=FINALE_HOLD+FINALE_SLOW:
+			finale_age=-1
+			final_card_settled.emit()
 	for slot in cards:
 		var item: Node3D = cards[slot]
 		var rest: Vector3 = item.get_meta("rest")
@@ -297,7 +312,9 @@ func _process(dt: float) -> void:
 		if t>=1:
 			flight.node.queue_free()
 			card_landed.emit(base_bounds.get_center())
-			if is_instance_valid(base):
+			if flight.get("final",false):
+				finale_age=0
+			elif is_instance_valid(base):
 				var landed: Node3D = base
 				var tween := landed.create_tween()
 				tween.tween_property(landed,"scale",Vector3.ONE*1.06,.07)

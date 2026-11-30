@@ -3,324 +3,448 @@
     "path": "assets/baylight.wav",
     "bytes": 1411244,
     "sha256": "9f0d2ea4707ca34cf61739ebc9b3147180f314393698f00eef2bf6129ebb607f",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Original procedural composition; repository LICENSE applies",
+    "tool": "Python PCM synthesis; no source recording or sample"
   },
   {
     "path": "assets/branding/lantern-bay-icon-v2.png",
     "bytes": 1549170,
     "sha256": "be14349832a892b3164dc6d7109b15642944107b6c9462626e137379b12702a5",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/build.wav",
     "bytes": 46348,
     "sha256": "a31725936f7bdb983b9b0ffb56077144b60dc5cae9544f051ed2e76f2c4237a4",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Original procedural composition; repository LICENSE applies",
+    "tool": "Python PCM synthesis; no source recording or sample"
   },
   {
     "path": "assets/card-back-compass.png",
     "bytes": 2788392,
     "sha256": "c1e36115e3c7a99798c49f138d36e29079877ab4243e94925934ce8755fc582e",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/card-face-soft.png",
     "bytes": 2138883,
     "sha256": "df75bae01853e6c2f072d0687eac140867552cfb13e6eca552d2b51337f977a6",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/clear.wav",
     "bytes": 61782,
     "sha256": "608e931b0bf551e8d5b311df0d942e8e14d14a7637a42c08fa29a4d9dbe9ca9e",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Original procedural composition; repository LICENSE applies",
+    "tool": "Python PCM synthesis; no source recording or sample"
   },
   {
     "path": "assets/draw.wav",
     "bytes": 8864,
     "sha256": "02aea79285399c8cdeb859d815eabc4caa8d95b7edb7ef5fc54a48e3ca7b7cdb",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Original procedural composition; repository LICENSE applies",
+    "tool": "Python PCM synthesis; no source recording or sample"
   },
   {
     "path": "assets/expansion/chapter-2-base.png",
     "bytes": 2340356,
     "sha256": "c2d9729c2f626846f8b093ca49752fdf5f5216b56b05cad67a0ada2718332e23",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/chapter-3-base.png",
     "bytes": 2155276,
     "sha256": "bd4149cff40e631167bad903c7c963a1e02542c311bf2b58b94733ebbb470d06",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/chapter-4-base.png",
     "bytes": 2319047,
     "sha256": "ce85ed1206f72b1e68543dedcbe4236ea671f84f26c74c7cdb1f9c7c92f075d3",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/conservatory.png",
     "bytes": 170811,
     "sha256": "74655eac66f978d04fc6e36ecedb53c60cf776b0a7c6d6bb39744de9474d7c17",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/deco_bench.png",
     "bytes": 140287,
     "sha256": "f87b2c9666c0736997b09646b9317bad7f5e324e4b1a210550f71b5b277a31c2",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/deco_chime.png",
     "bytes": 94704,
     "sha256": "da53dd6369ef13ea697df7373f6f6fe7be7b792df9594bad37c07f82cd3700a0",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/deco_flag.png",
     "bytes": 85191,
     "sha256": "02f37121e436d72b6a822e14e89c608dcac4a512917f44316cfc8b51c30d62b3",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/deco_planter.png",
     "bytes": 125024,
     "sha256": "8d24eb0f21b2c303bea4aadab11b1b0f9bb183dbb8907ca1f5a5fdd7b77736f0",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/decorations-atlas.png",
     "bytes": 1009804,
     "sha256": "980a17b0823db3b0b54ba52be502626b9289d73ee273bcf8706bcb2ce6a41dfb",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/landmarks-atlas.png",
     "bytes": 1733647,
     "sha256": "58a6deadacf45d245ca9b5cc95cdfda038e527ad31d51ce0df65e3b5f76c49e2",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/lemon-cottage.png",
     "bytes": 170952,
     "sha256": "9d4a7825e710b9293c4a4953752d734676fb3391af1bde1d2753faecf5e951f5",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/lemon-market.png",
     "bytes": 140765,
     "sha256": "6b81ff731e4a6f67e013d52d26689b68c0ca8a3087158a04e404953eeb6cc2a4",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/sail-jetty.png",
     "bytes": 156678,
     "sha256": "d49ba60e722e032666d6bcb97e9aa354f07b5b2a98f0fd328b5d24c259057542",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/sailing-school.png",
     "bytes": 185708,
     "sha256": "3941f09bcbccf8f9219f4372019a9e711d9cd25d9045a270d1bd2b83ffd58aa8",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/shell-bridge.png",
     "bytes": 118155,
     "sha256": "d9bef925ff1765f6f67accc028900f614f82f7cdd34e9bdd9978541f90194007",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/shell-stage.png",
     "bytes": 185586,
     "sha256": "a1e8ec005ce3e815a760e98e5bb6e2680ba35b042d0f0431a572816c31cbec05",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/shell-workshop.png",
     "bytes": 188988,
     "sha256": "19590a215c36a2f46a01bddc9e0843273e2e68635d995919a0df3c0b088ff7f4",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/tip_lantern.png",
     "bytes": 96008,
     "sha256": "54a47960724105ae2f62853358be9b8e33045592cde91baa9323ab3abafd1e73",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/tip_sailboat.png",
     "bytes": 139073,
     "sha256": "96ab471e6f9c6b95a5a0d71496bfaa166e2d6fad972db151491e9f42e5a5d78c",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/tip_seagull.png",
     "bytes": 100880,
     "sha256": "ad032d2c074ae415309c4ca610d0fb29ca63f1a5ee4b63c955bea2c8c692b89e",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/expansion/windmill.png",
     "bytes": 165768,
     "sha256": "403e52845bc8f713908b286475efd4ff13b65a7a30cd540705a6db65fbe6de6d",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/fonts/BayJP.ttf",
-    "bytes": 232688,
-    "sha256": "b6450767a1b16db686e178cdfd63010d55ab30dd3fd0b04d841157b081a91232",
-    "source": "Bundled OFL font and license"
+    "bytes": 248792,
+    "sha256": "f9b5b4598e5e0da1e9284d0245a717ba3d1ab76b9753c5cb2cfb23d883347b7f",
+    "source": "Bundled OFL font and license",
+    "license": "SIL Open Font License 1.1; bundled OFL notices apply",
+    "tool": "fontTools static subset/rename"
   },
   {
     "path": "assets/fonts/BayKR.ttf",
-    "bytes": 272340,
-    "sha256": "8d5ebdac030d38b49a9dc12c407592d8fe76b115a09e3b3be006b7834ea4592f",
-    "source": "Bundled OFL font and license"
+    "bytes": 289392,
+    "sha256": "1d7d83b7a405cda5e25d87230040abdc9db8ce0c815336e9f7b3849b5679a5af",
+    "source": "Bundled OFL font and license",
+    "license": "SIL Open Font License 1.1; bundled OFL notices apply",
+    "tool": "fontTools static subset/rename"
   },
   {
     "path": "assets/fonts/BayRanks.ttf",
-    "bytes": 21720,
-    "sha256": "07ce61e2190c68dff0b334bbb240b86f40d619796d16757e5f3fa536cff88a81",
-    "source": "Bundled OFL font and license"
+    "bytes": 22356,
+    "sha256": "084ab78f4c9bec2016621b05d949a449c0a1018657f188c5fce6fb17dcdff79d",
+    "source": "Bundled OFL font and license",
+    "license": "SIL Open Font License 1.1; bundled OFL notices apply",
+    "tool": "fontTools static subset/rename"
   },
   {
     "path": "assets/fonts/BayTC.ttf",
-    "bytes": 234016,
-    "sha256": "53cece16edefa90613106d688e11a00b6b77b6563d0e34944f33d2df513c56bf",
-    "source": "Bundled OFL font and license"
+    "bytes": 249268,
+    "sha256": "df371e38e7c5068c1f5bbf6dcd7a10edb0ab034f6dd9ad39472ab2deb62bdf28",
+    "source": "Bundled OFL font and license",
+    "license": "SIL Open Font License 1.1; bundled OFL notices apply",
+    "tool": "fontTools static subset/rename"
   },
   {
     "path": "assets/fonts/BayText.ttf",
-    "bytes": 267176,
-    "sha256": "227d77c1abe745faa42bbc0588965cf3339ac25399c8579d212bdcf52abc040d",
-    "source": "Bundled OFL font and license"
+    "bytes": 285424,
+    "sha256": "86cf7b2f0ab954e3931ae0fd54633484702d09bd47c9b48f521630bba596cb1b",
+    "source": "Bundled OFL font and license",
+    "license": "SIL Open Font License 1.1; bundled OFL notices apply",
+    "tool": "fontTools static subset/rename"
   },
   {
     "path": "assets/fonts/OFL-NotoSansJP.txt",
     "bytes": 4388,
     "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
-    "source": "Bundled OFL font and license"
+    "source": "Bundled OFL font and license",
+    "license": "SIL Open Font License 1.1; bundled OFL notices apply",
+    "tool": "Unmodified upstream license notice"
   },
   {
     "path": "assets/fonts/OFL-NotoSansKR.txt",
     "bytes": 4388,
     "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
-    "source": "Bundled OFL font and license"
+    "source": "Bundled OFL font and license",
+    "license": "SIL Open Font License 1.1; bundled OFL notices apply",
+    "tool": "Unmodified upstream license notice"
   },
   {
     "path": "assets/fonts/OFL-NotoSansSC.txt",
     "bytes": 4388,
     "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
-    "source": "Bundled OFL font and license"
+    "source": "Bundled OFL font and license",
+    "license": "SIL Open Font License 1.1; bundled OFL notices apply",
+    "tool": "Unmodified upstream license notice"
   },
   {
     "path": "assets/fonts/OFL-NotoSansTC.txt",
     "bytes": 4388,
     "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
-    "source": "Bundled OFL font and license"
+    "source": "Bundled OFL font and license",
+    "license": "SIL Open Font License 1.1; bundled OFL notices apply",
+    "tool": "Unmodified upstream license notice"
   },
   {
     "path": "assets/fonts/OFL-NotoSerif.txt",
     "bytes": 4396,
     "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
-    "source": "Bundled OFL font and license"
+    "source": "Bundled OFL font and license",
+    "license": "SIL Open Font License 1.1; bundled OFL notices apply",
+    "tool": "Unmodified upstream license notice"
   },
   {
     "path": "assets/harbor/card-back-shell.png",
     "bytes": 2682506,
     "sha256": "df4a6d69fdd3ed8589d956be35171d61bf91ead7b8c52999dced86ad97f2932e",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/harbor/garden.png",
     "bytes": 1885197,
     "sha256": "50c80b65030d8cbde405024ca3b3adbd36d7aaba4f8d9bd85fd70080d17b0000",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/harbor/stage-0.png",
     "bytes": 1856791,
     "sha256": "85e49842eab377a8b746a874d28bb490968783b5eaa5ccc41760ac7b21910e29",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/harbor/stage-1.png",
     "bytes": 1845689,
     "sha256": "2ff85363149f61e0aeb402f18867d32fdce113f42febb3056abc94c3ad68b54c",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/harbor/stage-2.png",
     "bytes": 1839406,
     "sha256": "f371df364d979ec80b3dc1517178ca5845af45ceed85501d7f1c7d6b2a8cb090",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/harbor/stage-3.png",
     "bytes": 1928191,
     "sha256": "33df1148b19f7d3ad7321e7dc29d2ef41554227cfaf250044dc92395f0725d30",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/harbor-soft.png",
     "bytes": 1651794,
     "sha256": "821802a182f99fb377f230c325b31d18887465386a5b4f6f07c76436bda35e52",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/invalid.wav",
     "bytes": 7100,
     "sha256": "5ad45bcc032f5aab6bb7105bf532ffaeb65b7a068d8aa905764b14d94eff543f",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Original procedural composition; repository LICENSE applies",
+    "tool": "Python PCM synthesis; no source recording or sample"
   },
   {
     "path": "assets/lantern-icon.svg",
     "bytes": 1038,
     "sha256": "793b0e4de3806961e0167fc1eefd1173726ad2a637a501d469b7856657f73aa2",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Original project vector; repository LICENSE applies",
+    "tool": "Code-native SVG"
   },
   {
     "path": "assets/lantern-ios-icon.svg",
     "bytes": 1089,
     "sha256": "0ec5086f64c9bbd2755f89138388d7d52c59aa21bbcfe80031108264abe6b416",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Original project vector; repository LICENSE applies",
+    "tool": "Code-native SVG"
   },
   {
     "path": "assets/moonwater.wav",
     "bytes": 1058444,
     "sha256": "f0bcc636997107d6d4c70bacfb78902b54a5e8d135824bbfdb1da382fd4d479a",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Original procedural composition; repository LICENSE applies",
+    "tool": "Python PCM synthesis; no source recording or sample"
   },
   {
     "path": "assets/pick.wav",
     "bytes": 9746,
     "sha256": "a93d25fab1d46374e830967de64fc2e2d59ae7349c913670d1d1392a7bd46595",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Original procedural composition; repository LICENSE applies",
+    "tool": "Python PCM synthesis; no source recording or sample"
   },
   {
     "path": "assets/tick.wav",
     "bytes": 7982,
     "sha256": "5681416cca118d0a42dfa19da1ae30fd92c6ff949949106595ba5b4e408028f5",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Original procedural composition; repository LICENSE applies",
+    "tool": "Python PCM synthesis; no source recording or sample"
   },
   {
     "path": "assets/tutorial-hand.png",
     "bytes": 393960,
     "sha256": "a13dec1e5c98075ddd5f2a4fe05d01146ae90bb46dd9f72f60d301b88bc7ded5",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
     "path": "assets/undo.wav",
     "bytes": 7982,
     "sha256": "ab5c364484d1020af76a7fb06bec9a6ee2f5c847dc92759408c44cb29ca0619c",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Original procedural composition; repository LICENSE applies",
+    "tool": "Python PCM synthesis; no source recording or sample"
   },
   {
     "path": "assets/victory.wav",
     "bytes": 141164,
     "sha256": "fca7a91e00ed0ab693bc980373e86186d2eb7650f6959d5c53a64f2cf07d084e",
-    "source": "Original project generated/procedural/code-native"
+    "source": "Original project generated/procedural/code-native",
+    "license": "Original procedural composition; repository LICENSE applies",
+    "tool": "Python PCM synthesis; no source recording or sample"
+  },
+  {
+    "path": "assets/navigation/voyage-boat.png",
+    "source": "Original project-generated art",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply",
+    "tool": "OpenAI built-in image_gen; docs/provenance/navigation/prompts.json",
+    "sha256": "0c4ef558bfde4f41cf8d449c4c2d8e29eecadad697c5a8d508ae556bff6cd1f2",
+    "bytes": 1589111
+  },
+  {
+    "path": "assets/navigation/voyage-sea.png",
+    "source": "Original project-generated art",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply",
+    "tool": "OpenAI built-in image_gen; docs/provenance/navigation/prompts.json",
+    "sha256": "7dab678a54066717f78b6f3d8035d808071578adacb27915030492867dee1c1b",
+    "bytes": 2281749
   }
 ]

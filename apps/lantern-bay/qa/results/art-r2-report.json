@@ -1,0 +1,100 @@
+{
+  "checks": [
+    {
+      "name": "praise-five-tiers-clear-of-all-hud-zh",
+      "status": "passed"
+    },
+    {
+      "name": "praise-five-tiers-clear-of-all-hud-zh_TW",
+      "status": "passed"
+    },
+    {
+      "name": "praise-five-tiers-clear-of-all-hud-en",
+      "status": "passed"
+    },
+    {
+      "name": "praise-five-tiers-clear-of-all-hud-ja",
+      "status": "passed"
+    },
+    {
+      "name": "praise-five-tiers-clear-of-all-hud-ko",
+      "status": "passed"
+    },
+    {
+      "name": "praise-five-tiers-clear-of-all-hud-de",
+      "status": "passed"
+    },
+    {
+      "name": "praise-five-tiers-clear-of-all-hud-fr",
+      "status": "passed"
+    },
+    {
+      "name": "praise-five-tiers-clear-of-all-hud-es",
+      "status": "passed"
+    },
+    {
+      "name": "praise-five-tiers-clear-of-all-hud-it",
+      "status": "passed"
+    },
+    {
+      "name": "praise-five-tiers-clear-of-all-hud-pt_BR",
+      "status": "passed"
+    },
+    {
+      "name": "landing-ring-diameter-at-least-60-percent",
+      "status": "passed"
+    },
+    {
+      "name": "ten-stars-opaque-through-300ms",
+      "status": "passed"
+    },
+    {
+      "name": "last-card-arrives-before-celebration",
+      "status": "passed"
+    },
+    {
+      "name": "last-card-local-slow-phase",
+      "status": "passed"
+    },
+    {
+      "name": "last-card-settle-starts-celebration",
+      "status": "passed"
+    },
+    {
+      "name": "presentation-preserves-route-score",
+      "status": "passed"
+    },
+    {
+      "name": "share-zh-1080x1350",
+      "status": "passed"
+    },
+    {
+      "name": "share-zh-large-score-and-readable-blocks",
+      "status": "passed"
+    },
+    {
+      "name": "share-en-1080x1350",
+      "status": "passed"
+    },
+    {
+      "name": "share-en-large-score-and-readable-blocks",
+      "status": "passed"
+    },
+    {
+      "name": "share-de-1080x1350",
+      "status": "passed"
+    },
+    {
+      "name": "share-de-large-score-and-readable-blocks",
+      "status": "passed"
+    },
+    {
+      "name": "reduced-motion-and-navigation-skip-finale",
+      "status": "passed"
+    }
+  ],
+  "count": 23,
+  "failures": 0,
+  "physical_phone": "not_run",
+  "scope": "390x844 rendered HUD intersections, landing visibility, last-card timing and localized share cards"
+}

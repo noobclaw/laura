@@ -1,0 +1,139 @@
+{
+  "checks": [
+    {
+      "name": "fresh-start-is-home-not-lesson",
+      "status": "passed"
+    },
+    {
+      "name": "home-has-no-back-to-board-arrow",
+      "status": "passed"
+    },
+    {
+      "name": "first-start-button-opens-tutorial",
+      "status": "passed"
+    },
+    {
+      "name": "saved-in-progress-starts-at-home",
+      "status": "passed"
+    },
+    {
+      "name": "site-0-shows-correct-name-and-clear-action",
+      "status": "passed"
+    },
+    {
+      "name": "site-1-shows-correct-name-and-clear-action",
+      "status": "passed"
+    },
+    {
+      "name": "site-2-shows-correct-name-and-clear-action",
+      "status": "passed"
+    },
+    {
+      "name": "home-route-button-opens-voyage",
+      "status": "passed"
+    },
+    {
+      "name": "voyage-boat-and-ten-stops",
+      "status": "passed"
+    },
+    {
+      "name": "first-chapter-route-keeps-source-mapping",
+      "status": "passed"
+    },
+    {
+      "name": "chapter-three-stops-21-to-30",
+      "status": "passed"
+    },
+    {
+      "name": "voyage-back-goes-home",
+      "status": "passed"
+    },
+    {
+      "name": "navigation-keeps-live-round",
+      "status": "passed"
+    },
+    {
+      "name": "unpublished-review-shows-beta-info",
+      "status": "passed"
+    },
+    {
+      "name": "store-review-disabled-before-publishing",
+      "status": "passed"
+    },
+    {
+      "name": "share-opens-preview-without-success-claim",
+      "status": "passed"
+    },
+    {
+      "name": "home-share-uses-harbor-achievement",
+      "status": "passed"
+    },
+    {
+      "name": "cancel-is-not-success",
+      "status": "passed"
+    },
+    {
+      "name": "share-close-restores-home",
+      "status": "passed"
+    },
+    {
+      "name": "settings-share-close-restores-settings",
+      "status": "passed"
+    },
+    {
+      "name": "board-share-uses-round-stats",
+      "status": "passed"
+    },
+    {
+      "name": "share-close-restores-live-board",
+      "status": "passed"
+    },
+    {
+      "name": "completed-save-starts-home-not-result-dialog",
+      "status": "passed"
+    },
+    {
+      "name": "localized-home-and-route-fit-zh",
+      "status": "passed"
+    },
+    {
+      "name": "localized-home-and-route-fit-zh_TW",
+      "status": "passed"
+    },
+    {
+      "name": "localized-home-and-route-fit-en",
+      "status": "passed"
+    },
+    {
+      "name": "localized-home-and-route-fit-ja",
+      "status": "passed"
+    },
+    {
+      "name": "localized-home-and-route-fit-ko",
+      "status": "passed"
+    },
+    {
+      "name": "localized-home-and-route-fit-de",
+      "status": "passed"
+    },
+    {
+      "name": "localized-home-and-route-fit-fr",
+      "status": "passed"
+    },
+    {
+      "name": "localized-home-and-route-fit-es",
+      "status": "passed"
+    },
+    {
+      "name": "localized-home-and-route-fit-it",
+      "status": "passed"
+    },
+    {
+      "name": "localized-home-and-route-fit-pt_BR",
+      "status": "passed"
+    }
+  ],
+  "count": 33,
+  "failures": 0,
+  "physical_ios": "not_run"
+}

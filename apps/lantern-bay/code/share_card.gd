@@ -5,6 +5,7 @@ var words: Dictionary
 var background: Texture2D
 var output_path: String=""
 var stats: Dictionary
+var share_url: String = ""
 var viewport: SubViewport
 
 func export_card() -> void:
@@ -20,19 +21,33 @@ func export_card() -> void:
 	art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.size=Vector2(1080,1350)
 	viewport.add_child(art)
-	var wash := ColorRect.new()
-	wash.color=Color(1,.96,.84,.92)
-	wash.position=Vector2(60,60)
-	wash.size=Vector2(960,480)
-	viewport.add_child(wash)
+	_panel(Rect2(46,532,988,774),Color("fff1d8"),36)
 	var icon := TextureRect.new()
 	icon.texture=load("res://assets/branding/lantern-bay-icon-v2.png")
 	icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	icon.position=Vector2(102,94)
-	icon.size=Vector2(144,144)
+	icon.position=Vector2(80,64)
+	icon.size=Vector2(128,128)
 	viewport.add_child(icon)
-	_label(str(words.get("title","Lantern Bay")),Rect2(270,100,690,130),50)
-	_label(str(words.get("share_stats","%d · %d · %d · %d · %d")) % [stats.stage,stats.score,stats.longest,stats.seconds,stats.draws],Rect2(110,266,860,220),36)
+	_panel(Rect2(232,64,768,128),Color(1,.96,.84,.94),28)
+	_label(str(words.get("title","Lantern Bay")),Rect2(258,80,714,96),52)
+	var harbor_card: bool=stats.get("kind","")=="harbor"
+	_label(str(words.get("share_harbor_score","STOPS LIT UP") if harbor_card else words.get("share_score","SCORE")),Rect2(100,560,880,56),32)
+	_label(str(stats.get("wins",0) if harbor_card else stats.score),Rect2(100,606,880,178),144,Color("b65138"))
+	var keys: Array=["share_stop","share_chain","share_time","share_draws"]
+	var values: Array=[str(stats.stage) if int(stats.stage)>0 else str(words.get("daily_title","Daily")),str(stats.longest),"%d:%02d"%[int(stats.seconds)/60,int(stats.seconds)%60],str(stats.draws)]
+	if harbor_card:
+		keys=["share_harbor_wins","share_harbor_buildings","share_harbor_chapter","share_harbor_shells"]
+		values=[str(stats.get("wins",0)),str(stats.get("buildings",0)),str(stats.get("chapter",1)),str(stats.get("shells",0))]
+	for i in 4:
+		var x: float=100+(i%2)*452
+		var y: float=800+(i/2)*140
+		_panel(Rect2(x,y,428,126),Color("f7e3bc"),24)
+		_stat_icon(i,Vector2(x+45,y+58))
+		_label(str(words.get(keys[i],keys[i])),Rect2(x+88,y+12,318,42),28)
+		_label(values[i],Rect2(x+88,y+50,318,64),48)
+	var quote_key: String="share_quote_chain" if int(stats.longest)>=8 else ("share_quote_score" if int(stats.score)>=200 else "share_quote_calm")
+	_label(str(words.get(quote_key,"A little voyage, a bright moment.")),Rect2(100,1092,880,100),34)
+	_label(share_url if not share_url.is_empty() else str(words.get("title","Lantern Bay")),Rect2(100,1214,880,62),28)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	RenderingServer.force_draw()
@@ -44,33 +59,49 @@ func export_card() -> void:
 	file.store_buffer(bytes)
 	file.close()
 	if not output_path.is_empty(): completed.emit(path); return
-	if OS.has_feature("web"):
-		var encoded: String=Marshalls.raw_to_base64(bytes)
-		var script: String="""(async()=>{const a=atob('%s');const u=Uint8Array.from(a,c=>c.charCodeAt(0));const f=new File([u],'lantern-bay.png',{type:'image/png'});const download=()=>{const x=document.createElement('a');x.href=URL.createObjectURL(f);x.download=f.name;x.click();setTimeout(()=>URL.revokeObjectURL(x.href),1000)};try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]})}else{download()}}catch(e){download()}})()""" % encoded
-		JavaScriptBridge.eval(script)
-	else:
-		var dialog:=FileDialog.new()
-		dialog.use_native_dialog=true
-		dialog.file_mode=FileDialog.FILE_MODE_SAVE_FILE
-		dialog.access=FileDialog.ACCESS_FILESYSTEM
-		dialog.current_file="lantern-bay-share.png"
-		dialog.filters=PackedStringArray(["*.png ; PNG"])
-		add_child(dialog)
-		dialog.file_selected.connect(func(destination: String):
-			var error: Error=image.save_png(destination)
-			completed.emit(destination if error==OK else ""))
-		dialog.canceled.connect(func(): completed.emit(""))
-		dialog.popup_centered_ratio(.75)
-		return
-	completed.emit(ProjectSettings.globalize_path(path))
+	completed.emit(path)
 
-func _label(value: String, rect: Rect2, pixels: int) -> void:
+func _panel(rect: Rect2, color: Color, radius: int) -> void:
+	var panel := Panel.new()
+	panel.position=rect.position
+	panel.size=rect.size
+	var style := StyleBoxFlat.new()
+	style.bg_color=color
+	style.set_corner_radius_all(radius)
+	panel.add_theme_stylebox_override("panel",style)
+	viewport.add_child(panel)
+
+func _stat_icon(kind: int, center: Vector2) -> void:
+	var ink := Control.new()
+	ink.draw.connect(func():
+		var c := Color("b65138")
+		ink.draw_circle(center,30,Color("fff3d8"))
+		match kind:
+			0:
+				ink.draw_arc(center-Vector2(0,5),15,0,TAU,24,c,4,true)
+				ink.draw_line(center+Vector2(-11,7),center+Vector2(0,24),c,4,true)
+				ink.draw_line(center+Vector2(11,7),center+Vector2(0,24),c,4,true)
+			1:
+				for offset in [-9,9]: ink.draw_arc(center+Vector2(offset,0),12,0,TAU,24,c,4,true)
+			2:
+				ink.draw_arc(center,21,0,TAU,32,c,4,true)
+				ink.draw_polyline(PackedVector2Array([center+Vector2(0,-13),center,center+Vector2(12,5)]),c,4,true)
+			3:
+				for offset in [-5,3]: ink.draw_rect(Rect2(center+Vector2(offset-13,offset-19),Vector2(27,38)),c,false,3,true)
+	)
+	viewport.add_child(ink)
+
+func _label(value: String, rect: Rect2, pixels: int, color: Color=Color("1d5260")) -> Label:
 	var label:=Label.new()
 	label.text=value
 	label.position=rect.position
 	label.size=rect.size
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_override("font",face)
+	while pixels>22 and face.get_multiline_string_size(value,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,pixels).y>rect.size.y: pixels-=1
 	label.add_theme_font_size_override("font_size",pixels)
-	label.add_theme_color_override("font_color",Color("1d5260"))
+	label.add_theme_color_override("font_color",color)
 	viewport.add_child(label)
+	return label

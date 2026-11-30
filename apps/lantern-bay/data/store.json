@@ -77,5 +77,6 @@
   ],
   "billing_adapter": "unconfigured",
   "share_url": "",
-  "review_url": ""
+  "review_url": "",
+  "store_public": false
 }

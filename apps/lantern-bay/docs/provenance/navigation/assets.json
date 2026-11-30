@@ -1,0 +1,39 @@
+{
+  "created": "2026-11-30",
+  "independent_generated_images": 2,
+  "style_source": "https://gameartstyle.loopyhop.com/styles/miniature-diorama/",
+  "prompts": "prompts.json",
+  "assets": [
+    {
+      "path": "assets/navigation/voyage-boat.png",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "sha256": "0c4ef558bfde4f41cf8d449c4c2d8e29eecadad697c5a8d508ae556bff6cd1f2",
+      "original_generated_output": "exec-c6c6f53e-df0c-43da-85b6-e84b0d7426c8.png",
+      "transform": "Unmodified generated file",
+      "runtime": "voyage_screen.gd",
+      "license": "Project-generated artwork; generation-service terms and repository LICENSE apply",
+      "tool": "built-in image_gen"
+    },
+    {
+      "path": "assets/navigation/voyage-sea.png",
+      "dimensions": [
+        1052,
+        1495
+      ],
+      "alpha_extrema": null,
+      "sha256": "7dab678a54066717f78b6f3d8035d808071578adacb27915030492867dee1c1b",
+      "original_generated_output": "exec-f7cf9f0f-9a95-4894-9396-4063e115c288.png",
+      "transform": "Unmodified generated file",
+      "runtime": "voyage_screen.gd",
+      "license": "Project-generated artwork; generation-service terms and repository LICENSE apply",
+      "tool": "built-in image_gen"
+    }
+  ]
+}

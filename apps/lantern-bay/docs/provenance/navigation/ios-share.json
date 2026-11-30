@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-30",
+  "source": "https://github.com/cengiz-pz/godot-ios-share-plugin/releases/tag/v4.0",
+  "commit": "27172d6092f32c8f33e52e67af00752a92c9c93f",
+  "license": "MIT",
+  "archive_sha256": "6b8ce13c35fd0eef4ac332900ea1f8b7fea4bf704a813c71eecb0407b4462ed0",
+  "engine": "upstream explicitly tested Godot 4.4.1",
+  "review": "Read share_plugin.mm, share_plugin_implementation.mm, headers, config and addon interface; v4 signals presentation only, app never reports delivery from this signal",
+  "local_adaptation": "Explicit UIKit framework; direct share dictionary interface; no legacy GDScript addon needed; LICENSE line endings normalized to LF without changing license text",
+  "signed_link_test": "not_run",
+  "physical_iphone_ipad": "not_run",
+  "files": [
+    {
+      "path": "ios/plugins/SharePlugin.release.a",
+      "sha256": "ba71b9d9d418d767bf8947c783164826d2ec8fc421766894696b1700e370eb5d"
+    },
+    {
+      "path": "ios/plugins/SharePlugin.gdip",
+      "sha256": "7d1cf799bb2bcbdbd3082abb3e45fa35f45018847cabdedacc56ed2fb9a48a46"
+    },
+    {
+      "path": "ios/plugins/SharePlugin.debug.a",
+      "sha256": "2fcece4b3e9108a93ee53d53699e39078a35f1dcb4cad7846f1b776976a9ceb9"
+    },
+    {
+      "path": "ios/plugins/SharePlugin.LICENSE",
+      "sha256": "4497f62bcd3f2e10fc7f8fa38dde1943f14491b7dc44998e5d9a4aeea05bd186"
+    }
+  ]
+}

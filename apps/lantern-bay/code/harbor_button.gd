@@ -77,7 +77,10 @@ func _draw() -> void:
 		while pixels>18 and face_font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x>size.x-12: pixels-=1
 		var width: float=face_font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x
 		var baseline: float=size.x+27 if shape=="circle" else (size.y+face_font.get_ascent(pixels)-face_font.get_descent(pixels))/2-2+offset
-		draw_string(face_font,Vector2((size.x-width)/2,baseline),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,color)
+		if width>size.x-12 and size.y>=82 and shape!="circle":
+			var block: Vector2=face_font.get_multiline_string_size(caption,HORIZONTAL_ALIGNMENT_CENTER,size.x-20,pixels)
+			draw_multiline_string(face_font,Vector2(10,(size.y-block.y)/2+face_font.get_ascent(pixels)+offset),caption,HORIZONTAL_ALIGNMENT_CENTER,size.x-20,pixels,-1,color)
+		else:draw_string(face_font,Vector2((size.x-width)/2,baseline),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,color)
 		if shape=="link": draw_line(Vector2((size.x-width)/2,baseline+5),Vector2((size.x+width)/2,baseline+5),Color(color,.5),1.2,true)
 	if has_focus() and shape!="link":
 		if shape=="circle": draw_arc(Vector2(size.x/2,size.x/2),size.x/2-1,0,TAU,64,Color("4b8c9477"),1.5,true)

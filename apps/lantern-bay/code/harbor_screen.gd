@@ -41,6 +41,11 @@ var controls: Dictionary = {}
 var particles: Array = []
 var fx: Control
 var time: float = 0
+var selected_site: int = 0
+var job_title: Label
+var job_description: Label
+var job_status: Label
+var job_action: Button
 
 func s(key: String) -> String:
 	return str(text.get(key, key))
@@ -52,7 +57,13 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	size = Vector2(720, tall)
 	scene = _scene(GARDEN if mode in ["collection","shop"] else (SCENES[state.built] if chapter_index==0 else load("res://assets/expansion/chapter-%d-base.png" % (chapter_index+1))))
-	button("settings","",Rect2(610,110 if mode=="home" else 28,84,84),func(): settings_requested.emit(),false,"gear")
+	if mode=="home":
+		var atmosphere=preload("res://code/harbor_ambient.gd").new()
+		atmosphere.harbor=true
+		atmosphere.motion=motion
+		atmosphere.size=size
+		add_child(atmosphere)
+	button("settings","",Rect2(612,24,84,84),func(): settings_requested.emit(),false,"gear")
 	if mode == "collection": _collection()
 	elif mode == "shop": _shop()
 	else: _home()
@@ -147,59 +158,73 @@ func _home() -> void:
 		art.size=Vector2(114,114)
 		art.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		add_child(art)
+	label(s("title"),Rect2(190,26,410,58),34)
+	plate(Rect2(24,28,152,70))
+	label(s("star_balance") % state.balance(),Rect2(30,33,140,60),25)
+	label(s("home_tagline"),Rect2(72,102,576,40),22)
 	for i in 4:
 		var index: int=i
-		button("chapter"+str(i),str(i+1),Rect2(184+i*88,252,82,82),func(): chapter_requested.emit(index),i==chapter_index)
-	button("resume", "", Rect2(24,28,84,84),func(): resume_requested.emit(), false, "back")
-	label(s("harbor_title") if chapter_index==0 else s("chapter"+str(chapter_index)), Rect2(114,30,364,54), 36)
-	plate(Rect2(516,28,180,70))
-	label(s("star_balance") % state.balance(), Rect2(522,33,168,60), 27)
-	label((s("harbor_progress") if chapter_index==0 else s("later_progress")) % [state.claimed.size(),state.built],Rect2(106,100,508,42),22)
-	button("daily",s("daily_calendar"),Rect2(202,164,316,82),func(): daily_requested.emit())
-	button("share",s("share"),Rect2(490,718,204,82),func(): share_requested.emit())
-	var sites: Array = [Vector2(147,574),Vector2(334,350 if chapter_index==0 else 446),Vector2(541,533)]
+		button("chapter"+str(i),s("chapter_tab")%(i+1),Rect2(24+i*174,160,150,82),func(): chapter_requested.emit(index),i==chapter_index)
+	label(s("chapter"+str(chapter_index)),Rect2(130,252,460,48),31)
+	plate(Rect2(126,622,468,60))
+	label((s("harbor_progress") if chapter_index==0 else s("later_progress")) % [state.claimed.size(),state.built],Rect2(140,630,440,42),22)
 	for i in 3:
-		var number: String = "✓" if i < state.built else str(i+1)
-		var target: int = i
-		var item := button("site"+str(i),number,Rect2(sites[i],Vector2(84,84)),func(): _site_info(target))
-		item.shape="pill"
-		item.tooltip_text=s(state.settings.jobs[i].title)
-		item.call_deferred("_update_skin")
-	plate(Rect2(28,y(820),664,228))
-	if state.built < 3:
-		var job: Dictionary = state.settings.jobs[state.built]
-		label(s(job.title),Rect2(55,y(832),610,44),30)
-		label(s(job.description),Rect2(70,y(882),580,44),22)
-		var enough: bool = state.balance() >= int(job.cost)
-		var caption: String = s("build_cost") % int(job.cost) if enough else s("earn_missing") % (int(job.cost)-state.balance())
-		var expected: int = state.built
-		var action := button("build",caption,Rect2(127,y(947),466,84),func(): build_requested.emit(expected),true)
-		action.disabled=not enough
-		if not enough: action.call_deferred("_update_skin")
-	else:
-		label(s("harbor_complete"),Rect2(55,y(832),610,46),30)
-		label(s("harbor_complete_desc") if chapter_index==0 else s("later_complete_desc"),Rect2(70,y(883),580,50),22)
-		button("collection",s("see_collection"),Rect2(127,y(947),466,84),func(): collection_requested.emit(),true)
+		var target: int=i
+		button("site"+str(i),"",Rect2(24+i*232,704,208,96),func(): _site_info(target))
+		label(s("site_short"+str(i)) if chapter_index==0 else s(state.settings.jobs[i].title),Rect2(34+i*232,712,188,44),20)
+		label(s("site_built") if i<state.built else (s("site_next") if i==state.built else s("site_later")),Rect2(34+i*232,760,188,30),18)
+	plate(Rect2(24,y(820),672,220))
+	job_title=label("",Rect2(44,y(834),632,42),28)
+	job_description=label("",Rect2(52,y(880),616,52),21)
+	job_action=button("build","",Rect2(114,y(942),492,82),_activate_site,true)
+	selected_site=mini(state.built,2)
+	_refresh_site()
 	var caption: String
-	if mid_round: caption=s("resume_stop") % state.ordinal(resume_stage) if resume_stage >= 0 else s("close")
-	elif state.next_stage(best) < (chapter_index+1)*10: caption=s("play_stop") % state.ordinal(state.next_stage(best))
-	else: caption=s("sail_on")
-	button("play",caption,Rect2(133,y(1062),454,84),func(): play_requested.emit(),true).grab_focus()
-	button("voyage",s("back"),Rect2(24,y(1154),212,84),func(): voyage_requested.emit())
-	button("looks",s("looks"),Rect2(254,y(1154),212,84),func(): collection_requested.emit())
-	button("shop",s("shop"),Rect2(484,y(1154),212,84),func(): shop_requested.emit())
-	label(s("star_rule") if chapter_index <= 0 else s("chapter_job_desc_%d" % chapter_index),Rect2(40,y(1240),640,38),18)
+	if mid_round: caption=s("resume_stop") % state.ordinal(resume_stage) if resume_stage>=0 else s("continue_game")
+	elif state.next_stage(best)<(chapter_index+1)*10:caption=s("play_stop")%state.ordinal(state.next_stage(best))
+	else:caption=s("sail_on")
+	button("voyage",s("journey"),Rect2(24,y(1044),242,88),func(): voyage_requested.emit())
+	button("play",caption,Rect2(286,y(1044),410,88),func(): play_requested.emit(),true).grab_focus()
+	for entry in [["daily","nav_checkin"],["looks","looks"],["shop","shop"],["share","share"]]:
+		var id: String=entry[0]
+		var index: int=["daily","looks","shop","share"].find(id)
+		button(id,s(entry[1]),Rect2(24+index*174,y(1150),150,84),func(): _utility(id))
+	label(s("star_rule") if chapter_index<=0 else s("chapter_job_desc_%d"%chapter_index),Rect2(40,y(1240),640,38),18)
+
+func _utility(id: String) -> void:
+	match id:
+		"daily":daily_requested.emit()
+		"looks":collection_requested.emit()
+		"shop":shop_requested.emit()
+		"share":share_requested.emit()
 
 func _site_info(index: int) -> void:
-	if index == state.built and state.balance() >= int(state.settings.jobs[index].cost):
-		build_requested.emit(index)
-	else:
-		var item: Control = controls.get("build",controls.play)
-		item.grab_focus()
-		if motion:
-			var tween := item.create_tween()
-			tween.tween_property(item,"modulate",Color("ffcf8e"),.12)
-			tween.tween_property(item,"modulate",Color.WHITE,.25)
+	selected_site=clampi(index,0,2)
+	_refresh_site()
+	job_action.grab_focus()
+
+func _refresh_site() -> void:
+	var job: Dictionary=state.settings.jobs[selected_site]
+	job_title.text=s(job.title)
+	job_description.text=s("site_complete_desc") if selected_site<state.built else (s(job.description) if selected_site==state.built else s("site_locked_desc"))
+	var caption: String
+	if selected_site<state.built:caption=s("site_visit")
+	elif selected_site>state.built:caption=s("site_show_next")
+	elif state.balance()>=int(job.cost):caption=s("build_cost")%int(job.cost)
+	else:caption=s("site_play_missing")%(int(job.cost)-state.balance())
+	job_action.text=caption
+	job_action.caption=caption
+	job_action.call_deferred("_update_skin")
+	for label_item in [job_title,job_description]:
+		var pixels: int=28 if label_item==job_title else 21
+		while pixels>18 and face_font.get_multiline_string_size(label_item.text,HORIZONTAL_ALIGNMENT_CENTER,label_item.size.x,pixels).y>label_item.size.y:pixels-=1
+		label_item.add_theme_font_size_override("font_size",pixels)
+
+func _activate_site() -> void:
+	if selected_site<state.built:collection_requested.emit()
+	elif selected_site>state.built:_site_info(state.built)
+	elif state.balance()>=int(state.settings.jobs[selected_site].cost):build_requested.emit(selected_site)
+	else:play_requested.emit()
 
 func _collection() -> void:
 	button("home","",Rect2(24,28,84,84),func(): home_requested.emit(),false,"back")

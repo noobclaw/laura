@@ -27,9 +27,16 @@ var daily = DailyLog.new()
 var review_policy = preload("res://code/review_policy.gd").new()
 var daily_date: String = ""
 var daily_result: Dictionary = {}
+var ambient: Control
 var celebration: Control
 var settings_origin: String = "board"
 var calendar_origin: String = "harbor"
+var share_origin: String = "harbor"
+var share_busy: bool = false
+var share_exporter: Node
+var web_share: RefCounted
+var share_status: Label
+var share_path: String = ""
 var calendar_tick: float = 0
 var round_seconds: float = 0
 var draws_used: int = 0
@@ -116,10 +123,13 @@ func _ready() -> void:
 	bg.material=sea_material
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
+	ambient=preload("res://code/harbor_ambient.gd").new()
+	add_child(ambient)
 	tabletop = Tabletop.new()
 	add_child(tabletop)
 	tabletop.card_landed.connect(func(center: Vector2):
-		if is_instance_valid(celebration): celebration.burst(center,10))
+		if is_instance_valid(celebration): celebration.landing(center,_base_rect().size.x))
+	tabletop.final_card_settled.connect(_celebrate_win)
 	table_picture = TextureRect.new()
 	table_picture.texture = tabletop.get_texture()
 	table_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -180,9 +190,9 @@ func _ready() -> void:
 	_resize()
 	_refresh()
 	if profile.music: music_player.play()
-	if not profile.lesson_seen: call_deferred("_help")
+	if auto_home: call_deferred("_harbor")
+	elif not profile.lesson_seen: call_deferred("_help")
 	elif loaded and logic.outcome != 0: call_deferred("_ending")
-	elif auto_home: call_deferred("_harbor")
 	call_deferred("_refresh")
 
 # QA 2026-11-29: a hand-edited or damaged save must not crash typed calls (harbor.restore(best), shapes[form], normalize(language)).
@@ -228,6 +238,9 @@ func _resize() -> void:
 	painted.position = usable.position + Vector2((usable.size.x-720*factor)/2,0)
 	var card_pixels: float = float(DisplayServer.window_get_size().x) * 720 * factor / size.x
 	tabletop.configure(next_height, card_pixels)
+	ambient.position=painted.position
+	ambient.scale=painted.scale
+	ambient.size=Vector2(720,next_height)
 	table_picture.position = painted.position
 	table_picture.size = Vector2(720,next_height)*factor
 	if not is_equal_approx(next_height,view_height):
@@ -239,6 +252,7 @@ func _resize() -> void:
 		elif previous_screen == "harbor": call_deferred("_harbor")
 		elif previous_screen == "collection": call_deferred("_collection")
 		elif previous_screen == "shop": call_deferred("_shop")
+		elif previous_screen == "voyage": call_deferred("_map")
 		elif logic.outcome != 0 and not _learning(): call_deferred("_ending")
 	_sync_tabletop()
 	_guide_layout()
@@ -567,13 +581,14 @@ func _pick(index: int) -> void:
 		highlight = index
 		highlight_time = .5
 		return
-	tabletop.fly_card(index)
+	tabletop.fly_card(index,logic.outcome==1 and not _learning())
 	longest = maxi(longest, logic.run)
 	_haptic(15)
 	celebration.motion = profile.motion
 	celebration.reduced_flash = profile.get("reduce_flash",false)
 	celebration.size = Vector2(720,view_height)
 	celebration.face = font
+	celebration.praise_area = Rect2(32,_y(162),656,66)
 	celebration.combo(logic.run,s("combo_praise"+str(1 if logic.run<5 else (2 if logic.run<8 else (3 if logic.run<11 else 4)))))
 	for i in logic.origin.field.size():
 		if logic.exposed(i) and i not in previously_open: reveal_glow[i] = .4
@@ -626,7 +641,7 @@ func _after_move() -> void:
 			daily_result = daily.record_win(daily_date, logic.bank, _now(), _trial_offer())
 		_sound("victory")
 		_haptic(60)
-		call_deferred("_celebrate_win")
+		if not profile.motion: call_deferred("_celebrate_win")
 	elif logic.outcome == -1: call_deferred("_ending")
 	_save()
 
@@ -660,6 +675,8 @@ func _hint() -> void:
 
 func _process(dt: float) -> void:
 	elapsed += dt
+	ambient.motion=profile.motion
+	ambient.visible=screen_mode=="board"
 	calendar_tick += dt
 	if calendar_tick>=1:
 		calendar_tick=0
@@ -706,6 +723,7 @@ func _paint() -> void:
 	else:
 		for i in 3:
 			var center := Vector2(326+i*34,_y(207))
+			if celebration.praise_age<1.1: continue
 			var lit: bool = logic.run>=[3,5,8][i]
 			painted.draw_circle(center,7.5+(sin(elapsed*6)*1.3 if lit and profile.motion else 0.0),Color("f27d56") if lit else Color("fbefd5"))
 	if not logic.reserve.is_empty():
@@ -905,6 +923,7 @@ func _return_settings_origin() -> void:
 	if destination=="harbor": _harbor()
 	elif destination=="collection": _collection()
 	elif destination=="shop": _shop()
+	elif destination=="voyage": _map()
 	elif logic.outcome!=0: _ending()
 
 func _confirm_retry() -> void:
@@ -935,20 +954,35 @@ func _back_from_retry() -> void:
 	_close()
 	if logic.outcome != 0 and not _learning(): _ending()
 
-func _map() -> void:
-	var panel: Control = _panel(s("journey"),980)
-	var streak_now: int = daily.current_streak(_now())
-	var daily_line: String = (s("daily_done") if daily.done_today(_now()) else s("daily_play")) % streak_now
-	_label(s("completed") % profile.best.size() + "  ·  " + daily_line,Rect2(30,82,572,52),21,UI_TEXT,panel)
-	for i in 40:
-		var target: int = int(harbor.settings.chapter_route[i]) if i<10 else i
-		var label: String = str(i+1)
-		if profile.best.has(str(target)): label += " ·"
-		_button(label,Rect2(46+(i%5)*110,144+int(i/5)*66,100,56),func(): _begin(target),panel, target==stage)
-	_button(s("classic"),Rect2(46,714,265,60),_free_menu,panel)
-	_button(s("daily_title") + ("  ✓" if daily.done_today(_now()) else ""),Rect2(321,714,265,60),func(): _begin(DAILY_STAGE),panel,stage==DAILY_STAGE)
-	_button(s("daily_calendar"),Rect2(46,796,540,82),_daily_calendar,panel)
-	_button(s("close"),Rect2(156,890,320,58),_close,panel,true).grab_focus()
+func _map(chapter: int=-1) -> void:
+	if chapter>=0:selected_chapter=clampi(chapter,0,3)
+	_close()
+	screen_mode="voyage"
+	var screen=preload("res://code/voyage_screen.gd").new()
+	screen.face=font
+	screen.words=words.get(profile.language,words.zh)
+	screen.best=profile.best
+	screen.route=harbor.settings.chapter_route+range(10,40)
+	screen.chapter=selected_chapter
+	screen.current_stage=stage
+	screen.tall=view_height
+	screen.motion=profile.motion
+	screen.ui_clicked.connect(func():_sound("tick"))
+	screen.home_requested.connect(_harbor)
+	screen.chapter_requested.connect(_map)
+	screen.stage_requested.connect(_start_stop)
+	screen.daily_requested.connect(func():_start_stop(DAILY_STAGE))
+	screen.classic_requested.connect(_free_menu)
+	modal=screen
+	painted.add_child(screen)
+	table_picture.hide()
+	tabletop.render_target_update_mode=SubViewport.UPDATE_DISABLED
+
+func _start_stop(index: int) -> void:
+	if not profile.lesson_seen:
+		_begin(index)
+		_help()
+	else:_begin(index)
 
 func _free_menu() -> void:
 	var panel: Control = _panel(s("classic"),640)
@@ -959,7 +993,7 @@ func _free_menu() -> void:
 			profile.form = choice
 			_free_menu(),panel,int(profile.get("form",0))==i)
 	_button(s("fresh"),Rect2(65,446,502,68),func(): _begin(-1),panel,true).grab_focus()
-	_button(s("close"),Rect2(156,544,320,58),_close,panel)
+	_button(s("close"),Rect2(156,544,320,58),_map,panel)
 
 func _ending() -> void:
 	var won: bool = logic.outcome == 1
@@ -1055,6 +1089,9 @@ func _harbor_resume() -> void:
 	if logic.outcome != 0: _ending()
 
 func _harbor_play() -> void:
+	if not profile.lesson_seen:
+		_help()
+		return
 	if logic.outcome == 0 and not logic.rewind.is_empty():
 		_harbor_resume()
 	else:
@@ -1067,7 +1104,7 @@ func _set_card_back(active: bool) -> void:
 	profile.card_back = "shell" if active else "compass"
 	tabletop.set_shell_back(active)
 	_save()
-	_harbor_resume()
+	_collection()
 	_notice(s("shell_on") if active else s("compass_on"))
 
 func _shop() -> void:
@@ -1120,9 +1157,10 @@ func _haptic(milliseconds: int) -> void:
 		Input.vibrate_handheld(milliseconds)
 
 func _celebrate_win() -> void:
-	if logic.outcome!=1: return
+	if logic.outcome!=1 or screen_mode!="board" or is_instance_valid(modal): return
 	celebration.size=Vector2(720,view_height)
 	celebration.face=font
+	celebration.praise_area=Rect2(32,_y(162),656,66)
 	celebration.motion=profile.motion
 	celebration.reduced_flash=profile.get("reduce_flash",false)
 	painted.move_child(celebration,painted.get_child_count()-1)
@@ -1151,6 +1189,7 @@ func _return_calendar_origin() -> void:
 	if origin=="harbor": _harbor()
 	elif origin=="collection": _collection()
 	elif origin=="shop": _shop()
+	elif origin=="voyage": _map()
 
 func _claim_daily() -> void:
 	var before: Dictionary=daily.archive()
@@ -1165,21 +1204,125 @@ func _claim_daily() -> void:
 	_daily_calendar()
 
 func _share() -> void:
-	var exporter = preload("res://code/share_card.gd").new()
-	exporter.face=font
-	exporter.background=load("res://assets/harbor/stage-%d.png"%harbor.built) if selected_chapter==0 else load("res://assets/expansion/chapter-%d-base.png"%(selected_chapter+1))
-	exporter.words=words.get(profile.language,words.zh)
-	exporter.stats={"stage":harbor.ordinal(stage) if stage>=0 else 0,"score":logic.bank,"longest":longest,"seconds":int(round_seconds),"draws":draws_used}
-	add_child(exporter)
-	exporter.completed.connect(func(path: String):
-		var panel: Control=_panel(s("share"),330)
-		_label(s("share_exported") if not path.is_empty() else s("share_failed"),Rect2(40,96,552,110),24,UI_TEXT,panel)
-		_button(s("close"),Rect2(90,230,452,82),_return_settings_origin,panel,true)
-		exporter.queue_free())
-	exporter.export_card()
+	if share_busy:return
+	share_busy=true
+	share_origin=screen_mode
+	share_exporter=preload("res://code/share_card.gd").new()
+	share_exporter.face=font
+	share_exporter.share_url=str(commerce.settings.get("share_url",""))
+	share_exporter.background=load("res://assets/harbor/stage-%d.png"%harbor.built) if selected_chapter==0 else load("res://assets/expansion/chapter-%d-base.png"%(selected_chapter+1))
+	share_exporter.words=words.get(profile.language,words.zh)
+	var home_card: bool=screen_mode in ["harbor","collection","shop"] or (screen_mode=="settings" and settings_origin in ["harbor","collection","shop"])
+	share_exporter.stats={"stage":harbor.ordinal(stage) if stage>=0 else 0,"score":logic.bank,"longest":longest,"seconds":int(round_seconds),"draws":draws_used,"kind":"harbor" if home_card else "round","wins":profile.best.size(),"buildings":harbor.built+later_chapters[0].built+later_chapters[1].built+later_chapters[2].built,"chapter":selected_chapter+1,"shells":daily.shells}
+	add_child(share_exporter)
+	share_exporter.completed.connect(_share_prepared,CONNECT_ONE_SHOT)
+	share_exporter.export_card()
+
+func _share_prepared(path: String) -> void:
+	share_path=path
+	if OS.has_feature("web") and not path.is_empty():
+		web_share=preload("res://code/web_share.gd").new()
+		web_share.closed.connect(_share_cleanup)
+		web_share.present(FileAccess.get_file_as_bytes(path),words.get(profile.language,words.zh))
+		return
+	var panel: Control=_panel(s("share"),1050)
+	screen_mode="share"
+	if not path.is_empty():
+		var picture:=TextureRect.new()
+		picture.texture=ImageTexture.create_from_image(Image.load_from_file(path))
+		picture.position=Vector2(105,100)
+		picture.size=Vector2(422,528)
+		picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		panel.add_child(picture)
+	share_status=_label(s("share_ready") if not path.is_empty() else s("share_failed"),Rect2(40,646,552,100),23,UI_TEXT,panel)
+	var native_ready: bool=Engine.has_singleton("SharePlugin") or Engine.has_singleton("LanternNative")
+	var action: Button=_button(s("share_send") if OS.get_name()=="iOS" else s("share_save"),Rect2(60,780,512,82),_send_share,panel,true)
+	action.disabled=path.is_empty() or (OS.get_name()=="iOS" and not native_ready)
+	if OS.get_name()=="iOS" and not native_ready:share_status.text=s("share_native_unavailable")
+	_button(s("dismiss"),Rect2(60,884,512,82),_return_share,panel)
+
+func _send_share() -> void:
+	if share_path.is_empty():return
+	if Engine.has_singleton("SharePlugin"):
+		var adapter: Object=Engine.get_singleton("SharePlugin")
+		var completed_handler: Callable=_native_share_completed if adapter.has_signal("share_canceled") else _native_share_presented
+		for entry in [["share_completed",completed_handler],["share_canceled",_native_share_cancelled],["share_failed",_native_share_failed]]:
+			var signal_name: String=entry[0]
+			var handler: Callable=entry[1]
+			if adapter.has_signal(signal_name) and not adapter.is_connected(signal_name,handler):adapter.connect(signal_name,handler)
+		var error: Variant=adapter.call("share",{"title":s("title"),"subject":s("title"),"content":str(commerce.settings.get("share_url","")),"mime_type":"image/png","file_path":ProjectSettings.globalize_path(share_path)})
+		if error is int and error!=OK:share_status.text=s("share_failed")
+		return
+	if Engine.has_singleton("LanternNative"):
+		var adapter: Object=Engine.get_singleton("LanternNative")
+		if adapter.has_method("share_image"):
+			adapter.call("share_image",ProjectSettings.globalize_path(share_path))
+			share_status.text=s("share_waiting")
+			return
+	if OS.get_name()=="iOS":share_status.text=s("share_native_unavailable");return
+	var dialog:=FileDialog.new()
+	dialog.use_native_dialog=true
+	dialog.file_mode=FileDialog.FILE_MODE_SAVE_FILE
+	dialog.access=FileDialog.ACCESS_FILESYSTEM
+	dialog.current_file="lantern-bay.png"
+	dialog.filters=PackedStringArray(["*.png ; PNG"])
+	add_child(dialog)
+	dialog.file_selected.connect(func(destination: String):
+		var result: Error=Image.load_from_file(share_path).save_png(destination)
+		if is_instance_valid(share_status):share_status.text=s("share_saved") if result==OK else s("share_failed")
+		dialog.queue_free())
+	dialog.canceled.connect(func():
+		if is_instance_valid(share_status):share_status.text=s("share_cancelled")
+		dialog.queue_free())
+	dialog.popup_centered_ratio(.75)
+
+func _native_share_presented() -> void:
+	if is_instance_valid(share_status):share_status.text=s("share_waiting")
+
+func _native_share_completed(_activity: String="") -> void:
+	if is_instance_valid(share_status):share_status.text=s("share_sent")
+func _native_share_cancelled() -> void:
+	if is_instance_valid(share_status):share_status.text=s("share_cancelled")
+func _native_share_failed(_error: String="") -> void:
+	if is_instance_valid(share_status):share_status.text=s("share_failed")
+
+func _share_cleanup() -> void:
+	share_busy=false
+	if is_instance_valid(share_exporter):share_exporter.queue_free()
+	share_exporter=null
+
+func _return_share() -> void:
+	var origin: String=share_origin
+	_share_cleanup()
+	_close()
+	if origin=="harbor":_harbor()
+	elif origin=="collection":_collection()
+	elif origin=="shop":_shop()
+	elif origin=="voyage":_map()
+	elif origin=="settings":
+		screen_mode="settings"
+		_settings()
+	elif logic.outcome!=0:_ending()
 
 func _feedback() -> void:
-	OS.shell_open("https://apps.apple.com/app/id6840567995?action=write-review")
+	var url: String=str(commerce.settings.get("review_url",""))
+	if bool(commerce.settings.get("store_public",false)) and url.begins_with("https://apps.apple.com/"):
+		OS.shell_open(url)
+		return
+	var origin: String=screen_mode
+	var panel: Control=_panel(s("feedback"),490)
+	screen_mode="feedback"
+	var explanation: Label=_label(s("review_preview"),Rect2(44,110,544,220),24,UI_TEXT,panel)
+	explanation.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	explanation.size=Vector2(544,220)
+	explanation.name="ReviewExplanation"
+	_button(s("dismiss"),Rect2(90,370,452,82),func():
+		_close()
+		if origin=="settings":
+			screen_mode="settings"
+			_settings()
+		else:_harbor(),panel,true)
 
 func _chapter_state(index: int) -> RefCounted:
 	return harbor if index<=0 else later_chapters[clampi(index,1,3)-1]
@@ -1190,6 +1333,7 @@ func _select_chapter(index: int) -> void:
 
 func _maybe_review() -> void:
 	if screen_mode!="harbor" or application_in_background or logic.outcome!=1: return
+	if not bool(commerce.settings.get("store_public",false)):return
 	if not review_policy.eligible(_now(),profile.best.size(),harbor.built>0,profile.best.size()>=40): return
 	# The native adapter must explicitly report support; never fake a system prompt.
 	if not Engine.has_singleton("LanternNative"): return

@@ -44,7 +44,7 @@ func run_checks() -> void:
 	view._harbor()
 	await settle()
 	check("harbor-entry-preserves-live-game",view.logic.archive()==initial and view.screen_mode=="harbor")
-	check("zero-stars-shows-disabled-build",view.modal.controls.build.disabled)
+	check("zero-stars-offers-play-instead-of-dead-build-button",not view.modal.controls.build.disabled and view.modal.controls.build.caption==view.s("site_play_missing")%2 and view.harbor.built==0)
 	view._harbor_resume()
 	var routes: Array=JSON.parse_string(FileAccess.get_file_as_string("res://qa/fixtures/journey-solutions.json"))
 	for stage in 10:

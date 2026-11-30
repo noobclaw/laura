@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-29",
+  "base_commit": "fc3f987",
+  "local_uncommitted": true,
+  "automated_assertions": 743,
+  "art_r2_assertions": 23,
+  "claude_independent_reverification": "pending",
+  "physical_phone_test": "not_run",
+  "native_audio_listening": "not_run",
+  "browser": "127.0.0.1:8766, existing save retained: stage 3, score 9, chain 2, harbor 2 wins / 1 build / 0 stars",
+  "competing_three_scene_comparison": "not_complete",
+  "movie": {
+    "file": "feel.mp4",
+    "frames": 501,
+    "fps": 30,
+    "duration_seconds": 16.7,
+    "fixed_route_cleared": true,
+    "includes_original_project_audio": true,
+    "human_listening": "not_run"
+  },
+  "landing_stills": "Extracted at 1.767s and 1.967s of replay; approximate early/late landing examples, not instrumented frame-4/frame-10 assertions."
+}

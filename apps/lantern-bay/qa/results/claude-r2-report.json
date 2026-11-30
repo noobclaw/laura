@@ -1,0 +1,69 @@
+{
+  "checks": [
+    {
+      "name": "r2-chapter-rule-text-names-own-stops-all-languages",
+      "status": "passed"
+    },
+    {
+      "name": "r2-chapter-rule-text-differs-from-first-chapter",
+      "status": "passed"
+    },
+    {
+      "name": "r2-harbor-footer-first-chapter-rule",
+      "status": "passed"
+    },
+    {
+      "name": "r2-harbor-footer-chapter-four-rule",
+      "status": "passed"
+    },
+    {
+      "name": "r2-wild-earned-on-eighth-card",
+      "status": "passed"
+    },
+    {
+      "name": "r2-wild-refuses-legal-or-covered-cards",
+      "status": "passed"
+    },
+    {
+      "name": "r2-wild-plays-non-matching-uncovered-card",
+      "status": "passed"
+    },
+    {
+      "name": "r2-undo-returns-the-wild",
+      "status": "passed"
+    },
+    {
+      "name": "r2-wild-survives-save",
+      "status": "passed"
+    },
+    {
+      "name": "r2-save-rejects-impossible-wild-count",
+      "status": "passed"
+    },
+    {
+      "name": "r2-fixture-route-score-unchanged-with-wilds",
+      "status": "passed"
+    },
+    {
+      "name": "r2-held-wild-prevents-loss",
+      "status": "passed"
+    },
+    {
+      "name": "r2-hint-and-draw-point-to-held-wild",
+      "status": "passed"
+    },
+    {
+      "name": "r2-view-shows-wild-count",
+      "status": "passed"
+    },
+    {
+      "name": "r2-view-tap-uses-wild",
+      "status": "passed"
+    }
+  ],
+  "count": 15,
+  "date": "2026-11-29",
+  "failures": 0,
+  "scope": "Chapter 2-4 rule text and harbor footer; isolated save.",
+  "version": "0.4.3+claude-r2"
+}

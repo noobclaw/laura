@@ -87,11 +87,34 @@
       "exit_code": 0,
       "assertions": 12,
       "failures": 0,
-      "report": "store-entry-report.json",
-      "invocation": "supplemental headless run after full ten-suite regression"
+      "report": "store-entry-report.json"
+    },
+    {
+      "suite": "validate_claude_r2",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 15,
+      "failures": 0,
+      "report": "claude-r2-report.json"
+    },
+    {
+      "suite": "validate_art_r2",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 23,
+      "failures": 0,
+      "report": "art-r2-report.json"
+    },
+    {
+      "suite": "validate_navigation",
+      "status": "passed",
+      "exit_code": 0,
+      "assertions": 33,
+      "failures": 0,
+      "report": "navigation-report.json"
     }
   ],
-  "assertions_passed": 716,
+  "assertions_passed": 787,
   "all_suites_passed": true,
   "physical_phone_test": "not_run",
   "native_language_review": "not_run"
