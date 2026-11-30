@@ -50,6 +50,41 @@ func run_checks() -> void:
 	if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	await settle()
 
+	# Round 4: panel titles stay clear of the corner close/share icon in every language ("...dem Wasse" was cut),
+	# and Latin text avoids U+2019, which the CJK base font draws full-width ("Los geht' s").
+	var words: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/strings.json"))
+	var titler = View.new()
+	titler.size = Vector2(720,1280)
+	titler.save_path = path
+	titler.auto_home = false
+	titler.profile.lesson_seen = true
+	titler.profile.music = false
+	titler.profile.sound = false
+	titler.profile.motion = false
+	root.add_child(titler)
+	await settle()
+	var clear: bool = true
+	var no_wide_quote: bool = true
+	for language in words:
+		titler.profile.language = language
+		for key in ["won","settings","daily_title"]:
+			if not words[language].has(key): continue
+			var panel: Control = titler._panel(titler.s(key),560)
+			var icon: Button = titler._panel_close(panel,func(): pass)
+			var title: Label = panel.get_node("PanelTitle")
+			var pixels: int = title.get_theme_font_size("font_size")
+			var width: float = titler.font.get_string_size(title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x
+			clear = clear and not title.get_global_rect().intersects(icon.get_global_rect()) and width <= title.size.x
+		if language in ["en","de","fr","es","it","pt_BR"]:
+			for key in words[language]:
+				if str(words[language][key]).contains("’"): no_wide_quote = false
+	titler._close()
+	check("r4-panel-title-clear-of-corner-icon-all-languages", clear)
+	check("r4-latin-text-has-no-full-width-apostrophe", no_wide_quote)
+	titler.queue_free()
+	if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	await settle()
+
 	var report: Dictionary = {"version":"0.4.3+claude-r3","date":"2026-11-30","checks":checks,"count":checks.size(),"failures":failures,"scope":"Share preview layout on native (non-web) builds; isolated save."}
 	var output := FileAccess.open("res://qa/results/claude-r3-report.json",FileAccess.WRITE)
 	output.store_string(JSON.stringify(report,"  "))

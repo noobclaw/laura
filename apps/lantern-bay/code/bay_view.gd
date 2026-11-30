@@ -814,13 +814,24 @@ func _panel(title: String, height: float) -> Control:
 	panel.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 	panel.draw.connect(func(): HarborSkin.draw_on(panel,Rect2(Vector2.ZERO,panel.size)))
 	modal.add_child(panel)
-	_label(title,Rect2(18,22,596,60),30,INK,panel)
+	_label(title,Rect2(18,22,596,60),30,INK,panel).name="PanelTitle"
 	return panel
+
+# QA r4: a corner icon (close or share) sits at x 540-624, so the title keeps clear of both corners and stays on one line.
+func _title_clear_of_corner(panel: Control) -> void:
+	var title: Label=panel.get_node_or_null("PanelTitle")
+	if title==null: return
+	var area:=Rect2(100,22,432,60)
+	title.position=area.position;title.size=area.size
+	title.set_meta("intended_area",area)
+	title.autowrap_mode=TextServer.AUTOWRAP_OFF
+	_fit_line(title)
 
 func _panel_close(panel: Control, callback: Callable) -> Button:
 	var item:=_button("",Rect2(panel.size.x-92,8,84,84),callback,panel)
 	item.symbol="close";item.shape="circle";item.name="CloseIcon";item.tooltip_text=s("dismiss")
 	item._update_skin()
+	_title_clear_of_corner(panel)
 	return item
 
 func _list_row(caption: String, rect: Rect2, callback: Callable, parent: Control) -> Button:
@@ -1056,6 +1067,7 @@ func _ending() -> void:
 	if won:
 		var share:=_button("",Rect2(540,8,84,84),_share,panel)
 		share.symbol="share";share.shape="circle";share.tooltip_text=s("share");share.name="ResultShare";share._update_skin()
+		_title_clear_of_corner(panel)
 	if won and stage>=0 and stage<40:
 		var capsule:=Control.new()
 		capsule.position=Vector2(280,_y(172));capsule.size=Vector2(160,64);capsule.mouse_filter=Control.MOUSE_FILTER_IGNORE
