@@ -82,7 +82,7 @@ jobs:
         run: |
           cd "$APP_DIR"
           xvfb-run -a -s "-screen 0 1600x1800x24" "$GODOT" --path . --resolution 780x1688 --script qa/tests/claude_capture.gd 2>&1 | tail -20
-          xvfb-run -a -s "-screen 0 1600x1800x24" "$GODOT" --path . --resolution 780x1688 --script qa/tests/capture_expansion.gd 2>&1 | tail -20 || true
+          xvfb-run -a -s "-screen 0 1600x1800x24" "$GODOT" --path . --resolution 780x1688 --script qa/tests/claude_walkthrough.gd 2>&1 | tail -20 || true
       - name: Record fixed-route replay movie
         if: always()
         run: |
@@ -96,16 +96,17 @@ jobs:
       - name: Commit downscaled review evidence to the QA branch
         if: always() && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[evidence]'))
         run: |
-          root=apps/lantern-bay/qa; out=$root/evidence/claude-r2; mkdir -p "$out"
-          for src in $root/results/claude/*.png $root/results/expansion/*.png $root/results/claude/movie/*.png; do
+          root=apps/lantern-bay/qa; out=$root/evidence/claude-r3; mkdir -p "$out"
+          for src in $root/results/claude/r3/*.png $root/results/claude/*.png $root/results/claude/movie/*.png; do
             [ -f "$src" ] || continue
             name="$(basename "$(dirname "$src")")-$(basename "${src%.png}").jpg"
             ffmpeg -loglevel error -y -i "$src" -vf "scale='min(520,iw)':-2" -q:v 4 "$out/$name"
           done
           cp $root/results/claude/movie/*.mp4 $root/results/claude/notes.json "$out"/ 2>/dev/null || true
+          cp $root/results/claude/r3/notes.json "$out"/walkthrough-notes.json 2>/dev/null || true
           git config user.name "lantern-bay-qa[bot]"
           git config user.email "noreply@github.com"
-          git add apps/lantern-bay/qa/evidence/claude-r2
+          git add apps/lantern-bay/qa/evidence/claude-r3
           if ! git diff --cached --quiet; then
             git commit -m "lantern-bay QA: rendered review evidence [skip ci]"
             git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
