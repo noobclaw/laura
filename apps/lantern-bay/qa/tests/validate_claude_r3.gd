@@ -74,7 +74,9 @@ func run_checks() -> void:
 			var title: Label = panel.get_node("PanelTitle")
 			var pixels: int = title.get_theme_font_size("font_size")
 			var width: float = titler.font.get_string_size(title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x
-			clear = clear and not title.get_global_rect().intersects(icon.get_global_rect()) and width <= title.size.x
+			var ok: bool = not title.get_global_rect().intersects(icon.get_global_rect()) and width <= title.size.x
+			if not ok: print("TITLE-CLEAR ", language, " ", key, " width=", width, " px=", pixels, " title=", title.get_global_rect(), " icon=", icon.get_global_rect())
+			clear = clear and ok
 		if language in ["en","de","fr","es","it","pt_BR"]:
 			for key in words[language]:
 				if str(words[language][key]).contains("’"): no_wide_quote = false
