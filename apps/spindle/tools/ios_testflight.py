@@ -69,13 +69,31 @@ def app_record():
         raise RuntimeError('SPINDLE_APP_RECORD_MISSING: App Store Connect has no app with bundle '+BUNDLE_ID+'. The signed IPA has already been preserved as a workflow artifact.')
     return rows[0]['id']
 
+def create_internal_group(app_id):
+    """First build: make an internal group that gets every build, with the account holder as tester.
+    Emails are used only in the request and never printed."""
+    group=api('/v1/betaGroups',{'data':{'type':'betaGroups',
+        'attributes':{'name':'Internal','isInternalGroup':True,'hasAccessToAllBuilds':True},
+        'relationships':{'app':{'data':{'type':'apps','id':app_id}}}}},'POST')['data']
+    holders=[u for u in all_pages('/v1/users?limit=200') if 'ACCOUNT_HOLDER' in (u['attributes'].get('roles') or [])]
+    for u in holders:
+        a=u['attributes']
+        try:
+            api('/v1/betaTesters',{'data':{'type':'betaTesters',
+                'attributes':{'email':a['username'],'firstName':a.get('firstName') or 'Owner','lastName':a.get('lastName') or 'Owner'},
+                'relationships':{'betaGroups':{'data':[{'type':'betaGroups','id':group['id']}]}}}},'POST')
+        except RuntimeError as e:
+            print('Could not add the account holder as tester:',e)
+    print('Created internal TestFlight group with',len(holders),'account holder(s).')
+    return group
+
 def distribute():
     import subprocess
     from pathlib import Path
     app_id=app_record()
     groups=all_pages('/v1/apps/'+app_id+'/betaGroups?limit=200')
     internal=[g for g in groups if g['attributes'].get('isInternalGroup')]
-    group=internal[0] if internal else None
+    group=internal[0] if internal else create_internal_group(app_id)
     ipa=next((Path(__file__).resolve().parents[1]/'build/ipa').glob('*.ipa'))
     key_dir=Path.home()/'.appstoreconnect/private_keys'
     key_dir.mkdir(parents=True,exist_ok=True)
