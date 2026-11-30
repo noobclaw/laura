@@ -46,9 +46,14 @@ func _ready() -> void:
 	add_child(trail)
 	button("home","",Rect2(24,24,84,84),func():home_requested.emit(),false,"back")
 	label(s("journey"),Rect2(124,30,478,52),36)
-	label(s("chapter"+str(chapter)),Rect2(124,138,472,52),30)
-	button("previous","",Rect2(24,124,88,88),func():chapter_requested.emit(posmod(chapter-1,4)),false,"back")
-	button("next_chapter","",Rect2(608,124,88,88),func():chapter_requested.emit((chapter+1)%4),false,"forward")
+	var chapter_name:=label("%s · %s"%[s("chapter_tab")%(chapter+1),s("chapter"+str(chapter))],Rect2(180,138,360,60),26)
+	chapter_name.name="ChapterSwitcherTitle"
+	chapter_name.autowrap_mode=TextServer.AUTOWRAP_OFF
+	var pixels: int=26
+	while pixels>18 and face.get_string_size(chapter_name.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x>360:pixels-=1
+	chapter_name.add_theme_font_size_override("font_size",pixels)
+	if chapter>0:button("previous","",Rect2(96,132,72,72),func():chapter_requested.emit(chapter-1),false,"back")
+	if chapter<3:button("next_chapter","",Rect2(552,132,72,72),func():chapter_requested.emit(chapter+1),false,"forward")
 	var positions: Array=[Vector2(210,968),Vector2(424,925),Vector2(510,816),Vector2(319,732),Vector2(170,635),Vector2(318,544),Vector2(510,464),Vector2(426,365),Vector2(220,405),Vector2(230,290)]
 	var ship_index: int=0
 	var next_stage: int=int(route[chapter*10])

@@ -23,6 +23,13 @@ func capture(id: String) -> void:
 	image.save_png(directory+name)
 	shots.append({"file":name,"width":image.get_width(),"height":image.get_height()})
 func click_control(node: Control) -> void:
+	var ancestor: Node=node.get_parent()
+	while ancestor!=null:
+		if ancestor is ScrollContainer:
+			ancestor.ensure_control_visible(node)
+			await settle()
+			break
+		ancestor=ancestor.get_parent()
 	var position: Vector2=node.get_global_rect().get_center()
 	var event:=InputEventMouseButton.new()
 	event.position=position;event.button_index=MOUSE_BUTTON_LEFT;event.pressed=true

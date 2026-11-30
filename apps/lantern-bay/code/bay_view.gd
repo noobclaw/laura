@@ -546,6 +546,9 @@ func _sound(kind: String, pitch: float = 1.0) -> void:
 	player.pitch_scale = pitch
 	player.play()
 
+func _input(event: InputEvent) -> void:
+	preload("res://code/input_focus.gd").observe(event,get_tree())
+
 func _unhandled_input(event: InputEvent) -> void:
 	if is_instance_valid(modal): return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -940,8 +943,11 @@ func _settings() -> void:
 	_list_row(s("language")+" · "+language_name+" ›",Rect2(0,0,552,88),_language,list).name="LanguageRow"
 	var top: float=88
 	for group in [["r4_sound",["music","sound","haptics","motion","reduce_flash"]],["r4_gameplay",["peek","empty"]]]:
-		_label(s(group[0]),Rect2(0,top,552,32),22,UI_SUBTLE,list).horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
-		top+=28
+		top+=24
+		var heading:=_label(s(group[0]),Rect2(0,top,552,36),26,UI_SUBTLE,list)
+		heading.name="SettingsSection_"+group[0]
+		heading.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+		top+=44
 		for key_value in group[1]:
 			var key: String=key_value
 			var text:=_label(s("r4_empty") if key=="empty" else s(key),Rect2(4,top,430,88),26,INK,list)
@@ -959,8 +965,11 @@ func _settings() -> void:
 					for player in voices:player.stop()
 				_save();_refresh();_sync_tabletop())
 			top+=88
-	_label(s("r4_more"),Rect2(0,top,552,32),22,UI_SUBTLE,list).horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
-	top+=28
+	top+=24
+	var more:=_label(s("r4_more"),Rect2(0,top,552,36),26,UI_SUBTLE,list)
+	more.name="SettingsSection_r4_more"
+	more.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+	top+=44
 	for entry in [["help","HelpButton",_help],["share","ShareButton",_share],["review_action","ReviewButton",_feedback],["support_action","SupportButton",_support]]:
 		var row:=_list_row(s(entry[0])+" ›",Rect2(0,top,552,88),entry[2],list);row.name=entry[1]
 		row.add_theme_font_size_override("font_size",26);top+=88

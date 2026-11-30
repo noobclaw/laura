@@ -183,10 +183,13 @@ func _home() -> void:
 	var icon_y: float=348
 	icon_entry("daily",s("r4_checkin"),Vector2(24,icon_y),"calendar",func():daily_requested.emit(),claimable)
 	icon_entry("construction",s("r4_build"),Vector2(568,icon_y),"build",func():construction_requested.emit(),build_ready)
-	label("%d/3"%state.built,Rect2(568,icon_y+126,128,32),24)
-	if not build_ready and state.built<3:
-		label(s("r4_missing")%(int(state.settings.jobs[state.built].cost)-state.balance()),Rect2(552,icon_y+164,160,36),22)
-	icon_entry("voyage",s("r4_route"),Vector2(24,760),"route",func():voyage_requested.emit())
+	var site: int=mini(state.built,2)
+	var site_name: String=s("r5_pier_name" if site==0 else "site_short"+str(site)) if chapter_index==0 else s(state.settings.jobs[site].title)
+	var detail_key: String="r5_build_done" if state.built>=3 else ("r5_build_ready" if build_ready else "r5_build_missing")
+	var site_caption: String=s(detail_key)%site_name if detail_key!="r5_build_missing" else s(detail_key)%[site_name,int(state.settings.jobs[site].cost)-state.balance()]
+	var site_status:=label(site_caption,Rect2(256,icon_y+126,440,36),22)
+	site_status.name="HomeBuildStatus"
+	site_status.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	var title: String=s("r4_build") if build_ready else s("r4_depart")
 	var detail: String=s(state.settings.jobs[state.built].title) if build_ready else s("r4_stop")%state.ordinal(state.next_stage(best))
 	if mid_round and not build_ready:detail=s("r4_stop")%state.ordinal(resume_stage) if resume_stage>=0 else s("continue_game")

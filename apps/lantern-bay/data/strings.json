@@ -282,7 +282,11 @@
     "r4_decor_1": "海鸥摆件 · 仅装饰",
     "r4_decor_2": "彩帆小船 · 仅装饰",
     "r4_checkin": "签到",
-    "r4_restore_unavailable": "支付未连接，暂不可恢复"
+    "r4_restore_unavailable": "支付未连接，暂不可恢复",
+    "r5_pier_name": "码头",
+    "r5_build_missing": "%s · 还差 %d ★",
+    "r5_build_ready": "%s · 可建造",
+    "r5_build_done": "%s · 已完成"
   },
   "zh_TW": {
     "title": "燈灣接龍",
@@ -567,7 +571,11 @@
     "r4_decor_1": "海鷗擺件 · 僅裝飾",
     "r4_decor_2": "彩帆小船 · 僅裝飾",
     "r4_checkin": "簽到",
-    "r4_restore_unavailable": "支付未連接，暫不可恢復"
+    "r4_restore_unavailable": "支付未連接，暫不可恢復",
+    "r5_pier_name": "碼頭",
+    "r5_build_missing": "%s · 還差 %d ★",
+    "r5_build_ready": "%s · 可建造",
+    "r5_build_done": "%s · 已完成"
   },
   "en": {
     "title": "LANTERN BAY",
@@ -852,7 +860,11 @@
     "r4_decor_1": "Seagull · decor only",
     "r4_decor_2": "Sailboat · decor only",
     "r4_checkin": "Daily",
-    "r4_restore_unavailable": "Purchases are not connected yet"
+    "r4_restore_unavailable": "Purchases are not connected yet",
+    "r5_pier_name": "Jetty",
+    "r5_build_missing": "%s · need %d ★",
+    "r5_build_ready": "%s · ready to build",
+    "r5_build_done": "%s · complete"
   },
   "ja": {
     "title": "ランタンベイ",
@@ -1137,7 +1149,11 @@
     "r4_decor_1": "カモメ・装飾用",
     "r4_decor_2": "帆船・装飾用",
     "r4_checkin": "毎日",
-    "r4_restore_unavailable": "購入機能は未接続です"
+    "r4_restore_unavailable": "購入機能は未接続です",
+    "r5_pier_name": "桟橋",
+    "r5_build_missing": "%s · あと %d ★",
+    "r5_build_ready": "%s · 建設可能",
+    "r5_build_done": "%s · 完成"
   },
   "ko": {
     "title": "랜턴 베이",
@@ -1422,7 +1438,11 @@
     "r4_decor_1": "갈매기 · 장식용",
     "r4_decor_2": "돛단배 · 장식용",
     "r4_checkin": "출석",
-    "r4_restore_unavailable": "구매 기능이 아직 연결되지 않았습니다"
+    "r4_restore_unavailable": "구매 기능이 아직 연결되지 않았습니다",
+    "r5_pier_name": "부두",
+    "r5_build_missing": "%s · %d ★ 더 필요",
+    "r5_build_ready": "%s · 건설 가능",
+    "r5_build_done": "%s · 완성"
   },
   "de": {
     "title": "LANTERN BAY",
@@ -1707,7 +1727,11 @@
     "r4_decor_1": "Möwe · nur Deko",
     "r4_decor_2": "Segelboot · nur Deko",
     "r4_checkin": "Bonus",
-    "r4_restore_unavailable": "Käufe noch nicht verbunden"
+    "r4_restore_unavailable": "Käufe noch nicht verbunden",
+    "r5_pier_name": "Steg",
+    "r5_build_missing": "%s · noch %d ★",
+    "r5_build_ready": "%s · baubereit",
+    "r5_build_done": "%s · fertig"
   },
   "fr": {
     "title": "LANTERN BAY",
@@ -1992,7 +2016,11 @@
     "r4_decor_1": "Mouette · décoration",
     "r4_decor_2": "Voilier · décoration",
     "r4_checkin": "Cadeau",
-    "r4_restore_unavailable": "Paiements non configurés"
+    "r4_restore_unavailable": "Paiements non configurés",
+    "r5_pier_name": "Jetée",
+    "r5_build_missing": "%s · encore %d ★",
+    "r5_build_ready": "%s · à construire",
+    "r5_build_done": "%s · terminé"
   },
   "es": {
     "title": "LANTERN BAY",
@@ -2277,7 +2305,11 @@
     "r4_decor_1": "Gaviota · decoración",
     "r4_decor_2": "Velero · decoración",
     "r4_checkin": "Diario",
-    "r4_restore_unavailable": "Compras aún no conectadas"
+    "r4_restore_unavailable": "Compras aún no conectadas",
+    "r5_pier_name": "Muelle",
+    "r5_build_missing": "%s · faltan %d ★",
+    "r5_build_ready": "%s · listo para construir",
+    "r5_build_done": "%s · completado"
   },
   "it": {
     "title": "LANTERN BAY",
@@ -2562,7 +2594,11 @@
     "r4_decor_1": "Gabbiano · decorazione",
     "r4_decor_2": "Barchetta · decorazione",
     "r4_checkin": "Premio",
-    "r4_restore_unavailable": "Acquisti non ancora collegati"
+    "r4_restore_unavailable": "Acquisti non ancora collegati",
+    "r5_pier_name": "Molo",
+    "r5_build_missing": "%s · mancano %d ★",
+    "r5_build_ready": "%s · puoi costruire",
+    "r5_build_done": "%s · completato"
   },
   "pt_BR": {
     "title": "LANTERN BAY",
@@ -2847,6 +2883,10 @@
     "r4_decor_1": "Gaivota · decoração",
     "r4_decor_2": "Veleiro · decoração",
     "r4_checkin": "Diário",
-    "r4_restore_unavailable": "Compras ainda não conectadas"
+    "r4_restore_unavailable": "Compras ainda não conectadas",
+    "r5_pier_name": "Píer",
+    "r5_build_missing": "%s · faltam %d ★",
+    "r5_build_ready": "%s · pode construir",
+    "r5_build_done": "%s · concluído"
   }
 }

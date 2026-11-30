@@ -57,7 +57,7 @@ func run_checks() -> void:
 		check("site-%d-shows-correct-name-and-clear-action"%i,view.modal.job_title.text==view.s(view.modal.state.settings.jobs[i].title) and not view.modal.job_action.caption.is_empty())
 	capture("home-building-detail")
 	view._harbor();await settle()
-	await click(view.modal.controls.voyage.get_rect().get_center())
+	await click(view.modal.controls.nav_route.get_rect().get_center())
 	check("home-route-button-opens-voyage",view.screen_mode=="voyage")
 	check("voyage-boat-and-ten-stops",is_instance_valid(view.modal.boat) and view.modal.stops.size()==10 and not view.modal.controls.stop9.get_global_rect().intersects(view.modal.controls.next_chapter.get_global_rect()))
 	check("first-chapter-route-keeps-source-mapping",view.modal.controls.stop1.get_meta("stage_id")==2)

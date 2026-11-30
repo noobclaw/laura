@@ -15,4 +15,5 @@ __pycache__/
 
 # Re-rendered legacy regression captures are local; keep the published R3 evidence intact.
 qa/results/codex-r3-regression/
+qa/results/codex-r4-regression/
 qa/evidence/**/browser-*.jpg.import

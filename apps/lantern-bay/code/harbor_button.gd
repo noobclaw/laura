@@ -1,6 +1,7 @@
 extends Button
 
 const PORCELAIN = preload("res://code/porcelain.gdshader")
+const FocusCue = preload("res://code/input_focus.gd")
 var primary: bool=false
 var selected: bool=false
 var face_font: Font
@@ -11,6 +12,7 @@ var shape: String="plate"
 var surface: ColorRect
 
 func _ready() -> void:
+	add_to_group("input_focus_cues")
 	surface=ColorRect.new()
 	surface.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	surface.show_behind_parent=true
@@ -102,6 +104,13 @@ func _draw_icon(c: Vector2, color: Color) -> void:
 				line([c+Vector2(0,-5)+Vector2.from_angle(angle)*20,c+Vector2(0,-5)+Vector2.from_angle(angle)*25],color,3)
 
 func _draw() -> void:
+	if FocusCue.visible_for(self):
+		var ring:=StyleBoxFlat.new()
+		ring.bg_color=Color.TRANSPARENT
+		ring.border_color=Color("ee8d63")
+		ring.set_border_width_all(3)
+		ring.set_corner_radius_all(int(size.y/2) if shape=="circle" else 14)
+		draw_style_box(ring,Rect2(Vector2.ONE,size-Vector2.ONE*2))
 	if face_font==null: return
 	var offset: float=2.5 if is_pressed() else 0
 	var color:=Color("fff9df") if primary or selected else Color("1d5260")
@@ -137,5 +146,3 @@ func _draw() -> void:
 			draw_multiline_string(face_font,Vector2(10,(size.y-block.y)/2+face_font.get_ascent(pixels)+offset),caption,HORIZONTAL_ALIGNMENT_CENTER,size.x-20,pixels,-1,color)
 		else:draw_string(face_font,Vector2((size.x-width)/2,baseline),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,color)
 		if shape=="link": draw_line(Vector2((size.x-width)/2,baseline+5),Vector2((size.x+width)/2,baseline+5),Color(color,.5),1.2,true)
-	if has_focus() and shape!="link":
-		if shape=="circle": draw_arc(Vector2(size.x/2,size.x/2),size.x/2-1,0,TAU,64,Color("4b8c9477"),1.5,true)

@@ -7,9 +7,17 @@
     {
       "name": "r3-share-preview-fits-and-leaves-buttons-free",
       "status": "passed"
+    },
+    {
+      "name": "r4-panel-title-clear-of-corner-icon-all-languages",
+      "status": "passed"
+    },
+    {
+      "name": "r4-latin-text-has-no-full-width-apostrophe",
+      "status": "passed"
     }
   ],
-  "count": 2,
+  "count": 4,
   "date": "2026-11-30",
   "failures": 0,
   "scope": "Share preview layout on native (non-web) builds; isolated save.",

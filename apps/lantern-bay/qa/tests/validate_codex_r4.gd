@@ -6,7 +6,7 @@ var checks: Array=[]
 var shots: Array=[]
 var failures: int=0
 var prefix: String=""
-var folder: String="res://qa/evidence/codex-r4/"
+var folder: String="res://qa/results/codex-r4-regression/"
 var save_path: String="user://isolated-codex-r4.json"
 func _initialize() -> void:call_deferred("run_checks")
 func settle(n: int=6) -> void:
@@ -132,7 +132,7 @@ func run_checks() -> void:
 		view._settings();await settle()
 		var fit: bool=true
 		for node in view.modal.find_children("*","Label",true,false):
-			if node.get_theme_font_size("font_size")==26:fit=fit and view.font.get_string_size(node.text,HORIZONTAL_ALIGNMENT_LEFT,-1,26).x<=430 and node.size.y>=88
+			if node.get_theme_font_size("font_size")==26 and not str(node.name).begins_with("SettingsSection_"):fit=fit and view.font.get_string_size(node.text,HORIZONTAL_ALIGNMENT_LEFT,-1,26).x<=430 and node.size.y>=88
 		check(option.id+"-toggle-row-no-shrink",fit)
 	view._free_menu();await settle();compact("free-layout-picker",view.modal)
 	view._confirm_retry();await settle();compact("retry-confirmation",view.modal)

@@ -1,0 +1,1716 @@
+{
+  "base": "7862980",
+  "checks": [
+    {
+      "name": "zh-390x844-UX16-home-click-budget-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX16-only-bottom-route-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX17-building-name-and-exact-deficit-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX17-one-line-no-ellipsis-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX17-ready-badge-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX16-checkin-badge-static-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX17-display-keeps-ledger-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX16-home-click-budget-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX16-only-bottom-route-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX17-building-name-and-exact-deficit-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX17-one-line-no-ellipsis-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX17-ready-badge-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX16-checkin-badge-static-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX17-display-keeps-ledger-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX16-home-click-budget-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX16-only-bottom-route-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX17-building-name-and-exact-deficit-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX17-one-line-no-ellipsis-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX17-ready-badge-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX16-checkin-badge-static-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX17-display-keeps-ledger-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX16-route-pointer-dispatch",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-boundary-arrows-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-centered-row-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-header-fits-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-one-corner-back-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-ten-stops-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-boundary-arrows-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-centered-row-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-header-fits-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-one-corner-back-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-ten-stops-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-boundary-arrows-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-centered-row-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-header-fits-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-one-corner-back-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-ten-stops-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-next-actually-opens-chapter2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-previous-actually-opens-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX13-back-actually-opens-home",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX14-three-groups",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX14-group0-size-spacing",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX14-group0-subtle-color",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX14-group1-size-spacing",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX14-group1-subtle-color",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX14-group2-size-spacing",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX14-group2-subtle-color",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX15-mouse-no-focus-cue",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX15-mouse-toggles-and-saves",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX15-tab-shows-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX15-keyboard-activation-still-works",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX15-touch-no-focus-cue",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX15-touch-activation-still-works",
+      "status": "passed"
+    },
+    {
+      "name": "zh-390x844-UX14-bottom-group-scroll-accessible",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX16-home-click-budget-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX16-only-bottom-route-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX17-building-name-and-exact-deficit-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX17-one-line-no-ellipsis-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX17-ready-badge-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX16-checkin-badge-static-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX17-display-keeps-ledger-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX16-home-click-budget-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX16-only-bottom-route-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX17-building-name-and-exact-deficit-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX17-one-line-no-ellipsis-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX17-ready-badge-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX16-checkin-badge-static-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX17-display-keeps-ledger-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX16-home-click-budget-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX16-only-bottom-route-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX17-building-name-and-exact-deficit-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX17-one-line-no-ellipsis-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX17-ready-badge-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX16-checkin-badge-static-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX17-display-keeps-ledger-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX16-route-pointer-dispatch",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-boundary-arrows-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-centered-row-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-header-fits-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-one-corner-back-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-ten-stops-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-boundary-arrows-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-centered-row-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-header-fits-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-one-corner-back-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-ten-stops-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-boundary-arrows-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-centered-row-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-header-fits-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-one-corner-back-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-ten-stops-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-next-actually-opens-chapter2",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-previous-actually-opens-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX13-back-actually-opens-home",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX14-three-groups",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX14-group0-size-spacing",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX14-group0-subtle-color",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX14-group1-size-spacing",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX14-group1-subtle-color",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX14-group2-size-spacing",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX14-group2-subtle-color",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX15-mouse-no-focus-cue",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX15-mouse-toggles-and-saves",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX15-tab-shows-focus",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX15-keyboard-activation-still-works",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX15-touch-no-focus-cue",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX15-touch-activation-still-works",
+      "status": "passed"
+    },
+    {
+      "name": "de-390x844-UX14-bottom-group-scroll-accessible",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX16-home-click-budget-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX16-only-bottom-route-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX17-building-name-and-exact-deficit-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX17-one-line-no-ellipsis-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX17-ready-badge-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX16-checkin-badge-static-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX17-display-keeps-ledger-0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX16-home-click-budget-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX16-only-bottom-route-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX17-building-name-and-exact-deficit-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX17-one-line-no-ellipsis-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX17-ready-badge-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX16-checkin-badge-static-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX17-display-keeps-ledger-1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX16-home-click-budget-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX16-only-bottom-route-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX17-building-name-and-exact-deficit-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX17-one-line-no-ellipsis-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX17-ready-badge-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX16-checkin-badge-static-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX17-display-keeps-ledger-2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX16-route-pointer-dispatch",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-boundary-arrows-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-centered-row-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-header-fits-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-one-corner-back-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-ten-stops-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-boundary-arrows-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-centered-row-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-header-fits-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-one-corner-back-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-ten-stops-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-boundary-arrows-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-centered-row-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-header-fits-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-one-corner-back-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-ten-stops-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-next-actually-opens-chapter2",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-previous-actually-opens-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX13-back-actually-opens-home",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX14-three-groups",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX14-group0-size-spacing",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX14-group0-subtle-color",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX14-group1-size-spacing",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX14-group1-subtle-color",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX14-group2-size-spacing",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX14-group2-subtle-color",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX15-mouse-no-focus-cue",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX15-mouse-toggles-and-saves",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX15-tab-shows-focus",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX15-keyboard-activation-still-works",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX15-touch-no-focus-cue",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX15-touch-activation-still-works",
+      "status": "passed"
+    },
+    {
+      "name": "zh-720x1280-UX14-bottom-group-scroll-accessible",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX16-home-click-budget-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX16-only-bottom-route-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX17-building-name-and-exact-deficit-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX17-one-line-no-ellipsis-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX17-ready-badge-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX16-checkin-badge-static-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX17-display-keeps-ledger-0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX16-home-click-budget-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX16-only-bottom-route-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX17-building-name-and-exact-deficit-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX17-one-line-no-ellipsis-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX17-ready-badge-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX16-checkin-badge-static-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX17-display-keeps-ledger-1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX16-home-click-budget-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX16-only-bottom-route-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX17-building-name-and-exact-deficit-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX17-one-line-no-ellipsis-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX17-ready-badge-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX16-checkin-badge-static-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX17-display-keeps-ledger-2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX16-route-pointer-dispatch",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-boundary-arrows-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-centered-row-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-header-fits-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-one-corner-back-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-ten-stops-chapter0",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-boundary-arrows-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-centered-row-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-header-fits-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-one-corner-back-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-ten-stops-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-boundary-arrows-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-centered-row-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-header-fits-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-one-corner-back-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-ten-stops-chapter3",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-next-actually-opens-chapter2",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-previous-actually-opens-chapter1",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX13-back-actually-opens-home",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX14-three-groups",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX14-group0-size-spacing",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX14-group0-subtle-color",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX14-group1-size-spacing",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX14-group1-subtle-color",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX14-group2-size-spacing",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX14-group2-subtle-color",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX15-mouse-no-focus-cue",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX15-mouse-toggles-and-saves",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX15-tab-shows-focus",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX15-keyboard-activation-still-works",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX15-touch-no-focus-cue",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX15-touch-activation-still-works",
+      "status": "passed"
+    },
+    {
+      "name": "de-720x1280-UX14-bottom-group-scroll-accessible",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter0-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter0-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter0-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter0-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter1-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter1-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter1-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter1-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter2-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter2-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter2-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter2-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter3-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter3-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter3-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh-chapter3-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter0-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter0-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter0-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter0-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter1-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter1-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter1-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter1-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter2-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter2-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter2-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter2-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter3-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter3-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter3-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-zh_TW-chapter3-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter0-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter0-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter0-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter0-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter1-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter1-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter1-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter1-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter2-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter2-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter2-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter2-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter3-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter3-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter3-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-en-chapter3-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter0-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter0-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter0-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter0-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter1-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter1-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter1-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter1-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter2-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter2-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter2-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter2-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter3-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter3-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter3-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ja-chapter3-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter0-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter0-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter0-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter0-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter1-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter1-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter1-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter1-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter2-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter2-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter2-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter2-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter3-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter3-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter3-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-ko-chapter3-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter0-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter0-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter0-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter0-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter1-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter1-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter1-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter1-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter2-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter2-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter2-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter2-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter3-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter3-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter3-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-de-chapter3-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter0-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter0-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter0-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter0-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter1-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter1-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter1-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter1-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter2-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter2-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter2-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter2-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter3-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter3-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter3-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-fr-chapter3-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter0-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter0-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter0-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter0-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter1-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter1-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter1-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter1-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter2-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter2-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter2-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter2-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter3-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter3-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter3-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-es-chapter3-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter0-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter0-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter0-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter0-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter1-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter1-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter1-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter1-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter2-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter2-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter2-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter2-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter3-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter3-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter3-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-it-chapter3-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter0-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter0-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter0-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter0-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter1-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter1-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter1-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter1-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter2-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter2-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter2-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter2-built3-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter3-built0-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter3-built1-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter3-built2-fits",
+      "status": "passed"
+    },
+    {
+      "name": "all-locales-UX17-pt_BR-chapter3-built3-fits",
+      "status": "passed"
+    }
+  ],
+  "count": 376,
+  "failures": 0,
+  "input": "Viewport mouse, screen-touch plus explicit emulated mouse stream, Tab and Space events; no direct pressed/toggled signal emission. Native OS touch adapter not tested.",
+  "physical_ios": "not_run",
+  "save": "isolated",
+  "screenshots": [
+    {
+      "file": "zh-390x844-UX16-UX17-home-stars0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX16-UX17-home-stars1.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX16-UX17-home-stars2.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX13-route-chapter1.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX13-route-chapter2.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX13-route-chapter4.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX14-UX15-settings-mouse.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX15-settings-keyboard-tab.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX15-settings-touch.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-390x844-UX14-settings-bottom.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX16-UX17-home-stars0.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX16-UX17-home-stars1.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX16-UX17-home-stars2.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX13-route-chapter1.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX13-route-chapter2.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX13-route-chapter4.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX14-UX15-settings-mouse.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX15-settings-keyboard-tab.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX15-settings-touch.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "de-390x844-UX14-settings-bottom.png",
+      "height": 844,
+      "width": 390
+    },
+    {
+      "file": "zh-720x1280-UX16-UX17-home-stars0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX16-UX17-home-stars1.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX16-UX17-home-stars2.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX13-route-chapter1.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX13-route-chapter2.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX13-route-chapter4.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX14-UX15-settings-mouse.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX15-settings-keyboard-tab.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX15-settings-touch.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "zh-720x1280-UX14-settings-bottom.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX16-UX17-home-stars0.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX16-UX17-home-stars1.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX16-UX17-home-stars2.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX13-route-chapter1.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX13-route-chapter2.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX13-route-chapter4.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX14-UX15-settings-mouse.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX15-settings-keyboard-tab.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX15-settings-touch.png",
+      "height": 1280,
+      "width": 720
+    },
+    {
+      "file": "de-720x1280-UX14-settings-bottom.png",
+      "height": 1280,
+      "width": 720
+    }
+  ]
+}
