@@ -42,3 +42,12 @@ P0 崩溃、丢曲库、付费不生效、密码泄露、审核红线 → 阻断
 ### 5.4 隐私页规矩（2026-11-29 用户定，tool-app-sop 铁律 6）
 build f1d69ec：95 例 78 过 / 0 败 / 0 未测 / 17 待人工。设置第一屏「语言」下一行即「隐私政策」（TC-SET-04 自动通过，10 语言截屏已看），App 内 SFSafariViewController 打开 `256btc.com/privacy/spindle/?lang=<当前语言>`；付费页底部有隐私链接。隐私页源 `privacy/spindle/index.html`（main 分支，10 语言同页）。**2026-11-29 15:25 已部署**（宝塔终端从 raw.githubusercontent 拉取，21,857 B）；Chrome 实开 `https://256btc.com/privacy/spindle/` 10 种语言逐一切换：标题、`<html lang>`、8 节正文、`?lang=` 全部正确 → TC-SET-05 ✅。
 
+### 5.5 App Store Connect（2026-11-29，Claude 在 Chrome 里建，用户已登录）
+- ✅ 开发者后台注册 bundle ID `com.laura.spindle`（说明 Spindle）。
+- ✅ ASC App 记录：Apple ID **6840793076**，名称「Spindle: NAS Music Player」，主语言 English (U.S.)，SKU `spindle-ios`，用户访问=全部。
+- ✅ 内购 `com.laura.spindle.pro_unlock`（Apple ID 6840793179）：非消耗型，参考名 Spindle Pro，**$9.99（美区为基准，175 个地区）**，10 语言显示名与描述，审核备注已填。
+- ✅ App 信息：副标题（en）、分类 Music / Utilities、内容权利「不含第三方内容」。
+- ✅ App 隐私：隐私网址 `https://256btc.com/privacy/spindle/`，问卷答「不收集数据」（已保存，**未发布**）。
+- ⏸ 待用户确认：① 内购开启家人共享（开启后不可关闭；付费页文案写了「与家人共享」）；② 发布隐私回答（带「回答属实」声明）。
+- ⏳ 待做：年龄分级问卷、9 种语言的副标题与商店文案、截图（需 TestFlight 包）、内购审核截图、TestFlight 出包 job。
+
