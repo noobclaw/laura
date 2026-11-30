@@ -115,7 +115,9 @@ def distribute():
         time.sleep(30)
     else:raise RuntimeError('Upload completed but Apple processing is still pending; distribution was not claimed.')
     gname='(no internal group yet: add one in TestFlight)'
-    if group:
+    if group and group['attributes'].get('hasAccessToAllBuilds'):
+        gname=group['attributes']['name']+' (gets every build automatically)'
+    elif group:
         api('/v1/betaGroups/'+group['id']+'/relationships/builds',{'data':[{'type':'builds','id':build['id']}]},'POST')
         linked=all_pages('/v1/betaGroups/'+group['id']+'/builds?limit=200')
         if not any(b['id']==build['id'] for b in linked):raise RuntimeError('Group assignment could not be verified')
