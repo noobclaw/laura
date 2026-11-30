@@ -7,6 +7,8 @@ struct ShelfView: View {
     @State private var showSources = false
     @State private var shareImage: ShareItem?
     @State private var spin = 0.0
+    @State private var importing = false
+    @State private var addingWebDAV = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private let columns = [GridItem(.flexible(), spacing: Theme.s3), GridItem(.flexible(), spacing: Theme.s3)]
@@ -16,10 +18,10 @@ struct ShelfView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.s4) {
                     header
+                    // Until the user adds their own music, the way in stays at the top of the home screen.
+                    if !hasOwnMusic { addMusicCard }
                     hero
-                    if model.library.index.albums.isEmpty {
-                        emptyState
-                    } else {
+                    if !model.library.index.albums.isEmpty {
                         recent
                         albums
                     }
@@ -32,6 +34,10 @@ struct ShelfView: View {
             .navigationDestination(for: Album.self) { AlbumView(album: $0) }
             .navigationDestination(for: Artist.self) { ArtistView(artist: $0) }
             .navigationDestination(isPresented: $showSources) { SourcesView() }
+            .navigationDestination(isPresented: $addingWebDAV) { AddWebDAVView() }
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.folder]) { result in
+                if case .success(let url) = result { model.addFolder(url) }
+            }
             .sheet(isPresented: $showSettings) { SettingsView().sheetLayer() }
             .sheet(item: $shareImage) { ShareSheet(item: $0) }
             .miniPlayerInset()
@@ -130,22 +136,38 @@ struct ShelfView: View {
         }
     }
 
-    private var emptyState: some View {
+    private var hasOwnMusic: Bool {
+        model.library.sources.contains { $0.kind != .demo }
+    }
+
+    private var addMusicCard: some View {
         VStack(alignment: .leading, spacing: Theme.s3) {
             Text("Bring your music in")
                 .font(Theme.display(28, relativeTo: .title))
                 .foregroundStyle(Theme.ink)
             Text("Add a WebDAV address from your NAS, or choose a folder in Files — including SMB servers you’ve connected there.")
                 .font(.body).foregroundStyle(Theme.sub)
-            HStack(spacing: Theme.s2) {
-                NavigationLink { AddWebDAVView() } label: { Text("Add WebDAV") }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .accessibilityIdentifier("empty-add-webdav")
-                Button { showSources = true } label: { Text("Choose a folder") }
-                    .buttonStyle(SecondaryButtonStyle())
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                if model.requestAddSource() { addingWebDAV = true }
+            } label: {
+                Label("WebDAV server (Synology, QNAP, Nextcloud…)", systemImage: "externaldrive.connected.to.line.below")
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .buttonStyle(PrimaryButtonStyle())
+            .accessibilityIdentifier("empty-add-webdav")
+            Button {
+                if model.requestAddSource() { importing = true }
+            } label: {
+                Label("Folder in Files (iCloud, this iPhone, SMB)", systemImage: "folder")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(SecondaryButtonStyle())
+            .accessibilityIdentifier("empty-add-folder")
         }
-        .padding(.top, Theme.s2)
+        .padding(Theme.s3)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.rCard))
+        .overlay(RoundedRectangle(cornerRadius: Theme.rCard).stroke(Theme.accent.opacity(0.5), lineWidth: 1))
     }
 
     private var recent: some View {

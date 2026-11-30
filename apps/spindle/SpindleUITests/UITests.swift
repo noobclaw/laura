@@ -84,7 +84,24 @@ final class UITests: XCTestCase {
         app.buttons["Remove source and its downloads"].tap()
         if app.navigationBars.buttons.element(boundBy: 0).waitForExistence(timeout: 3) { app.navigationBars.buttons.element(boundBy: 0).tap() }
         XCTAssertTrue(app.buttons["empty-add-webdav"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.buttons["Choose a folder"].exists)
+        XCTAssertTrue(app.buttons["empty-add-folder"].exists)
+    }
+
+    func test_TC_HOME_07_addMusicCardOnFirstScreen() {
+        // First launch: only the demo shelf. The way to add your own music is at the top, no searching.
+        let app = launch()
+        let nas = app.buttons["empty-add-webdav"]
+        XCTAssertTrue(nas.waitForExistence(timeout: 8))
+        XCTAssertTrue(nas.isHittable, "NAS button visible without scrolling")
+        XCTAssertTrue(app.buttons["empty-add-folder"].isHittable)
+        shot(app, "home-first-launch")
+        nas.tap()
+        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5), "opens the WebDAV form directly")
+        app.terminate()
+        // With a source of the user's own, the card is gone.
+        let app2 = launch(extra: ["-UITourFakeSource"])
+        waitForShelf(app2)
+        XCTAssertFalse(app2.buttons["empty-add-webdav"].exists)
     }
 
     func test_TC_SHR_01_shareShelfCard() {
