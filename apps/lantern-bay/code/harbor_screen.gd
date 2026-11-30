@@ -160,7 +160,7 @@ func _home() -> void:
 		add_child(art)
 	label(s("title"),Rect2(190,26,410,58),34)
 	plate(Rect2(24,28,152,70))
-	label(s("star_balance") % state.balance(),Rect2(30,33,140,60),25)
+	label(s("star_balance_one" if state.balance()==1 else "star_balance") % state.balance(),Rect2(30,33,140,60),25)
 	label(s("home_tagline"),Rect2(72,102,576,40),22)
 	for i in 4:
 		var index: int=i
@@ -211,7 +211,7 @@ func _refresh_site() -> void:
 	if selected_site<state.built:caption=s("site_visit")
 	elif selected_site>state.built:caption=s("site_show_next")
 	elif state.balance()>=int(job.cost):caption=s("build_cost")%int(job.cost)
-	else:caption=s("site_play_missing")%(int(job.cost)-state.balance())
+	else:caption=s("site_play_missing_one" if int(job.cost)-state.balance()==1 else "site_play_missing")%(int(job.cost)-state.balance())
 	job_action.text=caption
 	job_action.caption=caption
 	job_action.call_deferred("_update_skin")

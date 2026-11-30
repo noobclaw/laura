@@ -1006,7 +1006,7 @@ func _ending() -> void:
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if chapter_reward:
 		_label(s("star_new") if last_award else s("star_claimed"),Rect2(44,255,544,42),28,INK,panel)
-		_label(s("star_balance") % _chapter_state(stage/10).balance(),Rect2(44,301,544,36),23,UI_SUBTLE,panel)
+		_label(s("star_balance_one" if _chapter_state(stage/10).balance()==1 else "star_balance") % _chapter_state(stage/10).balance(),Rect2(44,301,544,36),23,UI_SUBTLE,panel)
 		_button(s("return_harbor"),Rect2(90,360,452,70),_harbor,panel,true).grab_focus()
 		_button(s("next"),Rect2(90,458,452,58),func(): _map() if stage==39 else _begin(harbor.following(stage)),panel)
 	elif daily_win:

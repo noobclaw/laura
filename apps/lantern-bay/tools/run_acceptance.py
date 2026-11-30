@@ -16,7 +16,7 @@ SUITES = [('validate_rules',83,False,'rules-report.json'),
           ('validate_daily',24,False,'daily-report.json'),
           ('validate_expansion',47,True,'expansion/report.json'),
           ('validate_store_entry',12,False,'store-entry-report.json'),
-          ('validate_claude_r2',15,False,'claude-r2-report.json'),
+          ('validate_claude_r2',16,False,'claude-r2-report.json'),
           ('validate_art_r2',23,True,'art-r2-report.json'),
           ('validate_navigation',33,True,'navigation-report.json'),
           ('validate_claude_r3',1,True,'claude-r3-report.json')]

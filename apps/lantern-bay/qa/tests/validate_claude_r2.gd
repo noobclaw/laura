@@ -151,6 +151,31 @@ func run_checks() -> void:
 	view.queue_free()
 	if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
+	# Singular star counts (round 3 finding: "1 Sterne", "1 stars").
+	var plural_words: Dictionary = {"en":"stars","de":"Sterne","fr":"étoiles","es":"estrellas","it":"stelle","pt_BR":"estrelas"}
+	var singular_ok: bool = true
+	for language in plural_words:
+		for key in ["star_balance_one","site_play_missing_one"]:
+			singular_ok = singular_ok and not str(words[language][key] % 1).contains(plural_words[language])
+	var counter = View.new()
+	counter.size = Vector2(720,1280)
+	counter.save_path = path
+	counter.auto_home = false
+	counter.profile.lesson_seen = true
+	counter.profile.language = "de"
+	counter.profile.best = {"0": 120}
+	counter.profile.music = false
+	counter.profile.sound = false
+	counter.profile.motion = false
+	root.add_child(counter)
+	await settle()
+	counter._harbor()
+	await settle()
+	check("r3-singular-star-text", singular_ok and counter.s("star_balance_one") % 1 in labels(counter.modal) and not counter.s("star_balance") % 1 in labels(counter.modal))
+	counter.queue_free()
+	if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	await settle()
+
 	var report: Dictionary = {"version":"0.4.3+claude-r2","date":"2026-11-29","checks":checks,"count":checks.size(),"failures":failures,"scope":"Chapter 2-4 rule text and harbor footer; isolated save."}
 	var output := FileAccess.open("res://qa/results/claude-r2-report.json",FileAccess.WRITE)
 	output.store_string(JSON.stringify(report,"  "))

@@ -242,7 +242,9 @@
     "site_short0": "码头",
     "site_short1": "灯塔",
     "site_short2": "小屋",
-    "nav_checkin": "签到"
+    "nav_checkin": "签到",
+    "star_balance_one": "★  %d 星",
+    "site_play_missing_one": "还差 %d 星 · 去闯关"
   },
   "zh_TW": {
     "title": "燈灣接龍",
@@ -487,7 +489,9 @@
     "site_short0": "碼頭",
     "site_short1": "燈塔",
     "site_short2": "小屋",
-    "nav_checkin": "簽到"
+    "nav_checkin": "簽到",
+    "star_balance_one": "★  %d 星",
+    "site_play_missing_one": "還差 %d 星 · 去闖關"
   },
   "en": {
     "title": "LANTERN BAY",
@@ -732,7 +736,9 @@
     "site_short0": "Jetty",
     "site_short1": "Lighthouse",
     "site_short2": "Cottage",
-    "nav_checkin": "Daily gift"
+    "nav_checkin": "Daily gift",
+    "star_balance_one": "★  %d star",
+    "site_play_missing_one": "Need %d star · Play"
   },
   "ja": {
     "title": "ランタンベイ",
@@ -977,7 +983,9 @@
     "site_short0": "桟橋",
     "site_short1": "灯台",
     "site_short2": "コテージ",
-    "nav_checkin": "チェックイン"
+    "nav_checkin": "チェックイン",
+    "star_balance_one": "★ %d 個",
+    "site_play_missing_one": "あと %d 星 · プレイ"
   },
   "ko": {
     "title": "랜턴 베이",
@@ -1222,7 +1230,9 @@
     "site_short0": "부두",
     "site_short1": "등대",
     "site_short2": "오두막",
-    "nav_checkin": "출석 보상"
+    "nav_checkin": "출석 보상",
+    "star_balance_one": "★ %d개",
+    "site_play_missing_one": "별 %d개 필요 · 플레이"
   },
   "de": {
     "title": "LANTERN BAY",
@@ -1467,7 +1477,9 @@
     "site_short0": "Anleger",
     "site_short1": "Leuchtturm",
     "site_short2": "Häuschen",
-    "nav_checkin": "Tagesbonus"
+    "nav_checkin": "Tagesbonus",
+    "star_balance_one": "★ %d Stern",
+    "site_play_missing_one": "%d Stern fehlt · Spielen"
   },
   "fr": {
     "title": "LANTERN BAY",
@@ -1712,7 +1724,9 @@
     "site_short0": "Embarcadère",
     "site_short1": "Phare",
     "site_short2": "Maisonnette",
-    "nav_checkin": "Bonus du jour"
+    "nav_checkin": "Bonus du jour",
+    "star_balance_one": "★ %d étoile",
+    "site_play_missing_one": "Encore %d étoile · Jouer"
   },
   "es": {
     "title": "LANTERN BAY",
@@ -1957,7 +1971,9 @@
     "site_short0": "Muelle",
     "site_short1": "Faro",
     "site_short2": "Casita",
-    "nav_checkin": "Bono diario"
+    "nav_checkin": "Bono diario",
+    "star_balance_one": "★ %d estrella",
+    "site_play_missing_one": "Falta %d estrella · Jugar"
   },
   "it": {
     "title": "LANTERN BAY",
@@ -2202,7 +2218,9 @@
     "site_short0": "Molo",
     "site_short1": "Faro",
     "site_short2": "Casetta",
-    "nav_checkin": "Bonus del dì"
+    "nav_checkin": "Bonus del dì",
+    "star_balance_one": "★ %d stella",
+    "site_play_missing_one": "Manca %d stella · Gioca"
   },
   "pt_BR": {
     "title": "LANTERN BAY",
@@ -2447,6 +2465,8 @@
     "site_short0": "Píer",
     "site_short1": "Farol",
     "site_short2": "Casa",
-    "nav_checkin": "Bônus diário"
+    "nav_checkin": "Bônus diário",
+    "star_balance_one": "★ %d estrela",
+    "site_play_missing_one": "Falta %d estrela · Jogar"
   }
 }
