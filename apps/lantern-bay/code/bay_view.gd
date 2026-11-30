@@ -822,10 +822,13 @@ func _title_clear_of_corner(panel: Control) -> void:
 	var title: Label=panel.get_node_or_null("PanelTitle")
 	if title==null: return
 	var area:=Rect2(100,22,432,60)
-	title.position=area.position;title.size=area.size
 	title.set_meta("intended_area",area)
 	title.autowrap_mode=TextServer.AUTOWRAP_OFF
+	title.clip_text=true
 	_fit_line(title)
+	title.position=area.position;title.size=area.size
+	title.custom_minimum_size=Vector2.ZERO
+	title.reset_size();title.position=area.position;title.size=area.size
 
 func _panel_close(panel: Control, callback: Callable) -> Button:
 	var item:=_button("",Rect2(panel.size.x-92,8,84,84),callback,panel)
