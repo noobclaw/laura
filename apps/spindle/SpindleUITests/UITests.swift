@@ -40,7 +40,9 @@ final class UITests: XCTestCase {
 
     func openAlbum(_ app: XCUIApplication, _ title: String = "Harbor Lights") {
         let b = app.buttons["album-\(title)"]
-        if !b.isHittable { app.swipeUp() }
+        // Large text and the add-music card push the grid down; scroll until the tile is on screen.
+        var tries = 0
+        while !(b.exists && b.isHittable) && tries < 10 { app.swipeUp(); tries += 1 }
         b.tap()
         XCTAssertTrue(app.buttons["album-play"].waitForExistence(timeout: 8))
     }
