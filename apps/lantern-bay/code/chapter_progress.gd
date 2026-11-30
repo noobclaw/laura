@@ -8,7 +8,7 @@ func _init(index: int = 1) -> void:
 	settings.chapter_route=range(chapter*10,chapter*10+10)
 	for i in 3:
 		settings.jobs[i].title="chapter_job_%d_%d" % [chapter,i]
-		settings.jobs[i].description="chapter_job_desc_%d" % chapter
+		settings.jobs[i].description="chapter_job_desc_%d_%d" % [chapter,i]
 
 func restore(saved: Variant, best: Dictionary) -> void:
 	claimed.clear()

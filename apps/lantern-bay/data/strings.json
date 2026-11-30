@@ -244,7 +244,16 @@
     "site_short2": "小屋",
     "nav_checkin": "签到",
     "star_balance_one": "★  %d 星",
-    "site_play_missing_one": "还差 %d 星 · 去闯关"
+    "site_play_missing_one": "还差 %d 星 · 去闯关",
+    "chapter_job_desc_1_0": "集市清晨，柠檬飘香，人声热闹。",
+    "chapter_job_desc_1_1": "玻璃暖房里，阳光照着新苗。",
+    "chapter_job_desc_1_2": "果树之间，一间温暖的小屋。",
+    "chapter_job_desc_2_0": "铺满珍珠色贝壳的小桥。",
+    "chapter_job_desc_2_1": "海边的小舞台，傍晚有歌声。",
+    "chapter_job_desc_2_2": "贝壳在这里变成风铃和挂饰。",
+    "chapter_job_desc_3_0": "在水边缝出崭新的彩帆。",
+    "chapter_job_desc_3_1": "海风让老磨坊重新转起来。",
+    "chapter_job_desc_3_2": "小船启航，在浪上学第一课。"
   },
   "zh_TW": {
     "title": "燈灣接龍",
@@ -491,7 +500,16 @@
     "site_short2": "小屋",
     "nav_checkin": "簽到",
     "star_balance_one": "★  %d 星",
-    "site_play_missing_one": "還差 %d 星 · 去闖關"
+    "site_play_missing_one": "還差 %d 星 · 去闖關",
+    "chapter_job_desc_1_0": "集市清晨，檸檬飄香，人聲熱鬧。",
+    "chapter_job_desc_1_1": "玻璃暖房裡，陽光照著新苗。",
+    "chapter_job_desc_1_2": "果樹之間，一間溫暖的小屋。",
+    "chapter_job_desc_2_0": "鋪滿珍珠色貝殼的小橋。",
+    "chapter_job_desc_2_1": "海邊的小舞台，傍晚有歌聲。",
+    "chapter_job_desc_2_2": "貝殼在這裡變成風鈴和掛飾。",
+    "chapter_job_desc_3_0": "在水邊縫出嶄新的彩帆。",
+    "chapter_job_desc_3_1": "海風讓老磨坊重新轉起來。",
+    "chapter_job_desc_3_2": "小船啟航，在浪上學第一課。"
   },
   "en": {
     "title": "LANTERN BAY",
@@ -738,7 +756,16 @@
     "site_short2": "Cottage",
     "nav_checkin": "Daily gift",
     "star_balance_one": "★  %d star",
-    "site_play_missing_one": "Need %d star · Play"
+    "site_play_missing_one": "Need %d star · Play",
+    "chapter_job_desc_1_0": "Fresh lemons and chatter on market morning.",
+    "chapter_job_desc_1_1": "Glass walls full of warm light and seedlings.",
+    "chapter_job_desc_1_2": "A cozy home among the fruit trees.",
+    "chapter_job_desc_2_0": "A little bridge paved with pearly shells.",
+    "chapter_job_desc_2_1": "A stage by the water for evening songs.",
+    "chapter_job_desc_2_2": "Where shells become chimes and charms.",
+    "chapter_job_desc_3_0": "Bright new sails stitched right by the water.",
+    "chapter_job_desc_3_1": "Sea breeze turning the old mill again.",
+    "chapter_job_desc_3_2": "Little boats and first lessons on the waves."
   },
   "ja": {
     "title": "ランタンベイ",
@@ -985,7 +1012,16 @@
     "site_short2": "コテージ",
     "nav_checkin": "チェックイン",
     "star_balance_one": "★ %d 個",
-    "site_play_missing_one": "あと %d 星 · プレイ"
+    "site_play_missing_one": "あと %d 星 · プレイ",
+    "chapter_job_desc_1_0": "朝の市場にレモンの香りとにぎわい。",
+    "chapter_job_desc_1_1": "ガラスの温室に、あたたかな光と若い芽。",
+    "chapter_job_desc_1_2": "果樹に囲まれた、居心地のいい家。",
+    "chapter_job_desc_2_0": "真珠色の貝がらを敷いた小さな橋。",
+    "chapter_job_desc_2_1": "夕暮れに歌が響く、海辺のステージ。",
+    "chapter_job_desc_2_2": "貝がらが風鈴やお守りに変わる工房。",
+    "chapter_job_desc_3_0": "水辺で新しい帆を縫い上げよう。",
+    "chapter_job_desc_3_1": "海風で古い風車がまた回りだす。",
+    "chapter_job_desc_3_2": "小さな船で、波の上の初めてのレッスン。"
   },
   "ko": {
     "title": "랜턴 베이",
@@ -1232,7 +1268,16 @@
     "site_short2": "오두막",
     "nav_checkin": "출석 보상",
     "star_balance_one": "★ %d개",
-    "site_play_missing_one": "별 %d개 필요 · 플레이"
+    "site_play_missing_one": "별 %d개 필요 · 플레이",
+    "chapter_job_desc_1_0": "레몬 향과 수다로 가득한 아침 시장.",
+    "chapter_job_desc_1_1": "따스한 햇살과 새싹이 가득한 유리 온실.",
+    "chapter_job_desc_1_2": "과일나무 사이의 아늑한 집.",
+    "chapter_job_desc_2_0": "진주빛 조개껍데기로 꾸민 작은 다리.",
+    "chapter_job_desc_2_1": "저녁이면 노래가 울리는 바닷가 무대.",
+    "chapter_job_desc_2_2": "조개껍데기가 풍경과 장식이 되는 곳.",
+    "chapter_job_desc_3_0": "물가에서 새 돛을 꿰매요.",
+    "chapter_job_desc_3_1": "바닷바람에 낡은 풍차가 다시 돌아요.",
+    "chapter_job_desc_3_2": "작은 배로 파도 위 첫 수업을 해요."
   },
   "de": {
     "title": "LANTERN BAY",
@@ -1479,7 +1524,16 @@
     "site_short2": "Häuschen",
     "nav_checkin": "Tagesbonus",
     "star_balance_one": "★ %d Stern",
-    "site_play_missing_one": "%d Stern fehlt · Spielen"
+    "site_play_missing_one": "%d Stern fehlt · Spielen",
+    "chapter_job_desc_1_0": "Frische Zitronen und fröhliches Marktgeplauder.",
+    "chapter_job_desc_1_1": "Glaswände voller warmem Licht und Setzlinge.",
+    "chapter_job_desc_1_2": "Ein gemütliches Haus zwischen Obstbäumen.",
+    "chapter_job_desc_2_0": "Eine kleine Brücke aus perlmuttfarbenen Muscheln.",
+    "chapter_job_desc_2_1": "Eine Bühne am Wasser für Abendlieder.",
+    "chapter_job_desc_2_2": "Hier werden Muscheln zu Windspielen und Anhängern.",
+    "chapter_job_desc_3_0": "Neue Segel, direkt am Wasser genäht.",
+    "chapter_job_desc_3_1": "Die Meeresbrise dreht die alte Mühle wieder.",
+    "chapter_job_desc_3_2": "Kleine Boote und erste Stunden auf den Wellen."
   },
   "fr": {
     "title": "LANTERN BAY",
@@ -1726,7 +1780,16 @@
     "site_short2": "Maisonnette",
     "nav_checkin": "Bonus du jour",
     "star_balance_one": "★ %d étoile",
-    "site_play_missing_one": "Encore %d étoile · Jouer"
+    "site_play_missing_one": "Encore %d étoile · Jouer",
+    "chapter_job_desc_1_0": "Citrons frais et bavardages un matin de marché.",
+    "chapter_job_desc_1_1": "Des murs de verre pleins de lumière et de jeunes pousses.",
+    "chapter_job_desc_1_2": "Une maison douillette parmi les arbres fruitiers.",
+    "chapter_job_desc_2_0": "Un petit pont pavé de coquillages nacrés.",
+    "chapter_job_desc_2_1": "Une scène au bord de l'eau pour les chansons du soir.",
+    "chapter_job_desc_2_2": "Ici, les coquillages deviennent carillons et breloques.",
+    "chapter_job_desc_3_0": "De nouvelles voiles cousues au bord de l'eau.",
+    "chapter_job_desc_3_1": "La brise marine fait de nouveau tourner le vieux moulin.",
+    "chapter_job_desc_3_2": "Petits bateaux et premières leçons sur les vagues."
   },
   "es": {
     "title": "LANTERN BAY",
@@ -1973,7 +2036,16 @@
     "site_short2": "Casita",
     "nav_checkin": "Bono diario",
     "star_balance_one": "★ %d estrella",
-    "site_play_missing_one": "Falta %d estrella · Jugar"
+    "site_play_missing_one": "Falta %d estrella · Jugar",
+    "chapter_job_desc_1_0": "Limones frescos y charla en la mañana de mercado.",
+    "chapter_job_desc_1_1": "Paredes de cristal llenas de luz y brotes.",
+    "chapter_job_desc_1_2": "Una casa acogedora entre árboles frutales.",
+    "chapter_job_desc_2_0": "Un puentecito cubierto de conchas nacaradas.",
+    "chapter_job_desc_2_1": "Un escenario junto al agua para las canciones de la tarde.",
+    "chapter_job_desc_2_2": "Aquí las conchas se vuelven campanillas y colgantes.",
+    "chapter_job_desc_3_0": "Velas nuevas cosidas junto al agua.",
+    "chapter_job_desc_3_1": "La brisa del mar vuelve a mover el viejo molino.",
+    "chapter_job_desc_3_2": "Barquitos y primeras clases sobre las olas."
   },
   "it": {
     "title": "LANTERN BAY",
@@ -2220,7 +2292,16 @@
     "site_short2": "Casetta",
     "nav_checkin": "Bonus del dì",
     "star_balance_one": "★ %d stella",
-    "site_play_missing_one": "Manca %d stella · Gioca"
+    "site_play_missing_one": "Manca %d stella · Gioca",
+    "chapter_job_desc_1_0": "Limoni freschi e chiacchiere nella mattina di mercato.",
+    "chapter_job_desc_1_1": "Pareti di vetro piene di luce e germogli.",
+    "chapter_job_desc_1_2": "Una casa accogliente tra gli alberi da frutto.",
+    "chapter_job_desc_2_0": "Un ponticello lastricato di conchiglie perlate.",
+    "chapter_job_desc_2_1": "Un palco sull'acqua per le canzoni della sera.",
+    "chapter_job_desc_2_2": "Qui le conchiglie diventano campanelle e ciondoli.",
+    "chapter_job_desc_3_0": "Vele nuove cucite in riva al mare.",
+    "chapter_job_desc_3_1": "La brezza marina fa girare di nuovo il vecchio mulino.",
+    "chapter_job_desc_3_2": "Piccole barche e prime lezioni sulle onde."
   },
   "pt_BR": {
     "title": "LANTERN BAY",
@@ -2467,6 +2548,15 @@
     "site_short2": "Casa",
     "nav_checkin": "Bônus diário",
     "star_balance_one": "★ %d estrela",
-    "site_play_missing_one": "Falta %d estrela · Jogar"
+    "site_play_missing_one": "Falta %d estrela · Jogar",
+    "chapter_job_desc_1_0": "Limões frescos e conversa na manhã de feira.",
+    "chapter_job_desc_1_1": "Paredes de vidro cheias de luz e mudas.",
+    "chapter_job_desc_1_2": "Uma casa aconchegante entre as árvores frutíferas.",
+    "chapter_job_desc_2_0": "Uma pontezinha coberta de conchas peroladas.",
+    "chapter_job_desc_2_1": "Um palco à beira d'água para as canções da noite.",
+    "chapter_job_desc_2_2": "Aqui as conchas viram sinos de vento e pingentes.",
+    "chapter_job_desc_3_0": "Velas novas costuradas à beira d'água.",
+    "chapter_job_desc_3_1": "A brisa do mar faz o velho moinho girar de novo.",
+    "chapter_job_desc_3_2": "Barquinhos e primeiras aulas sobre as ondas."
   }
 }

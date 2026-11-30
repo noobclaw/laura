@@ -53,6 +53,8 @@ func run_checks() -> void:
 	view._harbor()
 	await settle()
 	var footer: Array = labels(view.modal)
+	var card_text: Array = labels(view.modal)
+	check("r3-later-building-card-has-own-description", view.s("chapter_job_desc_3_0") in card_text and card_text.count(view.s("chapter_job_desc_3")) == 1)
 	check("r2-harbor-footer-chapter-four-rule", view.s("chapter_job_desc_3") in footer and not view.s("star_rule") in footer)
 	view.queue_free()
 	if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
