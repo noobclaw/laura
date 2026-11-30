@@ -297,6 +297,12 @@ final class UITests: XCTestCase {
     func test_TC_L10N_02_tourJapanese() { tour("ja") }
     func test_TC_L10N_02_tourGerman() { tour("de") }
 
+    /// Waits for a control before tapping it: sheets and pushes animate in at different speeds per run.
+    private func tapReady(_ e: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(e.waitForExistence(timeout: 8), "\(e) did not appear", file: file, line: line)
+        e.tap()
+    }
+
     private func tour(_ lang: String) {
         let app = launch(lang)
         waitForShelf(app)
@@ -307,17 +313,17 @@ final class UITests: XCTestCase {
         app.swipeDown()
         openAlbum(app)
         shot(app, "03-album", lang)
-        app.buttons["track-0"].tap()
+        tapReady(app.buttons["track-0"])
         XCTAssertTrue(app.buttons["mini-player"].waitForExistence(timeout: 8))
-        app.buttons["mini-player"].tap()
+        tapReady(app.buttons["mini-player"])
         sleep(2)
         shot(app, "04-now-playing", lang)
-        app.buttons["now-queue"].tap()
+        tapReady(app.buttons["now-queue"])
         sleep(1)
         shot(app, "05-queue", lang)
-        app.buttons["queue-done"].tap()
+        tapReady(app.buttons["queue-done"])
         XCTAssertTrue(app.buttons["now-close"].waitForExistence(timeout: 5))
-        app.buttons["now-close"].tap()
+        tapReady(app.buttons["now-close"])
         sleep(1)
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.buttons["home-sources"].waitForExistence(timeout: 5))
@@ -330,20 +336,20 @@ final class UITests: XCTestCase {
         shot(app, "07-playlists", lang)
         tab(app, 0)
         XCTAssertTrue(app.buttons["home-sources"].waitForExistence(timeout: 5))
-        app.buttons["home-sources"].tap()
+        tapReady(app.buttons["home-sources"])
         sleep(1)
         shot(app, "08-sources", lang)
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.buttons["home-settings"].tap()
+        tapReady(app.buttons["home-settings"])
         sleep(1)
         shot(app, "09-settings", lang)
-        app.buttons["settings-pro"].tap()
+        tapReady(app.buttons["settings-pro"])
         sleep(1)
         shot(app, "10-paywall", lang)
-        app.buttons["paywall-close"].tap()
+        tapReady(app.buttons["paywall-close"])
         XCTAssertTrue(app.buttons["settings-sources"].waitForExistence(timeout: 5), "closing the paywall returns to Settings")
-        app.buttons["settings-sources"].tap()
-        app.buttons["add-source"].tap()
+        tapReady(app.buttons["settings-sources"])
+        tapReady(app.buttons["add-source"])
         sleep(1)
         shot(app, "11-add-source", lang)
     }
