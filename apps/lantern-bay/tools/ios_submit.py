@@ -34,8 +34,8 @@ def main():
     api(f'/v1/apps/{app_id}', {'data': {'type': 'apps', 'id': app_id, 'attributes': {'contentRightsDeclaration': rights}}}, 'PATCH')
     log('content-rights', rights)
     try:
-        api(f'/v1/apps/{app_id}/appPriceSchedule')
-        has_schedule = True
+        sched = api(f'/v1/apps/{app_id}/appPriceSchedule').get('data') or {}
+        has_schedule = bool(sched) and bool(all_pages(f'/v1/appPriceSchedules/{sched["id"]}/manualPrices?limit=5'))
     except RuntimeError:
         has_schedule = False
     if not has_schedule:
