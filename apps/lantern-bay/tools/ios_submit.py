@@ -37,7 +37,7 @@ def main():
                     'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iap['id']}}}}}, 'POST')
                 log('iap-added', product_id)
             except RuntimeError as error:
-                log('iap-add-FAILED', {product_id: str(error)[:300]})
+                log('iap-add-FAILED', {product_id: str(error)[:2000]})
         else:
             log('iap-state', {product_id: iap['attributes'].get('state')})
     open_subs = [s for s in all_pages(f'/v1/reviewSubmissions?filter[app]={app_id}&filter[platform]=IOS&limit=20')
@@ -54,7 +54,7 @@ def main():
                 'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': submission['id']}},
                 'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': version['id']}}}}}, 'POST')
         except RuntimeError as error:
-            log('version-item-FAILED', str(error)[:600])
+            log('version-item-FAILED', str(error)[:4000])
             raise
     log('submission-items', len(all_pages(f'/v1/reviewSubmissions/{submission["id"]}/items?limit=50')))
     result = api(f'/v1/reviewSubmissions/{submission["id"]}', {'data': {'type': 'reviewSubmissions', 'id': submission['id'],

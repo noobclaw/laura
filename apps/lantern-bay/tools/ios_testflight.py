@@ -38,7 +38,9 @@ def api(path, body=None, method=None):
         # Only ASC error codes/titles are logged, never request headers or keys.
         info=json.loads(error.read())
         raise RuntimeError(f'ASC HTTP {error.code}: '+json.dumps([
-            {'code':e.get('code'),'title':e.get('title'),'detail':e.get('detail')}
+            {'code':e.get('code'),'title':e.get('title'),'detail':e.get('detail'),
+             'associated':[{'code':a.get('code'),'detail':a.get('detail')}
+                           for errs in ((e.get('meta') or {}).get('associatedErrors') or {}).values() for a in errs]}
             for e in info.get('errors',[])])) from None
 
 def all_pages(path):
