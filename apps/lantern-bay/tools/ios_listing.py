@@ -83,7 +83,16 @@ def app_info_part(app_id, privacy_ok):
                  'sexualContentGraphicAndNudity', 'sexualContentOrNudity', 'violenceCartoonOrFantasy', 'violenceRealistic',
                  'violenceRealisticProlongedGraphicOrSadistic'}
     skip = {'kidsAgeBand', 'ageRatingOverride', 'ageRatingOverrideV2', 'koreaAgeRatingOverride', 'developerAgeRatingInfoUrl'}
-    attrs = {key: ('NONE' if key in enum_keys else False) for key in age['attributes'] if key not in skip}
+    bool_keys = {'gambling', 'unrestrictedWebAccess', 'lootBox', 'messagingAndChat', 'parentalControls', 'ageAssurance',
+                 'userGeneratedContent', 'advertising', 'healthOrWellnessTopics'}
+    attrs = {}
+    for key, value in age['attributes'].items():
+        if key in skip:
+            continue
+        if key in enum_keys:
+            attrs[key] = 'NONE'
+        elif isinstance(value, bool) or (value is None and key in bool_keys):
+            attrs[key] = False
     try:
         api(f'/v1/ageRatingDeclarations/{age["id"]}', {'data': {'type': 'ageRatingDeclarations', 'id': age['id'], 'attributes': attrs}}, 'PATCH')
         log('age-rating', 'all none/false')
@@ -99,14 +108,14 @@ def availability_part(app_id):
     except RuntimeError as error:
         if 'HTTP 404' not in str(error):
             raise
-    territories = [t['id'] for t in all_pages('/v1/territories?limit=200') if t['id'] != 'CHN']
+    territories = [t['id'] for t in all_pages('/v1/territories?limit=200')]
     body = {'data': {'type': 'appAvailabilities', 'attributes': {'availableInNewTerritories': True},
                      'relationships': {'app': {'data': {'type': 'apps', 'id': app_id}},
                                        'territoryAvailabilities': {'data': [{'type': 'territoryAvailabilities', 'id': '${' + t + '}'} for t in territories]}}},
-            'included': [{'type': 'territoryAvailabilities', 'id': '${' + t + '}', 'attributes': {'available': True},
+            'included': [{'type': 'territoryAvailabilities', 'id': '${' + t + '}', 'attributes': {'available': t != 'CHN'},
                           'relationships': {'territory': {'data': {'type': 'territories', 'id': t}}}} for t in territories]}
     api('/v2/appAvailabilities', body, 'POST')
-    log('availability', f'{len(territories)} territories, China mainland excluded')
+    log('availability', f'{len(territories) - 1} territories available, China mainland not available')
 
 
 def version_part(app_id):
@@ -202,12 +211,15 @@ def review_part(version):
     log('review-detail-contact', 'copied from Cozy Days' if not os.environ.get('REVIEW_EMAIL') else 'from input')
     notes = (APP / 'store/review-notes.txt').read_text(encoding='utf-8') if (APP / 'store/review-notes.txt').exists() else ''
     attrs = {**contact, 'demoAccountRequired': False, 'notes': notes[:4000]}
+    current = None
     try:
-        current = api(f'/v1/appStoreVersions/{version["id"]}/appStoreReviewDetail')['data']
-        api(f'/v1/appStoreReviewDetails/{current["id"]}', {'data': {'type': 'appStoreReviewDetails', 'id': current['id'], 'attributes': attrs}}, 'PATCH')
+        current = api(f'/v1/appStoreVersions/{version["id"]}/appStoreReviewDetail').get('data')
     except RuntimeError as error:
-        if 'HTTP 404' not in str(error) and "'NoneType'" not in str(error):
+        if 'HTTP 404' not in str(error):
             raise
+    if current:
+        api(f'/v1/appStoreReviewDetails/{current["id"]}', {'data': {'type': 'appStoreReviewDetails', 'id': current['id'], 'attributes': attrs}}, 'PATCH')
+    else:
         api('/v1/appStoreReviewDetails', {'data': {'type': 'appStoreReviewDetails', 'attributes': attrs,
             'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': version['id']}}}}}, 'POST')
     log('review-detail', 'contact and notes set')
@@ -231,6 +243,12 @@ def main():
         iap_review_shots(app_id)
     except Exception as error:
         log('iap-review-screenshot-FAILED', str(error)[:500])
+    for product_id in TIPS:
+        try:
+            rows = [r for r in all_pages(f'/v1/apps/{app_id}/inAppPurchasesV2?filter[productId]={product_id}&limit=50') if r['attributes']['productId'] == product_id]
+            log('iap-state', {product_id: rows[0]['attributes'].get('state')})
+        except Exception as error:
+            log('iap-state-FAILED', str(error)[:200])
     if version:
         try:
             review_part(version)
