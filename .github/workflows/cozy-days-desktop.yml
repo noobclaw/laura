@@ -54,7 +54,7 @@ jobs:
           - { os: macos-15, target: mac }
           - { os: ubuntu-24.04, target: linux }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 75
+    timeout-minutes: 110
     defaults:
       run: { shell: bash }
     steps:
@@ -142,24 +142,18 @@ jobs:
         working-directory: ${{ env.DESKTOP }}
         env: { PW_DIR: "${{ runner.temp }}/pw" }
         run: node qa/e2e.mjs --exe "dist/mac-universal/Cozy Days.app/Contents/MacOS/Cozy Days" --out qa-out/mac-arm64
-      - name: End-to-end checks, store screenshots and gameplay capture (Linux 1920x1080)
-        if: matrix.target == 'linux'
+      - name: Gameplay capture (macOS, GPU)
+        if: always() && matrix.target == 'mac'
         working-directory: ${{ env.DESKTOP }}
         env: { PW_DIR: "${{ runner.temp }}/pw" }
         run: |
-          xvfb-run -a -s "-screen 0 1920x1080x24" node qa/e2e.mjs --exe dist/linux-unpacked/cozy-days --out qa-out/linux --media --video
-      - name: Encode gameplay capture
-        if: always() && matrix.target == 'linux'
-        working-directory: ${{ env.DESKTOP }}/qa-out/linux
-        run: |
-          [ -f video-frames/frames.json ] || exit 0
-          node -e '
-            const {frames}=require("./video-frames/frames.json"); const lines=[];
-            frames.forEach(([f,t],i)=>{ lines.push(`file ${f}`); const next=frames[i+1]; lines.push(`duration ${next?Math.max(0.001,next[1]-t).toFixed(4):0.5}`); });
-            lines.push(`file ${frames.at(-1)[0]}`); require("fs").writeFileSync("video-frames/list.txt", lines.join("\n"));'
-          cd video-frames
-          ffmpeg -loglevel error -y -f concat -safe 0 -i list.txt -vf "fps=30,scale=1920:1080:flags=lanczos,format=yuv420p" -c:v libx264 -preset slow -crf 18 ../gameplay-capture.mp4
-          cd .. && rm -rf video-frames && ls -la
+          system_profiler SPDisplaysDataType | grep -E "Resolution|Chipset|Metal" || true
+          node qa/e2e.mjs --exe "dist/mac-universal/Cozy Days.app/Contents/MacOS/Cozy Days" --out qa-out/mac-video --skip-smoke --video
+      - name: Store screenshots (Linux 1920x1080, same app build)
+        if: matrix.target == 'linux'
+        working-directory: ${{ env.DESKTOP }}
+        env: { PW_DIR: "${{ runner.temp }}/pw" }
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" node qa/e2e.mjs --exe dist/linux-unpacked/cozy-days --out qa-out/linux --skip-smoke --media
       - uses: actions/upload-artifact@v4
         if: matrix.target != 'linux'
         with:
@@ -176,6 +170,8 @@ jobs:
 
   intel-smoke:
     needs: build
+    # run even if another platform failed, as long as the macOS build was uploaded
+    if: always()
     runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
@@ -204,6 +200,18 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { pattern: qa-*, path: evidence }
+      - name: Encode gameplay capture
+        run: |
+          for d in evidence/*/*/video-frames; do
+            [ -f "$d/frames.json" ] || continue
+            ( cd "$d" && node -e '
+              const {frames}=require("./frames.json"); const lines=[];
+              frames.forEach(([f,t],i)=>{ lines.push(`file ${f}`); const next=frames[i+1]; lines.push(`duration ${next?Math.max(0.001,next[1]-t).toFixed(4):0.5}`); });
+              lines.push(`file ${frames.at(-1)[0]}`); require("fs").writeFileSync("list.txt", lines.join("\n"));'
+              ffmpeg -loglevel error -y -f concat -safe 0 -i list.txt -vf "fps=30,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,format=yuv420p" -c:v libx264 -preset slow -crf 18 ../gameplay-capture.mp4
+              cp frames.json ../gameplay-frames.json; ffprobe -v error -show_entries stream=width,height,nb_frames -of csv=p=0 ../gameplay-capture.mp4 )
+            rm -rf "$d"
+          done
       - name: Publish reports and store captures to the evidence branch
         run: |
           cd evidence

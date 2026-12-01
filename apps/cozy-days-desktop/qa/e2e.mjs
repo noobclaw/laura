@@ -142,6 +142,15 @@ async function collectScreenTexts() {
 }
 
 // ---------------------------------------------------------------- smoke
+if (opts['skip-smoke']) {
+  await launch();
+  // A fresh profile has no save until a level starts; create one so later steps can jump between levels.
+  if (!(await page.evaluate(k => localStorage.getItem(k), SAVE_KEY))) {
+    await page.evaluate(() => localStorage.setItem('sorting-language', 'en'));
+    await startFromHome(); await settle(1500); await backHome();
+  }
+}
+else {
 await step('launch and home screen', async () => {
   await launch();
   const info = await app.evaluate(({ app, Menu, BrowserWindow }) => {
@@ -293,6 +302,8 @@ for (const n of [30, 90, 160]) {
   });
 }
 
+}
+
 // ---------------------------------------------------------------- media (store screenshots, gameplay capture)
 async function fullscreen() {
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setFullScreen(true));
@@ -302,8 +313,27 @@ async function fullscreen() {
   await settle(1500);
   return page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]);
 }
+// Finish the current level with the included Fill helper (the desktop edition has no limit on helpers).
+async function finishWithFill(max = 60) {
+  for (let i = 0; i < max; i++) {
+    const st = await boardState();
+    if (st.result) return true;
+    if (st.lost) { await page.locator('.lost-card button').first().click(); await settle(700); continue; }
+    if (st.modal) { const primary = page.locator('#modal-content button.primary'); if (await primary.count()) { await primary.first().click(); await settle(700); continue; } await closeModal(); }
+    await mouseClick('[data-tool="sweep"]'); await settle(650);
+  }
+  return (await boardState()).result;
+}
+async function backHome() {
+  if (await page.locator('.play-button').count()) return;
+  if (await page.locator('.game-head .round-button').count()) { await mouseClick('.game-head .round-button'); await settle(400); await page.locator('#modal-content button').nth(1).click(); }
+  else await page.locator('#navigation button').first().click();
+  await page.waitForSelector('.play-button', { timeout: 30000 }); await settle(800);
+}
+const totalOf = async n => (await mirror(n)).p.stage.shipments.reduce((s, x) => s + x.quantity, 0);
 if (opts.media) {
-  for (const locale of ['en', 'zh-CN']) {
+  const plans = { en: { levels: [6, 15, 24, 48, 75, 110, 140], starts: [6, 24, 75], finish: [6, 24], extras: true }, 'zh-CN': { levels: [24, 75], starts: [], finish: [6], extras: false } };
+  for (const [locale, plan] of Object.entries(plans)) {
     const dir = path.join(OUT, `store-${locale}`); mkdirSync(dir, { recursive: true });
     const save = name => page.screenshot({ path: path.join(dir, `${name}.png`) });
     await step(`store screenshots ${locale}`, async () => {
@@ -312,31 +342,28 @@ if (opts.media) {
       const viewport = await fullscreen();
       assert(viewport[0] * viewport[2] >= 1920 && Math.abs(viewport[0] / viewport[1] - 16 / 9) < 0.01, `viewport ${viewport}`);
       await save('01-home');
-      await mouseClick('.map-shortcut'); await settle(1200); await save('02-map'); await closeModal();
-      for (const n of [6, 15, 24]) {
+      if (plan.extras) { await mouseClick('.map-shortcut'); await settle(1200); await save('02-map'); await closeModal(); }
+      for (const n of [...new Set([...plan.levels, ...plan.finish])].sort((a, b) => a - b)) {
+        const tag = String(n).padStart(3, '0');
         await jumpTo(n); await startFromHome();
-        await save(`10-level-${String(n).padStart(3, '0')}-start`);
-        const total = (await mirror(n)).p.stage.shipments.reduce((s, x) => s + x.quantity, 0);
-        await playByKeyboard(n, { limit: Math.round(total * 0.35), pace: 120 });
-        await settle(800); await save(`11-level-${String(n).padStart(3, '0')}-mid`);
-        if (n === 15) { await mouseClick('[data-tool="scan"]'); await settle(900); await save(`12-level-015-hint`); }
-        await playByKeyboard(n, { pace: 40 }).catch(() => {});
-        await page.waitForSelector('.result', { timeout: 20000 }).catch(() => {});
-        await settle(600); await save(`13-level-${String(n).padStart(3, '0')}-clear-burst`);
-        await settle(2200); await save(`14-level-${String(n).padStart(3, '0')}-result`);
-        await page.evaluate(() => document.querySelector('#navigation button')?.click()); await settle(1200);
+        if (plan.starts.includes(n)) await save(`10-level-${tag}-start`);
+        if (plan.levels.includes(n)) {
+          await playByKeyboard(n, { limit: Math.round((await totalOf(n)) * 0.25) });
+          await settle(900); await save(`11-level-${tag}-mid`);
+          if (n === 15 && plan.extras) { await mouseClick('[data-tool="scan"]'); await settle(1100); await save('12-level-015-hint'); }
+        }
+        if (plan.finish.includes(n)) {
+          assert(await finishWithFill(), `level ${n} did not finish`);
+          await settle(500); await save(`13-level-${tag}-clear`);
+          await settle(2300); await save(`14-level-${tag}-result`);
+        }
+        await backHome();
       }
-      for (const n of [48, 75, 110, 140]) {
-        await jumpTo(n); await startFromHome();
-        const total = (await mirror(n)).p.stage.shipments.reduce((s, x) => s + x.quantity, 0);
-        await playByKeyboard(n, { limit: Math.round(total * 0.3), pace: 60 });
-        await settle(800); await save(`20-level-${String(n).padStart(3, '0')}-mid`);
-        await mouseClick('.game-head .round-button'); await settle(400);
-        await page.locator('#modal-content button').nth(1).click(); await page.waitForSelector('.play-button'); await settle(800);
+      if (plan.extras) {
+        await page.locator('#navigation button').nth(1).click(); await settle(1200); await save('30-album');
+        await page.locator('#navigation button').nth(2).click(); await settle(1200); await save('31-achievements');
+        await page.locator('#navigation button').first().click(); await settle(800);
       }
-      await page.locator('#navigation button').nth(1).click(); await settle(1200); await save('30-album');
-      await page.locator('#navigation button').nth(2).click(); await settle(1200); await save('31-achievements');
-      await page.locator('#navigation button').first().click(); await settle(800);
       return { viewport };
     });
   }
@@ -360,13 +387,13 @@ if (opts.video) {
     const marks = { start: Date.now() };
     await settle(2500);
     await startFromHome(); marks.level12 = Date.now();
-    await playByKeyboard(12, { pace: 280 });
-    await page.waitForSelector('.result', { timeout: 20000 }).catch(() => {});
+    await playByKeyboard(12, { limit: 22, pace: 320 });
+    await mouseClick('[data-tool="scan"]'); await settle(1500);
+    await playByKeyboard(12, { limit: 6, pace: 320 }).catch(() => {});
+    await finishWithFill();
     await settle(4500); marks.result = Date.now();
     await jumpTo(33); await startFromHome(); marks.level33 = Date.now();
-    await playByKeyboard(33, { limit: 14, pace: 300 });
-    await mouseClick('[data-tool="scan"]'); await settle(1800);
-    await playByKeyboard(33, { limit: 10, pace: 300 }).catch(() => {});
+    await playByKeyboard(33, { limit: 24, pace: 300 });
     await settle(1500); marks.end = Date.now();
     await cdp.send('Page.stopScreencast');
     await settle(500);

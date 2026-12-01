@@ -1,0 +1,10 @@
+"DepotBuild"
+{
+	"DepotID" "__MAC_DEPOT_ID__"
+	"FileMapping"
+	{
+		"LocalPath" "mac/*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+}

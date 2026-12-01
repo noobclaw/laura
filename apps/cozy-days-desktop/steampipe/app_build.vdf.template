@@ -1,0 +1,14 @@
+"AppBuild"
+{
+	"AppID" "__APP_ID__"
+	"Desc" "Cozy Days __VERSION__ (__GIT_SHA__)"
+	"ContentRoot" "../content/"
+	"BuildOutput" "../output/"
+	"SetLive" ""
+	"Preview" "0"
+	"Depots"
+	{
+		"__WIN_DEPOT_ID__" "depot_win.vdf"
+		"__MAC_DEPOT_ID__" "depot_mac.vdf"
+	}
+}

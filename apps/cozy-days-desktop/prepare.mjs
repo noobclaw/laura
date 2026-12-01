@@ -11,5 +11,6 @@ for (const name of ['src','examples','data','presentation','web','third-party','
   await cp(path.join(source, name), path.join(game, name), {recursive: true});
 }
 await cp(path.join(root,'overlay'), game, {recursive: true});
-execFileSync('pnpm', ['install','--frozen-lockfile','--ignore-scripts'], {cwd: game, stdio:'inherit'});
+// pnpm is a .cmd shim on Windows, which execFileSync cannot start without a shell.
+execFileSync('pnpm', ['install','--frozen-lockfile','--ignore-scripts'], {cwd: game, stdio:'inherit', shell: process.platform === 'win32'});
 execFileSync(process.execPath, ['web/build.mjs'], {cwd: game, stdio:'inherit'});

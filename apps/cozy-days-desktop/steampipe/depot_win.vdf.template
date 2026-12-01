@@ -1,0 +1,11 @@
+"DepotBuild"
+{
+	"DepotID" "__WIN_DEPOT_ID__"
+	"FileMapping"
+	{
+		"LocalPath" "win/*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+	"FileExclusion" "*.pdb"
+}
