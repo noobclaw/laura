@@ -48,6 +48,8 @@ var logic = Rules.new()
 var shapes: Array
 var voyage: Array
 var words: Dictionary
+const TIP_REWARDS: Array = ["tip_lantern","tip_seagull","tip_sailboat"]
+const RECEIPT_CAP: int = 200
 var profile: Dictionary = {"language":"", "card_back":"shell", "music":true, "sound":true, "motion":true, "peek":false, "empty":false, "stage":0, "best":{}, "help_seen":false, "lesson_seen":false, "haptics":true, "reduce_flash":false}
 var stage: int = 0
 var longest: int = 0
@@ -185,6 +187,14 @@ func _ready() -> void:
 	selected_chapter=clampi(maxi(stage,0)/10,0,3)
 	daily.restore(profile.get("daily", {}))
 	review_policy.restore(profile.get("review",{}),_now())
+	commerce.products_loaded.connect(_on_products_loaded)
+	commerce.purchase_succeeded.connect(_on_purchase_succeeded)
+	commerce.purchase_failed.connect(_on_purchase_status.bind("shop_purchase_failed"))
+	commerce.purchase_cancelled.connect(_on_purchase_status.bind("shop_purchase_cancelled"))
+	commerce.purchase_pending.connect(_on_purchase_status.bind("shop_purchase_pending"))
+	commerce.restored.connect(_on_restored)
+	# Load prices early so the shop opens with them; also starts StoreKit's transaction listener on iOS.
+	if commerce.native != null: commerce.load_products()
 	daily_date = str(profile.get("daily_date", "")) if DailyLog.valid_key(profile.get("daily_date", "")) else ""
 	if not loaded: _begin(maxi(stage, 0))
 	_build_hud()
@@ -218,6 +228,18 @@ func _clean_profile() -> void:
 			if str(key).is_valid_int() and int(str(key)) >= 0 and int(str(key)) < voyage.size() and (value is int or value is float) and value == value and value > 0 and value < 100000:
 				clean_best[str(int(str(key)))] = int(value)
 	profile.best = clean_best
+	# Tips: count of each decoration delivered, plus the StoreKit transaction ids already delivered (no double grant).
+	var clean_tips: Dictionary = {}
+	if profile.get("tips") is Dictionary:
+		for key in profile.tips:
+			var count: Variant = profile.tips[key]
+			if str(key) in TIP_REWARDS and (count is int or count is float) and count == count and count > 0 and count < 100000: clean_tips[str(key)] = int(count)
+	profile.tips = clean_tips
+	var clean_receipts: Array = []
+	if profile.get("receipts") is Array:
+		for receipt in profile.receipts:
+			if receipt is String and not receipt.is_empty() and receipt.length() < 64: clean_receipts.append(receipt)
+	profile.receipts = clean_receipts.slice(maxi(clean_receipts.size()-RECEIPT_CAP,0))
 
 func _usable_rect() -> Rect2:
 	var full := Rect2(Vector2.ZERO,size)
@@ -1201,13 +1223,43 @@ func _shop() -> void:
 
 func _request_purchase(product_id: String) -> void:
 	var result: Dictionary=commerce.purchase(product_id)
-	if result.status!="success" and screen_mode=="shop" and is_instance_valid(modal):
-		modal.restore_label.text=s("shop_no_payment")
+	if screen_mode=="shop" and is_instance_valid(modal):
+		modal.restore_label.text=s("shop_purchase_waiting") if result.status=="started" else s("shop_no_payment")
 
 func _restore_purchases() -> void:
 	var result: Dictionary = commerce.restore_purchases()
 	if result.status == "not_configured" and is_instance_valid(modal) and screen_mode == "shop":
 		modal.restore_status()
+
+func _shop_message(key: String) -> void:
+	if screen_mode=="shop" and is_instance_valid(modal) and is_instance_valid(modal.restore_label): modal.restore_label.text=s(key)
+
+func _on_products_loaded(_products: Array) -> void:
+	# Reopen the shop so buttons pick up StoreKit's localized prices.
+	if screen_mode=="shop" and is_instance_valid(modal): _open_harbor_screen("shop")
+
+# Delivery happens once per verified StoreKit transaction; the id is saved with the reward in the same write.
+func _on_purchase_succeeded(product_id: String, transaction: Dictionary) -> void:
+	var receipt: String=str(transaction.get("transaction_id",""))
+	if not receipt.is_empty() and receipt in profile.receipts: return
+	var reward: String=""
+	for product in commerce.settings.products:
+		if product.id==product_id: reward=str(product.get("reward",""))
+	if not reward in TIP_REWARDS: return
+	profile.tips[reward]=int(profile.tips.get(reward,0))+1
+	if not receipt.is_empty():
+		profile.receipts.append(receipt)
+		profile.receipts=profile.receipts.slice(maxi(profile.receipts.size()-RECEIPT_CAP,0))
+	_save()
+	_shop_message("shop_thanks_"+reward)
+	_notice(s("shop_thanks_"+reward))
+
+func _on_purchase_status(product_id: String, key: String) -> void:
+	_shop_message(key)
+
+func _on_restored(result: Dictionary) -> void:
+	if str(result.get("status",""))=="not_configured": return
+	_shop_message("shop_restore_done" if not result.get("entitlements",[]).is_empty() else "shop_restore_nothing")
 
 func _save() -> bool:
 	profile.harbor = harbor.archive()
@@ -1449,11 +1501,17 @@ func _select_chapter(index: int) -> void:
 
 func _maybe_review() -> void:
 	if screen_mode!="harbor" or application_in_background or logic.outcome!=1: return
-	if not bool(commerce.settings.get("store_public",false)):return
 	if not review_policy.eligible(_now(),profile.best.size(),harbor.built>0,profile.best.size()>=40): return
-	# The native adapter must explicitly report support; never fake a system prompt.
-	if not Engine.has_singleton("LanternNative"): return
-	var adapter: Object=Engine.get_singleton("LanternNative")
-	if not adapter.has_method("request_review"): return
+	# The native adapter must explicitly report support; never fake a system prompt. Apple decides whether the
+	# sheet appears (never in TestFlight), so this only asks; it is not gated on store_public any more.
+	var adapter: Object=_review_adapter()
+	if adapter==null: return
 	review_policy.mark_requested(_now())
-	if _save(): adapter.call("request_review")
+	if _save(): adapter.call("launch_review_flow" if adapter.has_method("launch_review_flow") else "request_review")
+
+func _review_adapter() -> Object:
+	for name in ["InappReviewPlugin","LanternNative"]:
+		if Engine.has_singleton(name):
+			var adapter: Object=Engine.get_singleton(name)
+			if adapter.has_method("launch_review_flow") or adapter.has_method("request_review"): return adapter
+	return null

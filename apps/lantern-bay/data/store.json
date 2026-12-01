@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "payments_enabled": false,
+  "payments_enabled": true,
   "products": [
     {
       "id": "garden_theme",
@@ -75,7 +75,7 @@
     "shell",
     "compass"
   ],
-  "billing_adapter": "unconfigured",
+  "billing_adapter": "storekit2_ios_hrk4649_0.1.2",
   "share_url": "",
   "review_url": "https://apps.apple.com/app/id6840567995?action=write-review",
   "store_public": false

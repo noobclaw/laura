@@ -15,7 +15,7 @@ func run_checks() -> void:
 	for item in catalog:
 		if item.platform_ids.ios not in ids: ids.append(item.platform_ids.ios)
 	check("all-apple-product-ids-unique",ids.size()==5)
-	check("no-active-payment-or-price-in-test-build",not gateway.settings.payments_enabled and catalog.all(func(item):return not item.available and item.localized_price==""))
+	check("no-native-store-no-price-in-test-build",gateway.native==null and catalog.all(func(item):return not item.available and item.localized_price==""))
 	var loaded: Array=[]
 	gateway.products_loaded.connect(func(items):loaded.append(items))
 	gateway.load_products()
@@ -41,6 +41,6 @@ func run_checks() -> void:
 	gateway.settings.payments_enabled=true
 	check("config-toggle-alone-cannot-enable-charging",gateway.catalog().all(func(item):return not item.available and item.localized_price=="") and gateway.purchase("tip_small").entitlements.is_empty())
 	var file:=FileAccess.open("res://qa/results/store-entry-report.json",FileAccess.WRITE)
-	file.store_string(JSON.stringify({"checks":checks,"count":checks.size(),"failures":failures,"billing_adapter":"not_included_by_user_scope","sandbox_transactions":"not_run"},"  "))
+	file.store_string(JSON.stringify({"checks":checks,"count":checks.size(),"failures":failures,"billing_adapter":"storekit2_ios_only_absent_here","sandbox_transactions":"not_run"},"  "))
 	print(JSON.stringify({"count":checks.size(),"failures":failures}))
 	quit(1 if failures else 0)

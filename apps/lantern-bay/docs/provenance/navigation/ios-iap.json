@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-30",
+  "source": "https://github.com/hrk4649/godot_ios_plugin_iap/releases/tag/0.1.2",
+  "asset": "https://github.com/hrk4649/godot_ios_plugin_iap/releases/download/0.1.2/ios-in-app-purchase-v0.1.2.zip",
+  "commit": "4a0231f",
+  "license": "MIT",
+  "archive_sha256": "75ec1189e7631e72888c00328539d4bd552ddd37bfd1e246858ca27ee99d294a",
+  "engine": "upstream README for 0.1.2 states build confirmed with Godot 4.4.1",
+  "api": "singleton IOSInAppPurchase; request(name, Dictionary) -> int; signal response(name, Dictionary); StoreKit 2; verified transactions are finished before being reported (no deliver-then-finish in 0.1.2)",
+  "reviewed_by": "Claude: read SwiftClass.swift and godot_plugin_class.mm at tag 0.1.2",
+  "physical_iphone": "not_run",
+  "files": [
+    {
+      "path": "ios/plugins/ios-in-app-purchase/LICENSE",
+      "sha256": "9257cd4b8e91779906db49480d8621b4cae1ef3fa62f32b984cc664b2a6956df"
+    },
+    {
+      "path": "ios/plugins/ios-in-app-purchase/ios-in-app-purchase.debug.xcframework/Info.plist",
+      "sha256": "6172986270196ed8bb4b0c154794d23c5a319cbcc76110ff79aa3aa15eb4b288"
+    },
+    {
+      "path": "ios/plugins/ios-in-app-purchase/ios-in-app-purchase.debug.xcframework/ios-arm64/ios-in-app-purchase.a",
+      "sha256": "ef3558a6852c1411501a23564dc853793701bdfe05eef8f4e9daf271e8396a4f"
+    },
+    {
+      "path": "ios/plugins/ios-in-app-purchase/ios-in-app-purchase.debug.xcframework/ios-arm64_x86_64-simulator/ios-in-app-purchase.a",
+      "sha256": "245e9f9aec04823ecf3d6d20853ba545472fe012ff61f1b34ac4fba1d2fa7a86"
+    },
+    {
+      "path": "ios/plugins/ios-in-app-purchase/ios-in-app-purchase.gdip",
+      "sha256": "57f4e88e35b9e97ec7458f57ed5523fbb5529f4c1388f3b612907716e97b5ae9"
+    },
+    {
+      "path": "ios/plugins/ios-in-app-purchase/ios-in-app-purchase.release.xcframework/Info.plist",
+      "sha256": "03dfd13a21ecc510416628be87fba48bb3e19359dbde17cfc269262c4e6ad226"
+    },
+    {
+      "path": "ios/plugins/ios-in-app-purchase/ios-in-app-purchase.release.xcframework/ios-arm64/ios-in-app-purchase.a",
+      "sha256": "4b21eeb360c1f7d84402e63f8355b6fc71a85ba57962505affeb031389fcbb6b"
+    },
+    {
+      "path": "ios/plugins/ios-in-app-purchase/ios-in-app-purchase.release.xcframework/ios-arm64_x86_64-simulator/ios-in-app-purchase.a",
+      "sha256": "7fc49c70f477336b2680a18728efe519b4820d8a559a69156976321cfd3a4587"
+    }
+  ]
+}

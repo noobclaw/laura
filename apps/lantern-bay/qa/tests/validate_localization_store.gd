@@ -67,7 +67,7 @@ func run_checks() -> void:
 	var harbor_before: Dictionary=view.harbor.archive().duplicate(true)
 	var expected: Array=view.words.en.keys()
 	var products: Array=view.commerce.catalog()
-	check("catalog-has-no-price-or-purchasable-items",products.size()==5 and products.all(func(product): return not product.available and product.localized_price=="") and not view.commerce.settings.payments_enabled)
+	check("catalog-has-no-price-or-purchasable-items",products.size()==5 and products.all(func(product): return not product.available and product.localized_price=="") and view.commerce.native==null)
 	check("unknown-product-cannot-grant",view.commerce.purchase("unknown").status=="unknown_product" and view.commerce.purchase("unknown").entitlements.is_empty())
 	check("known-placeholder-cannot-grant",view.commerce.purchase("garden_theme").status=="not_configured" and view.commerce.purchase("garden_theme").entitlements.is_empty())
 	for option in Locale.choices():

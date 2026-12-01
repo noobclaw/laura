@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-30",
+  "source": "https://github.com/cengiz-pz/godot-ios-inapp-review-plugin/releases/tag/v4.0",
+  "asset": "https://github.com/cengiz-pz/godot-ios-inapp-review-plugin/releases/download/v4.0/InappReviewPlugin-v4.0.zip",
+  "commit": "017f15e",
+  "license": "MIT",
+  "archive_sha256": "1370d2d74c1c6b62cf0035f8b57239362ca4fdbc18603f4d989a050e5b8145ed",
+  "engine": "build script at v4.0 lists 4.4.1 among supported versions; same template generation as SharePlugin v4.0 already linked in builds 9-13",
+  "api": "singleton InappReviewPlugin; launch_review_flow() calls SKStoreReviewController; TestFlight never shows the prompt",
+  "reviewed_by": "Claude: read inapp_review_plugin.mm and InappReview.swift at v4.0 template",
+  "local_adaptation": "only ios/ files and LICENSE kept; the GDScript addon wrapper is not used",
+  "physical_iphone": "not_run",
+  "files": [
+    {
+      "path": "ios/plugins/InappReviewPlugin.LICENSE",
+      "sha256": "a0d405c4eaad630558008125e07bca655f3d367b77be3187c7055363c8456411"
+    },
+    {
+      "path": "ios/plugins/InappReviewPlugin.gdip",
+      "sha256": "06c8dd4bc577c6bc6c69a20c7d3eefd1cda0504c3cc93386f1de553c1a2e9ba3"
+    }
+  ]
+}

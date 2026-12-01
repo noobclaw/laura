@@ -301,8 +301,10 @@ func _collection() -> void:
 func _shop() -> void:
 	button("home","",Rect2(24,28,84,84),func():home_requested.emit(),false,"back")
 	label(s("shop_title"),Rect2(118,27,478,54),34)
-	label(s("r4_shop_beta"),Rect2(30,126,660,48),24)
 	var tips: Array=products.filter(func(product):return product.get("role","")=="tip")
+	# The "no charges" line is only true while nothing is purchasable.
+	var live: bool=tips.any(func(product):return product.get("available",false))
+	label(s("shop_tip_note") if live else s("r4_shop_beta"),Rect2(30,126,660,48),24)
 	for i in tips.size():
 		var product: Dictionary=tips[i]
 		var top: float=230+i*202

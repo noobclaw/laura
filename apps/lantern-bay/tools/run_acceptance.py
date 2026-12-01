@@ -20,6 +20,7 @@ SUITES = [('validate_rules',83,False,'rules-report.json'),
           ('validate_art_r2',23,True,'art-r2-report.json'),
           ('validate_navigation',33,True,'navigation-report.json'),
           ('validate_claude_r3',4,True,'claude-r3-report.json'),
+          ('validate_claude_iap',25,False,'claude-iap-report.json'),
           ('validate_codex_r3',166,True,'codex-r3-report.json'),
           ('validate_codex_r4',602,True,'codex-r4-report.json'),
           ('validate_codex_r5',376,True,'codex-r5-report.json')]
