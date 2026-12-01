@@ -187,7 +187,12 @@ func _home() -> void:
 	var site_name: String=s("r5_pier_name" if site==0 else "site_short"+str(site)) if chapter_index==0 else s(state.settings.jobs[site].title)
 	var detail_key: String="r5_build_done" if state.built>=3 else ("r5_build_ready" if build_ready else "r5_build_missing")
 	var site_caption: String=s(detail_key)%site_name if detail_key!="r5_build_missing" else s(detail_key)%[site_name,int(state.settings.jobs[site].cost)-state.balance()]
-	var site_status:=label(site_caption,Rect2(256,icon_y+126,440,36),22)
+	# Store screenshot 2026-11-30: the island art covered the left of "Pier · ready to build"; keep it right of the
+	# lighthouse and above the scene art.
+	var site_status:=label(site_caption,Rect2(396,icon_y+126,300,36),22)
+	site_status.z_index=2
+	while site_status.get_theme_font_size("font_size")>16 and face_font.get_string_size(site_caption,HORIZONTAL_ALIGNMENT_LEFT,-1,site_status.get_theme_font_size("font_size")).x>296:
+		site_status.add_theme_font_size_override("font_size",site_status.get_theme_font_size("font_size")-1)
 	site_status.name="HomeBuildStatus"
 	site_status.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	var title: String=s("r4_build") if build_ready else s("r4_depart")
