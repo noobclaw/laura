@@ -28,6 +28,28 @@ def main():
     if detail:
         attachments = all_pages(f'/v1/appStoreReviewDetails/{detail["id"]}/appStoreReviewAttachments?limit=10')
         log('review-attachments', [a['attributes'].get('fileName') for a in attachments])
+    # Pre-flight fixes reported by ASC: free app price + content rights (copied from Cozy Days' answer).
+    cozy = api('/v1/apps?filter[bundleId]=com.laura.cozydays')['data']
+    rights = (cozy[0]['attributes'].get('contentRightsDeclaration') if cozy else None) or 'DOES_NOT_USE_THIRD_PARTY_CONTENT'
+    api(f'/v1/apps/{app_id}', {'data': {'type': 'apps', 'id': app_id, 'attributes': {'contentRightsDeclaration': rights}}}, 'PATCH')
+    log('content-rights', rights)
+    try:
+        api(f'/v1/apps/{app_id}/appPriceSchedule')
+        has_schedule = True
+    except RuntimeError:
+        has_schedule = False
+    if not has_schedule:
+        points = all_pages(f'/v1/apps/{app_id}/appPricePoints?filter[territory]=USA&limit=200')
+        free = [p for p in points if float(p['attributes']['customerPrice']) == 0][0]
+        api('/v1/appPriceSchedules', {'data': {'type': 'appPriceSchedules', 'relationships': {
+            'app': {'data': {'type': 'apps', 'id': app_id}},
+            'baseTerritory': {'data': {'type': 'territories', 'id': 'USA'}},
+            'manualPrices': {'data': [{'type': 'appPrices', 'id': '${free}'}]}}},
+            'included': [{'type': 'appPrices', 'id': '${free}', 'attributes': {'startDate': None}, 'relationships': {
+                'appPricePoint': {'data': {'type': 'appPricePoints', 'id': free['id']}}}}]}, 'POST')
+        log('price', 'free (USD 0) set')
+    else:
+        log('price', 'schedule exists')
     for product_id in TIPS:
         rows = [r for r in all_pages(f'/v1/apps/{app_id}/inAppPurchasesV2?filter[productId]={product_id}&limit=50') if r['attributes']['productId'] == product_id]
         iap = rows[0]
