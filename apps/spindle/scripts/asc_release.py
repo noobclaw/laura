@@ -252,7 +252,9 @@ def submit(app_id):
                 "inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": iap["id"]}}}}})
             print("IAP added")
         except urllib.error.HTTPError:
-            print("!! IAP could not be added to the draft")
+            # Never submit the version alone: the reviewer could not test the purchase.
+            raise SystemExit("!! IAP could not be added to the draft. Press 'Add for Review' on the in-app purchase "
+                             "in App Store Connect (it creates a draft with the IAP), then run submit again.")
     r = call("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
     print("SUBMITTED:", r["data"]["attributes"].get("state"))
 
