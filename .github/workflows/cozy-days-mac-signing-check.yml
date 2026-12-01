@@ -1,0 +1,43 @@
+name: Cozy Days macOS signing check (read-only)
+# Lists the Apple team's signing certificates and tests that the App Store Connect API key can use the
+# notary service. Creates, signs and uploads nothing.
+on:
+  push:
+    branches: [claude/cozy-days-steam]
+    paths:
+      - .github/workflows/cozy-days-mac-signing-check.yml
+      - apps/cozy-days-desktop/tools/apple_signing_inspect.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "apps/cozy-days-desktop/tools\napps/lantern-bay/tools" }
+      - name: Certificates on the Apple team
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install cryptography
+          "$RUNNER_TEMP/v/bin/python" apps/cozy-days-desktop/tools/apple_signing_inspect.py
+      - name: Notary service access with the existing API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          K="$RUNNER_TEMP/AuthKey.p8"; printf '%s' "$ASC_KEY_P8" > "$K"
+          xcrun notarytool history --key "$K" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" 2>&1 | head -20 || true
+          rm -f "$K"
+      - name: Developer ID secrets present in this repo
+        env:
+          P12: ${{ secrets.MAC_DEVID_P12 }}
+          PW: ${{ secrets.MAC_DEVID_P12_PASSWORD }}
+        run: |
+          echo "MAC_DEVID_P12 set: $([ -n "$P12" ] && echo yes || echo no)"
+          echo "MAC_DEVID_P12_PASSWORD set: $([ -n "$PW" ] && echo yes || echo no)"
