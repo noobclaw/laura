@@ -84,7 +84,7 @@ def app_info_part(app_id, privacy_ok):
                  'violenceRealisticProlongedGraphicOrSadistic'}
     skip = {'kidsAgeBand', 'ageRatingOverride', 'ageRatingOverrideV2', 'koreaAgeRatingOverride', 'developerAgeRatingInfoUrl'}
     bool_keys = {'gambling', 'unrestrictedWebAccess', 'lootBox', 'messagingAndChat', 'parentalControls', 'ageAssurance',
-                 'userGeneratedContent', 'advertising', 'healthOrWellnessTopics'}
+                 'userGeneratedContent', 'advertising', 'healthOrWellnessTopics', 'socialMedia'}
     attrs = {}
     for key, value in age['attributes'].items():
         if key in skip:
