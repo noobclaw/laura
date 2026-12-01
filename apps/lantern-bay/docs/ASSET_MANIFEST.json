@@ -225,16 +225,16 @@
   },
   {
     "path": "assets/fonts/BayJP.ttf",
-    "bytes": 265852,
-    "sha256": "2c725111a5019a9f6dea7ca28b1381c6f92ea85bcfa0a634b4633ed14abc9d18",
+    "bytes": 264648,
+    "sha256": "6bc5abea3ed7f129e1288efd5add543a536c065972bdcd79db9eda5de37c2f46",
     "source": "Bundled OFL font and license",
     "license": "SIL Open Font License 1.1; bundled OFL notices apply",
     "tool": "fontTools static subset/rename"
   },
   {
     "path": "assets/fonts/BayKR.ttf",
-    "bytes": 308584,
-    "sha256": "c2c4cb74f21f05d64ca8ce72f59951ee5c79047b0972372b511602edc9fc12e0",
+    "bytes": 307984,
+    "sha256": "12b38be2d1c24a8f16487b25cd954153382ead5491830b08bacd770ca6692abd",
     "source": "Bundled OFL font and license",
     "license": "SIL Open Font License 1.1; bundled OFL notices apply",
     "tool": "fontTools static subset/rename"
@@ -249,16 +249,16 @@
   },
   {
     "path": "assets/fonts/BayTC.ttf",
-    "bytes": 266448,
-    "sha256": "4a1656c1070f15e846f8285a3e8721a4d8d6865764506e4e6548bb19a990a759",
+    "bytes": 265480,
+    "sha256": "f8619803331567d3ac78b9d76c1d405802aad0b4d1a0174f8bea70325408c6a6",
     "source": "Bundled OFL font and license",
     "license": "SIL Open Font License 1.1; bundled OFL notices apply",
     "tool": "fontTools static subset/rename"
   },
   {
     "path": "assets/fonts/BayText.ttf",
-    "bytes": 308140,
-    "sha256": "6a87ebb7d581e5c25b87fbfc2643d0d2f4cd016624e8255c45a7629f8b308e49",
+    "bytes": 306648,
+    "sha256": "74e0ad1e6decb51a3b4133d141cd5ab0136160ef78807b5dabea647091843bad",
     "source": "Bundled OFL font and license",
     "license": "SIL Open Font License 1.1; bundled OFL notices apply",
     "tool": "fontTools static subset/rename"
