@@ -1,0 +1,39 @@
+{
+  "name": "cozy-days-windows",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win dir --x64 && node apply-win-icon.mjs",
+    "dist:mac": "electron-builder --mac dir --x64 --arm64",
+    "prepare:game": "node prepare.mjs"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "resedit": "1.7.2",
+    "pe-library": "0.4.1"
+  },
+  "build": {
+    "appId": "com.laura.cozydays.desktop",
+    "productName": "Cozy Days",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "game/**/*",
+      "!game/node_modules/**/*"
+    ],
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "signAndEditExecutable": false
+    },
+    "icon": "build-resources/icon.png"
+  },
+  "description": "Cozy Days desktop edition",
+  "author": "Laura"
+}

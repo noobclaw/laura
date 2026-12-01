@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import * as PE from 'pe-library';
+import * as ResEdit from 'resedit';
+const exePath = process.argv[2] || 'dist/win-unpacked/Cozy Days.exe';
+const exe = PE.NtExecutable.from(fs.readFileSync(exePath), {ignoreCert:true});
+const resources = PE.NtExecutableResource.from(exe);
+const groups = resources.entries.filter(e => e.type === 14);
+if (!groups.length) throw new Error('Executable has no icon group');
+const icon = ResEdit.Data.IconFile.from(fs.readFileSync('build-resources/icon.ico'));
+for (const group of groups) ResEdit.Resource.IconGroupEntry.replaceIconsForResource(resources.entries, group.id, group.lang, icon.icons.map(item => item.data));
+resources.outputResource(exe);
+fs.writeFileSync(exePath, Buffer.from(exe.generate()));
+console.log(`Updated icon: ${exePath}; sign executable after this step`);
