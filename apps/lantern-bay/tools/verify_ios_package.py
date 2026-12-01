@@ -14,7 +14,7 @@ with zipfile.ZipFile(ipa) as archive:
     assert len(info_paths)==1
     info=plistlib.loads(archive.read(info_paths[0]))
     assert info['CFBundleIdentifier']=='com.laura.lanternbay'
-    assert info['CFBundleShortVersionString']=='0.4.3'
+    assert info['CFBundleShortVersionString']=='1.0.0'
     assert info.get('ITSAppUsesNonExemptEncryption') is False
     assert tuple(int(part) for part in info['MinimumOSVersion'].split('.'))>=(15,0), 'StoreKit 2 needs iOS 15'
     executable=archive.read(info_paths[0].rsplit('/',1)[0]+'/'+info['CFBundleExecutable'])

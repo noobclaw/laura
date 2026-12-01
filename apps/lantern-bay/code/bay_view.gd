@@ -516,7 +516,7 @@ func _begin(index: int) -> void:
 
 func _refresh() -> void:
 	if not is_instance_valid(score_label): return
-	DisplayServer.window_set_title(s("title")+" · 0.4.3")
+	DisplayServer.window_set_title(s("title")+" · 1.0.0")
 	var score_text: String = s("score") + "  " + str(logic.bank)
 	if score_label.text!=score_text and profile.motion:
 		score_label.pivot_offset=score_label.size/2
