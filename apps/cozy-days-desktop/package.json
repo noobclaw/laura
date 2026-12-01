@@ -52,6 +52,13 @@
       "entitlements": "build-resources/entitlements.mac.plist",
       "entitlementsInherit": "build-resources/entitlements.mac.plist",
       "minimumSystemVersion": "11.0"
+    },
+    "linux": {
+      "target": [
+        "dir"
+      ],
+      "executableName": "cozy-days",
+      "category": "Game"
     }
   },
   "description": "Cozy Days desktop edition",

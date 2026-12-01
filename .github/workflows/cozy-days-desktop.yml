@@ -1,0 +1,217 @@
+name: Cozy Days Desktop (Steam)
+# Builds the Windows x64 and macOS universal (Apple silicon + Intel) Steam candidates from
+# apps/cozy-days-desktop, runs end-to-end checks on each OS/architecture, and captures 1920x1080
+# store screenshots and gameplay footage from the real Electron build. Builds stay in Actions
+# artifacts (paid product: never committed). Screenshots/reports go to the evidence branch.
+on:
+  push:
+    branches: [claude/cozy-days-steam]
+    paths:
+      - apps/cozy-days-desktop/**
+      - apps/cozy-days/**
+      - .github/workflows/cozy-days-desktop.yml
+  workflow_dispatch:
+    inputs:
+      release_mac:
+        type: boolean
+        default: false
+        description: Sign with Developer ID and notarize the macOS build (needs MAC_DEVID_P12 and MAC_DEVID_P12_PASSWORD secrets)
+permissions:
+  contents: write
+concurrency:
+  group: cozy-days-desktop-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  DESKTOP: apps/cozy-days-desktop
+  PW_VERSION: 1.57.0
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "apps/cozy-days\napps/cozy-days-desktop" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: pnpm/action-setup@v4
+        with: { version: 10 }
+      - name: Desktop unit tests
+        working-directory: ${{ env.DESKTOP }}
+        run: node --test "test/*.test.*"
+      - name: Game kernel tests (mobile base)
+        working-directory: apps/cozy-days
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          node --test 2>&1 | tail -15
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2022, target: win }
+          - { os: macos-15, target: mac }
+          - { os: ubuntu-24.04, target: linux }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "apps/cozy-days\napps/cozy-days-desktop" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: pnpm/action-setup@v4
+        with: { version: 10 }
+      - name: Install and prepare game
+        working-directory: ${{ env.DESKTOP }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm prepare:game
+          node -p "require('./package.json').version" > ../../desktop-version.txt
+      - name: Build Windows x64
+        if: matrix.target == 'win'
+        working-directory: ${{ env.DESKTOP }}
+        run: pnpm dist:win
+      - name: Build Linux (capture only, not shipped)
+        if: matrix.target == 'linux'
+        working-directory: ${{ env.DESKTOP }}
+        run: npx electron-builder --linux dir --x64
+      - name: Build macOS universal (unsigned preview)
+        if: matrix.target == 'mac' && !(inputs.release_mac)
+        working-directory: ${{ env.DESKTOP }}
+        run: |
+          pnpm dist:mac
+          # ad-hoc signature so the preview launches on Apple silicon; not valid for Steam release
+          codesign --force --deep --sign - "dist/mac-universal/Cozy Days.app"
+      - name: Build macOS universal (Developer ID signed + notarized)
+        if: matrix.target == 'mac' && inputs.release_mac
+        working-directory: ${{ env.DESKTOP }}
+        env:
+          CSC_LINK: ${{ secrets.MAC_DEVID_P12 }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_DEVID_P12_PASSWORD }}
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          test -n "$CSC_LINK" || { echo "::error::MAC_DEVID_P12 secret is missing"; exit 1; }
+          export APPLE_API_KEY="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s' "$ASC_KEY_P8" > "$APPLE_API_KEY"
+          pnpm dist:mac:release
+          rm -f "$APPLE_API_KEY"
+      - name: Inspect macOS bundle
+        if: matrix.target == 'mac'
+        working-directory: ${{ env.DESKTOP }}
+        run: |
+          APP="dist/mac-universal/Cozy Days.app"
+          mkdir -p qa-out/mac-arm64
+          {
+            echo "## lipo"; lipo -archs "$APP/Contents/MacOS/Cozy Days"
+            echo "## Info.plist"; plutil -p "$APP/Contents/Info.plist" | grep -E 'CFBundle(Identifier|Name|ShortVersionString|Version|IconFile)|LSMinimumSystemVersion|LSApplicationCategoryType'
+            echo "## codesign"; codesign -dv --verbose=2 "$APP" 2>&1 | grep -E 'Authority|TeamIdentifier|flags|Signature' || true
+            echo "## spctl"; spctl -a -vvv -t exec "$APP" 2>&1 || true
+            echo "## stapler"; xcrun stapler validate "$APP" 2>&1 || true
+            echo "## size"; du -sh "$APP"
+          } | tee qa-out/mac-arm64/bundle.txt
+          sips -s format png "$APP/Contents/Resources/icon.icns" --out qa-out/mac-arm64/bundle-icon.png >/dev/null || true
+          ditto -c -k --keepParent "$APP" "../../CozyDays-mac-universal-$(cat ../../desktop-version.txt)-${GITHUB_SHA::7}.zip"
+      - name: Inspect Windows executable
+        if: matrix.target == 'win'
+        working-directory: ${{ env.DESKTOP }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force qa-out/win | Out-Null
+          $exe = Get-Item "dist/win-unpacked/Cozy Days.exe"
+          $exe.VersionInfo | Select-Object ProductName,FileDescription,CompanyName,ProductVersion,FileVersion,LegalCopyright,OriginalFilename | Format-List | Out-File qa-out/win/exe.txt
+          "size: {0:N0} MB" -f ((Get-ChildItem dist/win-unpacked -Recurse | Measure-Object Length -Sum).Sum / 1MB) | Out-File -Append qa-out/win/exe.txt
+          Get-Content qa-out/win/exe.txt
+          Add-Type -AssemblyName System.Drawing
+          [System.Drawing.Icon]::ExtractAssociatedIcon($exe.FullName).ToBitmap().Save("$PWD/qa-out/win/exe-icon.png")
+          $v = Get-Content ../../desktop-version.txt
+          Compress-Archive -Path "dist/win-unpacked/*" -DestinationPath "../../CozyDays-win-x64-$v-$($env:GITHUB_SHA.Substring(0,7)).zip"
+      - name: Install Playwright library (not part of the app)
+        run: npm i --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@$PW_VERSION >/dev/null
+      - name: End-to-end checks (Windows)
+        if: matrix.target == 'win'
+        working-directory: ${{ env.DESKTOP }}
+        env: { PW_DIR: "${{ runner.temp }}/pw" }
+        run: node qa/e2e.mjs --exe "dist/win-unpacked/Cozy Days.exe" --out qa-out/win
+      - name: End-to-end checks (macOS Apple silicon)
+        if: matrix.target == 'mac'
+        working-directory: ${{ env.DESKTOP }}
+        env: { PW_DIR: "${{ runner.temp }}/pw" }
+        run: node qa/e2e.mjs --exe "dist/mac-universal/Cozy Days.app/Contents/MacOS/Cozy Days" --out qa-out/mac-arm64
+      - name: End-to-end checks, store screenshots and gameplay capture (Linux 1920x1080)
+        if: matrix.target == 'linux'
+        working-directory: ${{ env.DESKTOP }}
+        env: { PW_DIR: "${{ runner.temp }}/pw" }
+        run: |
+          xvfb-run -a -s "-screen 0 1920x1080x24" node qa/e2e.mjs --exe dist/linux-unpacked/cozy-days --out qa-out/linux --media --video
+      - name: Encode gameplay capture
+        if: always() && matrix.target == 'linux'
+        working-directory: ${{ env.DESKTOP }}/qa-out/linux
+        run: |
+          [ -f video-frames/frames.json ] || exit 0
+          node -e '
+            const {frames}=require("./video-frames/frames.json"); const lines=[];
+            frames.forEach(([f,t],i)=>{ lines.push(`file ${f}`); const next=frames[i+1]; lines.push(`duration ${next?Math.max(0.001,next[1]-t).toFixed(4):0.5}`); });
+            lines.push(`file ${frames.at(-1)[0]}`); require("fs").writeFileSync("video-frames/list.txt", lines.join("\n"));'
+          cd video-frames
+          ffmpeg -loglevel error -y -f concat -safe 0 -i list.txt -vf "fps=30,scale=1920:1080:flags=lanczos,format=yuv420p" -c:v libx264 -preset slow -crf 18 ../gameplay-capture.mp4
+          cd .. && rm -rf video-frames && ls -la
+      - uses: actions/upload-artifact@v4
+        if: matrix.target != 'linux'
+        with:
+          name: CozyDays-${{ matrix.target }}-build
+          path: CozyDays-*.zip
+          retention-days: 30
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-${{ matrix.target }}
+          path: ${{ env.DESKTOP }}/qa-out
+          retention-days: 30
+
+  intel-smoke:
+    needs: build
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "apps/cozy-days\napps/cozy-days-desktop" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: CozyDays-mac-build, path: build }
+      - name: Run the universal app's Intel slice
+        env: { GAME_DIR: apps/cozy-days }
+        run: |
+          ditto -x -k build/CozyDays-mac-universal-*.zip "$RUNNER_TEMP/app"
+          APP="$RUNNER_TEMP/app/Cozy Days.app"
+          uname -m; lipo -archs "$APP/Contents/MacOS/Cozy Days"
+          npm i --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@$PW_VERSION >/dev/null
+          PW_DIR="$RUNNER_TEMP/pw" node apps/cozy-days-desktop/qa/e2e.mjs --exe "$APP/Contents/MacOS/Cozy Days" --out qa-out/mac-intel
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: qa-mac-intel, path: qa-out }
+
+  evidence:
+    needs: [build, intel-smoke]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: qa-*, path: evidence }
+      - name: Publish reports and store captures to the evidence branch
+        run: |
+          cd evidence
+          cat > README.md <<EOF
+          # Cozy Days desktop CI evidence
+          Source: ${GITHUB_SHA} on ${GITHUB_REF_NAME}, run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          Generated by .github/workflows/cozy-days-desktop.yml. Builds are in the run's artifacts, not here.
+          EOF
+          git init -q -b evidence && git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Cozy Days desktop evidence for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" evidence:claude/cozy-days-steam-evidence
