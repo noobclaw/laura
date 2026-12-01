@@ -61,3 +61,8 @@ build f1d69ec：95 例 78 过 / 0 败 / 0 未测 / 17 待人工。设置第一�
 - ASC（API，build 3）：10 语言 App 信息与版本文案、分类 Music/Utilities、年龄分级（复制 Accord，4+）、截图 4 语言×6、审核联系人/备注/录屏、内购审核截图与备注；App 免费、174 地区（不含中国大陆：需 AIGC/安全评估备案）；隐私「不收集数据」已发布；内购家人共享已开（不可关）。内购状态 Prepare for Submission。
 - **未过：R1 真机 D 类 P0（锁屏/后台、拔耳机、真实 Synology、离线、沙盒购买与恢复）—— 等用户在 TestFlight 1.0.0 (3) 上测完再送审。**
 
+### 5.8 送审（2026-11-30 18:05 PT，用户指示「上架吧」）
+- 最后一轮 CI（d5dd549，与 build 3 同代码）：96 例 79 过 / 0 败 / 0 未测 / 17 待人工。
+- 第一次 API 送审（17:57）只带了版本：`reviewSubmissionItems` 不接受 `inAppPurchaseV2` 关系（409）。已撤回（Developer Rejected），在网页对内购按「Add for Review」建草稿，再由脚本加入版本并提交 → **WAITING_FOR_REVIEW，含 Spindle Pro + iOS 1.0 (3)**。脚本已改为没带上首个内购就拒绝提交。
+- **R1 真机 D 类未做即送审**：用户 11-30 明确指示上架，未回报真机测试结果。若审核期间用户真机发现 P0，撤回修复。
+
