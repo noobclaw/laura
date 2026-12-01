@@ -13,7 +13,7 @@ pnpm dist:win
 pnpm dist:mac
 ```
 
-`dist:win` produces `dist/win-unpacked/Cozy Days.exe` plus required files; run or upload the entire directory, not the exe alone. `dist:mac` produces `dist/mac/Cozy Days.app` (Intel) and `dist/mac-arm64/Cozy Days.app` (Apple silicon). Mac builds require a Mac. The checked-in config does not include signing credentials. Use appropriate Apple Developer ID signing, hardened runtime and notarization when preparing a public Mac build. Windows executable resource editing occurs after packaging and before any signing.
+`dist:win` produces `dist/win-unpacked/Cozy Days.exe` plus required files; run or upload the entire directory, not the exe alone. `dist:mac` produces `dist/mac/Cozy Days.app` (Intel) and `dist/mac-arm64/Cozy Days.app` (Apple silicon). Mac builds require a Mac. The bundle icon and runtime Dock icon both use the bundled Cozy Days artwork. The checked-in config does not include signing credentials. Use appropriate Apple Developer ID signing, hardened runtime and notarization when preparing a public Mac build. Windows executable resource editing occurs after packaging and before any signing.
 
 ## Verification and remaining work
 
