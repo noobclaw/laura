@@ -27,6 +27,7 @@ const LOCALES = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'de', 'fr', 'es', 'it', 'pt
 // Words that must never be on screen in the Steam edition: Game Center / leaderboards, energy, shops, purchases.
 const FORBIDDEN = /game ?center|leaderboard|ranking|rangliste|classement|clasificaci|classifica|ranking|ランキング|순위|排行|الترتيب|energ|体力|體力|エネルギー|에너지|طاقة|\bshop\b|商店|补给站|補給站|ショップ|상점|boutique|tienda|negozio|\bloja\b|المتجر|purchase|购买|購買|内购|內購|課金|구매|kauf|achat|compra|acquist/i;
 const settle = ms => new Promise(r => setTimeout(r, ms));
+const pickTimes = []; // wall-clock time of every Enter that picks an object (trailer montage)
 const report = { exe: opts.exe, platform: process.platform, arch: process.arch, started: new Date().toISOString(), steps: [], consoleErrors: [] };
 let app, page;
 
@@ -58,10 +59,15 @@ async function launch(locale = 'en-US') {
 async function close() { await app?.close().catch(() => {}); app = page = null; }
 
 const mouseClick = async selector => {
-  await page.locator(selector).first().waitFor({ state: 'visible', timeout: 15000 });
-  const box = await page.locator(selector).first().boundingBox();
-  assert(box, `no box for ${selector}`);
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  // The game rebuilds its buttons after every action; wait until it is idle and retry if a node is swapped mid-way.
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await page.waitForFunction(() => !document.getElementById('app')?.hasAttribute('aria-busy'), null, { timeout: 15000 }).catch(() => {});
+    await page.locator(selector).first().waitFor({ state: 'visible', timeout: 15000 });
+    const box = await page.locator(selector).first().boundingBox();
+    if (box) { await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); return; }
+    await settle(300);
+  }
+  throw new Error(`no box for ${selector}`);
 };
 const playLeft = () => page.evaluate(() => Number(document.querySelector('#play-left')?.textContent.match(/\d+/)?.[0] ?? NaN));
 const boardState = () => page.evaluate(() => ({
@@ -100,6 +106,7 @@ async function playByKeyboard(number, { limit = 999, pace = 0, onPick } = {}) {
     if (idx < 0) { await page.keyboard.press('ArrowRight'); idx = 0; }
     while (idx !== ch.indexOf(target)) { await page.keyboard.press('ArrowRight'); idx = (idx + 1) % ch.length; }
     const left = st.board.length;
+    pickTimes.push(Date.now());
     await page.keyboard.press('Enter');
     focus = target; r.dispatch({ kind: 'collect', tokenId: target }); picks++;
     await page.waitForFunction(n => { const m = document.querySelector('#play-left')?.textContent.match(/\d+/); return !m || Number(m[0]) < n || document.querySelector('#modal')?.open || document.querySelector('.result'); }, left, { timeout: 6000 }).catch(() => {});
@@ -121,9 +128,11 @@ async function editSave(mutator) {
   await page.waitForSelector('.play-button', { timeout: 60000 });
   await settle(1500);
 }
+// Put the save at exactly this level: earlier levels cleared with 3 stars, nothing beyond it.
 const jumpTo = number => editSave(player => {
-  player.frontier = Math.max(player.frontier, number); player.cursor = number; player.attempt = null;
-  for (let n = 1; n < number; n++) player.ratings[n] = Math.max(player.ratings[n] ?? 0, 3);
+  player.frontier = number; player.cursor = number; player.attempt = null;
+  for (const key of Object.keys(player.ratings)) if (Number(key) >= number) delete player.ratings[key];
+  for (let n = 1; n < number; n++) player.ratings[n] = 3;
 });
 async function startFromHome() {
   await mouseClick('.play-button');
@@ -404,7 +413,7 @@ if (opts.video) {
     await settle(1500); marks.end = Date.now();
     await cdp.send('Page.stopScreencast');
     await settle(500);
-    writeFileSync(path.join(dir, 'frames.json'), JSON.stringify({ frames, marks }));
+    writeFileSync(path.join(dir, 'frames.json'), JSON.stringify({ frames, marks, picks: pickTimes.filter(t => t >= marks.start) }));
     const span = frames.length > 1 ? frames.at(-1)[1] - frames[0][1] : 0;
     return { frames: frames.length, seconds: +span.toFixed(1), fps: +(frames.length / Math.max(span, 1)).toFixed(1), marks };
   });

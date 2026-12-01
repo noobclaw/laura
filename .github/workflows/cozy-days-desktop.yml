@@ -10,6 +10,13 @@ on:
       - apps/cozy-days-desktop/**
       - apps/cozy-days/**
       - .github/workflows/cozy-days-desktop.yml
+      # documents and store drafts do not need a rebuild
+      - '!apps/cozy-days-desktop/store/**'
+      - '!apps/cozy-days-desktop/steampipe/**'
+      - '!apps/cozy-days-desktop/qa/*.md'
+      - '!apps/cozy-days-desktop/qa/publish-evidence.sh'
+      - '!apps/cozy-days-desktop/tools/**'
+      - '!apps/cozy-days/qa/**'
   workflow_dispatch:
     inputs:
       release_mac:
