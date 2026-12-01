@@ -1,0 +1,11 @@
+1. Screen recording: attached. Recorded on a physical iPhone with the TestFlight build of version 1.0. It opens from the iPhone home screen, plays a stage to completion, opens the daily check-in, and opens Bay Shop to complete a sandbox purchase of the "A cup of tea" tip, including Apple's purchase confirmation sheet. The app has no account registration, no login and no user-generated content.
+
+2. Purpose and audience: Lantern Bay: Solitaire is a calm, single-player TriPeaks-style solitaire card game for teens and adults. The player clears cards that are one higher or lower than the base card; each cleared stage earns stars that rebuild a small seaside harbor. It offers a relaxing card game for short sessions, playable offline, with 40 hand-made stages in 4 chapters, a daily deal and a daily check-in.
+
+3. How to access the main features: No login, no setup and no sample files. Open the app and tap the large orange "Play" button on the home screen; the first stage starts with a short interactive lesson that can be skipped. Daily check-in is the "Daily" calendar icon on the left of the home screen. Bay Shop is the "Shop" tab at the bottom right of the home screen. All stages can be completed without any purchase.
+
+4. External services: Apple StoreKit (3 optional consumable tips that only add decorative harbor items), the system StoreKit review prompt, and the system share sheet. No own servers, no ads, no analytics, no tracking, no AI services, no third-party SDKs besides the open-source Godot engine plugins that call these Apple APIs. The app works fully offline.
+
+5. Regional differences: None. Features and content are the same in every region. The interface is available in 10 languages (English, Simplified Chinese, Traditional Chinese, Japanese, Korean, German, French, Spanish, Italian, Portuguese (Brazil)). The app is not offered in China mainland.
+
+6. Regulated industry / third-party material: Not applicable. The app is not in a regulated industry and contains no real-money gambling, wagering or prizes. All art, music and text were created for this game; no licensed third-party characters, brands or protected material are used.

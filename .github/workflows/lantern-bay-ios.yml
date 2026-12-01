@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [inspect, build, distribute, iap, release-status, store-shots]
+        options: [inspect, build, distribute, iap, release-status, store-shots, listing]
         default: build
         description: Inspect Apple configuration, or build Godot and upload
       upload:
@@ -13,6 +13,13 @@ on:
         description: Upload signed IPA and distribute to the app's internal testing group
       source_run_id:
         description: Existing Lantern Bay build run ID for distribute-only mode
+        required: false
+      privacy_confirmed:
+        type: boolean
+        default: false
+        description: listing mode - privacy page opened and checked at https://256btc.com/privacy/lantern-bay/
+      review_contact:
+        description: listing mode - First|Last|+Phone|email for App Review (not stored in the repo)
         required: false
       group_id:
         description: Lantern Bay TestFlight group ID (empty selects its sole Internal group)
@@ -112,6 +119,31 @@ jobs:
             git commit -m "lantern-bay: rendered App Store screenshots [skip ci]"
             git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
+  listing:
+    # Fills App Store version metadata from store/listing.json. Never submits for review.
+    if: inputs.mode == 'listing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/lantern-bay
+      - name: Fill listing, screenshots, IAP review screenshots, review details
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          PRIVACY_CONFIRMED: ${{ inputs.privacy_confirmed && '1' || '0' }}
+          REVIEW_CONTACT: ${{ inputs.review_contact }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/asc-venv"
+          "$RUNNER_TEMP/asc-venv/bin/pip" -q install cryptography pillow
+          if [ -n "$REVIEW_CONTACT" ]; then
+            IFS='|' read -r REVIEW_FIRST_NAME REVIEW_LAST_NAME REVIEW_PHONE REVIEW_EMAIL <<< "$REVIEW_CONTACT"
+            echo "::add-mask::$REVIEW_PHONE"; echo "::add-mask::$REVIEW_EMAIL"
+            export REVIEW_FIRST_NAME REVIEW_LAST_NAME REVIEW_PHONE REVIEW_EMAIL
+          fi
+          "$RUNNER_TEMP/asc-venv/bin/python" apps/lantern-bay/tools/ios_listing.py
   build-ios:
     if: inputs.mode == 'build'
     runs-on: macos-15
