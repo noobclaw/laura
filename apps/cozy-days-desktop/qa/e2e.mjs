@@ -47,6 +47,7 @@ const shot = name => page.screenshot({ path: path.join(OUT, `${name}.png`) });
 
 async function launch(locale = 'en-US') {
   const args = process.platform === 'linux' ? ['--no-sandbox'] : [];
+  if (opts.hidpi) args.push('--force-device-scale-factor=1.875');
   app = await electron.launch({ executablePath: opts.exe, args: [...args, `--lang=${locale}`], timeout: 90000 });
   page = await app.firstWindow({ timeout: 90000 });
   page.on('pageerror', e => report.consoleErrors.push(`pageerror: ${String(e).slice(0, 300)}`));
@@ -57,6 +58,7 @@ async function launch(locale = 'en-US') {
 async function close() { await app?.close().catch(() => {}); app = page = null; }
 
 const mouseClick = async selector => {
+  await page.locator(selector).first().waitFor({ state: 'visible', timeout: 15000 });
   const box = await page.locator(selector).first().boundingBox();
   assert(box, `no box for ${selector}`);
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
@@ -306,6 +308,11 @@ for (const n of [30, 90, 160]) {
 
 // ---------------------------------------------------------------- media (store screenshots, gameplay capture)
 async function fullscreen() {
+  if (opts.hidpi) {
+    await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setFullScreen(false); w.setContentSize(1024, 576); w.center(); });
+    await settle(1500);
+    return page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]);
+  }
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setFullScreen(true));
   await settle(2500);
   // Bare Xvfb has no window manager, so full screen may not resize the window; fill the display directly.
@@ -334,13 +341,13 @@ const totalOf = async n => (await mirror(n)).p.stage.shipments.reduce((s, x) => 
 if (opts.media) {
   const plans = { en: { levels: [6, 15, 24, 48, 75, 110, 140], starts: [6, 24, 75], finish: [6, 24], extras: true }, 'zh-CN': { levels: [24, 75], starts: [], finish: [6], extras: false } };
   for (const [locale, plan] of Object.entries(plans)) {
-    const dir = path.join(OUT, `store-${locale}`); mkdirSync(dir, { recursive: true });
+    const dir = path.join(OUT, `store-${locale}${opts.hidpi ? '-hidpi' : ''}`); mkdirSync(dir, { recursive: true });
     const save = name => page.screenshot({ path: path.join(dir, `${name}.png`) });
     await step(`store screenshots ${locale}`, async () => {
       await page.evaluate(l => localStorage.setItem('sorting-language', l), locale);
       await jumpTo(24);
       const viewport = await fullscreen();
-      assert(viewport[0] * viewport[2] >= 1920 && Math.abs(viewport[0] / viewport[1] - 16 / 9) < 0.01, `viewport ${viewport}`);
+      assert(Math.round(viewport[0] * viewport[2]) >= 1920 && Math.abs(viewport[0] / viewport[1] - 16 / 9) < 0.01, `viewport ${viewport}`);
       await save('01-home');
       if (plan.extras) { await mouseClick('.map-shortcut'); await settle(1200); await save('02-map'); await closeModal(); }
       for (const n of [...new Set([...plan.levels, ...plan.finish])].sort((a, b) => a - b)) {
@@ -387,13 +394,13 @@ if (opts.video) {
     const marks = { start: Date.now() };
     await settle(2500);
     await startFromHome(); marks.level12 = Date.now();
-    await playByKeyboard(12, { limit: 22, pace: 320 });
+    await playByKeyboard(12, { limit: 22, pace: 180 });
     await mouseClick('[data-tool="scan"]'); await settle(1500);
-    await playByKeyboard(12, { limit: 6, pace: 320 }).catch(() => {});
+    await playByKeyboard(12, { limit: 6, pace: 180 }).catch(() => {});
     await finishWithFill();
     await settle(4500); marks.result = Date.now();
     await jumpTo(33); await startFromHome(); marks.level33 = Date.now();
-    await playByKeyboard(33, { limit: 24, pace: 300 });
+    await playByKeyboard(33, { limit: 24, pace: 180 });
     await settle(1500); marks.end = Date.now();
     await cdp.send('Page.stopScreencast');
     await settle(500);
