@@ -1,5 +1,6 @@
 import {localizedMerit} from './locales/merits.js';
 import {translations} from './locales/index.js';
+import {desktopText} from './desktop-text.js';
 export const rows = {
   onceOffer: ['限购一次','限購一次','One-time offer'],
   toolBundleCount: ['共 {n} 件道具','共 {n} 件道具','{n} tools included'],
@@ -197,7 +198,7 @@ export const meritNames = {
 };
 export function translator(locale) {
   const column = locale === 'zh-CN' ? 0 : locale === 'zh-TW' ? 1 : 2;
-  return (key, values = {}) => (translations[locale]?.[key] ?? rows[key]?.[column] ?? rows[key]?.[2] ?? key).replace(/\{(\w+)\}/g, (_, name) => {
+  return (key, values = {}) => (desktopText[locale]?.[key] ?? translations[locale]?.[key] ?? rows[key]?.[column] ?? rows[key]?.[2] ?? key).replace(/\{(\w+)\}/g, (_, name) => {
     const raw=values[name]??'';
     const value=typeof raw==='number'?new Intl.NumberFormat(locale,{useGrouping:false}).format(raw):raw;
     return locale==='ar'?`\u2068${value}\u2069`:value;

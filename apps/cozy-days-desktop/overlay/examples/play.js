@@ -1,6 +1,5 @@
 import {updateMusic,setMusicScene} from './music.js';
 import {languageOptions,supportedLocale,directionFor} from './locales/index.js';
-import { createGameCenterBridge,starScore } from '../src/game-center.js';
 import { createNativeBridge, shouldAskReview } from '../src/native-bridge.js';
 import { loadFailureKey } from '../src/load-failure.js';
 import { neighborNoteKey } from '../src/feedback-profile.js';
@@ -245,13 +244,6 @@ function home() {
     n: 5
   }) : `${game.albumStatus().count}/48`);
   album.append(albumBadge);
-  const events = button('', () => task(async () => {
-    disposeBoard();
-    view = 'events';
-  }), 'scene-shortcut event-shortcut');
-  events.append(icon('events'), el('span', '', t('events')), el('small', 'shortcut-badge', player.frontier < 12 ? t('locked', {
-    n: 12
-  }) : t('raceReady')));
   const toys = el('div', 'packing-view');
   toys.tabIndex = 0;
   toys.setAttribute('role', 'img');
@@ -832,80 +824,6 @@ function standingTable(rows, scoreKey = 'score') {
   table.append(body);
   return table;
 }
-async function eventsScreen() {
-  screenTitle('events', 'eventInfo');
-  const status = await game.eventsStatus();
-  if (status.locked) {
-    content.append(previewCard('events',t('locked',{n:12}),t('raceInfo')));
-    return;
-  }
-  const race = el('section', 'event-card'),
-    top = el('div', 'event-top');
-  top.append(el('h3', '', t('sprint')), el('small', '', t('starts', {
-    n: status.starts
-  })));
-  race.append(top, el('p', '', t('raceInfo')));
-  if (status.sprint) {
-    const sprint = status.sprint;
-    race.append(el('p', '', `${sprint.score}/30 · ${t('ends', { time: remainingTime(sprint.end) })}`), standingTable(sprint.table));
-    if (sprint.final) {
-      const claim = button(t(sprint.claimed ? 'claimed' : 'claim'), () => claimEvent('sprint'), 'primary');
-      claim.disabled = sprint.claimed;
-      race.append(claim);
-    }
-  }
-  if (status.canEnter) race.append(button(t('enterRace'), () => task(async () => {
-    await game.enterSprint();
-  }), 'primary'));
-  content.append(race);
-  const league = el('section', 'event-card'),
-    season = status.season;
-  league.append(el('h3', '', t('season')), el('p', '', t('leagueInfo')),
-    el('p', '', t('leagueStats', {
-      tier: season.tier + 1,
-      score: season.weeklyScore,
-      rank: season.position
-    })), el('p', 'muted', t('ends', {
-      time: remainingTime(season.end)
-    })));
-  const milestones = el('div', 'milestones');
-  season.milestones.forEach((milestone, index) => {
-    const node = button(`${t('milestone', { n: milestone.threshold, power: milestone.power })} · ${t(milestone.claimed ? 'claimed' : 'claim')}`, () => claimEvent('checkpoint', index));
-    node.disabled = !milestone.reached || milestone.claimed;
-    milestones.append(node);
-  });
-  league.append(milestones, standingTable(season.table));
-  content.append(league);
-  if (status.pending) {
-    const old = el('section', 'event-card');
-    old.append(el('h3', '', t('lastSeason', {
-      rank: status.pending.position
-    })), button(t('claim'), () => claimEvent('season', status.pending.begin), 'primary'));
-    content.append(old);
-  }
-}
-
-function claimEvent(kind, target) {
-  task(async () => {
-    const result = await game.claimEvent(kind, target);
-    if (result) toast(t('claimResult', {
-      n: result.added
-    }));
-  });
-}
-const gameCenter=createGameCenterBridge();
-async function rankingsScreen() {
-  screenTitle('ranking','gameCenterInfo');
-  const score=starScore(game.inspect().player.ratings);
-  content.append(previewCard('ranking',t('totalStars',{n:score}),t('gameCenterInfo')));
-  const open=button(t('gameCenterOpen'),async()=>{
-    open.disabled=true;
-    try{await gameCenter.open(score);}catch(error){toast(t(error.message==='notAuthenticated'?'gameCenterSignIn':'gameCenterError'));}
-    finally{open.disabled=!gameCenter.available();}
-  },'primary');
-  open.disabled=!gameCenter.available();content.append(open);
-  content.append(el('p','settings-note',t(gameCenter.available()?'gameCenterConsent':'gameCenterIOS')));
-}
 async function renderCurrent() {
   if (view === 'game' && game.inspect().result && !game.inspect().player.attempt) view = 'result';
   byId('app').dataset.view = view;
@@ -915,8 +833,8 @@ async function renderCurrent() {
   else if (view === 'result') resultScreen();
   else if (view === 'album') albumScreen();
   else if (view === 'merits') meritsScreen();
-  else if (view === 'events') await eventsScreen();
-  else if (view === 'ranking') await rankingsScreen();
+  // Desktop edition: simulated events and the Game Center leaderboard are not offered.
+  else { view = 'home'; byId('app').dataset.view = view; home(); }
   header();
 }
 

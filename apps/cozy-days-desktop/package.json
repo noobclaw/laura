@@ -1,12 +1,14 @@
 {
-  "name": "cozy-days-windows",
-  "version": "0.1.0",
+  "name": "cozy-days-desktop",
+  "version": "1.0.0",
   "private": true,
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
+    "test": "node --test \"test/*.test.*\"",
     "dist:win": "electron-builder --win dir --x64 && node apply-win-icon.mjs",
-    "dist:mac": "electron-builder --mac dir --x64 --arm64",
+    "dist:mac": "electron-builder --mac dir --universal -c.mac.identity=null",
+    "dist:mac:release": "electron-builder --mac dir --universal -c.mac.notarize=true",
     "prepare:game": "node prepare.mjs"
   },
   "devDependencies": {
@@ -23,6 +25,7 @@
     },
     "files": [
       "main.cjs",
+      "window-state.cjs",
       "game/**/*",
       "!game/node_modules/**/*"
     ],
@@ -32,8 +35,26 @@
       ],
       "signAndEditExecutable": false
     },
-    "icon": "build-resources/icon.png"
+    "icon": "build-resources/icon.png",
+    "copyright": "Copyright © 2026 Laura",
+    "mac": {
+      "category": "public.app-category.puzzle-games",
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build-resources/entitlements.mac.plist",
+      "entitlementsInherit": "build-resources/entitlements.mac.plist",
+      "minimumSystemVersion": "11.0"
+    }
   },
   "description": "Cozy Days desktop edition",
-  "author": "Laura"
+  "author": "Laura",
+  "productName": "Cozy Days"
 }
