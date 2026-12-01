@@ -19,6 +19,20 @@ def log(step, value):
 
 def main():
     app_id = app_record()
+    import time
+    waiting = [x for x in all_pages(f'/v1/reviewSubmissions?filter[app]={app_id}&filter[platform]=IOS&limit=20')
+               if x['attributes'].get('state') == 'WAITING_FOR_REVIEW']
+    for sub in waiting:
+        api(f'/v1/reviewSubmissions/{sub["id"]}', {'data': {'type': 'reviewSubmissions', 'id': sub['id'],
+            'attributes': {'canceled': True}}}, 'PATCH')
+        log('canceled-previous', sub['id'])
+    for _ in range(30):
+        states = [v['attributes']['appStoreState'] for v in all_pages(f'/v1/apps/{app_id}/appStoreVersions?limit=20')]
+        if not any(st in ('WAITING_FOR_REVIEW', 'IN_REVIEW') for st in states) and not [x for x in all_pages(
+                f'/v1/reviewSubmissions?filter[app]={app_id}&filter[platform]=IOS&limit=20') if x['attributes'].get('state') in ('CANCELING', 'WAITING_FOR_REVIEW')]:
+            break
+        time.sleep(10)
+    log('states-after-cancel', states)
     version = [v for v in all_pages(f'/v1/apps/{app_id}/appStoreVersions?limit=20')
                if v['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')][0]
     build = api(f'/v1/appStoreVersions/{version["id"]}/build').get('data') or {}
@@ -50,18 +64,6 @@ def main():
         log('price', 'free (USD 0) set')
     else:
         log('price', 'schedule exists')
-    for product_id in TIPS:
-        rows = [r for r in all_pages(f'/v1/apps/{app_id}/inAppPurchasesV2?filter[productId]={product_id}&limit=50') if r['attributes']['productId'] == product_id]
-        iap = rows[0]
-        if iap['attributes'].get('state') == 'READY_TO_SUBMIT':
-            try:
-                api('/v1/inAppPurchaseSubmissions', {'data': {'type': 'inAppPurchaseSubmissions', 'relationships': {
-                    'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iap['id']}}}}}, 'POST')
-                log('iap-added', product_id)
-            except RuntimeError as error:
-                log('iap-add-FAILED', {product_id: str(error)[:2000]})
-        else:
-            log('iap-state', {product_id: iap['attributes'].get('state')})
     open_subs = [s for s in all_pages(f'/v1/reviewSubmissions?filter[app]={app_id}&filter[platform]=IOS&limit=20')
                  if s['attributes'].get('state') in ('READY_FOR_REVIEW',)]
     if open_subs:
@@ -78,7 +80,24 @@ def main():
         except RuntimeError as error:
             log('version-item-FAILED', str(error)[:4000])
             raise
+    iap_failed = False
+    for product_id in TIPS:
+        rows = [r for r in all_pages(f'/v1/apps/{app_id}/inAppPurchasesV2?filter[productId]={product_id}&limit=50') if r['attributes']['productId'] == product_id]
+        iap = rows[0]
+        if iap['attributes'].get('state') == 'READY_TO_SUBMIT':
+            try:
+                api('/v1/inAppPurchaseSubmissions', {'data': {'type': 'inAppPurchaseSubmissions', 'relationships': {
+                    'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iap['id']}}}}}, 'POST')
+                log('iap-added', product_id)
+            except RuntimeError as error:
+                log('iap-add-FAILED', {product_id: str(error)[:2000]})
+                iap_failed = True
+        else:
+            log('iap-state', {product_id: iap['attributes'].get('state')})
     log('submission-items', len(all_pages(f'/v1/reviewSubmissions/{submission["id"]}/items?limit=50')))
+    if iap_failed:
+        log('HOLD', 'tips not attached; submission left as draft for the web UI')
+        return
     result = api(f'/v1/reviewSubmissions/{submission["id"]}', {'data': {'type': 'reviewSubmissions', 'id': submission['id'],
         'attributes': {'submitted': True}}}, 'PATCH')['data']['attributes']
     log('submitted', {'state': result.get('state'), 'submittedDate': result.get('submittedDate')})
