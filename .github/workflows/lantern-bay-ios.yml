@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [inspect, build, distribute]
+        options: [inspect, build, distribute, iap]
         default: build
         description: Inspect Apple configuration, or build Godot and upload
       upload:
@@ -41,6 +41,24 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/asc-venv"
           "$RUNNER_TEMP/asc-venv/bin/pip" -q install cryptography
           "$RUNNER_TEMP/asc-venv/bin/python" apps/lantern-bay/tools/ios_testflight.py inspect
+  iap-products:
+    # Creates/verifies the 3 user-approved tip IAPs (idempotent). Linux is enough: it is only HTTPS calls.
+    if: inputs.mode == 'iap'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/lantern-bay
+      - name: Create or verify tip in-app purchases
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/asc-venv"
+          "$RUNNER_TEMP/asc-venv/bin/pip" -q install cryptography
+          "$RUNNER_TEMP/asc-venv/bin/python" apps/lantern-bay/tools/ios_iap.py
   build-ios:
     if: inputs.mode == 'build'
     runs-on: macos-15
