@@ -104,6 +104,9 @@ jobs:
           APPLE_API_ISSUER: ${{ secrets.ASC_API_ISSUER_ID }}
         run: |
           test -n "$CSC_LINK" || { echo "::error::MAC_DEVID_P12 secret is missing"; exit 1; }
+          # codesign needs Apple's Developer ID G2 intermediate to build the chain
+          curl -fsSL -o "$RUNNER_TEMP/DeveloperIDG2CA.cer" https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer
+          sudo security add-certificates -k /Library/Keychains/System.keychain "$RUNNER_TEMP/DeveloperIDG2CA.cer" || true
           export APPLE_API_KEY="$RUNNER_TEMP/AuthKey.p8"
           printf '%s' "$ASC_KEY_P8" > "$APPLE_API_KEY"
           pnpm dist:mac:release

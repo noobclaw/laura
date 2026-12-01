@@ -28,18 +28,21 @@
 - `prepare.mjs` 在 Windows 上找不到 pnpm 會直接失敗，已修。
 - 測試：`apps/cozy-days-desktop/test/`（9 項，含 11 種語言文案掃描與 Game Center 入口掃描）＋ `qa/e2e.mjs`（打包版實測）。
 
-## 2. macOS 簽名與公證
+## 2. macOS 簽名與公證 — 已完成（2026-11-30 23:10，CI run 46596068008）
 
-| 項目 | 狀態 |
-|---|---|
-| Hardened runtime、entitlements（JIT、Steam 覆蓋層需要的 disable-library-validation）、最低 macOS 11 | 已完成（設定在 `package.json`、`build-resources/entitlements.mac.plist`） |
-| 簽名 + 公證 + staple 的 CI 流程（`release_mac`，公證用倉庫已有的 App Store Connect API 金鑰） | 已完成，待證書 |
-| Apple 團隊的 Developer ID Application 證書 | 已存在：「tao wen」，2031-03-28 到期（CI 只讀查詢） |
-| API 金鑰能否用公證服務 | 可以（notarytool history 成功，11/22 有 Accepted 紀錄） |
-| 證書放進 laura 倉庫 Secrets（`MAC_DEVID_P12`、`MAC_DEVID_P12_PASSWORD`） | **待用戶** |
-| 簽名包通過 Gatekeeper（spctl）、stapler validate | **未驗證**（等證書） |
+| 項目 | 狀態 | 證據 |
+|---|---|---|
+| Developer ID Application 證書 | 已完成：2026-11-30 新建「tao wen (5D7Q94WC2A)」，到期 2027-12-30；私鑰在用戶的 Mac 鑰匙圈，.p12 存在 laura 倉庫 Secrets | 開發者網站證書頁 |
+| 簽名 | 已完成：Authority = Developer ID Application: tao wen (5D7Q94WC2A)，hardened runtime（flags=runtime），安全時間戳；`codesign --verify --deep --strict` 通過 | `qa-mac-release/mac-release/signing.txt` |
+| Entitlements | allow-jit、allow-unsigned-executable-memory、disable-library-validation（Steam 覆蓋層用） | 同上 |
+| Apple 公證 + staple | 已完成：notarization successful；`stapler validate` 通過 | 同上 |
+| Gatekeeper | `spctl` accepted，source=Notarized Developer ID（Apple 晶片；Intel 機上加上「從網路下載」隔離標記後同樣 accepted） | 同上、`mac-release-intel/signing.txt` |
+| 通用包 | x86_64 + arm64，最低 macOS 11 | 同上 |
+| 簽名後實測 | Apple 晶片 10/10、Intel 10/10 | `report.json` |
+| 產物 | `CozyDays-mac-universal-1.0.0-signed-6404bf2.zip`（352 MB，Actions 產物保留 30 天；用 `ditto -x -k` 解壓） | https://github.com/noobclaw/laura/actions/runs/46596068008 |
+| 從 Steam 實際下載啟動 | **未驗證**（要等 App ID 和 depot） | — |
 
-Steam 規定新的 macOS 應用必須是 64 位元並經過 Apple 公證；上傳 Mac depot 要在 Mac 或 macOS CI 上做，不能在 Windows 上傳（見 `steampipe/README.md`）。
+重簽：`.github/workflows/cozy-days-mac-release.yml`（手動觸發即可）。上傳 Mac depot 要在 Mac 或 macOS CI 上做（見 `steampipe/README.md`）。
 
 ## 3. Steamworks（2026-11-30 用 Chrome 只讀查看，帳號 chriswen2026）
 
