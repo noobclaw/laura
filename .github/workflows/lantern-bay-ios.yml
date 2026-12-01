@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [inspect, build, distribute, iap]
+        options: [inspect, build, distribute, iap, release-status]
         default: build
         description: Inspect Apple configuration, or build Godot and upload
       upload:
@@ -59,6 +59,23 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/asc-venv"
           "$RUNNER_TEMP/asc-venv/bin/pip" -q install cryptography
           "$RUNNER_TEMP/asc-venv/bin/python" apps/lantern-bay/tools/ios_iap.py
+  release-status:
+    if: inputs.mode == 'release-status'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/lantern-bay
+      - name: Read what the App Store version still needs (read-only)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/asc-venv"
+          "$RUNNER_TEMP/asc-venv/bin/pip" -q install cryptography
+          "$RUNNER_TEMP/asc-venv/bin/python" apps/lantern-bay/tools/ios_release_status.py
   build-ios:
     if: inputs.mode == 'build'
     runs-on: macos-15
