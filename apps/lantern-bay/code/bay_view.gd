@@ -50,7 +50,7 @@ var voyage: Array
 var words: Dictionary
 const TIP_REWARDS: Array = ["tip_lantern","tip_seagull","tip_sailboat"]
 const RECEIPT_CAP: int = 200
-var profile: Dictionary = {"language":"", "card_back":"shell", "music":true, "sound":true, "motion":true, "peek":false, "empty":false, "stage":0, "best":{}, "help_seen":false, "lesson_seen":false, "haptics":true, "reduce_flash":false}
+var profile: Dictionary = {"language":"", "card_back":"shell", "music":true, "sound":true, "motion":true, "peek":false, "empty":false, "stage":0, "best":{}, "help_seen":false, "lesson_seen":false, "haptics":true, "reduce_flash":false, "tips":{}, "receipts":[]}
 var stage: int = 0
 var longest: int = 0
 var painted: Control
@@ -1240,6 +1240,8 @@ func _on_products_loaded(_products: Array) -> void:
 
 # Delivery happens once per verified StoreKit transaction; the id is saved with the reward in the same write.
 func _on_purchase_succeeded(product_id: String, transaction: Dictionary) -> void:
+	if not profile.get("tips") is Dictionary: profile.tips={}
+	if not profile.get("receipts") is Array: profile.receipts=[]
 	var receipt: String=str(transaction.get("transaction_id",""))
 	if not receipt.is_empty() and receipt in profile.receipts: return
 	var reward: String=""
