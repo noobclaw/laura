@@ -1,0 +1,27 @@
+name: Cozy Days evidence from an earlier run
+# Re-publishes the qa-* artifacts of a finished "Cozy Days Desktop (Steam)" run to the evidence branch.
+on:
+  push:
+    branches: [claude/cozy-days-steam]
+    paths: [.github/workflows/cozy-days-evidence-rescue.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+env:
+  SOURCE_RUN: "46576968179"
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: qa-*, path: evidence, run-id: "${{ env.SOURCE_RUN }}", github-token: "${{ github.token }}" }
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: apps/cozy-days-desktop/qa, path: src }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Encode and publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          SHA=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN --jq .head_sha)
+          src/apps/cozy-days-desktop/qa/publish-evidence.sh "$SHA" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN"
