@@ -176,13 +176,32 @@ def iap_review_shots(app_id):
 
 def review_part(version):
     needed = ['REVIEW_FIRST_NAME', 'REVIEW_LAST_NAME', 'REVIEW_PHONE', 'REVIEW_EMAIL']
-    if not all(os.environ.get(k) for k in needed):
-        log('review-detail', 'skipped: contact not provided yet')
+    contact = {}
+    if all(os.environ.get(k) for k in needed):
+        contact = {'contactFirstName': os.environ['REVIEW_FIRST_NAME'], 'contactLastName': os.environ['REVIEW_LAST_NAME'],
+                   'contactPhone': os.environ['REVIEW_PHONE'], 'contactEmail': os.environ['REVIEW_EMAIL']}
+    else:
+        # User 2026-11-30: use the same App Review contact as Cozy Days (read from this team's ASC; values not logged).
+        for other in all_pages('/v1/apps?limit=200&fields[apps]=name,bundleId'):
+            if 'cozy days' not in other['attributes']['name'].lower():
+                continue
+            for v in all_pages(f'/v1/apps/{other["id"]}/appStoreVersions?limit=10'):
+                try:
+                    detail = api(f'/v1/appStoreVersions/{v["id"]}/appStoreReviewDetail').get('data') or {}
+                except RuntimeError:
+                    continue
+                a = detail.get('attributes', {})
+                if a.get('contactEmail') and a.get('contactPhone'):
+                    contact = {k: a.get(k) for k in ('contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail')}
+                    break
+            if contact:
+                break
+    if not contact:
+        log('review-detail', 'skipped: no contact given and none found on Cozy Days')
         return
+    log('review-detail-contact', 'copied from Cozy Days' if not os.environ.get('REVIEW_EMAIL') else 'from input')
     notes = (APP / 'store/review-notes.txt').read_text(encoding='utf-8') if (APP / 'store/review-notes.txt').exists() else ''
-    attrs = {'contactFirstName': os.environ['REVIEW_FIRST_NAME'], 'contactLastName': os.environ['REVIEW_LAST_NAME'],
-             'contactPhone': os.environ['REVIEW_PHONE'], 'contactEmail': os.environ['REVIEW_EMAIL'],
-             'demoAccountRequired': False, 'notes': notes[:4000]}
+    attrs = {**contact, 'demoAccountRequired': False, 'notes': notes[:4000]}
     try:
         current = api(f'/v1/appStoreVersions/{version["id"]}/appStoreReviewDetail')['data']
         api(f'/v1/appStoreReviewDetails/{current["id"]}', {'data': {'type': 'appStoreReviewDetails', 'id': current['id'], 'attributes': attrs}}, 'PATCH')
