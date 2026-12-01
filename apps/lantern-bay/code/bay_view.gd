@@ -189,7 +189,7 @@ func _ready() -> void:
 	review_policy.restore(profile.get("review",{}),_now())
 	commerce.products_loaded.connect(_on_products_loaded)
 	commerce.purchase_succeeded.connect(_on_purchase_succeeded)
-	commerce.purchase_failed.connect(_on_purchase_status.bind("shop_purchase_failed"))
+	commerce.purchase_failed.connect(func(product_id: String, _reason: String): _on_purchase_status(product_id,"shop_purchase_failed"))
 	commerce.purchase_cancelled.connect(_on_purchase_status.bind("shop_purchase_cancelled"))
 	commerce.purchase_pending.connect(_on_purchase_status.bind("shop_purchase_pending"))
 	commerce.restored.connect(_on_restored)
