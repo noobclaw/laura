@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Submit Lantern Bay 1.0 for App Review together with its 3 tip IAPs.
+
+Only run on the user's explicit go-ahead (2026-11-30 18:10: "直接提交吧"). Prints state only.
+"""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ios_testflight import api, all_pages, app_record  # noqa: E402
+
+TIPS = ['com.laura.lanternbay.tip.small', 'com.laura.lanternbay.tip.medium', 'com.laura.lanternbay.tip.large']
+
+
+def log(step, value):
+    print('SUBMIT', step, json.dumps(value, ensure_ascii=False))
+
+
+def main():
+    app_id = app_record()
+    version = [v for v in all_pages(f'/v1/apps/{app_id}/appStoreVersions?limit=20')
+               if v['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')][0]
+    build = api(f'/v1/appStoreVersions/{version["id"]}/build').get('data') or {}
+    log('version', {'version': version['attributes']['versionString'], 'build': build.get('attributes', {}).get('version'),
+                    'build_short_version': None})
+    detail = api(f'/v1/appStoreVersions/{version["id"]}/appStoreReviewDetail').get('data') or {}
+    if detail:
+        attachments = all_pages(f'/v1/appStoreReviewDetails/{detail["id"]}/appStoreReviewAttachments?limit=10')
+        log('review-attachments', [a['attributes'].get('fileName') for a in attachments])
+    for product_id in TIPS:
+        rows = [r for r in all_pages(f'/v1/apps/{app_id}/inAppPurchasesV2?filter[productId]={product_id}&limit=50') if r['attributes']['productId'] == product_id]
+        iap = rows[0]
+        if iap['attributes'].get('state') == 'READY_TO_SUBMIT':
+            try:
+                api('/v1/inAppPurchaseSubmissions', {'data': {'type': 'inAppPurchaseSubmissions', 'relationships': {
+                    'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iap['id']}}}}}, 'POST')
+                log('iap-added', product_id)
+            except RuntimeError as error:
+                log('iap-add-FAILED', {product_id: str(error)[:300]})
+        else:
+            log('iap-state', {product_id: iap['attributes'].get('state')})
+    open_subs = [s for s in all_pages(f'/v1/reviewSubmissions?filter[app]={app_id}&filter[platform]=IOS&limit=20')
+                 if s['attributes'].get('state') in ('READY_FOR_REVIEW',)]
+    if open_subs:
+        submission = open_subs[0]
+    else:
+        submission = api('/v1/reviewSubmissions', {'data': {'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'},
+            'relationships': {'app': {'data': {'type': 'apps', 'id': app_id}}}}}, 'POST')['data']
+    items = all_pages(f'/v1/reviewSubmissions/{submission["id"]}/items?limit=50')
+    if not any((i.get('relationships', {}).get('appStoreVersion', {}).get('data') or {}).get('id') == version['id'] for i in items):
+        try:
+            api('/v1/reviewSubmissionItems', {'data': {'type': 'reviewSubmissionItems', 'relationships': {
+                'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': submission['id']}},
+                'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': version['id']}}}}}, 'POST')
+        except RuntimeError as error:
+            log('version-item-FAILED', str(error)[:600])
+            raise
+    log('submission-items', len(all_pages(f'/v1/reviewSubmissions/{submission["id"]}/items?limit=50')))
+    result = api(f'/v1/reviewSubmissions/{submission["id"]}', {'data': {'type': 'reviewSubmissions', 'id': submission['id'],
+        'attributes': {'submitted': True}}}, 'PATCH')['data']['attributes']
+    log('submitted', {'state': result.get('state'), 'submittedDate': result.get('submittedDate')})
+    state = api(f'/v1/appStoreVersions/{version["id"]}')['data']['attributes']['appStoreState']
+    log('version-state', state)
+
+
+if __name__ == '__main__':
+    main()

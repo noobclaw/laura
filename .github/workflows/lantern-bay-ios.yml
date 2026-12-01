@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [inspect, build, distribute, iap, release-status, store-shots, listing]
+        options: [inspect, build, distribute, iap, release-status, store-shots, listing, submit]
         default: build
         description: Inspect Apple configuration, or build Godot and upload
       upload:
@@ -144,6 +144,24 @@ jobs:
             export REVIEW_FIRST_NAME REVIEW_LAST_NAME REVIEW_PHONE REVIEW_EMAIL
           fi
           "$RUNNER_TEMP/asc-venv/bin/python" apps/lantern-bay/tools/ios_listing.py
+  submit:
+    # Submits the prepared version + tip IAPs for App Review. Run only on the user's explicit go-ahead.
+    if: inputs.mode == 'submit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/lantern-bay
+      - name: Submit for App Review
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/asc-venv"
+          "$RUNNER_TEMP/asc-venv/bin/pip" -q install cryptography
+          "$RUNNER_TEMP/asc-venv/bin/python" apps/lantern-bay/tools/ios_submit.py
   build-ios:
     if: inputs.mode == 'build'
     runs-on: macos-15
