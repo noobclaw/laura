@@ -1,5 +1,15 @@
 # QA-REPORT · 灯湾接龙 Lantern Bay
 
+## 内购与系统评分接入（2026-11-30，build 15）
+
+- **StoreKit 2**：hrk4649 `godot_ios_plugin_iap` 0.1.2（上游注明 Godot 4.4.1 构建）；**系统评分**：cengiz-pz In-app Review v4.0。来源、哈希见 `docs/provenance/navigation/ios-iap.json`、`ios-review.json`。最低 iOS 升到 15（StoreKit 2 要求）。
+- `commerce_gateway.gd`：只有原生商店在时才拉价格、购买；每笔已验证交易只发一次（交易号与奖励同一次写盘），取消/等待批准/失败/恢复都有 10 语言提示；桌面、网页、构建机上仍然什么都买不了。
+- App Store Connect：3 个打赏（消耗型）`com.laura.lanternbay.tip.small/medium/large`，$0.99/$2.99/$4.99，10 语言名称与说明，175 个地区；状态 MISSING_METADATA（缺审核截图，送审前补）。脚本 `tools/ios_iap.py`（幂等，iOS 工作流 `mode=iap`）。
+- 测试：构建机 19 组全部通过（run 46546428880），新增 `validate_claude_iap` 25 项（假商店跑通价格、购买、重复交易不重发、取消/等待/失败、恢复、坏存档、评分 30 天间隔）。改了 Codex 两条旧断言（`payments_enabled` 由 false 改 true，改为断言「没有原生商店就没有价格」），等价且仍不放宽「不会假扣款」。
+- build 15：VALID，已进 Lantern Bay Internal；可执行档确认含 SharePlugin、IOSInAppPurchase、InappReviewPlugin。
+- **没验**：真机沙盒购买（要用户先签付费 App 协议）；TestFlight 本来不显示系统评分框。
+- **交 Codex（ART-FIX 待开）**：打赏得到的灯笼/海鸥/彩帆要在港湾里显示（现在只记数和致谢提示）；`harbor_ambient.gd` 现在给所有人显示 `tip_sailboat.png`，违反「打赏奖励独占」，免费氛围船要换一张图。
+
 ## 第 5 轮复验（2026-12-01，Codex `257f48e`）
 
 - **结论：ART-FIX-5 的 UX-13～17 全部已复验；P0、P1、P2 界面单全部清零。build 13 发内测。**
