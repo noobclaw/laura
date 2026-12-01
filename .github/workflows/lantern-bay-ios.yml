@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [inspect, build, distribute, iap, release-status]
+        options: [inspect, build, distribute, iap, release-status, store-shots]
         default: build
         description: Inspect Apple configuration, or build Godot and upload
       upload:
@@ -76,6 +76,42 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/asc-venv"
           "$RUNNER_TEMP/asc-venv/bin/pip" -q install cryptography
           "$RUNNER_TEMP/asc-venv/bin/python" apps/lantern-bay/tools/ios_release_status.py
+  store-shots:
+    if: inputs.mode == 'store-shots'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      APP_DIR: apps/lantern-bay
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official Godot 4.4.1 (Linux) and a virtual display
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 -o godot.zip https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          echo "GODOT=$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
+      - name: Import project
+        run: cd "$APP_DIR" && timeout 300 xvfb-run -a "$GODOT" --headless --path . --import 2>&1 | tail -3 || true
+      - name: Render iPhone 6.9" (1320x2868) and iPad 13" (2064x2752)
+        run: |
+          cd "$APP_DIR"
+          xvfb-run -a -s "-screen 0 2200x3000x24" "$GODOT" --path . --resolution 1320x2868 --script qa/tests/store_shots.gd -- iphone69 en zh 2>&1 | grep -E "STORE_SHOT|ERROR" | head -60
+          xvfb-run -a -s "-screen 0 2200x3000x24" "$GODOT" --path . --resolution 2064x2752 --script qa/tests/store_shots.gd -- ipad13 en zh 2>&1 | grep -E "STORE_SHOT|ERROR" | head -60
+      - name: Commit screenshots
+        run: |
+          mkdir -p "$APP_DIR/store/screenshots"
+          cp "$APP_DIR"/qa/results/store/*.png "$APP_DIR/store/screenshots/"
+          ls -la "$APP_DIR/store/screenshots"
+          git config user.name "lantern-bay-qa[bot]"
+          git config user.email "noreply@github.com"
+          git add "$APP_DIR/store/screenshots"
+          if ! git diff --cached --quiet; then
+            git commit -m "lantern-bay: rendered App Store screenshots [skip ci]"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
   build-ios:
     if: inputs.mode == 'build'
     runs-on: macos-15
