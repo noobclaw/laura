@@ -1,0 +1,49 @@
+{
+ "exe": "dist/linux-unpacked/cozy-days",
+ "platform": "linux",
+ "arch": "x64",
+ "started": "2026-12-01T06:37:09.234Z",
+ "steps": [
+  {
+   "name": "store screenshots en",
+   "ok": true,
+   "ms": 2964815,
+   "detail": {
+    "viewport": [
+     1920,
+     1080,
+     1
+    ]
+   }
+  },
+  {
+   "name": "store screenshots zh-CN",
+   "ok": true,
+   "ms": 981237,
+   "detail": {
+    "viewport": [
+     1920,
+     1080,
+     1
+    ]
+   }
+  }
+ ],
+ "consoleErrors": [
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785"
+ ],
+ "finished": "2026-12-01T07:43:04.760Z",
+ "passed": 2,
+ "failed": 0
+}

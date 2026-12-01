@@ -1,0 +1,68 @@
+{
+ "exe": "dist/mac-universal/Cozy Days.app/Contents/MacOS/Cozy Days",
+ "platform": "darwin",
+ "arch": "arm64",
+ "started": "2026-12-01T06:41:23.920Z",
+ "steps": [
+  {
+   "name": "store screenshots en",
+   "ok": true,
+   "ms": 423030,
+   "detail": {
+    "viewport": [
+     1024,
+     576,
+     1.875
+    ]
+   }
+  },
+  {
+   "name": "store screenshots zh-CN",
+   "ok": true,
+   "ms": 120707,
+   "detail": {
+    "viewport": [
+     1024,
+     576,
+     1.875
+    ]
+   }
+  },
+  {
+   "name": "gameplay capture (CDP screencast, en)",
+   "ok": true,
+   "ms": 285154,
+   "detail": {
+    "frames": 6871,
+    "seconds": 280.9,
+    "fps": 24.5,
+    "marks": {
+     "start": 1796107833764,
+     "level12": 1796107841724,
+     "result": 1796108025627,
+     "level33": 1796108032375,
+     "end": 1796108114730
+    }
+   }
+  }
+ ],
+ "consoleErrors": [
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785"
+ ],
+ "finished": "2026-12-01T06:55:16.073Z",
+ "passed": 3,
+ "failed": 0
+}

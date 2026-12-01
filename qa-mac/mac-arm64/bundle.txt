@@ -1,0 +1,21 @@
+## lipo
+x86_64 arm64
+## Info.plist
+  "CFBundleIconFile" => "icon.icns"
+  "CFBundleIdentifier" => "com.laura.cozydays.desktop"
+  "CFBundleName" => "Cozy Days"
+  "CFBundleShortVersionString" => "1.0.0"
+  "CFBundleVersion" => "1.0.0"
+  "LSApplicationCategoryType" => "public.app-category.puzzle-games"
+  "LSMinimumSystemVersion" => "11.0"
+## codesign
+CodeDirectory v=20400 size=627 flags=0x2(adhoc) hashes=13+3 location=embedded
+Signature=adhoc
+TeamIdentifier=not set
+## spctl
+dist/mac-universal/Cozy Days.app: rejected
+## stapler
+Processing: /Users/runner/work/laura/laura/apps/cozy-days-desktop/dist/mac-universal/Cozy Days.app
+Cozy Days.app does not have a ticket stapled to it.
+## size
+643M	dist/mac-universal/Cozy Days.app

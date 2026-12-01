@@ -1,0 +1,10 @@
+
+ProductName      : Cozy Days
+FileDescription  : Cozy Days
+CompanyName      : Laura
+ProductVersion   : 1.0.0
+FileVersion      : 1.0.0
+LegalCopyright   : Copyright © 2026 Laura
+OriginalFilename : Cozy Days.exe
+
+size: 490 MB

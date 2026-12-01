@@ -1,0 +1,368 @@
+{
+ "exe": "/Users/runner/work/_temp/app/Cozy Days.app/Contents/MacOS/Cozy Days",
+ "platform": "darwin",
+ "arch": "x64",
+ "started": "2026-12-01T07:45:19.158Z",
+ "steps": [
+  {
+   "name": "launch and home screen",
+   "ok": true,
+   "ms": 7195,
+   "detail": {
+    "name": "Cozy Days",
+    "version": "1.0.0",
+    "userData": "/Users/runner/Library/Application Support/Cozy Days",
+    "menu": [
+     "Cozy Days",
+     "Edit",
+     "View",
+     "Window"
+    ],
+    "title": "Cozy Days",
+    "size": [
+     1280,
+     772
+    ],
+    "devTools": false,
+    "logo": {
+     "text": "COZY DAYS",
+     "visible": true
+    }
+   }
+  },
+  {
+   "name": "no Game Center, leaderboard, energy or shop in any language",
+   "ok": true,
+   "ms": 77217,
+   "detail": {
+    "languages": 11,
+    "navCounts": {
+     "zh-CN": 3,
+     "zh-TW": 3,
+     "en": 3,
+     "ja": 3,
+     "ko": 3,
+     "de": 3,
+     "fr": 3,
+     "es": 3,
+     "it": 3,
+     "pt-BR": 3,
+     "ar": 3
+    }
+   }
+  },
+  {
+   "name": "level 1: mouse start, keyboard play to a clear",
+   "ok": true,
+   "ms": 15133,
+   "detail": {
+    "picks": 18,
+    "mirrorPhase": "done",
+    "shipments": 4,
+    "result": {
+     "text": "Level 1 A lovely room, all sorted! Your time 0:12 Best time 0:12 Room for a lovely day! A note from next door Found the keys. Now to find the cat who hid them. Next level Restart Back home",
+     "stars": 3
+    },
+    "toolsAtLevel1": [
+     [
+      "sweep",
+      "",
+      "true"
+     ],
+     [
+      "return",
+      "",
+      "true"
+     ],
+     [
+      "scan",
+      "",
+      "true"
+     ],
+     [
+      "rub",
+      "",
+      "true"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "level 2 by mouse: next button and clicking objects on the board",
+   "ok": true,
+   "ms": 5806,
+   "detail": {
+    "probes": 3,
+    "hit": {
+     "gx": 0.4,
+     "gy": 0.25,
+     "before": {
+      "left": 28,
+      "trayItems": 0,
+      "trayLocked": 2,
+      "baysLocked": 1,
+      "modal": null,
+      "toast": null,
+      "result": false,
+      "lost": false
+     },
+     "now": {
+      "left": 27,
+      "trayItems": 0,
+      "trayLocked": 2,
+      "baysLocked": 1,
+      "modal": null,
+      "toast": null,
+      "result": false,
+      "lost": false
+     }
+    }
+   }
+  },
+  {
+   "name": "pause menu by mouse and back to home (round stays saved)",
+   "ok": true,
+   "ms": 2818,
+   "detail": {
+    "pause": "Take a breather Stars 3 Resume Back home Restart Settings"
+   }
+  },
+  {
+   "name": "save survives quitting and relaunching",
+   "ok": true,
+   "ms": 10272,
+   "detail": {
+    "before": {
+     "save": 2309,
+     "stars": "3",
+     "play": "Continue Level 2"
+    },
+    "after": {
+     "save": 2309,
+     "stars": "3",
+     "play": "Continue Level 2"
+    },
+    "resumed": {
+     "left": 27,
+     "trayItems": 0,
+     "trayLocked": 2,
+     "baysLocked": 1,
+     "modal": null,
+     "toast": null,
+     "result": false,
+     "lost": false
+    }
+   }
+  },
+  {
+   "name": "tools are included, unlimited and work (level 8)",
+   "ok": true,
+   "ms": 24463,
+   "detail": {
+    "badges": [
+     [
+      "sweep",
+      "∞",
+      null
+     ],
+     [
+      "return",
+      "∞",
+      null
+     ],
+     [
+      "scan",
+      "∞",
+      null
+     ],
+     [
+      "rub",
+      "∞",
+      null
+     ]
+    ],
+    "scan": {
+     "before": {
+      "left": 72,
+      "trayItems": 0,
+      "trayLocked": 2,
+      "baysLocked": 1,
+      "modal": null,
+      "toast": null,
+      "result": false,
+      "lost": false
+     },
+     "modal": null,
+     "after": {
+      "left": 72,
+      "trayItems": 0,
+      "trayLocked": 2,
+      "baysLocked": 1,
+      "modal": null,
+      "toast": "1 item(s) you can pack right now are glowing",
+      "result": false,
+      "lost": false
+     }
+    },
+    "sweep": {
+     "before": {
+      "left": 72,
+      "trayItems": 0,
+      "trayLocked": 2,
+      "baysLocked": 1,
+      "modal": null,
+      "toast": "1 item(s) you can pack right now are glowing",
+      "result": false,
+      "lost": false
+     },
+     "modal": "Fill a request\n\nFill completes one request right away.\n\nUse now",
+     "after": {
+      "left": 66,
+      "trayItems": 0,
+      "trayLocked": 2,
+      "baysLocked": 1,
+      "modal": null,
+      "toast": null,
+      "result": false,
+      "lost": false
+     }
+    },
+    "return": {
+     "before": {
+      "left": 65,
+      "trayItems": 1,
+      "trayLocked": 2,
+      "baysLocked": 1,
+      "modal": null,
+      "toast": "Items nobody asked for wait in the tray. A full tray ends the round.",
+      "result": false,
+      "lost": false
+     },
+     "modal": null,
+     "after": {
+      "left": 66,
+      "trayItems": 0,
+      "trayLocked": 2,
+      "baysLocked": 1,
+      "modal": null,
+      "toast": "Items nobody asked for wait in the tray. A full tray ends the round.",
+      "result": false,
+      "lost": false
+     }
+    },
+    "rub": {
+     "before": {
+      "left": 66,
+      "trayItems": 0,
+      "trayLocked": 2,
+      "baysLocked": 1,
+      "modal": null,
+      "toast": "Items nobody asked for wait in the tray. A full tray ends the round.",
+      "result": false,
+      "lost": false
+     },
+     "modal": null,
+     "after": {
+      "left": 66,
+      "trayItems": 0,
+      "trayLocked": 2,
+      "baysLocked": 1,
+      "modal": null,
+      "toast": "Choose an object to erase",
+      "result": false,
+      "lost": false
+     }
+    },
+    "rubAfterPick": {
+     "left": 65,
+     "trayItems": 0,
+     "trayLocked": 2,
+     "baysLocked": 1,
+     "modal": null,
+     "toast": "Choose an object to erase",
+     "result": false,
+     "lost": false
+    },
+    "addRequest": {
+     "left": 65,
+     "trayItems": 0,
+     "trayLocked": 2,
+     "baysLocked": 0,
+     "modal": null,
+     "toast": null,
+     "result": false,
+     "lost": false
+    }
+   }
+  },
+  {
+   "name": "level 30 loads and plays 12 objects",
+   "ok": true,
+   "ms": 99740,
+   "detail": {
+    "picks": 12,
+    "mirrorPhase": "live",
+    "shipments": 20,
+    "state": {
+     "left": 114,
+     "trayItems": 0,
+     "trayLocked": 2,
+     "baysLocked": 1,
+     "modal": null,
+     "toast": null,
+     "result": false,
+     "lost": false
+    }
+   }
+  },
+  {
+   "name": "level 90 loads and plays 12 objects",
+   "ok": true,
+   "ms": 79787,
+   "detail": {
+    "picks": 12,
+    "mirrorPhase": "live",
+    "shipments": 26,
+    "state": {
+     "left": 130,
+     "trayItems": 0,
+     "trayLocked": 2,
+     "baysLocked": 1,
+     "modal": null,
+     "toast": null,
+     "result": false,
+     "lost": false
+    }
+   }
+  },
+  {
+   "name": "level 160 loads and plays 12 objects",
+   "ok": true,
+   "ms": 96945,
+   "detail": {
+    "picks": 12,
+    "mirrorPhase": "live",
+    "shipments": 21,
+    "state": {
+     "left": 148,
+     "trayItems": 0,
+     "trayLocked": 2,
+     "baysLocked": 1,
+     "modal": null,
+     "toast": null,
+     "result": false,
+     "lost": false
+    }
+   }
+  }
+ ],
+ "consoleErrors": [
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785",
+  "Playthrough action failed Error: Save changed in another tab. Reload this page.\n    at f4.persist (http://127.0.0.1:47322/build/game-5S2DD46U.js:6158:881640)\n    at http://127.0.0.1:47322/build/game-5S2DD46U.js:9:375785"
+ ],
+ "finished": "2026-12-01T07:52:18.857Z",
+ "passed": 10,
+ "failed": 0
+}
