@@ -3,7 +3,7 @@ import { animate, stagger, createTimeline } from 'animejs';
 import { renderFrame, updVisual, initPhysics, resize as doResize, resetVisual, requestShot, updateView, onHitFx, warm } from './render.js';
 window.HITFX = onHitFx;
 const KEYS = new Set();
-addEventListener('keydown', e => { KEYS.add(e.code); if (e.code === 'Escape' || e.code === 'KeyP') { G.state === 'play' ? pauseGame() : G.state === 'pause' && resumeGame(); } });
+addEventListener('keydown', e => { KEYS.add(e.code); if (e.code === 'Space') { e.preventDefault(); doHonk(); } if (e.code === 'Escape' || e.code === 'KeyP') { G.state === 'play' ? pauseGame() : G.state === 'pause' && resumeGame(); } });
 addEventListener('keyup', e => KEYS.delete(e.code));
 addEventListener('blur', () => { KEYS.clear(); if (G.state === 'play') pauseGame(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'play') pauseGame(); });
@@ -20,6 +20,12 @@ function readInput() {
   if (STICK.on && Math.hypot(STICK.x, STICK.y) > .15) { ix = STICK.x; iy = STICK.y; }
   INPUT.x = ix; INPUT.y = iy;
 }
+function doHonk() { if (honk()) { animate('#horn', { scale: [{ to: .8, duration: 70 }, { to: 1.18, duration: 130, ease: 'outBack(3)' }, { to: 1, duration: 260, ease: 'outElastic(1,.5)' }] }); if (navigator.vibrate) try { navigator.vibrate(40); } catch (_) { } } }
+$('#horn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AU.init(); doHonk(); });
+function callout(txt, tier) {
+  const el = $('#callout'); el.textContent = txt; el.style.fontSize = `min(${11 + tier * 1.2}vw,${50 + tier * 8}px)`;
+  el.style.setProperty('--r', rnd(-8, 8) + 'deg'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+}
 function show(id, on) { $(id).classList.toggle('hidden', !on); }
 function mmss(t) { t = Math.max(0, Math.floor(t)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
 function stars(n, max) { let s = '<div class="stars">'; for (let i = 0; i < (max || 5); i++) s += `<i class="${i < n ? 'on' : ''}"></i>`; return s + '</div>'; }
@@ -27,17 +33,49 @@ function stars(n, max) { let s = '<div class="stars">'; for (let i = 0; i < (max
 function refreshTitle() {
   const s = STORE.stats || {};
   $('#bestT').textContent = (s.bestT ? `最佳：撐過 ${mmss(s.bestT)} · LV ${s.bestLv}` : '') + ` · 金幣 ${STORE.coins || 0} · 星星徽章 ${STORE.stars || 0}`;
+  renderGarage();
   $('#optSnd').textContent = '聲音：' + (AU.on ? '開' : '關'); $('#optFx').textContent = '特效：' + (STORE.fx === 'lite' ? '精簡' : '全開');
 }
+function renderGarage() {
+  const m = meta(), st = metaStats(), need = OMETA.exp[m.lv] || 1;
+  $('#gLv').textContent = 'LV ' + m.lv; $('#gXp').style.transform = `scaleX(${m.lv >= 99 ? 1 : clamp(m.exp / need, 0, 1)})`; $('#gXpT').textContent = m.lv >= 99 ? 'MAX' : `${m.exp}/${need}`;
+  $('#gHp').textContent = st.maxHp; $('#gDmg').textContent = st.damagePoint; $('#gAr').textContent = st.armor;
+  $('#parts').innerHTML = PART_N.map((n, i) => `<div class="pt" style="${m.pq[i] >= 0 ? '--q:' + QUAL_C[m.pq[i]] : ''}"><span>${n}</span><b>${m.parts[i] ? '+' + m.parts[i] : '—'}</b></div>`).join('');
+  const b = $('#btnParts'); b.disabled = m.opens <= 0; b.textContent = m.opens > 0 ? `開零件箱 ×${m.opens}` : '零件箱：打一局賺星星徽章';
+}
+let PART = null;
+function showPart() {
+  PART = openPart(); if (!PART) return endParts();
+  const q = PART.q, c = $('#partCard'); c.style.setProperty('--q', QUAL_C[q]);
+  $('#pQ').textContent = QUAL_N[q]; $('#pN').textContent = PART_N[PART.type]; $('#pV').textContent = '+' + PART.val;
+  const d = PART.val - PART.cur; $('#pD').innerHTML = `${PART_S[PART.type]} · 現在 +${PART.cur} ${d > 0 ? `<b class="up">▲ ${d}</b>` : d < 0 ? `<b class="dn">▼ ${-d}</b>` : '（一樣）'}`;
+  $('#pLeft').textContent = `還有 ${meta().opens} 箱 · 拆掉可得 ${OMETA.expR[q].reduce((a, b) => a + b, 0)} 經驗`;
+  $('#pEquip').className = 'big ' + (d > 0 ? 'gold' : 'blue'); $('#pScrap').className = 'big ' + (d > 0 ? 'blue' : 'gold');
+  AU.S.part(q);
+  animate(c, { scale: [{ from: .2, to: 1.12, duration: 240, ease: 'outBack(2.5)' }, { to: 1, duration: 300, ease: 'outElastic(1,.5)' }], rotate: { from: rnd(-14, 14), to: 0, duration: 420, ease: 'outBack(2)' } });
+}
+function endParts() { show('#partov', false); PART = null; saveStore(); refreshTitle(); }
+$('#btnParts').onclick = () => { AU.init(); if (meta().opens <= 0) return; show('#partCard', true); show('#partlog', false); show('#pBtns', true); show('#pDone', false); show('#partov', true); showPart(); };
+$('#pEquip').onclick = () => { if (!PART) return; equipPart(PART); AU.S.click(); showPart(); };
+$('#pScrap').onclick = () => { if (!PART) return; const r = scrapPart(PART); if (r.ups) AU.S.level(); else AU.S.click(); showPart(); };
+$('#pAuto').onclick = () => { // 變強就裝，否則拆掉換經驗
+  let o = PART, up = 0, lv = 0, xp = 0, n = 0, best = 0; const lv0 = meta().lv;
+  while (o) { n++; if (o.val > o.cur) { equipPart(o); up++; } else { const r = scrapPart(o); xp += r.xp; lv += r.ups; } if (o.q > best) best = o.q; o = openPart(); }
+  PART = null; show('#partCard', false); show('#pBtns', false); show('#pDone', true); show('#partlog', true); $('#pLeft').textContent = '';
+  $('#partlog').innerHTML = `開了 <b>${n}</b> 箱<br>裝上更好的零件 <b>${up}</b> 個<br>拆掉換得 <b>${xp}</b> 經驗${lv ? `<br>等級 LV ${lv0} → <b>LV ${meta().lv}</b>` : ''}<br>最高品質：<b style="color:${QUAL_C[best]}">${QUAL_N[best]}</b>`;
+  if (lv) AU.S.level(); AU.S.part(best);
+};
+$('#pClose').onclick = endParts;
 $('#optSnd').onclick = () => { AU.on = !AU.on; refreshTitle(); };
 $('#optFx').onclick = () => { STORE.fx = STORE.fx === 'lite' ? 'full' : 'lite'; saveStore(); doResize(); refreshTitle(); };
 $('#btnStart').onclick = () => startRun();
 $('#btnAgain').onclick = () => startRun();
 $('#btnMenu').onclick = () => toTitle();
-function toTitle() { G.state = 'title'; ['#hud', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#title', true); refreshTitle(); AU.music(false); }
+function toTitle() { G.state = 'title'; ['#hud', '#horn', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#title', true); refreshTitle(); AU.music(false); }
 function startRun() {
   AU.init(); AU.music(true);
-  ['#title', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true);
+  ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); uiTier = 0; uiCov = -1;
+  $('#covS2').style.left = STAR_COV[0] * 100 + '%'; $('#covS3').style.left = STAR_COV[1] * 100 + '%';
   resetVisual();
   hudLv = 0; hudCoin = -1; newRun(); G.state = 'play'; G.won = false; G.cam = [P.x, P.y]; updateView(); slotsDirty = true;
   if (G.potInit !== false) for (let e = 0; e < OG.Pot_initCount; e++) putPotOnScreen();
@@ -55,7 +93,7 @@ function renderSlots(el) {
   let h = ''; for (const id of P.weps) h += `<div class="slot w">${ICON[OSK[id].ic]}<b>${skillLv(id)}</b></div>`;
   for (const id of P.pas) h += `<div class="slot">${ICON[OSK[id].ic]}<b>${skillLv(id)}</b></div>`; el.innerHTML = h;
 }
-let lastHud = '', hudLv = 0, hudCoin = -1;
+let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true;
 function hud() {
   if (!P) return;
   const k = `${Math.floor(G.t)}|${P.coins}|${P.pellets}|${P.lv}|${Math.round(P.exp / P.need * 200)}`;
@@ -67,6 +105,13 @@ function hud() {
     $('#lvl').textContent = 'LV ' + P.lv; $('#xpFill').style.transform = `scaleX(${clamp(P.exp / P.need, 0, 1)})`;
   }
   if (slotsDirty) { slotsDirty = false; renderSlots($('#slots')); }
+  // v2：覆蓋率、喇叭冷卻、連割
+  const cv = coverage(), cp = Math.floor(cv * 100);
+  if (cp !== uiCov) { uiCov = cp; $('#covFill').style.width = Math.min(100, cv * 100) + '%'; $('#covPct').textContent = cp + '%'; const a = cv >= STAR_COV[0], b = cv >= STAR_COV[1]; if (a !== $('#covS2').classList.contains('on')) { $('#covS2').classList.toggle('on', a); if (a) { callout('草坪 2 星！', 1); AU.S.level(); } } if (b !== $('#covS3').classList.contains('on')) { $('#covS3').classList.toggle('on', b); if (b) { callout('草坪 3 星！', 3); AU.S.evolve(); } } }
+  const hk = clamp(1 - P.hornCd / HORN_CD, 0, 1), hb = $('#horn'); hb.classList.toggle('cd', hk < 1); $('#hornRing').style.background = hk < 1 ? `conic-gradient(#ffe14d ${hk * 360}deg, rgba(0,0,0,.55) 0)` : 'none'; $('#hornRing').style.webkitMask = $('#hornRing').style.mask = 'radial-gradient(circle, transparent 62%, #000 64%)';
+  if (hk >= 1 && !hornReady) { hornReady = true; animate(hb, { scale: [{ to: 1.25, duration: 140 }, { to: 1, duration: 420, ease: 'outElastic(1,.4)' }] }); } else if (hk < 1) hornReady = false;
+  const se = $('#streak'); if (V2.streak >= 5) { if (V2.streak !== uiSt) { if (uiSt < 5) animate(se, { opacity: 1, duration: 120 }); uiSt = V2.streak; $('#stN').textContent = V2.streak; se.style.transform = `scale(${1 + Math.min(.6, V2.streak / 400)})`; animate('#stN', { scale: [{ to: 1.35, duration: 50 }, { to: 1, duration: 160, ease: 'outBack(3)' }] }); } $('#stBar').style.transform = `scaleX(${clamp(V2.streakT / 1, 0, 1)})`; } else if (uiSt >= 5) { uiSt = 0; animate(se, { opacity: 0, duration: 250 }); }
+  if (V2.tier > uiTier) { uiTier = V2.tier; callout(TIERS[V2.tier - 1][1], V2.tier); AU.S.streak(V2.tier - 1); if (navigator.vibrate) try { navigator.vibrate([30, 30, 60]); } catch (_) { } } else if (V2.tier < uiTier) uiTier = V2.tier;
 }
 // ---------- level-up（1 武器 + 2 技能，洗牌） ----------
 function cardFor(id) {
@@ -143,21 +188,38 @@ $('#btnGiveup').onclick = () => { show('#reviveov', false); G.state = 'result'; 
 function showResult() {
   AU.music(false); show('#hud', false);
   const l = G.t, s = (l >= 30 ? 2 * Math.floor(l / 60) + Math.floor(P.kills / 100) : 0) + P.pellets; // 原版結算公式
-  STORE.coins = (STORE.coins || 0) + P.coins; STORE.stars = (STORE.stars || 0) + s;
+  const R = v2Result(), sm = Math.floor(s * R.mult), cm = Math.floor(P.coins * R.mult); show('#horn', false);
+  STORE.coins = (STORE.coins || 0) + cm; STORE.stars = (STORE.stars || 0) + sm; meta().opens += sm; const stt = STORE.stats || (STORE.stats = {}); stt.bestStar = Math.max(stt.bestStar || 0, R.star);
   const st = STORE.stats || (STORE.stats = {}); if (!st.bestT || l > st.bestT) { st.bestT = l; st.bestLv = P.lv; } st.runs = (st.runs || 0) + 1; saveStore();
   G.res = { stars: s };
-  $('#resT').textContent = G.won ? '撐到天亮！' : 'GAME OVER'; $('#resT').style.color = G.won ? '#ffd24a' : '#ff3b4e';
+  $('#resT').textContent = G.won ? '撐到天亮！' : V2.home ? '回家吃披薩！' : 'GAME OVER'; $('#resT').style.color = R.passed ? '#ffd24a' : '#ff3b4e';
+  document.querySelectorAll('#resStar i').forEach((el, i) => el.classList.toggle('on', i < R.star));
+  $('#resMult').textContent = `獎勵倍率 ×${R.mult}${R.died && V2.seg > 0 ? '（繼續割後倒下，只拿一半）' : ''} · 零件箱 +${sm} · 金幣 +${cm}`;
   const fun = [`割掉 ${P.kills} 株外星雜草，夠鋪 ${Math.max(1, Math.round(P.kills / 40))} 個後院草坪`, `老爸的割草機跑了 ${mmss(G.t)}，鄰居還在睡`, `撿了 ${P.coins} 枚金幣，夠買 ${Math.max(1, Math.floor(P.coins / 8))} 份熱狗`];
-  $('#resFun').textContent = pick(fun);
-  $('#resStats').innerHTML = [['存活', mmss(G.t)], ['等級', 'LV ' + P.lv], ['擊殺', P.kills], ['金幣', P.coins], ['星星徽章', '×' + s], ['刀片', W.knife ? W.knife.arr.length : 0]].map(([a, b]) => `<div class="st"><small>${a}</small><b>${b}</b></div>`).join('');
+  { const f = R.fun.slice().sort(() => Math.random() - .5).slice(0, 3); $('#resFun').textContent = f.join('\n'); }
+  $('#resStats').innerHTML = [['存活', mmss(G.t)], ['草坪', Math.floor(R.cov * 100) + '%'], ['擊殺', P.kills], ['最長連割', V2.maxStreak], ['等級', 'LV ' + P.lv], ['星星徽章', '×' + s]].map(([a, b]) => `<div class="st"><small>${a}</small><b>${b}</b></div>`).join('');
   const tot = Object.values(P.dmgBy).reduce((a, b) => a + b, 0) || 1, nm = { 201: '割草刀片', 202: '捕蚊燈閃電', 203: '煙火光束', 204: '飛天球桿', 205: '白頭鷹', fk: '彈飛的荊棘' }, col = { 201: '#d9e2f2', 202: '#ffe14d', 203: '#ff3b4e', 204: '#7ee3ff', 205: '#c79a6a', fk: '#c78bff' };
   $('#resDmg').innerHTML = Object.entries(P.dmgBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="dl" style="--c:${col[k]}"><span>${nm[k]}</span><i style="width:${Math.max(2, v / tot * 100)}%"></i><span>${Math.round(v / tot * 100)}%</span></div>`).join('');
   show('#result', true);
+  animate('#resStar i.on', { scale: [{ from: 0, to: 1.5, duration: 220, ease: 'outBack(3)' }, { to: 1, duration: 300, ease: 'outElastic(1,.5)' }], rotate: { from: -180, to: 0, duration: 420 }, delay: stagger(260, { start: 500 }), onBegin: () => AU.S.level() });
   animate('#resT', { scale: { from: 3, to: 1 }, opacity: { from: 0, to: 1 }, duration: 600, ease: 'outBack(2)' });
   animate('#resStats .st', { y: { from: 40, to: 0 }, opacity: { from: 0, to: 1 }, delay: stagger(70, { start: 250 }), duration: 420, ease: 'outCubic' });
   animate('#result .menu .big', { y: { from: 30, to: 0 }, opacity: { from: 0, to: 1 }, delay: stagger(80, { start: 700 }), duration: 380, ease: 'outBack(1.4)' });
   document.querySelectorAll('#resDmg .dl i').forEach((el, i) => { const w = el.style.width; animate(el, { width: { from: '0%', to: w }, delay: 600 + i * 80, duration: 700, ease: 'outCubic' }); });
 }
+// ---------- 撤離點 ----------
+function openRetreat() {
+  AU.S.pizza(); const nx = 1 + .5 * (V2.seg + 1);
+  $('#rtSay').textContent = pick(['你的披薩到了！要回家吃，還是繼續割？', '外送！大份臘腸、加起司。現在回家還是熱的。', '先生，你的披薩。順便問一下，你家草坪為什麼在動？']);
+  $('#rtLoot').innerHTML = `目前：星星徽章 ×${P.pellets} · 金幣 ${P.coins} · 草坪 ${Math.floor(coverage() * 100)}%`;
+  $('#rtHomeS').textContent = `帶走全部，倍率 ×${V2.mult}`; $('#rtStayS').textContent = `倍率升到 ×${nx}，倒下只拿一半`;
+  show('#retreatov', true);
+  animate('#retreatov .pz', { y: { from: -260, to: 0 }, rotate: { from: -540, to: 0 }, duration: 700, ease: 'outBounce' });
+  animate('#retreatov .say', { scale: { from: 0, to: 1 }, delay: 350, duration: 420, ease: 'outBack(2)' });
+  animate('#retreatov .big', { y: { from: 50, to: 0 }, opacity: { from: 0, to: 1 }, delay: stagger(90, { start: 600 }), duration: 380, ease: 'outBack(1.5)' });
+}
+$('#btnStay').onclick = () => { show('#retreatov', false); retreatChoose(false); callout('繼續割！', 2); AU.S.streak(1); };
+$('#btnHome').onclick = () => { show('#retreatov', false); retreatChoose(true); showResult(); };
 // ---------- 分享 ----------
 $('#btnShare').onclick = () => shareShot();
 function shareShot() {
@@ -191,6 +253,7 @@ function frameStep(dt) {
     if (G.state === 'box') openBox();
     if (G.state === 'revive') { show('#reviveov', true); animate('#reviveov .rv', { scale: { from: .3, to: 1 }, rotate: { from: -12, to: 0 }, duration: 700, ease: 'outElastic(1,.45)' }); }
     if (G.state === 'result') showResult();
+    if (G.state === 'retreat') openRetreat();
   }
   hud();
 }
@@ -212,4 +275,4 @@ function titleFx() {
   animate('#btnStart', { scale: [{ to: 1.05, duration: 700, ease: 'inOutSine' }, { to: 1, duration: 700, ease: 'inOutSine' }], loop: true });
 }
 
-Object.assign(window, { startRun, show, openLevelUp, openBox, showResult, toTitle });
+Object.assign(window, { doHonk, callout, openRetreat, renderGarage, startRun, show, openLevelUp, openBox, showResult, toTitle });

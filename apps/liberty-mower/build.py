@@ -2,7 +2,7 @@
 Usage: python3 build.py   (needs esbuild: set ESBUILD=/path/to/esbuild, default `npx esbuild`)"""
 import os, subprocess, sys, shlex
 D = os.path.dirname(os.path.abspath(__file__))
-LEGACY = ['core.js', 'icons.js', 'odata.js', 'mb.js', 'wbmodels.js', 'models.js', 'lmmodels.js', 'osim.js']
+LEGACY = ['core.js', 'icons.js', 'odata.js', 'mb.js', 'wbmodels.js', 'models.js', 'lmmodels.js', 'osim.js', 'ometa.js', 'v2.js']
 ALIAS = {'three': 'three.module.js', 'postprocessing': 'postprocessing.js', 'quarks.core': 'quarks.core.js',
          'three.quarks': 'three.quarks.js', '@dimforge/rapier3d-compat': 'rapier.js', 'animejs': 'anime.js'}
 esb = shlex.split(os.environ.get('ESBUILD', 'npx esbuild'))

@@ -51,8 +51,12 @@ const AU = (() => {
     s.connect(fl); fl.connect(g); g.connect(bus || sfxBus); s.start(t, Math.random()); s.stop(t + dur + 0.02);
   }
   const S = {
-    hit() { if (gate('hit', 45)) { tone(rnd(900, 1300), 0.05, 'square', 0.04, 300); } },
-    kill(c) { if (gate('kill', 40)) { const f = 300 + Math.min(c, 60) * 14; tone(f, 0.09, 'triangle', 0.12, f * 0.5); noise(0.08, 0.12, 2400, 1, 'bandpass'); } },
+    hit() { if (gate('hit', 45)) { tone(rnd(900, 1300), 0.05, 'square', 0.045, 300); tone(170, 0.05, 'sine', 0.07, 90); } },
+    kill(c) { if (gate('kill', 40)) { const st = typeof V2 !== 'undefined' ? V2.streak : c, f = 300 + Math.min(st, 90) * 9; tone(f, 0.09, 'triangle', 0.12, f * 0.5); noise(0.08, 0.12, 2400, 1, 'bandpass'); if (gate('thump', 90)) tone(120, 0.11, 'sine', 0.22, 55); } },
+    streak(t) { if (!ctx || !on) return; const n = ctx.currentTime, b = [523, 587, 659, 784, 880, 1047][Math.min(5, t)]; [1, 1.25, 1.5, 2].forEach((m, i) => { tone(b * m, .16, 'square', .09, 0, n + i * .06); tone(b * m * 2, .12, 'sine', .05, 0, n + i * .06); }); tone(70, .45, 'sine', .4, 32, n); noise(.3, .18, 5000, 1, 'highpass', n + .2); },
+    elite() { if (!ctx || !on) return; const n = ctx.currentTime; tone(90, .55, 'sine', .5, 28, n); noise(.5, .3, 1400, .7, 'lowpass', n, 0, 90); [784, 1047, 1568].forEach((f, i) => tone(f, .25, 'triangle', .08, 0, n + .08 + i * .07)); },
+    pizza() { if (!ctx || !on) return; const n = ctx.currentTime; [659, 523, 659, 523].forEach((f, i) => tone(f, .14, 'square', .1, 0, n + i * .16)); },
+    part(q) { if (!ctx || !on) return; const n = ctx.currentTime; for (let i = 0; i <= q + 1; i++) tone(440 * Math.pow(1.26, i), .18, 'square', .08, 0, n + i * .08); if (q >= 2) tone(80, .5, 'sine', .35, 35, n); },
     boom(s) { if (gate('boom' + (s > 1 ? 'b' : ''), s > 1 ? 60 : 70)) { tone(110 * (s > 1 ? 0.7 : 1), 0.35 * s, 'sine', 0.5, 35); noise(0.4 * s, 0.35, 1800, 0.7, 'lowpass', 0, 0, 120); } },
     zap() { if (gate('zap', 70)) { tone(rnd(1200, 1800), 0.08, 'sawtooth', 0.06, 200); noise(0.06, 0.08, 6000, 2, 'highpass'); } },
     whistle() { if (gate('wh', 90)) tone(rnd(700, 900), 0.45, 'sine', 0.06, 2400); },
