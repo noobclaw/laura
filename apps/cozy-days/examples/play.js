@@ -181,7 +181,8 @@ function header() {
   byId('shop').setAttribute('aria-label',t('shop'));byId('settings').setAttribute('aria-label',t('settings'));byId('navigation').setAttribute('aria-label',t('home'));
   document.documentElement.lang = locale;
 document.documentElement.dir=directionFor(locale);
-  byId('navigation').replaceChildren(...['home', 'album', 'merits', 'events', 'ranking'].map(name => {
+  // The ranking tab is Apple Game Center, so the TapTap mini-game edition leaves it out.
+  byId('navigation').replaceChildren(...['home', 'album', 'merits', 'events', ...(platform.kind === 'taptap' ? [] : ['ranking'])].map(name => {
     const node = button('', () => task(async () => {
       await game.save();
       disposeBoard();
