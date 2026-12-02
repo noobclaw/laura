@@ -84,7 +84,7 @@ $('#btnMenu').onclick = () => toTitle();
 function toTitle() { G.state = 'title'; ['#hud', '#horn', '#sos', '#bosswarn', '#bossbar', '#shopov', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#title', true); refreshTitle(); AU.music(false); }
 function startRun() {
   AU.init(); AU.music(true);
-  ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); uiTier = 0; uiCov = -1; uiTemper = 0; uiBT = -1; uiPN = 0; uiWarn = false; uiBoss = false; uiBK = 0; show('#bosswarn', false); show('#bossbar', false);
+  ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); uiTier = 0; uiCov = -1; uiTemper = 0; uiBT = -1; uiPN = 0; uiWarn = false; uiBoss = false; uiBK = 0; uiUlt = 0; show('#bosswarn', false); show('#bossbar', false);
   $('#covS2').style.left = STAR_COV[0] * 100 + '%'; $('#covS3').style.left = STAR_COV[1] * 100 + '%';
   resetVisual();
   hudLv = 0; hudCoin = -1; newRun(); G.state = 'play'; G.won = false; G.cam = [P.x, P.y]; updateView(); slotsDirty = true;
@@ -100,7 +100,7 @@ function renderPause() {
   $('#pMenuCoin').textContent = P.coins;
   $('#pMenu').innerHTML = MENU.map((it, i) => `<button class="shi${P.coins < it.price ? ' no' : ''}" data-i="${i}">${ICON[it.ic] || ''}<div><b>${it.n}</b><p>${it.d}</p></div><span>${ICON.coin}${it.price}</span></button>`).join('');
   $('#pMenu').querySelectorAll('.shi').forEach(b => b.onclick = () => { const ok = menuBuy(+b.dataset.i); ok ? AU.S.chest() : AU.S.hurt(); slotsDirty = true; hudCoin = -1; renderSlots($('#pslots')); renderPause(); });
-  $('#pGuide').innerHTML = `<h4>刀片：${g.name}</h4>` + (g.has.length ? `<p>已有能力：${g.has.join('；')}</p>` : '<p>還沒有特殊能力。</p>') + (g.next ? `<p class="nx">下一階「${g.next[0]}」：${g.next[3]}<br>怎麼升：${g.nextBy}</p>` : '<p class="nx">已經是最高階。</p>')
+  $('#pGuide').innerHTML = `<h4>刀片：${g.name}</h4><p>耐久：每片刀要被精英的刀砍中 <b>${g.dur}</b> 次才碎 · 外圈齒輪 <b>${g.gear}</b> 個</p>` + (g.ult ? `<p>大招「${g.ult[0]}」：${g.ult[1]}（命中時 ${Math.round(g.ult[2] * 100)}% 機率，冷卻 ${ULT_CD} 秒）</p>` : '') + `<p>磨刀：刀片每打倒 ${KILLS_PER_PICK} 株算撿到 1 把刀（現在 ${g.kills}/${KILLS_PER_PICK}）；精英倒下 25% 掉 1 把</p>` + (g.has.length ? `<p>已有能力：${g.has.join('；')}</p>` : '<p>還沒有特殊能力。</p>') + (g.next ? `<p class="nx">下一階「${g.next[0]}」：${g.next[3]}；耐久 ${g.nx.dur} 次、齒輪 ${g.nx.gear} 個、大招「${g.nx.ult[0]}」<br>怎麼升：${g.nextBy}</p>` : '<p class="nx">已經是最高階。</p>')
     + '<h4>武器進化（武器 5 級 + 配對被動 → 掉金色禮盒）</h4>' + g.evo.map(e => `<div class="ev${e.done ? ' done' : ''}"><b>${e.n}</b>${e.done ? ' ✔ 已進化' : ''}<br><span class="${e.hasW ? 'ok' : ''}">${e.w} ${e.hasW ? e.lv + '/5' : '未取得'}</span> ＋ <span class="${e.hasP ? 'ok' : ''}">${e.p}${e.hasP ? ' ✔' : ' 未取得'}</span><br><i>${e.d}</i></div>`).join('');
 }
 $('#pauseBtn').onclick = pauseGame;
@@ -114,7 +114,7 @@ function renderSlots(el) {
   if (P.sk.has(201)) { h += `<div class="btier" style="--c:${BLADE_TIER[bladeTier()][2]}">${BLADE_TIER[bladeTier()][0]}${V2.temper ? ' +' + V2.temper * 10 + '%' : ''}${V2.temper < 10 ? ` · ${V2.pickN}/${temperNeed()}` : ''}</div>`; }
   for (const id of P.pas) h += `<div class="slot">${ICON[OSK[id].ic]}<b>${skillLv(id)}</b></div>`; el.innerHTML = h;
 }
-let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0, uiSos = false, uiSosC = false;
+let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0, uiSos = false, uiSosC = false, uiUlt = 0;
 function hud() {
   if (!P) return;
   const k = `${Math.floor(G.t)}|${P.coins}|${P.pellets}|${P.lv}|${Math.round(P.exp / P.need * 200)}`;
@@ -134,8 +134,9 @@ function hud() {
   const se = $('#streak'); if (V2.streak >= 5) { if (V2.streak !== uiSt) { if (uiSt < 5) animate(se, { opacity: 1, duration: 120 }); uiSt = V2.streak; $('#stN').textContent = V2.streak; se.style.transform = `scale(${1 + Math.min(.25, V2.streak / 1600)})`; animate('#stN', { scale: [{ to: 1.35, duration: 50 }, { to: 1, duration: 160, ease: 'outBack(3)' }] }); } $('#stBar').style.transform = `scaleX(${clamp(V2.streakT / 1, 0, 1)})`; } else if (uiSt >= 5) { uiSt = 0; animate(se, { opacity: 0, duration: 250 }); }
   if (V2.temper !== uiTemper) { if (V2.temper > uiTemper && bladeTier() === uiBT) { callout(`刀片淬鍊 ${V2.temper} 級`, 1, '全部刀片傷害 +10%'); AU.S.level(); } uiTemper = V2.temper; slotsDirty = true; }
   if (V2.pickN !== uiPN) { uiPN = V2.pickN; slotsDirty = true; }
-  if (bladeTier() !== uiBT) { if (uiBT >= 0 && bladeTier() > uiBT) { const B = BLADE_TIER[bladeTier()]; callout(B[0] + '！', 5, B[3]); FXQ.push({ k: 'tierup' }); AU.S.evolve(); } uiBT = bladeTier(); slotsDirty = true; }
+  if (bladeTier() !== uiBT) { if (uiBT >= 0 && bladeTier() > uiBT) { const B = BLADE_TIER[bladeTier()], X = BLADE_X[bladeTier()]; callout(B[0] + '！', 5, `${B[3]} · 耐久 ${X.dur} · 齒輪 ${X.gear} · 大招「${X.ult[0]}」`); FXQ.push({ k: 'tierup' }); AU.S.evolve(); } uiBT = bladeTier(); slotsDirty = true; }
   { const low = P.hp / P.maxHp < .4 && G.state === 'play', can = P.coins >= MENU[0].price; if (low !== uiSos || can !== uiSosC) { uiSos = low; uiSosC = can; show('#sos', low); $('#sos').classList.toggle('no', !can); } }
+  if (V2.ultN !== uiUlt) { if (V2.ultN > uiUlt) { const X = BLADE_X[V2.ultT].ult; callout(X[0] + '！', 3, X[1]); } uiUlt = V2.ultN; }
   // 首領：警告和血條
   if (V2.warn > 0 !== uiWarn) { uiWarn = V2.warn > 0; if (uiWarn) { $('#bwName').textContent = BOSS[V2.bossI].n; AU.S.warn(); if (navigator.vibrate) try { navigator.vibrate([80, 60, 80, 60, 200]); } catch (_) { } } show('#bosswarn', uiWarn); }
   if (!!V2.boss !== uiBoss) { uiBoss = !!V2.boss; show('#bossbar', uiBoss); if (uiBoss) { $('#bbName').textContent = V2.boss.BD.n; animate('#bossbar', { y: { from: -60, to: 0 }, opacity: { from: 0, to: 1 }, duration: 500, ease: 'outBack(2)' }); } else if (V2.bossKills > uiBK) { uiBK = V2.bossKills; callout(BOSS[V2.bossI - 1].n + ' 倒下！', 5, '籬笆倒了，禮盒掉出來了'); } }

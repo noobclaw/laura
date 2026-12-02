@@ -22,6 +22,8 @@
   // 6 自由之刃：超長光劍，白芯青邊，金色十字護手
   M.blade6 = () => { const m = new MB(); flat(m, () => { m.mat(H('#7fe3ff'), 1, 2.2, 1); quadX(m, 26, 176, 8.5, 4, 0, 0, 2.4); m.mat(H('#ffffff'), 1, 3.2, 1); quadX(m, 26, 180, 3.6, 1.6, 0, 0, 4.4); m.mat(H('#ffd24a'), 1, 1.2, 1); quadX(m, 18, 27, 20, 20, 0, 0, 4.4); starPoly(m, 22, 0, 9, 4, 5.6); }); hub(m, '#ffd24a', '#b37d00', .6); return m; };
   M.blade = M.blade0;
+  // v2：外圈齒輪小鋸片（繞著大刀片外側公轉，自己高速自轉）
+  M.gear = () => { const m = new MB(); m.mat(H('#c9d3e2'), 1, .5, 1).push().cyl(24, 4, 18, 1).pop(); for (let k = 0; k < 10; k++) { const a = k / 10 * 6.2832; m.mat(H('#ffffff'), 1, 1.4, 1).push().ry(a).t(28, 2, 0).ry(.5).rbox(7, 1.8, 4.5, .8, 1).pop(); } m.mat(H('#e23a48'), .8, .6).push().t(0, 3, 0).cyl(9, 3, 12, 1).pop(); m.mat(H('#ffd24a'), 1, 1).push().t(0, 5, 0).cyl(4, 2, 8, 1).pop(); return m; };
   // 精英身上的荊棘刀（原版 enemy_knife）：長 239×U
   M.eblade = () => { const m = new MB(); const L = 90;
     m.mat(H('#6a2a8a'), .6, .25).push().t(L / 2, 0, 0).s(L / 2, 3, 7).sphere(1, 5).pop();

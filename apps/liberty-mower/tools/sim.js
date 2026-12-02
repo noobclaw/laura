@@ -47,9 +47,10 @@ window.SIM = {
       if (P.kills && log.firstKill === null) log.firstKill = G.t;
       log.hpMin = Math.min(log.hpMin, P.hp / P.maxHp * 100);
       log.maxEn = Math.max(log.maxEn, EN.length);
+      if (i % 3600 === 0) (log.tierAt = log.tierAt || []).push(bladeTier());
       if (i % 600 === 0) { log.kps.push(Math.round((P.kills - lastK) / 10)); lastK = P.kills; log.enAt.push(EN.length); log.knives.push(W.knife ? W.knife.arr.length : 0); }
     }
-    { const R = v2Result(); log.cov = Math.round(R.cov * 100); log.star = R.star; log.mult = R.mult; log.maxStreak = V2.maxStreak; log.honks = V2.honks; log.hornHit = V2.hornHit; log.home = V2.home; log.calls = V2.calls.length; log.maxTier = V2.maxTier; log.bossKills = V2.bossKills; log.temper = V2.temper; log.picked = V2.picked; log.btier = bladeTier(); }
+    { const R = v2Result(); log.cov = Math.round(R.cov * 100); log.star = R.star; log.mult = R.mult; log.maxStreak = V2.maxStreak; log.honks = V2.honks; log.hornHit = V2.hornHit; log.home = V2.home; log.calls = V2.calls.length; log.maxTier = V2.maxTier; log.bossKills = V2.bossKills; log.ults = V2.ultN; log.blocks = V2.blocks; log.bladeKills = V2.bladeKills; log.picked = V2.picked; log.temper = V2.temper; log.picked = V2.picked; log.btier = bladeTier(); }
     log.t = G.t; log.state = G.state; log.won = !!G.won; log.kills = P.kills; log.level = P.lv; log.sk = [...P.sk.entries()]; log.coins = P.coins; log.pellets = P.pellets;
     log.dmgBy = P.dmgBy; log.deathT = G.state === 'result' && !G.won ? G.t : null;
     return log;
