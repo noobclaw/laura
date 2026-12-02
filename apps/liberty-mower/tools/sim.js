@@ -43,6 +43,7 @@ window.SIM = {
         if (G.state === 'box') { const d = boxReward(G.boxLv); const got = d.idx.map(i => d.items[i]); for (const it of got) selectSkill(it.id, it.c); if (d.evo) { evolve(d.evo); log.evos = (log.evos || []).concat([[Math.round(G.t), d.evo]]); } log.boxes.push([Math.round(G.t), G.boxLv, got.map(x => x.id)]); G.state = 'play'; }
         if (G.state === 'revive') { log.revives++; log.deaths.push(G.t); reviveAccept(); }
         if (G.state === 'nuke') log.nukes++;
+        if (G.state === 'path' || V2.pathPend) { pathPick(Math.floor(Math.random() * 3)); log.paths = (log.paths || 0) + 1; }
         if (G.state === 'retreat') { const go = o.home === 'always' || (o.home !== 'never' && P.hp / P.maxHp < .5) || (o.maxStage && V2.seg >= o.maxStage); log.retreats = (log.retreats || []).concat([[Math.round(G.t), go ? 'home' : 'stay', Math.round(coverage() * 100)]]); retreatChoose(go); if (G.state === 'result') break; }
         if (G.state === 'result') break;
       }

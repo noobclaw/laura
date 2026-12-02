@@ -298,6 +298,11 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   <div class="loot" id="rtLoot"></div>
   <div class="menu"><button class="big gold" id="btnStay">打下一關<small id="rtStayS"></small></button><button class="big blue" id="btnHome">回家吃披薩<small id="rtHomeS"></small></button></div>
 </div>
+<div id="pathov" class="ov hidden">
+  <div class="say" style="background:#fff;color:#1a1a2a;border-radius:18px;padding:12px 16px;font-weight:900;font-size:18px;max-width:340px;margin:10px 0 6px;box-shadow:0 6px 0 rgba(0,0,0,.35)">過關！選一條升級路線</div>
+  <div id="pathNext" style="font-weight:900;font-size:14px;color:var(--gold);margin:6px 0 12px;text-align:center;line-height:1.5;max-width:340px"></div>
+  <div id="pathBtns" style="display:flex;flex-direction:column;gap:10px;width:min(360px,100%)"></div>
+</div>
 <div id="partov" class="ov hidden">
   <div class="pc" id="partCard"><div class="pq" id="pQ"></div><h3 id="pN"></h3><div class="pv" id="pV"></div><div class="pd" id="pD"></div></div>
   <div id="partlog" class="hidden"></div>
@@ -312,6 +317,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   <div id="heroList"></div>
   <h3>割草機升級（永久）</h3>
   <div id="mowList" style="display:flex;flex-direction:column;gap:8px;width:min(360px,100%)"></div>
+  <h3>任務（領完升一級，獎勵變多）</h3>
+  <div id="questList" style="display:flex;flex-direction:column;gap:8px;width:min(360px,100%)"></div>
   <div class="menu" style="margin-top:14px"><button class="big" id="heroClose">回車庫</button></div>
 </div>
 <div id="bosswarn" class="hidden"><b>⚠ WARNING ⚠</b><span id="bwName"></span> 來了！</div>

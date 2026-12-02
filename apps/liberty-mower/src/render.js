@@ -134,7 +134,7 @@ const CHUNK = new IM((() => { const m = new MB(); m.mat([1, 1, 1], .4).rbox(3, 3
 const SKIN = { weed: 'm_weed', puff: 'm_puff', gnome: 'm_gnome', brute: 'm_trap', thorn: 'thorn', spitter: 'spitter' };
 
 // ---------- 地面：程式生成草地 + 割草紀錄貼圖 ----------
-const MOWN = 384, MOWS = 3840; // v2：512×512 格覆蓋 4608 畫面單位（= 一塊草坪 12288 原版單位），四方循環，和覆蓋率同一塊地
+const MOWN = 512, MOWS = 6144; // v2：512×512 格覆蓋 4608 畫面單位（= 一塊草坪 12288 原版單位），四方循環，和覆蓋率同一塊地
 const mowData = new Uint8Array(MOWN * MOWN), mowTex = new THREE.DataTexture(mowData, MOWN, MOWN, THREE.RedFormat, THREE.UnsignedByteType);
 mowTex.wrapS = mowTex.wrapT = THREE.RepeatWrapping; mowTex.magFilter = mowTex.minFilter = THREE.LinearFilter; mowTex.needsUpdate = true;
 let mowDirty = false, regrowT = 0;
@@ -329,7 +329,7 @@ export function onHitFx(e) { if (hitBudget-- <= 0) return; burst(PSY.hit, e.x * 
 function fxEvent(f) {
   const px = P ? P.x * U : 0, py = P ? P.y * U : 0;
   switch (f.k) {
-    case 'spark': { const x = f.x * U, y = f.y * U; burst(PSY.spark, x, 22, -y, 12, [1, .85, .45]); RINGS.push({ x, y, r0: 6, r1: 70, life: .3, m: .3, col: [1, .9, .6] }); debris(x, 20, -y, 1, [.55, .3, .7], 220, .8); { const tn = performance.now() / 1000; if (tn - lastSpark > .4) { lastSpark = tn; chromaK = Math.max(chromaK, .2); G.trauma = Math.min(.5, G.trauma + .08); } } if (0) { chromaK = Math.max(chromaK, .2); G.trauma = Math.min(.5, G.trauma + .08); } break; }
+    case 'spark': { const x = f.x * U, y = f.y * U; burst(PSY.spark, x, 22, -y, 12, [1, .85, .45]); RINGS.push({ x, y, r0: 6, r1: 70, life: .3, m: .3, col: [1, .9, .6] }); debris(x, 20, -y, 1, [.55, .3, .7], 220, .8); { const tn = performance.now() / 1000; if (0) { lastSpark = tn; } } if (0) { chromaK = Math.max(chromaK, .2); G.trauma = Math.min(.5, G.trauma + .08); } break; }
     case 'pot': { const x = f.x * U, y = f.y * U; burst(PSY.smoke, x, 14, -y, 6, [.5, .52, .56]); debris(x, 16, -y, 6, [.5, .55, .62], 170, 1.2); RINGS.push({ x, y, r0: 6, r1: 60, life: .3, m: .3, col: [1, .9, .6] }); break; }
     case 'lvup': RINGS.push({ x: px, y: py, r0: 10, r1: 170, life: .6, m: .6, col: [.5, .85, 1] }); burst(PSY.rise, px, 4, -py, 40, [.6, .9, 1]); shock.position.set(px, 10, -py); shock.explode(); zoomPunch = .06; break;
     case 'heal': RINGS.push({ x: px, y: py, r0: 10, r1: 90, life: .5, m: .5, col: [.4, 1, .5] }); burst(PSY.rise, px, 4, -py, 24, [.4, 1, .5]); break;
@@ -417,7 +417,7 @@ function drawEnemy(e, t, dying) {
   if (gold && !e.boss) { HALO.flat(x, 1.5, -y, rr * 4, t, .9, .7, .25); LT(x, y, 40, 260, 0xffc84a, 1.6); }
   if (e.elite || e.mini) HALO.flat(x, 1.5, -y, rr * 5.5, t, ...(e.mini ? [.9, .5, .1] : e.kn.length ? [.6, .25, .8] : [.9, .2, .1]));
   if (e.kn.length) { const B = EBLADE[e.kb] || EBLADE.thorn, spin = e.spinT > 0, off = (e.koff || OCOL.eknife.off) * (spin && !e.elite ? 1.6 : 1), len = e.klen || OCOL.eknife.len, hero = B.m !== 'eblade', r0 = hero ? 0 : (off - len / 2) * U, ks = hero ? (off + len / 2) * U / 170 : len / OCOL.eknife.len;
-    for (const q of e.kn) { const a = (q.ring ? q.a - e.ka * .7 : q.a + e.ka) * Math.PI / 180, kq = q.ring ? (e.koff2 + e.klen2 / 2) * U / 170 : ks; if (q.ring) GlowIM_ring(x, y, a, e, t); MD[B.m].add(x + Math.cos(a) * r0, e.boss ? (q.ring ? 30 : 46) : 22, -(y + Math.sin(a) * r0), a, kq * (spin ? 1.2 : 1), spin ? .3 : e.kcd > .1 ? .2 : 0, 1, hero ? 1.5 : 1, 1, 0, 0, B.m === 'eblade' && e.et ? e.et.c : e.boss ? [.5, .32, .34] : null); }
+    for (const q of e.kn) { const a = (q.ring ? q.a - e.ka * .7 : q.a + e.ka) * Math.PI / 180, kq = q.ring ? (e.koff2 + e.klen2 / 2) * U / 170 : ks; if (q.ring) GlowIM_ring(x, y, a, e, t); MD[e.kbm || B.m].add(x + Math.cos(a) * r0, e.boss ? (q.ring ? 30 : 46) : 22, -(y + Math.sin(a) * r0), a, kq * (spin ? 1.2 : 1), spin ? .3 : e.kcd > .1 ? .2 : 0, 1, hero ? 1.5 : 1, 1, 0, 0, B.m === 'eblade' && e.et ? e.et.c : e.boss ? [1, .82, .78] : null); if (q.ring && e.boss) SWOOSH.flat(x, 28, -y, (e.koff2 + e.klen2 / 2) * U * 2.05, -a - .55, .5, .12, .1); }
     if (e.elite) LT(x, y, 50, 260, 0xb05cff, 1.2); }
 }
 function drawEnemies(t) {
@@ -532,6 +532,7 @@ function drawPickups(t) {
     const x = p.x * U, y = p.y * U, k = Math.min(1, p.t / .5), hop = p.act ? 0 : Math.sin(k * Math.PI) * 34;
     const m = MD[DTM[p.k]]; const sc = p.k === 3 ? 1.4 : p.k === 2 ? 1.1 : p.k === 1 ? .8 : p.k === 6 ? .9 : 1.1;
     if (p.spd) { const bob = Math.sin(t * 4 + p.x) * 4; HALO.flat(x, 20 + bob, -y, 80, 0, .1, .5, .7); RINGG.flat(x, 22 + bob, -y, 64, t * 3, .3, 1.2, 1.8); STARG.flat(x, 24 + bob, -y, 44, t * 2, 1.6, 1.6, .5); continue; }
+    if (p.tt) { const bob = Math.sin(t * 3 + p.x) * 5, c = BLADE_TIER[p.tt][1] || [1, 1, 1]; MD['blade' + p.tt].add(x, 26 + bob, -y, t * 2.2, .34, .15); HALO.flat(x, 22 + bob, -y, 150, 0, c[0] * .25, c[1] * .25, c[2] * .25); RINGG.flat(x, 24 + bob, -y, 112, t * 2, 1.1, .85, .25); RINGG.flat(x, 25 + bob, -y, 84, -t * 3, c[0] * .6, c[1] * .6, c[2] * .6); STARG.flat(x, 40 + bob, -y, 40, t * 4, 1.2, 1, .4); continue; }
     if (p.k === 8 && p.bub) { const B = EBLADE[p.eb] || EBLADE.thorn, bc = { rust: [1, .6, .3], bone: [1, 1, .85], thorn: [.8, .4, 1], ember: [1, .5, .15], ice: [.5, .9, 1], venom: [.5, 1, .35], obs: [.8, .4, 1] }[p.eb] || [.5, 1, .6], bob = Math.sin(t * 3 + p.x) * 4, R = 44 + Math.min(20, (p.bn || 1) * 3) + Math.sin(t * 5 + p.y) * 2;
       MD[B.m].add(x - 16, 18 + hop + bob, -y, t * 1.2 + p.x, .42, .1); HALO.flat(x, 24 + hop + bob, -y, R * 2.1, 0, bc[0] * .22, bc[1] * .22, bc[2] * .22); RINGG.flat(x, 26 + hop + bob, -y, R * 2, 0, bc[0] * .55 + .1, bc[1] * .55 + .1, bc[2] * .55 + .1); STARG.flat(x - R * .38, 30 + hop + bob, -y - R * .38, 12, .6, .7, .7, .7); continue; }
     if (p.k === 8) { if (!p.el) p.el = 1 + Math.floor(Math.random() * 3); const E = BLADE_EL[p.el], c = E[2]; MD['blade' + [0, 3, 6, 2][p.el]].add(x, 12 + hop + Math.sin(t * 4 + p.x) * 3, -y, t * 3 + p.x, .5, .2, 1, 1.5, 1, 0, 0, p.el === 3 ? null : c); HALO.flat(x, 1.5, -y, 70, t * 2, c[0] * .35, c[1] * .35, c[2] * .35); STARG.flat(x, 30, -y, 26 + 10 * Math.sin(t * 6 + p.x), t, c[0] * .6, c[1] * .6, c[2] * .6); continue; }
@@ -565,11 +566,11 @@ function miniMap(cw, ch) { const S = 96, x0 = 10, y0 = 198, N = 64, now = perfor
   C2.save(); C2.imageSmoothingEnabled = false; C2.fillStyle = '#0a0f1e'; C2.beginPath(); C2.roundRect(x0 - 4, y0 - 4, S + 8, S + 24, 8); C2.fill(); C2.drawImage(MMC, x0, y0, S, S);
   let n = 0; for (const e of EN) { if (!e.alive) continue; const big = e.boss || e.mini || e.elite || e.capt; if (!big && (n++ % 3)) continue; const [mx, my] = mp(e.x, e.y), s = e.boss ? 8 : e.mini ? 6 : e.elite || e.capt ? 4 : 2; C2.fillStyle = e.boss ? '#ff1030' : e.mini ? '#ff9a1a' : e.elite ? '#c78bff' : e.capt ? '#ff5ac0' : '#e05050'; C2.fillRect(mx - s / 2, my - s / 2, s, s); }
   C2.fillStyle = '#ffe36a'; for (const p of PK) if (p.spd) { const [mx, my] = mp(p.x, p.y); C2.fillRect(mx - 1.5, my - 1.5, 3, 3); }
-  C2.fillStyle = '#6ff0ff'; for (const p of PK) if (p.k === 8) { const [mx, my] = mp(p.x, p.y); C2.fillRect(mx - 1.5, my - 1.5, 3, 3); }
+  for (const p of PK) if (p.k === 8) { const [mx, my] = mp(p.x, p.y); C2.fillStyle = p.tt ? '#ff9a1a' : '#6ff0ff'; const s = p.tt ? 5 : 3; C2.fillRect(mx - s / 2, my - s / 2, s, s); }
   if (V2.altar && !V2.boss) { const [mx, my] = mp(V2.altar.x, V2.altar.y), b = 5 + Math.sin(now * 8) * 2; C2.fillStyle = '#ffd24a'; C2.strokeStyle = '#ff2030'; C2.lineWidth = 2; C2.beginPath(); C2.moveTo(mx, my - b); C2.lineTo(mx + b, my); C2.lineTo(mx, my + b); C2.lineTo(mx - b, my); C2.closePath(); C2.fill(); C2.stroke(); }
   { const [mx, my] = mp(P.x, P.y); C2.fillStyle = '#ffffff'; C2.strokeStyle = '#1557ff'; C2.lineWidth = 2; C2.beginPath(); C2.arc(mx, my, 4, 0, 6.2832); C2.fill(); C2.stroke(); }
   C2.strokeStyle = 'rgba(255,255,255,.75)'; C2.lineWidth = 1.5; C2.strokeRect(x0, y0, S, S);
-  const c = coverage(), txt = V2.boss ? '首領戰' : V2.altar ? '◆ 首領在這' : c < MINI_COV ? `割到 ${Math.round(MINI_COV * 100)}% 出小首領` : `割到 ${Math.round(STAGE_COV * 100)}% 出首領`; C2.font = '900 10px "Noto Sans TC", sans-serif'; C2.textAlign = 'center'; C2.textBaseline = 'middle'; C2.fillStyle = V2.altar ? '#ffd24a' : '#cfe0ff'; C2.fillText(txt, x0 + S / 2, y0 + S + 10);
+  const c = coverage(), txt = V2.boss ? '首領戰' : V2.altar ? '◆ 首領在這' : c < MINI_COV ? `進度 50% 出小首領` : `進度 100% 出首領`; C2.font = '900 10px "Noto Sans TC", sans-serif'; C2.textAlign = 'center'; C2.textBaseline = 'middle'; C2.fillStyle = V2.altar ? '#ffd24a' : '#cfe0ff'; C2.fillText(txt, x0 + S / 2, y0 + S + 10);
   C2.restore(); }
 function GlowIM_ring(x, y, a, e, t) { const R = (e.koff2 + e.klen2 / 2) * U; STARG.flat(x + Math.cos(a) * R, 34, -(y + Math.sin(a) * R), 34, t * 3, .7, .15, .1); }
 function draw2D() {
@@ -588,7 +589,7 @@ function draw2D() {
   const tag = (txt, sx, sy, col, sz) => { C2.font = `900 ${sz || 13}px "Noto Sans TC", sans-serif`; C2.lineWidth = 4; C2.strokeStyle = 'rgba(5,6,20,.92)'; C2.strokeText(txt, sx, sy); C2.fillStyle = col; C2.fillText(txt, sx, sy); };
   // 刀片數量：只顯示數字，純色底；增加變綠放大、減少變紅放大
   const badge = (o, n, sx, sy, bg, sz) => { if (o._bn === undefined) { o._bn = n; o._bp = 0; o._bd = 0; } if (n !== o._bn) { o._bd = n - o._bn; o._bn = n; o._bp = 1; } const p = o._bp; o._bp = Math.max(0, p - .045);
-    C2.save(); C2.translate(sx, sy); C2.scale(1 + p * .6, 1 + p * .6); C2.font = `900 ${sz}px "Noto Sans TC", sans-serif`; C2.textAlign = 'center'; C2.textBaseline = 'middle'; const txt = '' + n, ic = sz * 1.05, w = C2.measureText(txt).width + sz * .9 + ic, h = sz * 1.4;
+    C2.save(); C2.translate(sx, sy); C2.scale(1 + p * .22, 1 + p * .22); C2.font = `900 ${sz}px "Noto Sans TC", sans-serif`; C2.textAlign = 'center'; C2.textBaseline = 'middle'; const txt = '' + n, ic = sz * 1.05, w = C2.measureText(txt).width + sz * .9 + ic, h = sz * 1.4;
     C2.fillStyle = p > 0 ? (o._bd > 0 ? '#12a840' : '#e0182a') : bg; C2.beginPath(); C2.roundRect(-w / 2, -h / 2, w, h, h / 2); C2.fill(); C2.lineWidth = 2.5; C2.strokeStyle = '#ffffff'; C2.stroke(); C2.fillStyle = '#ffffff'; C2.fillText(txt, ic / 2, 1);
     { const ix = -w / 2 + sz * .38 + ic / 2, R = ic * .5; C2.beginPath(); C2.moveTo(ix - R * .75, R * .95); C2.quadraticCurveTo(ix + R * .55, R * .45, ix + R * .8, -R * 1.05); C2.quadraticCurveTo(ix - R * .05, R * .05, ix - R * .95, R * .6); C2.closePath(); C2.fillRect(ix - R * 1.05, R * .42, R * .62, R * .2); C2.fillStyle = '#ffffff'; C2.fill(); C2.lineWidth = 1; C2.strokeStyle = 'rgba(5,6,20,.55)'; C2.stroke(); }
     if (p > 0) { C2.globalAlpha = Math.min(1, p * 1.6); C2.lineWidth = 3; C2.strokeStyle = 'rgba(5,6,20,.9)'; const d = (o._bd > 0 ? '+' : '') + o._bd; C2.strokeText(d, w / 2 + sz, -(1 - p) * 16); C2.fillStyle = o._bd > 0 ? '#7dff7a' : '#ff9a9a'; C2.fillText(d, w / 2 + sz, -(1 - p) * 16); }
@@ -599,7 +600,7 @@ function draw2D() {
     if (e.capt) tag('隊長', sx, sy - 52, '#ff8ad0', 11);
     if (e.ag === false) tag('守著 · 不追', sx, sy + 34, '#9fb6ff', 10);
     if (e.mini) tag(e.et.n, sx, sy - 88, '#ffb060', 12); }
-  if (W.knife) { const [sx, sy] = projO(P.x, P.y, 0); badge(P, bladeTotal(), sx, sy - 92, '#1557ff', 21); }
+  if (W.knife) { const [sx, sy] = projO(P.x, P.y, 0); if (V2.tempT > 0) tag(`限時 ${BLADE_TIER[V2.tempTier][0]} ${Math.ceil(V2.tempT)}s`, sx, sy - 122, '#ffe36a', 13); badge(P, bladeTotal(), sx, sy - 92, '#1557ff', 21); }
   miniMap(cw, ch);
   if (V2.altar && !V2.boss) { const [sx, sy] = projO(V2.altar.x, V2.altar.y, 40), on = sx > 30 && sx < cw - 30 && sy > 110 && sy < ch - 40; if (on) tag(`第 ${stageNo()} 關首領 · 走進來開打`, sx, sy - 40, '#ff6a5a', 14); else { const a = Math.atan2(sy - ch / 2, sx - cw / 2), ex = clamp(sx, 44, cw - 44), ey = clamp(sy, 130, ch - 60); C2.save(); C2.translate(ex, ey); C2.rotate(a); C2.fillStyle = '#ff4a3a'; C2.shadowColor = '#ff4a3a'; C2.shadowBlur = 14; C2.beginPath(); C2.moveTo(24, 0); C2.lineTo(-12, -15); C2.lineTo(-12, 15); C2.fill(); C2.restore(); tag('首領', ex, ey + (ey < ch / 2 ? 26 : -22), '#ff6a5a', 13); } }
   const [px, py] = projO(P.x, P.y, -6); bar(px, py + 12, 66, 6, P.hp / P.maxHp, P.hp / P.maxHp < .3 ? '#ff4a4a' : '#4dff7a');
