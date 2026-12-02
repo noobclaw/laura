@@ -161,3 +161,32 @@ test('web and native builds keep plain storage and no ads', async () => {
   const source = (await readFile(new URL('../src/platform/host.js', import.meta.url), 'utf8')).replace(/^\s*\/\/.*$/gm, '');
   assert.doesNotMatch(source, /\bimport\b|\btap\b|rewarded/i, 'the default host must not pull in any ad code');
 });
+
+test('video-paid packs: progress across days, pack granted at the count, once-only pack not twice', async () => {
+  const { SHOP_PRODUCTS } = await import('../src/shop.js');
+  const { AD_PACK_COST } = await import('../src/ad-rewards.js');
+  const welcome = SHOP_PRODUCTS.find(p => p.id === 'cozy.toolbox.welcome');
+  const helpers = SHOP_PRODUCTS.find(p => p.id === 'cozy.toolbox.helpers');
+  for (const p of SHOP_PRODUCTS) assert.ok(AD_PACK_COST[p.id] > 0, `every shop pack has a video price: ${p.id}`);
+  const journal = new PlayerJournal({ clock: clockAt(Date.UTC(2026, 11, 2)) });
+  const step = (day, product, n) => journal.grantAdPackStep(day, product.id, product.contents, Boolean(product.once), watchId(n));
+  assert.deepEqual(await step('2026-12-02', welcome, 1), { status: 'progress', progress: 1, cost: 3 });
+  assert.equal(await step('2026-12-02', welcome, 1), 'duplicate');
+  assert.deepEqual(await step('2026-12-03', welcome, 2), { status: 'progress', progress: 2, cost: 3 }, 'progress survives a new day');
+  assert.deepEqual(await step('2026-12-03', welcome, 3), { status: 'granted', cost: 3 });
+  const credits = journal.inspect().credits;
+  assert.deepEqual({ sweep: credits.sweep, return: credits.return, scan: credits.scan, rub: credits.rub }, welcome.contents);
+  assert.equal(await step('2026-12-03', welcome, 4), 'owned', 'the welcome pack is once only');
+  assert.equal(journal.adPackStatus(welcome.id).progress, 0);
+  // Daily cap is shared by all packs: 12 shop videos a day.
+  let granted = 0, n = 10;
+  for (let i = 0; i < 20; i++) {
+    const r = await step('2026-12-04', helpers, n++);
+    if (r === 'limit') break;
+    if (r.status === 'granted') granted++;
+  }
+  assert.equal(journal.adStatus('2026-12-04', 'shop').left, 0);
+  assert.equal(granted, 1, '12 videos buy one 10-video helpers pack');
+  assert.equal(journal.adPackStatus(helpers.id).progress, 2);
+  assert.equal(await journal.grantAdPackStep('2026-12-04', 'cozy.unknown', { sweep: 1 }, false, watchId(90)), 'invalid');
+});

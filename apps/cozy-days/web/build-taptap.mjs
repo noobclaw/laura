@@ -97,6 +97,23 @@ try{new PerformanceObserver(list=>list.getEntries().forEach(e=>note(e.name))).ob
 const tick=()=>{const target=ready?100:Math.min(95,Math.max(loaded/total*95,shown+(95-shown)*0.012));shown+=Math.max(0.3,(target-shown)*0.15);if(shown>target)shown=target;const p=Math.floor(shown);bar.style.width=p+'%';text.textContent=label(p);root.setAttribute('aria-valuenow',p);
 if(ready&&p>=100){root.classList.add('done');setTimeout(()=>root.remove(),400);return;}requestAnimationFrame(tick);};
 addEventListener('cozy-ready',()=>{ready=true;});setTimeout(()=>{ready=true;},45000);tick();})();</script>`;
+// Device diagnostics (2026-12-02: review reported "cannot play" on vivo X200 / Honor 400, not reproducible here).
+// Runs before any game code: polyfills what a non-secure WebView may lack, records errors, and if the game has
+// not become ready, shows them on screen with the device facts, so a phone screenshot tells us what broke.
+const diag = `<script>(function(){
+if(window.crypto&&!crypto.randomUUID&&crypto.getRandomValues){crypto.randomUUID=function(){var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;var h=[].map.call(b,function(x){return(x+256).toString(16).slice(1)}).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)};}
+var errs=[],ready=false,shown=false;
+function gl(){try{var c=document.createElement('canvas');return c.getContext('webgl2')?'webgl2':c.getContext('webgl')?'webgl1':'none'}catch(e){return 'error'}}
+function show(){if(shown)return;shown=true;var d=document.createElement('div');d.id='cozy-diag';
+d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:200;max-height:45vh;overflow:auto;background:#fff8e8;color:#5a2b16;border:2px solid #d9663c;border-radius:12px;padding:10px;font:12px/1.4 system-ui,sans-serif;white-space:pre-wrap;word-break:break-all';
+d.textContent='启动遇到问题，请截图发给开发者：\n'+errs.slice(0,6).join('\n')+'\n\n'+navigator.userAgent+'\nGL: '+gl()+' · 屏幕 '+innerWidth+'×'+innerHeight+' @'+devicePixelRatio+' · 内存 '+(navigator.deviceMemory||'?')+'G · '+(isSecureContext?'secure':'insecure')+' · '+location.protocol;
+document.body.appendChild(d);}
+addEventListener('error',function(e){errs.push('错误: '+(e.message||(e.target&&(e.target.src||e.target.href))||'资源加载失败'));setTimeout(show,1500)},true);
+addEventListener('unhandledrejection',function(e){var r=e.reason;errs.push('异步错误: '+(r&&(r.stack||r.message)||r));setTimeout(show,1500)});
+addEventListener('cozy-ready',function(){ready=true});
+setTimeout(function(){if(!ready){errs.push('30 秒内首页未就绪');show()}},30000);
+})();</script>`;
+page = page.replace(/<head>/, `<head>\n${diag}`);
 page = page.replace(/<body([^>]*)>/, `<body$1>\n${loader}`);
 await writeFile(`${OUT}/index.html`, page);
 

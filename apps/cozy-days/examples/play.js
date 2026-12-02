@@ -369,7 +369,7 @@ function pauseDialog() {
       view = 'home';
     })],
     [t('retry'), restartDialog],
-    ...(ads ? [] : [[t('shop'),()=>openShop()]]),
+    ...(ads && !ads.available() ? [] : [[t('shop'),()=>openShop()]]),
     [t('settings'),()=>byId('settings').click()]
   ]);
   modal.classList.add('pause-menu');
@@ -472,7 +472,7 @@ function makeGame() {
   });
   updateGame();
   updateFirstPickGuide();
-  }).catch(error => { scenesModule = null; console.error('3D board failed to load', error); toast(t('loadFailureTitle')); });
+  }).catch(error => { scenesModule = null; console.error('3D board failed to load', error); window.dispatchEvent(new ErrorEvent('error', { message: `3D board: ${error?.message ?? error}` })); toast(t('loadFailureTitle')); });
 }
 
 
@@ -1024,6 +1024,29 @@ function openShop(kind) {
   const box = byId('modal-content');
   const cards = el('div', 'product-list');
   box.append(cards);
+  // TapTap edition: packs are earned with videos instead of money (AD_PACK_COST in src/ad-rewards.js).
+  let watching = false;
+  const redraw = () => { if (modal.open && modal.classList.contains('shop-dialog')) draw(); };
+  const watchForPack = async productId => {
+    if (watching) return;
+    watching = true;
+    redraw();
+    try {
+      await task(async () => {
+        const outcome = await ads.watch();
+        if (outcome === 'rewarded') {
+          const result = await game.adPackStep(productId, crypto.randomUUID());
+          if (result?.status === 'granted') { toast(t('adPackDone')); if (view === 'game') updateGame(); }
+          else if (result?.status === 'progress') toast(t('adPackStep', { n: result.progress, m: result.cost }));
+          else if (result === 'limit') toast(t('adShopNone'));
+        } else if (outcome === 'closed') toast(t('adClosed'));
+        else if (outcome === 'unavailable') toast(t('adUnavailable'));
+      });
+    } finally {
+      watching = false;
+      redraw();
+    }
+  };
   const draw = () => {
     cards.replaceChildren();
     for (const item of (products.length ? products : shopProducts(frontier, undefined, game.inspect().player.receipts ?? []))) {
@@ -1041,6 +1064,20 @@ function openShop(kind) {
         items.append(row);
       }
       card.append(items);
+      if (ads) {
+        const status = game.adPackStatus(item.id),
+          meter = el('div', 'ad-pack-meter'),
+          fill = el('i');
+        fill.style.width = `${Math.round(status.progress / status.cost * 100)}%`;
+        meter.append(fill);
+        card.append(meter);
+        const go = button(t('adPackWatch', { n: status.progress, m: status.cost }), () => watchForPack(item.id), 'primary');
+        go.dataset.product = item.id;
+        go.disabled = watching || !ads.available() || status.left < 1;
+        card.append(go);
+        cards.append(card);
+        continue;
+      }
       const buy = button(offer.displayPrice ?? t(native.available() ? 'priceLoading' : 'purchaseUnavailable'), async () => {
         if (buying) return;
         buying = true;
@@ -1061,13 +1098,14 @@ function openShop(kind) {
     }
   };
   draw();
-  box.append(el('p', 'settings-note', t(native.available() ? 'shopStore' : 'shopOffline')));
+  box.append(el('p', 'settings-note', ads ? t('shopAdInfo', { n: game.adPackStatus(SHOP_PRODUCTS[0].id).left }) : t(native.available() ? 'shopStore' : 'shopOffline')));
   if (native.available()) loadStorefront().then(() => { if (modal.open && modal.classList.contains('shop-dialog')) draw(); });
 }
 byId('shop').replaceChildren(icon('sweep'));
 byId('shop').onclick = () => openShop();
-// The TapTap mini-game edition has no in-app purchases (no ISBN), so the supply shop is hidden there.
-if (ads) byId('shop').hidden = true;
+// The TapTap mini-game edition has no in-app purchases (no ISBN): its shop trades videos for packs, and stays
+// hidden while no ad unit is configured.
+if (ads && !ads.available()) byId('shop').hidden = true;
 
 // Rewarded video (TapTap mini-game edition only; `ads` is null in the web preview and the native apps).
 // The player always chooses to watch; the reward is granted only after the video is watched to the end, and the
@@ -1099,9 +1137,10 @@ function energyVideoActions(number, restart) {
 function toolVideoDialog(kind, id) {
   const left = game.adStatus('tool').left;
   if (!ads.available() || !AD_TOOL_KINDS.includes(kind)) return dialog(videoTitle(kind), t('adUnavailable'));
-  if (left < 1) return dialog(videoTitle(kind), t('adNone'));
+  if (left < 1) return dialog(videoTitle(kind), t('adNone'), game.inspect().player.frontier >= 5 ? [[t('adShopLink'), () => openShop(kind)]] : []);
   dialog(videoTitle(kind), t('adToolInfo', { n: left }), [
-    [t('adWatch'), () => watchVideo('tool', kind, () => task(() => applyTool(kind, id))), 'primary']
+    [t('adWatch'), () => watchVideo('tool', kind, () => task(() => applyTool(kind, id))), 'primary'],
+    ...(game.inspect().player.frontier >= 5 ? [[t('adShopLink'), () => openShop(kind)]] : [])
   ]);
 }
 byId('settings').replaceChildren(icon('gear'));
@@ -1293,4 +1332,5 @@ try {
   // The save is untouched here; offer a reload instead of a dead end.
   content.replaceChildren(el('h1', '', t('loadFailureTitle')), el('p', '', t(loadFailureKey(error))), button(t('reload'), () => location.reload(), 'primary'));
   console.error('Preview initialization failed', error);
+  window.dispatchEvent(new ErrorEvent('error', { message: `init: ${error?.stack ?? error?.message ?? error}` }));
 }

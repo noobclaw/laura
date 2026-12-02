@@ -59,7 +59,8 @@ try {
   await page.goto(url);
   await page.waitForSelector('.play-button', { timeout: 30000 });
   check('loaderFinished', await page.waitForSelector('#boot-loader', { state: 'detached', timeout: 20000 }).then(() => true, () => false));
-  check('shopHidden', await page.evaluate(() => document.querySelector('#shop')?.hidden === true));
+  // With an ad unit the shop trades videos for packs, so it is shown.
+  check('shopShownWithAds', await page.evaluate(() => document.querySelector('#shop')?.hidden === false));
   check('liteTier', await page.evaluate(() => document.documentElement.dataset.tier === 'lite'));
   check('noGameCenterTab', await page.evaluate(() => document.querySelectorAll('#navigation button').length === 4));
   check('labLinkHidden', await page.evaluate(() => document.querySelector('#lab-link')?.hidden === true));

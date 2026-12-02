@@ -282,3 +282,6 @@ html[data-motion=off] .reward-received::after{display:none}
 
 /* TapTap H5 light tier: full-screen blurs are the most expensive thing a WebView repaints. */
 html[data-tier=lite] body:before{backdrop-filter:none}html[data-tier=lite] dialog::backdrop{backdrop-filter:none;background:#183e38b0}html[data-tier=lite] .lost-card{backdrop-filter:none}html[data-tier=lite] .scene-motes{display:none}
+/* TapTap edition: video progress toward a supply pack */
+.ad-pack-meter{height:10px;border-radius:6px;background:#00000014;overflow:hidden;margin:4px 0 8px}
+.ad-pack-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2b84b,#ef8a5a);transition:width .3s}
