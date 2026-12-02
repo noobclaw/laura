@@ -164,7 +164,12 @@ async function prepare(number, restart = false) {
   performance.mark('round-stage');
   // Reuse pictures warmed in the background for this same payload (same stage and edition).
   if (assets.get(number)?.payload !== payload) {
-    const pictures = await loadPictures(payload);
+    // A tap that waits on pictures shows how far along they are next to the busy spinner.
+    const app = byId('app');
+    const pictures = await loadPictures(payload, (done, total) => {
+      if (app.getAttribute('aria-busy') === 'true') app.dataset.busyText = `${t('loadingRound')} ${Math.round(done / total * 100)}%`;
+    });
+    delete app.dataset.busyText;
     pictures.payload = payload;
     assets.set(number, pictures);
   }
@@ -1155,6 +1160,21 @@ function toolVideoDialog(kind, id) {
   ]);
 }
 byId('settings').replaceChildren(icon('gear'));
+function loadReport() {
+  const nav = performance.getEntriesByType('navigation')[0];
+  const files = performance.getEntriesByType('resource');
+  const ready = performance.getEntriesByName('cozy-ready-mark')[0]?.startTime;
+  const slow = [...files].sort((a, b) => b.duration - a.duration).slice(0, 6);
+  const mark = name => Math.round(performance.getEntriesByName(name).at(-1)?.startTime ?? -1);
+  return [
+    `origin ${location.protocol}//${location.host}`,
+    `html ${Math.round(nav?.responseEnd ?? -1)}ms · dom ${Math.round(nav?.domContentLoadedEventEnd ?? -1)}ms · ready ${Math.round(ready ?? -1)}ms`,
+    `files ${files.length} · ${Math.round(files.reduce((n, f) => n + (f.transferSize || 0), 0) / 1024)}KB over network`,
+    ...slow.map(f => `${Math.round(f.duration)}ms ${f.name.split('/').slice(-2).join('/').slice(0, 48)}`),
+    `round tap→pictures ${mark('round-pictures') - mark('round-tap')}ms · →frame ${mark('round-frame') - mark('round-tap')}ms`,
+    `${navigator.userAgent.slice(0, 120)}`,
+  ].join('\n');
+}
 function openSettings() {
   dialog(t('settings'), t(IN_APP_SHELL ? 'localDevice' : 'local'));
   modal.dataset.kind = 'settings';
@@ -1201,7 +1221,13 @@ function openSettings() {
     box.append(row);
   }
   // The level sandbox (unlimited test tools) is a web preview aid only; app builds do not ship lab.html (C-17).
-  if (window.COZY_VERSION) box.append(el('p', 'settings-note settings-version', `${t('versionLabel')} ${window.COZY_VERSION}`));
+  if (window.COZY_VERSION) {
+    const version = el('p', 'settings-note settings-version', `${t('versionLabel')} ${window.COZY_VERSION}`);
+    let taps = 0;
+    // Five taps show where loading time goes (for phone screenshots during TapTap self-tests).
+    version.onclick = () => { if (++taps === 5) version.after(el('pre', 'settings-note load-report', loadReport())); };
+    box.append(version);
+  }
   if (!IN_APP_SHELL && platform.kind !== 'taptap') box.append(button(t('lab'), () => task(async () => {
     await game.save();
     location.href = './lab.html';
@@ -1338,6 +1364,13 @@ try {
   if (native.available()) loadStorefront();
   // TapTap mini-game: preload the first rewarded video once the page is laid out.
   ads?.warm();
+  // Ready means the home screen's pictures are decoded, not just requested (bounded so a bad image cannot hold
+  // the loading screen forever).
+  await Promise.race([
+    Promise.all([...document.images].map(image => image.decode?.().catch(() => {}))),
+    new Promise(resolve => setTimeout(resolve, 8000)),
+  ]);
+  performance.mark('cozy-ready-mark');
   window.dispatchEvent(new Event('cozy-ready'));
   // Warm the next round in the background so "Play" answers at once: the 3D module (the slow part to parse on
   // a phone), then the next stage's data and pictures. Started after the home screen has settled, when idle.

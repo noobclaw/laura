@@ -16,6 +16,7 @@ export default {
     shopAdInfo: '動画を最後まで見ると進行度がたまり、満タンでパックを受け取れます。進行度は消えません。今日はあと {n} 本。',
     adShopLink: 'ショップで動画パックを集める',
     versionLabel: 'バージョン',
+    loadingRound: '読み込み中',
   },
   ko: {
     requestHelpVideo: '추가 상자로 세 번째 요청 상자를 열어요. 부족하면 영상을 보고 받을 수 있어요.',
@@ -33,6 +34,7 @@ export default {
     shopAdInfo: '영상을 끝까지 보면 진행도가 쌓이고, 다 채우면 묶음을 받아요. 진행도는 사라지지 않아요. 오늘 {n}개 남음.',
     adShopLink: '상점에서 영상으로 묶음 받기',
     versionLabel: '버전',
+    loadingRound: '여는 중',
   },
   de: {
     requestHelpVideo: 'Mit „Extra-Kiste“ öffnest du eine dritte Wunschkiste. Keine mehr? Sieh ein Video an und erhalte eine.',
@@ -50,6 +52,7 @@ export default {
     shopAdInfo: 'Jedes fertige Video bringt Fortschritt; ist der Balken voll, gibt es das Paket. Der Fortschritt verfällt nicht. Heute noch {n} Videos.',
     adShopLink: 'Paket im Shop sammeln',
     versionLabel: 'Version',
+    loadingRound: 'Wird geöffnet',
   },
   fr: {
     requestHelpVideo: 'Utilisez Boîte en plus pour ouvrir une troisième boîte de demande. Plus aucune ? Regardez une vidéo pour en obtenir une.',
@@ -67,6 +70,7 @@ export default {
     shopAdInfo: 'Chaque vidéo terminée fait avancer la barre ; pleine, elle donne le pack. La progression n’expire pas. Encore {n} vidéos aujourd’hui.',
     adShopLink: 'Gagner un pack en boutique',
     versionLabel: 'Version',
+    loadingRound: 'Ouverture',
   },
   es: {
     requestHelpVideo: 'Usa Caja extra para abrir una tercera caja de pedido. ¿No te quedan? Mira un vídeo para conseguir una.',
@@ -84,6 +88,7 @@ export default {
     shopAdInfo: 'Cada vídeo completo suma progreso; al llenar la barra recibes el paquete. El progreso no caduca. Quedan {n} vídeos hoy.',
     adShopLink: 'Gana un paquete en la tienda',
     versionLabel: 'Versión',
+    loadingRound: 'Abriendo',
   },
   it: {
     requestHelpVideo: 'Usa Scatola extra per aprire una terza scatola di richiesta. Finite? Guarda un video per riceverne una.',
@@ -101,6 +106,7 @@ export default {
     shopAdInfo: 'Ogni video completato fa avanzare la barra; piena, dà il pacchetto. Il progresso non scade. Oggi restano {n} video.',
     adShopLink: 'Ottieni un pacchetto nel negozio',
     versionLabel: 'Versione',
+    loadingRound: 'Apertura',
   },
   'pt-BR': {
     requestHelpVideo: 'Use Caixa extra para abrir uma terceira caixa de pedido. Acabou? Assista a um vídeo para ganhar uma.',
@@ -118,6 +124,7 @@ export default {
     shopAdInfo: 'Cada vídeo completo soma progresso; com a barra cheia, você ganha o pacote. O progresso não expira. Restam {n} vídeos hoje.',
     adShopLink: 'Ganhe um pacote na loja',
     versionLabel: 'Versão',
+    loadingRound: 'Abrindo',
   },
   ar: {
     requestHelpVideo: 'استخدم الصندوق الإضافي لفتح صندوق طلب ثالث. نفد؟ شاهد فيديو لتحصل على واحد.',
@@ -135,5 +142,6 @@ export default {
     shopAdInfo: 'كل فيديو مكتمل يضيف تقدمًا؛ املأ الشريط لتحصل على الحزمة. التقدم لا ينتهي. متبقٍ اليوم {n} فيديو.',
     adShopLink: 'احصل على حزمة من المتجر',
     versionLabel: 'الإصدار',
+    loadingRound: 'جارٍ الفتح',
   },
 };

@@ -8,7 +8,7 @@ on:
       version:
         description: 'TapTap package version (V x.y.z)'
         required: true
-        default: 'V1.0.4'
+        default: 'V1.0.5'
   push:
     branches: [feature/taptap-minigame]
     paths:
@@ -82,13 +82,13 @@ jobs:
           # Optional repository variables; otherwise src/platform/taptap-config.js is used.
           TAPTAP_PORTRAIT_UNIT: ${{ vars.TAPTAP_PORTRAIT_UNIT }}
           TAPTAP_LANDSCAPE_UNIT: ${{ vars.TAPTAP_LANDSCAPE_UNIT }}
-        run: node web/build-taptap.mjs "${{ inputs.version || 'V1.0.4' }}"
+        run: node web/build-taptap.mjs "${{ inputs.version || 'V1.0.5' }}"
 
       # The artifact holds the package folder itself, so the file GitHub downloads
       # (cozy-days-taptap-h5-V1.0.0.zip) has index.html at its root and can be uploaded to TapTap as is.
       - uses: actions/upload-artifact@v4
         with:
-          name: cozy-days-taptap-h5-${{ inputs.version || 'V1.0.4' }}
+          name: cozy-days-taptap-h5-${{ inputs.version || 'V1.0.5' }}
           path: apps/cozy-days/dist/taptap-h5/
           if-no-files-found: error
           compression-level: 9
