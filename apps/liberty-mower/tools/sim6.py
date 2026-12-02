@@ -10,7 +10,7 @@ async def main():
             await pg.add_script_tag(path='sim.js')
             await pg.evaluate("(h)=>{STORE.hero=h; saveStore();}", h)
             await pg.click('#btnStart', force=True); await pg.wait_for_timeout(200)
-            r = await pg.evaluate("()=>{window.NORENDER=1; SIM.run({policy:'smart',dur:540,cont:true,horn:true}); return [V2.hero.id, G.t|0, G.state, V2.seg, (coverage()*100)|0, P.hp|0, P.lv, bladeTotal(), bladeTier(), V2.miniKills, 'bossT '+V2.bossTimes.join(','), V2.boss ? 'boss '+Math.round(V2.boss.hp/V2.boss.maxhp*100)+'%' : !!V2.altar]}")
+            r = await pg.evaluate("()=>{window.NORENDER=1; SIM.run({policy:'smart',dur:540,cont:true,horn:true}); return [V2.hero.id, G.t|0, G.state, V2.seg, (coverage()*100)|0, P.hp|0, P.lv, bladeTotal(), bladeTier(), V2.miniKills, 'bossT '+V2.bossTimes.join(',')+' at '+JSON.stringify(V2.bossAt), V2.boss ? 'boss '+Math.round(V2.boss.hp/V2.boss.maxhp*100)+'%' : !!V2.altar]}")
             print(r, errs[:3]); await pg.close()
         await b.close()
 asyncio.run(main())
