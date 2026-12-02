@@ -285,3 +285,9 @@ html[data-tier=lite] body:before{backdrop-filter:none}html[data-tier=lite] dialo
 /* TapTap edition: video progress toward a supply pack */
 .ad-pack-meter{height:10px;border-radius:6px;background:#00000014;overflow:hidden;margin:4px 0 8px}
 .ad-pack-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2b84b,#ef8a5a);transition:width .3s}
+/* Busy feedback: a tap that has to load (a round's data and pictures, the 3D module) shows a spinner after a
+   short delay instead of looking ignored. */
+#app[aria-busy=true]::after{content:'';position:fixed;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:5px solid rgba(240,138,60,.25);border-top-color:#f08a3c;z-index:90;opacity:0;animation:cozy-busy-in .01s .25s forwards,cozy-spin .8s linear infinite;pointer-events:none}
+@keyframes cozy-busy-in{to{opacity:1}}
+@keyframes cozy-spin{to{transform:rotate(360deg)}}
+.settings-version{opacity:.6;text-align:center}

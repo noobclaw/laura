@@ -18,7 +18,7 @@ import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
-const version = process.argv[2] ?? 'V1.0.3';
+const version = process.argv[2] ?? 'V1.0.4';
 if (!/^V\d+\.\d+\.\d+$/.test(version)) throw new Error(`Version must look like V1.0.0 (TapTap: V x.y.z), got ${version}`);
 const OUT = process.env.TAPTAP_OUT ?? 'dist/taptap-h5/cozy-days';
 const ZIP = `dist/cozy-days-taptap-h5-${version}.zip`;
@@ -113,7 +113,7 @@ addEventListener('unhandledrejection',function(e){var r=e.reason;errs.push('异�
 addEventListener('cozy-ready',function(){ready=true});
 setTimeout(function(){if(!ready){errs.push('30 秒内首页未就绪');show()}},30000);
 })();</script>`;
-page = page.replace(/<head>/, `<head>\n${diag}`);
+page = page.replace(/<head>/, `<head>\n<script>window.COZY_VERSION=${JSON.stringify(version)};</script>\n${diag}`);
 page = page.replace(/<body([^>]*)>/, `<body$1>\n${loader}`);
 await writeFile(`${OUT}/index.html`, page);
 

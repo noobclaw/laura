@@ -59,6 +59,7 @@ try {
   await page.goto(url);
   await page.waitForSelector('.play-button', { timeout: 30000 });
   check('loaderFinished', await page.waitForSelector('#boot-loader', { state: 'detached', timeout: 20000 }).then(() => true, () => false));
+  check('versionInSettings', await page.evaluate(() => /^V\d+\.\d+\.\d+$/.test(window.COZY_VERSION ?? '')));
   // With an ad unit the shop trades videos for packs, so it is shown.
   check('shopShownWithAds', await page.evaluate(() => document.querySelector('#shop')?.hidden === false));
   check('liteTier', await page.evaluate(() => document.documentElement.dataset.tier === 'lite'));

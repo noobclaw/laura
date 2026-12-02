@@ -1190,7 +1190,8 @@ function openSettings() {
     box.append(row);
   }
   // The level sandbox (unlimited test tools) is a web preview aid only; app builds do not ship lab.html (C-17).
-  if (!IN_APP_SHELL) box.append(button(t('lab'), () => task(async () => {
+  if (window.COZY_VERSION) box.append(el('p', 'settings-note settings-version', `${t('versionLabel')} ${window.COZY_VERSION}`));
+  if (!IN_APP_SHELL && platform.kind !== 'taptap') box.append(button(t('lab'), () => task(async () => {
     await game.save();
     location.href = './lab.html';
   })));
@@ -1327,7 +1328,15 @@ try {
   // TapTap mini-game: preload the first rewarded video once the page is laid out.
   ads?.warm();
   window.dispatchEvent(new Event('cozy-ready'));
-  setTimeout(loadScenes, 600);
+  // Warm the next round in the background so "Play" answers at once: the 3D module (the slow part to parse on
+  // a phone), then the next stage's data and pictures. Started after the home screen has settled, when idle.
+  const idle = window.requestIdleCallback ?? (fn => setTimeout(fn, 1));
+  setTimeout(() => idle(() => {
+    loadScenes().then(() => idle(() => {
+      const next = Math.min(160, game.inspect().player.frontier);
+      if (!assets.has(next)) prepare(next).catch(() => {});
+    })).catch(() => {});
+  }, { timeout: 2000 }), 1500);
 } catch (error) {
   // The save is untouched here; offer a reload instead of a dead end.
   content.replaceChildren(el('h1', '', t('loadFailureTitle')), el('p', '', t(loadFailureKey(error))), button(t('reload'), () => location.reload(), 'primary'));

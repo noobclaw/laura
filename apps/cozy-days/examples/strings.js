@@ -10,6 +10,7 @@ export const rows = {
   adGranted: ['奖励已到账，谢谢观看！','獎勵已到帳，謝謝觀看！','Reward added. Thanks for watching!'],
   adClosed: ['视频没有看完，未发放奖励。','影片沒有看完，未發放獎勵。','The video was closed early, so no reward was given.'],
   adUnavailable: ['暂时没有可播放的视频，请稍后再试。','暫時沒有可播放的影片，請稍後再試。','No video is available right now. Please try again later.'],
+  versionLabel: ['版本','版本','Version'],
   adPackWatch: ['看视频领取 {n}/{m}','看影片領取 {n}/{m}','Watch to earn {n}/{m}'],
   adPackStep: ['进度 {n}/{m}，看够就能领取整包','進度 {n}/{m}，看夠就能領取整包','Progress {n}/{m}. Finish the set to get the whole pack.'],
   adPackDone: ['整包道具已到账！','整包道具已到帳！','The whole pack is yours!'],
