@@ -57,9 +57,11 @@ jobs:
           TAPTAP_LANDSCAPE_UNIT: ${{ vars.TAPTAP_LANDSCAPE_UNIT }}
         run: node web/build-taptap.mjs "${{ inputs.version || 'V1.0.0' }}"
 
+      # The artifact holds the package folder itself, so the file GitHub downloads
+      # (cozy-days-taptap-h5-V1.0.0.zip) has index.html at its root and can be uploaded to TapTap as is.
       - uses: actions/upload-artifact@v4
         with:
           name: cozy-days-taptap-h5-${{ inputs.version || 'V1.0.0' }}
-          path: apps/cozy-days/dist/cozy-days-taptap-h5-*.zip
+          path: apps/cozy-days/dist/taptap-h5/
           if-no-files-found: error
-          compression-level: 0
+          compression-level: 9
