@@ -285,12 +285,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   <div class="lvtitle">PAUSED</div>
   <div class="slots" id="pslots" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0 16px"></div>
   <div class="menu"><button class="big" id="btnResume">繼續</button></div>
-  <h3 class="ph">外送菜單 <span class="shc" style="display:inline-flex;font-size:16px;margin:0 0 0 8px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd24a" stroke="#8a5a00" stroke-width="2"/></svg><span id="pMenuCoin">0</span></span></h3>
+  <h3 class="ph">商店（用這一局撿到的金幣） <span class="shc" style="display:inline-flex;font-size:16px;margin:0 0 0 8px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd24a" stroke="#8a5a00" stroke-width="2"/></svg><span id="pMenuCoin">0</span></span></h3>
   <div id="pMenu"></div>
   <h3 class="ph">升級指南</h3>
   <div id="pGuide"></div>
   <div class="menu" style="margin-top:12px"><button class="big blue" id="btnQuit">收工結算<small>帶走目前全部獎勵</small></button></div>
 </div>
+<button id="shopBtn" class="hidden" style="position:fixed;right:12px;top:calc(58px + env(safe-area-inset-top));z-index:6;padding:7px 14px;border-radius:14px;font:900 15px 'Noto Sans TC',sans-serif;color:#3a2500;background:linear-gradient(180deg,#ffe98a,#ffb81a);box-shadow:0 4px 0 #9a6a00">商店</button>
 <button id="sos" class="hidden"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z" fill="#ff3b4e" stroke="#fff" stroke-width="1.5"/></svg><b>買烤火雞</b><small id="sosT">150 金幣</small></button>
 <div id="retreatov" class="ov hidden">
   <div class="pz">🍕</div>
