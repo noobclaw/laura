@@ -335,6 +335,8 @@ function fxEvent(f) {
     case 'heal': RINGS.push({ x: px, y: py, r0: 10, r1: 90, life: .5, m: .5, col: [.4, 1, .5] }); burst(PSY.rise, px, 4, -py, 24, [.4, 1, .5]); break;
     case 'magnet': RINGS.push({ x: px, y: py, r0: 10, r1: 420, life: .6, m: .6, col: [.25, .45, .8] }); break;
     case 'newlawn': clearMow(); break;
+    case 'blink': { const x = f.x * U, y = f.y * U; RINGS.push({ x, y, r0: 10, r1: 150, life: .3, m: .3, col: [.5, .9, 2] }); burst(PSY.spark, x, 26, -y, 22, [.6, .9, 1]); LT(f.x, f.y, 60, 380, 0x66aaff, 2.4); break; }
+    case 'aggro': { const x = f.x * U, y = f.y * U; RINGS.push({ x, y, r0: 20, r1: 130, life: .35, m: .35, col: [2, .4, .3] }); break; }
     case 'pickblade': RINGS.push({ x: px, y: py, r0: 10, r1: 160, life: .35, m: .35, col: [1, .9, .9] }); burst(PSY.spark, px, 20, -py, 12, [1, 1, 1]); break;
     case 'die': chromaK = 1; G.trauma = 1; break;
     case 'zap': { const x = f.x * U, y = f.y * U; burst(PSY.zap, x, 8, -y, 60, [.75, .9, 1]); burst(PSY.spark, x, 14, -y, 26, [1, 1, .7]); debris(x, 12, -y, 4, [.3, .3, .35], 260, 1); STARG.flat(x, 30, -y, 260, 0, 1.4, 1.6, 2.2); RINGS.push({ x, y, r0: 8, r1: f.r * U * 2.2, life: .5, m: .5, col: [1, 1, 1.4] }); shock.position.set(x, 10, -y); shock.explode(); G.flash = [.8, .9, 1, .16]; G.trauma = Math.min(1, G.trauma + .16); RINGS.push({ x, y, r0: 8, r1: f.r * U * 1.3, life: .35, m: .35, col: [.7, .85, 1] }); G.trauma = Math.min(1, G.trauma + .08); break; }
@@ -399,7 +401,8 @@ function drawEnemy(e, t, dying) {
   const sq = 1 + (e.sq > 0 ? e.sq * .25 : 0), bob = Math.abs(Math.sin(e.t * 9 + e.uid)) * 3;
   let tint = s[1]; const gold = e.D.drop[0] && e.D.drop[0].i === 1012;
   if (gold) tint = [1.6, 1.25, .45];
-  if (e.mini) tint = e.et.c;
+  if (e.trait) tint = e.trait === 'pois' ? [.5, 1.9, .4] : e.trait === 'boom' ? [2.2, .5, .3] : [2, 1.8, .4];
+  if (e.mini || e.capt) tint = e.et.c; else if (e.rank === 2) tint = [1.5, 1.15, .75];
   if (e.boss) { MD.crown.add(x, e.vs * ({ b0: 92, b1: 68, b2: 70, b3: 114, b4: 92, b5: 94, b6: 80, b7: 92 }[e.bmesh] || 90) + 10 + Math.sin(t * 3) * 4, -y, t * 1.5, e.vs * .55); tint = e.ch === 1 || e.ch === 3 ? [2.2, .5, .4] : e.btint; HALO.flat(x, 2, -y, e.r * U * 2.6, t, .35, .07, .05); LT(x, y, 80, 420, 0xff5040, 1.6); }
   if (e.burn > 0 && !dying) { tint = [2.2, .7, .15]; burst(PSY.rise, x + rnd(-8, 8), 16, -y, 1, Math.random() < .5 ? [1, .4, .05] : [1, .8, .2]); if (Math.random() < .1) burst(PSY.smoke, x, 34, -y, 1, [.2, .18, .18]); HALO.flat(x, 2, -y, rr * 4.5, t * 4, .7, .25, .03); }
   if (e.frz > 0) { e.frz -= .016; tint = [.5, 1.2, 1.9]; } else if (e.stun > 0) { const b = tint || [1, 1, 1]; tint = [b[0] * .6 + .7, b[1] * .6 + .6, b[2] * .6 + .15]; }
@@ -474,7 +477,9 @@ function drawWeapons(t) {
   // 首領祭壇：光柱加光圈
   if (V2.altar) { const x = V2.altar.x * U, y = V2.altar.y * U, pu = .7 + .3 * Math.sin(t * 5); _m.compose(_v.set(x, 300, -y), _q.identity(), _s3.set(26, 600, 26)); PILLAR.set(_m, .9 * pu, .15 * pu, .1 * pu); RINGG.flat(x, 3, -y, 170 + 20 * Math.sin(t * 4), 0, 1.2, .25, .15); HALO.flat(x, 2, -y, 260, t, .6, .12, .08); STARG.flat(x, 60, -y, 120, t * 2, 1.4, .4, .3); LT(x, y, 80, 600, 0xff4030, 3); if (Math.random() < .4) burst(PSY.rise, x + rnd(-40, 40), 4, -y + rnd(-40, 40), 1, [1, .3, .2]); }
   // 敵人的子彈、跳砸落點
-  for (const s of V2.shots) { const x = s.x * U, y = s.y * U; HALO.flat(x, 18, -y, 34, t * 9, 1.6, .25, .2); STARG.flat(x, 18, -y, 46, t * 6, 1.4, .5, .3); }
+  for (const s of V2.shots) { const x = s.x * U, y = s.y * U; if (s.slow) { HALO.flat(x, 18, -y, 34, t * 9, .3, .8, 1.8); STARG.flat(x, 18, -y, 46, t * 6, .5, .9, 1.6); } else { HALO.flat(x, 18, -y, 34, t * 9, 1.6, .25, .2); STARG.flat(x, 18, -y, 46, t * 6, 1.4, .5, .3); } }
+  for (const p of V2.pools || []) { const x = p.x * U, y = p.y * U, k = Math.min(1, (p.t0 - p.t) / .6) * Math.min(1, p.t / .5), R = p.r * U * 2; HALO.flat(x, 2.5, -y, R * 1.1, t * .3, .12 * k, .5 * k, .08 * k); RINGG.flat(x, 3, -y, R * k, t * .5, .35, 1.3, .25); if (Math.random() < .2) burst(PSY.rise, x + rnd(-p.r, p.r) * U * .7, 6, -y + rnd(-p.r, p.r) * U * .7, 1, [.4, 1, .25]); }
+  if (V2.slowT > 0) HALO.flat(P.x * U, 3, -P.y * U, 110, t * 2, .15, .7, .15);
   for (const s of V2.slams) { const x = s.x * U, y = s.y * U, k = 1 - s.t / s.t0; RINGG.flat(x, 3, -y, s.r * U * 2, 0, 1.4, .2, .15); RINGG.flat(x, 3, -y, s.r * U * 2 * k, 0, 1.6, .5, .2); HALO.flat(x, 2, -y, s.r * U * 2 * k, 0, .5 * k, .08, .05); }
   for (const s of V2.stars) { const x = s.x * U, y = s.y * U, c = [[1.4, .3, .35], [1.4, 1.4, 1.4], [.4, .6, 1.5]][s.c % 3]; STARG.flat(x, 22, -y, 110, t * 9, c[0], c[1], c[2]); HALO.flat(x, 20, -y, 60, t * 9, c[0] * .5, c[1] * .5, c[2] * .5); burst(PSY.trail, x, 20, -y, 2, c); LT(x, y, 30, 200, 0xffffff, 1.2); }
   if (K && K.arr.length) { RINGG.flat(px, 2.5, -py, 300, 0, .05, .08, .13); LT(px, py, 26, 300, 0xbfe0ff, .9); }
@@ -553,7 +558,7 @@ function miniMap(cw, ch) { const S = 96, x0 = 10, y0 = 198, N = 64, now = perfor
   if (now - mmT > .35) { mmT = now; const d = MMI.data, k = COVN / N; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const v = V2.cov[(COVN - 1 - Math.floor(j * k)) * COVN + Math.floor(i * k)], o = (j * N + i) * 4; d[o] = v ? 170 : 24; d[o + 1] = v ? 235 : 78; d[o + 2] = v ? 120 : 34; d[o + 3] = 240; } MMX.putImageData(MMI, 0, 0); }
   const mp = (x, y) => [x0 + ((x % COVS + COVS) % COVS) / COVS * S, y0 + (1 - ((y % COVS + COVS) % COVS) / COVS) * S];
   C2.save(); C2.imageSmoothingEnabled = false; C2.fillStyle = '#0a0f1e'; C2.beginPath(); C2.roundRect(x0 - 4, y0 - 4, S + 8, S + 24, 8); C2.fill(); C2.drawImage(MMC, x0, y0, S, S);
-  let n = 0; for (const e of EN) { if (!e.alive) continue; const big = e.boss || e.mini || e.elite; if (!big && (n++ % 3)) continue; const [mx, my] = mp(e.x, e.y), s = e.boss ? 8 : e.mini ? 6 : e.elite ? 4 : 2; C2.fillStyle = e.boss ? '#ff1030' : e.mini ? '#ff9a1a' : e.elite ? '#c78bff' : '#e05050'; C2.fillRect(mx - s / 2, my - s / 2, s, s); }
+  let n = 0; for (const e of EN) { if (!e.alive) continue; const big = e.boss || e.mini || e.elite || e.capt; if (!big && (n++ % 3)) continue; const [mx, my] = mp(e.x, e.y), s = e.boss ? 8 : e.mini ? 6 : e.elite || e.capt ? 4 : 2; C2.fillStyle = e.boss ? '#ff1030' : e.mini ? '#ff9a1a' : e.elite ? '#c78bff' : e.capt ? '#ff5ac0' : '#e05050'; C2.fillRect(mx - s / 2, my - s / 2, s, s); }
   C2.fillStyle = '#6ff0ff'; for (const p of PK) if (p.k === 8) { const [mx, my] = mp(p.x, p.y); C2.fillRect(mx - 1.5, my - 1.5, 3, 3); }
   if (V2.altar && !V2.boss) { const [mx, my] = mp(V2.altar.x, V2.altar.y), b = 5 + Math.sin(now * 8) * 2; C2.fillStyle = '#ffd24a'; C2.strokeStyle = '#ff2030'; C2.lineWidth = 2; C2.beginPath(); C2.moveTo(mx, my - b); C2.lineTo(mx + b, my); C2.lineTo(mx, my + b); C2.lineTo(mx - b, my); C2.closePath(); C2.fill(); C2.stroke(); }
   { const [mx, my] = mp(P.x, P.y); C2.fillStyle = '#ffffff'; C2.strokeStyle = '#1557ff'; C2.lineWidth = 2; C2.beginPath(); C2.arc(mx, my, 4, 0, 6.2832); C2.fill(); C2.stroke(); }
@@ -582,7 +587,9 @@ function draw2D() {
     C2.restore(); };
   for (const e of EN) { if (!e.alive || e._kn === undefined && !e.boss) continue; const tot = e.kn.length + (e.kres || 0); if (!tot && !e.elite) continue; const [sx, sy] = projO(e.x, e.y, e.boss ? 60 : 80); if (sx < -50 || sx > cw + 50 || sy < -50 || sy > ch + 50) continue;
     if (!tot) { tag('刀碎了！', sx, sy - 12, '#7dff7a', 12); continue; }
-    badge(e, tot, sx, sy - (e.boss ? 150 : e.mini ? 64 : e.elite ? 48 : 30), e.boss ? '#b00020' : e.mini ? '#d65a00' : e.elite ? '#7a2bd6' : '#8a3324', e.boss ? 22 : e.mini ? 17 : e.elite ? 14 : 12);
+    badge(e, tot, sx, sy - (e.boss ? 150 : e.mini ? 64 : e.elite ? 48 : 30), e.boss ? '#b00020' : e.mini ? '#d65a00' : e.elite ? '#7a2bd6' : e.capt ? '#c4007a' : e.rank === 2 ? '#a87400' : '#6b4a3a', e.boss ? 22 : e.mini ? 17 : e.capt ? 15 : e.elite ? 14 : e.rank === 2 ? 13 : 12);
+    if (e.capt) tag('隊長', sx, sy - 52, '#ff8ad0', 11);
+    if (e.ag === false) tag('守著 · 不追', sx, sy + 34, '#9fb6ff', 10);
     if (e.mini) tag(e.et.n, sx, sy - 88, '#ffb060', 12); }
   if (W.knife) { const [sx, sy] = projO(P.x, P.y, 0); badge(P, bladeTotal(), sx, sy - 92, '#1557ff', 21); }
   miniMap(cw, ch);

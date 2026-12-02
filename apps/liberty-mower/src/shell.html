@@ -143,6 +143,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #streak .sb{height:5px;border-radius:3px;background:rgba(0,0,0,.5);margin-top:3px;overflow:hidden}#streak .sb i{display:block;height:100%;background:#ffe14d;transform-origin:right}
 #callout{position:fixed;left:0;right:0;top:24%;z-index:6;pointer-events:none;text-align:center;font-family:Anton,"Noto Sans TC",sans-serif;font-weight:900;font-size:min(13vw,64px);color:#fff;-webkit-text-stroke:2px #5a0a1c;text-shadow:0 5px 0 #b3122f,0 0 30px rgba(255,210,74,.95);opacity:0;letter-spacing:.04em}
 #horn{position:fixed;right:18px;bottom:calc(26px + env(safe-area-inset-bottom));z-index:6;width:92px;height:92px;border-radius:50%;font-family:Anton,sans-serif;font-size:15px;color:#3a2200;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d 55%,#d98a00);box-shadow:0 7px 0 #8a5a00,0 0 26px rgba(255,200,60,.7);display:grid;place-items:center;touch-action:none}
+#blink{position:fixed;right:30px;bottom:calc(136px + env(safe-area-inset-bottom));z-index:6;width:68px;height:68px;border-radius:50%;color:#fff;font:900 15px 'Noto Sans TC',sans-serif;background:radial-gradient(circle at 35% 30%,#bfe4ff,#2f8bff 55%,#0b3fb8);box-shadow:0 6px 0 #082a78,0 0 22px rgba(70,150,255,.7);display:grid;place-items:center;touch-action:none}
+#blink small{position:absolute;bottom:8px;font-size:11px}
+#blink:active{transform:translateY(4px);box-shadow:0 2px 0 #082a78}
+#blink.cd{filter:grayscale(.8) brightness(.55);box-shadow:0 6px 0 #222}
 #horn svg{width:44px;height:44px;display:block;margin:0 auto -2px}
 #horn:active{transform:translateY(4px);box-shadow:0 3px 0 #8a5a00}
 #horn.cd{filter:grayscale(.85) brightness(.6);box-shadow:0 7px 0 #333}
@@ -236,6 +240,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 <div id="stick"><i></i></div>
 <div id="streak"><b id="stN">0</b><small>連割</small><div class="sb"><i id="stBar"></i></div></div>
 <div id="callout"></div>
+<button id="blink" class="hidden" aria-label="閃現"><b>閃現</b><small id="blinkCd"></small></button>
 <button id="horn" class="hidden" aria-label="喇叭"><div class="ring" id="hornRing"></div><div><svg viewBox="0 0 48 48"><path d="M6 19h9l14-10v30L15 29H6z" fill="#3a2200"/><path d="M34 16c3 2 5 5 5 8s-2 6-5 8M38 10c5 3 8 8 8 14s-3 11-8 14" stroke="#3a2200" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>喇叭</div></button>
 <div id="title" class="ov">
   <div class="logo"><div class="a">LIBERTY</div><div class="b">MOWER</div><div class="c">自由割草機</div></div>
