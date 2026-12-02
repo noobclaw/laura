@@ -279,3 +279,6 @@ html[data-motion=off] .stage-gift,html[data-motion=off] .reward-received::after{
 html[data-motion=off] .reward-received::after{display:none}
 @media(prefers-reduced-motion:reduce){.stage-gift,.reward-received::after{animation:none}.reward-received::after{display:none}}
 @media(max-width:350px){.daily-list{gap:4px}.daily-day{padding:8px 2px}.daily-day b{font-size:10px}}
+
+/* TapTap H5 light tier: full-screen blurs are the most expensive thing a WebView repaints. */
+html[data-tier=lite] body:before{backdrop-filter:none}html[data-tier=lite] dialog::backdrop{backdrop-filter:none;background:#183e38b0}html[data-tier=lite] .lost-card{backdrop-filter:none}html[data-tier=lite] .scene-motes{display:none}

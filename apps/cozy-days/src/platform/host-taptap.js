@@ -119,6 +119,9 @@ export function hydrateLocalStorage(host = globalThis, prefix = 'sorting-') {
 
 export function createPlatform(host = globalThis) {
   hydrateLocalStorage(host);
+  // TapTap's WebView on mid-range phones cannot keep up with the full 3D presentation; use the light tier
+  // (web/scenes.jsx and the html[data-tier=lite] rules in examples/game.css).
+  if (host.document?.documentElement) host.document.documentElement.dataset.tier = 'lite';
   return {
     kind: 'taptap',
     storage: createTapStorage(host),

@@ -13,7 +13,10 @@ import { Texture, SRGBColorSpace, Vector2, Vector4, Matrix4, MeshBasicMaterial, 
 import { EffectComposer, RenderPass, EffectPass, BloomEffect } from 'postprocessing';
 import { BatchedRenderer, ParticleSystem, ConstantValue, IntervalValue, ConstantColor, SphereEmitter, RenderMode } from 'three.quarks';
 
-const motionAllowed = () => localStorage.getItem('sorting-motion') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Lighter rendering for weak WebViews (TapTap H5 build sets <html data-tier="lite">): no bloom, no shadows, lower
+// resolution, and the home toy box drawn at 30 fps. Gameplay and art are unchanged.
+const lite = () => document.documentElement.dataset.tier === 'lite';
+const motionAllowed = () => !lite() && localStorage.getItem('sorting-motion') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const recoveryWords=()=>{const t=translator(document.documentElement.lang);return [t('frameHaltedTitle'),t('reload')];};
 function GraphicsRecovery({ bridge }) {
   useEffect(() => { bridge.host.dataset.graphics = 'lost'; return () => { delete bridge.host.dataset.graphics; }; }, [bridge]);
@@ -41,7 +44,7 @@ function Pipeline({ bridge }) {
   const { gl, scene, camera, size } = useThree();
   const composer = useMemo(() => {
     // The board has no post effects: render directly at the native drawing-buffer resolution.
-    if(bridge.board)return null;
+    if(bridge.board||lite())return null;
     const value = new EffectComposer(gl, { multisampling: 0 });
     value.addPass(new RenderPass(scene, camera));
     if(!bridge.board)value.addPass(new EffectPass(camera, new BloomEffect({ intensity: .12, luminanceThreshold: .92, luminanceSmoothing: .18, mipmapBlur: false })));
@@ -335,7 +338,8 @@ function PackingWorld({ bridge }) {
   </>;
 }
 function canvasProps(host, bridge) {
-  return { shadows: bridge.board ? false : {type:PCFShadowMap}, dpr: bridge.board ? [1, 3] : [1, 1.5], gl: { antialias: true, alpha: true, powerPreference: 'high-performance' },
+  const light = lite();
+  return { shadows: bridge.board || light ? false : {type:PCFShadowMap}, dpr: light ? (bridge.board ? [1, 1.5] : [1, 1]) : bridge.board ? [1, 3] : [1, 1.5], gl: { antialias: !light, alpha: true, powerPreference: 'high-performance' },
     fallback: <div className="graphics-fallback">{recoveryWords()[0]}</div>,
     onCreated: ({ gl }) => {
       gl.info.autoReset=false;gl.outputColorSpace = SRGBColorSpace; gl.toneMapping = NoToneMapping; gl.setClearColor('#000000', 0);

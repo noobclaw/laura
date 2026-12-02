@@ -59,6 +59,7 @@ try {
   await page.goto(url);
   await page.waitForSelector('.play-button', { timeout: 30000 });
   check('shopHidden', await page.evaluate(() => document.querySelector('#shop')?.hidden === true));
+  check('liteTier', await page.evaluate(() => document.documentElement.dataset.tier === 'lite'));
   check('labLinkHidden', await page.evaluate(() => document.querySelector('#lab-link')?.hidden === true));
   await page.click('.play-button');
   await page.waitForSelector('#play-board', { timeout: 30000 });
