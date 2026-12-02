@@ -125,7 +125,7 @@ const MD = {};
 function im(key, cap, o) { const f = MBS[key]; MD[key] = new IM(f(), cap, o); return MD[key]; }
 im('m_dad', 2, { outline: .9 }); im('m_santa', 2, { outline: .9 }); im('m_baby', 2, { outline: .9 }); im('m_earl', 2, { outline: .9 }); im('m_barb', 2, { outline: .9 }); im('crown', 2, { outline: .5 }); for (let i = 0; i < 8; i++) im('b' + i, 2, { outline: .9 });
 for (const k of ['m_weed', 'm_puff', 'm_gnome', 'm_trap', 'thorn', 'spitter']) im(k, 460, { outline: .75 });
-im('blade', 32, { outline: .4 }); for (let i = 0; i < 7; i++) im('blade' + i, 26, { outline: i === 6 ? .25 : .4 }); im('gear', 10, { outline: .4 }); im('eblade', 300, { outline: .35 }); for (let i = 0; i < 6; i++) im('eb' + i, 220, { outline: .4 }); im('club', 12, { outline: .45 }); im('eagle', 6, { outline: .5 });
+im('blade', 32, { outline: .4 }); for (let i = 0; i < 7; i++) im('blade' + i, 400, { outline: i === 6 ? .25 : .4 }); im('gear', 10, { outline: .4 }); im('eblade', 300, { outline: .35 }); for (let i = 0; i < 6; i++) im('eb' + i, 220, { outline: .4 }); im('club', 12, { outline: .45 }); im('eagle', 6, { outline: .5 });
 for (const k of ['gemB', 'gemG', 'gemR', 'star', 'magnet', 'nuke', 'turkey', 'bladeDrop', 'coin']) im(k, k.startsWith('gem') ? 700 : 80, { outline: .35, shadow: false });
 im('chest', 8, { outline: .6 }); im('trash', 8, { outline: .55 });
 im('m_lamp', 40, { outline: .5 }); im('m_bush', 260, { outline: .5, receive: true }); im('m_mailbox', 40, { outline: .45 }); im('flagpole', 40, { outline: .4 }); im('m_grill', 30, { outline: .45 }); im('m_fence', 520, { outline: .4, receive: true });
@@ -134,7 +134,7 @@ const CHUNK = new IM((() => { const m = new MB(); m.mat([1, 1, 1], .4).rbox(3, 3
 const SKIN = { weed: 'm_weed', puff: 'm_puff', gnome: 'm_gnome', brute: 'm_trap', thorn: 'thorn', spitter: 'spitter' };
 
 // ---------- 地面：程式生成草地 + 割草紀錄貼圖 ----------
-const MOWN = 256, MOWS = 2304; // v2：512×512 格覆蓋 4608 畫面單位（= 一塊草坪 12288 原版單位），四方循環，和覆蓋率同一塊地
+const MOWN = 336, MOWS = 2688; // v2：512×512 格覆蓋 4608 畫面單位（= 一塊草坪 12288 原版單位），四方循環，和覆蓋率同一塊地
 const mowData = new Uint8Array(MOWN * MOWN), mowTex = new THREE.DataTexture(mowData, MOWN, MOWN, THREE.RedFormat, THREE.UnsignedByteType);
 mowTex.wrapS = mowTex.wrapT = THREE.RepeatWrapping; mowTex.magFilter = mowTex.minFilter = THREE.LinearFilter; mowTex.needsUpdate = true;
 let mowDirty = false, regrowT = 0;
@@ -416,8 +416,8 @@ function drawEnemy(e, t, dying) {
   if (dying) return;
   if (gold && !e.boss) { HALO.flat(x, 1.5, -y, rr * 4, t, .9, .7, .25); LT(x, y, 40, 260, 0xffc84a, 1.6); }
   if (e.elite || e.mini) HALO.flat(x, 1.5, -y, rr * 5.5, t, ...(e.mini ? [.9, .5, .1] : e.kn.length ? [.6, .25, .8] : [.9, .2, .1]));
-  if (e.kn.length) { const B = EBLADE[e.kb] || EBLADE.thorn, spin = e.spinT > 0, off = (e.koff || OCOL.eknife.off) * (spin && !e.elite ? 1.6 : 1), len = e.klen || OCOL.eknife.len, r0 = (off - len / 2) * U, ks = len / OCOL.eknife.len;
-    for (const q of e.kn) { const a = (q.a + e.ka) * Math.PI / 180; MD[B.m].add(x + Math.cos(a) * r0, e.boss ? 40 : 22, -(y + Math.sin(a) * r0), a, ks * (spin ? 1.2 : 1), spin ? .4 : 0, 1, 1, 1, 0, 0, B.m === 'eblade' && e.et ? e.et.c : null); }
+  if (e.kn.length) { const B = EBLADE[e.kb] || EBLADE.thorn, spin = e.spinT > 0, off = (e.koff || OCOL.eknife.off) * (spin && !e.elite ? 1.6 : 1), len = e.klen || OCOL.eknife.len, hero = B.m !== 'eblade', r0 = hero ? 0 : (off - len / 2) * U, ks = hero ? (off + len / 2) * U / 170 : len / OCOL.eknife.len;
+    for (const q of e.kn) { const a = (q.a + e.ka) * Math.PI / 180; MD[B.m].add(x + Math.cos(a) * r0, e.boss ? 40 : 22, -(y + Math.sin(a) * r0), a, ks * (spin ? 1.2 : 1), q.used > 0 || spin ? .45 : e.kcd > 0 ? .25 : 0, 1, hero ? 1.5 : 1, 1, 0, 0, B.m === 'eblade' && e.et ? e.et.c : null); }
     if (e.elite) LT(x, y, 50, 260, 0xb05cff, 1.2); }
 }
 function drawEnemies(t) {
@@ -477,7 +477,7 @@ function drawWeapons(t) {
     for (const sx of [-1, 1]) if (Math.abs(sx * E - cx) < vx) for (let y = Math.max(-E, Math.floor((cy - vy) / 110) * 110); y <= Math.min(E, cy + vy); y += 110) MD.m_fence.add(sx * E * U, 0, -y * U, Math.PI / 2, 1.5, 0, 1, 1.6, 1, 0, 0, [1.3, 1.1, .9]);
     for (const sy of [-1, 1]) if (Math.abs(sy * E - cy) < vy) for (let x = Math.max(-E, Math.floor((cx - vx) / 110) * 110); x <= Math.min(E, cx + vx); x += 110) MD.m_fence.add(x * U, 0, -sy * E * U, 0, 1.5, 0, 1, 1.6, 1, 0, 0, [1.3, 1.1, .9]); }
   if (V2.shieldT > 0) { RINGG.flat(P.x * U, 30, -P.y * U, 150, t * 2, .5, 1.2, 2); HALO.flat(P.x * U, 28, -P.y * U, 150, 0, .1, .3, .6); }
-  if (V2.arena) { const A = V2.arena, n = 112, up = A.up, ek = 1 - (1 - up) * (1 - up); for (let i = 0; i < n; i++) { const a = i / n * TAU, fx = (A.x + Math.cos(a) * ARENA_R) * U, fy = (A.y + Math.sin(a) * ARENA_R) * U; MD.m_fence.add(fx, -40 * (1 - ek), -fy, -a + Math.PI / 2, 1.35, 0, 1, 1.5, 1, 0, 0, [2.6, 2.5, 2.4]); } }
+  if (0 && V2.arena) { const A = V2.arena, n = 112, up = A.up, ek = 1 - (1 - up) * (1 - up); for (let i = 0; i < n; i++) { const a = i / n * TAU, fx = (A.x + Math.cos(a) * ARENA_R) * U, fy = (A.y + Math.sin(a) * ARENA_R) * U; MD.m_fence.add(fx, -40 * (1 - ek), -fy, -a + Math.PI / 2, 1.35, 0, 1, 1.5, 1, 0, 0, [2.6, 2.5, 2.4]); } }
   // 首領祭壇：光柱加光圈
   if (V2.altar) { const x = V2.altar.x * U, y = V2.altar.y * U, pu = .7 + .3 * Math.sin(t * 5); _m.compose(_v.set(x, 300, -y), _q.identity(), _s3.set(26, 600, 26)); PILLAR.set(_m, .9 * pu, .15 * pu, .1 * pu); RINGG.flat(x, 3, -y, 170 + 20 * Math.sin(t * 4), 0, 1.2, .25, .15); HALO.flat(x, 2, -y, 260, t, .6, .12, .08); STARG.flat(x, 60, -y, 120, t * 2, 1.4, .4, .3); LT(x, y, 80, 600, 0xff4030, 3); if (Math.random() < .4) burst(PSY.rise, x + rnd(-40, 40), 4, -y + rnd(-40, 40), 1, [1, .3, .2]); }
   // 敵人的子彈、跳砸落點
@@ -587,12 +587,12 @@ function draw2D() {
   const badge = (o, n, sx, sy, bg, sz) => { if (o._bn === undefined) { o._bn = n; o._bp = 0; o._bd = 0; } if (n !== o._bn) { o._bd = n - o._bn; o._bn = n; o._bp = 1; } const p = o._bp; o._bp = Math.max(0, p - .045);
     C2.save(); C2.translate(sx, sy); C2.scale(1 + p * .6, 1 + p * .6); C2.font = `900 ${sz}px "Noto Sans TC", sans-serif`; C2.textAlign = 'center'; C2.textBaseline = 'middle'; const txt = '' + n, ic = sz * 1.05, w = C2.measureText(txt).width + sz * .9 + ic, h = sz * 1.4;
     C2.fillStyle = p > 0 ? (o._bd > 0 ? '#12a840' : '#e0182a') : bg; C2.beginPath(); C2.roundRect(-w / 2, -h / 2, w, h, h / 2); C2.fill(); C2.lineWidth = 2.5; C2.strokeStyle = '#ffffff'; C2.stroke(); C2.fillStyle = '#ffffff'; C2.fillText(txt, ic / 2, 1);
-    { const ix = -w / 2 + sz * .38 + ic / 2, R = ic * .5; C2.beginPath(); C2.arc(ix + R * .25, 0, R, Math.PI * .5, Math.PI * 1.5); C2.quadraticCurveTo(ix - R * .15, 0, ix + R * .25, R); C2.closePath(); C2.fillStyle = '#ffffff'; C2.fill(); C2.lineWidth = 1; C2.strokeStyle = 'rgba(5,6,20,.55)'; C2.stroke(); }
+    { const ix = -w / 2 + sz * .38 + ic / 2, R = ic * .5; C2.beginPath(); C2.moveTo(ix - R * .75, R * .95); C2.quadraticCurveTo(ix + R * .55, R * .45, ix + R * .8, -R * 1.05); C2.quadraticCurveTo(ix - R * .05, R * .05, ix - R * .95, R * .6); C2.closePath(); C2.fillRect(ix - R * 1.05, R * .42, R * .62, R * .2); C2.fillStyle = '#ffffff'; C2.fill(); C2.lineWidth = 1; C2.strokeStyle = 'rgba(5,6,20,.55)'; C2.stroke(); }
     if (p > 0) { C2.globalAlpha = Math.min(1, p * 1.6); C2.lineWidth = 3; C2.strokeStyle = 'rgba(5,6,20,.9)'; const d = (o._bd > 0 ? '+' : '') + o._bd; C2.strokeText(d, w / 2 + sz, -(1 - p) * 16); C2.fillStyle = o._bd > 0 ? '#7dff7a' : '#ff9a9a'; C2.fillText(d, w / 2 + sz, -(1 - p) * 16); }
     C2.restore(); };
   for (const e of EN) { if (!e.alive || e._kn === undefined && !e.boss) continue; const tot = e.kn.length + (e.kres || 0); if (!tot && !e.elite) continue; const [sx, sy] = projO(e.x, e.y, e.boss ? 60 : 80); if (sx < -50 || sx > cw + 50 || sy < -50 || sy > ch + 50) continue;
     if (!tot) { tag('刀碎了！', sx, sy - 12, '#7dff7a', 12); continue; }
-    badge(e, tot, sx, sy - (e.boss ? 150 : e.mini ? 64 : e.elite ? 48 : 30), e.boss ? '#b00020' : e.mini ? '#d65a00' : e.elite ? '#7a2bd6' : e.capt ? '#c4007a' : e.rank === 2 ? '#a87400' : '#6b4a3a', e.boss ? 22 : e.mini ? 17 : e.capt ? 15 : e.elite ? 14 : e.rank === 2 ? 13 : 12);
+    badge(e, tot, sx, sy - (e.boss ? 150 : e.mini ? 70 : e.elite || e.capt ? 56 : 34), e.boss ? '#b00020' : e.mini ? '#d65a00' : e.elite ? '#7a2bd6' : e.capt ? '#c4007a' : e.rank === 2 ? '#a87400' : '#6b4a3a', e.boss ? 25 : e.mini ? 21 : e.capt ? 18 : e.elite ? 18 : e.rank === 2 ? 15 : 13);
     if (e.capt) tag('隊長', sx, sy - 52, '#ff8ad0', 11);
     if (e.ag === false) tag('守著 · 不追', sx, sy + 34, '#9fb6ff', 10);
     if (e.mini) tag(e.et.n, sx, sy - 88, '#ffb060', 12); }

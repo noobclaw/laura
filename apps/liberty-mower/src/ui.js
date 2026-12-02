@@ -129,7 +129,7 @@ function renderSlots(el) {
   if (P.sk.has(201)) { h += `<div class="btier" style="--c:${BLADE_TIER[bladeTier()][2]}">${BLADE_TIER[bladeTier()][0]}${V2.temper ? ' +' + V2.temper * 10 + '%' : ''}${V2.temper < 10 ? ` · ${V2.pickN}/${temperNeed()}` : ''}</div>`; }
   for (const id of P.pas) h += `<div class="slot">${ICON[OSK[id].ic]}<b>${skillLv(id)}</b></div>`; el.innerHTML = h;
 }
-let uiHero = '', uiLoot = 0, uiBl = '', uiSlow = false; let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0, uiSos = false, uiSosC = false, uiUlt = 0, uiSosN = 0, uiPerk = 0, uiStage = 0, uiSay = 0, uiSU = 0;
+let uiZero = false, uiHero = '', uiLoot = 0, uiBl = '', uiSlow = false; let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0, uiSos = false, uiSosC = false, uiUlt = 0, uiSosN = 0, uiPerk = 0, uiStage = 0, uiSay = 0, uiSU = 0;
 function hud() {
   if (!P) return;
   const k = `${Math.floor(G.t)}|${P.coins}|${P.pellets}|${P.lv}|${Math.round(P.exp / P.need * 200)}`;
@@ -158,6 +158,7 @@ function hud() {
   if (V2.hero && V2.hero.id !== uiHero) { uiHero = V2.hero.id; const K = HSK[uiHero]; $('#hornTxt').textContent = K.s1; $('#sk2').querySelector('b').textContent = K.sk[0].n; $('#sk3').querySelector('b').textContent = K.sk[1].n; }
   if (V2.skCd) ['#sk2', '#sk3'].forEach((id, i) => { const el = $(id), c = V2.skCd[i] > 0; if (c !== el.classList.contains('cd')) el.classList.toggle('cd', c); const tx = c ? Math.ceil(V2.skCd[i]) + '' : ''; if (el._t !== tx) { el._t = tx; el.querySelector('small').textContent = tx; } });
   { const bc = V2.blinkCd > 0, bb = $('#blink'); if (bc !== bb.classList.contains('cd')) bb.classList.toggle('cd', bc); const tx = bc ? Math.ceil(V2.blinkCd) + '' : ''; if (tx !== uiBl) { uiBl = tx; $('#blinkCd').textContent = tx; } if ((V2.slowT > 0) !== uiSlow) { uiSlow = V2.slowT > 0; if (uiSlow) callout('變慢了！', 1, '離開毒液，或按閃現脫身'); } }
+  { const z = W.knife && bladeTotal() === 0; if (z !== uiZero) { uiZero = z; if (z) { callout('沒刀了！', 2, '先躲開頭上數字比你大的怪，去撿地上的刀片泡泡'); AU.S.warn(); } } }
   if ((V2.lootN || 0) !== uiLoot) { if ((V2.lootN || 0) > uiLoot) { callout('掉寶！', 3, V2.loot); AU.S.chest(); } uiLoot = V2.lootN || 0; }
   if (stageNo() !== uiStage) { if (!uiStage) callout(stageTitle(), 4, stageDef().s); uiStage = stageNo(); $('#stage').textContent = stageTitle() + (stageDef().mod ? ' · ' + MODN[stageDef().mod].split('：')[0] : ''); }
   if ((V2.bossSayN || 0) !== uiSay) { uiSay = V2.bossSayN || 0; if (V2.boss) { $('#bbSkill').textContent = '▶ ' + V2.bossSay; animate('#bbSkill', { scale: [{ from: 1.8, to: 1, duration: 260, ease: 'outBack(2)' }], opacity: [{ from: 1, to: 1, duration: 1500 }, { to: 0, duration: 400 }] }); } }
