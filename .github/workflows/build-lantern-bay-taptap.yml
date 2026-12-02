@@ -1,0 +1,116 @@
+name: Build TapTap H5 (lantern-bay)
+
+# Godot 4.4.1 web export of apps/lantern-bay, wrapped as a TapTap H5 mini-game.
+# The artifact unpacks to lantern-bay/index.html (one top-level folder), as TapTap requires.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'TapTap package version (V x.y.z)'
+        required: true
+        default: 'V1.0.0'
+  push:
+    branches: [feature/lantern-bay-taptap]
+    paths:
+      - 'apps/lantern-bay/**'
+      - '.github/workflows/build-lantern-bay-taptap.yml'
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: 4.4.1
+  VERSION: ${{ inputs.version || 'V1.0.0' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/lantern-bay
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-web-nothreads
+
+      - name: Install Godot and web templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        working-directory: /tmp
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          curl -sSfL -o godot.zip $base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          unzip -q godot.zip && mkdir -p ~/godot && mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          curl -sSfL -o tpl.tpz $base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p $dest
+          unzip -qj tpl.tpz templates/web_nothreads_release.zip templates/web_nothreads_debug.zip templates/version.txt -d $dest
+          rm tpl.tpz godot.zip
+
+      # New UI text needs its glyphs in the subset fonts. Regenerate, and commit them back when they changed
+      # (a push made with GITHUB_TOKEN does not start another run).
+      - name: Refresh subset fonts
+        run: |
+          pip install -q -r tools/requirements.txt
+          python tools/fetch_font_sources.py
+          python tools/prepare_fonts.py > /dev/null
+          if ! git diff --quiet -- assets/fonts qa/results/font-report.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add assets/fonts qa/results/font-report.json
+            git commit -m "lantern-bay: refresh subset fonts for new UI text (CI)"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
+
+      - name: Import project
+        run: ~/godot/godot --headless --editor --path . --import --quit
+
+      - name: Tests (rules, lesson, chapter, fixes, lifecycle, TapTap)
+        run: |
+          python tools/run_acceptance.py --godot ~/godot/godot --headless-only
+          ~/godot/godot --headless --path . --script qa/tests/validate_taptap.gd | tee /tmp/taptap-test.log
+          grep -q '"failures":0' /tmp/taptap-test.log
+
+      - name: Smoke test in Chrome (fake tap host, lost round -> rewarded video -> cards back)
+        env:
+          TAPTAP_OUT: build/taptap-smoke
+          TAPTAP_PORTRAIT_UNIT: smoke-unit
+          CHROME: /usr/bin/google-chrome
+        run: |
+          npm install --no-save --prefix /tmp/pw playwright-core@1.63.0
+          python tools/build_taptap.py --godot ~/godot/godot --no-zip
+          node qa/claude_tools/taptap_smoke.mjs build/taptap-smoke /tmp/pw/node_modules/playwright-core
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lantern-bay-taptap-smoke
+          path: apps/lantern-bay/qa/results/taptap/
+          if-no-files-found: ignore
+
+      - name: Build the TapTap package
+        env:
+          TAPTAP_PORTRAIT_UNIT: ${{ vars.LANTERN_BAY_TAPTAP_PORTRAIT_UNIT }}
+        run: python tools/build_taptap.py --godot ~/godot/godot --version "$VERSION" --no-zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lantern-bay-taptap-h5-${{ env.VERSION }}
+          path: apps/lantern-bay/build/taptap/
+          if-no-files-found: error
+          compression-level: 9

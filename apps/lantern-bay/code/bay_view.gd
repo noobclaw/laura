@@ -8,6 +8,7 @@ const HarborProgress = preload("res://code/harbor_progress.gd")
 const HarborScreen = preload("res://code/harbor_screen.gd")
 const BayLocale = preload("res://code/bay_locale.gd")
 const CommerceGateway = preload("res://code/commerce_gateway.gd")
+const TapBridge = preload("res://code/taptap_bridge.gd")
 const INK = Color("1d5260")
 const GOLD = Color("efc782")
 const UI_TEXT = Color("1d5260")
@@ -17,13 +18,15 @@ var harbor = HarborProgress.new()
 var screen_mode: String = "board"
 var shell_active: bool = true
 var commerce = CommerceGateway.new()
+var tap = TapBridge.new()
+var round_ads: int = 0
 var auto_home: bool = true
 var last_award: bool = false
 var logic = Rules.new()
 var shapes: Array
 var voyage: Array
 var words: Dictionary
-var profile: Dictionary = {"language":"", "card_back":"shell", "music":true, "sound":true, "motion":true, "peek":false, "empty":false, "stage":0, "best":{}, "help_seen":false, "lesson_seen":false}
+var profile: Dictionary = {"language":"", "card_back":"shell", "music":true, "sound":true, "motion":true, "peek":false, "empty":false, "stage":0, "best":{}, "help_seen":false, "lesson_seen":false, "ads":{"day":"", "used":0}}
 var stage: int = 0
 var longest: int = 0
 var painted: Control
@@ -125,6 +128,14 @@ func _ready() -> void:
 		add_child(player)
 		voices.append(player)
 	var loaded: bool = false
+	if tap.active() and not FileAccess.file_exists(save_path):
+		# TapTap: the WebView may drop IndexedDB; tap storage keeps a copy of every save.
+		var kept: String = tap.load_save()
+		if not kept.is_empty():
+			var copy := FileAccess.open(save_path, FileAccess.WRITE)
+			if copy != null:
+				copy.store_string(kept)
+				copy.close()
 	if FileAccess.file_exists(save_path):
 		var raw: String = FileAccess.get_file_as_string(save_path)
 		var saved = JSON.parse_string(raw)
@@ -148,6 +159,7 @@ func _ready() -> void:
 	_build_hud()
 	resized.connect(_resize)
 	_resize()
+	tap.ready()
 	_refresh()
 	if profile.music: music_player.play()
 	if not profile.lesson_seen: call_deferred("_help")
@@ -157,7 +169,7 @@ func _ready() -> void:
 
 # QA 2026-11-29: a hand-edited or damaged save must not crash typed calls (harbor.restore(best), shapes[form], normalize(language)).
 func _clean_profile() -> void:
-	var flags: Dictionary = {"music":true, "sound":true, "motion":true, "peek":false, "empty":false, "help_seen":false, "lesson_seen":false}
+	var flags: Dictionary = {"music":true, "sound":true, "motion":true, "peek":false, "empty":false, "help_seen":false, "lesson_seen":false, "ads":{"day":"", "used":0}}
 	for key in flags:
 		if not profile.get(key) is bool: profile[key] = flags[key]
 	if not profile.get("language") is String: profile.language = ""
@@ -176,6 +188,11 @@ func _clean_profile() -> void:
 			if str(key).is_valid_int() and int(str(key)) >= 0 and int(str(key)) < voyage.size() and (value is int or value is float) and value == value and value > 0 and value < 100000:
 				clean_best[str(int(str(key)))] = int(value)
 	profile.best = clean_best
+	var ads: Variant = profile.get("ads")
+	if not ads is Dictionary or not ads.get("day") is String or not (ads.get("used") is int or ads.get("used") is float):
+		profile.ads = {"day":"", "used":0}
+	else:
+		profile.ads = {"day":ads.day, "used":clampi(int(ads.used), 0, 99)}
 
 func _usable_rect() -> Rect2:
 	var full := Rect2(Vector2.ZERO,size)
@@ -398,6 +415,7 @@ func _lesson_hint() -> void:
 
 func _begin(index: int) -> void:
 	last_award = false
+	round_ads = 0
 	stage = index
 	profile.stage = index
 	var spec: Dictionary
@@ -848,7 +866,8 @@ func _free_menu() -> void:
 func _ending() -> void:
 	var won: bool = logic.outcome == 1
 	var chapter_reward: bool = won and stage >= 0 and stage < 10
-	var panel: Control = _panel(s("won" if won else "lost"),550 if chapter_reward else 460)
+	var offer: int = 0 if won else _ad_offer()
+	var panel: Control = _panel(s("won" if won else "lost"),550 if chapter_reward or offer > 0 else 460)
 	var body: String = (s("winbody") % [logic.bank,longest]) if won else s("losebody")
 	var text: Label = _label(body,Rect2(45,105,542,140),25,UI_TEXT,panel)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -862,10 +881,49 @@ func _ending() -> void:
 			_button(s("next") if stage < 39 else s("finished"),Rect2(90,280,452,66),func():
 				if stage == 39: _map()
 				else: _begin(stage+1 if stage>=0 else -1),panel,true).grab_focus()
+		elif offer > 0:
+			_button(s("ad_more") % offer,Rect2(90,262,452,70),_watch_for_cards,panel,true).grab_focus()
+			_button(s("undo"),Rect2(90,350,452,58),_undo,panel)
 		else:
 			_button(s("undo"),Rect2(90,280,452,66),_undo,panel,true).grab_focus()
-		_button(s("again"),Rect2(90,366,213,58),_confirm_retry,panel)
-		_button(s("return_harbor"),Rect2(329,366,213,58),_harbor,panel)
+		var row: float = 438.0 if offer > 0 else 366.0
+		_button(s("again"),Rect2(90,row,213,58),_confirm_retry,panel)
+		_button(s("return_harbor"),Rect2(329,row,213,58),_harbor,panel)
+
+func _today() -> String:
+	return Time.get_date_string_from_system()
+
+func _ads_used_today() -> int:
+	return int(profile.ads.used) if profile.ads.day == _today() else 0
+
+## Cards a rewarded video would put back after this loss; 0 hides the offer.
+func _ad_offer() -> int:
+	if not tap.ads_ready() or _learning() or logic.outcome != -1: return 0
+	if round_ads >= TapBridge.ROUND_ADS or _ads_used_today() >= TapBridge.DAILY_ADS: return 0
+	return mini(TapBridge.RECYCLE_CARDS, logic.surface.size() - 1)
+
+func _watch_for_cards() -> void:
+	if _ad_offer() <= 0: return
+	tap.watch(_ad_finished)
+
+func _ad_finished(result: String) -> void:
+	if result == "rewarded" and _ad_offer() > 0:
+		var count: int = logic.recycle(TapBridge.RECYCLE_CARDS)
+		if count <= 0: return
+		round_ads += 1
+		profile.ads = {"day":_today(), "used":_ads_used_today() + 1}
+		_recount_chain()
+		tabletop.clear_motion()
+		flights.clear()
+		sparkles.clear()
+		_close()
+		_refresh()
+		_save()
+		_notice(s("ad_granted") % count)
+	elif result == "closed":
+		_notice(s("ad_closed"))
+	elif result != "busy":
+		_notice(s("ad_unavailable"))
 
 func _harbor(previous: int = -1) -> void:
 	_open_harbor_screen("home")
@@ -889,6 +947,7 @@ func _open_harbor_screen(mode: String) -> void:
 	screen.best = profile.best
 	screen.resume_stage = stage
 	screen.mid_round = logic.outcome == 0 and not logic.rewind.is_empty()
+	screen.shop_enabled = not tap.active()
 	screen.resume_requested.connect(_harbor_resume)
 	screen.play_requested.connect(_harbor_play)
 	screen.voyage_requested.connect(_map)
@@ -949,6 +1008,7 @@ func _save() -> void:
 	file.close()
 	var moved: Error = DirAccess.rename_absolute(ProjectSettings.globalize_path(save_path+".tmp"),ProjectSettings.globalize_path(save_path))
 	if moved != OK: push_warning("Lantern Bay save rename failed: %s" % moved)
+	tap.store_save(JSON.stringify(data))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
