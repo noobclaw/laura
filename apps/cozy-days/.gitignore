@@ -9,3 +9,4 @@ release/
 !data/
 !data/*.json
 qa/tools/probe/
+dist/

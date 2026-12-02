@@ -1,0 +1,48 @@
+name: Build TapTap H5 (cozy-days)
+
+# Builds the TapTap H5 mini-game zip for apps/cozy-days and uploads it as a workflow artifact.
+# Upload the zip in the TapTap developer center: 游戏包管理 → 小游戏管理 → 包体管理 → 上传包体.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'TapTap package version (V x.y.z)'
+        required: true
+        default: 'V1.0.0'
+  push:
+    branches: [feature/taptap-minigame]
+    paths:
+      - 'apps/cozy-days/**'
+      - '.github/workflows/build-taptap-h5.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/cozy-days
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install
+        run: npx --yes pnpm@10.28.0 install --frozen-lockfile --ignore-scripts
+
+      - name: Test
+        run: node --test test/*.test.js
+
+      - name: Build web bundle, then the TapTap package
+        run: |
+          node web/build.mjs
+          node web/build-taptap.mjs "${{ inputs.version || 'V1.0.0' }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cozy-days-taptap-h5-${{ inputs.version || 'V1.0.0' }}
+          path: apps/cozy-days/dist/cozy-days-taptap-h5-*.zip
+          if-no-files-found: error
+          compression-level: 0

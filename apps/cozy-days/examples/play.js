@@ -5,6 +5,8 @@ import { createNativeBridge, shouldAskReview } from '../src/native-bridge.js';
 import { loadFailureKey } from '../src/load-failure.js';
 import { neighborNoteKey } from '../src/feedback-profile.js';
 import { restoreSavedGame } from '../src/save-recovery.js';
+import { createPlatform } from '../src/platform/host.js';
+import { AD_TOOL_KINDS } from '../src/ad-rewards.js';
 import {
   Playthrough
 } from '../src/playthrough.js?v=0.2.0';
@@ -54,21 +56,25 @@ const byId = id => document.getElementById(id);
 const content = byId('content'),
   modal = byId('modal');
 const SAVE_KEY = 'sorting-playthrough-v1';
+// Web/native: browser storage, no ads. TapTap mini-game build: tap storage + rewarded video (src/platform).
+const platform = createPlatform();
+const saveStore = platform.storage;
+const ads = platform.ads;
 // First launch follows the system language; unsupported languages fall back to English.
 const systemLocale=()=>supportedLocale(navigator.languages??[navigator.language]);
-let locale = localStorage.getItem('sorting-language') ?? systemLocale();
+let locale = saveStore.getItem('sorting-language') ?? systemLocale();
 if (!languageOptions.some(([id])=>id===locale)) locale=systemLocale();
 document.documentElement.lang = locale;
 document.documentElement.dir=directionFor(locale);
 // Set by the iOS/Android shell (apps/cozy-days-ios loads index.html?shell=app).
 const IN_APP_SHELL = new URLSearchParams(location.search).get('shell') === 'app';
-const flag = key => { try { return localStorage.getItem(key) === '1'; } catch { return false; } };
-const setFlag = key => { try { localStorage.setItem(key, '1'); } catch {} };
+const flag = key => { try { return saveStore.getItem(key) === '1'; } catch { return false; } };
+const setFlag = key => { try { saveStore.setItem(key, '1'); } catch {} };
 let t = translator(locale),
   view = 'home',
   uiBusy = false,
   board, packing, builtAttempt, eraseMode = false;
-let cachedRaw = localStorage.getItem(SAVE_KEY),
+let cachedRaw = saveStore.getItem(SAVE_KEY),
   game,
   toastTimer;
 let collectionStreak = 0, lastCollectionAt = 0;
@@ -330,7 +336,7 @@ function openRound(number, restart = false) {
     if (status === 'energy') return dialog(t('energy', {
       n: game.powerStatus().amount,
       max: game.powerStatus().capacity
-    }), t('noEnergy'));
+    }), t('noEnergy'), energyVideoActions(number, restart));
     if (status === 'locked') return toast(t('locked', {
       n: number
     }));
@@ -359,7 +365,7 @@ function pauseDialog() {
       view = 'home';
     })],
     [t('retry'), restartDialog],
-    [t('shop'),()=>openShop()],
+    ...(ads ? [] : [[t('shop'),()=>openShop()]]),
     [t('settings'),()=>byId('settings').click()]
   ]);
   modal.classList.add('pause-menu');
@@ -660,7 +666,8 @@ function showSignals(signals = []) {
 async function applyTool(kind, id) {
   const response = await game.use(kind, id);
   if (response.status === 'empty') {
-    if (game.inspect().player.frontier >= 5) openShop(kind);
+    if (ads) toolVideoDialog(kind, id);
+    else if (game.inspect().player.frontier >= 5) openShop(kind);
     else dialog(t(kind === 'bay' ? 'request' : kind === 'tray' ? 'tray' : kind), t('noCredit'));
   } else if (response.status === 'locked') toast(t('locked', {
     n: toolUnlock(kind, game.inspect().roundEdition ?? 'classic')
@@ -738,9 +745,9 @@ function resultScreen() {
   if (native.available()) actions.append(button(t('share'), () => { native.share(t('shareText', { n: result.number })).catch(() => {}); }));
   if (native.available() && !result.reviewChecked) {
     result.reviewChecked = true;
-    const last = Number(localStorage.getItem('sorting-review-at'));
+    const last = Number(saveStore.getItem('sorting-review-at'));
     if (shouldAskReview({ stars: result.stars, number: result.number, lastAskedAt: last || NaN, now: Date.now() })) {
-      try { localStorage.setItem('sorting-review-at', String(Date.now())); } catch {}
+      try { saveStore.setItem('sorting-review-at', String(Date.now())); } catch {}
       // After the celebration; the system decides whether the prompt is actually shown.
       setTimeout(() => { native.review().catch(() => {}); }, 2600);
     }
@@ -931,7 +938,7 @@ function changeLocale(next) {
     document.documentElement.lang = locale;
 document.documentElement.dir=directionFor(locale);
     t = translator(locale);
-    localStorage.setItem('sorting-language', locale);
+    saveStore.setItem('sorting-language', locale);
     disposeBoard();
     if (keepSettings) openSettings();
     else if (modal.open) modal.close();
@@ -1049,6 +1056,44 @@ function openShop(kind) {
 }
 byId('shop').replaceChildren(icon('sweep'));
 byId('shop').onclick = () => openShop();
+// The TapTap mini-game edition has no in-app purchases (no ISBN), so the supply shop is hidden there.
+if (ads) byId('shop').hidden = true;
+
+// Rewarded video (TapTap mini-game edition only; `ads` is null in the web preview and the native apps).
+// The player always chooses to watch; the reward is granted only after the video is watched to the end, and the
+// daily caps live in src/ad-rewards.js.
+const videoTitle = kind => t(kind === 'bay' ? 'request' : kind === 'tray' ? 'tray' : kind);
+// `after` runs once the busy state is released, so it may start its own task (open the level, use the tool).
+async function watchVideo(placement, kind, after) {
+  if (!ads) return;
+  let granted = false;
+  await task(async () => {
+    const outcome = await ads.watch();
+    if (outcome === 'rewarded') {
+      const result = await game.adReward(placement, kind, crypto.randomUUID());
+      if (result === 'granted') {
+        granted = true;
+        toast(t('adGranted'));
+      } else if (result === 'limit') toast(t('adNone'));
+    } else if (outcome === 'closed') toast(t('adClosed'));
+    else if (outcome === 'unavailable') toast(t('adUnavailable'));
+  });
+  if (granted && after) after();
+}
+function energyVideoActions(number, restart) {
+  if (!ads?.available()) return [];
+  const left = game.adStatus('energy').left;
+  if (left < 1) return [];
+  return [[t('adEnergy', { n: left }), () => watchVideo('energy', null, () => openRound(number, restart)), 'primary']];
+}
+function toolVideoDialog(kind, id) {
+  const left = game.adStatus('tool').left;
+  if (!ads.available() || !AD_TOOL_KINDS.includes(kind)) return dialog(videoTitle(kind), t('adUnavailable'));
+  if (left < 1) return dialog(videoTitle(kind), t('adNone'));
+  dialog(videoTitle(kind), t('adToolInfo', { n: left }), [
+    [t('adWatch'), () => watchVideo('tool', kind, () => task(() => applyTool(kind, id))), 'primary']
+  ]);
+}
 byId('settings').replaceChildren(icon('gear'));
 function openSettings() {
   dialog(t('settings'), t(IN_APP_SHELL ? 'localDevice' : 'local'));
@@ -1076,12 +1121,12 @@ function openSettings() {
     const row = el('label', 'setting-row', t(title)),
       input = el('input');
     input.type = 'checkbox';
-    input.checked = inverted ? localStorage.getItem(key) === 'off' : key==='sorting-haptics' ? localStorage.getItem(key)==='on' : localStorage.getItem(key) !== 'off';
+    input.checked = inverted ? saveStore.getItem(key) === 'off' : key==='sorting-haptics' ? saveStore.getItem(key)==='on' : saveStore.getItem(key) !== 'off';
     input.onchange = () => {
-      localStorage.setItem(key, (inverted ? !input.checked : input.checked) ? 'on' : 'off');
+      saveStore.setItem(key, (inverted ? !input.checked : input.checked) ? 'on' : 'off');
       if(key==='sorting-music')updateMusic();
-      document.documentElement.dataset.motion = localStorage.getItem('sorting-motion') ?? 'on';
-      document.documentElement.dataset.flash = localStorage.getItem('sorting-flash') ?? 'on';
+      document.documentElement.dataset.motion = saveStore.getItem('sorting-motion') ?? 'on';
+      document.documentElement.dataset.flash = saveStore.getItem('sorting-flash') ?? 'on';
       if (!motionAllowed()) cleanupFeedback();
       if (view === 'home') home();
     };
@@ -1102,7 +1147,7 @@ function openSettings() {
   })));
 }
 byId('settings').onclick = openSettings;
-if (IN_APP_SHELL) byId('lab-link').hidden = true;
+if (IN_APP_SHELL || platform.kind === 'taptap') byId('lab-link').hidden = true;
 byId('lab-link').onclick = event => {
   if (uiBusy) {
     event.preventDefault();
@@ -1193,18 +1238,18 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => {
   // Synchronous final checkpoint; never overwrite a newer save from another tab.
-  if (game && !game.busy && localStorage.getItem(SAVE_KEY) === cachedRaw) {
+  if (game && !game.busy && saveStore.getItem(SAVE_KEY) === cachedRaw) {
     try {
       const raw = JSON.stringify(game.inspect());
-      localStorage.setItem(SAVE_KEY, raw);
+      saveStore.setItem(SAVE_KEY, raw);
       cachedRaw = raw;
     } catch {
       /* Keep the last durable checkpoint. */ }
   }
 });
 try {
-  document.documentElement.dataset.motion = localStorage.getItem('sorting-motion') ?? 'on';
-  document.documentElement.dataset.flash = localStorage.getItem('sorting-flash') ?? 'on';
+  document.documentElement.dataset.motion = saveStore.getItem('sorting-motion') ?? 'on';
+  document.documentElement.dataset.flash = saveStore.getItem('sorting-flash') ?? 'on';
   document.documentElement.dataset.visibility=document.hidden?'hidden':'visible';
   const boot = record => new Playthrough({
     record,
@@ -1213,13 +1258,13 @@ try {
     loadStage,
     contentEdition: CAMPAIGN_EDITION,
     persist: async snapshot => {
-      if (localStorage.getItem(SAVE_KEY) !== cachedRaw) throw new Error('Save changed in another tab. Reload this page.');
+      if (saveStore.getItem(SAVE_KEY) !== cachedRaw) throw new Error('Save changed in another tab. Reload this page.');
       const raw = JSON.stringify(snapshot);
-      localStorage.setItem(SAVE_KEY, raw);
+      saveStore.setItem(SAVE_KEY, raw);
       cachedRaw = raw;
     }
   }).initialize();
-  const restored = await restoreSavedGame({raw: cachedRaw, key: SAVE_KEY, storage: localStorage, boot});
+  const restored = await restoreSavedGame({raw: cachedRaw, key: SAVE_KEY, storage: saveStore, boot});
   game = restored.game;
   const recovered = restored.recovered;
   if (recovered) await game.save();
@@ -1230,6 +1275,8 @@ try {
   scheduleFrame();
   // Asks the shell for prices; the shell also re-sends purchases that were paid but not yet delivered.
   if (native.available()) loadStorefront();
+  // TapTap mini-game: preload the first rewarded video once the page is laid out.
+  ads?.warm();
 } catch (error) {
   // The save is untouched here; offer a reload instead of a dead end.
   content.replaceChildren(el('h1', '', t('loadFailureTitle')), el('p', '', t(loadFailureKey(error))), button(t('reload'), () => location.reload(), 'primary'));

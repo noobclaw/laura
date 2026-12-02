@@ -13,7 +13,8 @@
   "scripts": {
     "test": "node --test",
     "demo": "node examples/play.mjs",
-    "build": "node web/build.mjs"
+    "build": "node web/build.mjs",
+    "build:taptap": "node web/build.mjs && node web/build-taptap.mjs"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",
