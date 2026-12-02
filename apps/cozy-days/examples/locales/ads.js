@@ -1,6 +1,7 @@
 // Rewarded-video strings (TapTap mini-game edition). Same keys as the adEnergy… rows in ../strings.js.
 export default {
   ja: {
+    requestHelpVideo: '追加の箱で3つ目のリクエスト箱を開きます。足りないときは動画を見て受け取れます。',
     adEnergy: '動画を見て体力 +1（今日はあと {n} 回）',
     adWatch: '動画を見て受け取る',
     adToolInfo: 'この道具を使い切りました。動画を最後まで見ると 1 個もらえます。今日はあと {n} 回。',
@@ -10,6 +11,7 @@ export default {
     adUnavailable: '今は再生できる動画がありません。しばらくしてからお試しください。',
   },
   ko: {
+    requestHelpVideo: '추가 상자로 세 번째 요청 상자를 열어요. 부족하면 영상을 보고 받을 수 있어요.',
     adEnergy: '영상 보고 체력 +1 (오늘 {n}회 남음)',
     adWatch: '영상 보고 받기',
     adToolInfo: '이 도구를 모두 사용했어요. 영상을 끝까지 보면 1개를 받아요. 오늘 {n}회 남음.',
@@ -19,6 +21,7 @@ export default {
     adUnavailable: '지금은 재생할 영상이 없어요. 잠시 후 다시 시도해 주세요.',
   },
   de: {
+    requestHelpVideo: 'Mit „Extra-Kiste“ öffnest du eine dritte Wunschkiste. Keine mehr? Sieh ein Video an und erhalte eine.',
     adEnergy: 'Video ansehen: +1 Energie (heute noch {n})',
     adWatch: 'Video ansehen',
     adToolInfo: 'Dieses Hilfsmittel ist aufgebraucht. Sieh ein Video bis zum Ende und erhalte 1. Heute noch {n}.',
@@ -28,6 +31,7 @@ export default {
     adUnavailable: 'Gerade ist kein Video verfügbar. Bitte versuche es später erneut.',
   },
   fr: {
+    requestHelpVideo: 'Utilisez Boîte en plus pour ouvrir une troisième boîte de demande. Plus aucune ? Regardez une vidéo pour en obtenir une.',
     adEnergy: 'Regarder une vidéo : +1 énergie (encore {n} aujourd’hui)',
     adWatch: 'Regarder la vidéo',
     adToolInfo: 'Cet outil est épuisé. Regardez une vidéo jusqu’au bout pour en obtenir 1. Encore {n} aujourd’hui.',
@@ -37,6 +41,7 @@ export default {
     adUnavailable: 'Aucune vidéo disponible pour le moment. Réessayez plus tard.',
   },
   es: {
+    requestHelpVideo: 'Usa Caja extra para abrir una tercera caja de pedido. ¿No te quedan? Mira un vídeo para conseguir una.',
     adEnergy: 'Ver un vídeo: +1 energía (quedan {n} hoy)',
     adWatch: 'Ver vídeo',
     adToolInfo: 'Te quedaste sin esta herramienta. Mira un vídeo completo para obtener 1. Quedan {n} hoy.',
@@ -46,6 +51,7 @@ export default {
     adUnavailable: 'No hay vídeos disponibles ahora. Inténtalo más tarde.',
   },
   it: {
+    requestHelpVideo: 'Usa Scatola extra per aprire una terza scatola di richiesta. Finite? Guarda un video per riceverne una.',
     adEnergy: 'Guarda un video: +1 energia (ancora {n} oggi)',
     adWatch: 'Guarda il video',
     adToolInfo: 'Hai finito questo strumento. Guarda un video fino alla fine per riceverne 1. Ancora {n} oggi.',
@@ -55,6 +61,7 @@ export default {
     adUnavailable: 'Al momento non ci sono video disponibili. Riprova più tardi.',
   },
   'pt-BR': {
+    requestHelpVideo: 'Use Caixa extra para abrir uma terceira caixa de pedido. Acabou? Assista a um vídeo para ganhar uma.',
     adEnergy: 'Assista a um vídeo: +1 energia (restam {n} hoje)',
     adWatch: 'Assistir ao vídeo',
     adToolInfo: 'Esta ferramenta acabou. Assista a um vídeo até o fim para ganhar 1. Restam {n} hoje.',
@@ -64,6 +71,7 @@ export default {
     adUnavailable: 'Nenhum vídeo disponível agora. Tente novamente mais tarde.',
   },
   ar: {
+    requestHelpVideo: 'استخدم الصندوق الإضافي لفتح صندوق طلب ثالث. نفد؟ شاهد فيديو لتحصل على واحد.',
     adEnergy: 'شاهد فيديو: ‎+1 طاقة (متبقٍ {n} اليوم)',
     adWatch: 'شاهد الفيديو',
     adToolInfo: 'نفدت هذه الأداة. شاهد فيديو حتى النهاية لتحصل على 1. متبقٍ {n} اليوم.',

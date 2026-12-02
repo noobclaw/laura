@@ -507,7 +507,7 @@ function updateGame() {
   });
   byId('play-bays').replaceChildren(...state.bays.slice(0, game.round.visibleBays).map(bay => {
     if (!bay.available) {
-      const locked = button('', () => {const n=toolUnlock('bay',game.inspect().roundEdition);dialog(t('request'),number<n?t('locked',{n}):t('requestHelp'),number<n?[]:[[t('useNow'),()=>task(()=>applyTool('bay')),'primary']]);}, 'bay locked');
+      const locked = button('', () => {const n=toolUnlock('bay',game.inspect().roundEdition);dialog(t('request'),number<n?t('locked',{n}):t(ads?'requestHelpVideo':'requestHelp'),number<n?[]:[[t('useNow'),()=>task(()=>applyTool('bay')),'primary']]);}, 'bay locked');
       locked.append(icon('lock'),el('small','bay-unlock-label',t('request')));
       locked.setAttribute('aria-label', t('request'));
       return locked;

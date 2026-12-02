@@ -4,6 +4,7 @@ export const rows = {
   // Rewarded video, TapTap mini-game edition only.
   adEnergy: ['看视频 +1 体力（今日剩 {n} 次）','看影片 +1 體力（今日剩 {n} 次）','Watch a video: +1 energy ({n} left today)'],
   adWatch: ['看视频领取','看影片領取','Watch video'],
+  requestHelpVideo: ['使用增加需求箱道具，开启第三个需求箱；道具不足时可以看视频领取。','使用增加需求箱道具，開啟第三個需求箱；道具不足時可以看影片領取。','Use Extra Box to open a third request box. Out of it? Watch a video to get one.'],
   adToolInfo: ['这个道具用完了。完整看完一段视频可获得 1 个，今日还可领取 {n} 次。','這個道具用完了。完整看完一段影片可獲得 1 個，今日還可領取 {n} 次。','You are out of this tool. Watch a full video to get 1. {n} left today.'],
   adNone: ['今日视频奖励已领完，明天再来。签到和过关也会送道具。','今日影片獎勵已領完，明天再來。簽到和過關也會送道具。','No video rewards left today. Check in daily and clear levels for more tools.'],
   adGranted: ['奖励已到账，谢谢观看！','獎勵已到帳，謝謝觀看！','Reward added. Thanks for watching!'],
