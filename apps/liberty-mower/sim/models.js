@@ -244,4 +244,38 @@ function buildMailbox() {
   m.mat(COL.red, .7).push().t(-2, 34, 5.6).rbox(.5, 4, .4, .2, 1).pop();
   return m;
 }
-const MODELS = { dad: buildDad, weed: buildWeed, gnome: buildGnome, puff: buildPuff, trap: buildTrap, ufo: buildUFO, house: buildHouse, bulbs: buildBulbs, lamp: buildLamp, fence: buildFence, tree: buildTree, bush: buildBush, crate: buildCrate, grill: buildGrill, mailbox: buildMailbox };
+// v2 英雄：聖誕老人（在老爸的車上改裝：聖誕帽、白鬍子、禮物袋、鹿角和紅鼻子）
+function buildSanta() {
+  const m = buildDad(), W = C('#f6f3ea');
+  m.mat(COL.red, .5).push().t(-12, 96, 0).lathe([[11.5, 0], [10, 5], [7, 12], [3.5, 19], [0, 24]], 18, true).pop();
+  m.mat(W, .3).push().t(-12, 96, 0).torus(11, 3.2, 18, 8).pop().push().t(-17, 121, 0).sphere(4.6, 6).pop();
+  m.mat(W, .25).push().t(-5.5, 82, 0).s(7.5, 9.5, 9.5).sphere(1, 8).pop().push().t(-3, 87.5, 0).rbox(2.4, 1.6, 7, 1.4, 2).pop();
+  m.mat(W, .3).push().t(-12, 50, 0).s(15.5, 3.4, 16.5).sphere(1, 8).pop();
+  m.mat(C('#141018'), .7).push().t(-11, 55, 0).s(14.6, 2.6, 15.6).sphere(1, 8).pop(); m.mat(COL.gold, .9, .3).push().t(3.5, 55, 0).rbox(1.2, 3.4, 4.4, .8, 2).pop();
+  m.mat(C('#7a4a22'), .3).push().t(-38, 46, 0).s(15, 19, 16).sphere(1, 9).pop(); m.mat(C('#5a3414'), .3).push().t(-36, 64, 0).cyl(5, 5, 10).pop();
+  for (const [c, x, y, z] of [['#2fbf4a', -44, 68, 6], ['#ffd24a', -34, 70, -7], ['#3d7bff', -41, 72, -2]]) { m.mat(C(c), .7, .2).push().t(x, y, z).ry(.5).rbox(5, 5, 5, 1, 2).pop(); m.mat(W, .6).push().t(x, y + 5.2, z).rbox(5.2, .7, 1.1, .4, 1).pop(); }
+  for (const s of [1, -1]) { m.mat(C('#8a5a2a'), .4).tube([[34, 36, 8 * s], [38, 50, 12 * s], [34, 62, 17 * s]], [1.8, 1.5, 1.1], 7).tube([[37, 48, 11 * s], [45, 55, 13 * s]], [1.3, .9], 6).tube([[36, 56, 15 * s], [43, 64, 20 * s]], [1.2, .8], 6); }
+  m.mat(C('#ff2a2a'), .9, 1.8).push().t(45, 27, 0).sphere(4.6, 6).pop();
+  for (let k = 0; k < 6; k++) m.mat(C(['#ff3b4e', '#2fbf4a', '#ffd24a'][k % 3]), .9, 1.6).push().t(-20 + k * 9, 16, 26.5).sphere(1.8, 4).pop().push().t(-20 + k * 9, 16, -26.5).sphere(1.8, 4).pop();
+  return m;
+}
+// v2 英雄：寶寶（三輪學步割草車、大頭、圍兜、奶嘴、奶瓶、氣球）
+function buildBaby() {
+  const m = new MB(), SK = COL.skin, PK = C('#ff9ec4'), BL = C('#7ecbff'), W = C('#f6f3ea');
+  m.mat(BL, .7).push().t(0, 10, 0).rbox(30, 5, 21, 5, 4).pop(); m.mat(W, .6).push().t(0, 16, 0).torus(24, 3.4, 22, 8).pop();
+  for (const [x, z, R] of [[24, 0, 9], [-20, 19, 8], [-20, -19, 8]]) { m.mat(COL.tire, .15, 0, .6).push().t(x, R, z).rx(Math.PI / 2).torus(R * .7, R * .42, 18, 8).pop(); m.mat(PK, .8).push().t(x, R, z).rx(Math.PI / 2).t(0, -2, 0).cyl(R * .55, 4, 14, 1).pop(); }
+  m.mat(PK, .8).push().t(27, 22, 0).rbox(6, 6, 12, 4, 3).pop(); m.mat(C('#fff2c0'), .9, 1.2).push().t(33, 23, 0).sphere(3.4, 5).pop();
+  m.mat(COL.chrome, .9).tube([[18, 18, 0], [16, 34, 0]], [1.5, 1.3], 8); m.mat(PK, .6).push().t(16, 35, 0).rx(Math.PI / 2).t(0, -9, 0).cyl(1.8, 18, 8).pop();
+  m.mat(W, .3).push().t(-4, 26, 0).s(12, 9, 12.5).sphere(1, 9).pop();
+  m.mat(BL, .3, 0, 1).push().t(-4, 38, 0).s(11.5, 11, 12).sphere(1, 9).pop();
+  m.mat(W, .4).push().t(2, 40, 0).s(5.5, 6.5, 8).sphere(1, 7).pop();
+  for (const s of [1, -1]) { m.mat(SK, .35).tube([[-3, 42, 11 * s], [6, 39, 13 * s], [14, 36, 9 * s]], [3.6, 3.2, 3], 9); m.mat(SK, .35).tube([[-2, 24, 8 * s], [10, 21, 10 * s]], [4, 3.4], 9); m.mat(W, .4).push().t(12, 20, 10 * s).sphere(3.6, 5).pop(); }
+  m.mat(SK, .4).push().t(-3, 62, 0).s(17, 16.5, 17).sphere(1, 12).pop();
+  for (const s of [1, -1]) { m.mat(SK, .35).push().t(-4, 61, 16.5 * s).s(2.6, 4, 1.6).sphere(1, 5).pop(); m.mat(C('#ff8fa8'), .4).push().t(9.5, 57, 8.5 * s).s(1.2, 2.6, 3).sphere(1, 5).pop(); m.mat(C('#15131f'), .95, .2).push().t(11.6, 64, 6 * s).s(1.3, 2.8, 2.2).sphere(1, 6).pop(); m.mat(W, 1, 1).push().t(12.6, 65.2, 5.4 * s).sphere(.8, 3).pop(); }
+  m.mat(C('#ffd24a'), .9, .3).push().t(14.5, 55.5, 0).rx(0).rz(Math.PI / 2).torus(3.6, 1.1, 14, 6).pop(); m.mat(C('#ff5a8a'), .8).push().t(13, 55.5, 0).sphere(2.6, 5).pop();
+  m.mat(W, .4).push().t(-6, 72, 0).lathe([[17.5, 0], [16.5, 6], [12, 12], [5, 15.5], [0, 16.5]], 18, true).pop(); m.mat(PK, .5).push().t(-6, 72, 0).torus(17, 2.2, 20, 6).pop(); m.mat(PK, .6).push().t(-6, 89.5, 0).sphere(3.6, 5).pop();
+  m.mat(W, .8).push().t(14, 30, 12).cyl(2.6, 9, 10).pop(); m.mat(C('#ffb347'), .7).push().t(14, 39, 12).cone(2.2, 4, 8).pop();
+  m.mat(COL.chrome, .7).push().t(-24, 18, -14).cyl(.5, 66, 6).pop(); m.mat(C('#ff3b4e'), .9, .5, 1).push().t(-24, 94, -14).s(10, 12, 10).sphere(1, 10).pop(); m.mat(C('#ffffff'), 1, 1).push().t(-20, 99, -10).sphere(2, 4).pop();
+  return m;
+}
+const MODELS = { santa: buildSanta, baby: buildBaby, dad: buildDad, weed: buildWeed, gnome: buildGnome, puff: buildPuff, trap: buildTrap, ufo: buildUFO, house: buildHouse, bulbs: buildBulbs, lamp: buildLamp, fence: buildFence, tree: buildTree, bush: buildBush, crate: buildCrate, grill: buildGrill, mailbox: buildMailbox };

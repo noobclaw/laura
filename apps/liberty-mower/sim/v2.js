@@ -25,13 +25,15 @@ const _newRun = newRun, _update = update, _enemyDeath = enemyDeath, _hurtPlayer 
 nukeHit = function (e) { if (e.boss) { hitEnemy(e, e.maxhp * .12, 'fk', '#e5ff47'); return; } _nukeHit(e); };
 revive = function () { _revive(); if (P.extraRev > 0) { P.extraRev--; P.revived = false; } };
 newRun = function () {
-  Object.assign(OPLAYER, metaStats()); _newRun();
+  { const st = metaStats(); st.maxHp = Math.ceil(st.maxHp * (1 + .06 * mowLv('tank'))); st.damagePoint = Math.ceil(st.damagePoint * (1 + .04 * mowLv('eng'))); Object.assign(OPLAYER, st); } _newRun();
+  V2.hero = hero(); V2.perk = 0; V2.perkN2 = 0; V2.giftT = 12; V2.blizT = 8; V2.ramT = 0; V2.deck = 1 + .04 * mowLv('deck');
+  if (V2.hero.id === 'baby') { P.baseMove *= 1.25; P.move = P.baseMove; P.baseMaxHp = P.maxHp = Math.ceil(P.maxHp * .7); P.hp = P.maxHp; }
   Object.assign(V2, { hs: 0, slow: 0, streak: 0, streakT: 0, tier: 0, maxStreak: 0, honks: 0, hornHit: 0, covN: 0, seg: 0, mult: 1, home: false, hurtN: 0, noHurtT: 0, bestNoHurt: 0, rate: 0, callCd: 0, calls: [], maxTier: 0 }); V2.cov.fill(0);
   P.hornCd = 0; P.honkT = 0; { const b = STORE.boost || {}; P.hornMax = HORN_CD * (b.horn ? .6 : 1); P.extraRev = b.revive ? 1 : 0; if (b.blades && W.knife) for (let i = 0; i < 2; i++) W.knife.add(); V2.boosts = Object.keys(b).filter(k => b[k]); STORE.boost = {}; saveStore(); }
-  V2.boss = null; V2.bossI = 0; V2.warn = 0; V2.arena = null; V2.bossKills = 0; P.evo = new Set(); P.evoBox = new Set(); V2.picked = 0; V2.pickN = 0; V2.temper = 0; V2.burning = []; V2.stars = []; V2.starT = 1; V2.fires = []; V2.fireT = 0; V2.arcT = 0; V2.blocks = 0; V2.bladeKills = 0; V2.ultCd = 3; V2.ultN = 0; V2.ultT = 0; V2.waves = []; V2.rain = []; V2.breath = null; V2.gearA = 0; V2.gearN = 0; V2.evoT = 0; V2.ring = null; V2.chains = []; V2.eagleBig = false;
+  V2.paidRev = false; V2.revN = 0; V2.sosCd = 0; V2.sosN = 0; V2.boss = null; V2.bossI = 0; V2.warn = 0; V2.arena = null; V2.bossKills = 0; P.evo = new Set(); P.evoBox = new Set(); V2.picked = 0; V2.pickN = 0; V2.temper = 0; V2.burning = []; V2.stars = []; V2.starT = 1; V2.fires = []; V2.fireT = 0; V2.arcT = 0; V2.blocks = 0; V2.bladeKills = 0; V2.ultCd = 3; V2.ultN = 0; V2.ultT = 0; V2.waves = []; V2.rain = []; V2.breath = null; V2.gearA = 0; V2.gearN = 0; V2.evoT = 0; V2.ring = null; V2.chains = []; V2.eagleBig = false;
 };
 const _hitEnemy = hitEnemy;
-hitEnemy = function (e, p, src, col) { V2.src = src; _hitEnemy(e, p, src, col); };
+hitEnemy = function (e, p, src, col) { V2.src = src; const H = V2.hero; if (H && P) { if (H.id === 'hank') p *= 1 + coverage() * 10 * (V2.perk >= 1 ? .04 : .02); else if (H.id === 'santa' && V2.perk >= 2 && e.stun > 0) p *= 1.5; } _hitEnemy(e, p, src, col); };
 enemyDeath = function (e) { _enemyDeath(e); if (e.boss) bossDead(e);
   if (V2.src === 201 && W.knife && W.knife._v2) { V2.bladeKills++; if (V2.bladeKills % KILLS_PER_PICK === 0) temperGain(W.knife); } // 刀片（含燃燒、齒輪、大招）打倒的雜草也算磨刀
   if (e.elite && Math.random() < .25) dropItem(e.x, e.y, DT.Weapon); /* 精英倒下 25% 掉一把刀 */
@@ -44,6 +46,10 @@ update = function (dt) {
   const was = G.state; V2.fk = 0;
   _update(dt);
   if (P && was === 'play') v2Tick(dt, V2.fk);
+  // 免費復活用完後，金幣夠就再問一次要不要花錢復活
+  if (P && was === 'dying' && G.state === 'result' && !G.won && !V2.home && P.coins >= reviveCost()) { G.state = 'revive'; V2.paidRev = true; FXQ.push({ k: 'showrevive' }); }
+  // 快掛了：金幣夠買烤火雞時放慢一下提醒（每 25 秒最多一次）
+  if (P && G.state === 'play') { V2.sosCd -= dt; if (P.hp / P.maxHp < .25 && P.coins >= MENU[0].price && V2.sosCd <= 0) { V2.sosCd = 25; V2.slow = Math.max(V2.slow, 1.4); V2.sosN = (V2.sosN || 0) + 1; } }
 };
 function v2Tick(dt, kills) {
   // 連割
@@ -61,7 +67,7 @@ function v2Tick(dt, kills) {
   for (let j = Math.floor(cy - rr); j <= cy + rr; j++) for (let i = Math.floor(cx - rr); i <= cx + rr; i++) {
     if ((i + .5 - cx) ** 2 + (j + .5 - cy) ** 2 > rr * rr) continue; const k = (((j % COVN) + COVN) % COVN) * COVN + (((i % COVN) + COVN) % COVN); if (!V2.cov[k]) { V2.cov[k] = 1; V2.covN++; }
   }
-  evoTick(dt);
+  evoTick(dt); heroTick(dt);
   // 喇叭：被震開的敵人
   if (P.hornCd > 0) P.hornCd -= dt; if (P.honkT > 0) P.honkT -= dt;
   for (const e of EN) if (e.stun > 0) { e.stun -= dt; if (e.kT > 0) { e.x += e.kvx * dt; e.y += e.kvy * dt; e.kT -= dt; } if (e.stun <= 0) e.spd = e._spd; }
@@ -72,9 +78,12 @@ function v2Tick(dt, kills) {
 function coverage() { return V2.covN / (COVN * COVN); }
 function honk() {
   if (G.state !== 'play' || !P || P.hornCd > 0) return false;
-  P.hornCd = P.hornMax || HORN_CD; P.honkT = .35; V2.honks++; let n = 0;
-  for (const e of EN) { if (!e.alive) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > HORN_R) continue; n++; if (e.boss) { e.flash = 1; continue; } const k = .45 + .55 * (1 - d / HORN_R); e.kvx = dx / d * 1100 * k; e.kvy = dy / d * 1100 * k; e.kT = .26; if (!(e.stun > 0)) e._spd = e.spd; e.spd = 0; e.stun = 1.5; e.flash = 1; e.sq = 1; }
-  V2.hornHit += n; FXQ.push({ k: 'honk', n }); AU.S.honk(); return true;
+  P.hornCd = P.hornMax || HORN_CD; P.honkT = .35; V2.honks++; let n = 0; const H = V2.hero;
+  if (H.id === 'santa') { for (const e of EN) if (e.alive && e.vis) { n++; freeze(e, 2); e.flash = 1; } FXQ.push({ k: 'honk', n, hero: 'santa' }); }
+  else { const R = H.id === 'baby' ? 900 * (V2.perk >= 2 ? 1.5 : 1) : HORN_R, st = H.id === 'baby' ? 2.5 : 1.5;
+    for (const e of EN) { if (!e.alive) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > R) continue; n++; if (H.id === 'baby') hitEnemy(e, P.dmg * 3, 'fk', '#ff9ec4'); if (!e.alive) continue; if (e.boss) { e.flash = 1; continue; } const k = .45 + .55 * (1 - d / R); e.kvx = dx / d * 1100 * k; e.kvy = dy / d * 1100 * k; e.kT = .26; if (!(e.stun > 0)) e._spd = e.spd; e.spd = 0; e.stun = st; e.flash = 1; e.sq = 1; }
+    FXQ.push({ k: 'honk', n, hero: H.id, R }); }
+  V2.hornHit += n; AU.S.honk(); return true;
 }
 function retreatChoose(home) { // 披薩外送員：回家或繼續割
   if (G.state !== 'retreat') return;
@@ -143,7 +152,7 @@ const BLADE_X = [
   { dur: 5, gear: 6, ult: ['自由審判', '六道落雷劈向畫面上的雜草', .04] },
 ];
 const ULT_CD = 7, KILLS_PER_PICK = 60;
-function bladeLen() { return OCOL.knife.len * (bladeTier() >= 6 ? 1.25 : 1); }
+function bladeLen() { return OCOL.knife.len * (bladeTier() >= 6 ? 1.25 : 1) * (V2.deck || 1); }
 function gearR() { return bladeLen() + 100; }
 function bladeReach() { return BLADE_X[bladeTier()].gear ? gearR() + 70 : bladeLen(); } // 割草半徑：有齒輪時算到齒輪外緣
 function temperGain(K) { V2.pickN = (V2.pickN || 0) + 1; if (V2.temper < 10 && V2.pickN >= temperNeed()) { V2.pickN = 0; const t0 = bladeTier(); V2.temper++; for (const k of K.arr) k.power *= (1 + .1 * V2.temper) / (1 + .1 * (V2.temper - 1)); FXQ.push({ k: 'temper', lv: V2.temper, up: bladeTier() > t0 }); } }
@@ -158,7 +167,7 @@ function bladeSetup(K) {
   K.remove = function (k) { const d = BLADE_X[bladeTier()].dur; k.used = (k.used || 0) + 1; if (k.used < d) { V2.blocks++; k.flash = .25; FXQ.push({ k: 'block', a: k.a }); ftxt(P.x, P.y + 250, `擋住！還能擋 ${d - k.used} 次`, '#7ee3ff'); return; } rm0.call(this, k); };
   K.tick = function (dt) { // 同原版 KNIFE.tick，只在命中後加上屬性效果
     const T = bladeTier();
-    for (const k of this.arr) k.a -= dt * OG.RotatingKnife_base_rotateSpeed * (T >= 1 ? 1.25 : 1);
+    for (const k of this.arr) k.a -= dt * OG.RotatingKnife_base_rotateSpeed * (T >= 1 ? 1.25 : 1) * (V2.hero.id === 'baby' ? 1.4 : 1);
     if (this.arr.length < this.count) { this.rt += dt; if (this.rt > this.cd) { this.rt = 0; this.add(); } }
     const L = bladeLen(), hw = OCOL.knife.w / 2, near = []; query(P.x, P.y, L, e => { near.push(e); });
     for (const k of this.arr) {
@@ -168,6 +177,7 @@ function bladeSetup(K) {
         const rx = e.x - P.x, ry = e.y - P.y, along = rx * cx + ry * cy, perp = Math.abs(-rx * cy + ry * cx);
         if (along > -e.r && along < L + e.r && perp < e.r + hw) { now.add(e.uid); if (!k.inside.has(e.uid)) { hitEnemy(e, k.power, 201, k.el ? BLADE_EL[k.el][1] : undefined);
           const open = !(e.elite && e.kn.length);
+          if (open && V2.hero.id === 'santa' && e.alive && Math.random() < .25) freeze(e, .6);
           if (T >= 1 && V2.ultCd <= 0 && Math.random() < BLADE_X[T].ult[2]) castUlt(T, k.power);
           if (open && T >= 2 && Math.random() < .2) { FXQ.push({ k: 'shard', x: e.x, y: e.y }); for (const q of near) if (q.alive && q !== e && (q.x - e.x) ** 2 + (q.y - e.y) ** 2 < 190 * 190) hitEnemy(q, k.power * .4, 201, '#c78bff'); }
           if (open && T >= 3 && e.alive) { if (!e.burn) V2.burning.push(e); e.burn = 3; e.burnT = .35; e.burnP = k.power * .15; }
@@ -294,4 +304,35 @@ function castUlt(T, power) {
   if (T === 4) V2.waves.push({ x: P.x, y: P.y, r: 60, max: 620, p: power * 2.2, hit: new Set(), c: 4, coin: true });
   if (T === 5) for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; V2.stars.push({ x: P.x + Math.cos(a) * 120, y: P.y + Math.sin(a) * 120, dx: Math.cos(a), dy: Math.sin(a), t: 1.1, power: power * 1.2, hit: new Set(), c: i }); }
   if (T === 6) { const sl = onScreenList().sort(() => Math.random() - .5).slice(0, 6); for (const e of sl) LZ.push({ x: e.x, y: e.y, t: 0, power: power * 2.2, r: 190, hit: new Set(), scale: 1.6 }); AU.S.zap(); }
+}
+
+function reviveCost() { return 300 * (V2.revN + 1); }
+function reviveAccept() { if (V2.paidRev) { const c = reviveCost(); if (P.coins < c) return false; P.coins -= c; V2.revN++; V2.paidRev = false; } revive(); return true; }
+function reviveDecline() { V2.paidRev = false; G.state = 'result'; G.won = false; }
+
+// ---------- v2：英雄（各有被動、喇叭技、局內 5/10/15 級解鎖的專屬路線）和割草機升級。數字是初值 ----------
+const HERO = [
+  { id: 'hank', n: '漢克', mesh: 'm_dad', sc: 1.2, price: 0, d: '老爸。草坪割得越多，打得越痛（每 10% 傷害 +2%）', horn: '別碰我的草坪：震開並震暈周圍', perks: [[5, '強迫症：覆蓋率加成加倍'], [10, '備用刀：多 2 片刀'], [15, '大嗓門：喇叭冷卻減半']] },
+  { id: 'santa', n: '聖誕老人', mesh: 'm_santa', sc: 1.2, price: 1500, d: '每 20 秒丟一份禮物；刀片命中 25% 機率結冰', horn: 'Ho Ho Ho：全畫面結冰 2 秒', perks: [[5, '加班：禮物改成每 10 秒一份'], [10, '碎冰：結冰的雜草多受 50% 傷害'], [15, '暴風雪：每 8 秒自動結冰周圍']] },
+  { id: 'baby', n: '寶寶', mesh: 'm_baby', sc: 1.25, price: 2500, d: '跑得快 25%、刀片轉速 +40%、喝奶每秒回 1% 生命；但生命少 30%', horn: '大哭：超大範圍震暈 2.5 秒並造成傷害', perks: [[5, '學步車：直接輾過碰到的雜草'], [10, '哭更大聲：範圍 +50%'], [15, '大奶瓶：回血加倍']] },
+];
+const MOW = [{ k: 'eng', n: '引擎', d: '傷害 +4%' }, { k: 'deck', n: '刀盤', d: '刀長和割草範圍 +4%' }, { k: 'tank', n: '車架', d: '生命 +6%' }], MOW_MAX = 5;
+function hero() { const i = STORE.hero || 0; return (STORE.heroes || [0]).includes(i) ? HERO[i] : HERO[0]; }
+function heroBuy(i) { STORE.heroes = STORE.heroes || [0]; if (STORE.heroes.includes(i)) { STORE.hero = i; saveStore(); return true; } if ((STORE.coins || 0) < HERO[i].price) return false; STORE.coins -= HERO[i].price; STORE.heroes.push(i); STORE.hero = i; saveStore(); return true; }
+function mowLv(k) { return (STORE.mow || {})[k] || 0; }
+function mowCost(k) { return 200 * Math.pow(2, mowLv(k)); }
+function mowBuy(k) { if (mowLv(k) >= MOW_MAX || (STORE.coins || 0) < mowCost(k)) return false; STORE.coins -= mowCost(k); STORE.mow = STORE.mow || {}; STORE.mow[k] = mowLv(k) + 1; saveStore(); return true; }
+function perkN() { return P ? (P.lv >= 5) + (P.lv >= 10) + (P.lv >= 15) : 0; }
+function freeze(e, t) { if (!e.alive) return; if (e.boss) t = Math.min(t, .5); if (!(e.stun > 0)) e._spd = e.spd; e.spd = 0; e.stun = Math.max(e.stun || 0, t); e.frz = Math.max(e.frz || 0, t); }
+function heroTick(dt) {
+  const H = V2.hero, n = perkN();
+  if (n > V2.perk) { V2.perk = n; FXQ.push({ k: 'perk' }); V2.perkTxt = H.perks[n - 1][1]; V2.perkN2 = (V2.perkN2 || 0) + 1; if (H.id === 'hank' && n === 2 && W.knife) { W.knife.add(); W.knife.add(); } if (H.id === 'hank' && n === 3) P.hornMax *= .5; }
+  if (H.id === 'santa') {
+    V2.giftT -= dt; if (V2.giftT <= 0) { V2.giftT = n >= 1 ? 10 : 20; const r = Math.random(), a = Math.random() * TAU; dropItem(P.x + Math.cos(a) * 260, P.y + Math.sin(a) * 260, r < .1 ? DT.Chicken : r < .2 ? DT.Magnet : r < .6 ? DT.Gem3 : DT.Coin2); FXQ.push({ k: 'gift' }); }
+    if (n >= 3) { V2.blizT -= dt; if (V2.blizT <= 0) { V2.blizT = 8; for (const e of EN) if ((e.x - P.x) ** 2 + (e.y - P.y) ** 2 < 520 * 520) freeze(e, 1.2); FXQ.push({ k: 'blizzard' }); } }
+  }
+  if (H.id === 'baby') {
+    P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .01 * (n >= 3 ? 2 : 1) * dt);
+    if (n >= 1) { V2.ramT -= dt; if (V2.ramT <= 0) { V2.ramT = .3; query(P.x, P.y, 150, e => { if (e.alive && !e.elite && !e.boss && (e.x - P.x) ** 2 + (e.y - P.y) ** 2 < (110 + e.r) ** 2) hitEnemy(e, P.dmg * 2, 'fk', '#ff9ec4'); }); } }
+  }
 }

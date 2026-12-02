@@ -205,9 +205,15 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #pGuide{width:min(380px,100%);text-align:left;font-size:13px;line-height:1.55;background:var(--glass);border-radius:14px;padding:10px 12px;border:1px solid rgba(255,255,255,.14)}
 #pGuide h4{margin:8px 0 4px;font-size:14px;color:#7ee3ff}#pGuide h4:first-child{margin-top:0}#pGuide p{margin:2px 0}#pGuide .nx{color:#ffe9a8}
 #pGuide .ev{padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.35);margin-top:6px}#pGuide .ev b{color:var(--gold)}#pGuide .ev i{opacity:.75;font-style:normal;font-size:12px}#pGuide .ok{color:#7dff7a}#pGuide .ev.done{border:1px solid var(--gold)}
-#sos{position:fixed;left:16px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:6;width:84px;height:84px;border-radius:22px;background:linear-gradient(180deg,#fff,#ffd9de);color:#7d0a24;box-shadow:0 6px 0 #b3122f,0 0 24px rgba(255,59,78,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:1.15;animation:sosp .6s infinite alternate;touch-action:none}
-#sos svg{width:30px;height:30px}#sos small{font-size:10px;font-weight:900}#sos.no{filter:grayscale(1) brightness(.7);animation:none}
+#sos{position:fixed;left:16px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:6;width:104px;height:104px;border-radius:22px;background:linear-gradient(180deg,#fff,#ffd9de);color:#7d0a24;box-shadow:0 6px 0 #b3122f,0 0 24px rgba(255,59,78,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:1.15;animation:sosp .6s infinite alternate;touch-action:none}
+#sos svg{width:36px;height:36px}#sos b{font-size:15px}#sos small{font-size:11px;font-weight:900}#sos.no{filter:grayscale(1) brightness(.7);animation:none}
 @keyframes sosp{from{transform:scale(1)}to{transform:scale(1.1)}}
+#heroov{background:rgba(4,6,16,.95);justify-content:flex-start;overflow:auto}#heroov h2{font-family:Anton,"Noto Sans TC",sans-serif;font-size:28px;color:var(--gold);margin:6px 0}#heroov h3{font-size:15px;margin:14px 0 6px}
+#heroList{display:flex;flex-direction:column;gap:8px;width:min(360px,100%)}
+.hc{text-align:left;padding:10px 12px;border-radius:14px;background:var(--glass);border:2px solid rgba(255,255,255,.2)}.hc.on{border-color:var(--gold);box-shadow:0 0 16px rgba(255,210,74,.5)}
+.hc .hh{display:flex;justify-content:space-between;align-items:center}.hc .hh b{font-size:18px}.hc .hh span{display:flex;align-items:center;gap:3px;font-weight:900;color:var(--gold)}.hc .hh svg{width:18px;height:18px}
+.hc p{margin:3px 0 0;font-size:12px;line-height:1.45;opacity:.92}.hc .hk{color:#7ee3ff}.hc .hpk{color:#b8ffc8;opacity:.85}
+#pGuide .ok{color:#7dff7a}
 .ver{position:fixed;left:8px;bottom:6px;font-size:10px;opacity:.5;z-index:11}
 </style>
 </head>
@@ -235,6 +241,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
     <div id="parts"></div>
     <div id="gBoost"></div>
     <div class="grow"><button class="big gold" id="btnParts">開零件箱</button><button class="big blue" id="btnShop">商店</button></div>
+    <div class="grow"><button class="big blue" id="btnHero" style="background:linear-gradient(180deg,#5fd07a,#1f8a3c);box-shadow:0 6px 0 #0f5a22">英雄</button></div>
   </div>
   <div class="menu"><button class="big" id="btnStart">開始割草</button></div>
   <div class="best" id="bestT"></div>
@@ -267,7 +274,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   <div id="pGuide"></div>
   <div class="menu" style="margin-top:12px"><button class="big blue" id="btnQuit">結束本局</button></div>
 </div>
-<button id="sos" class="hidden"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z" fill="#ff3b4e" stroke="#fff" stroke-width="1.5"/></svg><b>烤火雞</b><small>150 金幣</small></button>
+<button id="sos" class="hidden"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z" fill="#ff3b4e" stroke="#fff" stroke-width="1.5"/></svg><b>買烤火雞</b><small id="sosT">150 金幣</small></button>
 <div id="retreatov" class="ov hidden">
   <div class="pz">🍕</div>
   <div class="say" id="rtSay">你的披薩到了！要回家吃，還是繼續割？</div>
@@ -281,11 +288,21 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   <div class="menu" id="pBtns"><button class="big gold" id="pEquip">裝上</button><button class="big blue" id="pScrap">拆掉換經驗</button><button class="chip" id="pAuto">全部自動開</button></div>
   <div class="menu hidden" id="pDone"><button class="big" id="pClose">好</button></div>
 </div>
+<div id="heroov" class="ov hidden">
+  <h2>英雄與割草機</h2>
+  <div class="shc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd24a" stroke="#8a5a00" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#8a5a00" stroke-width="2"/></svg><span id="heroCoin">0</span></div>
+  <div id="heroMsg" style="min-height:20px;font-size:13px;font-weight:900;color:#ffe9a8;margin-bottom:6px"></div>
+  <div id="heroList"></div>
+  <h3>割草機升級（永久）</h3>
+  <div id="mowList" style="display:flex;flex-direction:column;gap:8px;width:min(360px,100%)"></div>
+  <div class="menu" style="margin-top:14px"><button class="big" id="heroClose">回車庫</button></div>
+</div>
 <div id="bosswarn" class="hidden"><b>⚠ WARNING ⚠</b><span id="bwName"></span> 來了！</div>
 <div id="bossbar" class="hidden"><span id="bbName"></span><div class="bb"><i id="bbFill"></i></div></div>
 <div id="shopov" class="ov hidden">
   <h2>車庫商店</h2>
   <div class="shc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd24a" stroke="#8a5a00" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#8a5a00" stroke-width="2"/></svg><span id="shCoin">0</span></div>
+  <div id="shMsg" style="min-height:20px;font-size:13px;font-weight:900;color:#ffe9a8;margin-bottom:6px"></div>
   <div id="shList"></div>
   <h3>割草機塗裝（買了永久擁有）</h3>
   <div id="shPaint"></div>

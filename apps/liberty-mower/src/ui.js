@@ -41,15 +41,25 @@ function renderGarage() {
   $('#gLv').textContent = 'LV ' + m.lv; $('#gXp').style.transform = `scaleX(${m.lv >= 99 ? 1 : clamp(m.exp / need, 0, 1)})`; $('#gXpT').textContent = m.lv >= 99 ? 'MAX' : `${m.exp}/${need}`;
   $('#gHp').textContent = st.maxHp; $('#gDmg').textContent = st.damagePoint; $('#gAr').textContent = st.armor;
   $('#parts').innerHTML = PART_N.map((n, i) => `<div class="pt" style="${m.pq[i] >= 0 ? '--q:' + QUAL_C[m.pq[i]] : ''}"><span>${n}</span><b>${m.parts[i] ? '+' + m.parts[i] : '—'}</b></div>`).join('');
-  $('#gCoin').textContent = STORE.coins || 0; { const bo = STORE.boost || {}, on = SHOP.filter(i => i.boost && bo[i.boost]).map(i => i.n); $('#gBoost').textContent = on.length ? '下一局：' + on.join('、') : ''; }
+  $('#btnHero').textContent = '英雄：' + hero().n; $('#gCoin').textContent = STORE.coins || 0; { const bo = STORE.boost || {}, on = SHOP.filter(i => i.boost && bo[i.boost]).map(i => i.n); $('#gBoost').textContent = on.length ? '下一局：' + on.join('、') : ''; }
   const b = $('#btnParts'); b.disabled = m.opens <= 0; b.textContent = m.opens > 0 ? `開零件箱 ×${m.opens}` : '零件箱：打一局賺星星徽章';
 }
+function renderHeroes() {
+  const own = STORE.heroes || [0], cur = HERO.indexOf(hero());
+  $('#heroCoin').textContent = STORE.coins || 0;
+  $('#heroList').innerHTML = HERO.map((h, i) => { const o = own.includes(i); return `<button class="hc${cur === i ? ' on' : ''}" data-i="${i}"><div class="hh"><b>${h.n}</b><span>${cur === i ? '使用中' : o ? '選他' : ICON.coin + h.price}</span></div><p>${h.d}</p><p class="hk">喇叭：${h.horn}</p>${h.perks.map(p => `<p class="hpk">局內 ${p[0]} 級 → ${p[1]}</p>`).join('')}</button>`; }).join('');
+  $('#heroList').querySelectorAll('.hc').forEach(b => b.onclick = () => { const i = +b.dataset.i, ok = heroBuy(i); ok ? AU.S.level() : AU.S.hurt(); $('#heroMsg').textContent = ok ? `現在用「${HERO[i].n}」` : `金幣不夠，還差 ${HERO[i].price - (STORE.coins || 0)}`; renderHeroes(); });
+  $('#mowList').innerHTML = MOW.map(m => { const lv = mowLv(m.k), mx = lv >= MOW_MAX; return `<button class="shi${mx ? ' had' : (STORE.coins || 0) < mowCost(m.k) ? ' no' : ''}" data-k="${m.k}"><div><b>${m.n} Lv ${lv}/${MOW_MAX}</b><p>每級${m.d}</p></div><span>${mx ? '滿級' : ICON.coin + mowCost(m.k)}</span></button>`; }).join('');
+  $('#mowList').querySelectorAll('.shi').forEach(b => b.onclick = () => { const k = b.dataset.k, ok = mowBuy(k); ok ? AU.S.chest() : AU.S.hurt(); $('#heroMsg').textContent = ok ? '割草機升級了' : mowLv(k) >= MOW_MAX ? '已經滿級' : `金幣不夠，還差 ${mowCost(k) - (STORE.coins || 0)}`; renderHeroes(); });
+}
+$('#btnHero').onclick = () => { AU.init(); $('#heroMsg').textContent = ''; renderHeroes(); show('#heroov', true); };
+$('#heroClose').onclick = () => { show('#heroov', false); refreshTitle(); };
 function renderShop() {
   $('#shCoin').textContent = STORE.coins || 0; const bo = STORE.boost || {}, own = STORE.paints || [0], cur = STORE.paint || 0;
   $('#shList').innerHTML = SHOP.map((it, i) => { const had = it.boost && bo[it.boost], no = (STORE.coins || 0) < it.price; return `<button class="shi${had ? ' had' : no ? ' no' : ''}" data-i="${i}"><div><b>${it.n}</b><p>${it.d}</p></div><span>${had ? '已買' : ICON.coin + it.price}</span></button>`; }).join('');
   $('#shPaint').innerHTML = PAINT.map((p, i) => { const c = p[1] || [1.6, .3, .3], o = own.includes(i); return `<button class="shp${cur === i ? ' on' : ''}${!o && (STORE.coins || 0) < p[2] ? ' no' : ''}" data-p="${i}"><i style="background:rgb(${Math.min(255, c[0] * 130) | 0},${Math.min(255, c[1] * 130) | 0},${Math.min(255, c[2] * 130) | 0})"></i><b>${p[0]}</b><span>${cur === i ? '使用中' : o ? '換上' : ICON.coin + p[2]}</span></button>`; }).join('');
-  $('#shList').querySelectorAll('.shi').forEach(b => b.onclick = () => { const ok = shopBuy(SHOP[+b.dataset.i]); ok ? AU.S.chest() : AU.S.hurt(); renderShop(); if (ok) animate('#shCoin', { scale: [{ to: 1.4, duration: 80 }, { to: 1, duration: 300, ease: 'outBack(2)' }] }); });
-  $('#shPaint').querySelectorAll('.shp').forEach(b => b.onclick = () => { const ok = paintBuy(+b.dataset.p); ok ? AU.S.level() : AU.S.hurt(); renderShop(); });
+  $('#shList').querySelectorAll('.shi').forEach(b => b.onclick = () => { const it = SHOP[+b.dataset.i], ok = shopBuy(it); ok ? AU.S.chest() : AU.S.hurt(); renderShop(); $('#shMsg').textContent = ok ? `買了「${it.n}」` : (STORE.boost || {})[it.boost] ? '這個已經買了，下一局會用掉' : `金幣不夠，還差 ${it.price - (STORE.coins || 0)}。打一局可以賺金幣`; if (ok) animate('#shCoin', { scale: [{ to: 1.4, duration: 80 }, { to: 1, duration: 300, ease: 'outBack(2)' }] }); });
+  $('#shPaint').querySelectorAll('.shp').forEach(b => b.onclick = () => { const ok = paintBuy(+b.dataset.p); ok ? AU.S.level() : AU.S.hurt(); renderShop(); $('#shMsg').textContent = ok ? `換上「${PAINT[+b.dataset.p][0]}」` : `金幣不夠，還差 ${PAINT[+b.dataset.p][2] - (STORE.coins || 0)}`; });
 }
 $('#btnShop').onclick = () => { AU.init(); renderShop(); show('#shopov', true); animate('#shopov .shi, #shopov .shp', { y: { from: 30, to: 0 }, opacity: { from: 0, to: 1 }, delay: stagger(40), duration: 300, ease: 'outBack(1.5)' }); };
 $('#shClose').onclick = () => { show('#shopov', false); refreshTitle(); };
@@ -81,10 +91,10 @@ $('#optFx').onclick = () => { STORE.fx = STORE.fx === 'lite' ? 'full' : 'lite'; 
 $('#btnStart').onclick = () => startRun();
 $('#btnAgain').onclick = () => startRun();
 $('#btnMenu').onclick = () => toTitle();
-function toTitle() { G.state = 'title'; ['#hud', '#horn', '#sos', '#bosswarn', '#bossbar', '#shopov', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#title', true); refreshTitle(); AU.music(false); }
+function toTitle() { G.state = 'title'; ['#hud', '#horn', '#sos', '#heroov', '#bosswarn', '#bossbar', '#shopov', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#title', true); refreshTitle(); AU.music(false); }
 function startRun() {
   AU.init(); AU.music(true);
-  ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); uiTier = 0; uiCov = -1; uiTemper = 0; uiBT = -1; uiPN = 0; uiWarn = false; uiBoss = false; uiBK = 0; uiUlt = 0; show('#bosswarn', false); show('#bossbar', false);
+  ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); uiTier = 0; uiCov = -1; uiTemper = 0; uiBT = -1; uiPN = 0; uiWarn = false; uiBoss = false; uiBK = 0; uiUlt = 0; uiSosN = 0; uiPerk = 0; show('#bosswarn', false); show('#bossbar', false);
   $('#covS2').style.left = STAR_COV[0] * 100 + '%'; $('#covS3').style.left = STAR_COV[1] * 100 + '%';
   resetVisual();
   hudLv = 0; hudCoin = -1; newRun(); G.state = 'play'; G.won = false; G.cam = [P.x, P.y]; updateView(); slotsDirty = true;
@@ -100,12 +110,12 @@ function renderPause() {
   $('#pMenuCoin').textContent = P.coins;
   $('#pMenu').innerHTML = MENU.map((it, i) => `<button class="shi${P.coins < it.price ? ' no' : ''}" data-i="${i}">${ICON[it.ic] || ''}<div><b>${it.n}</b><p>${it.d}</p></div><span>${ICON.coin}${it.price}</span></button>`).join('');
   $('#pMenu').querySelectorAll('.shi').forEach(b => b.onclick = () => { const ok = menuBuy(+b.dataset.i); ok ? AU.S.chest() : AU.S.hurt(); slotsDirty = true; hudCoin = -1; renderSlots($('#pslots')); renderPause(); });
-  $('#pGuide').innerHTML = `<h4>刀片：${g.name}</h4><p>耐久：每片刀要被精英的刀砍中 <b>${g.dur}</b> 次才碎 · 外圈齒輪 <b>${g.gear}</b> 個</p>` + (g.ult ? `<p>大招「${g.ult[0]}」：${g.ult[1]}（命中時 ${Math.round(g.ult[2] * 100)}% 機率，冷卻 ${ULT_CD} 秒）</p>` : '') + `<p>磨刀：刀片每打倒 ${KILLS_PER_PICK} 株算撿到 1 把刀（現在 ${g.kills}/${KILLS_PER_PICK}）；精英倒下 25% 掉 1 把</p>` + (g.has.length ? `<p>已有能力：${g.has.join('；')}</p>` : '<p>還沒有特殊能力。</p>') + (g.next ? `<p class="nx">下一階「${g.next[0]}」：${g.next[3]}；耐久 ${g.nx.dur} 次、齒輪 ${g.nx.gear} 個、大招「${g.nx.ult[0]}」<br>怎麼升：${g.nextBy}</p>` : '<p class="nx">已經是最高階。</p>')
+  $('#pGuide').innerHTML = `<h4>英雄：${V2.hero.n}（局內 LV ${P.lv}）</h4><p>${V2.hero.d}</p>` + V2.hero.perks.map(p => `<p class="${P.lv >= p[0] ? 'ok' : 'nx'}">${P.lv >= p[0] ? '✔' : '🔒'} ${p[0]} 級：${p[1]}</p>`).join('') + `<h4>刀片：${g.name}</h4><p>耐久：每片刀要被精英的刀砍中 <b>${g.dur}</b> 次才碎 · 外圈齒輪 <b>${g.gear}</b> 個</p>` + (g.ult ? `<p>大招「${g.ult[0]}」：${g.ult[1]}（命中時 ${Math.round(g.ult[2] * 100)}% 機率，冷卻 ${ULT_CD} 秒）</p>` : '') + `<p>磨刀：刀片每打倒 ${KILLS_PER_PICK} 株算撿到 1 把刀（現在 ${g.kills}/${KILLS_PER_PICK}）；精英倒下 25% 掉 1 把</p>` + (g.has.length ? `<p>已有能力：${g.has.join('；')}</p>` : '<p>還沒有特殊能力。</p>') + (g.next ? `<p class="nx">下一階「${g.next[0]}」：${g.next[3]}；耐久 ${g.nx.dur} 次、齒輪 ${g.nx.gear} 個、大招「${g.nx.ult[0]}」<br>怎麼升：${g.nextBy}</p>` : '<p class="nx">已經是最高階。</p>')
     + '<h4>武器進化（武器 5 級 + 配對被動 → 掉金色禮盒）</h4>' + g.evo.map(e => `<div class="ev${e.done ? ' done' : ''}"><b>${e.n}</b>${e.done ? ' ✔ 已進化' : ''}<br><span class="${e.hasW ? 'ok' : ''}">${e.w} ${e.hasW ? e.lv + '/5' : '未取得'}</span> ＋ <span class="${e.hasP ? 'ok' : ''}">${e.p}${e.hasP ? ' ✔' : ' 未取得'}</span><br><i>${e.d}</i></div>`).join('');
 }
 $('#pauseBtn').onclick = pauseGame;
 // 血量低時的急救鍵：直接買烤火雞
-$('#sos').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (G.state === 'play' && menuBuy(0)) { AU.S.chest(); callout('烤火雞外送！', 2, '生命回復 50%'); hudCoin = -1; } else AU.S.hurt(); }); $('#btnResume').onclick = resumeGame;
+$('#sos').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (G.state === 'play' && menuBuy(0)) { AU.S.chest(); callout('烤火雞外送！', 2, '生命回復 50%'); hudCoin = -1; } else { AU.S.hurt(); callout('金幣不夠', 1, `烤火雞要 ${MENU[0].price}，你有 ${P ? P.coins : 0}`); } }); $('#btnResume').onclick = resumeGame;
 $('#btnQuit').onclick = () => { show('#pause', false); G.won = false; G.state = 'result'; showResult(); };
 // ---------- HUD ----------
 let slotsDirty = true;
@@ -114,7 +124,7 @@ function renderSlots(el) {
   if (P.sk.has(201)) { h += `<div class="btier" style="--c:${BLADE_TIER[bladeTier()][2]}">${BLADE_TIER[bladeTier()][0]}${V2.temper ? ' +' + V2.temper * 10 + '%' : ''}${V2.temper < 10 ? ` · ${V2.pickN}/${temperNeed()}` : ''}</div>`; }
   for (const id of P.pas) h += `<div class="slot">${ICON[OSK[id].ic]}<b>${skillLv(id)}</b></div>`; el.innerHTML = h;
 }
-let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0, uiSos = false, uiSosC = false, uiUlt = 0;
+let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0, uiSos = false, uiSosC = false, uiUlt = 0, uiSosN = 0, uiPerk = 0;
 function hud() {
   if (!P) return;
   const k = `${Math.floor(G.t)}|${P.coins}|${P.pellets}|${P.lv}|${Math.round(P.exp / P.need * 200)}`;
@@ -135,7 +145,9 @@ function hud() {
   if (V2.temper !== uiTemper) { if (V2.temper > uiTemper && bladeTier() === uiBT) { callout(`刀片淬鍊 ${V2.temper} 級`, 1, '全部刀片傷害 +10%'); AU.S.level(); } uiTemper = V2.temper; slotsDirty = true; }
   if (V2.pickN !== uiPN) { uiPN = V2.pickN; slotsDirty = true; }
   if (bladeTier() !== uiBT) { if (uiBT >= 0 && bladeTier() > uiBT) { const B = BLADE_TIER[bladeTier()], X = BLADE_X[bladeTier()]; callout(B[0] + '！', 5, `${B[3]} · 耐久 ${X.dur} · 齒輪 ${X.gear} · 大招「${X.ult[0]}」`); FXQ.push({ k: 'tierup' }); AU.S.evolve(); } uiBT = bladeTier(); slotsDirty = true; }
-  { const low = P.hp / P.maxHp < .4 && G.state === 'play', can = P.coins >= MENU[0].price; if (low !== uiSos || can !== uiSosC) { uiSos = low; uiSosC = can; show('#sos', low); $('#sos').classList.toggle('no', !can); } }
+  { const low = P.hp / P.maxHp < .4 && G.state === 'play', can = P.coins >= MENU[0].price; if (low !== uiSos || can !== uiSosC) { uiSos = low; uiSosC = can; show('#sos', low); $('#sos').classList.toggle('no', !can); } if (low) { const t = can ? '150 金幣' : `還差 ${MENU[0].price - P.coins} 金幣`; if ($('#sosT').textContent !== t) $('#sosT').textContent = t; } }
+  if ((V2.sosN || 0) !== uiSosN) { if (V2.sosN > uiSosN) { callout('快掛了！', 3, '按左下角買烤火雞，回 50% 生命'); AU.S.warn(); } uiSosN = V2.sosN || 0; }
+  if ((V2.perkN2 || 0) !== uiPerk) { if (V2.perkN2 > uiPerk) callout(V2.hero.n + ' 升級！', 4, V2.perkTxt); uiPerk = V2.perkN2 || 0; }
   if (V2.ultN !== uiUlt) { if (V2.ultN > uiUlt) { const X = BLADE_X[V2.ultT].ult; callout(X[0] + '！', 3, X[1]); } uiUlt = V2.ultN; }
   // 首領：警告和血條
   if (V2.warn > 0 !== uiWarn) { uiWarn = V2.warn > 0; if (uiWarn) { $('#bwName').textContent = BOSS[V2.bossI].n; AU.S.warn(); if (navigator.vibrate) try { navigator.vibrate([80, 60, 80, 60, 200]); } catch (_) { } } show('#bosswarn', uiWarn); }
@@ -214,8 +226,8 @@ function showReward() {
 }
 $('#rwOk').onclick = () => { show('#boxov', false); BOX.shown = false; G.state = 'play'; };
 // ---------- revive / result ----------
-$('#btnRevive').onclick = () => { show('#reviveov', false); revive(); AU.S.level(); };
-$('#btnGiveup').onclick = () => { show('#reviveov', false); G.state = 'result'; G.won = false; showResult(); };
+$('#btnRevive').onclick = () => { if (!reviveAccept()) { AU.S.hurt(); return; } show('#reviveov', false); AU.S.level(); hudCoin = -1; };
+$('#btnGiveup').onclick = () => { show('#reviveov', false); reviveDecline(); showResult(); };
 function showResult() {
   AU.music(false); show('#hud', false);
   const l = G.t, s = (l >= 30 ? 2 * Math.floor(l / 60) + Math.floor(P.kills / 100) : 0) + P.pellets; // 原版結算公式
@@ -282,7 +294,7 @@ function frameStep(dt) {
   if (G.state !== prev) {
     if (G.state === 'level') openLevelUp();
     if (G.state === 'box') openBox();
-    if (G.state === 'revive') { show('#reviveov', true); animate('#reviveov .rv', { scale: { from: .3, to: 1 }, rotate: { from: -12, to: 0 }, duration: 700, ease: 'outElastic(1,.45)' }); }
+    if (G.state === 'revive') { $('#btnRevive').innerHTML = V2.paidRev ? `花 ${reviveCost()} 金幣復活<small>你有 ${P.coins} 金幣</small>` : '復活再戰<small>免費一次</small>'; show('#reviveov', true); animate('#reviveov .rv', { scale: { from: .3, to: 1 }, rotate: { from: -12, to: 0 }, duration: 700, ease: 'outElastic(1,.45)' }); }
     if (G.state === 'result') showResult();
     if (G.state === 'retreat') openRetreat();
   }
