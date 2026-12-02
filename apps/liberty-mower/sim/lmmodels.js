@@ -2,12 +2,15 @@
 (() => {
   const H = hex3, M = WB;
   // 割草刀片（原版屠龍刀）：長 375×U，寬 48×U，從中心往外
-  M.blade = () => { const m = new MB(); const L = 140, w = 15; // v2：寬刃鋸齒割草刀，亮面刃口
-    m.mat(H('#8f9bb0'), .35, 0, .25).push().t(L * .55, 0, 0).rbox(L * .43, 1.8, w, 1.4, 2).pop();
-    m.mat(H('#ffffff'), .2, 0, 1.2).push().t(L * .56, .6, w * .92).rbox(L * .42, 1.1, 2.4, .8, 1).pop();
-    for (let k = 0; k < 6; k++) m.mat(H('#eef4ff'), .2, 0, .9).push().t(L * (.2 + k * .14), .2, w + 3.5).rbox(4.2, 1.2, 3.4, .8, 1).pop();
-    m.mat(H('#ffd24a'), .5, 0, .5).push().t(L * .95, .4, 0).rbox(L * .045, 2.1, w * 1.02, 1, 1).pop();
-    m.mat(H('#e23a48'), .6).push().t(L * .13, 0, 0).rbox(L * .11, 2.6, w * .8, 1.6, 2).pop();
+  M.blade = () => { const m = new MB(); // v2：彎月形割草刀——刀身向後彎、由寬到尖，前緣一道發亮的刃口
+    const N = 9, C = t => [16 + 124 * t, -30 * t * t], Wd = t => 13 * Math.pow(1 - t, .7) + 1.2;
+    const P = t => { const a = C(t), b = C(Math.min(1, t + .01)), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [a, [-dy / l, dx / l], Wd(t)]; };
+    m.push().rx(-Math.PI / 2);
+    for (let k = 0; k < N; k++) { const [a, na, wa] = P(k / N), [b, nb, wb] = P((k + 1) / N);
+      m.mat(H(k % 2 ? '#aeb9cc' : '#c4cede'), .9, 0, .5).extrude([[a[0] - na[0] * wa, a[1] - na[1] * wa], [b[0] - nb[0] * wb, b[1] - nb[1] * wb], [b[0] + nb[0] * wb * .55, b[1] + nb[1] * wb * .55], [a[0] + na[0] * wa * .55, a[1] + na[1] * wa * .55]], 2.6);
+      m.mat(H('#ffffff'), 1, 1.1, .8).extrude([[a[0] + na[0] * wa * .55, a[1] + na[1] * wa * .55], [b[0] + nb[0] * wb * .55, b[1] + nb[1] * wb * .55], [b[0] + nb[0] * wb, b[1] + nb[1] * wb], [a[0] + na[0] * wa, a[1] + na[1] * wa]], 1.4); }
+    m.pop();
+    m.mat(H('#e23a48'), .6).push().t(16, 0, 0).rbox(9, 2.8, 12, 1.6, 2).pop();
     m.mat(H('#3d6fd8'), .6).push().t(4, 1, 0).cyl(7, 5, 14, 1).pop(); return m; };
   // 精英身上的荊棘刀（原版 enemy_knife）：長 239×U
   M.eblade = () => { const m = new MB(); const L = 90;

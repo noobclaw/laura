@@ -45,7 +45,7 @@ composer.addPass(new EffectPass(camera, new FXAAEffect()));
 // ---------- 小貼圖 ----------
 function canvasTex(sz, draw) { const c = document.createElement('canvas'); c.width = c.height = sz; draw(c.getContext('2d'), sz); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 const TEX = {
-  swoosh: canvasTex(256, (x, s) => { const c = s / 2; for (let i = 0; i < 70; i++) { const k = i / 70, a0 = -(k + 1 / 70) * 1.25, a1 = -k * 1.25, al = Math.pow(1 - k, 1.6); const g = x.createRadialGradient(c, c, s * .12, c, c, s * .49); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.55, `rgba(190,225,255,${al * .35})`); g.addColorStop(.9, `rgba(255,255,255,${al})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(c, c); x.arc(c, c, s * .5, a0, a1 + .01); x.closePath(); x.fill(); } }),
+  swoosh: canvasTex(256, (x, s) => { const c = s / 2; for (let i = 0; i < 60; i++) { const k = i / 60, a0 = -(k + 1 / 60) * 1.05, a1 = -k * 1.05, al = Math.pow(1 - k, 1.8); const g = x.createRadialGradient(c, c, 0, c, c, s * .49); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(.78, `rgba(255,255,255,${al * .22})`); g.addColorStop(.93, `rgba(255,255,255,${al * .95})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(c, c); x.arc(c, c, s * .5, a0, a1 + .01); x.closePath(); x.fill(); } }),
   soft: canvasTex(64, (x, s) => { const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, s, s); }),
   dot: canvasTex(32, (x, s) => { const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.5, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, s, s); }),
   ring: canvasTex(128, (x, s) => { const g = x.createRadialGradient(s / 2, s / 2, s * .3, s / 2, s / 2, s / 2); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.75, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, s, s); }),
@@ -416,14 +416,14 @@ function drawWeapons(t) {
     const a = k.a * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
     const bt = k.el ? BLADE_EL[k.el][2] : BLADE_TIER[bladeTier()][1], gl = bladeTier() >= 3 || k.el ? .25 : 0;
     MD.blade.add(px, 15, -py, a, 1, gl, 1, 1, 1, 0, 0, bt);
-    { const mx = Math.max(bt[0], bt[1], bt[2]), sk = Math.min(1, 4.5 / K.arr.length) * 1.05, c0 = (bt[0] / mx) ** 2.2, c1 = (bt[1] / mx) ** 2.2, c2 = (bt[2] / mx) ** 2.2; SWOOSH.flat(px, 17, -py, 300, a + SWA, c0 * sk, c1 * sk, c2 * sk); }
+    { const mx = Math.max(bt[0], bt[1], bt[2]), sk = Math.min(1, 5 / K.arr.length) * .8, c0 = (bt[0] / mx) ** 2.2, c1 = (bt[1] / mx) ** 2.2, c2 = (bt[2] / mx) ** 2.2; SWOOSH.flat(px, 17, -py, 300, a + SWA, c0 * sk, c1 * sk, c2 * sk); }
     for (const f of [.4, .7, .97]) mowStamp(px + ca * 140 * f, -(py + sa * 140 * f), 13);
     if (!LITE()) { burst(PSY.trail, px + ca * 136, 16, -(py + sa * 136), 1, [Math.min(1, bt[0] * .6), Math.min(1, bt[1] * .6), Math.min(1, bt[2] * .6)]); if (Math.random() < .35) burst(PSY.clip, px + ca * 120, 5, -(py + sa * 120), 2, Math.random() < .5 ? [.3, .7, .15] : [.5, .9, .25]); }
   }
   if (V2.ring && K) for (const k of V2.ring.arr) { const a = k.a * Math.PI / 180; MD.blade.add(px, 21, -py, a, .64, .35); burst(PSY.trail, px + Math.cos(a) * 86, 22, -(py + Math.sin(a) * 86), 1, [1, .8, .3]); }
   if (V2.ring && K) { RINGG.flat(px, 3, -py, 190, 0, .5, .36, .1); LT(px, py, 30, 240, 0xffc040, 1.4); }
   for (const c of V2.chains) { const al = c.t / .28; for (let i = 0; i + 1 < c.pts.length; i++) { const A = c.pts[i], B = c.pts[i + 1]; let ax = A[0] * U, az = -A[1] * U; const bx = B[0] * U, bz = -B[1] * U; for (let s = 1; s <= 4; s++) { const k = s / 4, nx = ax0(A, B, k, 0) , nz = ax0(A, B, k, 1); _v.set(nx - ax, 0, nz - az); const L = _v.length() || 1; _q.setFromUnitVectors(_up, _v.normalize()); _m.compose(_p3.set((ax + nx) / 2, 24, (az + nz) / 2), _q, _s3.set(5 * al + 1, L, 5 * al + 1)); BOLT.set(_m, 2.4 * al, 2.6 * al, 3 * al); ax = nx; az = nz; } } }
-  if (K && K.arr.length) { RINGG.flat(px, 2.5, -py, 300, 0, .1, .16, .26); LT(px, py, 26, 300, 0xbfe0ff, .9); }
+  if (K && K.arr.length) { RINGG.flat(px, 2.5, -py, 300, 0, .05, .08, .13); LT(px, py, 26, 300, 0xbfe0ff, .9); }
   for (const w of W.list) {
     if (w.id === 204) for (const s of w.arr) {
       const x = px + s.x * U, y = py + s.y * U, a = s.st === 3 ? s.spin * Math.PI / 180 : (s.st === 0 ? (s.a + 90) * Math.PI / 180 : (s.a - 90) * Math.PI / 180);
