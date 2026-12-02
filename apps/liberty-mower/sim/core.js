@@ -20,16 +20,24 @@ const ELN = ['火', '霜', '電', '星', ''];
 
 // ================= Audio (all synthesized) =================
 const AU = (() => {
-  let ctx = null, master = null, sfxBus = null, musBus = null, on = STORE.snd !== false;
+  let ctx = null, master = null, sfxBus = null, musBus = null, on = STORE.snd !== false, mus = STORE.mus !== false, sil = null;
+  const SIL = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+  // iOS：靜音鍵會把 Web Audio 靜掉。宣告成媒體播放；系統沒有 audioSession 時改放一段無聲 <audio> 把聲道切過去
+  function wake() {
+    try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) { }
+    if (sil || !(/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)))) return;
+    try { sil = new Audio(SIL); sil.loop = true; sil.setAttribute('playsinline', ''); const p = sil.play(); if (p) p.catch(() => { sil = null; }); } catch (e) { sil = null; }
+  }
   const last = {};
   let noiseBuf = null;
   function init() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    wake();
+    if (ctx) { if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p) p.catch(() => { }); } catch (e) { } } return; } // iOS 回前景後是 interrupted，不是 suspended
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
     master = ctx.createGain(); master.gain.value = on ? 0.8 : 0; master.connect(ctx.destination);
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.connect(master);
     sfxBus = ctx.createGain(); sfxBus.gain.value = 0.7; sfxBus.connect(comp);
-    musBus = ctx.createGain(); musBus.gain.value = 0.26; musBus.connect(comp);
+    musBus = ctx.createGain(); musBus.gain.value = mus ? 0.26 : 0; musBus.connect(comp);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
@@ -99,8 +107,14 @@ const AU = (() => {
   return {
     init, S,
     get on() { return on; },
+    get mus() { return mus; },
+    set mus(v) { mus = v; STORE.mus = v; saveStore(); if (musBus) musBus.gain.value = v ? 0.26 : 0; },
+    get state() { return ctx ? ctx.state : 'none'; },
     set on(v) { on = v; STORE.snd = v; saveStore(); if (master) master.gain.value = v ? 0.8 : 0; },
     music(play) { if (!ctx) return; if (play && !seqTimer) { nextT = ctx.currentTime + 0.05; seqTimer = setInterval(sched, 30); } if (!play && seqTimer) { clearInterval(seqTimer); seqTimer = null; } },
     set intensity(v) { intensity = v; }
   };
 })();
+// 任何一次點擊、放開手指、按鍵都順便把聲音叫醒（iOS 只在這些事件裡允許開聲音）
+for (const ev of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(ev, () => AU.init(), { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) AU.init(); });

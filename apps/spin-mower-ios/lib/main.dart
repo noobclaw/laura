@@ -62,7 +62,9 @@ class _LocalServer {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Landscape only; hide the status bar and let iOS auto-hide the home indicator so it does not sit on the game's buttons.
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   final ok = await _LocalServer.start();
   runApp(ok ? const SpinMowerApp() : const _StartFailed());
 }

@@ -3,7 +3,7 @@ import { animate, stagger, createTimeline } from 'animejs';
 import { renderFrame, updVisual, initPhysics, resize as doResize, resetVisual, requestShot, updateView, onHitFx, warm } from './render.js';
 window.HITFX = onHitFx;
 const KEYS = new Set();
-addEventListener('keydown', e => { KEYS.add(e.code); if (e.code === 'Space') { e.preventDefault(); doHonk(); } if (e.code === 'KeyQ') doSkill(0); if (e.code === 'KeyR') doSkill(1); if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') { e.preventDefault(); doBlink(); } if (e.code === 'Escape' || e.code === 'KeyP') { G.state === 'play' ? pauseGame() : G.state === 'pause' && resumeGame(); } });
+addEventListener('keydown', e => { KEYS.add(e.code); if (e.code === 'Space') { e.preventDefault(); doHonk(); } if (e.code === 'KeyQ') doSkill(0); if (e.code === 'KeyR') doSkill(1); if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') { e.preventDefault(); doBlink(); } if (/^Digit[1-4]$/.test(e.code)) doItem(+e.code[5] - 1); if (e.code === 'Tab' || e.code === 'KeyF') { e.preventDefault(); doSwap(-1); } if (e.code === 'Escape' || e.code === 'KeyP') { G.state === 'play' ? pauseGame() : G.state === 'pause' && resumeGame(); } });
 addEventListener('keyup', e => KEYS.delete(e.code));
 addEventListener('blur', () => { KEYS.clear(); if (G.state === 'play') pauseGame(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'play') pauseGame(); });
@@ -25,12 +25,22 @@ function readInput() {
   INPUT.x = ix; INPUT.y = iy;
 }
 function doHonk() { if (honk()) { animate('#horn', { scale: [{ to: .8, duration: 70 }, { to: 1.18, duration: 130, ease: 'outBack(3)' }, { to: 1, duration: 260, ease: 'outElastic(1,.5)' }] }); if (navigator.vibrate) try { navigator.vibrate(40); } catch (_) { } } }
-function doSkill(i) { if (heroSkill(i)) { AU.S.evolve(); const id = i ? '#sk3' : '#sk2'; animate(id, { scale: [{ to: .8, duration: 60 }, { to: 1.2, duration: 130, ease: 'outBack(3)' }, { to: 1, duration: 220 }] }); } }
+function doSkill(i) { if (heroSkill(i)) { AU.S.evolve(); if (i === 1) { const S = HSK[V2.hero.id].sk[1]; callout(S.n + '！', 4, S.d); } const id = i ? '#sk3' : '#sk2'; animate(id, { scale: [{ to: .8, duration: 60 }, { to: 1.2, duration: 130, ease: 'outBack(3)' }, { to: 1, duration: 220 }] }); } }
 ['#sk2', '#sk3'].forEach((id, i) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AU.init(); doSkill(i); }));
 function doBlink() { if (blink()) { AU.S.streak(1); animate('#blink', { scale: [{ to: .8, duration: 60 }, { to: 1.15, duration: 120, ease: 'outBack(3)' }, { to: 1, duration: 200 }] }); } }
 $('#shopBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (G.state === 'play') { pauseGame(); const m = $('#pMenu'); m && m.scrollIntoView({ block: 'center' }); } });
 $('#blink').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AU.init(); doBlink(); });
 $('#horn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AU.init(); doHonk(); });
+// ---------- 隊伍：點頭像換人 ----------
+let uiTeam = '', uiDown = 0;
+function renderTeam() { const T = V2.team || []; $('#team').innerHTML = T.length < 2 ? '' : T.map((t, j) => `<button class="tm${j === V2.cur ? ' on' : ''}${t.dead ? ' dead' : ''}" data-j="${j}" style="background-image:url(${PORTRAIT[t.H.id]})" aria-label="${t.H.n}"><i></i><u></u></button>`).join(''); }
+function doSwap(j) { if (!V2.team || G.state !== 'play') return; const ok = j < 0 ? swapNext() : swapHero(j); if (ok) { AU.S.evolve(); const H = V2.hero, K = HSK[H.id]; callout(H.n + ' 上場', 2, `${K.s1} · ${K.sk[0].n} · ${K.sk[1].n}`); uiTeam = ''; } else { AU.S.hurt(); const t = j >= 0 && V2.team[j]; if (t && t.dead) callout('已經倒下', 1, '用復活卡可以把隊友救回來'); else if (V2.swapCd > 0 && !(j === V2.cur)) callout('換人冷卻中', 1, `還要 ${Math.ceil(V2.swapCd)} 秒`); } }
+$('#team').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AU.init(); const b = e.target.closest('.tm'); if (b) doSwap(+b.dataset.j); });
+// ---------- 物品格 ----------
+let uiItems = '', uiGift = 0, uiCard = 0, uiHp = '';
+function renderItems() { const key = matchMedia('(hover:hover) and (pointer:fine)').matches; $('#items').innerHTML = ITEM.map((it, i) => `<button class="itm${itemN(i) ? '' : ' zero'}" data-i="${i}" aria-label="${it.n}">${ICON[it.ic]}${key ? `<u>${i + 1}</u>` : ''}<b>${itemN(i)}</b><i></i></button>`).join(''); }
+function doItem(i) { const it = ITEM[i]; if (!it || G.state !== 'play') return; if (itemUse(i)) { AU.S.chest(); callout(it.n + '！', 1, it.d); uiItems = ''; } else { AU.S.hurt(); callout(itemN(i) <= 0 ? `沒有${it.n}了` : V2.itCd[i] > 0 ? '還在冷卻' : '生命是滿的', 1, itemN(i) <= 0 ? '回首頁的商店可以買' : ''); } }
+$('#items').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AU.init(); const b = e.target.closest('.itm'); if (b) doItem(+b.dataset.i); });
 function callout(txt, tier, sub) {
   const el = $('#callout'); el.innerHTML = ''; el.append(txt); if (sub) { const s = document.createElement('small'); s.textContent = sub; el.append(s); } el.style.fontSize = `min(${11 + tier * 1.2}vw,${50 + tier * 8}px)`;
   el.style.setProperty('--r', rnd(-8, 8) + 'deg'); el.style.setProperty('--d', sub ? '2.4s' : '1.25s'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
@@ -43,12 +53,14 @@ function refreshTitle() {
   const s = STORE.stats || {};
   $('#bestT').textContent = s.bestT ? `最佳：撐過 ${mmss(s.bestT)} · 最高 ${s.bestStar || 0} 星` : '';
   renderGarage();
-  $('#optSnd').textContent = '聲音：' + (AU.on ? '開' : '關'); $('#optFx').textContent = '特效：' + (STORE.fx === 'lite' ? '精簡' : '全開');
+  refreshSet();
 }
+function refreshSet() { const t = (id, txt, on) => { const b = $(id); b.textContent = txt; b.classList.toggle('off', !on); }; t('#optSnd', '聲音：' + (AU.on ? '開' : '關'), AU.on); t('#optMus', '音樂：' + (AU.mus ? '開' : '關'), AU.mus); t('#optFx', '特效：' + (STORE.fx === 'lite' ? '精簡' : '全開'), STORE.fx !== 'lite'); t('#optQ', '畫質：' + (STORE.q === 'eco' ? '省電' : '高清'), STORE.q !== 'eco'); }
+document.body.appendChild($('#setSheet')); // 設定面板首頁和局內暫停都要用，搬到最外層
 function renderGarage() {
   const m = meta(), st = metaStats(), need = OMETA.exp[m.lv] || 1;
   $('#gLv').textContent = 'LV ' + m.lv; $('#gXp').style.transform = `scaleX(${m.lv >= 99 ? 1 : clamp(m.exp / need, 0, 1)})`; $('#gXpT').textContent = m.lv >= 99 ? 'MAX' : `${m.exp}/${need}`;
-  $('#gHp').textContent = st.maxHp; $('#gDmg').textContent = st.damagePoint; $('#gAr').textContent = st.armor;
+  { const gc = $('#gCard'); if (gc) gc.textContent = cardN(); } { const hs = heroStats(HERO.indexOf(hero())); $('#gHp').textContent = hs.hp; $('#gDmg').textContent = hs.dmg; $('#gAr').textContent = hs.armor; }
   $('#parts').innerHTML = PART_N.map((n, i) => `<div class="pt" style="${m.pq[i] >= 0 ? '--q:' + QUAL_C[m.pq[i]] : ''}"><span>${n}</span><b>${m.parts[i] ? '+' + m.parts[i] : '—'}</b></div>`).join('');
   $('#homeHero').src = PORTRAIT[hero().id]; $('#homeHeroN').textContent = hero().n; $('#gCoin').textContent = STORE.coins || 0; { const n = QUEST.filter(Q => qs(Q.k).n >= questNeed(Q)).length; $('#qDot').textContent = n; show('#qDot', n > 0); } { const bo = STORE.boost || {}, on = SHOP.filter(i => i.boost && bo[i.boost]).map(i => i.n); $('#gBoost').textContent = on.length ? '下一局：' + on.join('、') : ''; }
   { const ss = $('#startSub'); if (ss) ss.textContent = '第 1 章 · ' + THEME[0].n; }
@@ -56,30 +68,32 @@ function renderGarage() {
 }
 let heroView = -1, heroSeg = 0;
 const UPG = [['英雄', k => k.startsWith('h_') || k.startsWith('s_')], ['割草機', k => ['eng', 'tank', 'armor', 'deck'].includes(k)], ['刀片', k => ['edge', 'rack'].includes(k)], ['身法', k => k === 'blink']];
+function upLine(m, mx) { const i = HERO.indexOf(hero()), a = heroStats(i), b = mx ? a : heroStats(i, 1, m.k), ar = (x, y) => mx || x === y ? `<b>${x}</b>` : `<b>${x}</b> → <b class="up">${y}</b>`;
+  if (m.k.startsWith('h_')) return `生命 ${ar(a.hp, b.hp)} · 傷害 ${ar(a.dmg, b.dmg)}`; if (m.k === 'tank') return `生命 ${ar(a.hp, b.hp)}`; if (m.k === 'eng') return `傷害 ${ar(a.dmg, b.dmg)}`; if (m.k === 'armor') return `護甲 ${ar(a.armor, b.armor)}（每次受傷少扣這麼多）`; return '每級 ' + m.d; }
 function setSeg(n) { heroSeg = n; $('#heroSeg').querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === n)); show('#segHero', n === 0); show('#segUp', n === 1); show('#segQuest', n === 2); }
 function renderHeroes() {
-  const cur = HERO.indexOf(hero()); if (heroView < 0) heroView = cur; const h = HERO[heroView], K = HSK[h.id];
+  const cur = HERO.indexOf(hero()); if (heroView < 0) heroView = cur; const h = HERO[heroView], K = HSK[h.id], HS = heroStats(heroView), tl = teamList();
   $('#heroCoin').textContent = STORE.coins || 0;
-  $('#heroList').innerHTML = `<div class="hsel">${HERO.map((x, i) => `<button class="${i === heroView ? 'on' : ''}" data-i="${i}" style="background-image:url(${PORTRAIT[x.id]})" aria-label="${x.n}"></button>`).join('')}</div>
-    <div class="card"><div class="hbig"><img src="${PORTRAIT[h.id]}" alt=""><div><h3 class="gt">${h.n}</h3><p>${h.d}</p></div></div>
-    <div class="skl"><b class="k1">${K.s1}</b><div>${h.horn} <i>20 秒</i></div><b class="k2">${K.sk[0].n}</b><div>${K.sk[0].d} <i>${K.sk[0].cd} 秒</i></div><b class="k3">${K.sk[1].n}</b><div>${K.sk[1].d} <i>${K.sk[1].cd} 秒</i></div><b class="k4">閃現</b><div>朝前進方向瞬移，半秒無敵 <i>${BLINK_CD} 秒</i></div></div>
-    <div class="sect" style="margin:12px 0 6px">局內升到 5 / 10 / 15 級解鎖</div><div class="skl">${h.perks.map(p => `<b>Lv ${p[0]}</b><div>${p[1]}</div>`).join('')}</div>
-    <button class="big ${heroView === cur ? 'blue' : 'cta'}" id="heroUse" style="width:100%;min-height:50px;margin-top:12px;font-size:18px"${heroView === cur ? ' disabled' : ''}>${heroView === cur ? '使用中' : '使用這個英雄'}</button></div>`;
+  $('#heroList').innerHTML = `<div class="hsel" data-tip="隊伍 ${tl.length}/${TEAM_MAX}">${HERO.map((x, i) => `<button class="${i === heroView ? 'on' : ''}${heroOpen(i) ? '' : ' lock'}" data-i="${i}" style="background-image:url(${PORTRAIT[x.id]})" aria-label="${x.n}"></button>`).join('')}</div>
+    <div class="card"><div class="hbig"><img src="${PORTRAIT[h.id]}" alt=""><div><h3 class="gt">${h.n}<em class="htag t${h.price ? (h.stage ? 1 : 2) : 0}">${h.tag}</em></h3><p>${h.d}</p><div class="hst"><span>生命<b>${HS.hp}</b></span><span>傷害<b>${HS.dmg}</b></span><span>移速<b>${HS.spd}</b></span></div><p class="hvs">剋制「${BTY[HVS[h.id]].n}」首領：對牠傷害 +30%</p></div></div>
+    <div class="skl hk1"><b class="k1">${K.s1}</b><div>${h.horn} <i>20 秒</i></div><b class="k2">${K.sk[0].n}</b><div>${K.sk[0].d} <i>${K.sk[0].cd} 秒</i></div><b class="k3">${K.sk[1].n}</b><div>${K.sk[1].d} <i>${K.sk[1].cd} 秒</i></div><b class="k4">閃現</b><div>朝前進方向瞬移，半秒無敵 <i>${BLINK_CD} 秒</i></div></div>
+    <div class="sect hk2" style="margin:12px 0 6px">局內升到 5 / 10 / 15 級解鎖</div><div class="skl hk3">${h.perks.map(p => `<b>Lv ${p[0]}</b><div>${p[1]}</div>`).join('')}</div>
+    <button class="big ${heroView === cur ? 'blue' : 'cta'}" id="heroUse" style="width:100%;min-height:50px;margin-top:12px;font-size:18px"${heroView === cur ? ' disabled' : ''}>${heroView === cur ? '使用中' : heroOpen(heroView) ? '使用這個英雄' : `<span>${ICON.coin}${h.price} 解鎖</span><small>${h.stage ? `或單局打過第 ${h.stage} 關免費解鎖（最佳 ${STORE.best || 0} 關）` : `你有 ${STORE.coins || 0} 金幣`}</small>`}</button></div>`;
   $('#heroList').querySelectorAll('.hsel button').forEach(b => b.onclick = () => { heroView = +b.dataset.i; AU.S.streak(0); renderHeroes(); });
-  $('#heroUse').onclick = () => { const ok = heroBuy(heroView); ok ? AU.S.level() : AU.S.hurt(); $('#heroMsg').textContent = ok ? `現在用「${HERO[heroView].n}」` : ''; renderHeroes(); };
+  $('#heroUse').onclick = () => { const was = heroOpen(heroView), ok = heroBuy(heroView); ok ? (was ? AU.S.level() : AU.S.evolve()) : AU.S.hurt(); $('#heroMsg').textContent = ok ? (was ? `現在用「${HERO[heroView].n}」` : `解鎖了「${HERO[heroView].n}」！`) : `金幣不夠，還差 ${HERO[heroView].price - (STORE.coins || 0)}`; renderHeroes(); renderGarage(); };
   renderQuests();
   const all = [{ k: 'h_' + hero().id, n: hero().n + ' 等級', d: '生命 +4%、傷害 +3%' }, { k: 's_' + hero().id, n: hero().n + ' 技能', d: '技能 2、3 冷卻 −5%' }].concat(MOW);
-  $('#mowList').innerHTML = UPG.map(([gn, f]) => `<div class="sect">${gn}</div>` + all.filter(m => f(m.k)).map(m => { const lv = mowLv(m.k), mx = lv >= MOW_MAX; return `<button class="shi${mx ? ' had' : (STORE.coins || 0) < mowCost(m.k) ? ' no' : ''}" data-k="${m.k}"><div><b>${m.n.replace(/（.*?）/, '')}</b><p>每級 ${m.d}</p><div class="pips">${Array.from({ length: MOW_MAX }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div></div><span>${mx ? '滿級' : ICON.coin + mowCost(m.k)}</span></button>`; }).join('')).join('');
-  $('#mowList').querySelectorAll('.shi').forEach(b => b.onclick = () => { const ok = mowBuy(b.dataset.k); ok ? AU.S.level() : AU.S.hurt(); $('#heroMsg').textContent = ok ? '升級了' : mowLv(b.dataset.k) >= MOW_MAX ? '已經滿級' : `金幣不夠，還差 ${mowCost(b.dataset.k) - (STORE.coins || 0)}`; renderHeroes(); renderGarage(); });
+  $('#mowList').innerHTML = UPG.map(([gn, f]) => `<div class="sect">${gn}</div>` + all.filter(m => f(m.k)).map(m => { const lv = mowLv(m.k), mx = lv >= MOW_MAX; return `<button class="shi${mx ? ' had' : (STORE.coins || 0) < mowCost(m.k) ? ' no' : ''}" data-k="${m.k}"><div><b>${m.n.replace(/（.*?）/, '')}<em>Lv ${lv}/${MOW_MAX}</em></b><p>${upLine(m, mx)}</p><div class="pips">${Array.from({ length: MOW_MAX }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div></div><span>${mx ? '滿級' : ICON.coin + mowCost(m.k)}</span></button>`; }).join('')).join('');
+  $('#mowList').querySelectorAll('.shi').forEach(b => b.onclick = () => { const ok = mowBuy(b.dataset.k); ok ? AU.S.level() : AU.S.hurt(); $('#heroMsg').textContent = ok ? `升級了：${hero().n} 生命 ${heroStats(HERO.indexOf(hero())).hp} · 傷害 ${heroStats(HERO.indexOf(hero())).dmg}` : mowLv(b.dataset.k) >= MOW_MAX ? '已經滿級' : `金幣不夠，還差 ${mowCost(b.dataset.k) - (STORE.coins || 0)}`; renderHeroes(); renderGarage(); });
 }
 $('#heroSeg').querySelectorAll('button').forEach((b, i) => b.onclick = () => { AU.S.streak(0); setSeg(i); });
 function openHero(seg) { AU.init(); heroView = -1; $('#heroMsg').textContent = ''; renderGarage(); renderHeroes(); setSeg(seg); show('#heroov', true); }
 $('#btnUp').onclick = () => openHero(1); $('#btnQuest').onclick = () => openHero(2);
-$('#btnSet').onclick = () => show('#setSheet', true); $('#setClose').onclick = () => show('#setSheet', false);
+$('#btnSet').onclick = () => { refreshSet(); show('#setSheet', true); }; $('#btnPSet').onclick = () => { refreshSet(); show('#setSheet', true); }; $('#setClose').onclick = () => show('#setSheet', false);
 $('#btnHow').onclick = () => show('#howSheet', true); $('#howClose').onclick = () => show('#howSheet', false);
 $('#btnHero').onclick = () => openHero(0);
 $('#heroClose').onclick = () => { show('#heroov', false); refreshTitle(); };
-function openPath() { const nb = bossOf(stageNo()), ty = BTY[nb.ty || 0]; $('#pathov .say').textContent = V2.chapCoin ? `第 ${V2.chapN} 章完成！獎勵 ${V2.chapCoin} 金幣` : '過關！選一條升級路線'; $('#pathNext').innerHTML = `下一關首領「${bossName(stageNo())}」是<b>${ty.n}</b>，帶 <b>${bossTotal(V2.seg)}</b> 片刀（你現在 ${bladeTotal()} 片）<br>${ty.d}`;
+function openPath() { const nb = bossOf(stageNo()), ty = BTY[nb.ty || 0]; $('#pathov .say').textContent = V2.chapCoin ? `第 ${V2.chapN} 章完成！獎勵 ${V2.chapCoin} 金幣` : '過關！選一條升級路線'; $('#pathNext').innerHTML = `下一關首領「${bossName(stageNo())}」是<b>${ty.n}</b>，帶 <b>${bossTotal(V2.seg)}</b> 片刀（你現在 ${bladeTotal()} 片）<br>${ty.d}${(() => { const T = V2.team || [], j = T.findIndex(t => HVS[t.H.id] === (nb.ty || 0) && !t.dead); return j >= 0 ? `<br>隊伍裡的「${T[j].H.n}」剋制牠（傷害 +30%）${j === V2.cur ? '' : '，可以換他上場'}` : ''; })()}`;
   $('#pathBtns').innerHTML = PATH.map((p, i) => `<button class="shi" data-i="${i}" style="${(nb.ty || 0) === i ? 'outline:3px solid var(--gold)' : ''}"><div><b>${p.n}路線 Lv ${V2.path[i]} → ${V2.path[i] + 1}${(nb.ty || 0) === i ? '（剋制下一個首領）' : ''}</b><p>${p.d}</p></div><span>選</span></button>`).join('');
   $('#pathBtns').querySelectorAll('.shi').forEach(b => b.onclick = () => { const i = +b.dataset.i; show('#pathov', false); pathPick(i); AU.S.evolve(); callout(PATH[i].n + '路線 +1', 3, PATH[i].d); });
   show('#pathov', true); animate('#pathBtns .shi', { y: { from: 40, to: 0 }, opacity: { from: 0, to: 1 }, delay: stagger(80), duration: 320, ease: 'outBack(1.5)' }); }
@@ -87,6 +101,8 @@ function renderQuests() { $('#questList').innerHTML = QUEST.map(Q => { const q =
   $('#questList').querySelectorAll('.shi').forEach(b => b.onclick = () => { const c = questClaim(b.dataset.k); c ? AU.S.chest() : AU.S.hurt(); $('#heroMsg').textContent = c ? `任務完成，拿到 ${c} 金幣` : '還沒達標'; renderHeroes(); }); }
 function renderShop() {
   $('#shCoin').textContent = STORE.coins || 0; const bo = STORE.boost || {}, own = STORE.paints || [0], cur = STORE.paint || 0;
+  $('#shItems').innerHTML = ITEM.map((it, i) => { const n = itemN(i), full = n >= ITEM_MAX, no = (STORE.coins || 0) < it.price; return `<button class="shi${full ? ' had' : no ? ' no' : ''}" data-i="${i}">${ICON[it.ic]}<div><b>${it.n}<em>持有 ${n}/${ITEM_MAX}</em></b><p>${it.d} · 冷卻 ${it.cd} 秒</p></div><span>${full ? '已滿' : ICON.coin + it.price}</span></button>`; }).join('');
+  $('#shItems').querySelectorAll('.shi').forEach(b => b.onclick = () => { const i = +b.dataset.i, it = ITEM[i], ok = itemBuy(i); ok ? AU.S.chest() : AU.S.hurt(); renderShop(); $('#shMsg').textContent = ok ? `買了「${it.n}」，現在有 ${itemN(i)} 個` : itemN(i) >= ITEM_MAX ? `「${it.n}」最多帶 ${ITEM_MAX} 個` : `金幣不夠，還差 ${it.price - (STORE.coins || 0)}。打一局可以賺金幣`; });
   $('#shList').innerHTML = SHOP.map((it, i) => { const had = it.boost && bo[it.boost], no = (STORE.coins || 0) < it.price; return `<button class="shi${had ? ' had' : no ? ' no' : ''}" data-i="${i}"><div><b>${it.n}</b><p>${it.d}</p></div><span>${had ? '已買' : ICON.coin + it.price}</span></button>`; }).join('');
   $('#shPaint').innerHTML = PAINT.map((p, i) => { const c = p[1] || [1.6, .3, .3], o = own.includes(i); return `<button class="shp${cur === i ? ' on' : ''}${!o && (STORE.coins || 0) < p[2] ? ' no' : ''}" data-p="${i}"><i style="background:rgb(${Math.min(255, c[0] * 130) | 0},${Math.min(255, c[1] * 130) | 0},${Math.min(255, c[2] * 130) | 0})"></i><b>${p[0]}</b><span>${cur === i ? '使用中' : o ? '換上' : ICON.coin + p[2]}</span></button>`; }).join('');
   $('#shList').querySelectorAll('.shi').forEach(b => b.onclick = () => { const it = SHOP[+b.dataset.i], ok = shopBuy(it); ok ? AU.S.chest() : AU.S.hurt(); renderShop(); $('#shMsg').textContent = ok ? `買了「${it.n}」` : (STORE.boost || {})[it.boost] ? '這個已經買了，下一局會用掉' : `金幣不夠，還差 ${it.price - (STORE.coins || 0)}。打一局可以賺金幣`; if (ok) animate('#shCoin', { scale: [{ to: 1.4, duration: 80 }, { to: 1, duration: 300, ease: 'outBack(2)' }] }); });
@@ -117,15 +133,17 @@ $('#pAuto').onclick = () => { // 變強就裝，否則拆掉換經驗
   if (lv) AU.S.level(); AU.S.part(best);
 };
 $('#pClose').onclick = endParts;
-$('#optSnd').onclick = () => { AU.on = !AU.on; refreshTitle(); };
-$('#optFx').onclick = () => { STORE.fx = STORE.fx === 'lite' ? 'full' : 'lite'; saveStore(); doResize(); refreshTitle(); };
+$('#optSnd').onclick = () => { AU.on = !AU.on; refreshSet(); if (AU.on) AU.S.click(); };
+$('#optMus').onclick = () => { AU.mus = !AU.mus; refreshSet(); };
+$('#optFx').onclick = () => { STORE.fx = STORE.fx === 'lite' ? 'full' : 'lite'; saveStore(); doResize(); refreshSet(); };
+$('#optQ').onclick = () => { STORE.q = STORE.q === 'eco' ? 'hd' : 'eco'; saveStore(); doResize(); refreshSet(); };
 $('#btnStart').onclick = () => startRun();
 $('#btnAgain').onclick = () => startRun();
 $('#btnMenu').onclick = () => toTitle();
-function toTitle() { G.state = 'title'; ['#hud', '#horn', '#sos', '#heroov', '#flee', '#bosswarn', '#bossbar', '#shopov', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov', '#pathov'].forEach(s => show(s, false)); show('#title', true); refreshTitle(); AU.music(false); }
+function toTitle() { G.state = 'title'; ['#items', '#team', '#setSheet', '#blink', '#sk2', '#sk3', '#shopBtn', '#hud', '#horn', '#sos', '#heroov', '#flee', '#bosswarn', '#bossbar', '#shopov', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov', '#pathov'].forEach(s => show(s, false)); show('#title', true); refreshTitle(); AU.music(false); }
 function startRun() {
   AU.init(); AU.music(true);
-  ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); show('#blink', true); show('#shopBtn', true); show('#sk2', true); show('#sk3', true); uiTier = 0; uiCov = -1; uiTemper = 0; uiBT = -1; uiPN = 0; uiWarn = false; uiBoss = false; uiBK = 0; uiUlt = 0; uiSosN = 0; uiPerk = 0; uiStage = 0; uiShopHint = false; uiLoot = 0; uiSay = 0; uiSU = 0; show('#flee', false); show('#bosswarn', false); show('#bossbar', false);
+  ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); show('#blink', true); show('#shopBtn', true); show('#sk2', true); show('#sk3', true); show('#items', true); show('#team', true); uiItems = ''; uiTeam = ''; uiDown = 0; uiGift = 0; uiCard = 0; uiTier = 0; uiCov = -1; uiTemper = 0; uiBT = -1; uiPN = 0; uiWarn = false; uiBoss = false; uiBK = 0; uiUlt = 0; uiSosN = 0; uiPerk = 0; uiStage = 0; uiShopHint = false; uiLoot = 0; uiSay = 0; uiSU = 0; show('#flee', false); show('#bosswarn', false); show('#bossbar', false);
   $('#covS2').style.left = '50%'; $('#covS3').style.left = '99%';
   resetVisual();
   hudLv = 0; hudCoin = -1; newRun(); G.state = 'play'; G.won = false; G.cam = [P.x, P.y]; updateView(); slotsDirty = true;
@@ -168,6 +186,12 @@ function hud() {
     $('#lvl').textContent = 'LV ' + P.lv; $('#xpFill').style.transform = `scaleX(${clamp(P.exp / P.need, 0, 1)})`;
   }
   if (slotsDirty) { slotsDirty = false; renderSlots($('#slots')); }
+  { let sig = ''; for (let i = 0; i < ITEM.length; i++) sig += itemN(i) + ','; if (sig !== uiItems) { uiItems = sig; renderItems(); } const els = $('#items').children; for (let i = 0; i < els.length; i++) { const c = V2.itCd[i] / ITEM[i].cd; els[i].lastElementChild.style.transform = `scaleY(${c > 0 ? c : 0})`; } }
+  { const T = V2.team || [], sig = V2.cur + '|' + T.map(t => t.dead ? 1 : 0).join(''); if (sig !== uiTeam) { uiTeam = sig; renderTeam(); } const els = $('#team').children; for (let j = 0; j < els.length; j++) { const t = T[j], f = j === V2.cur ? P.hp / P.maxHp : t.f; els[j].firstElementChild.style.transform = `scaleX(${t.dead ? 0 : clamp(f, 0, 1)})`; els[j].lastElementChild.style.transform = `scaleY(${j !== V2.cur && !t.dead && V2.swapCd > 0 ? V2.swapCd / SWAP_CD : 0})`; }
+    const ht = `${Math.max(0, Math.ceil(P.hp))}/${P.maxHp}`; if (ht !== uiHp) { uiHp = ht; $('#hpTxt').lastChild.textContent = ht; $('#hpTxt').classList.toggle('low', P.hp / P.maxHp < .3); } }
+  if ((V2.downN || 0) !== uiDown) { if ((V2.downN || 0) > uiDown) { callout(`${V2.downName} 倒下！`, 3, `${V2.hero.n} 接手上場，2.5 秒無敵`); AU.S.hurt(); } uiDown = V2.downN || 0; uiTeam = ''; }
+  if ((V2.cardGot || 0) !== uiCard) { if ((V2.cardGot || 0) > uiCard) callout('拿到復活卡', 3, `章末首領的獎勵，現在有 ${cardN()} 張`); uiCard = V2.cardGot || 0; }
+  if ((V2.giftN || 0) !== uiGift) { if ((V2.giftN || 0) > uiGift) { const it = ITEM[V2.giftI]; callout('拿到' + it.n, 2, '放進物品格了，點一下就能用'); } uiGift = V2.giftN || 0; }
   // v2：覆蓋率、喇叭冷卻、連割
   const cv = coverage(), cp = Math.floor(cv / STAGE_COV * 100);
   if (cp !== uiCov) { uiCov = cp; $('#covFill').style.width = Math.min(100, cv / STAGE_COV * 100) + '%'; $('#covPct').textContent = Math.min(100, Math.round(cv / STAGE_COV * 100)) + '%'; const a = cv >= STAR_COV[0], b = cv >= STAR_COV[1]; if (a !== $('#covS2').classList.contains('on')) { $('#covS2').classList.toggle('on', a); if (a) { callout('小首領來了', 2, `「${miniOf().n}」· 看牠頭上的數字，刀比牠多再硬碰`); AU.S.warn(); } } if (b !== $('#covS3').classList.contains('on')) { $('#covS3').classList.toggle('on', b); if (b) { callout('首領現身', 4, `「${bossName(stageNo())}」· 看小地圖的金色菱形`); AU.S.warn(); } } }
@@ -273,7 +297,7 @@ $('#btnGiveup').onclick = () => { show('#reviveov', false); reviveDecline(); sho
 function showResult() {
   AU.music(false); show('#hud', false);
   const l = G.t, s = (l >= 30 ? 2 * Math.floor(l / 60) + Math.floor(P.kills / 100) : 0) + P.pellets; // 原版結算公式
-  show('#sos', false); show('#flee', false); const R = v2Result(), sm = Math.floor(s * R.mult), cm = Math.floor(P.coins * R.mult) + R.covCoin; show('#horn', false); show('#blink', false); show('#shopBtn', false); show('#sk2', false); show('#sk3', false);
+  show('#sos', false); show('#flee', false); const R = v2Result(), sm = Math.floor(s * R.mult), cm = Math.floor(P.coins * R.mult) + R.covCoin; show('#horn', false); show('#blink', false); show('#shopBtn', false); show('#sk2', false); show('#sk3', false); show('#items', false); show('#team', false);
   STORE.coins = (STORE.coins || 0) + cm; STORE.stars = (STORE.stars || 0) + sm; meta().opens += sm; const stt = STORE.stats || (STORE.stats = {}); stt.bestStar = Math.max(stt.bestStar || 0, R.star);
   const st = STORE.stats || (STORE.stats = {}); if (!st.bestT || l > st.bestT) { st.bestT = l; st.bestLv = P.lv; } st.runs = (st.runs || 0) + 1; saveStore();
   G.res = { stars: s };
@@ -336,7 +360,7 @@ function frameStep(dt) {
   if (G.state !== prev) {
     if (G.state === 'level') openLevelUp();
     if (G.state === 'box') openBox();
-    if (G.state === 'revive') { $('#btnRevive').innerHTML = V2.paidRev ? `花 ${reviveCost()} 金幣復活<small>你有 ${P.coins} 金幣</small>` : '復活再戰<small>免費一次</small>'; show('#reviveov', true); animate('#reviveov .rv', { scale: { from: .3, to: 1 }, rotate: { from: -12, to: 0 }, duration: 700, ease: 'outElastic(1,.45)' }); }
+    if (G.state === 'revive') { $('#btnRevive').innerHTML = `用 1 張復活卡<small>你有 ${cardN()} 張 · 這一局還能用 ${reviveLeft()} 次</small>`; show('#reviveov', true); animate('#reviveov .rv', { scale: { from: .3, to: 1 }, rotate: { from: -12, to: 0 }, duration: 700, ease: 'outElastic(1,.45)' }); }
     if (G.state === 'result') showResult();
     if (G.state === 'retreat') openRetreat();
     if (G.state === 'path') openPath();
@@ -361,4 +385,4 @@ function titleFx() {
   animate('#btnStart', { scale: [{ to: 1.05, duration: 700, ease: 'inOutSine' }, { to: 1, duration: 700, ease: 'inOutSine' }], loop: true });
 }
 
-Object.assign(window, { renderShop, doHonk, callout, openRetreat, renderGarage, startRun, show, openLevelUp, openBox, showResult, toTitle });
+Object.assign(window, { renderShop, doHonk, callout, openPath, doItem, openRetreat, renderGarage, startRun, show, openLevelUp, openBox, showResult, toTitle });

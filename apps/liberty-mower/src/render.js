@@ -37,10 +37,10 @@ const bloom = new BloomEffect({ mipmapBlur: true, intensity: .42, luminanceThres
 const tone = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
 const vign = new VignetteEffect({ darkness: .5, offset: .32 });
 const chroma = new ChromaticAberrationEffect({ offset: new THREE.Vector2(0, 0), radialModulation: true, modulationOffset: .25 });
-composer.addPass(new EffectPass(camera, shock));
+// 手機只留「泛光＋色調＋暗角」一道：少三道全螢幕後處理，省下來的效能拿去提高解析度；FXAA 會把畫面抹糊，手機不用
+if (!MOBILE) composer.addPass(new EffectPass(camera, shock));
 composer.addPass(new EffectPass(camera, bloom, tone, vign));
-composer.addPass(new EffectPass(camera, chroma));
-composer.addPass(new EffectPass(camera, new FXAAEffect()));
+if (!MOBILE) { composer.addPass(new EffectPass(camera, chroma)); composer.addPass(new EffectPass(camera, new FXAAEffect())); }
 
 // ---------- 小貼圖 ----------
 function canvasTex(sz, draw) { const c = document.createElement('canvas'); c.width = c.height = sz; draw(c.getContext('2d'), sz); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
@@ -145,7 +145,7 @@ export function mowStamp(x, z, r) { // world x,z
   }
 }
 export function clearMow() { mowData.fill(0); mowTex.needsUpdate = true; }
-const UNI = { uTG: { value: new THREE.Vector3(1, 1, 1) }, uTGa: { value: new THREE.Vector3(0, 0, 0) }, uTM: { value: new THREE.Vector3(1, 1, 1) }, uTMa: { value: new THREE.Vector3(0, 0, 0) }, uTC: { value: new THREE.Vector3(1, 1, 1) }, uMow: { value: mowTex }, uMowSize: { value: MOWS }, uTime: { value: 0 }, uBlk: { value: 1536 * U * 2 } };
+const UNI = { uTG: { value: new THREE.Vector3(1, 1, 1) }, uTGa: { value: new THREE.Vector3(0, 0, 0) }, uTM: { value: new THREE.Vector3(1, 1, 1) }, uTMa: { value: new THREE.Vector3(0, 0, 0) }, uTC: { value: new THREE.Vector3(1, 1, 1) }, uMow: { value: mowTex }, uMowSize: { value: MOWS }, uTime: { value: 0 }, uBlk: { value: 1536 * U * 2 }, uWalk: { value: 27 } };
 const ground = (() => {
   const g = new THREE.PlaneGeometry(3400, 3400, 1, 1); g.rotateX(-Math.PI / 2);
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95, metalness: 0 });
@@ -153,7 +153,7 @@ const ground = (() => {
     Object.assign(sh.uniforms, UNI);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vWP; uniform sampler2D uMow; uniform float uMowSize; uniform float uBlk; uniform vec3 uTG; uniform vec3 uTGa; uniform vec3 uTM; uniform vec3 uTMa; uniform vec3 uTC;
+varying vec3 vWP; uniform sampler2D uMow; uniform float uMowSize; uniform float uBlk; uniform float uWalk; uniform vec3 uTG; uniform vec3 uTGa; uniform vec3 uTM; uniform vec3 uTMa; uniform vec3 uTC;
 float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -166,10 +166,10 @@ vec3 mown = mix(vec3(.11,.33,.07), vec3(.25,.56,.13), stripe) * (.9 + .2*n3);
 grass = grass * uTG + uTGa; mown = mown * uTM + uTMa;
 grass = mix(grass, mown, smoothstep(.15, .6, cut));
 vec2 q = abs(mod(w + uBlk*.5, uBlk) - uBlk*.5);
-float walk = 1.0 - smoothstep(26.0, 28.0, min(q.x, q.y));
+float walk = 1.0 - smoothstep(uWalk - 1.0, uWalk + 1.0, min(q.x, q.y));
 float seam = step(.94, fract((q.x < q.y ? w.y : w.x) / 34.0)) * walk;
 vec3 conc = vec3(.32,.33,.36) * uTC * (.85 + .25*n2) - seam*.08;
-float edge = (1.0 - smoothstep(26.0, 31.0, min(q.x, q.y))) - walk;
+float edge = (1.0 - smoothstep(uWalk - 1.0, uWalk + 4.0, min(q.x, q.y))) - walk;
 diffuseColor.rgb = mix(grass, conc, walk) - edge * .05;`);
   };
   const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; scene.add(mesh); return mesh;
@@ -304,10 +304,10 @@ export function projO(x, y, h) { _pv.set(x * U, h, -y * U).project(camera); retu
 // ---------- 模擬事件 → 特效 ----------
 let lastSpark = 0, zoomPunch = 0, chromaK = 0, ambientFW = 2;
 const _tc = new THREE.Color(), _tv = new THREE.Vector3();
-function applyTheme(dt) { const T = theme(), k = 1 - Math.exp(-2.2 * dt); UNI.uTG.value.lerp(_tv.set(...T.g), k); UNI.uTGa.value.lerp(_tv.set(...T.ga), k); UNI.uTM.value.lerp(_tv.set(...T.m), k); UNI.uTMa.value.lerp(_tv.set(...T.ma), k); UNI.uTC.value.lerp(_tv.set(...T.c), k);
+function applyTheme(dt) { const T = theme(), k = 1 - Math.exp(-2.2 * dt); UNI.uBlk.value = 1536 * U * T.look.blk; UNI.uWalk.value += (T.look.walk - UNI.uWalk.value) * k; UNI.uTG.value.lerp(_tv.set(...T.g), k); UNI.uTGa.value.lerp(_tv.set(...T.ga), k); UNI.uTM.value.lerp(_tv.set(...T.m), k); UNI.uTMa.value.lerp(_tv.set(...T.ma), k); UNI.uTC.value.lerp(_tv.set(...T.c), k);
   hemi.color.lerp(_tc.set(T.sky), k); hemi.groundColor.lerp(_tc.set(T.gnd), k); moon.color.lerp(_tc.set(T.sun), k); moon.intensity += (T.sunI - moon.intensity) * k; scene.fog.color.lerp(_tc.set(T.fog), k); scene.background.lerp(_tc.set(T.bg), k);
   GRASS.mesh.material.color.lerp(_tc.setRGB(T.tuft[0], T.tuft[1], T.tuft[2]), k);
-  if (theme() === THEME[3] && G.state === 'play' && P && !LITE()) for (let i = 0; i < 2; i++) burst(PSY.coin, P.x * U + rnd(-420, 420), 120 + Math.random() * 200, -P.y * U + rnd(-520, 420), 1, [1, 1, 1]); }
+  if (theme().base === THEME[3] && G.state === 'play' && P && !LITE()) for (let i = 0; i < 2; i++) burst(PSY.coin, P.x * U + rnd(-420, 420), 120 + Math.random() * 200, -P.y * U + rnd(-520, 420), 1, [1, 1, 1]); }
 let slowT = 0;
 export function updVisual(dt) {
   if (G.state === 'play' && !window.AUTOLITE) { slowT = dt > 1 / 30 ? slowT + dt : Math.max(0, slowT - dt * 2); if (slowT > 3) { window.AUTOLITE = true; try { resize(); } catch (e) { } } }
@@ -379,21 +379,21 @@ export function resetVisual() { RINGS.length = 0; FWL.length = 0; for (const d o
 function skinOf(e) { return OSKIN[e.D.prefab] || OSKIN[1]; }
 function skinCol(e) { const s = skinOf(e), b = { weed: [.35, .85, .3], puff: [.95, .92, .6], gnome: [.3, .5, .95], thorn: [.75, .4, .25], spitter: [.7, .35, .9], brute: [.4, .85, .3] }[s[0]] || [.5, .9, .5]; const t = s[1] || [1, 1, 1]; return [Math.min(1, b[0] * t[0]), Math.min(1, b[1] * t[1]), Math.min(1, b[2] * t[2])]; }
 function drawWorld(t) {
-  const TILE = 1536 * U, m = 160, cx = G.cam[0] * U, cy = G.cam[1] * U, vx = G.view[0] * U + m, vy = G.view[1] * U + m * 2;
+  const TH = theme(), KB = TH.look.blk, BI = TH.biome, TILE = 1536 * U, m = 160, cx = G.cam[0] * U, cy = G.cam[1] * U, vx = G.view[0] * U + m, vy = G.view[1] * U + m * 2;
   for (let tx = Math.floor((cx - vx) / TILE); tx <= Math.floor((cx + vx) / TILE); tx++) for (let ty = Math.floor((cy - vy) / TILE); ty <= Math.floor((cy + vy) / TILE); ty++) {
-    const rn = mulberry((tx * 7919 + ty * 104729) ^ 0x5bd1e995), bx = tx * TILE, by = ty * TILE;
-    if ((((tx % 2) + 2) % 2) === 0 && (((ty % 2) + 2) % 2) === 0) { MD.m_lamp.add(bx + 34, 0, -(by + 34), 0, 1); LT(bx + 34, by + 34, 105, 520, theme().lamp, 2.2); }
+    const rn = mulberry(((tx * 7919 + ty * 104729) ^ 0x5bd1e995 ^ TH.seed) >>> 0), bx = tx * TILE, by = ty * TILE;
+    if ((((tx % KB) + KB) % KB) === 0 && (((ty % KB) + KB) % KB) === 0) { MD.m_lamp.add(bx + 34, 0, -(by + 34), 0, 1); LT(bx + 34, by + 34, 105, 520, theme().lamp, 2.2); }
     // 一段白籬笆
-    if (rn() < .55) { const fx = bx + 120 + rn() * (TILE - 300), fy = by + 80 + rn() * (TILE - 160), horiz = rn() < .5; for (let k = 0; k < 4; k++) MD.m_fence.add(horiz ? fx + k * 38 : fx, 0, -(horiz ? fy : fy + k * 38), horiz ? 0 : Math.PI / 2, 1); }
-    const n = 7 + Math.floor(rn() * 5);
+    if (rn() < BI.fence) { const fx = bx + 120 + rn() * (TILE - 300), fy = by + 80 + rn() * (TILE - 160), horiz = rn() < .5; for (let k = 0; k < 4; k++) MD.m_fence.add(horiz ? fx + k * 38 : fx, 0, -(horiz ? fy : fy + k * 38), horiz ? 0 : Math.PI / 2, 1); }
+    const n = Math.round((7 + Math.floor(rn() * 5)) * TH.look.dens), c1 = BI.bush, c2 = c1 + BI.pink, c3 = c2 + BI.flag, c4 = c3 + BI.mail, c5 = c4 + BI.yel;
     for (let i = 0; i < n; i++) {
       const x = bx + 60 + rn() * (TILE - 120), y = by + 60 + rn() * (TILE - 120), s = rn(), k = rn();
       if (Math.abs(x - cx) > vx || Math.abs(y - cy) > vy) continue;
-      if (k < .5) MD.m_bush.add(x, 0, -y, s * 6.28, .7 + s * .6, 0, 1, 1, 1, 0, 0, theme().bush);
-      else if (k < .62) MD.m_bush.add(x, 0, -y, s * 6.28, .5, 0, 1, .6, 1, 0, 0, [1.4, .55, .75]);
-      else if (k < .72) MD.flagpole.add(x, 0, -y, 0, .9);
-      else if (k < .82) MD.m_mailbox.add(x, 0, -y, s * 6, 1);
-      else if (k < .86) MD.m_bush.add(x, 0, -y, s * 6.28, .45, 0, 1, .5, 1, 0, 0, [1.3, 1.2, .5]);
+      if (k < c1) MD.m_bush.add(x, 0, -y, s * 6.28, .7 + s * .6, 0, 1, 1, 1, 0, 0, TH.bush);
+      else if (k < c2) MD.m_bush.add(x, 0, -y, s * 6.28, .5, 0, 1, .6, 1, 0, 0, [1.4, .55, .75]);
+      else if (k < c3) MD.flagpole.add(x, 0, -y, 0, .9);
+      else if (k < c4) MD.m_mailbox.add(x, 0, -y, s * 6, 1);
+      else if (k < c5) MD.m_bush.add(x, 0, -y, s * 6.28, BI.yel > .3 ? .8 + s * .5 : .45, 0, 1, BI.yel > .3 ? 1.5 : .5, 1, 0, 0, [1.3, 1.2, .5]);
     }
   }
 }
@@ -567,7 +567,7 @@ function drawNuke(t) {
 const C2 = $('#fx2d').getContext('2d');
 function bar(x, y, w, h, k, col) { C2.fillStyle = 'rgba(5,8,20,.85)'; C2.beginPath(); C2.roundRect(x - w / 2 - 1.5, y - 1.5, w + 3, h + 3, 3); C2.fill(); C2.fillStyle = col; C2.beginPath(); C2.roundRect(x - w / 2, y, Math.max(0, w * clamp(k, 0, 1)), h, 2); C2.fill(); }
 let MMC = null, MMX = null, MMI = null, mmT = 0;
-function miniMap(cw, ch) { const S = 96, x0 = 10, y0 = 198, N = 64, now = performance.now() / 1000;
+function miniMap(cw, ch) { const land = cw > ch, S = land ? Math.max(84, Math.min(112, Math.round(ch * .25))) : 96, x0 = 10 + SAFE.l, y0 = land ? 106 + SAFE.t : 198 + SAFE.t, N = 64, now = performance.now() / 1000;
   if (!MMC) { MMC = document.createElement('canvas'); MMC.width = MMC.height = N; MMX = MMC.getContext('2d'); MMI = MMX.createImageData(N, N); }
   if (now - mmT > .35) { mmT = now; const d = MMI.data, k = COVN / N; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const v = V2.cov[Math.floor(((N - 1 - j + N / 2) % N) * k) * COVN + Math.floor(((i + N / 2) % N) * k)], o = (j * N + i) * 4; d[o] = v ? 170 : 24; d[o + 1] = v ? 235 : 78; d[o + 2] = v ? 120 : 34; d[o + 3] = 240; } MMX.putImageData(MMI, 0, 0); }
   const c01 = v => Math.max(0, Math.min(1, v)), mp = (x, y) => [x0 + c01((x + COVS / 2) / COVS) * S, y0 + (1 - c01((y + COVS / 2) / COVS)) * S];
@@ -582,7 +582,7 @@ function miniMap(cw, ch) { const S = 96, x0 = 10, y0 = 198, N = 64, now = perfor
   C2.restore(); }
 function GlowIM_ring(x, y, a, e, t) { const R = (e.koff2 + e.klen2 / 2) * U; STARG.flat(x + Math.cos(a) * R, 34, -(y + Math.sin(a) * R), 34, t * 3, .7, .15, .1); }
 function draw2D() {
-  const cw = innerWidth, ch = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2), cv = C2.canvas;
+  const cw = innerWidth, ch = innerHeight, dpr = Math.min(devicePixelRatio || 1, 3), cv = C2.canvas;
   if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
   C2.setTransform(dpr, 0, 0, dpr, 0, 0); C2.clearRect(0, 0, cw, ch);
   if (!P || G.state === 'title') return;
@@ -655,5 +655,9 @@ export function renderFrame(t, dt) {
   if (shareCb) { const f = shareCb; shareCb = null; f(renderer.domElement); }
   draw2D();
 }
-export function resize() { const lite = LITE(); const pr = Math.min(devicePixelRatio || 1, lite ? 1 : MOBILE ? 1.5 : 1.75); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); composer.setSize(innerWidth, innerHeight); }
+// 解析度：高清時手機用 2 倍（iPhone 螢幕是 3 倍，1.5 倍再放大會糊）；掉幀自動降特效時最低也留 1.5 倍
+export function pixelRatio() { const d = devicePixelRatio || 1, eco = STORE.q === 'eco', lite = LITE(); return window.__PR || Math.min(d, eco ? 1.25 : MOBILE ? (lite ? 1.5 : 2) : (lite ? 1.25 : 2)); }
+let SAFE = { l: 0, r: 0, t: 0, b: 0 };
+function readSafe() { try { let p = document.getElementById('safeProbe'); if (!p) { p = document.createElement('div'); p.id = 'safeProbe'; p.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(p); } const c = getComputedStyle(p); SAFE = { t: parseFloat(c.paddingTop) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0 }; } catch (e) { } }
+export function resize() { readSafe(); renderer.setPixelRatio(pixelRatio()); renderer.setSize(innerWidth, innerHeight, false); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); try { updateView(); } catch (e) { } }
 export function warm() { renderer.compile(scene, camera); }

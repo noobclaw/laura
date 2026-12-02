@@ -5,7 +5,7 @@ app bundle in a WKWebView. Bundle id `com.laura.spinmower`. Store name: "Spin Mo
 
 - `prepare_assets.sh` (run by `.github/workflows/build-ios.yml`): copies the committed `index.html` into `assets/www`.
 - `lib/main.dart`: serves `assets/www` on `http://127.0.0.1:47331` (a fixed port keeps the localStorage save across
-  launches), rebinds the server when the app returns to the foreground, portrait only, reloads if iOS kills the
+  launches), rebinds the server when the app returns to the foreground, landscape only, reloads if iOS kills the
   WebContent process.
 - No purchases, ads, analytics, Game Center or network calls in this build.
 
