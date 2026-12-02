@@ -18,7 +18,7 @@ function flagPart(mb, w, h, nx, ny, phase) {
 }
 function plaidFn(x, y, z) { const a = (Math.floor((y + 3) * 3.2) % 3 === 0), b = (Math.floor((Math.atan2(z, x) + 4) * 2.2) % 3 === 0); return a && b ? C('#2a0a12') : (a || b) ? C('#6a0f1e') : COL.red; }
 
-function buildDad() {
+function buildDad(MC = COL.red, SC = C('#2f5fc0')) { // MC：割草機車身顏色；SC：上衣顏色（漢克是藍上衣、紅帽、紅車）
   const m = new MB();
   // ---- mower ----
   m.mat(COL.gun, .5).push().t(4, 9, 0).rbox(42, 4.5, 25, 3.5, 3).pop();
@@ -29,9 +29,9 @@ function buildDad() {
     m.mat(COL.gold, .75).push().t(x, y, z).rx(Math.PI / 2).t(0, -2.5, 0).cyl(R * .82, 5, 18, 1).pop();
     m.mat(COL.chrome, .95).push().t(x, y, z + Math.sign(z) * 2.8).sphere(R * .28, 4).pop();
   }
-  m.mat(COL.red, .8).push().t(-14, 25, 0).rbox(17, 9, 23, 6, 4).pop();
-  m.mat(COL.red, .85).push().t(15, 24, 0).rbox(26, 10, 17, 8, 5).pop();
-  m.mat(COL.red, .9).push().t(20, 31, 0).s(24, 7.5, 15).sphere(1, 8).pop();
+  m.mat(MC, .8).push().t(-14, 25, 0).rbox(17, 9, 23, 6, 4).pop();
+  m.mat(MC, .85).push().t(15, 24, 0).rbox(26, 10, 17, 8, 5).pop();
+  m.mat(MC, .9).push().t(20, 31, 0).s(24, 7.5, 15).sphere(1, 8).pop();
   m.mat(COL.white, .6).push().t(20, 38.2, 0).rbox(23, .9, 3.2, .8, 2).pop();
   m.mat(COL.navy, .6).push().t(20, 38, 4.6).rbox(22, .8, 1.1, .5, 1).pop().push().t(20, 38, -4.6).rbox(22, .8, 1.1, .5, 1).pop();
   for (let i = 0; i < 4; i++) m.mat(C('#3a0610'), .3).push().t(4 + i * 5, 28, 17.4).rz(-.5).rbox(.9, 4, .6, .4, 1).pop().push().t(4 + i * 5, 28, -17.4).rz(-.5).rbox(.9, 4, .6, .4, 1).pop();
@@ -53,8 +53,8 @@ function buildDad() {
     m.mat(COL.jeans, .2, 0, 1, 6).tube([[7, 46, 8.5 * s], [11, 38, 9 * s], [13, 31, 9 * s]], [5.2, 4.6, 4.4], 12);
     m.mat(COL.boot, .45).push().t(16, 29, 9 * s).rbox(6.5, 3.2, 3.8, 2, 3).pop();
   }
-  m.mat(COL.red, .25, 0, 1, 5).push().t(-15, 63, 0).s(13.5, 19, 15).sphere(1, 10).pop();
-  m.mat(COL.red, .25, 0, 1, 5).push().t(-9, 56, 0).s(11, 12, 13).sphere(1, 10).pop();
+  m.mat(SC, .25, 0, 1, 5).push().t(-15, 63, 0).s(13.5, 19, 15).sphere(1, 10).pop();
+  m.mat(SC, .25, 0, 1, 5).push().t(-9, 56, 0).s(11, 12, 13).sphere(1, 10).pop();
   m.mat(C('#3a2414'), .4).push().t(-12, 47.5, 0).s(13, 2.5, 14).sphere(1, 6).pop();
   m.mat(COL.gold, .85).push().t(0.5, 47.5, 0).rbox(1, 2.5, 3.5, .8, 2).pop();
   for (const s of [1, -1]) {
@@ -246,7 +246,9 @@ function buildMailbox() {
 }
 // v2 英雄：聖誕老人（在老爸的車上改裝：聖誕帽、白鬍子、禮物袋、鹿角和紅鼻子）
 function buildSanta() {
-  const m = buildDad(), W = C('#f6f3ea');
+  const m = buildDad(C('#1f8a3c'), COL.red), W = C('#f6f3ea'); // 聖誕老人：綠色雪橇車、金色滑橇、紅衣
+  for (const sd of [1, -1]) m.mat(COL.gold, .95, .35).tube([[-36, 3, 25 * sd], [28, 3, 25 * sd], [43, 9, 25 * sd], [47, 22, 25 * sd], [42, 30, 25 * sd]], [2.2, 2.2, 2.2, 1.8, 1.2], 8);
+  m.mat(COL.gold, .9, .3).push().t(20, 38.6, 0).rbox(23.4, 1, 4, .8, 2).pop();
   m.mat(COL.red, .5).push().t(-12, 96, 0).lathe([[11.5, 0], [10, 5], [7, 12], [3.5, 19], [0, 24]], 18, true).pop();
   m.mat(W, .3).push().t(-12, 96, 0).torus(11, 3.2, 18, 8).pop().push().t(-17, 121, 0).sphere(4.6, 6).pop();
   m.mat(W, .25).push().t(-5.5, 82, 0).s(7.5, 9.5, 9.5).sphere(1, 8).pop().push().t(-3, 87.5, 0).rbox(2.4, 1.6, 7, 1.4, 2).pop();

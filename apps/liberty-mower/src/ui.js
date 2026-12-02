@@ -316,10 +316,10 @@ function shareShot() {
     x.textAlign = 'center'; x.fillStyle = '#ffd24a'; x.font = '900 64px Anton, Impact, sans-serif'; x.fillText(G.won ? '撐到天亮！' : `撐了 ${mmss(G.t)}`, W2 / 2, 990);
     x.fillStyle = '#fff'; x.font = '700 40px "Noto Sans TC", sans-serif'; x.fillText(`LV ${P.lv} · 割掉 ${P.kills} 株外星雜草 · ${W.knife ? W.knife.arr.length : 0} 片刀`, W2 / 2, 1070);
     x.fillStyle = '#9fb4ff'; x.font = '700 34px "Noto Sans TC", sans-serif'; x.fillText($('#resFun').textContent, W2 / 2, 1140);
-    x.fillStyle = '#ff3b4e'; x.font = '900 54px Anton, Impact, sans-serif'; x.fillText('LIBERTY MOWER 自由割草機', W2 / 2, 1260);
+    x.fillStyle = '#ff3b4e'; x.font = '900 54px Anton, Impact, sans-serif'; x.fillText('SPIN MOWER 旋刃割草機', W2 / 2, 1260);
     c.toBlob(async b => {
       const f = new File([b], 'liberty-mower.png', { type: 'image/png' });
-      try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: '自由割草機', text: `我撐了 ${mmss(G.t)}，割掉 ${P.kills} 株外星雜草！` }); return; } } catch (e) { }
+      try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Spin Mower 旋刃割草機', text: `我撐了 ${mmss(G.t)}，割掉 ${P.kills} 株外星雜草！` }); return; } } catch (e) { }
       try { if (window.claude && claude.use) { const d = await claude.use('downloads'); await d.save({ filename: 'liberty-mower.png', data: b }); return; } } catch (e) { }
       const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'liberty-mower.png'; document.body.appendChild(a); a.click(); a.remove();
     }, 'image/png');
