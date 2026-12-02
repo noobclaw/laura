@@ -278,7 +278,7 @@ function bossTick(dt) {
   // 祭壇：這一關開始一陣子後出現，走進去才開打
   if (!V2.altar && !V2.boss && V2.clearT <= 0 && coverage() >= STAGE_COV) { let ax = 0, ay = 0; for (let i = 0; i < 30; i++) { ax = clampB(P.x + rnd(-3200, 3200)); ay = clampB(P.y + rnd(-3200, 3200)); ax = Math.max(-HB + 900, Math.min(HB - 900, ax)); ay = Math.max(-HB + 900, Math.min(HB - 900, ay)); if ((ax - P.x) ** 2 + (ay - P.y) ** 2 > 2300 * 2300) break; } V2.altar = { x: ax, y: ay }; FXQ.push({ k: 'altar' }); }
   if (!V2.miniDone && !V2.boss && V2.clearT <= 0 && coverage() >= MINI_COV) { V2.miniDone = true; miniSpawn(); }
-  stageMod(dt); moveTick(dt);
+  stageMod(dt); moveTick(dt); eagleCap();
   if (V2.fleeCd > 0) V2.fleeCd -= dt;
   if (V2.altar && !V2.boss && V2.warn <= 0 && V2.fleeCd <= 0 && (P.x - V2.altar.x) ** 2 + (P.y - V2.altar.y) ** 2 < 950 * 950) { V2.warn = 2.5; FXQ.push({ k: 'bosswarn', n: bossName(st) }); }
   if (V2.warn > 0) { V2.warn -= dt; if (V2.warn <= 0) bossSpawn(bossOf(st)); }
@@ -608,3 +608,9 @@ function questSet(k, n) { const q = qs(k); if (n > q.n) { q.n = n; saveStore(); 
 function questClaim(k) { const Q = QUEST.find(q => q.k === k), q = qs(k); if (q.n < questNeed(Q)) return 0; const c = questCoin(Q); STORE.coins = (STORE.coins || 0) + c; q.n = k === 'stage' ? 0 : q.n - questNeed(Q); q.lv++; saveStore(); return c; }
 
 ftxt = function (x, y, val, col) { const cap = STORE.fx === 'lite' || window.AUTOLITE ? 24 : 60; while (TXT.length >= cap) TXT.shift(); TXT.push({ x, y, v: val, col, t: 0 }); };
+
+// ---------- v2.13：白頭鷹最多 3 隻。3 級以後不再加數量，改成變大、變痛 ----------
+const EAGLE_MAX = 3;
+OSK[205].d = ['召喚一隻小白頭鷹保護自己', '白頭鷹 2 隻，長大一點', '白頭鷹 3 隻（上限），再長大', '白頭鷹長成大鳥，傷害大幅提升', '白頭鷹完全長大，傷害再提升'];
+function eagleCap() { const w = W.list && W.list.find(o => o.id === 205); if (!w || !w.arr) return; const want = w.count || 1, n = Math.min(EAGLE_MAX, want); if (w.arr.length > n) w.arr.length = n; if (w.count > n) w.count = n; const lv = skillLv(205), orig = OSK[205].c[Math.max(0, lv - 1)] || 1, k = orig / Math.min(EAGLE_MAX, orig); for (const g of w.arr) g.power = w.power * k; }
+function eagleScale() { const lv = Math.max(1, skillLv(205)); return (.85 + .15 * lv) * (V2.eagleBig ? 1.3 : 1); } // 1 級 1.0 … 5 級 1.6；進化後 ×1.3

@@ -499,8 +499,8 @@ function drawWeapons(t) {
     }
     if (w.id === 205) for (const g of w.arr) {
       const x = g.x * U, y = g.y * U, a = Math.atan2(g.dy, g.dx);
-      const es = V2.eagleBig ? 2.9 : 1.75; MD.eagle.add(x, 78, -y, a, es, 0, 1, 1, 1, Math.sin(t * 14) * .45, Math.sin(t * 5 + g.x) * .25);
-      burst(PSY.trail, x - g.dx * 30, 66, -(y - g.dy * 30), 5, [1, .85, .4]); burst(PSY.coin, x - g.dx * 46, 60, -(y - g.dy * 46), 2, [1, 1, 1]); SWOOSH.flat(x, 40, -y, 150 * es, a + Math.PI * .65, 1.1, .8, .25); HALO.flat(x, 2, -y, 60 * es, 0, .35, .25, .08);
+      const es = eagleScale(); MD.eagle.add(x, 78, -y, a, es, 0, 1, 1, 1, Math.sin(t * 14) * .45, Math.sin(t * 5 + g.x) * .25);
+      burst(PSY.trail, x - g.dx * 30, 66, -(y - g.dy * 30), 2, [1, .85, .4]); SWOOSH.flat(x, 40, -y, 150 * es, a + Math.PI * .65, 1.1, .8, .25); HALO.flat(x, 2, -y, 60 * es, 0, .35, .25, .08);
       if (g.inside && g.inside.size > (g._n || 0)) { RINGS.push({ x, y, r0: 10, r1: 90 * es, life: .25, m: .25, col: [1.3, 1, .4] }); burst(PSY.spark, x, 30, -y, 14, [1, .9, .5]); G.trauma = Math.min(1, G.trauma + .05); } g._n = g.inside ? g.inside.size : 0;
       LT(x, y, 64, 260, 0xffe0a0, 1.2);
     }
@@ -572,7 +572,7 @@ function miniMap(cw, ch) { const S = 96, x0 = 10, y0 = 198, N = 64, now = perfor
   if (V2.altar && !V2.boss) { const [mx, my] = mp(V2.altar.x, V2.altar.y), b = 5 + Math.sin(now * 8) * 2; C2.fillStyle = '#ffd24a'; C2.strokeStyle = '#ff2030'; C2.lineWidth = 2; C2.beginPath(); C2.moveTo(mx, my - b); C2.lineTo(mx + b, my); C2.lineTo(mx, my + b); C2.lineTo(mx - b, my); C2.closePath(); C2.fill(); C2.stroke(); }
   { const [mx, my] = mp(P.x, P.y); C2.fillStyle = '#ffffff'; C2.strokeStyle = '#1557ff'; C2.lineWidth = 2; C2.beginPath(); C2.arc(mx, my, 4, 0, 6.2832); C2.fill(); C2.stroke(); }
   C2.strokeStyle = 'rgba(255,255,255,.75)'; C2.lineWidth = 1.5; C2.strokeRect(x0, y0, S, S);
-  const c = coverage(), txt = V2.boss ? '首領戰' : V2.altar ? `◆ 首領 ${V2.bossKn || bossTotal(V2.seg || 0)} 片` : c < MINI_COV ? `小首領 ${miniTotal(V2.seg || 0)} 片 · 進度 50%` : `首領 ${bossTotal(V2.seg || 0)} 片 · 進度 100%`; C2.font = '900 10px "Noto Sans TC", sans-serif'; C2.textAlign = 'center'; C2.textBaseline = 'middle'; C2.fillStyle = V2.altar ? '#ffd24a' : '#cfe0ff'; C2.fillText(txt, x0 + S / 2, y0 + S + 10);
+  const c = coverage(), txt = V2.boss ? '首領戰' : V2.altar ? `◆ 首領 ${V2.bossKn || bossTotal(V2.seg || 0)} 片` : c < MINI_COV ? `小首領 ${miniTotal(V2.seg || 0)} 片 · ${Math.round(c / MINI_COV * 100)}%` : `首領 ${bossTotal(V2.seg || 0)} 片 · ${Math.min(100, Math.round(c / STAGE_COV * 100))}%`; C2.font = '900 10px "Noto Sans TC", sans-serif'; C2.textAlign = 'center'; C2.textBaseline = 'middle'; C2.fillStyle = V2.altar ? '#ffd24a' : '#cfe0ff'; C2.fillText(txt, x0 + S / 2, y0 + S + 10);
   C2.restore(); }
 function GlowIM_ring(x, y, a, e, t) { const R = (e.koff2 + e.klen2 / 2) * U; STARG.flat(x + Math.cos(a) * R, 34, -(y + Math.sin(a) * R), 34, t * 3, .7, .15, .1); }
 function draw2D() {
