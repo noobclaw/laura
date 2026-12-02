@@ -23,7 +23,9 @@ const loadStage = async (n, { edition } = {}) => applyAmericanArt(balanceStage(J
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 async function makeSave({ stage = null, frontier = 60, picks = 0, claimDaily = false }) {
   const record = structuredClone(base);
-  Object.assign(record.player, { attempt: null, frontier, power: 5, powerAt: Date.now() });
+  // A player part-way through the campaign: every level before the frontier cleared, mostly with three stars.
+  const ratings = Object.fromEntries(Array.from({ length: frontier - 1 }, (_, i) => [i + 1, i % 5 === 3 ? 2 : 3]));
+  Object.assign(record.player, { attempt: null, frontier, cursor: frontier, ratings, power: 5, powerAt: Date.now() });
   record.result = null;
   let save;
   const game = await new Playthrough({ record, contentEdition: CAMPAIGN_EDITION, loadStage, persist: async s => { save = structuredClone(s); } }).initialize();

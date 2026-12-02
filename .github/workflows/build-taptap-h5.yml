@@ -62,6 +62,7 @@ jobs:
           PW_MODULES: /tmp/pw/node_modules
           CHROME: /usr/bin/google-chrome
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk >/dev/null
           node qa/tools/taptap-store-shots.mjs dist/taptap-smoke store-taptap/screenshots
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
