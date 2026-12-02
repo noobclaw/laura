@@ -22,6 +22,50 @@
   // 6 自由之刃：超長光劍，白芯青邊，金色十字護手
   M.blade6 = () => { const m = new MB(); flat(m, () => { m.mat(H('#7fe3ff'), 1, 2.2, 1); quadX(m, 26, 176, 8.5, 4, 0, 0, 2.4); m.mat(H('#ffffff'), 1, 3.2, 1); quadX(m, 26, 180, 3.6, 1.6, 0, 0, 4.4); m.mat(H('#ffd24a'), 1, 1.2, 1); quadX(m, 18, 27, 20, 20, 0, 0, 4.4); starPoly(m, 22, 0, 9, 4, 5.6); }); hub(m, '#ffd24a', '#b37d00', .6); return m; };
   M.blade = M.blade0;
+  // v2.3：八個首領各自的模型（面向 +x，高約 60–90）
+  const eyes = (m, x, y, dz, r, angry) => { for (const s of [1, -1]) { m.mat(H('#ffffff'), .9).push().t(x, y, dz * s).sphere(r, 6).pop(); m.mat(H('#1a0f30'), .95).push().t(x + r * .6, y, dz * s).sphere(r * .5, 4).pop(); if (angry) m.mat(H('#1a0f30'), .4).push().t(x + r * .4, y + r * 1.1, dz * s).rx(.5 * s).rbox(.8, .9, r * 1.3, .5, 1).pop(); } };
+  M.b0 = () => { const m = new MB(); // 地精工頭：橘色安全帽、反光背心、大鏟子
+    m.mat(H('#3a3f4a'), .6).lathe([[0, 2], [16, 3], [17, 14], [14, 30], [9, 36], [0, 37]], 20, true); m.mat(H('#ffe01a'), .8, .5).push().t(0, 16, 0).torus(16.6, 2.2, 20, 6).pop().push().t(0, 25, 0).torus(15.2, 2.2, 20, 6).pop();
+    m.mat(H('#f0b896'), .85).push().t(2, 44, 0).sphere(11, 9).pop(); m.mat(H('#ffffff'), .5).push().t(8, 36, 0).s(8, 13, 11).sphere(1, 8).pop(); m.mat(H('#ff8a8a'), .9).push().t(13, 43, 0).sphere(3.4, 5).pop(); eyes(m, 10, 48, 4.6, 2.4, 1);
+    m.mat(H('#ff8a1a'), .9).push().t(1, 51, 0).lathe([[15, 0], [14.5, 1.6], [11.5, 2], [10.5, 8], [6, 12], [0, 13]], 20, true).pop(); m.mat(H('#ffffff'), .9).push().t(1, 58, 0).rbox(9, 1.2, 1.6, 1, 2).pop();
+    m.mat(H('#7a5230'), .3).tube([[4, 4, -20], [4, 40, -21], [4, 70, -21]], [1.8, 1.8, 1.8], 8); m.mat(H('#c9d3e2'), .95, .2).push().t(4, 80, -21).s(1.6, 13, 9).sphere(1, 8).pop();
+    for (const s of [1, -1]) m.mat(H('#4a2a16'), .5).push().t(4, 3, 8 * s).rbox(9, 3.4, 5, 2, 3).pop(); return m; };
+  M.b1 = () => { const m = new MB(); // 毒菇婆婆：紫斑大菇傘、披肩、拐杖
+    m.mat(H('#efe6cf'), .4).lathe([[0, 0], [15, 1], [13, 14], [11, 30], [12, 40], [0, 42]], 20, true); m.mat(H('#7a3fd0'), .7, .25).push().t(0, 38, 0).lathe([[36, 0], [35, 5], [28, 15], [16, 23], [0, 26]], 26, true).pop(); m.mat(H('#e9dcc0'), .3).push().t(0, 37, 0).lathe([[0, 0], [35, 1.5]], 26).pop();
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 10 + (i % 3) * 9; m.mat(H('#b6ff3c'), .9, 1.4).push().t(Math.cos(a) * r, 60 - r * .42, Math.sin(a) * r).s(1, .45, 1).sphere(3.6 + (i % 2) * 1.6, 5).pop(); }
+    eyes(m, 12, 26, 5, 2.8, 1); m.mat(H('#5a0d1e'), .4).push().t(13, 17, 0).rbox(1.2, 1.2, 5, .8, 2).pop(); m.mat(H('#c4409a'), .4).push().t(0, 9, 0).torus(15, 3.4, 20, 6).pop();
+    m.mat(H('#4a2a16'), .3).tube([[14, 0, 18], [15, 26, 19], [18, 34, 16]], [1.5, 1.4, 1.2], 6); m.mat(H('#b6ff3c'), .9, 2).push().t(18, 36, 16).sphere(3.2, 5).pop(); return m; };
+  M.b2 = () => { const m = new MB(); // 荊棘將軍：尖刺鐵球、將軍盔、紅披風
+    m.mat(H('#3d2a5c'), .8, 0, 1).push().t(0, 30, 0).sphere(24, 12).pop(); for (let i = 0; i < 30; i++) { const y0 = 1 - (i + .5) / 30 * 2, r0 = Math.sqrt(1 - y0 * y0), a = i * 2.399; m.mat(H('#c9d3e2'), .95, .15).push().t(Math.cos(a) * r0 * 22, 30 + y0 * 22, Math.sin(a) * r0 * 22).rz(-Math.acos(y0) * Math.cos(a)).rx(Math.acos(y0) * Math.sin(a)).cone(3.4, 13, 6).pop(); }
+    eyes(m, 20, 34, 7, 3.4, 1); m.mat(H('#ff3b4e'), .9, 1.6).push().t(23, 24, 0).rbox(1, 1.4, 7, .8, 2).pop();
+    m.mat(H('#ffd24a'), .95, .3).push().t(-2, 50, 0).lathe([[17, 0], [16, 4], [11, 9], [0, 11]], 18, true).pop(); m.mat(H('#ff3b4e'), .6).push().t(-4, 60, 0).s(13, 7, 2.4).sphere(1, 8).pop();
+    m.mat(H('#b01226'), .4).push().t(-22, 26, 0).rz(.25).s(3, 26, 22).sphere(1, 8).pop(); return m; };
+  M.b3 = () => { const m = new MB(); // 巨藤：三股纏繞的粗藤、大葉、頂端花苞
+    for (let k = 0; k < 3; k++) { const pts = [], rs = []; for (let i = 0; i <= 8; i++) { const a = k * 2.094 + i * .8, r = 13 - i * .9; pts.push([Math.cos(a) * r, i * 10, Math.sin(a) * r]); rs.push(8 - i * .6); } m.mat(H(k === 1 ? '#2f8a3a' : '#1d6a28'), .45, 0, .6).tube(pts, rs, 10); }
+    for (let i = 0; i < 7; i++) { const a = i * 1.9; m.mat(H(i % 2 ? '#56c94a' : '#3faa4a'), .5).push().t(0, 12 + i * 9, 0).ry(a).t(20, 0, 0).rz(-.3).s(16, 2, 8).sphere(1, 6).pop(); }
+    m.mat(H('#ff5aa0'), .7, .5).push().t(4, 86, 0).lathe([[0, 0], [10, 3], [13, 11], [8, 20], [0, 24]], 14, true).pop(); for (let i = 0; i < 6; i++) m.mat(H('#ff9ac6'), .6).push().t(4, 88, 0).ry(i * 1.047).t(14, 0, 0).rz(.5).s(10, 2, 6).sphere(1, 6).pop();
+    eyes(m, 14, 62, 5, 3.2, 1); return m; };
+  M.b4 = () => { const m = new MB(); // 吐籽怪：向日葵臉、圓炮管嘴
+    m.mat(H('#2f8a3a'), .4).tube([[0, 0, 0], [-4, 22, 0], [0, 44, 0]], [7, 6, 5], 10); for (const s of [1, -1]) m.mat(H('#3faa4a'), .5).push().t(-2, 18, 14 * s).rx(.4 * s).s(7, 2, 14).sphere(1, 6).pop();
+    m.push().t(4, 58, 0).rz(-Math.PI / 2); for (let i = 0; i < 14; i++) m.mat(H(i % 2 ? '#ffd24a' : '#ff9a1a'), .7, .3).push().ry(i / 14 * 6.2832).t(27, 0, 0).s(11, 2, 5.4).sphere(1, 6).pop(); m.mat(H('#5a3416'), .4).push().s(1, .45, 1).sphere(21, 12).pop(); m.mat(H('#2a1808'), .5).push().t(0, 8, 0).cyl(8.5, 12, 14, 1).pop(); m.mat(H('#ff3b4e'), .9, 1.6).push().t(0, 19, 0).torus(8, 1.6, 14, 6).pop(); m.pop();
+    eyes(m, 14, 70, 9, 3.2, 1); return m; };
+  M.b5 = () => { const m = new MB(); // 石像地精：灰石、裂縫、青苔、發光紅眼
+    const S = H('#8a8f9a'), SD = H('#5c616c'); m.mat(SD, .2).push().t(0, 3, 0).rbox(20, 3, 20, 2, 2).pop(); m.mat(S, .25, 0, .4).lathe([[0, 6], [17, 7], [18, 18], [15, 34], [10, 40], [0, 41]], 8, true);
+    m.mat(S, .25).push().t(2, 48, 0).sphere(12, 5).pop(); m.mat(SD, .25).push().t(9, 40, 0).s(8, 13, 11).sphere(1, 5).pop(); m.mat(S, .25).push().t(0, 56, 0).rz(-.12).lathe([[13, 0], [11, 9], [7, 20], [0, 34]], 7, true).pop();
+    for (const s of [1, -1]) m.mat(H('#ff2a1a'), 1, 3).push().t(12, 51, 4.6 * s).sphere(2, 4).pop(); for (const [x, y, z, r] of [[-10, 34, 9, 6], [6, 20, -14, 7], [-4, 60, 6, 5], [12, 10, 10, 5]]) m.mat(H('#4f9a3a'), .2).push().t(x, y, z).s(1, .6, 1).sphere(r, 5).pop();
+    m.mat(H('#22242c'), .2).tube([[14, 36, -5], [16, 28, -2], [15, 20, -6], [17, 12, -3]], [.9, .9, .9, .9], 4); return m; };
+  M.b6 = () => { const m = new MB(); // 蒲公英隊長：超大絨球、隊長帽、圍巾
+    m.mat(H('#2f8a3a'), .4).tube([[0, 0, 0], [3, 12, 0], [0, 24, 0]], [4, 3.4, 3], 8); m.mat(H('#fff2a0'), .5, .8).push().t(0, 46, 0).sphere(13, 8).pop();
+    for (let i = 0; i < 44; i++) { const y0 = 1 - (i + .5) / 44 * 2, r0 = Math.sqrt(1 - y0 * y0), a = i * 2.399, x = Math.cos(a) * r0, z = Math.sin(a) * r0; if (x > .55 && Math.abs(y0) < .45) continue; m.mat(H('#ffffff'), .3, .5).tube([[x * 13, 46 + y0 * 13, z * 13], [x * 27, 46 + y0 * 27, z * 27]], [.8, .5], 4); m.mat(H('#f7f4ea'), .3, .3).push().t(x * 29, 46 + y0 * 29, z * 29).sphere(4.4, 4).pop(); }
+    eyes(m, 12, 48, 5, 3, 1); m.mat(H('#ff3b4e'), .5).push().t(0, 31, 0).torus(6, 2.6, 14, 6).pop(); m.mat(H('#ff3b4e'), .5).push().t(-4, 24, 6).rz(.3).rbox(2, 8, 1.2, 1, 2).pop();
+    m.mat(H('#1b2a6b'), .6).push().t(-1, 60, 0).lathe([[10, 0], [11, 5], [9, 8], [0, 9]], 16, true).pop(); m.mat(H('#15131f'), .9).push().t(8, 60, 0).s(9, 1.2, 9).sphere(1, 8).pop(); m.mat(H('#ffd24a'), 1, .8).push().t(9.5, 65, 0).sphere(2.4, 5).pop(); return m; };
+  M.b7 = () => { const m = new MB(); // 葛藤女皇：藤蔓長裙、花瓣高領、權杖
+    m.mat(H('#5a1d7a'), .5, 0, .8).lathe([[0, 0], [30, 1], [24, 12], [14, 28], [9, 40], [0, 42]], 24, true); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.2832; m.mat(H('#2f8a3a'), .4).tube([[Math.cos(a) * 9, 40, Math.sin(a) * 9], [Math.cos(a + .5) * 20, 20, Math.sin(a + .5) * 20], [Math.cos(a + 1) * 31, 2, Math.sin(a + 1) * 31]], [1.6, 1.8, 2.2], 6); m.mat(H('#ff5aa0'), .8, .8).push().t(Math.cos(a + .5) * 21, 21, Math.sin(a + .5) * 21).sphere(2.6, 4).pop(); }
+    m.mat(H('#7ac944'), .5).push().t(1, 54, 0).s(9, 11, 9).sphere(1, 10).pop(); for (let i = 0; i < 7; i++) { const a = (i - 3) * .42 + Math.PI; m.mat(H(i % 2 ? '#ff5aa0' : '#c4409a'), .6, .2).push().t(-2, 46, 0).ry(a).t(13, 8, 0).rz(1.05).s(15, 2, 6).sphere(1, 6).pop(); }
+    eyes(m, 8, 56, 3.8, 2.4, 1); m.mat(H('#b01226'), .9).push().t(9.6, 50, 0).rbox(.8, 1, 3.4, .6, 2).pop();
+    m.mat(H('#ffd24a'), 1, .4).tube([[10, 0, 22], [10, 40, 22], [10, 76, 22]], [1.4, 1.4, 1.4], 6); m.mat(H('#b6ff3c'), 1, 2.4).push().t(10, 82, 22).sphere(6, 6).pop(); m.mat(H('#ffd24a'), 1, .5).push().t(10, 82, 22).torus(7.4, 1.2, 14, 5).pop(); return m; };
+  // v2：首領頭上的王冠
+  M.crown = () => { const m = new MB(); m.mat(H('#ffd24a'), 1, .8, 1).push().torus(16, 3.4, 20, 8).pop(); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.2832; m.mat(H('#ffd24a'), 1, .9, 1).push().t(Math.cos(a) * 16, 2, Math.sin(a) * 16).cone(4.6, 16, 6).pop(); m.mat(H(k % 2 ? '#ff3b4e' : '#3d7bff'), 1, 1.6).push().t(Math.cos(a) * 16, 19, Math.sin(a) * 16).sphere(2.6, 4).pop(); } return m; };
   // v2：外圈齒輪小鋸片（繞著大刀片外側公轉，自己高速自轉）
   M.gear = () => { const m = new MB(); m.mat(H('#c9d3e2'), 1, .5, 1).push().cyl(24, 4, 18, 1).pop(); for (let k = 0; k < 10; k++) { const a = k / 10 * 6.2832; m.mat(H('#ffffff'), 1, 1.4, 1).push().ry(a).t(28, 2, 0).ry(.5).rbox(7, 1.8, 4.5, .8, 1).pop(); } m.mat(H('#e23a48'), .8, .6).push().t(0, 3, 0).cyl(9, 3, 12, 1).pop(); m.mat(H('#ffd24a'), 1, 1).push().t(0, 5, 0).cyl(4, 2, 8, 1).pop(); return m; };
   // 精英身上的荊棘刀（原版 enemy_knife）：長 239×U

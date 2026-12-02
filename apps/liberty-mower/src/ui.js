@@ -47,7 +47,7 @@ function renderGarage() {
 function renderHeroes() {
   const own = STORE.heroes || [0], cur = HERO.indexOf(hero());
   $('#heroCoin').textContent = STORE.coins || 0;
-  $('#heroList').innerHTML = HERO.map((h, i) => { const o = own.includes(i); return `<button class="hc${cur === i ? ' on' : ''}" data-i="${i}"><div class="hh"><b>${h.n}</b><span>${cur === i ? '使用中' : o ? '選他' : ICON.coin + h.price}</span></div><p>${h.d}</p><p class="hk">喇叭：${h.horn}</p>${h.perks.map(p => `<p class="hpk">局內 ${p[0]} 級 → ${p[1]}</p>`).join('')}</button>`; }).join('');
+  $('#heroList').innerHTML = HERO.map((h, i) => { const o = own.includes(i); return `<button class="hc${cur === i ? ' on' : ''}" data-i="${i}"><div class="hh"><b>${h.n}</b><span>${cur === i ? '使用中' : o || !h.price ? '選他' : ICON.coin + h.price}</span></div><p>${h.d}</p><p class="hk">喇叭：${h.horn}</p>${h.perks.map(p => `<p class="hpk">局內 ${p[0]} 級 → ${p[1]}</p>`).join('')}</button>`; }).join('');
   $('#heroList').querySelectorAll('.hc').forEach(b => b.onclick = () => { const i = +b.dataset.i, ok = heroBuy(i); ok ? AU.S.level() : AU.S.hurt(); $('#heroMsg').textContent = ok ? `現在用「${HERO[i].n}」` : `金幣不夠，還差 ${HERO[i].price - (STORE.coins || 0)}`; renderHeroes(); });
   $('#mowList').innerHTML = MOW.map(m => { const lv = mowLv(m.k), mx = lv >= MOW_MAX; return `<button class="shi${mx ? ' had' : (STORE.coins || 0) < mowCost(m.k) ? ' no' : ''}" data-k="${m.k}"><div><b>${m.n} Lv ${lv}/${MOW_MAX}</b><p>每級${m.d}</p></div><span>${mx ? '滿級' : ICON.coin + mowCost(m.k)}</span></button>`; }).join('');
   $('#mowList').querySelectorAll('.shi').forEach(b => b.onclick = () => { const k = b.dataset.k, ok = mowBuy(k); ok ? AU.S.chest() : AU.S.hurt(); $('#heroMsg').textContent = ok ? '割草機升級了' : mowLv(k) >= MOW_MAX ? '已經滿級' : `金幣不夠，還差 ${mowCost(k) - (STORE.coins || 0)}`; renderHeroes(); });
@@ -150,8 +150,8 @@ function hud() {
   if ((V2.sosN || 0) !== uiSosN) { if (V2.sosN > uiSosN) { callout('快掛了！', 3, '按左下角買烤火雞，回 50% 生命'); AU.S.warn(); } uiSosN = V2.sosN || 0; }
   if ((V2.perkN2 || 0) !== uiPerk) { if (V2.perkN2 > uiPerk) callout(V2.hero.n + ' 升級！', 4, V2.perkTxt); uiPerk = V2.perkN2 || 0; }
   if (V2.ultN !== uiUlt) { if (V2.ultN > uiUlt) { const X = BLADE_X[V2.ultT].ult; callout(X[0] + '！', 3, X[1]); } uiUlt = V2.ultN; }
-  if ((V2.stageUp || 0) !== uiSU) { if (V2.stageUp > uiSU) { const nb = bossOf(stageNo()); callout(`第 ${stageNo()} 關`, 4, `雜草變強了 · 獎勵倍率 ×${V2.mult} · 下一個首領「${nb.n}」`); AU.S.streak(2); } uiSU = V2.stageUp || 0; }
-  if (stageNo() !== uiStage) { uiStage = stageNo(); $('#stage').textContent = `第 ${uiStage} 關`; }
+  if ((V2.stageUp || 0) !== uiSU) { if (V2.stageUp > uiSU) { const nb = bossOf(stageNo()); callout(`第 ${stageNo()} 關`, 4, `${theme().n} · 雜草變強了 · 首領「${nb.n}」`); AU.S.streak(2); } uiSU = V2.stageUp || 0; }
+  if (stageNo() !== uiStage) { uiStage = stageNo(); $('#stage').textContent = `第 ${uiStage} 關 · ${theme().n}`; }
   if ((V2.bossSayN || 0) !== uiSay) { uiSay = V2.bossSayN || 0; if (V2.boss) { $('#bbSkill').textContent = '▶ ' + V2.bossSay; animate('#bbSkill', { scale: [{ from: 1.8, to: 1, duration: 260, ease: 'outBack(2)' }], opacity: [{ from: 1, to: 1, duration: 1500 }, { to: 0, duration: 400 }] }); } }
   // 首領：警告和血條
   if (V2.warn > 0 !== uiWarn) { uiWarn = V2.warn > 0; if (uiWarn) { $('#bwName').textContent = bossOf(stageNo()).n; AU.S.warn(); if (navigator.vibrate) try { navigator.vibrate([80, 60, 80, 60, 200]); } catch (_) { } } show('#bosswarn', uiWarn); }

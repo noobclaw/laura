@@ -123,7 +123,7 @@ for (const k in WB) MBS[k] = WB[k];
 for (const k in MODELS) MBS['m_' + k] = MODELS[k];
 const MD = {};
 function im(key, cap, o) { const f = MBS[key]; MD[key] = new IM(f(), cap, o); return MD[key]; }
-im('m_dad', 2, { outline: .9 }); im('m_santa', 2, { outline: .9 }); im('m_baby', 2, { outline: .9 });
+im('m_dad', 2, { outline: .9 }); im('m_santa', 2, { outline: .9 }); im('m_baby', 2, { outline: .9 }); im('m_earl', 2, { outline: .9 }); im('m_barb', 2, { outline: .9 }); im('crown', 2, { outline: .5 }); for (let i = 0; i < 8; i++) im('b' + i, 2, { outline: .9 });
 for (const k of ['m_weed', 'm_puff', 'm_gnome', 'm_trap', 'thorn', 'spitter']) im(k, 460, { outline: .75 });
 im('blade', 32, { outline: .4 }); for (let i = 0; i < 7; i++) im('blade' + i, 26, { outline: i === 6 ? .25 : .4 }); im('gear', 10, { outline: .4 }); im('eblade', 300, { outline: .35 }); im('club', 12, { outline: .45 }); im('eagle', 6, { outline: .5 });
 for (const k of ['gemB', 'gemG', 'gemR', 'star', 'magnet', 'nuke', 'turkey', 'bladeDrop', 'coin']) im(k, k.startsWith('gem') ? 700 : 80, { outline: .35, shadow: false });
@@ -145,7 +145,7 @@ export function mowStamp(x, z, r) { // world x,z
   }
 }
 export function clearMow() { mowData.fill(0); mowTex.needsUpdate = true; }
-const UNI = { uMow: { value: mowTex }, uMowSize: { value: MOWS }, uTime: { value: 0 }, uBlk: { value: 1536 * U * 2 } };
+const UNI = { uTG: { value: new THREE.Vector3(1, 1, 1) }, uTGa: { value: new THREE.Vector3(0, 0, 0) }, uTM: { value: new THREE.Vector3(1, 1, 1) }, uTMa: { value: new THREE.Vector3(0, 0, 0) }, uTC: { value: new THREE.Vector3(1, 1, 1) }, uMow: { value: mowTex }, uMowSize: { value: MOWS }, uTime: { value: 0 }, uBlk: { value: 1536 * U * 2 } };
 const ground = (() => {
   const g = new THREE.PlaneGeometry(3400, 3400, 1, 1); g.rotateX(-Math.PI / 2);
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95, metalness: 0 });
@@ -153,7 +153,7 @@ const ground = (() => {
     Object.assign(sh.uniforms, UNI);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vWP; uniform sampler2D uMow; uniform float uMowSize; uniform float uBlk;
+varying vec3 vWP; uniform sampler2D uMow; uniform float uMowSize; uniform float uBlk; uniform vec3 uTG; uniform vec3 uTGa; uniform vec3 uTM; uniform vec3 uTMa; uniform vec3 uTC;
 float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -163,11 +163,12 @@ vec3 grass = mix(vec3(.035,.11,.03), vec3(.07,.2,.05), n1*.7 + n2*.3) * (.85 + .
 float cut = texture2D(uMow, w / uMowSize).r;
 float stripe = step(.5, fract(w.x / 46.0));
 vec3 mown = mix(vec3(.11,.33,.07), vec3(.25,.56,.13), stripe) * (.9 + .2*n3);
+grass = grass * uTG + uTGa; mown = mown * uTM + uTMa;
 grass = mix(grass, mown, smoothstep(.15, .6, cut));
 vec2 q = abs(mod(w + uBlk*.5, uBlk) - uBlk*.5);
 float walk = 1.0 - smoothstep(26.0, 28.0, min(q.x, q.y));
 float seam = step(.94, fract((q.x < q.y ? w.y : w.x) / 34.0)) * walk;
-vec3 conc = vec3(.32,.33,.36) * (.85 + .25*n2) - seam*.08;
+vec3 conc = vec3(.32,.33,.36) * uTC * (.85 + .25*n2) - seam*.08;
 float edge = (1.0 - smoothstep(26.0, 31.0, min(q.x, q.y))) - walk;
 diffuseColor.rgb = mix(grass, conc, walk) - edge * .05;`);
   };
@@ -301,7 +302,13 @@ export function projO(x, y, h) { _pv.set(x * U, h, -y * U).project(camera); retu
 
 // ---------- 模擬事件 → 特效 ----------
 let zoomPunch = 0, chromaK = 0, ambientFW = 2;
+const _tc = new THREE.Color(), _tv = new THREE.Vector3();
+function applyTheme(dt) { const T = theme(), k = 1 - Math.exp(-2.2 * dt); UNI.uTG.value.lerp(_tv.set(...T.g), k); UNI.uTGa.value.lerp(_tv.set(...T.ga), k); UNI.uTM.value.lerp(_tv.set(...T.m), k); UNI.uTMa.value.lerp(_tv.set(...T.ma), k); UNI.uTC.value.lerp(_tv.set(...T.c), k);
+  hemi.color.lerp(_tc.set(T.sky), k); hemi.groundColor.lerp(_tc.set(T.gnd), k); moon.color.lerp(_tc.set(T.sun), k); moon.intensity += (T.sunI - moon.intensity) * k; scene.fog.color.lerp(_tc.set(T.fog), k); scene.background.lerp(_tc.set(T.bg), k);
+  GRASS.mesh.material.color.lerp(_tc.setRGB(T.tuft[0], T.tuft[1], T.tuft[2]), k);
+  if (theme() === THEME[3] && G.state === 'play' && P && !LITE()) for (let i = 0; i < 2; i++) burst(PSY.coin, P.x * U + rnd(-420, 420), 120 + Math.random() * 200, -P.y * U + rnd(-520, 420), 1, [1, 1, 1]); }
 export function updVisual(dt) {
+  applyTheme(dt);
   if (G.flash[3] > 0) G.flash[3] = Math.max(0, G.flash[3] - dt * 2.5);
   G.trauma = Math.max(0, G.trauma - dt * 1.6); zoomPunch *= Math.exp(-6 * dt); chromaK = Math.max(0, chromaK - dt * 3);
   while (FXQ.length) fxEvent(FXQ.shift());
@@ -334,7 +341,7 @@ function fxEvent(f) {
     case 'perk': { RINGS.push({ x: px, y: py, r0: 10, r1: 300, life: .6, m: .6, col: [.4, 1, .6] }); burst(PSY.rise, px, 4, -py, 50, [.5, 1, .6]); zoomPunch = .06; G.flash = [.4, 1, .6, .15]; AU.S.evolve(); break; }
     case 'gift': { burst(PSY.coin, px, 60, -py, 20, [1, .3, .3]); burst(PSY.coin, px, 60, -py, 20, [.3, 1, .4]); AU.S.chest(); break; }
     case 'blizzard': { RINGS.push({ x: px, y: py, r0: 20, r1: 520 * U, life: .6, m: .6, col: [.6, .9, 1.6] }); for (let i = 0; i < 40; i++) { const a = Math.random() * TAU, d = Math.random() * 520 * U; burst(PSY.coin, px + Math.cos(a) * d, 30 + Math.random() * 60, -(py + Math.sin(a) * d), 1, [.9, .95, 1]); } break; }
-    case 'honk': { if (f.hero === 'santa') { G.flash = [.7, .9, 1, .4]; for (let i = 0; i < 80; i++) burst(PSY.coin, px + rnd(-500, 500), 40 + Math.random() * 200, -py + rnd(-600, 500), 1, [.9, .97, 1]); RINGS.push({ x: px, y: py, r0: 20, r1: 900, life: .7, m: .7, col: [.6, .9, 1.8] }); G.trauma = Math.min(1, G.trauma + .3); zoomPunch = .06; break; } if (f.hero === 'baby') { RINGS.push({ x: px, y: py, r0: 20, r1: f.R * U, life: .6, m: .6, col: [1.6, .6, 1] }); RINGS.push({ x: px, y: py, r0: 20, r1: f.R * U * .66, life: .45, m: .45, col: [1.6, .6, 1] }); RINGS.push({ x: px, y: py, r0: 20, r1: f.R * U * .33, life: .3, m: .3, col: [1.6, .6, 1] }); shock.position.set(px, 10, -py); shock.explode(); G.trauma = 1; zoomPunch = .1; G.flash = [1, .6, .8, .2]; break; } RINGS.push({ x: px, y: py, r0: 20, r1: HORN_R * U, life: .45, m: .45, col: [1, .85, .3] }); RINGS.push({ x: px, y: py, r0: 10, r1: HORN_R * U * .7, life: .32, m: .32, col: [1, 1, 1] }); shock.position.set(px, 10, -py); shock.explode(); G.trauma = Math.min(1, G.trauma + .4); zoomPunch = .07; burst(PSY.spark, px, 26, -py, 30, [1, .9, .4]); burst(PSY.smoke, px, 8, -py, 8, [.7, .7, .7]); G.flash = [1, .9, .5, .12]; break; }
+    case 'honk': { if (f.hero === 'earl') { G.flash = [1, 1, .8, .3]; RINGS.push({ x: px, y: py, r0: 20, r1: 900, life: .7, m: .7, col: [1.4, 1.3, .6] }); burst(PSY.smoke, px, 60, -py, 26, [.9, .9, .9]); G.trauma = 1; zoomPunch = .08; break; } if (f.hero === 'barb') { burst(PSY.spark, px, 24, -py, 30, [1, 1, 1]); RINGS.push({ x: px, y: py, r0: 10, r1: 160, life: .3, m: .3, col: [1.6, .6, 1] }); G.trauma = Math.min(1, G.trauma + .3); break; } if (f.hero === 'santa') { G.flash = [.7, .9, 1, .4]; for (let i = 0; i < 80; i++) burst(PSY.coin, px + rnd(-500, 500), 40 + Math.random() * 200, -py + rnd(-600, 500), 1, [.9, .97, 1]); RINGS.push({ x: px, y: py, r0: 20, r1: 900, life: .7, m: .7, col: [.6, .9, 1.8] }); G.trauma = Math.min(1, G.trauma + .3); zoomPunch = .06; break; } if (f.hero === 'baby') { RINGS.push({ x: px, y: py, r0: 20, r1: f.R * U, life: .6, m: .6, col: [1.6, .6, 1] }); RINGS.push({ x: px, y: py, r0: 20, r1: f.R * U * .66, life: .45, m: .45, col: [1.6, .6, 1] }); RINGS.push({ x: px, y: py, r0: 20, r1: f.R * U * .33, life: .3, m: .3, col: [1.6, .6, 1] }); shock.position.set(px, 10, -py); shock.explode(); G.trauma = 1; zoomPunch = .1; G.flash = [1, .6, .8, .2]; break; } RINGS.push({ x: px, y: py, r0: 20, r1: HORN_R * U, life: .45, m: .45, col: [1, .85, .3] }); RINGS.push({ x: px, y: py, r0: 10, r1: HORN_R * U * .7, life: .32, m: .32, col: [1, 1, 1] }); shock.position.set(px, 10, -py); shock.explode(); G.trauma = Math.min(1, G.trauma + .4); zoomPunch = .07; burst(PSY.spark, px, 26, -py, 30, [1, .9, .4]); burst(PSY.smoke, px, 8, -py, 8, [.7, .7, .7]); G.flash = [1, .9, .5, .12]; break; }
     case 'streak': { const n = 2 + f.tier * 2; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, r = 120 + Math.random() * 260; firework(px + Math.cos(a) * r, py + Math.sin(a) * r, 150 + Math.random() * 120, pick(FWC), 40 + f.tier * 10); } RINGS.push({ x: px, y: py, r0: 10, r1: 240 + f.tier * 60, life: .5, m: .5, col: [1, .85, .3] }); zoomPunch = .05 + f.tier * .012; G.trauma = Math.min(1, G.trauma + .18 + f.tier * .05); G.flash = [1, .85, .3, .1 + f.tier * .03]; break; }
     case 'elitekill': { const x = f.x * U, y = f.y * U; for (let i = 0; i < 3; i++) firework(x + rnd(-60, 60), y + rnd(-60, 60), 90 + i * 50, pick(FWC), 46); RINGS.push({ x, y, r0: 10, r1: 300, life: .55, m: .55, col: [1, .5, .9] }); chromaK = 1; zoomPunch = .09; G.flash = [1, 1, 1, .22]; AU.S.elite(); break; }
     case 'evolve': { for (let i = 0; i < 9; i++) firework(px + rnd(-300, 300), py + rnd(-200, 320), 140 + Math.random() * 200, pick(FWC), 60); RINGS.push({ x: px, y: py, r0: 10, r1: 520, life: .8, m: .8, col: [1, .85, .3] }); RINGS.push({ x: px, y: py, r0: 10, r1: 300, life: .5, m: .5, col: [1, 1, 1] }); shock.position.set(px, 10, -py); shock.explode(); burst(PSY.rise, px, 4, -py, 80, [1, .85, .3]); zoomPunch = .13; chromaK = 1; G.trauma = Math.min(1, G.trauma + .6); G.flash = [1, .9, .5, .35]; break; }
@@ -369,14 +376,14 @@ function drawWorld(t) {
   const TILE = 1536 * U, m = 160, cx = G.cam[0] * U, cy = G.cam[1] * U, vx = G.view[0] * U + m, vy = G.view[1] * U + m * 2;
   for (let tx = Math.floor((cx - vx) / TILE); tx <= Math.floor((cx + vx) / TILE); tx++) for (let ty = Math.floor((cy - vy) / TILE); ty <= Math.floor((cy + vy) / TILE); ty++) {
     const rn = mulberry((tx * 7919 + ty * 104729) ^ 0x5bd1e995), bx = tx * TILE, by = ty * TILE;
-    if ((((tx % 2) + 2) % 2) === 0 && (((ty % 2) + 2) % 2) === 0) { MD.m_lamp.add(bx + 34, 0, -(by + 34), 0, 1); LT(bx + 34, by + 34, 105, 520, 0xffb26b, 2.2); }
+    if ((((tx % 2) + 2) % 2) === 0 && (((ty % 2) + 2) % 2) === 0) { MD.m_lamp.add(bx + 34, 0, -(by + 34), 0, 1); LT(bx + 34, by + 34, 105, 520, theme().lamp, 2.2); }
     // 一段白籬笆
     if (rn() < .55) { const fx = bx + 120 + rn() * (TILE - 300), fy = by + 80 + rn() * (TILE - 160), horiz = rn() < .5; for (let k = 0; k < 4; k++) MD.m_fence.add(horiz ? fx + k * 38 : fx, 0, -(horiz ? fy : fy + k * 38), horiz ? 0 : Math.PI / 2, 1); }
     const n = 7 + Math.floor(rn() * 5);
     for (let i = 0; i < n; i++) {
       const x = bx + 60 + rn() * (TILE - 120), y = by + 60 + rn() * (TILE - 120), s = rn(), k = rn();
       if (Math.abs(x - cx) > vx || Math.abs(y - cy) > vy) continue;
-      if (k < .5) MD.m_bush.add(x, 0, -y, s * 6.28, .7 + s * .6);
+      if (k < .5) MD.m_bush.add(x, 0, -y, s * 6.28, .7 + s * .6, 0, 1, 1, 1, 0, 0, theme().bush);
       else if (k < .62) MD.m_bush.add(x, 0, -y, s * 6.28, .5, 0, 1, .6, 1, 0, 0, [1.4, .55, .75]);
       else if (k < .72) MD.flagpole.add(x, 0, -y, 0, .9);
       else if (k < .82) MD.m_mailbox.add(x, 0, -y, s * 6, 1);
@@ -385,13 +392,13 @@ function drawWorld(t) {
   }
 }
 function drawEnemy(e, t, dying) {
-  const s = skinOf(e), mesh = MD[SKIN[s[0]]]; if (!mesh) return;
+  const s = skinOf(e), mesh = e.boss && MD[e.bmesh] || MD[SKIN[s[0]]]; if (!mesh) return;
   const x = e.x * U, y = e.y * U, rr = e.r * U;
   let sc = e.boss ? e.vs * (1 + (e.ch === 1 ? Math.sin(t * 60) * .05 : 0)) : rr * 1.15 / mesh.r * (e.elite ? 1.9 : 1);
   const sq = 1 + (e.sq > 0 ? e.sq * .25 : 0), bob = Math.abs(Math.sin(e.t * 9 + e.uid)) * 3;
   let tint = s[1]; const gold = e.D.drop[0] && e.D.drop[0].i === 1012;
   if (gold) tint = [1.6, 1.25, .45];
-  if (e.boss) { tint = e.ch === 1 ? [2.2, .5, .4] : e.btint; HALO.flat(x, 2, -y, e.r * U * 2.6, t, .35, .07, .05); LT(x, y, 80, 420, 0xff5040, 1.6); }
+  if (e.boss) { MD.crown.add(x, e.vs * ({ b0: 92, b1: 68, b2: 70, b3: 114, b4: 92, b5: 94, b6: 80, b7: 92 }[e.bmesh] || 90) + 10 + Math.sin(t * 3) * 4, -y, t * 1.5, e.vs * .55); tint = e.ch === 1 || e.ch === 3 ? [2.2, .5, .4] : e.btint; HALO.flat(x, 2, -y, e.r * U * 2.6, t, .35, .07, .05); LT(x, y, 80, 420, 0xff5040, 1.6); }
   if (e.burn > 0 && !dying) { tint = [2.2, .7, .15]; burst(PSY.rise, x + rnd(-8, 8), 16, -y, 1, Math.random() < .5 ? [1, .4, .05] : [1, .8, .2]); if (Math.random() < .1) burst(PSY.smoke, x, 34, -y, 1, [.2, .18, .18]); HALO.flat(x, 2, -y, rr * 4.5, t * 4, .7, .25, .03); }
   if (e.frz > 0) { e.frz -= .016; tint = [.5, 1.2, 1.9]; } else if (e.stun > 0) { const b = tint || [1, 1, 1]; tint = [b[0] * .6 + .7, b[1] * .6 + .6, b[2] * .6 + .15]; }
   let fl = e.flash > 0 ? e.flash : 0;
@@ -552,7 +559,7 @@ function draw2D() {
   for (const e of EN) if (!e.boss && (e.elite || (e.D.drop[0] && e.D.drop[0].i === 1012))) { const [sx, sy] = projO(e.x, e.y, 80); if (sx < -50 || sx > cw + 50 || sy < -50 || sy > ch + 50) continue; bar(sx, sy, 56, 5, e.hp / e.maxhp, e.kn.length ? '#c78bff' : '#ff3b4e'); }
   const tag = (txt, sx, sy, col, sz) => { C2.font = `900 ${sz || 13}px "Noto Sans TC", sans-serif`; C2.lineWidth = 4; C2.strokeStyle = 'rgba(5,6,20,.92)'; C2.strokeText(txt, sx, sy); C2.fillStyle = col; C2.fillText(txt, sx, sy); };
   for (const e of EN) if (e.elite && e.alive && e.et) { const [sx, sy] = projO(e.x, e.y, 80); if (sx < -50 || sx > cw + 50 || sy < -50 || sy > ch + 50) continue; tag(e.kn.length ? `${e.et.n} ×${e.kn.length}` : '刀碎了！', sx, sy - 12, e.kn.length ? `rgb(${Math.min(255, e.et.c[0] * 130) | 0},${Math.min(255, e.et.c[1] * 130) | 0},${Math.min(255, e.et.c[2] * 130) | 0})` : '#7dff7a', 12); }
-  if (W.knife) { const [sx, sy] = projO(P.x, P.y, 96); tag(`刀 ×${W.knife.arr.length}/${MAX_BLADES}`, sx, sy, BLADE_TIER[bladeTier()][2], 15); }
+  if (W.knife) { const [sx, sy] = projO(P.x, P.y, -70); tag(`刀 ×${W.knife.arr.length}/${MAX_BLADES}`, sx, sy + 16, BLADE_TIER[bladeTier()][2], 13); }
   if (V2.altar && !V2.boss) { const [sx, sy] = projO(V2.altar.x, V2.altar.y, 40), on = sx > 30 && sx < cw - 30 && sy > 110 && sy < ch - 40; if (on) tag(`第 ${stageNo()} 關首領 · 走進來開打`, sx, sy - 40, '#ff6a5a', 14); else { const a = Math.atan2(sy - ch / 2, sx - cw / 2), ex = clamp(sx, 44, cw - 44), ey = clamp(sy, 130, ch - 60); C2.save(); C2.translate(ex, ey); C2.rotate(a); C2.fillStyle = '#ff4a3a'; C2.shadowColor = '#ff4a3a'; C2.shadowBlur = 14; C2.beginPath(); C2.moveTo(24, 0); C2.lineTo(-12, -15); C2.lineTo(-12, 15); C2.fill(); C2.restore(); tag('首領', ex, ey + (ey < ch / 2 ? 26 : -22), '#ff6a5a', 13); } }
   const [px, py] = projO(P.x, P.y, -6); bar(px, py + 12, 66, 6, P.hp / P.maxHp, P.hp / P.maxHp < .3 ? '#ff4a4a' : '#4dff7a');
   for (const b of BOXES) { const [sx, sy] = projO(b.x, b.y, 20); if (sx > 20 && sx < cw - 20 && sy > 80 && sy < ch - 20) continue; const a = Math.atan2(sy - ch / 2, sx - cw / 2), ex = clamp(sx, 30, cw - 30), ey = clamp(sy, 100, ch - 30); C2.save(); C2.translate(ex, ey); C2.rotate(a); C2.fillStyle = '#ffd24a'; C2.shadowColor = '#ffd24a'; C2.shadowBlur = 10; C2.beginPath(); C2.moveTo(16, 0); C2.lineTo(-9, -10); C2.lineTo(-9, 10); C2.fill(); C2.restore(); }

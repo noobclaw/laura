@@ -278,4 +278,39 @@ function buildBaby() {
   m.mat(COL.chrome, .7).push().t(-24, 18, -14).cyl(.5, 66, 6).pop(); m.mat(C('#ff3b4e'), .9, .5, 1).push().t(-24, 94, -14).s(10, 12, 10).sphere(1, 10).pop(); m.mat(C('#ffffff'), 1, 1).push().t(-20, 99, -10).sphere(2, 4).pop();
   return m;
 }
-const MODELS = { santa: buildSanta, baby: buildBaby, dad: buildDad, weed: buildWeed, gnome: buildGnome, puff: buildPuff, trap: buildTrap, ufo: buildUFO, house: buildHouse, bulbs: buildBulbs, lamp: buildLamp, fence: buildFence, tree: buildTree, bush: buildBush, crate: buildCrate, grill: buildGrill, mailbox: buildMailbox };
+// v2 英雄：厄爾爺爺（綠色老拖拉機、大後輪、草帽、白鬍子、吊帶褲、直立排氣管）
+function buildEarl() {
+  const m = new MB(), GR = C('#2f9a3c'), GD = C('#1d6a28'), YL = C('#ffd24a'), W = C('#f3f1ea'), DN = C('#3f66b8');
+  for (const [x, z, R, r] of [[-20, 30, 22, 9], [-20, -30, 22, 9], [34, 22, 10, 5], [34, -22, 10, 5]]) { m.mat(COL.tire, .15, 0, .6).push().t(x, R + r - 2, z).rx(Math.PI / 2).torus(R, r, 22, 10).pop(); m.mat(YL, .8).push().t(x, R + r - 2, z).rx(Math.PI / 2).t(0, -3, 0).cyl(R * .7, 6, 16, 1).pop(); }
+  m.mat(GR, .7).push().t(18, 34, 0).rbox(30, 13, 15, 5, 4).pop(); m.mat(GD, .6).push().t(-14, 30, 0).rbox(18, 8, 20, 4, 3).pop();
+  m.mat(C('#232836'), .5).push().t(47, 34, 0).rbox(2, 11, 13, 1.5, 2).pop(); for (const z of [7, -7]) m.mat(C('#fff2c0'), .9, 1.3).push().t(49, 40, z).sphere(3.6, 5).pop();
+  m.mat(C('#3a3f4a'), .8).push().t(30, 46, -9).cyl(3, 34, 10, .5).pop(); m.mat(C('#15161c'), .5).push().t(30, 80, -9).cyl(4.2, 5, 10).pop();
+  m.mat(C('#1c1a24'), .4).push().t(-24, 42, 0).rbox(9, 3, 14, 2.5, 3).pop().push().t(-34, 54, 0).rz(.1).rbox(3, 13, 14, 2.5, 3).pop();
+  m.mat(C('#2c2a38'), .6).tube([[2, 46, 0], [-4, 58, 0]], [1.5, 1.3], 8); m.mat(C('#1c1a24'), .5).push().t(-5, 60, 0).rz(.5).torus(7.5, 1.4, 18, 8).pop();
+  m.mat(DN, .3, 0, 1).push().t(-22, 62, 0).s(13, 17, 15).sphere(1, 10).pop(); m.mat(W, .3).push().t(-21, 72, 0).s(13.4, 9, 15.4).sphere(1, 9).pop();
+  for (const s of [1, -1]) { m.mat(DN, .4).push().t(-14, 70, 7 * s).rz(-.2).rbox(1.2, 10, 2.2, 1, 1).pop(); m.mat(W, .3).tube([[-22, 78, 14 * s], [-14, 68, 17 * s], [-6, 62, 12 * s]], [5, 4.6, 4], 10); m.mat(COL.skin, .35).push().t(-5, 61, 10 * s).sphere(4, 5).pop(); m.mat(DN, .3).tube([[-24, 48, 8 * s], [-10, 48, 9 * s], [-2, 38, 9 * s]], [6, 5.4, 4.8], 10); m.mat(COL.boot, .45).push().t(1, 35, 9 * s).rbox(6.5, 3.4, 4, 2, 3).pop(); }
+  m.mat(COL.skin, .4).push().t(-21, 92, 0).s(10, 11, 10).sphere(1, 10).pop(); m.mat(W, .25).push().t(-15, 84, 0).s(9, 12, 10.5).sphere(1, 8).pop(); m.mat(COL.skin, .5).push().t(-11, 92, 0).sphere(3, 5).pop();
+  m.mat(C('#0e0c1a'), .9).push().t(-12, 95, 4).sphere(1.3, 4).pop().push().t(-12, 95, -4).sphere(1.3, 4).pop();
+  m.mat(C('#e8c66a'), .4).push().t(-21, 99, 0).lathe([[24, 0], [23, 1.6], [11, 2.4], [10, 9], [6, 12], [0, 12.5]], 22, true).pop(); m.mat(C('#b0461f'), .5).push().t(-21, 101.6, 0).torus(10.6, 1.3, 18, 6).pop();
+  m.mat(COL.chrome, .9).push().t(-38, 36, -16).cyl(.8, 60, 8).pop(); m.mat(COL.white, .2, 0, 0).push().t(-38, 82, -16); flagPart(m, 26, 16, 12, 8, 0); m.pop();
+  return m;
+}
+// v2 英雄：芭布（白頂高爾夫球車、粉色大遮陽帽、太陽眼鏡、車尾球桿袋）
+function buildBarb() {
+  const m = new MB(), WH = C('#f6f3ea'), TL = C('#2fb8a8'), PK = C('#ff7ab0'), SK = COL.skin;
+  for (const [x, z] of [[-24, 20], [-24, -20], [26, 20], [26, -20]]) { m.mat(COL.tire, .15, 0, .6).push().t(x, 9, z).rx(Math.PI / 2).torus(7, 4, 18, 8).pop(); m.mat(WH, .8).push().t(x, 9, z).rx(Math.PI / 2).t(0, -2.5, 0).cyl(5, 5, 14, 1).pop(); }
+  m.mat(WH, .8).push().t(0, 16, 0).rbox(40, 6, 21, 5, 4).pop(); m.mat(TL, .8).push().t(26, 24, 0).rbox(13, 7, 19, 5, 4).pop(); m.mat(TL, .7).push().t(0, 12, 0).rbox(41, 1.6, 22, 1.4, 2).pop();
+  for (const z of [8, -8]) m.mat(C('#fff2c0'), .9, 1.2).push().t(39, 25, z).sphere(3, 5).pop();
+  for (const [x, z] of [[22, 19], [22, -19], [-30, 19], [-30, -19]]) m.mat(COL.chrome, .9).push().t(x, 22, z).cyl(1.1, 62, 6).pop();
+  m.mat(WH, .7).push().t(-4, 86, 0).rbox(34, 2.2, 23, 2, 3).pop(); m.mat(TL, .7).push().t(-4, 83.6, 0).rbox(35, .9, 24, .8, 2).pop();
+  m.mat(C('#e9dcc0'), .4).push().t(-14, 27, 0).rbox(13, 3, 17, 2.5, 3).pop().push().t(-26, 40, 0).rz(.08).rbox(3, 12, 17, 2.5, 3).pop();
+  m.mat(C('#2c2a38'), .6).tube([[14, 28, 0], [8, 44, 0]], [1.4, 1.2], 8); m.mat(C('#1c1a24'), .5).push().t(7, 46, 0).rz(.5).torus(6.5, 1.3, 18, 8).pop();
+  m.mat(PK, .3, 0, 1).push().t(-16, 46, 0).s(10.5, 14, 12).sphere(1, 10).pop(); m.mat(WH, .4).push().t(-15, 36, 0).s(11.5, 6, 13).sphere(1, 8).pop();
+  for (const s of [1, -1]) { m.mat(PK, .3).tube([[-16, 56, 11 * s], [-8, 50, 14 * s]], [4, 3.6], 9); m.mat(SK, .35).tube([[-8, 50, 14 * s], [0, 47, 10 * s], [6, 46, 6 * s]], [3.2, 3, 2.8], 9); m.mat(WH, .6).push().t(6.5, 46, 6 * s).sphere(3.4, 5).pop(); m.mat(WH, .3).tube([[-16, 34, 7 * s], [-2, 34, 8 * s], [4, 24, 8 * s]], [5, 4.6, 4.2], 10); m.mat(WH, .5).push().t(7, 21, 8 * s).rbox(6, 3, 3.8, 2, 3).pop(); }
+  m.mat(SK, .4).push().t(-15, 67, 0).s(9, 10, 9).sphere(1, 10).pop(); m.mat(C('#c9862a'), .4).push().t(-19, 66, 0).s(9, 10.5, 10).sphere(1, 8).pop();
+  m.mat(C('#15131f'), .98, .2).push().t(-6.4, 69, 0).rbox(1.4, 2.6, 8, 1.2, 2).pop(); m.mat(C('#ff4a6a'), .7).push().t(-6.6, 63.4, 0).rbox(.9, 1, 2.8, .6, 1).pop();
+  m.mat(PK, .5).push().t(-15, 74, 0).lathe([[22, 0], [21, 1.6], [9.5, 2.4], [9, 7], [5, 9.5], [0, 10]], 22, true).pop(); m.mat(WH, .6).push().t(-15, 76.6, 0).torus(9.6, 1.4, 18, 6).pop();
+  m.mat(C('#b0461f'), .5).push().t(-38, 22, 0).rz(.12).cyl(8, 40, 12, 1).pop(); for (const [dz, c] of [[-4, '#c9d3e2'], [0, '#ffd24a'], [4, '#c9d3e2']]) { m.mat(COL.chrome, .9).push().t(-40, 60, dz).rz(.12).cyl(.9, 26, 6).pop(); m.mat(C(c), .95).push().t(-44, 87, dz).rbox(4, 2.4, 1.8, 1, 2).pop(); }
+  return m;
+}
+const MODELS = { earl: buildEarl, barb: buildBarb, santa: buildSanta, baby: buildBaby, dad: buildDad, weed: buildWeed, gnome: buildGnome, puff: buildPuff, trap: buildTrap, ufo: buildUFO, house: buildHouse, bulbs: buildBulbs, lamp: buildLamp, fence: buildFence, tree: buildTree, bush: buildBush, crate: buildCrate, grill: buildGrill, mailbox: buildMailbox };
