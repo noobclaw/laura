@@ -58,6 +58,7 @@ const toastText = () => page.evaluate(() => document.querySelector('#toast')?.te
 try {
   await page.goto(url);
   await page.waitForSelector('.play-button', { timeout: 30000 });
+  check('loaderFinished', await page.waitForSelector('#boot-loader', { state: 'detached', timeout: 20000 }).then(() => true, () => false));
   check('shopHidden', await page.evaluate(() => document.querySelector('#shop')?.hidden === true));
   check('liteTier', await page.evaluate(() => document.documentElement.dataset.tier === 'lite'));
   check('noGameCenterTab', await page.evaluate(() => document.querySelectorAll('#navigation button').length === 4));

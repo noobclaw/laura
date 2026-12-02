@@ -70,6 +70,33 @@ if (!inputs.some(file => file.endsWith('src/platform/host-taptap.js')) || inputs
 let page = await readFile('index.html', 'utf8');
 page = page.replace(/<script type="module" src="[^"]+"><\/script>/, `<script type="module" src="./${path.relative(OUT, entry)}"></script>`);
 page = page.replace(/<a id="lab-link" href="\.\/lab\.html"><\/a>/, '<a id="lab-link" hidden></a>');
+// Loading screen with progress, shown before the game script arrives. Progress counts the startup files as the
+// browser finishes them (PerformanceObserver), weighted by their size, and eases between them so it never sits
+// still; it reaches 100 % when the game fires 'cozy-ready' after the home screen is drawn. Nothing is downloaded
+// twice. The 3D engine is not on this list: play.js loads it after the home screen.
+const outputs = result.metafile.outputs;
+const startup = new Map();
+const walk = file => {
+  if (startup.has(file)) return;
+  startup.set(file, outputs[file].bytes);
+  for (const item of outputs[file].imports) if (item.kind === 'import-statement' && outputs[item.path]) walk(item.path);
+};
+walk(entry);
+const sizeOf = async file => (await stat(file)).size;
+const startupFiles = [...startup].map(([file, bytes]) => [path.relative(OUT, file), bytes]);
+for (const asset of ['examples/game.css', 'presentation/american-v1/home-world.webp', 'presentation/american-v1/ui-icons.webp', 'data/catalog.json'])
+  startupFiles.push([asset, await sizeOf(asset)]);
+const loader = `<div id="boot-loader" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="boot-card"><div class="boot-title">Cozy Days</div><div class="boot-bar"><i></i></div><div class="boot-text"></div></div></div>
+<style>#boot-loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:linear-gradient(#6ab9a0,#2f6f5d);font-family:system-ui,'PingFang SC',sans-serif;transition:opacity .35s}#boot-loader.done{opacity:0;pointer-events:none}.boot-card{width:min(78vw,320px);text-align:center;color:#fff8df}.boot-title{font-size:40px;font-weight:900;letter-spacing:-1px;text-shadow:0 4px 0 #2b5d4c;margin-bottom:22px}.boot-bar{height:14px;border-radius:9px;background:#ffffff33;border:2px solid #fff3cc;overflow:hidden}.boot-bar i{display:block;height:100%;width:0;background:linear-gradient(#ffe08a,#f2b84b);transition:width .2s}.boot-text{margin-top:12px;font-size:14px;font-weight:700}</style>
+<script>(()=>{const files=${JSON.stringify(startupFiles)},total=files.reduce((n,f)=>n+f[1],0),done=new Set();let loaded=0,shown=0,ready=false;
+const zh=/^zh/i.test(navigator.language||''),label=p=>(zh?(/tw|hk|hant/i.test(navigator.language)?'載入中 ':'加载中 '):'Loading ')+p+'%';
+const root=document.getElementById('boot-loader'),bar=root.querySelector('i'),text=root.querySelector('.boot-text');
+const note=name=>{for(const f of files)if(!done.has(f[0])&&name.indexOf(f[0].replace(/^\\.\\//,''))>=0){done.add(f[0]);loaded+=f[1];}};
+try{new PerformanceObserver(list=>list.getEntries().forEach(e=>note(e.name))).observe({type:'resource',buffered:true});}catch(e){}
+const tick=()=>{const target=ready?100:Math.min(95,Math.max(loaded/total*95,shown+(95-shown)*0.012));shown+=Math.max(0.3,(target-shown)*0.15);if(shown>target)shown=target;const p=Math.floor(shown);bar.style.width=p+'%';text.textContent=label(p);root.setAttribute('aria-valuenow',p);
+if(ready&&p>=100){root.classList.add('done');setTimeout(()=>root.remove(),400);return;}requestAnimationFrame(tick);};
+addEventListener('cozy-ready',()=>{ready=true;});setTimeout(()=>{ready=true;},45000);tick();})();</script>`;
+page = page.replace(/<body([^>]*)>/, `<body$1>\n${loader}`);
 await writeFile(`${OUT}/index.html`, page);
 
 // 3) Runtime files.

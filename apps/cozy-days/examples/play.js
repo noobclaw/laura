@@ -32,10 +32,10 @@ import {
 import {
   loadPictures
 } from './board.js?v=0.2.0';
-import {
-  attachThreeBoard,
-  attachPacking
-} from '../web/scenes.jsx';
+// The 3D views (three.js, React, physics) are about half of the script. They load in the background after the home
+// screen is up, so the first screen appears and responds sooner, which matters most in the TapTap WebView.
+let scenesModule = null;
+const loadScenes = () => (scenesModule ??= import('../web/scenes.jsx').catch(error => { scenesModule = null; throw error; }));
 import {
   icon
 } from './icons.js';
@@ -277,7 +277,10 @@ function home() {
     dailyOffered = true;
     setTimeout(() => { if (view === 'home' && !modal.open && !uiBusy) openDaily(); }, 700);
   }
-  packing = attachPacking(toys,{onToss:()=>sound('box')});
+  // Light tier (TapTap H5): the decorative 3D toy box is left out; the room art behind it stays.
+  if (document.documentElement.dataset.tier !== 'lite') loadScenes().then(({ attachPacking }) => {
+    if (view === 'home' && toys.isConnected && !packing) packing = attachPacking(toys,{onToss:()=>sound('box')});
+  }).catch(() => {});
 }
 
 function openMap() {
@@ -432,6 +435,12 @@ function makeGame() {
   loss.id = 'play-loss';
   section.append(heading, status, bays, wrapper, tray, tools, criteria, help, loss);
   content.replaceChildren(section);
+  builtAttempt = run.attemptId;
+  updateGame();
+  updateFirstPickGuide();
+  loadScenes().then(({ attachThreeBoard }) => {
+  // The round may have been left while the 3D code was loading.
+  if (!canvas.isConnected || view !== 'game' || board) return;
   board = attachThreeBoard(canvas, {
     payload: game.payload,
     pictures: assets.get(run.number),
@@ -461,9 +470,9 @@ function makeGame() {
       });
     }
   });
-  builtAttempt = run.attemptId;
   updateGame();
   updateFirstPickGuide();
+  }).catch(error => { scenesModule = null; console.error('3D board failed to load', error); toast(t('loadFailureTitle')); });
 }
 
 
@@ -1278,6 +1287,8 @@ try {
   if (native.available()) loadStorefront();
   // TapTap mini-game: preload the first rewarded video once the page is laid out.
   ads?.warm();
+  window.dispatchEvent(new Event('cozy-ready'));
+  setTimeout(loadScenes, 600);
 } catch (error) {
   // The save is untouched here; offer a reload instead of a dead end.
   content.replaceChildren(el('h1', '', t('loadFailureTitle')), el('p', '', t(loadFailureKey(error))), button(t('reload'), () => location.reload(), 'primary'));

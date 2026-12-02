@@ -87,6 +87,7 @@ for (const scene of scenes) {
   }, [KEY, scene.save]);
   await page.goto(url);
   await page.waitForSelector('.play-button', { timeout: 30000 });
+  await page.waitForSelector('#boot-loader', { state: 'detached', timeout: 20000 }).catch(() => {});
   await wait(2500);
   if (scene.play) {
     await page.click('.play-button');
