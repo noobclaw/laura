@@ -15,6 +15,9 @@ on:
       - 'apps/cozy-days/**'
       - '.github/workflows/build-taptap-h5.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -49,6 +52,21 @@ jobs:
           npm install --no-save --prefix /tmp/pw playwright-core@1.63.0
           node web/build-taptap.mjs V0.0.1
           node qa/tools/taptap-smoke.mjs dist/taptap-smoke
+
+      # Simplified-Chinese store screenshots, only when the commit message contains [shots]. They are committed
+      # back to this branch under apps/cozy-days/store-taptap/screenshots (a push made with GITHUB_TOKEN does not
+      # start another run).
+      - name: Store screenshots (zh-CN)
+        if: contains(github.event.head_commit.message, '[shots]')
+        env:
+          PW_MODULES: /tmp/pw/node_modules
+          CHROME: /usr/bin/google-chrome
+        run: |
+          node qa/tools/taptap-store-shots.mjs dist/taptap-smoke store-taptap/screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store-taptap/screenshots
+          git commit -m "cozy-days: zh-CN TapTap store screenshots (CI)" && git push origin HEAD:${{ github.ref_name }} || echo "no screenshot changes"
 
       - name: Build the TapTap package
         env:
