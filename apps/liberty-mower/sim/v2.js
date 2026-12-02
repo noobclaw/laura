@@ -31,7 +31,7 @@ newRun = function () {
   V2.hero = hero(); V2.barbN = 0; V2.earlN = 0; V2.perk = 0; V2.perkN2 = 0; V2.giftT = 12; V2.blizT = 8; V2.ramT = 0; V2.deck = 1 + .04 * mowLv('deck');
   P.armor += mowLv('armor');
   // v2.16：隊伍。出戰英雄排第一，其餘已解鎖的英雄依序補到 TEAM_MAX 人；每人各有自己的血量和技能冷卻
-  V2.baseHp = P.baseMaxHp; V2.baseDmg = P.dmg; V2.baseMove = P.baseMove; V2.swapCd = 0; V2.swapN = 0; V2.downN = 0;
+  V2.baseHp = P.baseMaxHp; V2.baseDmg = P.dmg; V2.baseMove = P.baseMove; V2.armor0 = mowLv('armor'); V2.banked = 0; V2.kills0 = 0; V2.t0 = 0; V2.swapCd = 0; V2.swapN = 0; V2.downN = 0;
   V2.team = teamList().map(i => ({ i, H: HERO[i], f: 1, dead: false, skCd: [0, 0], horn: 0 })); V2.cur = 0; applyHero(true); P.hp = P.maxHp;
   if (V2.team.some(t => t.H.id === 'barb')) selectSkill(204);
   V2.ramX = 0; V2.itCd = ITEM.map(() => 0); V2.itemsUsed = 0; V2.giftN = 0;
@@ -54,6 +54,7 @@ update = function (dt) {
   if (V2.slow > 0) { V2.slow -= dt; dt *= .35; }
   const was = G.state; V2.fk = 0;
   _update(dt);
+  if (P && !(isFinite(P.x) && isFinite(P.y))) { P.x = isFinite(V2.okX) ? V2.okX : 0; P.y = isFinite(V2.okY) ? V2.okY : 0; P.dx = P.dy = 0; } else if (P) { V2.okX = P.x; V2.okY = P.y; } /* 座標防呆：算壞了就回到上一個正常位置，不讓整個畫面消失 */
   if (P && was === 'play') v2Tick(dt, V2.fk);
   // v2.16：倒下後有復活卡、這局還沒用滿，才問要不要復活；否則直接結算
   if (P && was === 'dying' && (G.state === 'revive' || G.state === 'result') && !G.won && !V2.home) G.state = (cardN() > 0 || (window.IAPOK && window.IAPOK(PID + 'revive5'))) && reviveLeft() > 0 ? 'revive' : 'result';
@@ -84,7 +85,7 @@ function v2Tick(dt, kills) {
   for (const e of EN) if (e.stun > 0) { e.stun -= dt; if (e.kT > 0) { e.x += e.kvx * dt; e.y += e.kvy * dt; e.kT -= dt; } if (e.stun <= 0) e.spd = e._spd; }
   // 撤離點
   bossTick(dt);
-  if (V2.clearT > 0) { V2.clearT -= dt; if (V2.clearT <= 0) { V2.bossFix = Math.min(480, Math.round(bladeTotal() * 1.4)); V2.miniFix = Math.min(400, Math.round(bladeTotal() * .8)); if (V2.seg % 4 === 0) { V2.chapN++; V2.chapCoin = 300 * V2.chapN; P.coins += V2.chapCoin; } else V2.chapCoin = 0; V2.pathPend = true; if (!window.NORENDER) G.state = 'path'; questSet('stage', V2.seg); V2.mult += .5; V2.covAll += coverage(); V2.cov.fill(0); V2.covN = 0; V2.miniDone = false; seedBubbles(18); FXQ.push({ k: 'newlawn' }); V2.stageUp = (V2.stageUp || 0) + 1; } } // 過關後直接進下一關，不再問要不要回家
+  if (V2.clearT > 0) { V2.clearT -= dt; if (V2.clearT <= 0) { V2.bossFix = Math.min(480, Math.round(bladeTotal() * 1.4)); V2.miniFix = Math.min(400, Math.round(bladeTotal() * .8)); if (V2.seg % 4 === 0) { V2.chapN++; V2.chapCoin = 300 * V2.chapN; P.coins += V2.chapCoin; } else V2.chapCoin = 0; V2.pathPend = true; if (!window.NORENDER) G.state = 'path'; questSet('stage', V2.seg); V2.mult += .5; V2.stageBank = Math.floor(P.coins * V2.mult); V2.stageRaw = P.coins; STORE.coins = (STORE.coins || 0) + V2.stageBank; V2.banked = (V2.banked || 0) + V2.stageBank; P.coins = 0; V2.stageKills = P.kills - (V2.kills0 || 0); V2.kills0 = P.kills; V2.stageTime = G.t - (V2.t0 || 0); V2.t0 = G.t; saveStore(); V2.covAll += coverage(); V2.cov.fill(0); V2.covN = 0; V2.miniDone = false; seedBubbles(18); FXQ.push({ k: 'newlawn' }); V2.stageUp = (V2.stageUp || 0) + 1; } } // 過關後直接進下一關，不再問要不要回家
 }
 function coverage() { return V2.covN / (COVN * COVN); }
 function honk() { V2.fxT = 1.5;
@@ -484,6 +485,8 @@ const HVS = { hank: 2, barb: 0, baby: 2, earl: 1, santa: 0 }; // 剋制哪一型
 function heroK(H) { const hl = mowLv('h_' + H.id), k = HSTAT[H.id] || [1, 1, 1]; return [k[0] * (1 + .04 * hl) * (hl >= 5 ? 1.1 : 1), k[1] * (1 + .03 * hl) * (hl >= 10 ? 1.15 : 1), k[2]]; }
 function baseStats() { const st = metaStats(); return { hp: st.maxHp * (1 + .06 * mowLv('tank')), dmg: st.damagePoint * (1 + .04 * mowLv('eng')), spd: st.moveSpeed, armor: st.armor + mowLv('armor') }; }
 function heroStats(i, dl, dk) { const k0 = STORE.mow || {}, H = HERO[i]; let r; if (dk) { const o = k0[dk] || 0; STORE.mow = Object.assign({}, k0, { [dk]: o + dl }); } const B = baseStats(), k = heroK(H); r = { hp: Math.ceil(Math.ceil(B.hp) * k[0]), dmg: Math.ceil(Math.ceil(B.dmg) * k[1]), spd: Math.round(B.spd * k[2]), armor: B.armor }; STORE.mow = k0; return r; } // dk、dl：假設某項升級多 dl 級時的數值（給「升級前 → 升級後」用）
+// 過關畫面裡升級之後，把新的數值套回這一局（生命上限變多時，多出來的直接補上）
+function rebase() { if (!P || !V2.team) return; const B = baseStats(), h0 = P.maxHp; V2.baseHp = Math.ceil(B.hp); V2.baseDmg = Math.ceil(B.dmg); P.armor += mowLv('armor') - (V2.armor0 || 0); V2.armor0 = mowLv('armor'); V2.deck = 1 + .04 * mowLv('deck'); applyHero(); if (P.maxHp > h0) P.hp = Math.min(P.maxHp, P.hp + (P.maxHp - h0)); }
 function teamList() { const cur = HERO.indexOf(hero()), t = [cur]; for (let i = 0; i < HERO.length && t.length < TEAM_MAX; i++) if (i !== cur && heroOpen(i)) t.push(i); return t; }
 function applyHero(init) { const T = V2.team[V2.cur], k = heroK(T.H), r = init ? 1 : P.maxHp / P.baseMaxHp, mr = init ? 1 : P.move / P.baseMove; V2.hero = T.H;
   P.baseMaxHp = Math.ceil(V2.baseHp * k[0]); P.maxHp = Math.ceil(P.baseMaxHp * r); P.baseMove = V2.baseMove * k[2]; P.move = P.baseMove * mr; P.dmg = Math.ceil(V2.baseDmg * k[1]); for (const w of W.list) w.reset(); }
@@ -545,7 +548,7 @@ const THEME = [
 const LOOK = [ // 色調（乘在主題上）、亮度、步道格子大小（幾塊地）、步道寬、擺設密度
   { n: '', tint: [1, 1, 1], lum: 1, blk: 2, walk: 27, dens: 1 },
   { n: '黃昏', tint: [1.28, 1, .76], lum: 1.08, blk: 1, walk: 19, dens: 1.5 },
-  { n: '深夜', tint: [.7, .88, 1.28], lum: .84, blk: 3, walk: 36, dens: .7 },
+  { n: '深夜', tint: [.74, .9, 1.25], lum: .94, blk: 3, walk: 36, dens: .7 },
   { n: '紅月', tint: [1.32, .78, .84], lum: .94, blk: 4, walk: 48, dens: 1.2 },
 ];
 const BIOME = [ // 每章擺設的比例：籬笆機率、灌木、粉花、旗桿、信箱、黃花
@@ -685,14 +688,14 @@ const PATH = [
 ];
 function pathPick(i) { V2.path[i]++; PATH[i].f(); V2.pathPend = false; if (G.state === 'path') G.state = 'play'; runSave(); }
 // v2.17：每過一關自動存檔（存在本關開頭的狀態）。關掉 App 或按「存檔離開」之後，首頁可以「繼續上一局」。倒下又沒復活，存檔就作廢
-function runSave() { if (!P || !V2.team || window.NORENDER) return; const T = V2.team; STORE.run = { v: 1, at: today(), hero: T[0].H.id, team: T.map((t, j) => ({ id: t.H.id, f: j === V2.cur ? P.hp / P.maxHp : t.f, dead: t.dead })), cur: V2.cur, lv: P.lv, exp: P.exp, sk: [...P.sk], weps: P.weps.slice(), pas: P.pas.slice(), evo: [...P.evo], coins: P.coins, pellets: P.pellets, kills: P.kills, t: G.t, seg: V2.seg, mult: V2.mult, bank: V2.bank, blades: W.knife ? W.knife.arr.length : 0, temper: V2.temper, pickN: V2.pickN || 0, path: V2.path.slice(), revN: V2.revN, covAll: V2.covAll || 0, chapN: V2.chapN, bossKills: V2.bossKills, miniKills: V2.miniKills, bossFix: V2.bossFix, miniFix: V2.miniFix, bladeKills: V2.bladeKills, stageUp: V2.stageUp }; saveStore(); }
+function runSave() { if (!P || !V2.team || window.NORENDER) return; const T = V2.team; STORE.run = { v: 1, at: today(), hero: T[0].H.id, team: T.map((t, j) => ({ id: t.H.id, f: j === V2.cur ? P.hp / P.maxHp : t.f, dead: t.dead })), cur: V2.cur, lv: P.lv, exp: P.exp, sk: [...P.sk], weps: P.weps.slice(), pas: P.pas.slice(), evo: [...P.evo], coins: P.coins, pellets: P.pellets, kills: P.kills, t: G.t, seg: V2.seg, mult: V2.mult, bank: V2.bank, blades: W.knife ? W.knife.arr.length : 0, temper: V2.temper, pickN: V2.pickN || 0, path: V2.path.slice(), revN: V2.revN, covAll: V2.covAll || 0, chapN: V2.chapN, bossKills: V2.bossKills, miniKills: V2.miniKills, bossFix: V2.bossFix, miniFix: V2.miniFix, bladeKills: V2.bladeKills, stageUp: V2.stageUp, banked: V2.banked || 0, kills0: V2.kills0 || 0, t0: V2.t0 || 0 }; saveStore(); }
 function runClear() { if (STORE.run) { delete STORE.run; saveStore(); } }
 function runLoad() { const S = STORE.run; if (!S || S.v !== 1 || !P) return false; // 先 newRun()，再把存檔的成長套回去；敵人和地圖照第 N 關重新生成
   for (const id of S.weps.concat(S.pas)) { const e = S.sk.find(x => x[0] === id); if (e) while ((P.sk.get(id) || 0) < e[1]) selectSkill(id); }
   P.lv = S.lv; P.exp = S.exp; P.need = P.lv < OEXP.length ? OEXP[P.lv] : OEXP[OEXP.length - 1]; P.coins = S.coins; P.pellets = S.pellets; P.kills = S.kills || 0;
   for (const id of S.evo) evolve(id);
   G.t = S.t; while (WAVEI < OWAVE.length && OWAVE[WAVEI][0] + OWAVE[WAVEI][4] < G.t) WAVEI++;
-  Object.assign(V2, { seg: S.seg, mult: S.mult, bank: S.bank, temper: S.temper, pickN: S.pickN, path: S.path.slice(), revN: S.revN, covAll: S.covAll, chapN: S.chapN, bossKills: S.bossKills, miniKills: S.miniKills, bossFix: S.bossFix, miniFix: S.miniFix, bladeKills: S.bladeKills, stageUp: S.stageUp });
+  Object.assign(V2, { seg: S.seg, mult: S.mult, bank: S.bank, temper: S.temper, pickN: S.pickN, path: S.path.slice(), revN: S.revN, covAll: S.covAll, chapN: S.chapN, bossKills: S.bossKills, miniKills: S.miniKills, bossFix: S.bossFix, miniFix: S.miniFix, bladeKills: S.bladeKills, stageUp: S.stageUp, banked: S.banked || 0, kills0: S.kills0 || 0, t0: S.t0 || 0 });
   if (W.knife) { while (W.knife.arr.length < S.blades) W.knife.add(); while (W.knife.arr.length > S.blades && W.knife.arr.length > 1) W.knife.remove(W.knife.arr[0]); }
   for (const s of S.team) { const t = V2.team.find(x => x.H.id === s.id); if (t) { t.f = s.f; t.dead = s.dead; } }
   const ci = Math.max(0, V2.team.findIndex(x => x.H.id === (S.team[S.cur] || {}).id)); V2.cur = V2.team[ci].dead ? V2.team.findIndex(x => !x.dead) : ci; if (V2.cur < 0) V2.cur = 0; applyHero(); P.hp = Math.max(1, Math.round(V2.team[V2.cur].f * P.maxHp));
