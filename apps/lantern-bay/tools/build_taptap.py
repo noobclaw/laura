@@ -50,6 +50,7 @@ def main() -> int:
     print('TapTap H5 folder: %s, %d files, %.1f MB unpacked, ad unit %s' % (game, len(files), total / 1e6, 'set' if unit else 'empty (video buttons hidden)'))
     if args.no_zip: return 0
     dist = APP / 'dist'; dist.mkdir(exist_ok=True)
+    (dist / '.gdignore').touch()  # keep packages out of Godot's resource import
     zip_path = dist / ('lantern-bay-taptap-h5-%s.zip' % args.version)
     zip_path.unlink(missing_ok=True)
     with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
