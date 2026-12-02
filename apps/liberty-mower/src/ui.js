@@ -22,9 +22,9 @@ function readInput() {
 }
 function doHonk() { if (honk()) { animate('#horn', { scale: [{ to: .8, duration: 70 }, { to: 1.18, duration: 130, ease: 'outBack(3)' }, { to: 1, duration: 260, ease: 'outElastic(1,.5)' }] }); if (navigator.vibrate) try { navigator.vibrate(40); } catch (_) { } } }
 $('#horn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AU.init(); doHonk(); });
-function callout(txt, tier) {
-  const el = $('#callout'); el.textContent = txt; el.style.fontSize = `min(${11 + tier * 1.2}vw,${50 + tier * 8}px)`;
-  el.style.setProperty('--r', rnd(-8, 8) + 'deg'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+function callout(txt, tier, sub) {
+  const el = $('#callout'); el.innerHTML = ''; el.append(txt); if (sub) { const s = document.createElement('small'); s.textContent = sub; el.append(s); } el.style.fontSize = `min(${11 + tier * 1.2}vw,${50 + tier * 8}px)`;
+  el.style.setProperty('--r', rnd(-8, 8) + 'deg'); el.style.setProperty('--d', sub ? '2.4s' : '1.25s'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
 }
 function show(id, on) { $(id).classList.toggle('hidden', !on); }
 function mmss(t) { t = Math.max(0, Math.floor(t)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
@@ -32,7 +32,7 @@ function stars(n, max) { let s = '<div class="stars">'; for (let i = 0; i < (max
 // ---------- title ----------
 function refreshTitle() {
   const s = STORE.stats || {};
-  $('#bestT').textContent = (s.bestT ? `最佳：撐過 ${mmss(s.bestT)} · LV ${s.bestLv}` : '') + ` · 金幣 ${STORE.coins || 0} · 星星徽章 ${STORE.stars || 0}`;
+  $('#bestT').textContent = s.bestT ? `最佳：撐過 ${mmss(s.bestT)} · 最高 ${s.bestStar || 0} 星` : '';
   renderGarage();
   $('#optSnd').textContent = '聲音：' + (AU.on ? '開' : '關'); $('#optFx').textContent = '特效：' + (STORE.fx === 'lite' ? '精簡' : '全開');
 }
@@ -41,8 +41,18 @@ function renderGarage() {
   $('#gLv').textContent = 'LV ' + m.lv; $('#gXp').style.transform = `scaleX(${m.lv >= 99 ? 1 : clamp(m.exp / need, 0, 1)})`; $('#gXpT').textContent = m.lv >= 99 ? 'MAX' : `${m.exp}/${need}`;
   $('#gHp').textContent = st.maxHp; $('#gDmg').textContent = st.damagePoint; $('#gAr').textContent = st.armor;
   $('#parts').innerHTML = PART_N.map((n, i) => `<div class="pt" style="${m.pq[i] >= 0 ? '--q:' + QUAL_C[m.pq[i]] : ''}"><span>${n}</span><b>${m.parts[i] ? '+' + m.parts[i] : '—'}</b></div>`).join('');
+  $('#gCoin').textContent = STORE.coins || 0; { const bo = STORE.boost || {}, on = SHOP.filter(i => i.boost && bo[i.boost]).map(i => i.n); $('#gBoost').textContent = on.length ? '下一局：' + on.join('、') : ''; }
   const b = $('#btnParts'); b.disabled = m.opens <= 0; b.textContent = m.opens > 0 ? `開零件箱 ×${m.opens}` : '零件箱：打一局賺星星徽章';
 }
+function renderShop() {
+  $('#shCoin').textContent = STORE.coins || 0; const bo = STORE.boost || {}, own = STORE.paints || [0], cur = STORE.paint || 0;
+  $('#shList').innerHTML = SHOP.map((it, i) => { const had = it.boost && bo[it.boost], no = (STORE.coins || 0) < it.price; return `<button class="shi${had ? ' had' : no ? ' no' : ''}" data-i="${i}"><div><b>${it.n}</b><p>${it.d}</p></div><span>${had ? '已買' : ICON.coin + it.price}</span></button>`; }).join('');
+  $('#shPaint').innerHTML = PAINT.map((p, i) => { const c = p[1] || [1.6, .3, .3], o = own.includes(i); return `<button class="shp${cur === i ? ' on' : ''}${!o && (STORE.coins || 0) < p[2] ? ' no' : ''}" data-p="${i}"><i style="background:rgb(${Math.min(255, c[0] * 130) | 0},${Math.min(255, c[1] * 130) | 0},${Math.min(255, c[2] * 130) | 0})"></i><b>${p[0]}</b><span>${cur === i ? '使用中' : o ? '換上' : ICON.coin + p[2]}</span></button>`; }).join('');
+  $('#shList').querySelectorAll('.shi').forEach(b => b.onclick = () => { const ok = shopBuy(SHOP[+b.dataset.i]); ok ? AU.S.chest() : AU.S.hurt(); renderShop(); if (ok) animate('#shCoin', { scale: [{ to: 1.4, duration: 80 }, { to: 1, duration: 300, ease: 'outBack(2)' }] }); });
+  $('#shPaint').querySelectorAll('.shp').forEach(b => b.onclick = () => { const ok = paintBuy(+b.dataset.p); ok ? AU.S.level() : AU.S.hurt(); renderShop(); });
+}
+$('#btnShop').onclick = () => { AU.init(); renderShop(); show('#shopov', true); animate('#shopov .shi, #shopov .shp', { y: { from: 30, to: 0 }, opacity: { from: 0, to: 1 }, delay: stagger(40), duration: 300, ease: 'outBack(1.5)' }); };
+$('#shClose').onclick = () => { show('#shopov', false); refreshTitle(); };
 let PART = null;
 function showPart() {
   PART = openPart(); if (!PART) return endParts();
@@ -71,10 +81,10 @@ $('#optFx').onclick = () => { STORE.fx = STORE.fx === 'lite' ? 'full' : 'lite'; 
 $('#btnStart').onclick = () => startRun();
 $('#btnAgain').onclick = () => startRun();
 $('#btnMenu').onclick = () => toTitle();
-function toTitle() { G.state = 'title'; ['#hud', '#horn', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#title', true); refreshTitle(); AU.music(false); }
+function toTitle() { G.state = 'title'; ['#hud', '#horn', '#bosswarn', '#bossbar', '#shopov', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#title', true); refreshTitle(); AU.music(false); }
 function startRun() {
   AU.init(); AU.music(true);
-  ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); uiTier = 0; uiCov = -1; uiTemper = 0; uiBT = -1;
+  ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); uiTier = 0; uiCov = -1; uiTemper = 0; uiBT = -1; uiPN = 0; uiWarn = false; uiBoss = false; uiBK = 0; show('#bosswarn', false); show('#bossbar', false);
   $('#covS2').style.left = STAR_COV[0] * 100 + '%'; $('#covS3').style.left = STAR_COV[1] * 100 + '%';
   resetVisual();
   hudLv = 0; hudCoin = -1; newRun(); G.state = 'play'; G.won = false; G.cam = [P.x, P.y]; updateView(); slotsDirty = true;
@@ -91,10 +101,10 @@ $('#btnQuit').onclick = () => { show('#pause', false); G.won = false; G.state = 
 let slotsDirty = true;
 function renderSlots(el) {
   let h = ''; for (const id of P.weps) h += `<div class="slot w${P.evo.has(id) ? ' evo' : ''}">${ICON[OSK[id].ic]}<b>${P.evo.has(id) ? '★' : skillLv(id)}</b></div>`;
-  if (P.sk.has(201)) { const c = BLADE_TIER[bladeTier()][1]; h += `<div class="btier" style="--c:rgb(${Math.min(255, c[0] * 150) | 0},${Math.min(255, c[1] * 150) | 0},${Math.min(255, c[2] * 150) | 0})">${BLADE_TIER[bladeTier()][0]}${V2.temper ? ' +' + V2.temper * 10 + '%' : ''}${V2.temper < 10 ? ` · ${V2.pickN}/${temperNeed()}` : ''}</div>`; }
+  if (P.sk.has(201)) { h += `<div class="btier" style="--c:${BLADE_TIER[bladeTier()][2]}">${BLADE_TIER[bladeTier()][0]}${V2.temper ? ' +' + V2.temper * 10 + '%' : ''}${V2.temper < 10 ? ` · ${V2.pickN}/${temperNeed()}` : ''}</div>`; }
   for (const id of P.pas) h += `<div class="slot">${ICON[OSK[id].ic]}<b>${skillLv(id)}</b></div>`; el.innerHTML = h;
 }
-let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0;
+let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0;
 function hud() {
   if (!P) return;
   const k = `${Math.floor(G.t)}|${P.coins}|${P.pellets}|${P.lv}|${Math.round(P.exp / P.need * 200)}`;
@@ -109,12 +119,16 @@ function hud() {
   // v2：覆蓋率、喇叭冷卻、連割
   const cv = coverage(), cp = Math.floor(cv * 100);
   if (cp !== uiCov) { uiCov = cp; $('#covFill').style.width = Math.min(100, cv * 100) + '%'; $('#covPct').textContent = cp + '%'; const a = cv >= STAR_COV[0], b = cv >= STAR_COV[1]; if (a !== $('#covS2').classList.contains('on')) { $('#covS2').classList.toggle('on', a); if (a) { callout('草坪 2 星！', 1); AU.S.level(); } } if (b !== $('#covS3').classList.contains('on')) { $('#covS3').classList.toggle('on', b); if (b) { callout('草坪 3 星！', 3); AU.S.evolve(); } } }
-  const hk = clamp(1 - P.hornCd / HORN_CD, 0, 1), hb = $('#horn'); hb.classList.toggle('cd', hk < 1); $('#hornRing').style.background = hk < 1 ? `conic-gradient(#ffe14d ${hk * 360}deg, rgba(0,0,0,.55) 0)` : 'none'; $('#hornRing').style.webkitMask = $('#hornRing').style.mask = 'radial-gradient(circle, transparent 62%, #000 64%)';
+  const hk = clamp(1 - P.hornCd / (P.hornMax || HORN_CD), 0, 1), hb = $('#horn'); hb.classList.toggle('cd', hk < 1); $('#hornRing').style.background = hk < 1 ? `conic-gradient(#ffe14d ${hk * 360}deg, rgba(0,0,0,.55) 0)` : 'none'; $('#hornRing').style.webkitMask = $('#hornRing').style.mask = 'radial-gradient(circle, transparent 62%, #000 64%)';
   if (hk >= 1 && !hornReady) { hornReady = true; animate(hb, { scale: [{ to: 1.25, duration: 140 }, { to: 1, duration: 420, ease: 'outElastic(1,.4)' }] }); } else if (hk < 1) hornReady = false;
   const se = $('#streak'); if (V2.streak >= 5) { if (V2.streak !== uiSt) { if (uiSt < 5) animate(se, { opacity: 1, duration: 120 }); uiSt = V2.streak; $('#stN').textContent = V2.streak; se.style.transform = `scale(${1 + Math.min(.25, V2.streak / 1600)})`; animate('#stN', { scale: [{ to: 1.35, duration: 50 }, { to: 1, duration: 160, ease: 'outBack(3)' }] }); } $('#stBar').style.transform = `scaleX(${clamp(V2.streakT / 1, 0, 1)})`; } else if (uiSt >= 5) { uiSt = 0; animate(se, { opacity: 0, duration: 250 }); }
-  if (V2.temper !== uiTemper) { if (V2.temper > uiTemper) { const up = Math.floor(V2.temper / 3) > Math.floor(uiTemper / 3); callout(up ? BLADE_TIER[bladeTier()][0] + '！' : `刀片淬鍊 ${V2.temper} 級`, up ? 4 : 1); up ? AU.S.evolve() : AU.S.level(); } uiTemper = V2.temper; slotsDirty = true; }
+  if (V2.temper !== uiTemper) { if (V2.temper > uiTemper && bladeTier() === uiBT) { callout(`刀片淬鍊 ${V2.temper} 級`, 1, '全部刀片傷害 +10%'); AU.S.level(); } uiTemper = V2.temper; slotsDirty = true; }
   if (V2.pickN !== uiPN) { uiPN = V2.pickN; slotsDirty = true; }
-  if (bladeTier() !== uiBT) { uiBT = bladeTier(); slotsDirty = true; }
+  if (bladeTier() !== uiBT) { if (uiBT >= 0 && bladeTier() > uiBT) { const B = BLADE_TIER[bladeTier()]; callout(B[0] + '！', 5, B[3]); FXQ.push({ k: 'tierup' }); AU.S.evolve(); } uiBT = bladeTier(); slotsDirty = true; }
+  // 首領：警告和血條
+  if (V2.warn > 0 !== uiWarn) { uiWarn = V2.warn > 0; if (uiWarn) { $('#bwName').textContent = BOSS[V2.bossI].n; AU.S.warn(); if (navigator.vibrate) try { navigator.vibrate([80, 60, 80, 60, 200]); } catch (_) { } } show('#bosswarn', uiWarn); }
+  if (!!V2.boss !== uiBoss) { uiBoss = !!V2.boss; show('#bossbar', uiBoss); if (uiBoss) { $('#bbName').textContent = V2.boss.BD.n; animate('#bossbar', { y: { from: -60, to: 0 }, opacity: { from: 0, to: 1 }, duration: 500, ease: 'outBack(2)' }); } else if (V2.bossKills > uiBK) { uiBK = V2.bossKills; callout(BOSS[V2.bossI - 1].n + ' 倒下！', 5, '籬笆倒了，禮盒掉出來了'); } }
+  if (V2.boss) $('#bbFill').style.transform = `scaleX(${clamp(V2.boss.hp / V2.boss.maxhp, 0, 1)})`;
   if (V2.tier > uiTier) { uiTier = V2.tier; callout(TIERS[V2.tier - 1][1], V2.tier); AU.S.streak(V2.tier - 1); if (navigator.vibrate) try { navigator.vibrate([30, 30, 60]); } catch (_) { } } else if (V2.tier < uiTier) uiTier = V2.tier;
 }
 // ---------- level-up（1 武器 + 2 技能，洗牌） ----------
@@ -280,4 +294,4 @@ function titleFx() {
   animate('#btnStart', { scale: [{ to: 1.05, duration: 700, ease: 'inOutSine' }, { to: 1, duration: 700, ease: 'inOutSine' }], loop: true });
 }
 
-Object.assign(window, { doHonk, callout, openRetreat, renderGarage, startRun, show, openLevelUp, openBox, showResult, toTitle });
+Object.assign(window, { renderShop, doHonk, callout, openRetreat, renderGarage, startRun, show, openLevelUp, openBox, showResult, toTitle });

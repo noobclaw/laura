@@ -138,7 +138,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #covw .cb i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#2f9a3a,#b6ff3c);box-shadow:0 0 8px #6fdc4a;width:0}
 #covw .cb u{position:absolute;top:-5px;width:14px;height:14px;margin-left:-7px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:rgba(255,255,255,.35)}
 #covw .cb u.on{background:#ffd24a;filter:drop-shadow(0 0 4px #ffd24a)}
-#streak{position:fixed;right:12px;top:calc(176px + env(safe-area-inset-top));z-index:5;pointer-events:none;text-align:right;font-family:Anton,sans-serif;color:#ffe14d;text-shadow:0 3px 0 #5a2a00,0 0 16px rgba(255,200,60,.9);opacity:0;transform-origin:right center}
+#streak{position:fixed;right:12px;top:calc(200px + env(safe-area-inset-top));z-index:5;pointer-events:none;text-align:right;font-family:Anton,sans-serif;color:#ffe14d;text-shadow:0 3px 0 #5a2a00,0 0 16px rgba(255,200,60,.9);opacity:0;transform-origin:right center}
 #streak b{display:block;font-size:44px;line-height:1}#streak small{font-size:14px;letter-spacing:.1em;color:#fff}
 #streak .sb{height:5px;border-radius:3px;background:rgba(0,0,0,.5);margin-top:3px;overflow:hidden}#streak .sb i{display:block;height:100%;background:#ffe14d;transform-origin:right}
 #callout{position:fixed;left:0;right:0;top:24%;z-index:6;pointer-events:none;text-align:center;font-family:Anton,"Noto Sans TC",sans-serif;font-weight:900;font-size:min(13vw,64px);color:#fff;-webkit-text-stroke:2px #5a0a1c;text-shadow:0 5px 0 #b3122f,0 0 30px rgba(255,210,74,.95);opacity:0;letter-spacing:.04em}
@@ -158,7 +158,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #parts{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .pt{aspect-ratio:1;border-radius:9px;background:rgba(5,8,20,.7);border:2px solid var(--q,#3a4060);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;line-height:1.15;text-align:center;box-shadow:inset 0 0 10px color-mix(in srgb,var(--q,#000) 35%,transparent)}
 .pt b{font-weight:900;font-size:12px;color:var(--q,#667)}
-#btnParts{margin-top:8px;min-height:46px;font-size:16px;width:100%}
+#btnParts{font-size:15px}
 #btnParts[disabled]{filter:grayscale(1) brightness(.6)}
 #partov .pc{width:min(300px,90%);border-radius:20px;border:3px solid var(--q);background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--q) 40%,#0a0e22),#0a0e22 70%);padding:18px 16px;text-align:center;box-shadow:0 0 40px color-mix(in srgb,var(--q) 60%,transparent)}
 #partov .pq{font-family:Anton,sans-serif;font-size:15px;color:var(--q);letter-spacing:.12em}
@@ -172,12 +172,33 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #resStar i.on{background:linear-gradient(180deg,#fff3a0,#ffb200)}
 #resMult{font-weight:900;color:var(--gold);font-size:15px;text-align:center;margin:2px 0 6px}
 .fun{white-space:pre-line}
-#callout.go{animation:callpop 1.25s both}
+#callout.go{animation:callpop var(--d,1.25s) both}
+#callout small{display:block;font-family:'Noto Sans TC',sans-serif;font-size:17px;font-weight:900;letter-spacing:0;-webkit-text-stroke:0;color:#ffe9a8;text-shadow:0 2px 0 #000,0 0 10px #000;margin-top:4px}
 @keyframes callpop{0%{opacity:0;transform:scale(2.8) rotate(var(--r))}14%{opacity:1;transform:scale(.94) rotate(0)}22%{transform:scale(1.06)}30%{transform:scale(1)}80%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(.7)}}
 .evh{display:block;margin-top:5px;font-style:normal;font-size:11px;font-weight:900;color:#ffd24a;opacity:.75}.evh.ok{opacity:1;color:#7dff7a}
 .slot.evo{border-color:#ffd24a;box-shadow:0 0 10px #ffd24a,inset 0 0 8px rgba(255,210,74,.6);background:rgba(90,60,0,.7)}.slot.evo b{color:#ffd24a;font-size:13px}
 .rwi.evo{border:2px solid #ffd24a;box-shadow:0 0 24px rgba(255,210,74,.7);background:linear-gradient(90deg,rgba(120,80,0,.8),rgba(40,20,0,.8))}.rwi.evo b{color:#ffd24a;font-size:18px}
-.btier{height:28px;padding:0 8px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:900;color:#0a0e22;background:var(--c);box-shadow:0 0 10px var(--c)}
+.btier{height:28px;padding:0 8px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:900;color:#0a0e22;white-space:nowrap;background:var(--c);box-shadow:0 0 10px var(--c)}
+#bosswarn{position:fixed;left:0;right:0;top:32%;z-index:7;pointer-events:none;text-align:center;padding:10px 0;background:repeating-linear-gradient(45deg,rgba(255,40,40,.82) 0 22px,rgba(20,0,0,.82) 22px 44px);border-top:3px solid #ffd24a;border-bottom:3px solid #ffd24a;font-family:Anton,"Noto Sans TC",sans-serif;font-weight:900;color:#fff;text-shadow:0 3px 0 #000;animation:bwf .5s infinite alternate}
+#bosswarn b{display:block;font-size:34px;letter-spacing:.2em}#bosswarn span{font-size:22px;color:#ffe14d}
+@keyframes bwf{from{opacity:.55}to{opacity:1}}
+#bossbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(150px + env(safe-area-inset-top));width:min(56vw,380px);z-index:5;pointer-events:none;text-align:center;font-weight:900;font-size:14px;text-shadow:0 2px 0 #000}
+#bossbar .bb{height:14px;border-radius:8px;background:rgba(0,0,0,.7);border:2px solid #ffd24a;overflow:hidden;margin-top:3px}#bossbar .bb i{display:block;height:100%;background:linear-gradient(90deg,#b3122f,#ff3b4e,#ff9a4d);transform-origin:left;transition:transform .12s}
+#garage .grow{display:flex;gap:8px;margin-top:8px}#garage .grow .big{flex:1;min-height:46px;font-size:15px;margin:0}
+#gCoinW{display:flex;align-items:center;gap:4px;font-family:Anton,sans-serif;font-size:16px;color:var(--gold);margin-left:auto}#gCoinW svg{width:20px;height:20px}
+#gBoost{font-size:11px;color:#7dff7a;margin-top:6px;min-height:14px}
+#shopov{background:rgba(4,6,16,.95);justify-content:flex-start;overflow:auto}
+#shopov h2{font-family:Anton,"Noto Sans TC",sans-serif;font-size:30px;color:var(--gold);margin:6px 0}
+.shc{display:flex;align-items:center;gap:6px;font-family:Anton,sans-serif;font-size:22px;color:var(--gold);margin-bottom:10px}.shc svg{width:26px;height:26px}
+#shList{display:flex;flex-direction:column;gap:8px;width:min(360px,100%)}
+.shi{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:10px 12px;border-radius:14px;background:var(--glass);border:2px solid rgba(255,210,74,.45)}
+.shi b{font-size:16px}.shi p{font-size:12px;opacity:.8;margin:2px 0 0}.shi span{display:flex;align-items:center;gap:3px;font-family:Anton,sans-serif;font-size:17px;color:var(--gold);white-space:nowrap}.shi span svg{width:20px;height:20px}
+.shi.no,.shp.no{opacity:.45}.shi.had{border-color:#7dff7a}.shi.had span{color:#7dff7a;font-family:inherit;font-weight:900;font-size:14px}
+#shopov h3{font-size:15px;margin:14px 0 6px;opacity:.9}
+#shPaint{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(360px,100%)}
+.shp{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:14px;background:var(--glass);border:2px solid rgba(255,255,255,.18);font-size:12px}
+.shp i{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.5)}.shp.on{border-color:var(--gold);box-shadow:0 0 14px rgba(255,210,74,.6)}
+.shp span{display:flex;align-items:center;gap:2px;color:var(--gold);font-weight:900}.shp span svg{width:15px;height:15px}
 .ver{position:fixed;left:8px;bottom:6px;font-size:10px;opacity:.5;z-index:11}
 </style>
 </head>
@@ -201,9 +222,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   <p class="tag">獨立日之夜，外星雜草入侵後院。開著割草機轉起刀片，撐到天亮。</p>
   <div id="garage">
     <div class="gh"><b id="gLv">LV 1</b><div class="xp"><i id="gXp"></i></div><span id="gXpT"></span></div>
-    <div class="gs"><span>生命 <b id="gHp">100</b></span><span>傷害 <b id="gDmg">20</b></span><span>護甲 <b id="gAr">0</b></span></div>
+    <div class="gs"><span>生命 <b id="gHp">100</b></span><span>傷害 <b id="gDmg">20</b></span><span>護甲 <b id="gAr">0</b></span><span id="gCoinW"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd24a" stroke="#8a5a00" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#8a5a00" stroke-width="2"/></svg><b id="gCoin">0</b></span></div>
     <div id="parts"></div>
-    <button class="big gold" id="btnParts">開零件箱</button>
+    <div id="gBoost"></div>
+    <div class="grow"><button class="big gold" id="btnParts">開零件箱</button><button class="big blue" id="btnShop">商店</button></div>
   </div>
   <div class="menu"><button class="big" id="btnStart">開始割草</button></div>
   <div class="best" id="bestT"></div>
@@ -243,6 +265,16 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   <div class="left" id="pLeft"></div>
   <div class="menu" id="pBtns"><button class="big gold" id="pEquip">裝上</button><button class="big blue" id="pScrap">拆掉換經驗</button><button class="chip" id="pAuto">全部自動開</button></div>
   <div class="menu hidden" id="pDone"><button class="big" id="pClose">好</button></div>
+</div>
+<div id="bosswarn" class="hidden"><b>⚠ WARNING ⚠</b><span id="bwName"></span> 來了！</div>
+<div id="bossbar" class="hidden"><span id="bbName"></span><div class="bb"><i id="bbFill"></i></div></div>
+<div id="shopov" class="ov hidden">
+  <h2>車庫商店</h2>
+  <div class="shc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd24a" stroke="#8a5a00" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#8a5a00" stroke-width="2"/></svg><span id="shCoin">0</span></div>
+  <div id="shList"></div>
+  <h3>割草機塗裝（買了永久擁有）</h3>
+  <div id="shPaint"></div>
+  <div class="menu" style="margin-top:14px"><button class="big" id="shClose">回車庫</button></div>
 </div>
 <div class="ver">v2</div>
 <div id="result" class="ov hidden res">

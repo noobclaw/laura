@@ -125,10 +125,10 @@ const MD = {};
 function im(key, cap, o) { const f = MBS[key]; MD[key] = new IM(f(), cap, o); return MD[key]; }
 im('m_dad', 2, { outline: .9 });
 for (const k of ['m_weed', 'm_puff', 'm_gnome', 'm_trap', 'thorn', 'spitter']) im(k, 460, { outline: .75 });
-im('blade', 32, { outline: .4 }); im('eblade', 300, { outline: .35 }); im('club', 12, { outline: .45 }); im('eagle', 6, { outline: .5 });
+im('blade', 32, { outline: .4 }); for (let i = 0; i < 7; i++) im('blade' + i, 26, { outline: i === 6 ? .25 : .4 }); im('eblade', 300, { outline: .35 }); im('club', 12, { outline: .45 }); im('eagle', 6, { outline: .5 });
 for (const k of ['gemB', 'gemG', 'gemR', 'star', 'magnet', 'nuke', 'turkey', 'bladeDrop', 'coin']) im(k, k.startsWith('gem') ? 700 : 80, { outline: .35, shadow: false });
 im('chest', 8, { outline: .6 }); im('trash', 8, { outline: .55 });
-im('m_lamp', 40, { outline: .5 }); im('m_bush', 260, { outline: .5, receive: true }); im('m_mailbox', 40, { outline: .45 }); im('flagpole', 40, { outline: .4 }); im('m_grill', 30, { outline: .45 }); im('m_fence', 160, { outline: .4, receive: true });
+im('m_lamp', 40, { outline: .5 }); im('m_bush', 260, { outline: .5, receive: true }); im('m_mailbox', 40, { outline: .45 }); im('flagpole', 40, { outline: .4 }); im('m_grill', 30, { outline: .45 }); im('m_fence', 300, { outline: .4, receive: true });
 const CHUNK = new IM((() => { const m = new MB(); m.mat([1, 1, 1], .4).rbox(3, 3, 3, 1.2, 2); return m; })(), 240, { outline: .3 });
 // 敵人換皮：原版 prefab → 我們的模型
 const SKIN = { weed: 'm_weed', puff: 'm_puff', gnome: 'm_gnome', brute: 'm_trap', thorn: 'thorn', spitter: 'spitter' };
@@ -335,7 +335,15 @@ function fxEvent(f) {
     case 'elitekill': { const x = f.x * U, y = f.y * U; for (let i = 0; i < 3; i++) firework(x + rnd(-60, 60), y + rnd(-60, 60), 90 + i * 50, pick(FWC), 46); RINGS.push({ x, y, r0: 10, r1: 300, life: .55, m: .55, col: [1, .5, .9] }); chromaK = 1; zoomPunch = .09; G.flash = [1, 1, 1, .22]; AU.S.elite(); break; }
     case 'evolve': { for (let i = 0; i < 9; i++) firework(px + rnd(-300, 300), py + rnd(-200, 320), 140 + Math.random() * 200, pick(FWC), 60); RINGS.push({ x: px, y: py, r0: 10, r1: 520, life: .8, m: .8, col: [1, .85, .3] }); RINGS.push({ x: px, y: py, r0: 10, r1: 300, life: .5, m: .5, col: [1, 1, 1] }); shock.position.set(px, 10, -py); shock.explode(); burst(PSY.rise, px, 4, -py, 80, [1, .85, .3]); zoomPunch = .13; chromaK = 1; G.trauma = Math.min(1, G.trauma + .6); G.flash = [1, .9, .5, .35]; break; }
     case 'fwboom': { const x = f.x * U, y = f.y * U, c = hex3(f.col); firework(x, y, 40, c, 54); RINGS.push({ x, y, r0: 8, r1: 270 * U, life: .35, m: .35, col: c }); burst(PSY.spark, x, 20, -y, 18, c); G.trauma = Math.min(1, G.trauma + .14); AU.S.boom(1); AU.S.crackle(); break; }
-    case 'temper': { RINGS.push({ x: px, y: py, r0: 140, r1: 20, life: .4, m: .4, col: BLADE_TIER[bladeTier()][1] }); burst(PSY.spark, px, 22, -py, 36, [1, .9, .5]); zoomPunch = .05; G.trauma = Math.min(1, G.trauma + .2); if (f.up) { G.flash = [1, .9, .5, .2]; firework(px, py + 80, 200, pick(FWC), 60); } break; }
+    case 'bosswarn': { G.flash = [1, .1, .1, .25]; G.trauma = Math.min(1, G.trauma + .3); break; }
+    case 'bossin': { const x = f.x * U, y = f.y * U; burst(PSY.smoke, x, 14, -y, 20, [.6, .5, .45]); debris(x, 20, -y, 12, [.4, .3, .2], 320, 1.6); RINGS.push({ x, y, r0: 10, r1: 360, life: .6, m: .6, col: [1, .3, .2] }); shock.position.set(x, 10, -y); shock.explode(); G.trauma = 1; zoomPunch = .1; AU.S.boom(2); break; }
+    case 'bosstele': { const x = f.x * U, y = f.y * U; RINGS.push({ x, y, r0: 200, r1: 20, life: .8, m: .8, col: [1, .2, .15] }); AU.S.react(); break; }
+    case 'bossland': { const x = f.x * U, y = f.y * U; burst(PSY.smoke, x, 10, -y, 12, [.6, .55, .5]); RINGS.push({ x, y, r0: 10, r1: 260, life: .4, m: .4, col: [1, .7, .4] }); G.trauma = Math.min(1, G.trauma + .45); AU.S.boom(1); break; }
+    case 'bossseed': { const x = f.x * U, y = f.y * U; burst(PSY.goo, x, 30, -y, 30, [.95, .92, .6]); RINGS.push({ x, y, r0: 10, r1: 200, life: .4, m: .4, col: [.9, .9, .5] }); break; }
+    case 'bossdead': { const x = f.x * U, y = f.y * U; for (let i = 0; i < 14; i++) firework(x + rnd(-320, 320), y + rnd(-240, 320), 120 + Math.random() * 240, pick(FWC), 64); debris(x, 30, -y, 30, [.9, .8, .4], 420, 1.8); burst(PSY.goo, x, 30, -y, 60, [1, .9, .5]); RINGS.push({ x, y, r0: 10, r1: 700, life: 1, m: 1, col: [1, .85, .3] }); shock.position.set(x, 10, -y); shock.explode(); G.trauma = 1; zoomPunch = .16; chromaK = 1; G.flash = [1, 1, 1, .5]; AU.S.elite(); AU.S.boom(2); AU.S.crackle(); break; }
+    case 'shard': { const x = f.x * U, y = f.y * U; burst(PSY.spark, x, 20, -y, 14, [.8, .45, 1]); RINGS.push({ x, y, r0: 6, r1: 190 * U, life: .25, m: .25, col: [.8, .4, 1.2] }); break; }
+    case 'tierup': { const c = BLADE_TIER[bladeTier()][1]; for (let i = 0; i < 6; i++) firework(px + rnd(-240, 240), py + rnd(-160, 260), 140 + Math.random() * 160, [Math.min(1, c[0]), Math.min(1, c[1]), Math.min(1, c[2])], 56); RINGS.push({ x: px, y: py, r0: 10, r1: 420, life: .7, m: .7, col: c }); shock.position.set(px, 10, -py); shock.explode(); zoomPunch = .1; G.trauma = Math.min(1, G.trauma + .5); G.flash = [Math.min(1, c[0]), Math.min(1, c[1]), Math.min(1, c[2]), .3]; V2.hs = Math.max(V2.hs, .1); V2.slow = .5; break; }
+    case 'temper': { RINGS.push({ x: px, y: py, r0: 140, r1: 20, life: .4, m: .4, col: BLADE_TIER[bladeTier()][1] }); burst(PSY.spark, px, 22, -py, 36, [1, .9, .5]); zoomPunch = .05; G.trauma = Math.min(1, G.trauma + .2); break; }
     case 'evobox': { RINGS.push({ x: px, y: py, r0: 10, r1: 360, life: .7, m: .7, col: [1, .85, .3] }); G.flash = [1, .85, .3, .15]; break; }
     case 'blackout': G.flash = [0, 0, .04, .42]; break;
     case 'win': { for (let i = 0; i < 10; i++) firework(px + rnd(-400, 400), py + rnd(-300, 400), 160 + Math.random() * 200, pick(FWC), 60); break; }
@@ -369,10 +377,12 @@ function drawWorld(t) {
 function drawEnemy(e, t, dying) {
   const s = skinOf(e), mesh = MD[SKIN[s[0]]]; if (!mesh) return;
   const x = e.x * U, y = e.y * U, rr = e.r * U;
-  let sc = rr * 1.15 / mesh.r * (e.elite ? 1.9 : 1) * (s[0] === 'thorn' ? 1 : 1);
+  let sc = e.boss ? e.vs * (1 + (e.ch === 1 ? Math.sin(t * 60) * .05 : 0)) : rr * 1.15 / mesh.r * (e.elite ? 1.9 : 1);
   const sq = 1 + (e.sq > 0 ? e.sq * .25 : 0), bob = Math.abs(Math.sin(e.t * 9 + e.uid)) * 3;
   let tint = s[1]; const gold = e.D.drop[0] && e.D.drop[0].i === 1012;
   if (gold) tint = [1.6, 1.25, .45];
+  if (e.boss) { tint = e.ch === 1 ? [2.2, .5, .4] : e.btint; HALO.flat(x, 2, -y, e.r * U * 2.6, t, .35, .07, .05); LT(x, y, 80, 420, 0xff5040, 1.6); }
+  if (e.burn > 0 && !dying) { tint = [1.7, .7, .25]; if (Math.random() < .2) burst(PSY.rise, x, 16, -y, 1, [1, .5, .1]); }
   if (e.frz > 0) { e.frz -= .016; tint = [.5, 1.2, 1.9]; } else if (e.stun > 0) { const b = tint || [1, 1, 1]; tint = [b[0] * .6 + .7, b[1] * .6 + .6, b[2] * .6 + .15]; }
   let fl = e.flash > 0 ? e.flash : 0;
   if (dying) { const k = clamp(e.dt / .8, 0, 1); tint = [lerp(1, .2, k), lerp(1, 1.4, k), lerp(1, 1.5, k)]; fl = (1 - k) * .4; sc *= 1 - k * .7; }
@@ -382,7 +392,7 @@ function drawEnemy(e, t, dying) {
   if (dying) { const k = clamp(e.dt / .8, 0, 1); hop = Math.sin(k * Math.PI) * 46; rx = k * 7; rz = k * 3; }
   mesh.add(x, (s[0] === 'puff' ? 8 : 0) + bob + hop, -y, e.face, sc, fl, sq, 1 / sq, sq, rx, rz, tint);
   if (dying) return;
-  if (gold) { HALO.flat(x, 1.5, -y, rr * 4, t, .9, .7, .25); LT(x, y, 40, 260, 0xffc84a, 1.6); }
+  if (gold && !e.boss) { HALO.flat(x, 1.5, -y, rr * 4, t, .9, .7, .25); LT(x, y, 40, 260, 0xffc84a, 1.6); }
   if (e.elite) {
     HALO.flat(x, 1.5, -y, rr * 5.5, t, ...(e.kn.length ? [.6, .25, .8] : [.9, .2, .1]));
     for (const q of e.kn) { const a = (q.a + e.ka) * Math.PI / 180, r0 = (OCOL.eknife.off - OCOL.eknife.len / 2) * U; MD.eblade.add(x + Math.cos(a) * r0, 22, -(y + Math.sin(a) * r0), a, 1); }
@@ -401,7 +411,7 @@ function drawPlayer(t) {
   let dfc = P.face - (drawPlayer.f === undefined ? P.face : drawPlayer.f); while (dfc > Math.PI) dfc -= TAU; while (dfc < -Math.PI) dfc += TAU; drawPlayer.f = P.face; drawPlayer.roll = (drawPlayer.roll || 0) * .86 + clamp(dfc * 2.2, -.4, .4) * .14;
   const eng = Math.sin(t * 46) * .7 + (P.moving ? Math.sin(t * 23) * .5 : 0);
   if (P.moving && !dead && !LITE() && Math.random() < .22) burst(PSY.smoke, x - Math.cos(P.face) * 34, 16, -(y - Math.sin(P.face) * 34), 1, [.55, .56, .6]);
-  MD.m_dad.add(x, bob + eng, -y, P.face, 1.2, blink, 1 + hk * .28, 1 - hk * .22, 1 + hk * .28, dead ? 1.2 : drawPlayer.roll, 0);
+  MD.m_dad.add(x, bob + eng, -y, P.face, 1.2, blink, 1 + hk * .28, 1 - hk * .22, 1 + hk * .28, dead ? 1.2 : drawPlayer.roll, 0, PAINT[STORE.paint || 0][1]);
   if (P.hornCd <= 0 && G.state === 'play') HALO.flat(x, 1.2, -y, 150, t * 1.5, .5, .4, .1);
   LT(x + Math.cos(P.face) * 90, y + Math.sin(P.face) * 90, 34, 420, 0xfff1d6, 2.4);
   if (MAGNET_T > 0) HALO.flat(x, 2, -y, 260, t * 2, .12, .22, .45);
@@ -414,8 +424,14 @@ function drawWeapons(t) {
   const px = P.x * U, py = P.y * U, K = W.knife;
   if (K) for (const k of K.arr) {
     const a = k.a * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
-    const bt = k.el ? BLADE_EL[k.el][2] : BLADE_TIER[bladeTier()][1], gl = bladeTier() >= 3 || k.el ? .25 : 0;
-    MD.blade.add(px, 15, -py, a, 1, gl, 1, 1, 1, 0, 0, bt);
+    const TR = bladeTier(), bt = k.el ? BLADE_EL[k.el][2] : BLADE_TIER[TR][1];
+    MD['blade' + TR].add(px, 15, -py, a, 1, k.el ? .2 : 0, 1, 1, 1, 0, 0, k.el ? BLADE_EL[k.el][2] : null);
+    if (!LITE()) { const rr = 60 + Math.random() * 80, bx = px + ca * rr, bz = -(py + sa * rr);
+      if (TR === 2 && Math.random() < .5) burst(PSY.coin, bx, 18, bz, 1, [.8, .5, 1]);
+      if (TR === 3) { burst(PSY.rise, bx, 14, bz, 1, Math.random() < .5 ? [1, .45, .08] : [1, .8, .2]); if (Math.random() < .3) burst(PSY.smoke, bx, 20, bz, 1, [.25, .2, .2]); HALO.flat(px + ca * 90, 16, -(py + sa * 90), 90, t * 3, .55, .2, .04); }
+      if (TR === 4 && Math.random() < .5) burst(PSY.coin, bx, 20, bz, 1, [1, .85, .3]);
+      if (TR === 5) burst(PSY.trail, bx, 17, bz, 1, [[1, .25, .3], [1, 1, 1], [.3, .5, 1]][(k.uid + (t * 6 | 0)) % 3]);
+      if (TR === 6) { HALO.flat(px + ca * 95, 17, -(py + sa * 95), 120, 0, .35, .5, .7); burst(PSY.trail, bx, 17, bz, 1, [.8, .95, 1]); } }
     { const mx = Math.max(bt[0], bt[1], bt[2]), sk = Math.min(1, 5 / K.arr.length) * .8, c0 = (bt[0] / mx) ** 2.2, c1 = (bt[1] / mx) ** 2.2, c2 = (bt[2] / mx) ** 2.2; SWOOSH.flat(px, 17, -py, 300, a + SWA, c0 * sk, c1 * sk, c2 * sk); }
     for (const f of [.4, .7, .97]) mowStamp(px + ca * 140 * f, -(py + sa * 140 * f), 13);
     if (!LITE()) { burst(PSY.trail, px + ca * 136, 16, -(py + sa * 136), 1, [Math.min(1, bt[0] * .6), Math.min(1, bt[1] * .6), Math.min(1, bt[2] * .6)]); if (Math.random() < .35) burst(PSY.clip, px + ca * 120, 5, -(py + sa * 120), 2, Math.random() < .5 ? [.3, .7, .15] : [.5, .9, .25]); }
@@ -423,6 +439,9 @@ function drawWeapons(t) {
   if (V2.ring && K) for (const k of V2.ring.arr) { const a = k.a * Math.PI / 180; MD.blade.add(px, 21, -py, a, .64, .35); burst(PSY.trail, px + Math.cos(a) * 86, 22, -(py + Math.sin(a) * 86), 1, [1, .8, .3]); }
   if (V2.ring && K) { RINGG.flat(px, 3, -py, 190, 0, .5, .36, .1); LT(px, py, 30, 240, 0xffc040, 1.4); }
   for (const c of V2.chains) { const al = c.t / .28; for (let i = 0; i + 1 < c.pts.length; i++) { const A = c.pts[i], B = c.pts[i + 1]; let ax = A[0] * U, az = -A[1] * U; const bx = B[0] * U, bz = -B[1] * U; for (let s = 1; s <= 4; s++) { const k = s / 4, nx = ax0(A, B, k, 0) , nz = ax0(A, B, k, 1); _v.set(nx - ax, 0, nz - az); const L = _v.length() || 1; _q.setFromUnitVectors(_up, _v.normalize()); _m.compose(_p3.set((ax + nx) / 2, 24, (az + nz) / 2), _q, _s3.set(5 * al + 1, L, 5 * al + 1)); BOLT.set(_m, 2.4 * al, 2.6 * al, 3 * al); ax = nx; az = nz; } } }
+  if (K && K.arr.length) { const TR = bladeTier(); if (TR === 3) LT(px, py, 36, 420, 0xff7a1a, 3.2); if (TR === 4) LT(px, py, 36, 380, 0xffd24a, 2.2); if (TR === 6) LT(px, py, 40, 520, 0xcfefff, 4); if (TR === 2) LT(px, py, 36, 360, 0xb77bff, 2); }
+  if (V2.arena) { const A = V2.arena, n = 72, up = A.up, ek = 1 - (1 - up) * (1 - up); for (let i = 0; i < n; i++) { const a = i / n * TAU, fx = (A.x + Math.cos(a) * ARENA_R) * U, fy = (A.y + Math.sin(a) * ARENA_R) * U; MD.m_fence.add(fx, -40 * (1 - ek), -fy, -a + Math.PI / 2, 1.35, 0, 1, 1.5, 1, 0, 0, [2.6, 2.5, 2.4]); } }
+  for (const s of V2.stars) { const x = s.x * U, y = s.y * U, c = [[1, .25, .3], [1, 1, 1], [.35, .55, 1]][s.c % 3]; HALO.flat(x, 20, -y, 60, t * 9, c[0], c[1], c[2]); burst(PSY.trail, x, 20, -y, 2, c); LT(x, y, 30, 200, 0xffffff, 1.2); }
   if (K && K.arr.length) { RINGG.flat(px, 2.5, -py, 300, 0, .05, .08, .13); LT(px, py, 26, 300, 0xbfe0ff, .9); }
   for (const w of W.list) {
     if (w.id === 204) for (const s of w.arr) {
@@ -500,7 +519,7 @@ function draw2D() {
     C2.font = `${Math.round((big ? 19 : 15) * pop)}px Anton, Impact, sans-serif`; C2.lineWidth = 4; C2.strokeStyle = 'rgba(5,6,20,.92)'; C2.strokeText(v, sx, sy); C2.fillStyle = tx.col === '#ffffff' && big ? '#ffe14d' : tx.col; C2.fillText(v, sx, sy);
   }
   C2.globalAlpha = 1;
-  for (const e of EN) if (e.elite || (e.D.drop[0] && e.D.drop[0].i === 1012)) { const [sx, sy] = projO(e.x, e.y, 80); if (sx < -50 || sx > cw + 50 || sy < -50 || sy > ch + 50) continue; bar(sx, sy, 56, 5, e.hp / e.maxhp, e.kn.length ? '#c78bff' : '#ff3b4e'); }
+  for (const e of EN) if (!e.boss && (e.elite || (e.D.drop[0] && e.D.drop[0].i === 1012))) { const [sx, sy] = projO(e.x, e.y, 80); if (sx < -50 || sx > cw + 50 || sy < -50 || sy > ch + 50) continue; bar(sx, sy, 56, 5, e.hp / e.maxhp, e.kn.length ? '#c78bff' : '#ff3b4e'); }
   const [px, py] = projO(P.x, P.y, -6); bar(px, py + 12, 66, 6, P.hp / P.maxHp, P.hp / P.maxHp < .3 ? '#ff4a4a' : '#4dff7a');
   for (const b of BOXES) { const [sx, sy] = projO(b.x, b.y, 20); if (sx > 20 && sx < cw - 20 && sy > 80 && sy < ch - 20) continue; const a = Math.atan2(sy - ch / 2, sx - cw / 2), ex = clamp(sx, 30, cw - 30), ey = clamp(sy, 100, ch - 30); C2.save(); C2.translate(ex, ey); C2.rotate(a); C2.fillStyle = '#ffd24a'; C2.shadowColor = '#ffd24a'; C2.shadowBlur = 10; C2.beginPath(); C2.moveTo(16, 0); C2.lineTo(-9, -10); C2.lineTo(-9, 10); C2.fill(); C2.restore(); }
 }
