@@ -1,13 +1,19 @@
 // Spin Mower iOS shell: runs the web game (one self-contained index.html) from the app bundle in a WKWebView.
 // A loopback HTTP server on a fixed port serves it, so the origin (and the localStorage save) is the same on every launch.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 const int _port = 47331;
+// Store products created in App Store Connect. Anything else is refused.
+const String _pid = 'com.laura.spinmower.';
+const Set<String> _consumableIds = {'${_pid}revive5', '${_pid}revive20', '${_pid}starter'};
+const Set<String> _productIds = {'${_pid}hero.baby', '${_pid}hero.earl', '${_pid}hero.santa', '${_pid}hero.all', ..._consumableIds};
 final Uri _home = Uri.parse('http://127.0.0.1:$_port/index.html?shell=app');
 // App feel inside WKWebView: no long-press callout or text selection, no pinch zoom of the whole page.
 const String _appFeel = """
@@ -79,10 +85,122 @@ class SpinMowerApp extends StatefulWidget {
 class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver {
   late final WebViewController _controller;
 
+  // ---- Store bridge. Messages from the game: {id, action, ...} on SpinNative.
+  // Replies: 'spin-native-result' {id, ok, code?, data?}; paid or restored purchases: 'spin-native-purchase'.
+  final InAppPurchase _iap = InAppPurchase.instance;
+  StreamSubscription<List<PurchaseDetails>>? _purchaseSub;
+  final Map<String, ProductDetails> _products = {};
+  // Paid, waiting for the game to grant the content; finished only after the game confirms.
+  final Map<String, PurchaseDetails> _undelivered = {};
+  String? _buyRequest;
+  bool _gameReady = false;
+
+  Future<void> _nativeReply(String id, bool ok, {String code = 'ok', Object? data}) async {
+    if (!mounted) return;
+    try {
+      await _controller.runJavaScript(
+        "window.dispatchEvent(new CustomEvent('spin-native-result',{detail:${jsonEncode({'id': id, 'ok': ok, 'code': code, 'data': data})}}));",
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _announcePurchase(PurchaseDetails purchase) async {
+    final transactionId = purchase.purchaseID;
+    if (!mounted || !_gameReady || transactionId == null || transactionId.isEmpty) return;
+    try {
+      await _controller.runJavaScript(
+        "window.dispatchEvent(new CustomEvent('spin-native-purchase',{detail:${jsonEncode({'productId': purchase.productID, 'transactionId': transactionId})}}));",
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
+    for (final purchase in purchases) {
+      final request = _buyRequest;
+      switch (purchase.status) {
+        case PurchaseStatus.pending:
+          if (request != null) { _buyRequest = null; await _nativeReply(request, false, code: 'pending'); }
+          break;
+        case PurchaseStatus.purchased:
+        case PurchaseStatus.restored:
+          final transactionId = purchase.purchaseID;
+          if (transactionId == null || transactionId.isEmpty || !_productIds.contains(purchase.productID)) {
+            if (purchase.pendingCompletePurchase) await _iap.completePurchase(purchase);
+            break;
+          }
+          _undelivered[transactionId] = purchase;
+          await _announcePurchase(purchase);
+          if (request != null && purchase.status == PurchaseStatus.purchased) { _buyRequest = null; await _nativeReply(request, true); }
+          break;
+        case PurchaseStatus.canceled:
+          if (purchase.pendingCompletePurchase) await _iap.completePurchase(purchase);
+          if (request != null) { _buyRequest = null; await _nativeReply(request, false, code: 'cancelled'); }
+          break;
+        case PurchaseStatus.error:
+          if (purchase.pendingCompletePurchase) await _iap.completePurchase(purchase);
+          if (request != null) { _buyRequest = null; await _nativeReply(request, false, code: 'failed'); }
+          break;
+      }
+    }
+  }
+
+  Future<void> _handleNative(JavaScriptMessage message) async {
+    String? id;
+    try {
+      final request = jsonDecode(message.message) as Map<String, dynamic>;
+      id = request['id'] as String?;
+      if (id == null || id.length > 32) return;
+      switch (request['action']) {
+        case 'products':
+          _gameReady = true;
+          if (!await _iap.isAvailable()) { await _nativeReply(id, false, code: 'storeUnavailable'); break; }
+          final response = await _iap.queryProductDetails(_productIds);
+          for (final product in response.productDetails) { _products[product.id] = product; }
+          await _nativeReply(id, true, data: [for (final product in response.productDetails) {'id': product.id, 'price': product.price}]);
+          // Purchases that were paid earlier but not yet granted by the game.
+          for (final purchase in _undelivered.values.toList()) { await _announcePurchase(purchase); }
+          break;
+        case 'buy':
+          final product = _products[request['productId']];
+          if (product == null) { await _nativeReply(id, false, code: 'unknownProduct'); break; }
+          if (_buyRequest != null) { await _nativeReply(id, false, code: 'busy'); break; }
+          _buyRequest = id;
+          try {
+            final param = PurchaseParam(productDetails: product);
+            final started = _consumableIds.contains(product.id)
+                ? await _iap.buyConsumable(purchaseParam: param)
+                : await _iap.buyNonConsumable(purchaseParam: param);
+            if (!started && _buyRequest == id) { _buyRequest = null; await _nativeReply(id, false, code: 'failed'); }
+          } catch (_) {
+            if (_buyRequest == id) { _buyRequest = null; await _nativeReply(id, false, code: 'failed'); }
+          }
+          break;
+        case 'finish':
+          final purchase = _undelivered.remove(request['transactionId']);
+          if (purchase != null && purchase.pendingCompletePurchase) await _iap.completePurchase(purchase);
+          await _nativeReply(id, true);
+          break;
+        case 'restore':
+          if (!await _iap.isAvailable()) { await _nativeReply(id, false, code: 'storeUnavailable'); break; }
+          await _iap.restorePurchases();
+          await _nativeReply(id, true);
+          break;
+        default:
+          await _nativeReply(id, false, code: 'unknownAction');
+      }
+    } catch (_) {
+      if (id != null) {
+        if (_buyRequest == id) _buyRequest = null;
+        await _nativeReply(id, false, code: 'failed');
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _purchaseSub = _iap.purchaseStream.listen(_onPurchases, onError: (Object _) {});
     final params = WebKitWebViewControllerCreationParams(
       allowsInlineMediaPlayback: true,
       mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{},
@@ -90,6 +208,7 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
     _controller = WebViewController.fromPlatformCreationParams(params)
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(_night)
+      ..addJavaScriptChannel('SpinNative', onMessageReceived: _handleNative)
       ..setNavigationDelegate(NavigationDelegate(
         onNavigationRequest: (request) {
           final uri = Uri.tryParse(request.url);
@@ -123,6 +242,7 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _purchaseSub?.cancel();
     super.dispose();
   }
 

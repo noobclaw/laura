@@ -1,7 +1,7 @@
 // ================= v2：策劃書新增的規則（原版數值不動，全部用包裝函式加在外面） =================
 const PART_N = ['車架', '引擎', '保險桿', '輪胎', '保溫杯架', '收音機', '幸運吊飾'], PART_S = ['最大生命', '傷害', '護甲', '移動速度', '回血', '經驗加成', '幸運'];
 const QUAL_N = ['普通', '精良', '稀有', '傳奇'], QUAL_C = ['#9aa3b5', '#4fb04a', '#4f8dff', '#ffc83d'];
-const CARD_PRICE = 500, REV_MAX = 2, BOX_ELITE = .18, BOX_CAPT = .3;
+const CARD_PRICE = 5000, REV_MAX = 2, BOX_ELITE = .18, BOX_CAPT = .3;
 const HORN_CD = 20, HORN_R = 650, RETREAT_T = [360, 750]; // 初值
 const TIERS = [[20, '割得好！'], [35, '草莽英雄！'], [50, '寸草不留！'], [70, '全鎮最強！'], [95, '自由萬歲！'], [130, '這歸園藝部管！']]; // 3 秒內割掉幾株（初值）
 const COVN = 128, COVS = 16384; // 一塊草坪 = 4×4 個街區 = 12288 原版單位（4608 畫面單位），四方循環
@@ -35,14 +35,14 @@ newRun = function () {
   V2.team = teamList().map(i => ({ i, H: HERO[i], f: 1, dead: false, skCd: [0, 0], horn: 0 })); V2.cur = 0; applyHero(true); P.hp = P.maxHp;
   if (V2.team.some(t => t.H.id === 'barb')) selectSkill(204);
   V2.ramX = 0; V2.itCd = ITEM.map(() => 0); V2.itemsUsed = 0; V2.giftN = 0;
-  seedBubbles(18); V2.bubT = 4; V2.foodT = 10; V2.tempT = 0; V2.tempTier = 0; V2.path = [0, 0, 0]; V2.pathPend = false; V2.spdT = 8; V2.slowIm = 0; V2.slowAcc = 0; V2.pull = null; V2.bossTimes = []; V2.bossAt = {}; V2.chapN = 0; V2.bossFix = 0; V2.miniFix = 0; V2.bossT0 = 0; V2.skCd = [0, 0]; V2.hasteT = 0; V2.stormT = 0; V2.shieldT = 0; V2.bossKn = 0; V2.pools = []; V2.slowT = 0; V2.blinkCd = 0; V2.blinks = 0; V2.lx = P.x; V2.ly = P.y; V2.coin0 = 0; V2.bank = 3 * mowLv('rack') + (V2.team.some(t => t.H.id === 'santa') ? 6 : 0); V2.covAll = 0; V2.miniDone = false; V2.modT = 3; V2.miniKills = 0;
+  seedBubbles(10); V2.bubT = 8; V2.foodT = 16; V2.tempT = 0; V2.tempTier = 0; V2.path = [0, 0, 0]; V2.pathPend = false; V2.spdT = 8; V2.slowIm = 0; V2.slowAcc = 0; V2.pull = null; V2.bossTimes = []; V2.bossAt = {}; V2.chapN = 0; V2.bossFix = 0; V2.miniFix = 0; V2.bossT0 = 0; V2.skCd = [0, 0]; V2.hasteT = 0; V2.stormT = 0; V2.shieldT = 0; V2.bossKn = 0; V2.pools = []; V2.slowT = 0; V2.blinkCd = 0; V2.blinks = 0; V2.lx = P.x; V2.ly = P.y; V2.coin0 = 0; V2.bank = 3 * mowLv('rack') + (V2.team.some(t => t.H.id === 'santa') ? 6 : 0); V2.covAll = 0; V2.miniDone = false; V2.modT = 3; V2.miniKills = 0;
   Object.assign(V2, { hs: 0, slow: 0, streak: 0, streakT: 0, tier: 0, maxStreak: 0, honks: 0, hornHit: 0, covN: 0, seg: 0, mult: 1, home: false, hurtN: 0, noHurtT: 0, bestNoHurt: 0, rate: 0, callCd: 0, calls: [], maxTier: 0 }); V2.cov.fill(0);
   P.hornCd = 0; P.honkT = 0; { const b = STORE.boost || {}; P.hornMax = HORN_CD * (b.horn ? .6 : 1); P.extraRev = 0; if (b.blades && W.knife) for (let i = 0; i < 2; i++) W.knife.add(); V2.boosts = Object.keys(b).filter(k => b[k]); STORE.boost = {}; saveStore(); }
   V2.stageUp = 0; V2.altar = null; V2.altarT = 25; V2.clearT = 0; V2.fleeCd = 0; V2.flees = 0; V2.bossFrac = 0; V2.shots = []; V2.slams = []; V2.endT = 0; V2.bossSayN = 0; V2.paidRev = false; V2.revN = 0; V2.sosCd = 0; V2.sosN = 0; V2.boss = null; V2.bossI = 0; V2.warn = 0; V2.arena = null; V2.bossKills = 0; P.evo = new Set(); P.evoBox = new Set(); V2.picked = 0; V2.pickN = 0; V2.temper = 0; V2.burning = []; V2.stars = []; V2.starT = 1; V2.fires = []; V2.fireT = 0; V2.arcT = 0; V2.blocks = 0; V2.bladeKills = 0; V2.ultCd = 3; V2.ultN = 0; V2.ultT = 0; V2.waves = []; V2.rain = []; V2.breath = null; V2.gearA = 0; V2.gearN = 0; V2.evoT = 0; V2.ring = null; V2.chains = []; V2.eagleBig = false;
 };
 const _hitEnemy = hitEnemy;
 hitEnemy = function (e, p, src, col) { V2.src = src; const H = V2.hero; if (H && e.boss && e.BD && (e.BD.ty || 0) === HVS[H.id]) p *= 1.3; if (H && P) { if (H.id === 'hank') p *= 1 + coverage() * 10 * (V2.perk >= 1 ? .04 : .02); else if (H.id === 'santa' && V2.perk >= 2 && e.stun > 0) p *= 1.5; } p *= 1 + .15 * (V2.seg || 0); if (src !== 201 && V2.path) p *= 1 + .3 * V2.path[1]; if (e.boss && e.BD.ty === 1) p *= src === 201 ? (V2.seg ? .6 : .9) : 1.5; if (e.boss || e.mini) { const cap = e.maxhp * (e.boss ? (V2.seg ? Math.max(.011, .02 - .0006 * V2.seg) : .035) : .06), sec = Math.floor(G.t); if (e._ds !== sec) { e._ds = sec; e._dd = 0; } if (e._dd >= cap) p *= .1; e._dd += p; }
-  if (e.elite && e.kn.length) { e.elite = false; _hitEnemy(e, p * .45, src, col); e.elite = true; } else _hitEnemy(e, p, src, col); };
+  if (e.elite && e.kn.length) { e.elite = false; _hitEnemy(e, src === 'sk' ? p : p * .45, src, col); e.elite = true; } else _hitEnemy(e, p, src, col); };
 enemyDeath = function (e) { _enemyDeath(e); popBlades(e); if (e.trait === 'pois') pool(e.x, e.y, 110, 3); else if (e.trait === 'boom') V2.slams.push({ x: e.x, y: e.y, t: .7, t0: .7, r: 170, dmg: 6 + (V2.seg || 0) }); if (e.boss) bossDead(e); else if (stageDef().mod === 'gold' && Math.random() < .07) dropItem(e.x, e.y, DT.Coin1);
   if (V2.src === 201 && W.knife && W.knife._v2) { V2.bladeKills++; if (V2.bladeKills % KILLS_PER_PICK === 0) temperGain(W.knife); } // 刀片（含燃燒、齒輪、大招）打倒的雜草也算磨刀
   if (e.elite && Math.random() < .25) { dropItem(e.x, e.y, DT.Weapon); if (e.et) PK[PK.length - 1].el = e.et.el; } /* 精英倒下 25% 掉一把刀，種類跟著牠 */
@@ -56,7 +56,7 @@ update = function (dt) {
   _update(dt);
   if (P && was === 'play') v2Tick(dt, V2.fk);
   // v2.16：倒下後有復活卡、這局還沒用滿，才問要不要復活；否則直接結算
-  if (P && was === 'dying' && (G.state === 'revive' || G.state === 'result') && !G.won && !V2.home) G.state = cardN() > 0 && reviveLeft() > 0 ? 'revive' : 'result';
+  if (P && was === 'dying' && (G.state === 'revive' || G.state === 'result') && !G.won && !V2.home) G.state = (cardN() > 0 || (window.IAPOK && window.IAPOK(PID + 'revive5'))) && reviveLeft() > 0 ? 'revive' : 'result';
   // 快掛了：金幣夠買烤火雞時放慢一下提醒（每 25 秒最多一次）
   if (P && G.state === 'play') { V2.sosCd -= dt; if (P.hp / P.maxHp < .25 && P.coins >= MENU[0].price && V2.sosCd <= 0) { V2.sosCd = 25; V2.slow = Math.max(V2.slow, 1.4); V2.sosN = (V2.sosN || 0) + 1; } }
 };
@@ -91,10 +91,11 @@ function honk() { V2.fxT = 1.5;
   if (G.state !== 'play' || !P || P.hornCd > 0) return false;
   P.hornCd = P.hornMax || HORN_CD; P.honkT = .35; V2.honks++; let n = 0; const H = V2.hero;
   if (H.id === 'santa' || H.id === 'earl') { const tt = H.id === 'santa' ? 3 : 2.5; for (const e of EN) if (e.alive && e.vis) { n++; if (H.id === 'santa') freeze(e, tt); else if (!e.boss) { if (!(e.stun > 0)) e._spd = e.spd; e.spd = 0; e.stun = Math.max(e.stun || 0, tt); } e.flash = 1; } FXQ.push({ k: 'honk', n, hero: H.id }); }
-  else if (H.id === 'barb') { for (let i = -3; i <= 3; i++) { const a = P.face + i * .14; V2.stars.push({ x: P.x + Math.cos(a) * 100, y: P.y + Math.sin(a) * 100, dx: Math.cos(a) * 1.3, dy: Math.sin(a) * 1.3, t: 1.2, power: P.dmg * 8 + 80, hit: new Set(), c: 1, golf: 1 }); n++; } FXQ.push({ k: 'honk', n, hero: 'barb' }); }
+  else if (H.id === 'barb') { for (let i = -3; i <= 3; i++) { const a = P.face + i * .14; V2.stars.push({ x: P.x + Math.cos(a) * 100, y: P.y + Math.sin(a) * 100, dx: Math.cos(a) * 1.3, dy: Math.sin(a) * 1.3, t: 1.2, power: (P.dmg * 8 + 80) * (1 + .3 * (V2.seg || 0)), hit: new Set(), c: 1, golf: 1 }); n++; } FXQ.push({ k: 'honk', n, hero: 'barb' }); }
   else { const R = H.id === 'baby' ? 900 * (V2.perk >= 2 ? 1.5 : 1) : HORN_R * 1.2, st = H.id === 'baby' ? 3 : 2;
-    for (const e of EN) { if (!e.alive) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > R) continue; n++; hitEnemy(e, P.dmg * (H.id === 'baby' ? 6 : 4), 'fk', H.id === 'baby' ? '#ff9ec4' : '#ffe36a'); if (!e.alive) continue; if (e.boss) { e.flash = 1; continue; } const k = .45 + .55 * (1 - d / R); e.kvx = dx / d * 1100 * k; e.kvy = dy / d * 1100 * k; e.kT = .26; if (!(e.stun > 0)) e._spd = e.spd; e.spd = 0; e.stun = st; e.flash = 1; e.sq = 1; }
+    for (const e of EN) { if (!e.alive) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > R) continue; n++; skillHit(e, H.id === 'baby' ? 8 : 6, H.id === 'baby' ? '#ff9ec4' : '#ffe36a'); if (!e.alive) continue; if (e.boss) { e.flash = 1; continue; } const k = .45 + .55 * (1 - d / R); e.kvx = dx / d * 1100 * k; e.kvy = dy / d * 1100 * k; e.kT = .26; if (!(e.stun > 0)) e._spd = e.spd; e.spd = 0; e.stun = st; e.flash = 1; e.sq = 1; }
     FXQ.push({ k: 'honk', n, hero: H.id, R }); }
+  stripArea(H.id === 'santa' || H.id === 'earl' ? 0 : 860, .2, .08); // 技能 1：範圍內帶刀的敵人掉 20% 的刀（首領 8%）
   V2.hornHit += n; AU.S.honk(); return true;
 }
 function retreatChoose(home) { // 披薩外送員：回家或繼續割
@@ -394,15 +395,15 @@ function bossDead(e) {
   FXQ.push({ k: 'bossdead', x: e.x, y: e.y, n: e.BD.n });
 }
 // ---------- v2：商店（金幣的用途；價格是初值） ----------
-const PAINT = [['經典紅', null, 0], ['警車藍', [.45, .7, 1.9], 800], ['高爾夫綠', [.5, 1.6, .6], 800], ['校車黃', [1.9, 1.6, .4], 800], ['葡萄紫', [1.4, .6, 1.9], 800], ['午夜黑', [.35, .35, .42], 1500]];
+const PAINT = [['經典紅', null, 0], ['警車藍', [.45, .7, 1.9], 8000], ['高爾夫綠', [.5, 1.6, .6], 8000], ['校車黃', [1.9, 1.6, .4], 8000], ['葡萄紫', [1.4, .6, 1.9], 8000], ['午夜黑', [.35, .35, .42], 15000]];
 const SHOP = [
-  { id: 'box1', n: '零件箱 ×1', d: '馬上多一次開箱', price: 300, buy() { meta().opens += 1; } },
-  { id: 'box5', n: '零件箱 ×5', d: '五箱一起買比較便宜', price: 1300, buy() { meta().opens += 5; } },
-  { id: 'blades', n: '多帶 2 片刀', d: '下一局開場就多 2 片刀', price: 250, boost: 'blades' },
-  { id: 'horn', n: '改裝喇叭', d: '下一局喇叭冷卻縮短 40%', price: 300, boost: 'horn' },
-  { id: 'card', n: '復活卡', get d() { return `倒下時用 1 張原地復活：回滿生命、無敵 3 秒（持有 ${cardN()} 張）`; }, price: CARD_PRICE, buy() { STORE.cards = cardN() + 1; } },
+  { id: 'box1', n: '零件箱 ×1', d: '馬上多一次開箱', price: 3000, buy() { meta().opens += 1; } },
+  { id: 'box5', n: '零件箱 ×5', d: '五箱一起買比較便宜', price: 13000, buy() { meta().opens += 5; } },
+  { id: 'blades', n: '多帶 2 片刀', d: '下一局開場就多 2 片刀', price: 1500, boost: 'blades' },
+  { id: 'horn', n: '改裝喇叭', d: '下一局技能 1 冷卻縮短 40%', price: 2000, boost: 'horn' },
+  { id: 'card', n: '復活卡（每天限買 1 張）', get d() { return `全隊倒下時用 1 張原地復活（持有 ${cardN()} 張）`; }, price: CARD_PRICE, can() { return STORE.cardDay !== today(); }, buy() { STORE.cards = cardN() + 1; STORE.cardDay = today(); } },
 ];
-function shopBuy(it) { if ((STORE.coins || 0) < it.price) return false; if (it.boost) { STORE.boost = STORE.boost || {}; if (STORE.boost[it.boost]) return false; STORE.boost[it.boost] = 1; } else it.buy(); STORE.coins -= it.price; saveStore(); return true; }
+function shopBuy(it) { if ((STORE.coins || 0) < it.price || (it.can && !it.can())) return false; if (it.boost) { STORE.boost = STORE.boost || {}; if (STORE.boost[it.boost]) return false; STORE.boost[it.boost] = 1; } else it.buy(); STORE.coins -= it.price; saveStore(); return true; }
 function paintBuy(i) { STORE.paints = STORE.paints || [0]; if (STORE.paints.includes(i)) { STORE.paint = i; saveStore(); return true; } if ((STORE.coins || 0) < PAINT[i][2]) return false; STORE.coins -= PAINT[i][2]; STORE.paints.push(i); STORE.paint = i; saveStore(); return true; }
 
 const _collect = collect;
@@ -420,11 +421,23 @@ const MENU = [
 ];
 // ---------- v2.16：物品格（平時在商店用金幣買，帶進局內點格子用；價格和冷卻是初值） ----------
 const ITEM = [
-  { k: 'leg', n: '雞腿', d: '回復 40% 生命', price: 120, cd: 8, ic: 'leg', use() { P.hp = Math.min(P.maxHp, P.hp + Math.ceil(P.maxHp * .4)); FXQ.push({ k: 'heal' }); ftxt(P.x, P.y + 200, '+40%', '#7dff7a'); } },
-  { k: 'mag', n: '磁鐵', d: '把全場寶石吸過來', price: 90, cd: 15, ic: 'magnet', use() { dropItem(P.x, P.y, DT.Magnet); } },
-  { k: 'shd', n: '護盾', d: '8 秒內不會受傷', price: 160, cd: 25, ic: 'shield', use() { V2.shieldT = Math.max(V2.shieldT || 0, 8); V2.fxT = Math.max(V2.fxT || 0, 1); } },
-  { k: 'bomb', n: '煙火彈', d: '清掉畫面上的雜草', price: 280, cd: 30, ic: 'bomb', use() { dropItem(P.x, P.y, DT.Nuke); } },
+  { k: 'leg', n: '雞腿', d: '回復 40% 生命', price: 600, cd: 8, ic: 'leg', use() { P.hp = Math.min(P.maxHp, P.hp + Math.ceil(P.maxHp * .4)); FXQ.push({ k: 'heal' }); ftxt(P.x, P.y + 200, '+40%', '#7dff7a'); } },
+  { k: 'mag', n: '磁鐵', d: '把全場寶石吸過來', price: 400, cd: 15, ic: 'magnet', use() { dropItem(P.x, P.y, DT.Magnet); } },
+  { k: 'shd', n: '護盾', d: '8 秒內不會受傷', price: 800, cd: 25, ic: 'shield', use() { V2.shieldT = Math.max(V2.shieldT || 0, 8); V2.fxT = Math.max(V2.fxT || 0, 1); } },
+  { k: 'bomb', n: '煙火彈', d: '清掉畫面上的雜草', price: 1400, cd: 30, ic: 'bomb', use() { dropItem(P.x, P.y, DT.Nuke); } },
 ], ITEM_MAX = 9;
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function give(R) { if (R.coins) STORE.coins = (STORE.coins || 0) + R.coins; if (R.cards) STORE.cards = cardN() + R.cards; if (R.items) { const b = inv(); for (const k in R.items) b[k] = (b[k] || 0) + R.items[k]; } if (R.heroes) { STORE.own = STORE.own || []; for (const id of R.heroes) if (!STORE.own.includes(id)) STORE.own.push(id); } }
+function rewardText(R) { const a = []; if (R.heroes) a.push('英雄 ' + R.heroes.map(id => HERO.find(h => h.id === id).n).join('、')); if (R.cards) a.push('復活卡 ×' + R.cards); if (R.items) for (const k in R.items) a.push(ITEM.find(i => i.k === k).n + ' ×' + R.items[k]); if (R.coins) a.push(R.coins + ' 金幣'); return a.join('、'); }
+// 每日簽到：7 天一輪，漏一天不重置；只認比上次更晚的日期，往回調時鐘不會多領。一週共 6,000 金幣、幾個道具、1 張復活卡
+const DAILY = [{ coins: 1000 }, { items: { leg: 2 } }, { coins: 2000 }, { items: { shd: 1, mag: 1 } }, { coins: 3000 }, { items: { bomb: 1, leg: 2 } }, { cards: 1 }];
+function dailyState() { const d = STORE.daily || (STORE.daily = { n: 0, last: '' }); return { i: d.n % 7, can: today() > d.last, n: d.n }; }
+function dailyClaim() { const s = dailyState(); if (!s.can) return null; const R = DAILY[s.i]; give(R); STORE.daily.n++; STORE.daily.last = today(); saveStore(); return R; }
+// 內購商品（App Store Connect 上的商品 ID）。到帳只由 App 殼通知「這筆交易已付款」觸發；同一筆交易只發一次
+const PID = 'com.laura.spinmower.';
+const PROD = { [PID + 'hero.baby']: { n: '寶寶', heroes: ['baby'] }, [PID + 'hero.earl']: { n: '厄爾爺爺', heroes: ['earl'] }, [PID + 'hero.santa']: { n: '聖誕老人', heroes: ['santa'] }, [PID + 'hero.all']: { n: '英雄全包', heroes: ['baby', 'earl', 'santa'] },
+  [PID + 'revive5']: { n: '復活卡 ×5', cards: 5 }, [PID + 'revive20']: { n: '復活卡 ×20', cards: 20 }, [PID + 'starter']: { n: '新手包', cards: 5, items: { leg: 3, mag: 3, shd: 3, bomb: 3 }, coins: 30000, once: 'starter' } };
+function iapGrant(pid, tid) { const R = PROD[pid]; if (!R || !tid) return false; STORE.tx = STORE.tx || []; if (STORE.tx.includes(tid)) return true; if (!(R.once && STORE[R.once])) give(R); if (R.once) STORE[R.once] = 1; STORE.tx.push(tid); if (STORE.tx.length > 300) STORE.tx.shift(); saveStore(); return true; }
 function inv() { return STORE.inv || (STORE.inv = { leg: 2, mag: 1 }); } // 第一次玩送 2 隻雞腿、1 個磁鐵
 function itemN(i) { return inv()[ITEM[i].k] || 0; }
 function itemBuy(i) { const it = ITEM[i], b = inv(); if ((b[it.k] || 0) >= ITEM_MAX || (STORE.coins || 0) < it.price) return false; STORE.coins -= it.price; b[it.k] = (b[it.k] || 0) + 1; saveStore(); return true; }
@@ -457,18 +470,18 @@ function reviveDecline() { G.state = 'result'; G.won = false; }
 
 // ---------- v2：英雄（各有被動、喇叭技、局內 5/10/15 級解鎖的專屬路線）和割草機升級。數字是初值 ----------
 const HERO = [ // v2.16：漢克、芭布是初始英雄；其餘用金幣解鎖，或打到指定關數免費解鎖（stage）。順序就是選單順序
-  { id: 'hank', n: '漢克老爸', mesh: 'm_dad', sc: 1.5, price: 0, tag: '初始', d: '紅帽老爸、紅色割草機。草坪割得越多，打得越痛（每 10% 傷害 +2%）', horn: '別碰我的草坪：震開、震暈周圍 2 秒並造成傷害', perks: [[5, '強迫症：覆蓋率加成加倍'], [10, '備用刀：多 2 片刀'], [15, '大嗓門：喇叭冷卻減半']] },
-  { id: 'barb', n: '芭布', mesh: 'm_barb', sc: 1.5, price: 0, tag: '初始', d: '粉色遮陽帽、白頂高爾夫球車。開場就帶飛天球桿；撿到的金幣 +30%', horn: 'Fore!：朝前方打出七顆穿透的高爾夫球', perks: [[5, '加購球桿：飛天球桿升 2 級'], [10, '折價券：金幣加成變 +60%'], [15, '揮桿教練：喇叭冷卻減半']] },
-  { id: 'baby', n: '寶寶', mesh: 'm_baby', sc: 1.6, price: 2500, stage: 4, tag: '進階', d: '大頭、奶嘴、三輪學步車。跑得快 25%、刀片轉速 +40%、每秒回 1% 生命；但生命少 30%。技能自帶護盾和無敵', horn: '大哭：超大範圍震暈 3 秒並造成重傷', perks: [[5, '學步車：直接輾過碰到的雜草'], [10, '哭更大聲：範圍 +50%'], [15, '大奶瓶：回血加倍']] },
-  { id: 'earl', n: '厄爾爺爺', mesh: 'm_earl', sc: 1.45, price: 5000, stage: 8, tag: '進階', d: '草帽、白鬍子、綠色老拖拉機。生命 +40%、直接輾過雜草；但慢 10%', horn: '汽笛：全畫面的雜草停住 2.5 秒', perks: [[5, '鐵牛：護甲 +5'], [10, '排氣管噴火：開過的地方留下火焰'], [15, '老當益壯：每秒回 2% 生命']] },
-  { id: 'santa', n: '聖誕老人', mesh: 'm_santa', sc: 1.5, price: 9000, stage: 0, tag: '傳說', d: '聖誕帽、禮物袋、鹿角車。每 20 秒丟一份禮物；刀片命中 25% 機率結冰；傷害 +15%、開場多 6 片刀', horn: 'Ho Ho Ho：全畫面結冰 3 秒', perks: [[5, '加班：禮物改成每 10 秒一份'], [10, '碎冰：結冰的雜草多受 50% 傷害'], [15, '暴風雪：每 8 秒自動結冰周圍']] },
+  { id: 'hank', n: '漢克老爸', mesh: 'm_dad', sc: 1.5, price: 0, tag: '初始', d: '紅帽老爸、紅色割草機。草坪割得越多，打得越痛（每 10% 傷害 +2%）', horn: '別碰我的草坪：震開、震暈周圍 2 秒，敵人掉 20% 的刀', perks: [[5, '強迫症：覆蓋率加成加倍'], [10, '備用刀：多 2 片刀'], [15, '大嗓門：喇叭冷卻減半']] },
+  { id: 'barb', n: '芭布', mesh: 'm_barb', sc: 1.5, price: 0, tag: '初始', d: '粉色遮陽帽、白頂高爾夫球車。開場就帶飛天球桿；撿到的金幣 +30%', horn: 'Fore!：打出七顆穿透的高爾夫球，周圍敵人掉 20% 的刀', perks: [[5, '加購球桿：飛天球桿升 2 級'], [10, '折價券：金幣加成變 +60%'], [15, '揮桿教練：喇叭冷卻減半']] },
+  { id: 'baby', n: '寶寶', mesh: 'm_baby', sc: 1.6, price: 60000, stage: 4, tag: '進階', d: '大頭、奶嘴、三輪學步車。跑得快 25%、刀片轉速 +40%、每秒回 1% 生命；但生命少 30%。技能自帶護盾和無敵', horn: '大哭：超大範圍震暈 3 秒並重傷，敵人掉 20% 的刀', perks: [[5, '學步車：直接輾過碰到的雜草'], [10, '哭更大聲：範圍 +50%'], [15, '大奶瓶：回血加倍']] },
+  { id: 'earl', n: '厄爾爺爺', mesh: 'm_earl', sc: 1.45, price: 150000, stage: 8, tag: '進階', d: '草帽、白鬍子、綠色老拖拉機。生命 +40%、直接輾過雜草；但慢 10%', horn: '汽笛：全畫面的敵人停住 2.5 秒、掉 20% 的刀', perks: [[5, '鐵牛：護甲 +5'], [10, '排氣管噴火：開過的地方留下火焰'], [15, '老當益壯：每秒回 2% 生命']] },
+  { id: 'santa', n: '聖誕老人', mesh: 'm_santa', sc: 1.5, price: 400000, stage: 0, tag: '傳說', d: '聖誕帽、禮物袋、鹿角車。每 20 秒丟一份禮物；刀片命中 25% 機率結冰；傷害 +15%、開場多 6 片刀', horn: 'Ho Ho Ho：全畫面結冰 3 秒，敵人掉 20% 的刀', perks: [[5, '加班：禮物改成每 10 秒一份'], [10, '碎冰：結冰的雜草多受 50% 傷害'], [15, '暴風雪：每 8 秒自動結冰周圍']] },
 ];
-const MOW = [{ k: 'armor', n: '保險桿（防禦）', d: '每次受到的傷害 −1' }, { k: 'blink', n: '閃現', d: '距離 +40、冷卻 −0.2 秒' }, { k: 'edge', n: '磨刀石（刀片）', d: '刀片傷害 +5%' }, { k: 'rack', n: '刀架（刀片）', d: '開場多帶 3 片刀' }, { k: 'eng', n: '引擎', d: '傷害 +4%' }, { k: 'deck', n: '刀盤', d: '刀長和割草範圍 +4%' }, { k: 'tank', n: '車架', d: '生命 +6%' }], MOW_MAX = 10;
+const MOW = [{ k: 'armor', n: '保險桿（防禦）', d: '每次受到的傷害 −2' }, { k: 'blink', n: '閃現', d: '距離 +80、冷卻 −0.4 秒' }, { k: 'edge', n: '磨刀石（刀片）', d: '刀片傷害 +10%' }, { k: 'rack', n: '刀架（刀片）', d: '開場多帶 6 片刀' }, { k: 'eng', n: '引擎', d: '傷害 +8%' }, { k: 'deck', n: '刀盤', d: '刀長和割草範圍 +8%' }, { k: 'tank', n: '車架', d: '生命 +12%' }], MOW_MAX = 10;
 // ---------- v2.16：英雄數值、隊伍、局內換人 ----------
 const TEAM_MAX = 3, SWAP_CD = 6;
 const HSTAT = { hank: [1, 1, 1], barb: [1, 1, 1], baby: [.7, 1, 1.25], earl: [1.4, 1, .9], santa: [1, 1.15, 1] }; // 生命、傷害、移速倍率
 const HVS = { hank: 2, barb: 0, baby: 2, earl: 1, santa: 0 }; // 剋制哪一型首領（BTY 的索引）：對牠傷害 +30%
-function heroK(H) { const hl = mowLv('h_' + H.id), k = HSTAT[H.id] || [1, 1, 1]; return [k[0] * (1 + .04 * hl), k[1] * (1 + .03 * hl), k[2]]; }
+function heroK(H) { const hl = mowLv('h_' + H.id), k = HSTAT[H.id] || [1, 1, 1]; return [k[0] * (1 + .04 * hl) * (hl >= 5 ? 1.1 : 1), k[1] * (1 + .03 * hl) * (hl >= 10 ? 1.15 : 1), k[2]]; }
 function baseStats() { const st = metaStats(); return { hp: st.maxHp * (1 + .06 * mowLv('tank')), dmg: st.damagePoint * (1 + .04 * mowLv('eng')), spd: st.moveSpeed, armor: st.armor + mowLv('armor') }; }
 function heroStats(i, dl, dk) { const k0 = STORE.mow || {}, H = HERO[i]; let r; if (dk) { const o = k0[dk] || 0; STORE.mow = Object.assign({}, k0, { [dk]: o + dl }); } const B = baseStats(), k = heroK(H); r = { hp: Math.ceil(Math.ceil(B.hp) * k[0]), dmg: Math.ceil(Math.ceil(B.dmg) * k[1]), spd: Math.round(B.spd * k[2]), armor: B.armor }; STORE.mow = k0; return r; } // dk、dl：假設某項升級多 dl 級時的數值（給「升級前 → 升級後」用）
 function teamList() { const cur = HERO.indexOf(hero()), t = [cur]; for (let i = 0; i < HERO.length && t.length < TEAM_MAX; i++) if (i !== cur && heroOpen(i)) t.push(i); return t; }
@@ -481,12 +494,24 @@ function swapHero(j, forced) { const T = V2.team; if (!T || !T[j] || j === V2.cu
 function swapNext() { const T = V2.team; if (!T) return false; for (let d = 1; d < T.length; d++) { const j = (V2.cur + d) % T.length; if (!T[j].dead) return swapHero(j); } return false; }
 const _gameFail = gameFail;
 gameFail = function () { const T = V2.team; if (T && P && G.state === 'play') for (let d = 1; d < T.length; d++) { const j = (V2.cur + d) % T.length; if (!T[j].dead) { V2.downN++; V2.downName = T[V2.cur].H.n; V2.hs = Math.max(V2.hs, .12); swapHero(j, true); return; } } _gameFail(); }; // 場上英雄倒下：還有隊友就自動換人，全倒才算輸
+// v2.17：技能傷害不再只是「傷害 × 幾倍」（到後面像刮痧）：會跟關卡成長，對精英按最大生命的比例；並且會直接砍掉敵人的刀
+function skillK() { return 1 + .03 * mowRaw('h_' + V2.hero.id); } // 英雄每升 1 級，技能效果 +3%
+function skillHit(e, mul, col) { mul *= skillK(); const base = P.dmg * mul * (1 + .3 * (V2.seg || 0)), pct = e.boss ? .03 : e.mini ? .08 : e.elite || e.capt ? .22 : e.rank ? .5 : 1; hitEnemy(e, Math.max(base, e.maxhp * pct * mul / 6), 'sk', col || '#ffe36a'); }
+function stripBlades(e, frac) { const tot = e.kn.length + (e.kres || 0); if (!tot || !e.alive) return 0; let n = Math.min(Math.max(1, Math.round(tot * frac)), tot - (e.boss ? 6 : 0)); if (n <= 0) return 0; let k = n; const r = Math.min(k, e.kres || 0); e.kres = (e.kres || 0) - r; k -= r; if (k > 0) e.kn.splice(0, Math.min(k, e.kn.length)); V2.stripN = (V2.stripN || 0) + n; e.flash = 1; return n; }
+function stripArea(R, frac, bossFrac) { let cut = 0; for (const e of EN) { if (!e.alive || !(e.kn.length || e.kres)) continue; if (R > 0 ? (e.x - P.x) ** 2 + (e.y - P.y) ** 2 > R * R : !e.vis) continue; cut += stripBlades(e, (e.boss ? bossFrac : frac) * skillK()); } if (cut) ftxt(P.x, P.y + 280, `砍掉 ${cut} 片刀`, '#7ee3ff'); V2.lastCut = cut; return cut; }
 function heroOpen(i) { const H = HERO[i]; return !!H && (!H.price || !!window.__ALLHERO || (STORE.own || []).includes(H.id) || (H.stage > 0 && (STORE.best || 0) >= H.stage)); }
 function hero() { const i = HERO.findIndex(h => h.id === STORE.heroId); return i >= 0 && heroOpen(i) ? HERO[i] : HERO[0]; }
 function heroBuy(i) { const H = HERO[i]; if (!H) return false; if (!heroOpen(i)) { if ((STORE.coins || 0) < H.price) return false; STORE.coins -= H.price; STORE.own = STORE.own || []; STORE.own.push(H.id); } STORE.heroId = H.id; saveStore(); return true; }
-function mowLv(k) { return (STORE.mow || {})[k] || 0; }
-function mowCost(k) { return Math.round(200 * Math.pow(1.5, mowLv(k)) / 10) * 10; }
-function mowBuy(k) { if (mowLv(k) >= MOW_MAX || (STORE.coins || 0) < mowCost(k)) return false; STORE.coins -= mowCost(k); STORE.mow = STORE.mow || {}; STORE.mow[k] = mowLv(k) + 1; saveStore(); return true; }
+// v2.17：局外升級收斂。割草機 7 項從 10 級改成 5 級、每級效果是以前的 2 倍；英雄技能等級併進英雄等級（3/5/7/10 級有里程碑）
+const MOW_KEYS = ['armor', 'blink', 'edge', 'rack', 'eng', 'deck', 'tank'];
+function mowRaw(k) { return (STORE.mow || {})[k] || 0; } // 存檔裡的級數
+function mowLv(k) { const r = mowRaw(k); return MOW_KEYS.includes(k) ? r * 2 : r; } // 算效果用的級數
+function mowMax(k) { return k.startsWith('h_') ? 10 : 5; }
+function mowCost(k) { const r = mowRaw(k); return k.startsWith('h_') ? 500 * Math.pow(2, r) : 1000 * Math.pow(4, r); } // 英雄 500 起每級 ×2（滿級共 51 萬）；割草機 1000 起每級 ×4（滿級共 34 萬）
+const HERO_MS = { 3: '技能冷卻 −10%', 5: '生命再 +10%', 7: '技能冷卻再 −10%', 10: '傷害再 +15%、技能冷卻再 −10%' };
+function heroCdK(H) { const l = mowRaw('h_' + H.id); return 1 - (l >= 3 ? .1 : 0) - (l >= 7 ? .1 : 0) - (l >= 10 ? .1 : 0); }
+(function migrateEco() { if (STORE.eco === 2) return; const m = STORE.mow || {}; let back = 0; for (const k in m) { if (MOW_KEYS.includes(k)) m[k] = Math.min(5, Math.ceil(m[k] / 2)); else if (k.startsWith('s_')) { for (let i = 0; i < m[k]; i++) back += Math.round(200 * Math.pow(1.5, i) / 10) * 10; delete m[k]; } } if (back) STORE.coins = (STORE.coins || 0) + back; STORE.eco = 2; try { saveStore(); } catch (e) { } })(); // 舊存檔：割草機級數折半（效果不變），技能等級退還金幣
+function mowBuy(k) { if (mowRaw(k) >= mowMax(k) || (STORE.coins || 0) < mowCost(k)) return false; STORE.coins -= mowCost(k); STORE.mow = STORE.mow || {}; STORE.mow[k] = mowRaw(k) + 1; saveStore(); return true; }
 function perkN() { return P ? (P.lv >= 5) + (P.lv >= 10) + (P.lv >= 15) : 0; }
 function freeze(e, t) { if (!e.alive) return; if (e.boss) t = Math.min(t, .5); if (!(e.stun > 0)) e._spd = e.spd; e.spd = 0; e.stun = Math.max(e.stun || 0, t); e.frz = Math.max(e.frz || 0, t); }
 function heroTick(dt) {
@@ -532,7 +557,7 @@ const BIOME = [ // 每章擺設的比例：籬笆機率、灌木、粉花、旗�
 ];
 function mixHex(h, t, lum) { const f = (c, k) => Math.max(0, Math.min(255, Math.round(c * k * lum))); return (f((h >> 16) & 255, t[0]) << 16) | (f((h >> 8) & 255, t[1]) << 8) | f(h & 255, t[2]); }
 const THEMES = [];
-function theme() { const i = (V2.seg || 0) % STAGE.length; if (!THEMES[i]) { const ch = Math.floor(i / 4) % THEME.length, B = THEME[ch], L = LOOK[i % 4], m = (a, k) => a.map((x, j) => x * L.tint[j] * (k || 1));
+function theme() { const i = (V2.seg || 0) % STAGE.length; if (!THEMES[i]) { const ch = i % THEME.length, B = THEME[ch], L = LOOK[Math.floor(i / THEME.length) % 4], /* 第 1~5 關依序是五種場景，第 6 關起同樣五種換一種光線 */ m = (a, k) => a.map((x, j) => x * L.tint[j] * (k || 1));
   THEMES[i] = Object.assign({}, B, { g: m(B.g, L.lum), m: m(B.m, L.lum), c: m(B.c, L.lum), tuft: m(B.tuft, L.lum), sky: mixHex(B.sky, L.tint, L.lum), gnd: mixHex(B.gnd, L.tint, L.lum), sun: mixHex(B.sun, L.tint, 1), sunI: B.sunI * L.lum, fog: mixHex(B.fog, L.tint, L.lum), bg: mixHex(B.bg, L.tint, L.lum), bush: B.bush ? m(B.bush) : (i % 4 ? m([1, 1, 1]) : null), look: L, biome: BIOME[ch], base: B, seed: Math.imul(i + 1, 0x9e3779b1) | 0 }); } return THEMES[i]; }
 
 // ---------- v2.4：對砍（所有帶刀的敵人）。取代原版只處理精英的版本 ----------
@@ -586,8 +611,9 @@ const STAGE = [
   { n: '母巢外牆', s: '牆是活的。割下去，它會叫。', mod: 'armed' },
   { n: '母巢核心', s: '最後一塊草坪。割完這塊，全鎮就能回去放煙火了。', mod: 'elite' },
 ];
+{ const o = STAGE.slice(); for (let i = 0; i < o.length; i++) STAGE[i] = o[(i % 5) * 4 + Math.floor(i / 5)]; } // 重排：關卡故事原本每章 4 關同一個場景，現在每關換場景，故事跟著場景輪
 function stageDef() { return STAGE[(V2.seg || 0) % STAGE.length]; }
-function stageTitle() { return `第 ${stageNo()} 關 · ${stageDef().n}`; }
+function stageTitle() { const L = theme().look; return `第 ${stageNo()} 關 · ${stageDef().n}${L.n ? '（' + L.n + '）' : ''}`; }
 function stageMod(dt) { const md = stageDef().mod; if (!md || V2.boss) return; V2.modT -= dt; if (V2.modT > 0) return;
   if (md === 'blades') { V2.modT = 7; dropItem(P.x + rnd(-380, 380), P.y + rnd(-380, 380), DT.Weapon); }
   else if (md === 'elite') { V2.modT = 13; spawnEnemy(OEN[pick([13, 14, 15, 16, 17])], 0); }
@@ -601,7 +627,7 @@ function popBlades(e) { const tot = e.kn.length + (e.kres || 0); if (!tot || e.e
   const s = V2.seg || 0, keep = Math.max(1, Math.min(Math.round(tot * .5), e.boss ? 16 + 4 * s : e.mini ? 8 + 3 * s : e.capt ? 5 + 2 * s : 2 + Math.floor(s / 2))), nb = Math.min(e.boss ? 10 : e.mini ? 6 : e.capt ? 4 : 2, keep), each = Math.max(1, Math.round(keep / nb));
   for (let i = 0; i < nb; i++) { const a = i / nb * TAU + Math.random() * .6, r = e.r + 60 + Math.random() * (e.boss ? 320 : 120); dropBubble(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r - 100, e.kb, each); }
   FXQ.push({ k: 'eskill', x: e.x, y: e.y, c: [.6, 1.8, .9] }); }
-function seedBubbles(n) { const s = V2.seg || 0; for (let i = 0; i < n; i++) { const nr = i < n * .6; dropBubble(nr ? clampB(P.x + rnd(-3000, 3000)) : rnd(-HB, HB), (nr ? clampB(P.y + rnd(-3000, 3000)) : rnd(-HB, HB)) - 100, BKEY[Math.min(6, baseTier())], 1 + (Math.random() < .4)); } for (let i = 0; i < 6; i++) dropSpeed(); }
+function seedBubbles(n) { const s = V2.seg || 0; for (let i = 0; i < n; i++) { const nr = i < n * .6, a = Math.random() * TAU, d = 1100 + Math.random() * 2400; /* 離你至少 1100，不會一出生腳邊就是一堆 */ dropBubble(nr ? clampB(P.x + Math.cos(a) * d) : rnd(-HB, HB), (nr ? clampB(P.y + Math.sin(a) * d) : rnd(-HB, HB)) - 100, BKEY[Math.min(6, baseTier())], 1 + (Math.random() < .4)); } for (let i = 0; i < 6; i++) dropSpeed(); }
 function dropSpeed(near) { const n = PK.length; dropItem(near ? clampB(P.x + rnd(-2400, 2400)) : rnd(-HB, HB), (near ? clampB(P.y + rnd(-2400, 2400)) : rnd(-HB, HB)) - 100, DT.Coin1); if (PK.length > n) PK[PK.length - 1].spd = 1; }
 
 // ---------- v2.5：身法。閃現、減速、強怪不會一直追 ----------
@@ -626,7 +652,7 @@ function moveTick(dt) {
   else if (V2.path[2]) { P.x += (P.x - V2.lx) * .1 * V2.path[2]; P.y += (P.y - V2.ly) * .1 * V2.path[2]; }
   if (V2.hasteT > 0) { V2.hasteT -= dt; V2.hrT = (V2.hrT || 0) - dt; if (V2.hrT <= 0) { V2.hrT = .25; query(P.x, P.y, 180, e => { if (e.alive && (e.x - P.x) ** 2 + (e.y - P.y) ** 2 < (130 + e.r) ** 2) hitEnemy(e, P.dmg * 3, 'fk', '#ffd24a'); }); } }
   if (V2.stormT > 0) V2.stormT -= dt; if (V2.shieldT > 0) { V2.shieldT -= dt; P.inv = Math.max(P.inv, .1); }
-  if (V2.ramX > 0) { V2.ramX -= dt; V2.ramXT = (V2.ramXT || 0) - dt; if (V2.ramXT <= 0) { V2.ramXT = .25; query(P.x, P.y, 190, e => { if (e.alive && !e.boss && (e.x - P.x) ** 2 + (e.y - P.y) ** 2 < (140 + e.r) ** 2) hitEnemy(e, P.dmg * 4, 'fk', '#ffe36a'); }); } }
+  if (V2.ramX > 0) { V2.ramX -= dt; V2.ramXT = (V2.ramXT || 0) - dt; if (V2.ramXT <= 0) { V2.ramXT = .25; query(P.x, P.y, 210, e => { if (e.alive && (e.x - P.x) ** 2 + (e.y - P.y) ** 2 < (150 + e.r) ** 2) { if (!e.boss) skillHit(e, 4); stripBlades(e, e.boss ? .02 : .1); } }); /* 衝撞：撞到的敵人受傷、掉刀 */ } }
   for (let i = 0; i < 2; i++) if (V2.skCd[i] > 0) V2.skCd[i] -= dt;
   P.x = clampB(P.x); P.y = clampB(P.y); V2.lx = P.x; V2.ly = P.y;
   // 精英、隊長、小首領守地盤：你靠近或打牠才追，跑遠了就放棄
@@ -641,14 +667,14 @@ function moveTick(dt) {
 }
 
 // ---------- v2.6：英雄主動技能（右下角三顆 + 閃現）。技能 1 是原本的喇叭 ----------
-const HSK = { // v2.16：技能全面加強；第 3 顆是大招（冷卻長、有全畫面演出）
-  hank: { s1: '震暈', sk: [{ n: '油門', d: '6 秒加速 60%，沿路輾過的雜草受重傷', cd: 14, f() { V2.hasteT = 6; V2.ramX = 6; } }, { n: '煙火', d: '全畫面煙火核彈，再補 3 秒護盾', cd: 45, f() { dropItem(P.x, P.y - 100, DT.Nuke); V2.shieldT = Math.max(V2.shieldT, 3); } }] },
-  barb: { s1: 'Fore!', sk: [{ n: '刀風暴', d: '7 秒內刀片轉速 2.5 倍、變長 35%', cd: 20, f() { V2.stormT = 7; } }, { n: '會員卡', d: '吸來全場掉落物，噴 10 枚金幣，再送 6 片刀', cd: 38, f() { dropItem(P.x, P.y - 100, DT.Magnet); for (let i = 0; i < 10; i++) dropItem(P.x + Math.cos(i * .63) * 220, P.y + Math.sin(i * .63) * 220 - 100, DT.Coin3); V2.bank = Math.min(MAX_BLADES - VIS_BLADES, (V2.bank || 0) + 6); } }] },
-  baby: { s1: '大哭', sk: [{ n: '喝奶', d: '回復 50% 生命，再給 3 秒護盾', cd: 22, f() { P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .5); V2.shieldT = Math.max(V2.shieldT, 3); ftxt(P.x, P.y + 200, '+50%', '#7dff7a'); } }, { n: '暴衝', d: '5 秒無敵並加速，撞到的雜草受重傷', cd: 36, f() { V2.hasteT = 5; V2.shieldT = Math.max(V2.shieldT, 5); V2.ramX = 5; } }] },
-  earl: { s1: '汽笛', sk: [{ n: '噴火', d: '在四周點起三圈火，燒 6 秒', cd: 15, f() { for (let i = 0; i < 36; i++) { const g = i < 8 ? 0 : i < 20 ? 1 : 2, n = [8, 12, 16][g], a = (i - [0, 8, 20][g]) / n * TAU, r = [220, 420, 640][g]; V2.fires.push({ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r, t: 6, tk: 0, p: P.dmg * 2.5 }); } } }, { n: '鐵牛', d: '6 秒無敵，刀片轉速和長度大增，撞到的雜草受重傷', cd: 44, f() { V2.shieldT = Math.max(V2.shieldT, 6); V2.stormT = 6; V2.ramX = 6; } }] },
-  santa: { s1: '結冰', sk: [{ n: '禮物', d: '丟出 6 顆刀片泡泡、一隻烤火雞和一個道具', cd: 26, f() { for (let i = 0; i < 6; i++) dropBubble(P.x + rnd(-280, 280), P.y + rnd(-280, 280) - 100, 'ice', 5); dropItem(P.x + 80, P.y - 100, DT.Chicken); itemGift(); } }, { n: '暴風雪', d: '畫面內全部結冰 5 秒並受重傷，首領也會慢下來', cd: 48, f() { for (const e of EN) if (e.alive && e.vis) { freeze(e, 5); hitEnemy(e, P.dmg * 10, 'fk', '#9fe8ff'); } FXQ.push({ k: 'honk', n: 9, hero: 'santa' }); } }] },
+const HSK = { // v2.17：技能都會影響「刀片對砍」——砍敵人的刀、補自己的刀、或無敵衝撞。第 3 顆是大招
+  hank: { s1: '震暈', sk: [{ n: '油門', d: '6 秒加速 60%；撞到的敵人受傷、每下掉 10% 的刀', cd: 14, f() { V2.hasteT = 6; V2.ramX = 6; } }, { n: '煙火', d: '全畫面煙火核彈 + 3 秒護盾；看得到的敵人掉 30% 的刀（首領 12%）', cd: 45, f() { dropItem(P.x, P.y - 100, DT.Nuke); V2.shieldT = Math.max(V2.shieldT, 3); stripArea(0, .3, .12); } }] },
+  barb: { s1: 'Fore!', sk: [{ n: '刀風暴', d: '7 秒內刀片轉速 2.5 倍、變長 35%，馬上補 8 片刀', cd: 20, f() { V2.stormT = 7; V2.bank = Math.min(MAX_BLADES - VIS_BLADES, (V2.bank || 0) + 8); } }, { n: '會員卡', d: '吸來全場掉落物，噴 10 枚金幣，補 20 片刀', cd: 38, f() { dropItem(P.x, P.y - 100, DT.Magnet); for (let i = 0; i < 10; i++) dropItem(P.x + Math.cos(i * .63) * 220, P.y + Math.sin(i * .63) * 220 - 100, DT.Coin3); V2.bank = Math.min(MAX_BLADES - VIS_BLADES, (V2.bank || 0) + 20); } }] },
+  baby: { s1: '大哭', sk: [{ n: '喝奶', d: '回復 50% 生命，再給 3 秒護盾', cd: 22, f() { P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .5); V2.shieldT = Math.max(V2.shieldT, 3); ftxt(P.x, P.y + 200, '+50%', '#7dff7a'); } }, { n: '暴衝', d: '5 秒無敵並加速；撞到的敵人受傷、每下掉 10% 的刀', cd: 36, f() { V2.hasteT = 5; V2.shieldT = Math.max(V2.shieldT, 5); V2.ramX = 5; } }] },
+  earl: { s1: '汽笛', sk: [{ n: '噴火', d: '在四周點起三圈火，燒 6 秒，傷害跟著關卡變強', cd: 15, f() { for (let i = 0; i < 36; i++) { const g = i < 8 ? 0 : i < 20 ? 1 : 2, n = [8, 12, 16][g], a = (i - [0, 8, 20][g]) / n * TAU, r = [220, 420, 640][g]; V2.fires.push({ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r, t: 6, tk: 0, p: P.dmg * 2.5 * (1 + .3 * (V2.seg || 0)) }); } } }, { n: '鐵牛', d: '6 秒無敵、刀變長；撞到的敵人受傷、每下掉 10% 的刀', cd: 44, f() { V2.shieldT = Math.max(V2.shieldT, 6); V2.stormT = 6; V2.ramX = 6; } }] },
+  santa: { s1: '結冰', sk: [{ n: '禮物', d: '丟出 6 顆刀片泡泡（共 30 片刀）、一隻烤火雞和一個道具', cd: 26, f() { for (let i = 0; i < 6; i++) dropBubble(P.x + rnd(-280, 280), P.y + rnd(-280, 280) - 100, 'ice', 5); dropItem(P.x + 80, P.y - 100, DT.Chicken); itemGift(); } }, { n: '暴風雪', d: '畫面內全部結冰 5 秒並受重傷；敵人掉 30% 的刀（首領 12%）', cd: 48, f() { for (const e of EN) if (e.alive && e.vis) { freeze(e, 5); skillHit(e, 10, '#9fe8ff'); } FXQ.push({ k: 'honk', n: 9, hero: 'santa' }); stripArea(0, .3, .12); } }] },
 };
-function heroSkill(i) { if (G.state !== 'play' || !P || V2.skCd[i] > 0) return false; V2.fxT = 2.5; const S = HSK[V2.hero.id].sk[i]; V2.skCd[i] = S.cd * (1 - .05 * mowLv('s_' + V2.hero.id)); S.f(); if (i === 1) { FXQ.push({ k: 'evolve' }); V2.slow = Math.max(V2.slow || 0, .45); V2.fxT = Math.max(V2.fxT, 4); } V2.skUse = (V2.skUse || 0) + 1; FXQ.push({ k: 'blink', x: P.x, y: P.y }); ftxt(P.x, P.y + 230, S.n + '！', '#ffe36a'); return true; }
+function heroSkill(i) { if (G.state !== 'play' || !P || V2.skCd[i] > 0) return false; V2.fxT = 2.5; const S = HSK[V2.hero.id].sk[i]; V2.skCd[i] = S.cd * heroCdK(V2.hero); S.f(); if (i === 1) { FXQ.push({ k: 'evolve' }); V2.slow = Math.max(V2.slow || 0, .45); V2.fxT = Math.max(V2.fxT, 4); } V2.skUse = (V2.skUse || 0) + 1; FXQ.push({ k: 'blink', x: P.x, y: P.y }); ftxt(P.x, P.y + 230, S.n + '！', '#ffe36a'); return true; }
 
 // ---------- v2.9：首領三種類型 × 三條升級路線（每過一關選一條，互相剋制） ----------
 const BTY = [{ n: '刀陣型', d: '刀特別多、血少。走「利刃」路線硬碰最划算' }, { n: '重甲型', d: '刀只打得出六成傷害，技能和火焰打 150%。走「火力」路線' }, { n: '彈幕型', d: '放招特別快。走「身法」路線靠閃現和速度躲' }];
@@ -657,9 +683,22 @@ const PATH = [
   { n: '火力', d: '技能、火焰、齒輪等非刀片傷害 +30%；英雄技能冷卻立刻轉好', f() { V2.skCd = [0, 0]; P.hornCd = 0; } },
   { n: '身法', d: '移動 +10%；閃現冷卻 −0.6 秒、距離 +90；回 20% 生命', f() { P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .2); } },
 ];
-function pathPick(i) { V2.path[i]++; PATH[i].f(); V2.pathPend = false; if (G.state === 'path') G.state = 'play'; }
+function pathPick(i) { V2.path[i]++; PATH[i].f(); V2.pathPend = false; if (G.state === 'path') G.state = 'play'; runSave(); }
+// v2.17：每過一關自動存檔（存在本關開頭的狀態）。關掉 App 或按「存檔離開」之後，首頁可以「繼續上一局」。倒下又沒復活，存檔就作廢
+function runSave() { if (!P || !V2.team || window.NORENDER) return; const T = V2.team; STORE.run = { v: 1, at: today(), hero: T[0].H.id, team: T.map((t, j) => ({ id: t.H.id, f: j === V2.cur ? P.hp / P.maxHp : t.f, dead: t.dead })), cur: V2.cur, lv: P.lv, exp: P.exp, sk: [...P.sk], weps: P.weps.slice(), pas: P.pas.slice(), evo: [...P.evo], coins: P.coins, pellets: P.pellets, kills: P.kills, t: G.t, seg: V2.seg, mult: V2.mult, bank: V2.bank, blades: W.knife ? W.knife.arr.length : 0, temper: V2.temper, pickN: V2.pickN || 0, path: V2.path.slice(), revN: V2.revN, covAll: V2.covAll || 0, chapN: V2.chapN, bossKills: V2.bossKills, miniKills: V2.miniKills, bossFix: V2.bossFix, miniFix: V2.miniFix, bladeKills: V2.bladeKills, stageUp: V2.stageUp }; saveStore(); }
+function runClear() { if (STORE.run) { delete STORE.run; saveStore(); } }
+function runLoad() { const S = STORE.run; if (!S || S.v !== 1 || !P) return false; // 先 newRun()，再把存檔的成長套回去；敵人和地圖照第 N 關重新生成
+  for (const id of S.weps.concat(S.pas)) { const e = S.sk.find(x => x[0] === id); if (e) while ((P.sk.get(id) || 0) < e[1]) selectSkill(id); }
+  P.lv = S.lv; P.exp = S.exp; P.need = P.lv < OEXP.length ? OEXP[P.lv] : OEXP[OEXP.length - 1]; P.coins = S.coins; P.pellets = S.pellets; P.kills = S.kills || 0;
+  for (const id of S.evo) evolve(id);
+  G.t = S.t; while (WAVEI < OWAVE.length && OWAVE[WAVEI][0] + OWAVE[WAVEI][4] < G.t) WAVEI++;
+  Object.assign(V2, { seg: S.seg, mult: S.mult, bank: S.bank, temper: S.temper, pickN: S.pickN, path: S.path.slice(), revN: S.revN, covAll: S.covAll, chapN: S.chapN, bossKills: S.bossKills, miniKills: S.miniKills, bossFix: S.bossFix, miniFix: S.miniFix, bladeKills: S.bladeKills, stageUp: S.stageUp });
+  if (W.knife) { while (W.knife.arr.length < S.blades) W.knife.add(); while (W.knife.arr.length > S.blades && W.knife.arr.length > 1) W.knife.remove(W.knife.arr[0]); }
+  for (const s of S.team) { const t = V2.team.find(x => x.H.id === s.id); if (t) { t.f = s.f; t.dead = s.dead; } }
+  const ci = Math.max(0, V2.team.findIndex(x => x.H.id === (S.team[S.cur] || {}).id)); V2.cur = V2.team[ci].dead ? V2.team.findIndex(x => !x.dead) : ci; if (V2.cur < 0) V2.cur = 0; applyHero(); P.hp = Math.max(1, Math.round(V2.team[V2.cur].f * P.maxHp));
+  PK.length = 0; seedBubbles(10); return true; }
 // ---------- v2.9：任務（跨局累計，領完升一級，目標和獎勵都變大） ----------
-const QUEST = [{ k: 'mini', n: '打倒小首領', base: 2, step: 2, coin: 150 }, { k: 'boss', n: '打倒首領', base: 1, step: 1, coin: 250 }, { k: 'bub', n: '撿刀片泡泡', base: 30, step: 30, coin: 120 }, { k: 'stage', n: '單局通過關數', base: 2, step: 1, coin: 300 }];
+const QUEST = [{ k: 'mini', n: '打倒小首領', base: 2, step: 2, coin: 1500 }, { k: 'boss', n: '打倒首領', base: 1, step: 1, coin: 2500 }, { k: 'bub', n: '撿刀片泡泡', base: 30, step: 30, coin: 1200 }, { k: 'stage', n: '單局通過關數', base: 2, step: 1, coin: 3000 }];
 function qs(k) { STORE.q = STORE.q || {}; return STORE.q[k] || (STORE.q[k] = { lv: 0, n: 0 }); }
 function questNeed(Q) { return Q.base + Q.step * qs(Q.k).lv; }
 function questCoin(Q) { return Math.round(Q.coin * (1 + .5 * qs(Q.k).lv)); }
