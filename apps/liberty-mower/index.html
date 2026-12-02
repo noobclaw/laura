@@ -452,7 +452,7 @@ body,button,input{font-family:"Noto Sans TC",system-ui,sans-serif}
 #partov h3{font-size:20px}#partov .pv{font-size:30px}
 }
 
-/* ---------- v2.23：局內佈局重排、暫停選單、過關三步、五顆技能鍵 ---------- */
+/* ---------- v2.24：局內佈局重排、暫停選單、過關三步、五顆技能鍵 ---------- */
 :root{--mm:clamp(84px,25vh,112px)}
 #goal{position:absolute;left:calc(12px + var(--sl,0px));top:calc(118px + var(--st,0px));white-space:nowrap;font-weight:900;font-size:12px;color:#cfe0ff;background:rgba(6,10,28,.6);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:2px 10px;text-shadow:0 1px 0 #000}
 #goal:empty{display:none}#goal.warn{color:#ff9a9a;border-color:#ff3b4e}#goal.ok{color:#9dffb0}#goal b{font-family:Anton,sans-serif;font-weight:400;font-size:14px;margin:0 1px}
@@ -516,7 +516,7 @@ body,button,input{font-family:"Noto Sans TC",system-ui,sans-serif}
 .skupw{display:flex;flex-direction:column;gap:4px}
 @media (orientation:portrait){.hub{grid-template-columns:1fr}.trow{grid-template-columns:84px 1fr 96px}}
 
-/* ---------- v2.23 首頁：標題在最上面，中間是可以左右切換的英雄，兩側是小選單 ---------- */
+/* ---------- v2.24 首頁：標題在最上面，中間是可以左右切換的英雄，兩側是小選單 ---------- */
 .logo2{flex:none;display:flex;align-items:baseline;gap:10px;white-space:nowrap}
 .logo2 b{font-family:"Bungee Inline",Bungee,sans-serif;font-weight:400;font-size:clamp(20px,7.4vh,34px);color:#fff;text-shadow:0 0 8px #fff,0 0 20px var(--red),3px 3px 0 var(--blue);letter-spacing:.02em}
 .logo2 span{font-size:clamp(13px,4.2vh,18px);font-weight:900;letter-spacing:.25em;color:var(--gold)}
@@ -541,6 +541,7 @@ body,button,input{font-family:"Noto Sans TC",system-ui,sans-serif}
 .startrow .big{flex:1 1 0;max-width:280px;min-height:clamp(50px,15.5vh,66px)!important;width:auto!important;border-radius:18px;flex-direction:column;gap:0;font-size:clamp(17px,5.6vh,22px)}
 .startrow .big small{font-size:11px;font-weight:900;opacity:.85;letter-spacing:0}.startrow .big.hidden{display:none}
 .startrow .big span{display:flex;align-items:center;gap:5px}.startrow .big svg{width:20px;height:20px}
+#title.home.hidden{display:none!important}
 #title.home{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;column-gap:12px;row-gap:4px;align-items:center;justify-items:center}
 #title.home .topbar{grid-column:1/-1;grid-row:1}
 #title.home .railL{grid-column:1;grid-row:2}#title.home .hcar{grid-column:2;grid-row:2}#title.home .railR{grid-column:3;grid-row:2}
@@ -700,7 +701,7 @@ body,button,input{font-family:"Noto Sans TC",system-ui,sans-serif}
   </div>
 </div>
 </div>
-<div class="ver">v2.23</div>
+<div class="ver">v2.24</div>
 <div id="result" class="ov hidden res">
   <h2 id="resT">GAME OVER</h2>
   <div id="resStar"><i></i><i></i><i></i></div>
