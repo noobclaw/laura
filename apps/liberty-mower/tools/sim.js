@@ -14,10 +14,10 @@ window.SIM = {
           react = pol === 'good' ? .1 : pol === 'medium' ? .35 : .5;
           // 原版打法：刀片半徑 375，要主動貼近怪群（約 250），但別讓怪碰到車身（90）
           let nx = 0, ny = 0, nd = 1e9, ne = null, fx = 0, fy = 0;
-          for (const e of EN) { const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy); const keep = e.elite ? (e.kn.length ? 520 : 200) : 230; if (d < nd) { nd = d; ne = e; } if (d < keep) { const w = (keep - d) / keep; fx -= dx / (d || 1) * w * 2.5; fy -= dy / (d || 1) * w * 2.5; } }
+          for (const e of EN) { const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy); const tot = e.kn.length + (e.kres || 0), keep = tot ? (tot > bladeTotal() * 1.1 ? 620 : 200) : e.elite ? 200 : 230; if (d < nd) { nd = d; ne = e; } if (d < keep) { const w = (keep - d) / keep; fx -= dx / (d || 1) * w * 2.5; fy -= dy / (d || 1) * w * 2.5; } }
           let best = null, bd = 1e12;
           for (const b of BOXES) { const d = (b.x - P.x) ** 2 + (b.y - P.y) ** 2; if (d < bd) { bd = d; best = b; } }
-          if (!best) for (const p of PK) { if (p.k === 8 || p.k > 11) continue; const d = (p.x - P.x) ** 2 + (p.y - P.y) ** 2; if (d < bd && d < 700 * 700) { bd = d; best = p; } }
+          if (!best) for (const p of PK) { if (p.k > 11) continue; const d = (p.x - P.x) ** 2 + (p.y - P.y) ** 2; if (d < bd && d < (p.k === 8 || p.spd ? 1600 * 1600 : 700 * 700)) { bd = d; best = p; } }
           let gx = 0, gy = 0;
           if (best) { const l = Math.sqrt(bd) || 1; gx = (best.x - P.x) / l; gy = (best.y - P.y) / l; }
           else if (ne && nd > 260) { gx = (ne.x - P.x) / nd; gy = (ne.y - P.y) / nd; }

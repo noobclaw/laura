@@ -134,7 +134,7 @@ const CHUNK = new IM((() => { const m = new MB(); m.mat([1, 1, 1], .4).rbox(3, 3
 const SKIN = { weed: 'm_weed', puff: 'm_puff', gnome: 'm_gnome', brute: 'm_trap', thorn: 'thorn', spitter: 'spitter' };
 
 // ---------- 地面：程式生成草地 + 割草紀錄貼圖 ----------
-const MOWN = 336, MOWS = 2688; // v2：512×512 格覆蓋 4608 畫面單位（= 一塊草坪 12288 原版單位），四方循環，和覆蓋率同一塊地
+const MOWN = 384, MOWS = 3840; // v2：512×512 格覆蓋 4608 畫面單位（= 一塊草坪 12288 原版單位），四方循環，和覆蓋率同一塊地
 const mowData = new Uint8Array(MOWN * MOWN), mowTex = new THREE.DataTexture(mowData, MOWN, MOWN, THREE.RedFormat, THREE.UnsignedByteType);
 mowTex.wrapS = mowTex.wrapT = THREE.RepeatWrapping; mowTex.magFilter = mowTex.minFilter = THREE.LinearFilter; mowTex.needsUpdate = true;
 let mowDirty = false, regrowT = 0;
@@ -403,7 +403,7 @@ function drawEnemy(e, t, dying) {
   if (gold) tint = [1.6, 1.25, .45];
   if (e.trait) tint = e.trait === 'pois' ? [.5, 1.9, .4] : e.trait === 'boom' ? [2.2, .5, .3] : [2, 1.8, .4];
   if (e.mini || e.capt) tint = e.et.c; else if (e.rank === 2) tint = [1.5, 1.15, .75];
-  if (e.boss) { MD.crown.add(x, e.vs * ({ b0: 92, b1: 68, b2: 70, b3: 114, b4: 92, b5: 94, b6: 80, b7: 92 }[e.bmesh] || 90) + 10 + Math.sin(t * 3) * 4, -y, t * 1.5, e.vs * .55); tint = e.ch === 1 || e.ch === 3 ? [2.2, .5, .4] : e.btint; HALO.flat(x, 2, -y, e.r * U * 2.6, t, .35, .07, .05); LT(x, y, 80, 420, 0xff5040, 1.6); }
+  if (e.boss) { MD.crown.add(x, e.vs * ({ b0: 92, b1: 68, b2: 70, b3: 114, b4: 92, b5: 94, b6: 80, b7: 92 }[e.bmesh] || 90) + 10 + Math.sin(t * 3) * 4, -y, t * 1.5, e.vs * .55); tint = e.ch === 1 || e.ch === 3 ? [2.2, .5, .4] : e.btint; { const R2 = e.koff2 ? (e.koff2 + e.klen2 / 2) * U : e.r * U * 2, pu = 1 + Math.sin(t * 4) * .06; HALO.flat(x, 2, -y, R2 * 2.3 * pu, t, .16, .02, .02); RINGG.flat(x, 3, -y, R2 * 2.05, t * .6, .7, .1, .08); RINGG.flat(x, 3.5, -y, R2 * 1.2, -t * .9, .5, .18, .06); if (e.ph2) RINGG.flat(x, 4, -y, R2 * 2.3 * pu, t * 1.4, .8, .3, .1); LT(x, y, 90, 700, 0xff4030, 1.2); if (e.beamT > 0) { const warn = e.beamT >= 3; for (let i = 1; i <= 22; i++) { const bx = x + Math.cos(e.beamA) * i * 68 * U, by = y + Math.sin(e.beamA) * i * 68 * U; if (warn) HALO.flat(bx, 6, -by, 30, 0, .5, .1, .1); else { HALO.flat(bx, 8, -by, 60, 0, .8, .15, .1); STARG.flat(bx, 9, -by, 44, t * 9 + i, 1, .45, .2); } } } } }
   if (e.burn > 0 && !dying) { tint = [2.2, .7, .15]; burst(PSY.rise, x + rnd(-8, 8), 16, -y, 1, Math.random() < .5 ? [1, .4, .05] : [1, .8, .2]); if (Math.random() < .1) burst(PSY.smoke, x, 34, -y, 1, [.2, .18, .18]); HALO.flat(x, 2, -y, rr * 4.5, t * 4, .7, .25, .03); }
   if (e.frz > 0) { e.frz -= .016; tint = [.5, 1.2, 1.9]; } else if (e.stun > 0) { const b = tint || [1, 1, 1]; tint = [b[0] * .6 + .7, b[1] * .6 + .6, b[2] * .6 + .15]; }
   let fl = e.flash > 0 ? e.flash : 0;
@@ -417,7 +417,7 @@ function drawEnemy(e, t, dying) {
   if (gold && !e.boss) { HALO.flat(x, 1.5, -y, rr * 4, t, .9, .7, .25); LT(x, y, 40, 260, 0xffc84a, 1.6); }
   if (e.elite || e.mini) HALO.flat(x, 1.5, -y, rr * 5.5, t, ...(e.mini ? [.9, .5, .1] : e.kn.length ? [.6, .25, .8] : [.9, .2, .1]));
   if (e.kn.length) { const B = EBLADE[e.kb] || EBLADE.thorn, spin = e.spinT > 0, off = (e.koff || OCOL.eknife.off) * (spin && !e.elite ? 1.6 : 1), len = e.klen || OCOL.eknife.len, hero = B.m !== 'eblade', r0 = hero ? 0 : (off - len / 2) * U, ks = hero ? (off + len / 2) * U / 170 : len / OCOL.eknife.len;
-    for (const q of e.kn) { const a = (q.a + e.ka) * Math.PI / 180; MD[B.m].add(x + Math.cos(a) * r0, e.boss ? 40 : 22, -(y + Math.sin(a) * r0), a, ks * (spin ? 1.2 : 1), q.used > 0 || spin ? .45 : e.kcd > 0 ? .25 : 0, 1, hero ? 1.5 : 1, 1, 0, 0, B.m === 'eblade' && e.et ? e.et.c : null); }
+    for (const q of e.kn) { const a = (q.ring ? q.a - e.ka * .7 : q.a + e.ka) * Math.PI / 180, kq = q.ring ? (e.koff2 + e.klen2 / 2) * U / 170 : ks; if (q.ring) GlowIM_ring(x, y, a, e, t); MD[B.m].add(x + Math.cos(a) * r0, e.boss ? (q.ring ? 30 : 46) : 22, -(y + Math.sin(a) * r0), a, kq * (spin ? 1.2 : 1), spin ? .3 : e.kcd > .1 ? .2 : 0, 1, hero ? 1.5 : 1, 1, 0, 0, B.m === 'eblade' && e.et ? e.et.c : e.boss ? [.5, .32, .34] : null); }
     if (e.elite) LT(x, y, 50, 260, 0xb05cff, 1.2); }
 }
 function drawEnemies(t) {
@@ -481,7 +481,7 @@ function drawWeapons(t) {
   // 首領祭壇：光柱加光圈
   if (V2.altar) { const x = V2.altar.x * U, y = V2.altar.y * U, pu = .7 + .3 * Math.sin(t * 5); _m.compose(_v.set(x, 300, -y), _q.identity(), _s3.set(26, 600, 26)); PILLAR.set(_m, .9 * pu, .15 * pu, .1 * pu); RINGG.flat(x, 3, -y, 170 + 20 * Math.sin(t * 4), 0, 1.2, .25, .15); HALO.flat(x, 2, -y, 260, t, .6, .12, .08); STARG.flat(x, 60, -y, 120, t * 2, 1.4, .4, .3); LT(x, y, 80, 600, 0xff4030, 3); if (Math.random() < .4) burst(PSY.rise, x + rnd(-40, 40), 4, -y + rnd(-40, 40), 1, [1, .3, .2]); }
   // 敵人的子彈、跳砸落點
-  for (const s of V2.shots) { const x = s.x * U, y = s.y * U; if (s.slow) { HALO.flat(x, 18, -y, 34, t * 9, .3, .8, 1.8); STARG.flat(x, 18, -y, 46, t * 6, .5, .9, 1.6); } else { HALO.flat(x, 18, -y, 34, t * 9, 1.6, .25, .2); STARG.flat(x, 18, -y, 46, t * 6, 1.4, .5, .3); } }
+  for (const s of V2.shots) { const x = s.x * U, y = s.y * U; if (s.bl) { MD.blade4.add(x, 20, -y, t * 14 + s.x, .45, .2); HALO.flat(x, 18, -y, 40, 0, 1.6, .9, .2); } else if (s.slow) { HALO.flat(x, 18, -y, 34, t * 9, .3, .8, 1.8); STARG.flat(x, 18, -y, 46, t * 6, .5, .9, 1.6); } else { HALO.flat(x, 18, -y, 34, t * 9, 1.6, .25, .2); STARG.flat(x, 18, -y, 46, t * 6, 1.4, .5, .3); } }
   for (const p of V2.pools || []) { const x = p.x * U, y = p.y * U, k = Math.min(1, (p.t0 - p.t) / .6) * Math.min(1, p.t / .5), R = p.r * U * 2; HALO.flat(x, 2.5, -y, R * 1.1, t * .3, .12 * k, .5 * k, .08 * k); RINGG.flat(x, 3, -y, R * k, t * .5, .35, 1.3, .25); if (Math.random() < .2) burst(PSY.rise, x + rnd(-p.r, p.r) * U * .7, 6, -y + rnd(-p.r, p.r) * U * .7, 1, [.4, 1, .25]); }
   if (V2.slowT > 0) HALO.flat(P.x * U, 3, -P.y * U, 110, t * 2, .15, .7, .15);
   for (const s of V2.slams) { const x = s.x * U, y = s.y * U, k = 1 - s.t / s.t0; RINGG.flat(x, 3, -y, s.r * U * 2, 0, 1.4, .2, .15); RINGG.flat(x, 3, -y, s.r * U * 2 * k, 0, 1.6, .5, .2); HALO.flat(x, 2, -y, s.r * U * 2 * k, 0, .5 * k, .08, .05); }
@@ -531,6 +531,7 @@ function drawPickups(t) {
     if (Math.abs(p.x - G.cam[0]) > vx || Math.abs(p.y - G.cam[1]) > vy) continue;
     const x = p.x * U, y = p.y * U, k = Math.min(1, p.t / .5), hop = p.act ? 0 : Math.sin(k * Math.PI) * 34;
     const m = MD[DTM[p.k]]; const sc = p.k === 3 ? 1.4 : p.k === 2 ? 1.1 : p.k === 1 ? .8 : p.k === 6 ? .9 : 1.1;
+    if (p.spd) { const bob = Math.sin(t * 4 + p.x) * 4; HALO.flat(x, 20 + bob, -y, 80, 0, .1, .5, .7); RINGG.flat(x, 22 + bob, -y, 64, t * 3, .3, 1.2, 1.8); STARG.flat(x, 24 + bob, -y, 44, t * 2, 1.6, 1.6, .5); continue; }
     if (p.k === 8 && p.bub) { const B = EBLADE[p.eb] || EBLADE.thorn, bc = { rust: [1, .6, .3], bone: [1, 1, .85], thorn: [.8, .4, 1], ember: [1, .5, .15], ice: [.5, .9, 1], venom: [.5, 1, .35], obs: [.8, .4, 1] }[p.eb] || [.5, 1, .6], bob = Math.sin(t * 3 + p.x) * 4, R = 44 + Math.min(20, (p.bn || 1) * 3) + Math.sin(t * 5 + p.y) * 2;
       MD[B.m].add(x - 16, 18 + hop + bob, -y, t * 1.2 + p.x, .42, .1); HALO.flat(x, 24 + hop + bob, -y, R * 2.1, 0, bc[0] * .22, bc[1] * .22, bc[2] * .22); RINGG.flat(x, 26 + hop + bob, -y, R * 2, 0, bc[0] * .55 + .1, bc[1] * .55 + .1, bc[2] * .55 + .1); STARG.flat(x - R * .38, 30 + hop + bob, -y - R * .38, 12, .6, .7, .7, .7); continue; }
     if (p.k === 8) { if (!p.el) p.el = 1 + Math.floor(Math.random() * 3); const E = BLADE_EL[p.el], c = E[2]; MD['blade' + [0, 3, 6, 2][p.el]].add(x, 12 + hop + Math.sin(t * 4 + p.x) * 3, -y, t * 3 + p.x, .5, .2, 1, 1.5, 1, 0, 0, p.el === 3 ? null : c); HALO.flat(x, 1.5, -y, 70, t * 2, c[0] * .35, c[1] * .35, c[2] * .35); STARG.flat(x, 30, -y, 26 + 10 * Math.sin(t * 6 + p.x), t, c[0] * .6, c[1] * .6, c[2] * .6); continue; }
@@ -563,12 +564,14 @@ function miniMap(cw, ch) { const S = 96, x0 = 10, y0 = 198, N = 64, now = perfor
   const c01 = v => Math.max(0, Math.min(1, v)), mp = (x, y) => [x0 + c01((x + COVS / 2) / COVS) * S, y0 + (1 - c01((y + COVS / 2) / COVS)) * S];
   C2.save(); C2.imageSmoothingEnabled = false; C2.fillStyle = '#0a0f1e'; C2.beginPath(); C2.roundRect(x0 - 4, y0 - 4, S + 8, S + 24, 8); C2.fill(); C2.drawImage(MMC, x0, y0, S, S);
   let n = 0; for (const e of EN) { if (!e.alive) continue; const big = e.boss || e.mini || e.elite || e.capt; if (!big && (n++ % 3)) continue; const [mx, my] = mp(e.x, e.y), s = e.boss ? 8 : e.mini ? 6 : e.elite || e.capt ? 4 : 2; C2.fillStyle = e.boss ? '#ff1030' : e.mini ? '#ff9a1a' : e.elite ? '#c78bff' : e.capt ? '#ff5ac0' : '#e05050'; C2.fillRect(mx - s / 2, my - s / 2, s, s); }
+  C2.fillStyle = '#ffe36a'; for (const p of PK) if (p.spd) { const [mx, my] = mp(p.x, p.y); C2.fillRect(mx - 1.5, my - 1.5, 3, 3); }
   C2.fillStyle = '#6ff0ff'; for (const p of PK) if (p.k === 8) { const [mx, my] = mp(p.x, p.y); C2.fillRect(mx - 1.5, my - 1.5, 3, 3); }
   if (V2.altar && !V2.boss) { const [mx, my] = mp(V2.altar.x, V2.altar.y), b = 5 + Math.sin(now * 8) * 2; C2.fillStyle = '#ffd24a'; C2.strokeStyle = '#ff2030'; C2.lineWidth = 2; C2.beginPath(); C2.moveTo(mx, my - b); C2.lineTo(mx + b, my); C2.lineTo(mx, my + b); C2.lineTo(mx - b, my); C2.closePath(); C2.fill(); C2.stroke(); }
   { const [mx, my] = mp(P.x, P.y); C2.fillStyle = '#ffffff'; C2.strokeStyle = '#1557ff'; C2.lineWidth = 2; C2.beginPath(); C2.arc(mx, my, 4, 0, 6.2832); C2.fill(); C2.stroke(); }
   C2.strokeStyle = 'rgba(255,255,255,.75)'; C2.lineWidth = 1.5; C2.strokeRect(x0, y0, S, S);
-  const c = coverage(), txt = V2.boss ? '首領戰' : V2.altar ? '◆ 首領在這' : c < MINI_COV ? `割到 25% 出小首領` : `割到 50% 出首領`; C2.font = '900 10px "Noto Sans TC", sans-serif'; C2.textAlign = 'center'; C2.textBaseline = 'middle'; C2.fillStyle = V2.altar ? '#ffd24a' : '#cfe0ff'; C2.fillText(txt, x0 + S / 2, y0 + S + 10);
+  const c = coverage(), txt = V2.boss ? '首領戰' : V2.altar ? '◆ 首領在這' : c < MINI_COV ? `割到 ${Math.round(MINI_COV * 100)}% 出小首領` : `割到 ${Math.round(STAGE_COV * 100)}% 出首領`; C2.font = '900 10px "Noto Sans TC", sans-serif'; C2.textAlign = 'center'; C2.textBaseline = 'middle'; C2.fillStyle = V2.altar ? '#ffd24a' : '#cfe0ff'; C2.fillText(txt, x0 + S / 2, y0 + S + 10);
   C2.restore(); }
+function GlowIM_ring(x, y, a, e, t) { const R = (e.koff2 + e.klen2 / 2) * U; STARG.flat(x + Math.cos(a) * R, 34, -(y + Math.sin(a) * R), 34, t * 3, .7, .15, .1); }
 function draw2D() {
   const cw = innerWidth, ch = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2), cv = C2.canvas;
   if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }

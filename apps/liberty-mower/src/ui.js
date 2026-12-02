@@ -10,14 +10,18 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && G.s
 const STICK = { on: false, id: -1, ox: 0, oy: 0, x: 0, y: 0 }, stickEl = $('#stick'), knob = stickEl.querySelector('i');
 const glc = $('#gl');
 glc.addEventListener('pointerdown', e => { if (G.state !== 'play') return; STICK.on = true; STICK.id = e.pointerId; STICK.ox = e.clientX; STICK.oy = e.clientY; STICK.x = STICK.y = 0; stickEl.style.display = 'block'; stickEl.style.left = e.clientX + 'px'; stickEl.style.top = e.clientY + 'px'; knob.style.transform = ''; try { glc.setPointerCapture(e.pointerId); } catch (_) { } AU.init(); });
-glc.addEventListener('pointermove', e => { if (!STICK.on || e.pointerId !== STICK.id) return; let dx = e.clientX - STICK.ox, dy = e.clientY - STICK.oy; const l = Math.hypot(dx, dy), m = 50; if (l > m) { dx *= m / l; dy *= m / l; } STICK.x = dx / m; STICK.y = -dy / m; knob.style.transform = `translate(${dx}px,${dy}px)`; });
-const endStick = e => { if (e.pointerId !== STICK.id) return; STICK.on = false; STICK.x = STICK.y = 0; stickEl.style.display = 'none'; };
-glc.addEventListener('pointerup', endStick); glc.addEventListener('pointercancel', endStick);
+glc.addEventListener('pointermove', e => { if (!STICK.on || e.pointerId !== STICK.id) return; if (e.pointerType === 'mouse' && e.buttons === 0) { dropStick(); return; } let dx = e.clientX - STICK.ox, dy = e.clientY - STICK.oy; const l = Math.hypot(dx, dy), m = 50; if (l > m) { dx *= m / l; dy *= m / l; } STICK.x = dx / m; STICK.y = -dy / m; knob.style.transform = `translate(${dx}px,${dy}px)`; });
+const dropStick = () => { STICK.on = false; STICK.id = -1; STICK.x = STICK.y = 0; stickEl.style.display = 'none'; };
+const endStick = e => { if (e.pointerId !== STICK.id) return; dropStick(); };
+for (const ev of ['pointerup', 'pointercancel']) { glc.addEventListener(ev, endStick); addEventListener(ev, endStick, true); }
+glc.addEventListener('lostpointercapture', endStick);
+addEventListener('keydown', e => { if (e.key === 'Meta' || e.key === 'Alt' || e.key === 'Control') KEYS.clear(); }); addEventListener('keyup', e => { if (e.key === 'Meta' || e.key === 'Alt' || e.key === 'Control') KEYS.clear(); }); // Mac 按住 ⌘ 時其他鍵收不到放開事件
 function readInput() {
   let ix = 0, iy = 0;
   if (KEYS.has('KeyA') || KEYS.has('ArrowLeft')) ix -= 1; if (KEYS.has('KeyD') || KEYS.has('ArrowRight')) ix += 1;
   if (KEYS.has('KeyW') || KEYS.has('ArrowUp')) iy += 1; if (KEYS.has('KeyS') || KEYS.has('ArrowDown')) iy -= 1;
-  if (STICK.on && Math.hypot(STICK.x, STICK.y) > .15) { ix = STICK.x; iy = STICK.y; }
+  if (STICK.on && G.state !== 'play') dropStick(); // 升級、開箱等畫面跳出來時放開搖桿，不然回來會一直往同一邊走
+  if (STICK.on && !ix && !iy && Math.hypot(STICK.x, STICK.y) > .15) { ix = STICK.x; iy = STICK.y; } // 有按鍵盤就以鍵盤為準
   INPUT.x = ix; INPUT.y = iy;
 }
 function doHonk() { if (honk()) { animate('#horn', { scale: [{ to: .8, duration: 70 }, { to: 1.18, duration: 130, ease: 'outBack(3)' }, { to: 1, duration: 260, ease: 'outElastic(1,.5)' }] }); if (navigator.vibrate) try { navigator.vibrate(40); } catch (_) { } } }
