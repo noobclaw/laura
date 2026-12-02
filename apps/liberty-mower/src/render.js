@@ -313,9 +313,14 @@ function applyTheme(dt) { const T = theme(), k = 1 - Math.exp(-2.2 * dt); UNI.uB
   hemi.color.lerp(_tc.set(T.sky), k); hemi.groundColor.lerp(_tc.set(T.gnd), k); moon.color.lerp(_tc.set(T.sun), k); moon.intensity += (T.sunI - moon.intensity) * k; scene.fog.color.lerp(_tc.set(T.fog), k); scene.background.lerp(_tc.set(T.bg), k);
   GRASS.mesh.material.color.lerp(_tc.setRGB(T.tuft[0], T.tuft[1], T.tuft[2]), k);
   if (theme().base === THEME[3] && G.state === 'play' && P && !LITE()) for (let i = 0; i < 2; i++) burst(PSY.coin, P.x * U + rnd(-420, 420), 120 + Math.random() * 200, -P.y * U + rnd(-520, 420), 1, [1, 1, 1]); }
-let slowT = 0;
+// v2.18：解析度自動調整。以前只要有 3 秒低於 30 幀（開場編譯、iPhone 低耗電模式固定 30 幀都算）就整局降到 1.5 倍，3 倍螢幕上看起來很糊。
+// 現在：預設用螢幕原生倍數（最高 3 倍）；開場 6 秒不算；平均低於 24 幀持續 4 秒才降一階；降到底還慢才精簡特效；夠快 25 秒會升回去
+let slowT = 0, fastT = 0, RSI = 0, rsUps = 0, playT = 0, ft = 1 / 60; const RS = [1, .85, .7, .58];
 export function updVisual(dt) {
-  if (G.state === 'play' && !window.AUTOLITE) { slowT = dt > 1 / 30 ? slowT + dt : Math.max(0, slowT - dt * 2); if (slowT > 3) { window.AUTOLITE = true; try { resize(); } catch (e) { } } }
+  if (G.state === 'play' && !window.__PR) { playT += dt; ft += (dt - ft) * .05;
+    if (playT > 6) { slowT = ft > 1 / 24 ? slowT + dt : Math.max(0, slowT - dt); fastT = ft < 1 / 50 ? fastT + dt : 0;
+      if (slowT > 4) { slowT = 0; fastT = 0; if (RSI < RS.length - 1) { RSI++; try { resize(); } catch (e) { } } else window.AUTOLITE = true; }
+      else if (fastT > 25 && RSI > 0 && rsUps < 2) { RSI--; rsUps++; fastT = 0; try { resize(); } catch (e) { } } } }
   applyTheme(dt);
   if (G.flash[3] > 0) G.flash[3] = Math.max(0, G.flash[3] - dt * 2.5);
   G.trauma = Math.max(0, Math.min(.7, G.trauma) - dt * 2.2); zoomPunch *= Math.exp(-6 * dt); chromaK = Math.max(0, chromaK - dt * 3);
@@ -660,8 +665,9 @@ export function renderFrame(t, dt) { if (ctxLost) return;
   if (shareCb) { const f = shareCb; shareCb = null; f(renderer.domElement); }
   draw2D();
 }
-// 解析度：高清時手機用 2 倍（iPhone 螢幕是 3 倍，1.5 倍再放大會糊）；掉幀自動降特效時最低也留 1.5 倍
-export function pixelRatio() { const d = devicePixelRatio || 1, eco = STORE.q === 'eco', lite = LITE(); return window.__PR || Math.min(d, eco ? 1.25 : MOBILE ? (lite ? 1.5 : 2) : (lite ? 1.25 : 2)); }
+// 解析度：高清 = 螢幕原生倍數（手機最高 3 倍，電腦最高 2 倍）；標準 = 2 倍；省電 = 1.25 倍。再乘上自動調整的階數
+export function pixelRatio() { const d = devicePixelRatio || 1, q = STORE.q; return window.__PR || Math.max(1, Math.min(d, q === 'eco' ? 1.25 : q === 'std' ? 2 : MOBILE ? 3 : 2) * RS[RSI]); }
+export function renderInfo() { return { w: renderer.domElement.width, h: renderer.domElement.height, pr: +pixelRatio().toFixed(2), dpr: devicePixelRatio || 1, step: RSI, lite: !!window.AUTOLITE }; }
 let SAFE = { l: 0, r: 0, t: 0, b: 0 };
 function readSafe() { try { let p = document.getElementById('safeProbe'); if (!p) { p = document.createElement('div'); p.id = 'safeProbe'; p.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) var(--sr,env(safe-area-inset-right)) env(safe-area-inset-bottom) var(--sl,env(safe-area-inset-left))'; document.body.appendChild(p); } const c = getComputedStyle(p); SAFE = { t: parseFloat(c.paddingTop) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0 }; } catch (e) { } }
 export function resize() { readSafe(); renderer.setPixelRatio(pixelRatio()); renderer.setSize(innerWidth, innerHeight, false); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); try { updateView(); } catch (e) { } }
