@@ -2055,7 +2055,7 @@ function bossTick(dt) {
   if (V2.warn > 0) { V2.warn -= dt; if (V2.warn <= 0) bossSpawn(bossOf(st)); }
   // 有刀的敵人：刀變少時有機率掉一把給玩家；精英和小首領會放招
   for (const e of EN) { if (!e.alive) continue;
-    if (e._kn !== undefined) { const tot = e.kn.length + (e.kres || 0); if (tot < e._kn) { e._kn = tot; if (Math.random() < (e.elite || e.mini ? .12 : 0)) { dropItem(e.x, e.y, DT.Weapon); if (e.et && e.et.el) PK[PK.length - 1].el = e.et.el; } } }
+    if (e._kn !== undefined) { const tot = e.kn.length + (e.kres || 0); if (tot < e._kn) { e._kn = tot; if (Math.random() < (e.elite || e.mini ? .015 : 0)) { dropItem(e.x, e.y, DT.Weapon); if (e.et && e.et.el) PK[PK.length - 1].el = e.et.el; } } }
     if (!e.elite && !e.mini && !e.capt) continue; if (!e.et) continue;
     if (e.elite && e.spinT > 0) { e.spinT -= dt; e.ka += dt * 420; }
     if (!e.vis || e.ag === false) continue; const sk = e.mini || e.capt ? e.et.sk[(e.skI || 0) % e.et.sk.length] : e.et.skill; if (!sk) continue;
