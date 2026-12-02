@@ -3,7 +3,7 @@ import { animate, stagger, createTimeline } from 'animejs';
 import { renderFrame, updVisual, initPhysics, resize as doResize, resetVisual, requestShot, updateView, onHitFx, warm } from './render.js';
 window.HITFX = onHitFx;
 const KEYS = new Set();
-addEventListener('keydown', e => { KEYS.add(e.code); if (e.code === 'Space') { e.preventDefault(); doHonk(); } if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') { e.preventDefault(); doBlink(); } if (e.code === 'Escape' || e.code === 'KeyP') { G.state === 'play' ? pauseGame() : G.state === 'pause' && resumeGame(); } });
+addEventListener('keydown', e => { KEYS.add(e.code); if (e.code === 'Space') { e.preventDefault(); doHonk(); } if (e.code === 'KeyQ') doSkill(0); if (e.code === 'KeyR') doSkill(1); if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') { e.preventDefault(); doBlink(); } if (e.code === 'Escape' || e.code === 'KeyP') { G.state === 'play' ? pauseGame() : G.state === 'pause' && resumeGame(); } });
 addEventListener('keyup', e => KEYS.delete(e.code));
 addEventListener('blur', () => { KEYS.clear(); if (G.state === 'play') pauseGame(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'play') pauseGame(); });
@@ -21,6 +21,8 @@ function readInput() {
   INPUT.x = ix; INPUT.y = iy;
 }
 function doHonk() { if (honk()) { animate('#horn', { scale: [{ to: .8, duration: 70 }, { to: 1.18, duration: 130, ease: 'outBack(3)' }, { to: 1, duration: 260, ease: 'outElastic(1,.5)' }] }); if (navigator.vibrate) try { navigator.vibrate(40); } catch (_) { } } }
+function doSkill(i) { if (heroSkill(i)) { AU.S.evolve(); const id = i ? '#sk3' : '#sk2'; animate(id, { scale: [{ to: .8, duration: 60 }, { to: 1.2, duration: 130, ease: 'outBack(3)' }, { to: 1, duration: 220 }] }); } }
+['#sk2', '#sk3'].forEach((id, i) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AU.init(); doSkill(i); }));
 function doBlink() { if (blink()) { AU.S.streak(1); animate('#blink', { scale: [{ to: .8, duration: 60 }, { to: 1.15, duration: 120, ease: 'outBack(3)' }, { to: 1, duration: 200 }] }); } }
 $('#blink').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AU.init(); doBlink(); });
 $('#horn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AU.init(); doHonk(); });
@@ -49,7 +51,7 @@ function renderGarage() {
 function renderHeroes() {
   const own = STORE.heroes || [0], cur = HERO.indexOf(hero());
   $('#heroCoin').textContent = STORE.coins || 0;
-  $('#heroList').innerHTML = HERO.map((h, i) => { const o = own.includes(i); return `<button class="hc${cur === i ? ' on' : ''}" data-i="${i}"><div class="hh"><b>${h.n}</b><span>${cur === i ? '使用中' : o || !h.price ? '選他' : ICON.coin + h.price}</span></div><p>${h.d}</p><p class="hk">喇叭：${h.horn}</p>${h.perks.map(p => `<p class="hpk">局內 ${p[0]} 級 → ${p[1]}</p>`).join('')}</button>`; }).join('');
+  $('#heroList').innerHTML = HERO.map((h, i) => { const o = own.includes(i); return `<button class="hc${cur === i ? ' on' : ''}" data-i="${i}"><div class="hh"><b>${h.n}</b><span>${cur === i ? '使用中' : o || !h.price ? '選他' : ICON.coin + h.price}</span></div><p>${h.d}</p><p class="hk">技能 1「${HSK[h.id].s1}」：${h.horn}</p>${HSK[h.id].sk.map((k, j) => `<p class="hk">技能 ${j + 2}「${k.n}」：${k.d}（冷卻 ${k.cd} 秒）</p>`).join('')}${h.perks.map(p => `<p class="hpk">局內 ${p[0]} 級 → ${p[1]}</p>`).join('')}</button>`; }).join('');
   $('#heroList').querySelectorAll('.hc').forEach(b => b.onclick = () => { const i = +b.dataset.i, ok = heroBuy(i); ok ? AU.S.level() : AU.S.hurt(); $('#heroMsg').textContent = ok ? `現在用「${HERO[i].n}」` : `金幣不夠，還差 ${HERO[i].price - (STORE.coins || 0)}`; renderHeroes(); });
   $('#mowList').innerHTML = [{ k: 'h_' + hero().id, n: hero().n + '（英雄等級）', d: '生命 +4%、傷害 +3%' }].concat(MOW).map(m => { const lv = mowLv(m.k), mx = lv >= MOW_MAX; return `<button class="shi${mx ? ' had' : (STORE.coins || 0) < mowCost(m.k) ? ' no' : ''}" data-k="${m.k}"><div><b>${m.n} Lv ${lv}/${MOW_MAX}</b><p>每級${m.d}</p></div><span>${mx ? '滿級' : ICON.coin + mowCost(m.k)}</span></button>`; }).join('');
   $('#mowList').querySelectorAll('.shi').forEach(b => b.onclick = () => { const k = b.dataset.k, ok = mowBuy(k); ok ? AU.S.chest() : AU.S.hurt(); $('#heroMsg').textContent = ok ? '升級了' : mowLv(k) >= MOW_MAX ? '已經滿級' : `金幣不夠，還差 ${mowCost(k) - (STORE.coins || 0)}`; renderHeroes(); });
@@ -96,7 +98,7 @@ $('#btnMenu').onclick = () => toTitle();
 function toTitle() { G.state = 'title'; ['#hud', '#horn', '#sos', '#heroov', '#flee', '#bosswarn', '#bossbar', '#shopov', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#title', true); refreshTitle(); AU.music(false); }
 function startRun() {
   AU.init(); AU.music(true);
-  ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); show('#blink', true); uiTier = 0; uiCov = -1; uiTemper = 0; uiBT = -1; uiPN = 0; uiWarn = false; uiBoss = false; uiBK = 0; uiUlt = 0; uiSosN = 0; uiPerk = 0; uiStage = 0; uiLoot = 0; uiSay = 0; uiSU = 0; show('#flee', false); show('#bosswarn', false); show('#bossbar', false);
+  ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); show('#blink', true); show('#sk2', true); show('#sk3', true); uiTier = 0; uiCov = -1; uiTemper = 0; uiBT = -1; uiPN = 0; uiWarn = false; uiBoss = false; uiBK = 0; uiUlt = 0; uiSosN = 0; uiPerk = 0; uiStage = 0; uiLoot = 0; uiSay = 0; uiSU = 0; show('#flee', false); show('#bosswarn', false); show('#bossbar', false);
   $('#covS2').style.left = STAR_COV[0] * 100 + '%'; $('#covS3').style.left = STAR_COV[1] * 100 + '%';
   resetVisual();
   hudLv = 0; hudCoin = -1; newRun(); G.state = 'play'; G.won = false; G.cam = [P.x, P.y]; updateView(); slotsDirty = true;
@@ -127,7 +129,7 @@ function renderSlots(el) {
   if (P.sk.has(201)) { h += `<div class="btier" style="--c:${BLADE_TIER[bladeTier()][2]}">${BLADE_TIER[bladeTier()][0]}${V2.temper ? ' +' + V2.temper * 10 + '%' : ''}${V2.temper < 10 ? ` · ${V2.pickN}/${temperNeed()}` : ''}</div>`; }
   for (const id of P.pas) h += `<div class="slot">${ICON[OSK[id].ic]}<b>${skillLv(id)}</b></div>`; el.innerHTML = h;
 }
-let uiLoot = 0, uiBl = '', uiSlow = false; let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0, uiSos = false, uiSosC = false, uiUlt = 0, uiSosN = 0, uiPerk = 0, uiStage = 0, uiSay = 0, uiSU = 0;
+let uiHero = '', uiLoot = 0, uiBl = '', uiSlow = false; let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0, uiSos = false, uiSosC = false, uiUlt = 0, uiSosN = 0, uiPerk = 0, uiStage = 0, uiSay = 0, uiSU = 0;
 function hud() {
   if (!P) return;
   const k = `${Math.floor(G.t)}|${P.coins}|${P.pellets}|${P.lv}|${Math.round(P.exp / P.need * 200)}`;
@@ -153,6 +155,8 @@ function hud() {
   if ((V2.perkN2 || 0) !== uiPerk) { if (V2.perkN2 > uiPerk) callout(V2.hero.n + ' 升級！', 4, V2.perkTxt); uiPerk = V2.perkN2 || 0; }
   if (V2.ultN !== uiUlt) { if (V2.ultN > uiUlt) { const X = BLADE_X[V2.ultT].ult; callout(X[0] + '！', 3, X[1]); } uiUlt = V2.ultN; }
   if ((V2.stageUp || 0) !== uiSU) { if (V2.stageUp > uiSU) { const nb = bossOf(stageNo()); callout(stageTitle(), 4, stageDef().s + (stageDef().mod ? `【${MODN[stageDef().mod]}】` : '')); AU.S.streak(2); } uiSU = V2.stageUp || 0; }
+  if (V2.hero && V2.hero.id !== uiHero) { uiHero = V2.hero.id; const K = HSK[uiHero]; $('#hornTxt').textContent = K.s1; $('#sk2').querySelector('b').textContent = K.sk[0].n; $('#sk3').querySelector('b').textContent = K.sk[1].n; }
+  if (V2.skCd) ['#sk2', '#sk3'].forEach((id, i) => { const el = $(id), c = V2.skCd[i] > 0; if (c !== el.classList.contains('cd')) el.classList.toggle('cd', c); const tx = c ? Math.ceil(V2.skCd[i]) + '' : ''; if (el._t !== tx) { el._t = tx; el.querySelector('small').textContent = tx; } });
   { const bc = V2.blinkCd > 0, bb = $('#blink'); if (bc !== bb.classList.contains('cd')) bb.classList.toggle('cd', bc); const tx = bc ? Math.ceil(V2.blinkCd) + '' : ''; if (tx !== uiBl) { uiBl = tx; $('#blinkCd').textContent = tx; } if ((V2.slowT > 0) !== uiSlow) { uiSlow = V2.slowT > 0; if (uiSlow) callout('變慢了！', 1, '離開毒液，或按閃現脫身'); } }
   if ((V2.lootN || 0) !== uiLoot) { if ((V2.lootN || 0) > uiLoot) { callout('掉寶！', 3, V2.loot); AU.S.chest(); } uiLoot = V2.lootN || 0; }
   if (stageNo() !== uiStage) { if (!uiStage) callout(stageTitle(), 4, stageDef().s); uiStage = stageNo(); $('#stage').textContent = stageTitle() + (stageDef().mod ? ' · ' + MODN[stageDef().mod].split('：')[0] : ''); }
@@ -239,7 +243,7 @@ $('#btnGiveup').onclick = () => { show('#reviveov', false); reviveDecline(); sho
 function showResult() {
   AU.music(false); show('#hud', false);
   const l = G.t, s = (l >= 30 ? 2 * Math.floor(l / 60) + Math.floor(P.kills / 100) : 0) + P.pellets; // 原版結算公式
-  show('#sos', false); show('#flee', false); const R = v2Result(), sm = Math.floor(s * R.mult), cm = Math.floor(P.coins * R.mult) + R.covCoin; show('#horn', false); show('#blink', false);
+  show('#sos', false); show('#flee', false); const R = v2Result(), sm = Math.floor(s * R.mult), cm = Math.floor(P.coins * R.mult) + R.covCoin; show('#horn', false); show('#blink', false); show('#sk2', false); show('#sk3', false);
   STORE.coins = (STORE.coins || 0) + cm; STORE.stars = (STORE.stars || 0) + sm; meta().opens += sm; const stt = STORE.stats || (STORE.stats = {}); stt.bestStar = Math.max(stt.bestStar || 0, R.star);
   const st = STORE.stats || (STORE.stats = {}); if (!st.bestT || l > st.bestT) { st.bestT = l; st.bestLv = P.lv; } st.runs = (st.runs || 0) + 1; saveStore();
   G.res = { stars: s };
