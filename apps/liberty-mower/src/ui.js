@@ -58,7 +58,7 @@ function showPart() {
   PART = openPart(); if (!PART) return endParts();
   const q = PART.q, c = $('#partCard'); c.style.setProperty('--q', QUAL_C[q]);
   $('#pQ').textContent = QUAL_N[q]; $('#pN').textContent = PART_N[PART.type]; $('#pV').textContent = '+' + PART.val;
-  const d = PART.val - PART.cur; $('#pD').innerHTML = `${PART_S[PART.type]} · 現在 +${PART.cur} ${d > 0 ? `<b class="up">▲ ${d}</b>` : d < 0 ? `<b class="dn">▼ ${-d}</b>` : '（一樣）'}`;
+  const d = PART.val - PART.cur; $('#pD').innerHTML = `裝上後每一局開場<b>${PART_S[PART.type]} +${PART.val}</b><br>現在裝的是 +${PART.cur} ${d > 0 ? `<b class="up">▲ ${d}</b>` : d < 0 ? `<b class="dn">▼ ${-d}</b>` : '（一樣）'}`;
   $('#pLeft').textContent = `還有 ${meta().opens} 箱 · 拆掉可得 ${OMETA.expR[q].reduce((a, b) => a + b, 0)} 經驗`;
   $('#pEquip').className = 'big ' + (d > 0 ? 'gold' : 'blue'); $('#pScrap').className = 'big ' + (d > 0 ? 'blue' : 'gold');
   AU.S.part(q);
@@ -81,7 +81,7 @@ $('#optFx').onclick = () => { STORE.fx = STORE.fx === 'lite' ? 'full' : 'lite'; 
 $('#btnStart').onclick = () => startRun();
 $('#btnAgain').onclick = () => startRun();
 $('#btnMenu').onclick = () => toTitle();
-function toTitle() { G.state = 'title'; ['#hud', '#horn', '#bosswarn', '#bossbar', '#shopov', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#title', true); refreshTitle(); AU.music(false); }
+function toTitle() { G.state = 'title'; ['#hud', '#horn', '#sos', '#bosswarn', '#bossbar', '#shopov', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#title', true); refreshTitle(); AU.music(false); }
 function startRun() {
   AU.init(); AU.music(true);
   ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); uiTier = 0; uiCov = -1; uiTemper = 0; uiBT = -1; uiPN = 0; uiWarn = false; uiBoss = false; uiBK = 0; show('#bosswarn', false); show('#bossbar', false);
@@ -93,9 +93,19 @@ function startRun() {
   const t = [1, 1, 1, 1, 1, 1, DT.Box2, 1, 1, 1, 1, 1, 1, 1], o = t.length;
   for (let n = 0; n < o; n++) { const i = r100(400, 500), a = n * (360 / o) * r100(80, 120) * .01 * Math.PI / 180; dropItem(P.x + i * Math.cos(a), P.y + i * Math.sin(a), t[n]); }
 }
-function pauseGame() { if (G.state !== 'play') return; G.state = 'pause'; show('#pause', true); renderSlots($('#pslots')); AU.music(false); }
+function pauseGame() { if (G.state !== 'play') return; G.state = 'pause'; show('#pause', true); renderSlots($('#pslots')); renderPause(); AU.music(false); }
 function resumeGame() { if (G.state !== 'pause') return; G.state = 'play'; show('#pause', false); AU.music(true); }
-$('#pauseBtn').onclick = pauseGame; $('#btnResume').onclick = resumeGame;
+function renderPause() {
+  const g = guideData();
+  $('#pMenuCoin').textContent = P.coins;
+  $('#pMenu').innerHTML = MENU.map((it, i) => `<button class="shi${P.coins < it.price ? ' no' : ''}" data-i="${i}">${ICON[it.ic] || ''}<div><b>${it.n}</b><p>${it.d}</p></div><span>${ICON.coin}${it.price}</span></button>`).join('');
+  $('#pMenu').querySelectorAll('.shi').forEach(b => b.onclick = () => { const ok = menuBuy(+b.dataset.i); ok ? AU.S.chest() : AU.S.hurt(); slotsDirty = true; hudCoin = -1; renderSlots($('#pslots')); renderPause(); });
+  $('#pGuide').innerHTML = `<h4>刀片：${g.name}</h4>` + (g.has.length ? `<p>已有能力：${g.has.join('；')}</p>` : '<p>還沒有特殊能力。</p>') + (g.next ? `<p class="nx">下一階「${g.next[0]}」：${g.next[3]}<br>怎麼升：${g.nextBy}</p>` : '<p class="nx">已經是最高階。</p>')
+    + '<h4>武器進化（武器 5 級 + 配對被動 → 掉金色禮盒）</h4>' + g.evo.map(e => `<div class="ev${e.done ? ' done' : ''}"><b>${e.n}</b>${e.done ? ' ✔ 已進化' : ''}<br><span class="${e.hasW ? 'ok' : ''}">${e.w} ${e.hasW ? e.lv + '/5' : '未取得'}</span> ＋ <span class="${e.hasP ? 'ok' : ''}">${e.p}${e.hasP ? ' ✔' : ' 未取得'}</span><br><i>${e.d}</i></div>`).join('');
+}
+$('#pauseBtn').onclick = pauseGame;
+// 血量低時的急救鍵：直接買烤火雞
+$('#sos').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (G.state === 'play' && menuBuy(0)) { AU.S.chest(); callout('烤火雞外送！', 2, '生命回復 50%'); hudCoin = -1; } else AU.S.hurt(); }); $('#btnResume').onclick = resumeGame;
 $('#btnQuit').onclick = () => { show('#pause', false); G.won = false; G.state = 'result'; showResult(); };
 // ---------- HUD ----------
 let slotsDirty = true;
@@ -104,7 +114,7 @@ function renderSlots(el) {
   if (P.sk.has(201)) { h += `<div class="btier" style="--c:${BLADE_TIER[bladeTier()][2]}">${BLADE_TIER[bladeTier()][0]}${V2.temper ? ' +' + V2.temper * 10 + '%' : ''}${V2.temper < 10 ? ` · ${V2.pickN}/${temperNeed()}` : ''}</div>`; }
   for (const id of P.pas) h += `<div class="slot">${ICON[OSK[id].ic]}<b>${skillLv(id)}</b></div>`; el.innerHTML = h;
 }
-let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0;
+let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0, uiSos = false, uiSosC = false;
 function hud() {
   if (!P) return;
   const k = `${Math.floor(G.t)}|${P.coins}|${P.pellets}|${P.lv}|${Math.round(P.exp / P.need * 200)}`;
@@ -125,6 +135,7 @@ function hud() {
   if (V2.temper !== uiTemper) { if (V2.temper > uiTemper && bladeTier() === uiBT) { callout(`刀片淬鍊 ${V2.temper} 級`, 1, '全部刀片傷害 +10%'); AU.S.level(); } uiTemper = V2.temper; slotsDirty = true; }
   if (V2.pickN !== uiPN) { uiPN = V2.pickN; slotsDirty = true; }
   if (bladeTier() !== uiBT) { if (uiBT >= 0 && bladeTier() > uiBT) { const B = BLADE_TIER[bladeTier()]; callout(B[0] + '！', 5, B[3]); FXQ.push({ k: 'tierup' }); AU.S.evolve(); } uiBT = bladeTier(); slotsDirty = true; }
+  { const low = P.hp / P.maxHp < .4 && G.state === 'play', can = P.coins >= MENU[0].price; if (low !== uiSos || can !== uiSosC) { uiSos = low; uiSosC = can; show('#sos', low); $('#sos').classList.toggle('no', !can); } }
   // 首領：警告和血條
   if (V2.warn > 0 !== uiWarn) { uiWarn = V2.warn > 0; if (uiWarn) { $('#bwName').textContent = BOSS[V2.bossI].n; AU.S.warn(); if (navigator.vibrate) try { navigator.vibrate([80, 60, 80, 60, 200]); } catch (_) { } } show('#bosswarn', uiWarn); }
   if (!!V2.boss !== uiBoss) { uiBoss = !!V2.boss; show('#bossbar', uiBoss); if (uiBoss) { $('#bbName').textContent = V2.boss.BD.n; animate('#bossbar', { y: { from: -60, to: 0 }, opacity: { from: 0, to: 1 }, duration: 500, ease: 'outBack(2)' }); } else if (V2.bossKills > uiBK) { uiBK = V2.bossKills; callout(BOSS[V2.bossI - 1].n + ' 倒下！', 5, '籬笆倒了，禮盒掉出來了'); } }
@@ -207,7 +218,7 @@ $('#btnGiveup').onclick = () => { show('#reviveov', false); G.state = 'result'; 
 function showResult() {
   AU.music(false); show('#hud', false);
   const l = G.t, s = (l >= 30 ? 2 * Math.floor(l / 60) + Math.floor(P.kills / 100) : 0) + P.pellets; // 原版結算公式
-  const R = v2Result(), sm = Math.floor(s * R.mult), cm = Math.floor(P.coins * R.mult); show('#horn', false);
+  show('#sos', false); const R = v2Result(), sm = Math.floor(s * R.mult), cm = Math.floor(P.coins * R.mult); show('#horn', false);
   STORE.coins = (STORE.coins || 0) + cm; STORE.stars = (STORE.stars || 0) + sm; meta().opens += sm; const stt = STORE.stats || (STORE.stats = {}); stt.bestStar = Math.max(stt.bestStar || 0, R.star);
   const st = STORE.stats || (STORE.stats = {}); if (!st.bestT || l > st.bestT) { st.bestT = l; st.bestLv = P.lv; } st.runs = (st.runs || 0) + 1; saveStore();
   G.res = { stars: s };

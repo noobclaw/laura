@@ -199,6 +199,15 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .shp{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:14px;background:var(--glass);border:2px solid rgba(255,255,255,.18);font-size:12px}
 .shp i{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.5)}.shp.on{border-color:var(--gold);box-shadow:0 0 14px rgba(255,210,74,.6)}
 .shp span{display:flex;align-items:center;gap:2px;color:var(--gold);font-weight:900}.shp span svg{width:15px;height:15px}
+#pause{justify-content:flex-start;overflow:auto;background:rgba(4,6,16,.94)}
+.ph{font-size:15px;margin:16px 0 6px;color:var(--gold)}
+#pMenu{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(380px,100%)}#pMenu .shi{padding:8px}#pMenu .shi>svg{width:30px;height:30px;flex:none}#pMenu .shi b{font-size:14px}#pMenu .shi p{font-size:11px}#pMenu .shi div{flex:1}
+#pGuide{width:min(380px,100%);text-align:left;font-size:13px;line-height:1.55;background:var(--glass);border-radius:14px;padding:10px 12px;border:1px solid rgba(255,255,255,.14)}
+#pGuide h4{margin:8px 0 4px;font-size:14px;color:#7ee3ff}#pGuide h4:first-child{margin-top:0}#pGuide p{margin:2px 0}#pGuide .nx{color:#ffe9a8}
+#pGuide .ev{padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.35);margin-top:6px}#pGuide .ev b{color:var(--gold)}#pGuide .ev i{opacity:.75;font-style:normal;font-size:12px}#pGuide .ok{color:#7dff7a}#pGuide .ev.done{border:1px solid var(--gold)}
+#sos{position:fixed;left:16px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:6;width:84px;height:84px;border-radius:22px;background:linear-gradient(180deg,#fff,#ffd9de);color:#7d0a24;box-shadow:0 6px 0 #b3122f,0 0 24px rgba(255,59,78,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:1.15;animation:sosp .6s infinite alternate;touch-action:none}
+#sos svg{width:30px;height:30px}#sos small{font-size:10px;font-weight:900}#sos.no{filter:grayscale(1) brightness(.7);animation:none}
+@keyframes sosp{from{transform:scale(1)}to{transform:scale(1.1)}}
 .ver{position:fixed;left:8px;bottom:6px;font-size:10px;opacity:.5;z-index:11}
 </style>
 </head>
@@ -251,8 +260,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 <div id="pause" class="ov hidden">
   <div class="lvtitle">PAUSED</div>
   <div class="slots" id="pslots" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0 16px"></div>
-  <div class="menu"><button class="big" id="btnResume">繼續</button><button class="big blue" id="btnQuit">結束本局</button></div>
+  <div class="menu"><button class="big" id="btnResume">繼續</button></div>
+  <h3 class="ph">外送菜單 <span class="shc" style="display:inline-flex;font-size:16px;margin:0 0 0 8px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd24a" stroke="#8a5a00" stroke-width="2"/></svg><span id="pMenuCoin">0</span></span></h3>
+  <div id="pMenu"></div>
+  <h3 class="ph">升級指南</h3>
+  <div id="pGuide"></div>
+  <div class="menu" style="margin-top:12px"><button class="big blue" id="btnQuit">結束本局</button></div>
 </div>
+<button id="sos" class="hidden"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z" fill="#ff3b4e" stroke="#fff" stroke-width="1.5"/></svg><b>烤火雞</b><small>150 金幣</small></button>
 <div id="retreatov" class="ov hidden">
   <div class="pz">🍕</div>
   <div class="say" id="rtSay">你的披薩到了！要回家吃，還是繼續割？</div>

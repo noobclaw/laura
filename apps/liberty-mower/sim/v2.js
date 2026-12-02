@@ -28,7 +28,7 @@ newRun = function () {
   Object.assign(OPLAYER, metaStats()); _newRun();
   Object.assign(V2, { hs: 0, slow: 0, streak: 0, streakT: 0, tier: 0, maxStreak: 0, honks: 0, hornHit: 0, covN: 0, seg: 0, mult: 1, home: false, hurtN: 0, noHurtT: 0, bestNoHurt: 0, rate: 0, callCd: 0, calls: [], maxTier: 0 }); V2.cov.fill(0);
   P.hornCd = 0; P.honkT = 0; { const b = STORE.boost || {}; P.hornMax = HORN_CD * (b.horn ? .6 : 1); P.extraRev = b.revive ? 1 : 0; if (b.blades && W.knife) for (let i = 0; i < 2; i++) W.knife.add(); V2.boosts = Object.keys(b).filter(k => b[k]); STORE.boost = {}; saveStore(); }
-  V2.boss = null; V2.bossI = 0; V2.warn = 0; V2.arena = null; V2.bossKills = 0; P.evo = new Set(); P.evoBox = new Set(); V2.picked = 0; V2.pickN = 0; V2.temper = 0; V2.burning = []; V2.stars = []; V2.starT = 1; V2.evoT = 0; V2.ring = null; V2.chains = []; V2.eagleBig = false;
+  V2.boss = null; V2.bossI = 0; V2.warn = 0; V2.arena = null; V2.bossKills = 0; P.evo = new Set(); P.evoBox = new Set(); V2.picked = 0; V2.pickN = 0; V2.temper = 0; V2.burning = []; V2.stars = []; V2.starT = 1; V2.fires = []; V2.fireT = 0; V2.arcT = 0; V2.evoT = 0; V2.ring = null; V2.chains = []; V2.eagleBig = false;
 };
 enemyDeath = function (e) { _enemyDeath(e); if (e.boss) bossDead(e); V2.fk = (V2.fk || 0) + 1; if (e.elite) { V2.hs = Math.max(V2.hs, .09); V2.slow = .35; FXQ.push({ k: 'elitekill', x: e.x, y: e.y }); } };
 hurtPlayer = function (d, ig) { const h = P.hp; _hurtPlayer(d, ig); if (P.hp < h) { V2.hs = Math.max(V2.hs, .04); V2.hurtN++; V2.noHurtT = 0; } };
@@ -118,13 +118,13 @@ function evolve(id) {
 // ---------- v2：刀片分種類、會升級 ----------
 // 外觀階級 = 割草刀片等級 + 淬鍊；撿到的戰利品刀帶屬性；每撿夠數量，全部刀片淬鍊一級（傷害 +10%，最高 10 級）
 const BLADE_TIER = [ // [名字, 殘影色, HUD 色, 這一階新增的能力]（能力累加，數字是初值）
-  ['鐵刃', [.8, .9, 1], '#aab4c4', ''],
-  ['藍鋼刃', [.3, .6, 1.6], '#4a86ff', '轉速 +25%'],
-  ['紫晶刃', [1.1, .45, 1.7], '#b77bff', '命中時 18% 機率爆出晶片，炸傷周圍'],
-  ['烈焰刃', [1.9, .6, .12], '#ff7a1a', '命中點燃，持續燒 3 下'],
-  ['黃金刃', [1.9, 1.4, .25], '#ffd24a', '刀片打倒的雜草 10% 掉金幣'],
-  ['星條刃', [1.8, .35, .5], '#ff5468', '每 1.2 秒從刀尖射出 3 顆星星彈'],
-  ['自由之刃', [1.6, 1.9, 2.3], '#ffffff', '刀長 +20%，命中 12% 機率落雷'],
+  ['鐵刃', null, '#aab4c4', ''],
+  ['藍鋼刃', [.15, .5, 1.8], '#4a86ff', '武士刀：轉速 +25%'],
+  ['紫晶刃', [1, .3, 1.8], '#b77bff', '水晶：命中 20% 機率碎裂爆炸'],
+  ['烈焰刃', [2, .5, .05], '#ff7a1a', '火舌：在地上留下火焰，點燃雜草'],
+  ['黃金刃', [1.9, 1.3, .1], '#ffd24a', '金斧：打倒的雜草 15% 噴金幣'],
+  ['星條刃', [1.9, .2, .3], '#ff5468', '每 1.2 秒射出 3 顆星星彈'],
+  ['自由之刃', [.9, 1.8, 2.3], '#ffffff', '光劍：刀長 +25%，刀尖之間通電'],
 ];
 const BLADE_EL = [null, ['火焰刀', '#ff8a3c', [2, .8, .2], '命中追加 50% 傷害'], ['冰霜刀', '#7ee3ff', [.5, 1.5, 2], '命中凍住 0.6 秒'], ['荊棘刀', '#c78bff', [1.3, .5, 1.9], '命中把敵人彈開']];
 function temperNeed() { return 5 * (V2.temper + 1); } // 第 n 級要撿 5n 把（初值）
@@ -132,13 +132,13 @@ function bladeTier() { return Math.min(BLADE_TIER.length - 1, Math.max(0, skillL
 function bladeSetup(K) {
   K._v2 = true; const mk0 = K.mk, pick0 = K.pickUp;
   K.mk = function () { const k = mk0.call(this); k.power *= 1 + .1 * V2.temper; k.el = 0; return k; };
-  K.pickUp = function () { const n = this.arr.length; pick0.call(this); V2.picked++; if (this.arr.length > n) { const k = this.arr[this.arr.length - 1]; k.el = 1 + Math.floor(Math.random() * 3); ftxt(P.x, P.y + 260, '+' + BLADE_EL[k.el][0], BLADE_EL[k.el][1]); }
+  K.pickUp = function () { const n = this.arr.length; pick0.call(this); V2.picked++; if (this.arr.length > n) { const k = this.arr[this.arr.length - 1]; k.el = V2.nextEl || 1 + Math.floor(Math.random() * 3); V2.nextEl = 0; ftxt(P.x, P.y + 260, '+' + BLADE_EL[k.el][0], BLADE_EL[k.el][1]); }
     V2.pickN = (V2.pickN || 0) + 1; if (V2.temper < 10 && V2.pickN >= temperNeed()) { V2.pickN = 0; const t0 = bladeTier(); V2.temper++; for (const k of this.arr) k.power *= (1 + .1 * V2.temper) / (1 + .1 * (V2.temper - 1)); FXQ.push({ k: 'temper', lv: V2.temper, up: bladeTier() > t0 }); } };
   K.tick = function (dt) { // 同原版 KNIFE.tick，只在命中後加上屬性效果
     const T = bladeTier();
     for (const k of this.arr) k.a -= dt * OG.RotatingKnife_base_rotateSpeed * (T >= 1 ? 1.25 : 1);
     if (this.arr.length < this.count) { this.rt += dt; if (this.rt > this.cd) { this.rt = 0; this.add(); } }
-    const L = OCOL.knife.len * (T >= 6 ? 1.2 : 1), hw = OCOL.knife.w / 2, near = []; query(P.x, P.y, L, e => { near.push(e); });
+    const L = OCOL.knife.len * (T >= 6 ? 1.25 : 1), hw = OCOL.knife.w / 2, near = []; query(P.x, P.y, L, e => { near.push(e); });
     for (const k of this.arr) {
       const a = k.a * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a), now = new Set();
       for (const e of near) {
@@ -146,10 +146,9 @@ function bladeSetup(K) {
         const rx = e.x - P.x, ry = e.y - P.y, along = rx * cx + ry * cy, perp = Math.abs(-rx * cy + ry * cx);
         if (along > -e.r && along < L + e.r && perp < e.r + hw) { now.add(e.uid); if (!k.inside.has(e.uid)) { hitEnemy(e, k.power, 201, k.el ? BLADE_EL[k.el][1] : undefined);
           const open = !(e.elite && e.kn.length);
-          if (open && T >= 2 && Math.random() < .18) { FXQ.push({ k: 'shard', x: e.x, y: e.y }); for (const q of near) if (q.alive && q !== e && (q.x - e.x) ** 2 + (q.y - e.y) ** 2 < 190 * 190) hitEnemy(q, k.power * .4, 201, '#c78bff'); }
+          if (open && T >= 2 && Math.random() < .2) { FXQ.push({ k: 'shard', x: e.x, y: e.y }); for (const q of near) if (q.alive && q !== e && (q.x - e.x) ** 2 + (q.y - e.y) ** 2 < 190 * 190) hitEnemy(q, k.power * .4, 201, '#c78bff'); }
           if (open && T >= 3 && e.alive) { if (!e.burn) V2.burning.push(e); e.burn = 3; e.burnT = .35; e.burnP = k.power * .15; }
-          if (open && T >= 4 && !e.alive && Math.random() < .1) dropItem(e.x, e.y, DT.Coin1);
-          if (open && T >= 6 && Math.random() < .12) { LZ.push({ x: e.x, y: e.y, t: 0, power: k.power * .6, r: 110, hit: new Set(), scale: 1 }); AU.S.zap(); }
+          if (open && T >= 4 && !e.alive && Math.random() < .15) { dropItem(e.x, e.y, DT.Coin1); FXQ.push({ k: 'goldkill', x: e.x, y: e.y }); }
           if (k.el && e.alive && !e.boss && !(e.elite && e.kn.length)) {
             if (k.el === 1) hitEnemy(e, k.power * .5, 201, '#ff8a3c');
             else if (k.el === 2) { if (!(e.stun > 0)) e._spd = e.spd; e.spd = 0; e.stun = Math.max(e.stun || 0, .6); e.frz = .6; }
@@ -164,6 +163,11 @@ function evoTick(dt) {
   if (W.knife && !W.knife._v2) bladeSetup(W.knife);
   // 烈焰刃：燃燒
   for (let i = V2.burning.length - 1; i >= 0; i--) { const e = V2.burning[i]; if (!e.alive || e.burn <= 0) { e.burn = 0; V2.burning.splice(i, 1); continue; } e.burnT -= dt; if (e.burnT <= 0) { e.burnT = .35; e.burn--; hitEnemy(e, e.burnP, 201, '#ff8a3c'); } }
+  // 烈焰刃：刀尖掃過的地方留下火焰，站在火裡的雜草會被點燃
+  if (W.knife && bladeTier() >= 3 && W.knife.arr.length) { V2.fireT -= dt; if (V2.fireT <= 0) { V2.fireT = .18; const k = pick(W.knife.arr), a = k.a * Math.PI / 180, rr = 200 + Math.random() * 170; V2.fires.push({ x: P.x + Math.cos(a) * rr, y: P.y + Math.sin(a) * rr, t: 2.6, tk: 0, p: k.power * .15 }); if (V2.fires.length > 40) V2.fires.shift(); } }
+  for (let i = V2.fires.length - 1; i >= 0; i--) { const f = V2.fires[i]; f.t -= dt; f.tk -= dt; if (f.tk <= 0) { f.tk = .5; query(f.x, f.y, 110, e => { if (e.alive && !e.boss && !(e.elite && e.kn.length) && (e.x - f.x) ** 2 + (e.y - f.y) ** 2 < (100 + e.r) ** 2) { if (!e.burn) V2.burning.push(e); e.burn = 3; e.burnT = .1; e.burnP = f.p; } }); } if (f.t <= 0) V2.fires.splice(i, 1); }
+  // 自由之刃：相鄰刀尖之間通電，碰到電弧的雜草受傷
+  if (W.knife && bladeTier() >= 6 && W.knife.arr.length > 1) { V2.arcT -= dt; if (V2.arcT <= 0) { V2.arcT = .3; const A = W.knife.arr, R = 375 * 1.25; query(P.x, P.y, R + 60, e => { if (!e.alive) return; const d = Math.hypot(e.x - P.x, e.y - P.y); if (Math.abs(d - R) < 70 + e.r) hitEnemy(e, A[0].power * .35, 201, '#bfe9ff'); }); } }
   // 星條刃：星星彈
   if (W.knife && bladeTier() >= 5 && W.knife.arr.length) { V2.starT -= dt; if (V2.starT <= 0) { V2.starT = 1.2; for (let n = 0; n < 3; n++) { const k = pick(W.knife.arr), a = k.a * Math.PI / 180; V2.stars.push({ x: P.x + Math.cos(a) * 375, y: P.y + Math.sin(a) * 375, dx: Math.cos(a), dy: Math.sin(a), t: .9, power: k.power * .8, hit: new Set(), c: n }); } AU.S.whistle(); } }
   for (let i = V2.stars.length - 1; i >= 0; i--) { const s = V2.stars[i]; s.x += s.dx * 1100 * dt; s.y += s.dy * 1100 * dt; s.t -= dt; query(s.x, s.y, 70, e => { if (e.alive && !s.hit.has(e.uid) && (e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (60 + e.r) ** 2) { s.hit.add(e.uid); hitEnemy(e, s.power, 201, '#ff5468'); } }); if (s.t <= 0) V2.stars.splice(i, 1); }
@@ -230,3 +234,20 @@ const SHOP = [
 ];
 function shopBuy(it) { if ((STORE.coins || 0) < it.price) return false; if (it.boost) { STORE.boost = STORE.boost || {}; if (STORE.boost[it.boost]) return false; STORE.boost[it.boost] = 1; } else it.buy(); STORE.coins -= it.price; saveStore(); return true; }
 function paintBuy(i) { STORE.paints = STORE.paints || [0]; if (STORE.paints.includes(i)) { STORE.paint = i; saveStore(); return true; } if ((STORE.coins || 0) < PAINT[i][2]) return false; STORE.coins -= PAINT[i][2]; STORE.paints.push(i); STORE.paint = i; saveStore(); return true; }
+
+const _collect = collect;
+collect = function (p) { if (p.k === DT.Weapon) V2.nextEl = p.el || 0; _collect(p); };
+// ---------- v2：外送菜單（局內用這一局撿到的金幣買；價格是初值） ----------
+const MENU = [
+  { n: '烤火雞', d: '回復 50% 生命', price: 150, ic: 'turkey', buy() { eatChicken(); } },
+  { n: '磁鐵', d: '把全場寶石吸過來', price: 100, ic: 'magnet', buy() { dropItem(P.x, P.y, DT.Magnet); } },
+  { n: '兩片刀', d: '馬上多 2 片刀', price: 200, ic: 'disc', buy() { if (W.knife) { W.knife.pickUp(); W.knife.pickUp(); } } },
+  { n: '煙火核彈', d: '清掉畫面上的雜草', price: 450, ic: 'bomb', buy() { dropItem(P.x, P.y, DT.Nuke); } },
+];
+function menuBuy(i) { const it = MENU[i]; if (!P || P.coins < it.price) return false; P.coins -= it.price; it.buy(); V2.bought = (V2.bought || 0) + 1; return true; }
+// 升級指南要用的資料
+function guideData() {
+  const T = bladeTier(), lv = skillLv(201), nextBy = T >= BLADE_TIER.length - 1 ? '' : lv < 5 ? `升級時選「割草刀片」（現在 ${lv} 級）` + (V2.temper < 10 ? `，或再撿 ${Math.max(0, temperNeed() * (3 - V2.temper % 3) - V2.pickN)} 把掉落的刀` : '') : V2.temper < 10 ? `和精英對砍，撿 ${temperNeed() - V2.pickN} 把掉落的刀淬鍊` : '';
+  return { T, name: BLADE_TIER[T][0], has: BLADE_TIER.slice(1, T + 1).map(b => b[3]), next: BLADE_TIER[T + 1] ? BLADE_TIER[T + 1] : null, nextBy,
+    evo: Object.keys(EVO).map(id => { id = +id; const E = EVO[id]; return { w: OSK[id].n, p: OSK[E.pas].n, n: E.n, d: E.d, lv: skillLv(id), hasW: P.sk.has(id), hasP: P.sk.has(E.pas), done: P.evo.has(id) }; }) };
+}
