@@ -161,7 +161,14 @@ async function loadStage(number, {
 async function prepare(number, restart = false) {
   const active = game.inspect().player.attempt;
   const payload = !restart && active?.number === number ? game.payload : await loadStage(number);
-  assets.set(number, await loadPictures(payload));
+  performance.mark('round-stage');
+  // Reuse pictures warmed in the background for this same payload (same stage and edition).
+  if (assets.get(number)?.payload !== payload) {
+    const pictures = await loadPictures(payload);
+    pictures.payload = payload;
+    assets.set(number, pictures);
+  }
+  performance.mark('round-pictures');
 }
 
 function header() {
@@ -332,6 +339,7 @@ function openMap() {
 }
 
 function openRound(number, restart = false) {
+  performance.mark('round-tap');
   task(async () => {
     await prepare(number, restart);
     const status = await game.start(number, {
@@ -438,9 +446,12 @@ function makeGame() {
   builtAttempt = run.attemptId;
   updateGame();
   updateFirstPickGuide();
+  performance.mark('round-view');
   loadScenes().then(({ attachThreeBoard }) => {
+  performance.mark('round-scenes');
   // The round may have been left while the 3D code was loading.
   if (!canvas.isConnected || view !== 'game' || board) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => performance.mark('round-frame')));
   board = attachThreeBoard(canvas, {
     payload: game.payload,
     pictures: assets.get(run.number),
@@ -1333,7 +1344,8 @@ try {
   const idle = window.requestIdleCallback ?? (fn => setTimeout(fn, 1));
   setTimeout(() => idle(() => {
     loadScenes().then(() => idle(() => {
-      const next = Math.min(160, game.inspect().player.frontier);
+      // The round "Continue" resumes, else the next new one.
+      const next = game.inspect().player.attempt?.number ?? Math.min(160, game.inspect().player.frontier);
       if (!assets.has(next)) prepare(next).catch(() => {});
     })).catch(() => {});
   }, { timeout: 2000 }), 1500);

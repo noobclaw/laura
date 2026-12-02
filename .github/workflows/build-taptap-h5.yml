@@ -53,6 +53,14 @@ jobs:
           node web/build-taptap.mjs V0.0.1
           node qa/tools/taptap-smoke.mjs dist/taptap-smoke
 
+      # Phone-like timing (CPU throttled 6x): boot to home, and Play → first frame of the round, per phase.
+      - name: Timing on a throttled CPU
+        continue-on-error: true
+        env:
+          PW_MODULES: /tmp/pw/node_modules
+          CHROME: /usr/bin/google-chrome
+        run: node qa/tools/taptap-perf.mjs dist/taptap-smoke
+
       # Simplified-Chinese store screenshots, only when the commit message contains [shots]. They are committed
       # back to this branch under apps/cozy-days/store-taptap/screenshots (a push made with GITHUB_TOKEN does not
       # start another run).
