@@ -18,7 +18,7 @@ import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
-const version = process.argv[2] ?? 'V1.0.2';
+const version = process.argv[2] ?? 'V1.0.3';
 if (!/^V\d+\.\d+\.\d+$/.test(version)) throw new Error(`Version must look like V1.0.0 (TapTap: V x.y.z), got ${version}`);
 const OUT = process.env.TAPTAP_OUT ?? 'dist/taptap-h5/cozy-days';
 const ZIP = `dist/cozy-days-taptap-h5-${version}.zip`;
@@ -70,6 +70,7 @@ if (!inputs.some(file => file.endsWith('src/platform/host-taptap.js')) || inputs
 let page = await readFile('index.html', 'utf8');
 page = page.replace(/<script type="module" src="[^"]+"><\/script>/, `<script type="module" src="./${path.relative(OUT, entry)}"></script>`);
 page = page.replace(/<a id="lab-link" href="\.\/lab\.html"><\/a>/, '<a id="lab-link" hidden></a>');
+page = page.replace(/<title>[^<]*<\/title>/, "<title>收纳日子 Cozy Days</title>");
 // Loading screen with progress, shown before the game script arrives. Progress counts the startup files as the
 // browser finishes them (PerformanceObserver), weighted by their size, and eases between them so it never sits
 // still; it reaches 100 % when the game fires 'cozy-ready' after the home screen is drawn. Nothing is downloaded
@@ -86,8 +87,8 @@ const sizeOf = async file => (await stat(file)).size;
 const startupFiles = [...startup].map(([file, bytes]) => [path.relative(OUT, file), bytes]);
 for (const asset of ['examples/game.css', 'presentation/american-v1/home-world.webp', 'presentation/american-v1/ui-icons.webp', 'data/catalog.json'])
   startupFiles.push([asset, await sizeOf(asset)]);
-const loader = `<div id="boot-loader" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="boot-card"><div class="boot-title">Cozy Days</div><div class="boot-bar"><i></i></div><div class="boot-text"></div></div></div>
-<style>#boot-loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:linear-gradient(#6ab9a0,#2f6f5d);font-family:system-ui,'PingFang SC',sans-serif;transition:opacity .35s}#boot-loader.done{opacity:0;pointer-events:none}.boot-card{width:min(78vw,320px);text-align:center;color:#fff8df}.boot-title{font-size:40px;font-weight:900;letter-spacing:-1px;text-shadow:0 4px 0 #2b5d4c;margin-bottom:22px}.boot-bar{height:14px;border-radius:9px;background:#ffffff33;border:2px solid #fff3cc;overflow:hidden}.boot-bar i{display:block;height:100%;width:0;background:linear-gradient(#ffe08a,#f2b84b);transition:width .2s}.boot-text{margin-top:12px;font-size:14px;font-weight:700}</style>
+const loader = `<div id="boot-loader" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="boot-card"><div class="boot-title">收纳日子<small>Cozy Days</small></div><div class="boot-bar"><i></i></div><div class="boot-text"></div></div></div>
+<style>#boot-loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:linear-gradient(#6ab9a0,#2f6f5d);font-family:system-ui,'PingFang SC',sans-serif;transition:opacity .35s}#boot-loader.done{opacity:0;pointer-events:none}.boot-card{width:min(78vw,320px);text-align:center;color:#fff8df}.boot-title{font-size:40px;font-weight:900;letter-spacing:-1px;text-shadow:0 4px 0 #2b5d4c;margin-bottom:22px}.boot-bar{height:14px;border-radius:9px;background:#ffffff33;border:2px solid #fff3cc;overflow:hidden}.boot-bar i{display:block;height:100%;width:0;background:linear-gradient(#ffe08a,#f2b84b);transition:width .2s}.boot-title small{display:block;font-size:16px;font-weight:700;letter-spacing:1px;margin-top:4px;text-shadow:none;opacity:.85}.boot-text{margin-top:12px;font-size:14px;font-weight:700}</style>
 <script>(()=>{const files=${JSON.stringify(startupFiles)},total=files.reduce((n,f)=>n+f[1],0),done=new Set();let loaded=0,shown=0,ready=false;
 const zh=/^zh/i.test(navigator.language||''),label=p=>(zh?(/tw|hk|hant/i.test(navigator.language)?'載入中 ':'加载中 '):'Loading ')+p+'%';
 const root=document.getElementById('boot-loader'),bar=root.querySelector('i'),text=root.querySelector('.boot-text');
