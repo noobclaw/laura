@@ -26,7 +26,7 @@
 
 1. 后台开通小游戏：基础信息 → 游戏平台 → 小游戏（先同意《TapTap 小游戏开发者协议》）。
 2. 开通广告：商店 → 小游戏广告 → 申请开通（需财务主体与收款账户）。通过后把竖屏激励位 ID 填进 `src/platform/taptap-config.js`，或设成 GitHub 仓库变量 `TAPTAP_PORTRAIT_UNIT`（CI 打包时覆盖配置文件）。**ID 为空时游戏里不出现任何看视频按钮。**
-3. 出包：GitHub Actions →「Build TapTap H5 (cozy-days)」→ 填版本号（V x.y.z）→ 下载产物 zip（下载下来的就是可直接上传的包，根目录是 index.html）；或本地 `pnpm run build:taptap`（需先 `pnpm install`）。zip 根目录就是 `index.html`。
+3. 出包：GitHub Actions →「Build TapTap H5 (cozy-days)」→ 填版本号（V x.y.z）→ 下载产物 zip（下载下来的就是可直接上传的包：里面只有一个 cozy-days/ 文件夹，index.html 在它里面，这是 TapTap H5 包的要求）；或本地 `pnpm run build:taptap`（需先 `pnpm install`）。zip 里只有一个 `cozy-days/` 文件夹，`index.html` 在里面。
 4. 上传：游戏包管理 → 小游戏管理 → 包体管理 → 上传包体，扫码自测。
 5. 资质：小游戏管理 → 小游戏资质 → 小游戏前置备案（无内购不需要版号；约 20 个工作日，工信部短信 24 小时内必须认证）。
 6. 资料页「游戏下载和获取 → H5小游戏」选中包体，提审。
