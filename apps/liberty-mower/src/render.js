@@ -113,7 +113,7 @@ class GlowIM {
     this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); this.cap = cap; this.n = 0; scene.add(this.mesh);
   }
   set(m4, r, g, b) { if (this.n >= this.cap) return; this.mesh.setMatrixAt(this.n, m4); const C = this.mesh.instanceColor.array, i = this.n * 3; C[i] = r; C[i + 1] = g; C[i + 2] = b; this.n++; }
-  flat(x, h, z, sz, rot, r, g, b) { _m.makeRotationFromEuler(_e.set(-Math.PI / 2, 0, rot || 0)); _m.scale(_v.set(sz, sz, sz)); _m.setPosition(x, h, z); this.set(_m, r, g, b); }
+  flat(x, h, z, sz, rot, r, g, b) { if (GQ !== 1) { r *= GQ; g *= GQ; b *= GQ; } _m.makeRotationFromEuler(_e.set(-Math.PI / 2, 0, rot || 0)); _m.scale(_v.set(sz, sz, sz)); _m.setPosition(x, h, z); this.set(_m, r, g, b); }
   end() { this.mesh.count = this.n; this.mesh.instanceMatrix.needsUpdate = true; this.mesh.instanceColor.needsUpdate = true; this.n = 0; }
 }
 
@@ -245,7 +245,8 @@ const PSY = {
 };
 const _bm = new THREE.Matrix4();
 let hitBudget = 0;
-function burst(ps, x, h, z, n, col) { if (LITE()) n = Math.ceil(n * .35); if (col) ps.startColor.color.set(col[0], col[1], col[2], 1); _bm.makeTranslation(x, h, z); ps.spawn(n, ps.emissionState, _bm); }
+let GQ = 1, PQ = 1; // 平常主角身邊的光和粒子壓到很低，放技能時才全開
+function burst(ps, x, h, z, n, col) { if (PQ <= 0) return; if (LITE()) n = Math.ceil(n * .35); if (col) ps.startColor.color.set(col[0], col[1], col[2], 1); _bm.makeTranslation(x, h, z); ps.spawn(n, ps.emissionState, _bm); }
 
 // ---------- Rapier：碎片物理 ----------
 let RW = null, DEB = [], PLAYER_KB = null;
@@ -445,12 +446,16 @@ const _up = new THREE.Vector3(0, 1, 0), _p3 = new THREE.Vector3(), _s3 = new THR
 function ax0(A, B, k, i) { const j = k < 1 ? (Math.sin((A[0] + B[1]) * .37 + k * 9 + clock.t * 40) * 14) : 0; return i === 0 ? lerp(A[0], B[0], k) * U + j : -lerp(A[1], B[1], k) * U + j; }
 const SWA = 0; // 殘影貼圖相對刀身的角度
 function drawWeapons(t) {
+  const hot = V2.fxT > 0 || V2.stormT > 0 || V2.shieldT > 0, DIMT = hot ? null : [.7, .7, .7]; GQ = hot ? 1 : .1; PQ = hot ? 1 : 0;
+  try { drawWeapons0(t, DIMT); } finally { GQ = 1; PQ = 1; }
+}
+function drawWeapons0(t, DIMT) {
   const px = P.x * U, py = P.y * U, K = W.knife;
   if (K) for (const k of K.arr) {
     const a = k.a * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
     const TR = bladeTier(), EL = k.el ? BLADE_EL[k.el][2] : null, bt = EL || BLADE_TIER[TR][1], BLn = TR === 6 ? 172 : TR === 0 ? 108 : 146;
     if (k.flash > 0) k.flash -= .016;
-    MD['blade' + TR].add(px, 15, -py, a, 1.12, k.flash > 0 ? .3 : k.el ? .1 : 0, 1, 1.5, 1, 0, 0, EL);
+    MD['blade' + TR].add(px, 15, -py, a, 1.12, k.flash > 0 ? .3 : k.el ? .1 : 0, 1, 1.5, 1, 0, 0, EL || DIMT);
     if (bt) { const mx = Math.max(bt[0], bt[1], bt[2]), sk = Math.min(1, 5 / K.arr.length) * (TR >= 3 ? 1.1 : .75); SWOOSH.flat(px, 17, -py, BLn * 2.25, a + SWA, (bt[0] / mx) ** 2.4 * sk, (bt[1] / mx) ** 2.4 * sk, (bt[2] / mx) ** 2.4 * sk); }
     if (!LITE()) { const rr = 50 + Math.random() * (BLn - 50), bx = px + ca * rr, bz = -(py + sa * rr), tx = px + ca * BLn, tz = -(py + sa * BLn);
       if (TR === 1) burst(PSY.trail, tx, 17, tz, 1, [.3, .6, 1]);
@@ -468,6 +473,7 @@ function drawWeapons(t) {
   // 外圈齒輪
   if (K && V2.gearN) { const R = gearR() * U, c = BLADE_TIER[bladeTier()][1] || [1, 1, 1], mx = Math.max(c[0], c[1], c[2]); for (let i = 0; i < V2.gearN; i++) { const a = (V2.gearA + i * 360 / V2.gearN) * Math.PI / 180, gx = px + Math.cos(a) * R, gy = py + Math.sin(a) * R; MD.gear.add(gx, 15, -gy, -t * 16 + i, 1.15, 0, 1, 1.4, 1, 0, 0, [c[0] / mx * 1.5 + .2, c[1] / mx * 1.5 + .2, c[2] / mx * 1.5 + .2]); mowStamp(gx, -gy, 26); HALO.flat(gx, 3, -gy, 70, t * 6, c[0] / mx * .3, c[1] / mx * .3, c[2] / mx * .3); if (!LITE()) { burst(PSY.trail, gx, 16, -gy, 1, [Math.min(1, c[0] / mx), Math.min(1, c[1] / mx), Math.min(1, c[2] / mx)]); if (Math.random() < .5) burst(PSY.clip, gx, 5, -gy, 2, [.4, .8, .2]); } } RINGG.flat(px, 2.2, -py, R * 2.1, 0, .05, .07, .1); }
   // 大招
+  GQ = 1; PQ = 1; // 以下是技能、敵人招式、首領標記：照常顯示
   for (const w of V2.waves) { const x = w.x * U, y = w.y * U, k = 1 - w.r / w.max, c = w.coin ? [1.6, 1.2, .3] : [.5, .9, 1.8]; RINGG.flat(x, 6, -y, w.r * U * 2, 0, c[0] * (.4 + k), c[1] * (.4 + k), c[2] * (.4 + k)); RINGG.flat(x, 6, -y, w.r * U * 1.8, 0, c[0] * k * .6, c[1] * k * .6, c[2] * k * .6); for (let i = 0; i < 6; i++) { const a = Math.random() * TAU; burst(w.coin ? PSY.coin : PSY.spark, x + Math.cos(a) * w.r * U, 14, -(y + Math.sin(a) * w.r * U), 2, w.coin ? [1, .85, .3] : [.7, .9, 1]); } LT(x, y, 60, 700, w.coin ? 0xffd24a : 0x9fd0ff, 4 * k + 1); }
   for (const c of V2.rain) { const x = c.x * U, y = c.y * U, k = clamp(c.t / c.t0, 0, 1), h = 30 + k * 520; STARG.flat(x, h, -y, 90, t * 6, 1.1, .5, 1.8); HALO.flat(x, 2, -y, 150 * (1 - k) + 30, 0, .4, .15, .6); burst(PSY.trail, x, h, -y, 2, [.85, .5, 1]); }
   if (V2.breath) { const b = V2.breath, ba = b.a * Math.PI / 180, bx = Math.cos(ba), by = Math.sin(ba); for (let i = 0; i < 16; i++) { const d = (60 + Math.random() * 800) * U, sp = (Math.random() - .5) * .62 * d, fx = px + bx * d - by * sp, fy = py + by * d + bx * sp; burst(PSY.rise, fx, 10 + Math.random() * 20, -fy, 1, Math.random() < .4 ? [1, .3, .04] : Math.random() < .6 ? [1, .6, .1] : [1, .9, .4]); if (i < 3) burst(PSY.goo, fx, 20, -fy, 2, [1, .5, .1]); } for (const f of [.25, .5, .78]) HALO.flat(px + bx * 860 * U * f, 8, -(py + by * 860 * U * f), 260 * (.6 + f), t * 5, 1.1, .4, .05); LT(px + bx * 300 * U, py + by * 300 * U, 60, 900, 0xff6a1a, 7); G.trauma = Math.max(G.trauma, .3); }
@@ -481,7 +487,7 @@ function drawWeapons(t) {
   if (V2.shieldT > 0) { RINGG.flat(P.x * U, 30, -P.y * U, 150, t * 2, .5, 1.2, 2); HALO.flat(P.x * U, 28, -P.y * U, 150, 0, .1, .3, .6); }
   if (0 && V2.arena) { const A = V2.arena, n = 112, up = A.up, ek = 1 - (1 - up) * (1 - up); for (let i = 0; i < n; i++) { const a = i / n * TAU, fx = (A.x + Math.cos(a) * ARENA_R) * U, fy = (A.y + Math.sin(a) * ARENA_R) * U; MD.m_fence.add(fx, -40 * (1 - ek), -fy, -a + Math.PI / 2, 1.35, 0, 1, 1.5, 1, 0, 0, [2.6, 2.5, 2.4]); } }
   // 首領祭壇：光柱加光圈
-  if (V2.altar) { const x = V2.altar.x * U, y = V2.altar.y * U, pu = .7 + .3 * Math.sin(t * 5); _m.compose(_v.set(x, 300, -y), _q.identity(), _s3.set(26, 600, 26)); PILLAR.set(_m, .9 * pu, .15 * pu, .1 * pu); RINGG.flat(x, 3, -y, 170 + 20 * Math.sin(t * 4), 0, 1.2, .25, .15); HALO.flat(x, 2, -y, 260, t, .6, .12, .08); STARG.flat(x, 60, -y, 120, t * 2, 1.4, .4, .3); LT(x, y, 80, 600, 0xff4030, 3); if (Math.random() < .4) burst(PSY.rise, x + rnd(-40, 40), 4, -y + rnd(-40, 40), 1, [1, .3, .2]); }
+  if (V2.altar) { const x = V2.altar.x * U, y = V2.altar.y * U, pu = .7 + .3 * Math.sin(t * 5); _m.compose(_v.set(x, 300, -y), _q.identity(), _s3.set(26, 600, 26)); PILLAR.set(_m, .45 * pu, .08 * pu, .05 * pu); RINGG.flat(x, 3, -y, 170 + 20 * Math.sin(t * 4), 0, .7, .15, .1); HALO.flat(x, 2, -y, 260, t, .3, .06, .04); STARG.flat(x, 60, -y, 120, t * 2, .6, .18, .12); LT(x, y, 80, 600, 0xff4030, 3); if (Math.random() < .4) burst(PSY.rise, x + rnd(-40, 40), 4, -y + rnd(-40, 40), 1, [1, .3, .2]); }
   // 敵人的子彈、跳砸落點
   for (const s of V2.shots) { const x = s.x * U, y = s.y * U; if (s.bl) { MD.blade4.add(x, 20, -y, t * 14 + s.x, .45, .2); HALO.flat(x, 18, -y, 40, 0, 1.6, .9, .2); } else if (s.slow) { HALO.flat(x, 18, -y, 34, t * 9, .3, .8, 1.8); STARG.flat(x, 18, -y, 46, t * 6, .5, .9, 1.6); } else { HALO.flat(x, 18, -y, 34, t * 9, 1.6, .25, .2); STARG.flat(x, 18, -y, 46, t * 6, 1.4, .5, .3); } }
   for (const p of V2.pools || []) { const x = p.x * U, y = p.y * U, k = Math.min(1, (p.t0 - p.t) / .6) * Math.min(1, p.t / .5), R = p.r * U * 2; HALO.flat(x, 2.5, -y, R * 1.1, t * .3, .12 * k, .5 * k, .08 * k); RINGG.flat(x, 3, -y, R * k, t * .5, .35, 1.3, .25); if (Math.random() < .2) burst(PSY.rise, x + rnd(-p.r, p.r) * U * .7, 6, -y + rnd(-p.r, p.r) * U * .7, 1, [.4, 1, .25]); }
@@ -493,14 +499,14 @@ function drawWeapons(t) {
     if (w.id === 204) for (const s of w.arr) {
       const x = px + s.x * U, y = py + s.y * U, a = s.st === 3 ? s.spin * Math.PI / 180 : (s.st === 0 ? (s.a + 90) * Math.PI / 180 : (s.a - 90) * Math.PI / 180);
       MD.club.add(x, 30 + (s.st === 0 ? Math.sin(t * 3 + s.x) * 4 : 0), -y, a, 1);
-      { SWOOSH.flat(x, 34, -y, 150, a + Math.PI * .5, .3, .9, 1.2); burst(PSY.trail, x, 30, -y, 2, [.5, .9, 1]); }
+      { SWOOSH.flat(x, 34, -y, 150, a + Math.PI * .5, .1, .28, .38); }
       if (P.evo && P.evo.has(204)) { HALO.flat(x, 3, -y, 90, t * 4, .5, .38, .08); burst(PSY.trail, x, 30, -y, 1, [1, .85, .3]); }
       if (s.hurt) { HALO.flat(x, 3, -y, 70, t * 6, .14, .2, .32); if (Math.random() < .5) burst(PSY.trail, x + rnd(-30, 30), 30, -y + rnd(-30, 30), 1, [.6, .8, 1]); }
     }
     if (w.id === 205) for (const g of w.arr) {
       const x = g.x * U, y = g.y * U, a = Math.atan2(g.dy, g.dx);
       const es = eagleScale(); MD.eagle.add(x, 78, -y, a, es, 0, 1, 1, 1, Math.sin(t * 14) * .45, Math.sin(t * 5 + g.x) * .25);
-      burst(PSY.trail, x - g.dx * 30, 66, -(y - g.dy * 30), 2, [1, .85, .4]); SWOOSH.flat(x, 40, -y, 150 * es, a + Math.PI * .65, 1.1, .8, .25); HALO.flat(x, 2, -y, 60 * es, 0, .35, .25, .08);
+      burst(PSY.trail, x - g.dx * 30, 66, -(y - g.dy * 30), 2, [1, .85, .4]); SWOOSH.flat(x, 40, -y, 150 * es, a + Math.PI * .65, .2, .15, .05); HALO.flat(x, 2, -y, 60 * es, 0, .08, .06, .02);
       if (g.inside && g.inside.size > (g._n || 0)) { RINGS.push({ x, y, r0: 10, r1: 90 * es, life: .25, m: .25, col: [1.3, 1, .4] }); burst(PSY.spark, x, 30, -y, 14, [1, .9, .5]); G.trauma = Math.min(1, G.trauma + .05); } g._n = g.inside ? g.inside.size : 0;
       LT(x, y, 64, 260, 0xffe0a0, 1.2);
     }
@@ -546,7 +552,7 @@ function drawPickups(t) {
     const x = b.x * U, y = b.y * U, spin = b.t < .4 ? b.t / .4 * 4 * Math.PI : 0;
     const sc = (b.open ? 1.6 * (1 + .25 * Math.sin(b.ot * 20) * Math.max(0, 1 - b.ot)) : 1.6) * (b.lv === 3 ? 1.25 : b.lv === 2 ? 1.1 : 1);
     MD.chest.add(x, 0, -y, .3 + spin, sc, b.open ? Math.min(1, b.ot) * .6 : 0);
-    if (b.t >= .4) { _m.compose(_v.set(x, 260, -y), _q.identity(), new THREE.Vector3(18, 520, 18)); PILLAR.set(_m, .22, .16, .05); HALO.flat(x, 1.5, -y, 110, t, .45, .35, .12); LT(x, y, 60, 360, 0xffc760, 1.6); }
+    if (b.t >= .4) { _m.compose(_v.set(x, 260, -y), _q.identity(), new THREE.Vector3(18, 520, 18)); PILLAR.set(_m, .06, .045, .015); HALO.flat(x, 1.5, -y, 110, t, .2, .15, .05); LT(x, y, 60, 360, 0xffc760, 1.6); }
   }
   for (const p of POTS) { const x = p.x * U, y = p.y * U; if (p.alive) MD.trash.add(x, 0, -y, .4, 1.15); }
 }

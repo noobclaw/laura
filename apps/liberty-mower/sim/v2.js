@@ -82,7 +82,7 @@ function v2Tick(dt, kills) {
   if (V2.clearT > 0) { V2.clearT -= dt; if (V2.clearT <= 0) { V2.bossFix = Math.min(480, Math.round(bladeTotal() * 1.4)); V2.miniFix = Math.min(400, Math.round(bladeTotal() * .8)); if (V2.seg % 4 === 0) { V2.chapN++; V2.chapCoin = 300 * V2.chapN; P.coins += V2.chapCoin; } else V2.chapCoin = 0; V2.pathPend = true; if (!window.NORENDER) G.state = 'path'; questSet('stage', V2.seg); V2.mult += .5; V2.covAll += coverage(); V2.cov.fill(0); V2.covN = 0; V2.miniDone = false; seedBubbles(18); FXQ.push({ k: 'newlawn' }); V2.stageUp = (V2.stageUp || 0) + 1; } } // 過關後直接進下一關，不再問要不要回家
 }
 function coverage() { return V2.covN / (COVN * COVN); }
-function honk() {
+function honk() { V2.fxT = 1.5;
   if (G.state !== 'play' || !P || P.hornCd > 0) return false;
   P.hornCd = P.hornMax || HORN_CD; P.honkT = .35; V2.honks++; let n = 0; const H = V2.hero;
   if (H.id === 'santa' || H.id === 'earl') { const tt = H.id === 'santa' ? 2 : 1.5; for (const e of EN) if (e.alive && e.vis) { n++; if (H.id === 'santa') freeze(e, tt); else if (!e.boss) { if (!(e.stun > 0)) e._spd = e.spd; e.spd = 0; e.stun = Math.max(e.stun || 0, tt); } e.flash = 1; } FXQ.push({ k: 'honk', n, hero: H.id }); }
@@ -417,7 +417,7 @@ function guideData() {
     evo: Object.keys(EVO).map(id => { id = +id; const E = EVO[id]; return { w: OSK[id].n, p: OSK[E.pas].n, n: E.n, d: E.d, lv: skillLv(id), hasW: P.sk.has(id), hasP: P.sk.has(E.pas), done: P.evo.has(id) }; }) };
 }
 
-function castUlt(T, power) {
+function castUlt(T, power) { V2.fxT = Math.max(V2.fxT || 0, 1.2);
   V2.ultCd = ULT_CD; V2.ultN++; V2.ultT = T; FXQ.push({ k: 'ult', T }); V2.hs = Math.max(V2.hs, .07);
   if (T === 1) V2.waves.push({ x: P.x, y: P.y, r: 60, max: 760, p: power * 1.6, hit: new Set(), c: 1 });
   if (T === 2) { const sl = onScreenList(); for (let i = 0; i < 9; i++) { const e = sl.length ? pick(sl) : null, a = Math.random() * TAU, r = 150 + Math.random() * 420; V2.rain.push({ x: e ? e.x + rnd(-60, 60) : P.x + Math.cos(a) * r, y: e ? e.y + rnd(-60, 60) : P.y + Math.sin(a) * r, t: .3 + i * .09, t0: .3 + i * .09, p: power * 1.4 }); } }
@@ -551,7 +551,7 @@ const clampB = v => Math.max(-HB, Math.min(HB, v));
 function blink() { if (G.state !== 'play' || !P || V2.blinkCd > 0) return false; FXQ.push({ k: 'blink', x: P.x, y: P.y }); { const bd = BLINK_D + 40 * mowLv('blink') + 90 * V2.path[2]; P.x = clampB(P.x + Math.cos(P.face) * bd); P.y = clampB(P.y + Math.sin(P.face) * bd); } V2.lx = P.x; V2.ly = P.y; P.inv = Math.max(P.inv, .5); V2.slowT = 0; V2.blinkCd = Math.max(1.5, (BLINK_CD - .2 * mowLv('blink') - .6 * V2.path[2]) * (V2.hero.id === 'baby' ? .7 : 1)); V2.blinks++; FXQ.push({ k: 'blink', x: P.x, y: P.y }); return true; }
 function pool(x, y, r, t) { V2.pools.push({ x, y, r, t, t0: t, tk: 0 }); if (V2.pools.length > 10) V2.pools.shift(); FXQ.push({ k: 'eskill', x, y, c: [.5, 1.8, .3] }); }
 function moveTick(dt) {
-  if (V2.blinkCd > 0) V2.blinkCd -= dt;
+  if (V2.blinkCd > 0) V2.blinkCd -= dt; if (V2.fxT > 0) V2.fxT -= dt;
   // 毒液池：站在裡面變慢、持續扣血
   for (let i = V2.pools.length - 1; i >= 0; i--) { const p = V2.pools[i]; p.t -= dt; if (p.t <= 0) { V2.pools.splice(i, 1); continue; } if (p.t0 - p.t > .6 && (P.x - p.x) ** 2 + (P.y - p.y) ** 2 < p.r * p.r) { if (!(V2.slowIm > 0)) V2.slowT = Math.max(V2.slowT, .25); p.tk -= dt; if (p.tk <= 0) { p.tk = .6; hurtPlayer(1 + Math.floor((V2.seg || 0) / 3), true); } } }
   if (V2.slowIm > 0) V2.slowIm -= dt;
@@ -588,7 +588,7 @@ const HSK = {
   earl: { s1: '汽笛', sk: [{ n: '噴火', d: '在四周點起兩圈火', cd: 16, f() { for (let i = 0; i < 20; i++) { const a = i / 10 * Math.PI, r = i < 10 ? 240 : 460; V2.fires.push({ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r, t: 4, tk: 0, p: P.dmg * 1.5 }); } } }, { n: '鐵牛', d: '4 秒無敵，刀片轉速和長度大增', cd: 50, f() { V2.shieldT = 4; V2.stormT = 4; } }] },
   barb: { s1: 'Fore!', sk: [{ n: '刀風暴', d: '5 秒內刀片轉速 2.5 倍、變長 35%', cd: 22, f() { V2.stormT = 5; } }, { n: '會員卡', d: '吸來全場掉落物，再噴一圈金幣', cd: 45, f() { dropItem(P.x, P.y - 100, DT.Magnet); for (let i = 0; i < 6; i++) dropItem(P.x + Math.cos(i) * 200, P.y + Math.sin(i) * 200 - 100, DT.Coin3); } }] },
 };
-function heroSkill(i) { if (G.state !== 'play' || !P || V2.skCd[i] > 0) return false; const S = HSK[V2.hero.id].sk[i]; V2.skCd[i] = S.cd * (1 - .05 * mowLv('s_' + V2.hero.id)); S.f(); V2.skUse = (V2.skUse || 0) + 1; FXQ.push({ k: 'blink', x: P.x, y: P.y }); ftxt(P.x, P.y + 230, S.n + '！', '#ffe36a'); return true; }
+function heroSkill(i) { if (G.state !== 'play' || !P || V2.skCd[i] > 0) return false; V2.fxT = 2.5; const S = HSK[V2.hero.id].sk[i]; V2.skCd[i] = S.cd * (1 - .05 * mowLv('s_' + V2.hero.id)); S.f(); V2.skUse = (V2.skUse || 0) + 1; FXQ.push({ k: 'blink', x: P.x, y: P.y }); ftxt(P.x, P.y + 230, S.n + '！', '#ffe36a'); return true; }
 
 // ---------- v2.9：首領三種類型 × 三條升級路線（每過一關選一條，互相剋制） ----------
 const BTY = [{ n: '刀陣型', d: '刀特別多、血少。走「利刃」路線硬碰最划算' }, { n: '重甲型', d: '刀只打得出六成傷害，技能和火焰打 150%。走「火力」路線' }, { n: '彈幕型', d: '放招特別快。走「身法」路線靠閃現和速度躲' }];
