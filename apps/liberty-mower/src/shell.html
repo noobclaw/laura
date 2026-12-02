@@ -182,7 +182,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #bosswarn{position:fixed;left:0;right:0;top:32%;z-index:7;pointer-events:none;text-align:center;padding:10px 0;background:repeating-linear-gradient(45deg,rgba(255,40,40,.82) 0 22px,rgba(20,0,0,.82) 22px 44px);border-top:3px solid #ffd24a;border-bottom:3px solid #ffd24a;font-family:Anton,"Noto Sans TC",sans-serif;font-weight:900;color:#fff;text-shadow:0 3px 0 #000;animation:bwf .5s infinite alternate}
 #bosswarn b{display:block;font-size:34px;letter-spacing:.2em}#bosswarn span{font-size:22px;color:#ffe14d}
 @keyframes bwf{from{opacity:.55}to{opacity:1}}
-#bossbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(150px + env(safe-area-inset-top));width:min(56vw,380px);z-index:5;pointer-events:none;text-align:center;font-weight:900;font-size:14px;text-shadow:0 2px 0 #000}
+#bossbar{position:fixed;left:0;right:0;margin:0 auto;top:calc(150px + env(safe-area-inset-top));width:min(56vw,380px);z-index:5;pointer-events:none;text-align:center;font-weight:900;font-size:14px;text-shadow:0 2px 0 #000}
 #bossbar .bb{height:14px;border-radius:8px;background:rgba(0,0,0,.7);border:2px solid #ffd24a;overflow:hidden;margin-top:3px}#bossbar .bb i{display:block;height:100%;background:linear-gradient(90deg,#b3122f,#ff3b4e,#ff9a4d);transform-origin:left;transition:transform .12s}
 #garage .grow{display:flex;gap:8px;margin-top:8px}#garage .grow .big{flex:1;min-height:46px;font-size:15px;margin:0}
 #gCoinW{display:flex;align-items:center;gap:4px;font-family:Anton,sans-serif;font-size:16px;color:var(--gold);margin-left:auto}#gCoinW svg{width:20px;height:20px}
@@ -214,6 +214,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .hc .hh{display:flex;justify-content:space-between;align-items:center}.hc .hh b{font-size:18px}.hc .hh span{display:flex;align-items:center;gap:3px;font-weight:900;color:var(--gold)}.hc .hh svg{width:18px;height:18px}
 .hc p{margin:3px 0 0;font-size:12px;line-height:1.45;opacity:.92}.hc .hk{color:#7ee3ff}.hc .hpk{color:#b8ffc8;opacity:.85}
 #pGuide .ok{color:#7dff7a}
+#stage{position:absolute;left:50%;transform:translateX(-50%);top:calc(40px + env(safe-area-inset-top));font-weight:900;font-size:12px;color:#ffe9a8;text-shadow:0 1px 0 #000;letter-spacing:.1em}
+#covS2,#covS3{display:none}
+#bbSkill{font-size:15px;color:#ffe14d;margin-top:3px;opacity:0;font-weight:900}
+#flee{position:fixed;left:16px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:6;padding:8px 12px;border-radius:14px;background:linear-gradient(180deg,#5b93ff,#2353d6);box-shadow:0 5px 0 #142e7d;font-weight:900;font-size:16px;display:flex;flex-direction:column;align-items:center;line-height:1.2;touch-action:none}#flee small{font-size:10px;opacity:.9}
 .ver{position:fixed;left:8px;bottom:6px;font-size:10px;opacity:.5;z-index:11}
 </style>
 </head>
@@ -224,6 +228,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 <div id="hud" class="hidden">
   <div class="row"><button id="pauseBtn" aria-label="暫停">II</button><div class="cnt"><span id="cStar"></span><span id="cCoin"></span></div></div>
   <div id="timer">00:00</div>
+  <div id="stage">第 1 關</div>
   <div class="xpw"><div id="lvl">LV 1</div><div class="xp"><i id="xpFill"></i></div></div>
   <div id="slots"></div>
   <div id="covw"><span>草坪</span><div class="cb"><i id="covFill"></i><u id="covS2"></u><u id="covS3"></u></div><span id="covPct">0%</span></div>
@@ -272,14 +277,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   <div id="pMenu"></div>
   <h3 class="ph">升級指南</h3>
   <div id="pGuide"></div>
-  <div class="menu" style="margin-top:12px"><button class="big blue" id="btnQuit">結束本局</button></div>
+  <div class="menu" style="margin-top:12px"><button class="big blue" id="btnQuit">收工結算<small>帶走目前全部獎勵</small></button></div>
 </div>
 <button id="sos" class="hidden"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z" fill="#ff3b4e" stroke="#fff" stroke-width="1.5"/></svg><b>買烤火雞</b><small id="sosT">150 金幣</small></button>
 <div id="retreatov" class="ov hidden">
   <div class="pz">🍕</div>
   <div class="say" id="rtSay">你的披薩到了！要回家吃，還是繼續割？</div>
   <div class="loot" id="rtLoot"></div>
-  <div class="menu"><button class="big gold" id="btnStay">繼續割<small id="rtStayS"></small></button><button class="big blue" id="btnHome">回家吃披薩<small id="rtHomeS"></small></button></div>
+  <div class="menu"><button class="big gold" id="btnStay">打下一關<small id="rtStayS"></small></button><button class="big blue" id="btnHome">回家吃披薩<small id="rtHomeS"></small></button></div>
 </div>
 <div id="partov" class="ov hidden">
   <div class="pc" id="partCard"><div class="pq" id="pQ"></div><h3 id="pN"></h3><div class="pv" id="pV"></div><div class="pd" id="pD"></div></div>
@@ -298,7 +303,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   <div class="menu" style="margin-top:14px"><button class="big" id="heroClose">回車庫</button></div>
 </div>
 <div id="bosswarn" class="hidden"><b>⚠ WARNING ⚠</b><span id="bwName"></span> 來了！</div>
-<div id="bossbar" class="hidden"><span id="bbName"></span><div class="bb"><i id="bbFill"></i></div></div>
+<div id="bossbar" class="hidden"><span id="bbName"></span><div class="bb"><i id="bbFill"></i></div><div id="bbSkill"></div></div>
+<button id="flee" class="hidden">撤退<small>打不過先去升級</small></button>
 <div id="shopov" class="ov hidden">
   <h2>車庫商店</h2>
   <div class="shc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd24a" stroke="#8a5a00" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#8a5a00" stroke-width="2"/></svg><span id="shCoin">0</span></div>

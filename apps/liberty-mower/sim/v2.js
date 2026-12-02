@@ -4,7 +4,8 @@ const QUAL_N = ['普通', '精良', '稀有', '傳奇'], QUAL_C = ['#9aa3b5', '#
 const HORN_CD = 20, HORN_R = 650, RETREAT_T = [360, 750]; // 初值
 const TIERS = [[20, '割得好！'], [35, '草莽英雄！'], [50, '寸草不留！'], [70, '全鎮最強！'], [95, '自由萬歲！'], [130, '這歸園藝部管！']]; // 3 秒內割掉幾株（初值）
 const COVN = 128, COVS = 12288; // 一塊草坪 = 4×4 個街區 = 12288 原版單位（4608 畫面單位），四方循環
-const STAR_COV = [.25, .5]; // 2 星、3 星的覆蓋率門檻（初值，照機器人數據定）
+const STAR_COV = [9, 9]; // v2.2：星級改看通過幾關，覆蓋率只給金幣加成
+const STAR_STAGE = [1, 3, 5], COV_COIN = 6; // 通過 1/3/5 關拿 1/2/3 星；覆蓋率每 1% 多 6 金幣 // 2 星、3 星的覆蓋率門檻（初值，照機器人數據定）
 const V2 = { hs: 0, slow: 0, streak: 0, streakT: 0, tier: 0, maxStreak: 0, honks: 0, hornHit: 0, cov: new Uint8Array(COVN * COVN), covN: 0, seg: 0, mult: 1, home: false, hurtN: 0, noHurtT: 0, bestNoHurt: 0 };
 // ---------- 局外：玩家等級 + 零件箱（原版煉丹） ----------
 function meta() { if (!STORE.meta) { STORE.meta = { lv: 1, exp: 0, parts: [0, 0, 0, 0, 0, 0, 0], pq: [-1, -1, -1, -1, -1, -1, -1], opens: OMETA.startOpens, timer: 0, total: 0 }; } return STORE.meta; }
@@ -30,13 +31,13 @@ newRun = function () {
   if (V2.hero.id === 'baby') { P.baseMove *= 1.25; P.move = P.baseMove; P.baseMaxHp = P.maxHp = Math.ceil(P.maxHp * .7); P.hp = P.maxHp; }
   Object.assign(V2, { hs: 0, slow: 0, streak: 0, streakT: 0, tier: 0, maxStreak: 0, honks: 0, hornHit: 0, covN: 0, seg: 0, mult: 1, home: false, hurtN: 0, noHurtT: 0, bestNoHurt: 0, rate: 0, callCd: 0, calls: [], maxTier: 0 }); V2.cov.fill(0);
   P.hornCd = 0; P.honkT = 0; { const b = STORE.boost || {}; P.hornMax = HORN_CD * (b.horn ? .6 : 1); P.extraRev = b.revive ? 1 : 0; if (b.blades && W.knife) for (let i = 0; i < 2; i++) W.knife.add(); V2.boosts = Object.keys(b).filter(k => b[k]); STORE.boost = {}; saveStore(); }
-  V2.paidRev = false; V2.revN = 0; V2.sosCd = 0; V2.sosN = 0; V2.boss = null; V2.bossI = 0; V2.warn = 0; V2.arena = null; V2.bossKills = 0; P.evo = new Set(); P.evoBox = new Set(); V2.picked = 0; V2.pickN = 0; V2.temper = 0; V2.burning = []; V2.stars = []; V2.starT = 1; V2.fires = []; V2.fireT = 0; V2.arcT = 0; V2.blocks = 0; V2.bladeKills = 0; V2.ultCd = 3; V2.ultN = 0; V2.ultT = 0; V2.waves = []; V2.rain = []; V2.breath = null; V2.gearA = 0; V2.gearN = 0; V2.evoT = 0; V2.ring = null; V2.chains = []; V2.eagleBig = false;
+  V2.stageUp = 0; V2.altar = null; V2.altarT = 25; V2.clearT = 0; V2.fleeCd = 0; V2.flees = 0; V2.bossFrac = 0; V2.shots = []; V2.slams = []; V2.endT = 0; V2.bossSayN = 0; V2.paidRev = false; V2.revN = 0; V2.sosCd = 0; V2.sosN = 0; V2.boss = null; V2.bossI = 0; V2.warn = 0; V2.arena = null; V2.bossKills = 0; P.evo = new Set(); P.evoBox = new Set(); V2.picked = 0; V2.pickN = 0; V2.temper = 0; V2.burning = []; V2.stars = []; V2.starT = 1; V2.fires = []; V2.fireT = 0; V2.arcT = 0; V2.blocks = 0; V2.bladeKills = 0; V2.ultCd = 3; V2.ultN = 0; V2.ultT = 0; V2.waves = []; V2.rain = []; V2.breath = null; V2.gearA = 0; V2.gearN = 0; V2.evoT = 0; V2.ring = null; V2.chains = []; V2.eagleBig = false;
 };
 const _hitEnemy = hitEnemy;
 hitEnemy = function (e, p, src, col) { V2.src = src; const H = V2.hero; if (H && P) { if (H.id === 'hank') p *= 1 + coverage() * 10 * (V2.perk >= 1 ? .04 : .02); else if (H.id === 'santa' && V2.perk >= 2 && e.stun > 0) p *= 1.5; } _hitEnemy(e, p, src, col); };
 enemyDeath = function (e) { _enemyDeath(e); if (e.boss) bossDead(e);
   if (V2.src === 201 && W.knife && W.knife._v2) { V2.bladeKills++; if (V2.bladeKills % KILLS_PER_PICK === 0) temperGain(W.knife); } // 刀片（含燃燒、齒輪、大招）打倒的雜草也算磨刀
-  if (e.elite && Math.random() < .25) dropItem(e.x, e.y, DT.Weapon); /* 精英倒下 25% 掉一把刀 */
+  if (e.elite && Math.random() < .25) { dropItem(e.x, e.y, DT.Weapon); if (e.et) PK[PK.length - 1].el = e.et.el; } /* 精英倒下 25% 掉一把刀，種類跟著牠 */
   V2.fk = (V2.fk || 0) + 1; if (e.elite) { V2.hs = Math.max(V2.hs, .09); V2.slow = .35; FXQ.push({ k: 'elitekill', x: e.x, y: e.y }); } };
 hurtPlayer = function (d, ig) { const h = P.hp; _hurtPlayer(d, ig); if (P.hp < h) { V2.hs = Math.max(V2.hs, .04); V2.hurtN++; V2.noHurtT = 0; } };
 update = function (dt) {
@@ -73,7 +74,7 @@ function v2Tick(dt, kills) {
   for (const e of EN) if (e.stun > 0) { e.stun -= dt; if (e.kT > 0) { e.x += e.kvx * dt; e.y += e.kvy * dt; e.kT -= dt; } if (e.stun <= 0) e.spd = e._spd; }
   // 撤離點
   bossTick(dt);
-  if (G.state === 'play' && !V2.boss && V2.warn <= 0 && V2.seg < RETREAT_T.length && G.t >= RETREAT_T[V2.seg]) { G.state = 'retreat'; FXQ.push({ k: 'showretreat' }); }
+  if (V2.clearT > 0) { V2.clearT -= dt; if (V2.clearT <= 0) { V2.mult += .5; V2.altarT = 14; V2.stageUp = (V2.stageUp || 0) + 1; } } // 過關後直接進下一關，不再問要不要回家
 }
 function coverage() { return V2.covN / (COVN * COVN); }
 function honk() {
@@ -87,12 +88,12 @@ function honk() {
 }
 function retreatChoose(home) { // 披薩外送員：回家或繼續割
   if (G.state !== 'retreat') return;
-  if (home) { V2.home = true; G.won = false; G.state = 'result'; } else { V2.seg++; V2.mult += .5; G.state = 'play'; P.inv = Math.max(P.inv, 1.5); }
+  if (home) { V2.home = true; G.won = false; G.state = 'result'; } else { V2.mult += .5; V2.altarT = 12; G.state = 'play'; P.inv = Math.max(P.inv, 1.5); }
 }
 function v2Result() { // 星級、倍率、好笑統計
-  const cov = coverage(), passed = V2.home || G.won, died = !passed;
-  const star = !passed ? 0 : 1 + (cov >= STAR_COV[0] ? 1 : 0) + (cov >= STAR_COV[1] ? 1 : 0);
-  const mult = G.won ? 1 + .5 * RETREAT_T.length : died && V2.seg > 0 ? V2.mult * .5 : V2.mult;
+  const cov = coverage(), passed = V2.home, died = !passed, covCoin = Math.round(cov * 100) * COV_COIN;
+  const star = (V2.seg >= STAR_STAGE[0]) + (V2.seg >= STAR_STAGE[1]) + (V2.seg >= STAR_STAGE[2]);
+  const mult = V2.mult; // 拿到的都算數，倒下不扣
   const acres = cov * 3.7, fields = acres / 1.32; // 一塊草坪約 3.7 英畝；一個美式足球場（含達陣區）約 1.32 英畝
   const fun = [
     `今晚割了 ${acres.toFixed(2)} 英畝，約 ${fields.toFixed(2)} 個美式足球場。`,
@@ -101,7 +102,7 @@ function v2Result() { // 星級、倍率、好笑統計
     `最久 ${Math.floor(V2.bestNoHurt)} 秒沒被碰到。${V2.bestNoHurt >= 60 ? '漢克說這叫專業。' : '漢克說他只是在暖身。'}`,
     `割掉 ${P.kills} 株外星雜草，夠堆滿 ${Math.max(1, Math.round(P.kills / 120))} 個垃圾桶。`,
   ];
-  return { cov, star, mult, died, passed, fun };
+  return { cov, star, mult, died, passed, fun, covCoin, stage: V2.seg };
 }
 
 // ---------- v2：武器進化（武器滿 5 級 + 指定被動 → 下一個禮盒必出，每局最多 2 把） ----------
@@ -225,45 +226,86 @@ function evoTick(dt) {
   if (P.evo.has(203)) for (const b of BM) if (b.hit.size > (b.hn || 0)) { b.hn = b.hit.size; if ((b.bt || 0) <= G.t) { b.bt = G.t + .4; const r = 270; FXQ.push({ k: 'fwboom', x: b.x, y: b.y, col: b.col }); for (const e of EN) if (e.alive && (e.x - b.x) ** 2 + (e.y - b.y) ** 2 < (r + e.r) ** 2) hitEnemy(e, b.power, 203, '#ffd24a'); } }
 }
 
-// ---------- v2：首領（每段結尾一隻，白籬笆圍場；數字是初值） ----------
-const BOSS = [
-  { t: 300, n: '地精工頭', prefab: 6, tint: [1.5, .5, .4], hp: 14000, dmg: 12, spd: 170, sc: 3.2, seeds: 0, charge: 5 },
-  { t: 690, n: '荊棘將軍', prefab: 7, tint: [1.2, .5, 1.5], hp: 25000, dmg: 16, spd: 190, sc: 1.9, seeds: 8, charge: 4.5 },
-  { t: 1095, n: '蒲公英隊長', prefab: 2, tint: [1.7, 1.5, .5], hp: 45000, dmg: 22, spd: 210, sc: 4.2, seeds: 12, charge: 3.6 },
+// ---------- v2.2：關卡制。每一關：在場上割草撿東西升級 → 走進首領祭壇開打 → 打不過可以撤退再來 → 打倒就過關 ----------
+const BOSS = [ // sk：會用的招式，輪流放。數字是初值
+  { n: '地精工頭', prefab: 6, tint: [1.5, .5, .4], hp: 14000, dmg: 12, spd: 170, sc: 3.2, sk: ['charge'] },
+  { n: '毒菇婆婆', prefab: 2, tint: [.7, 1.5, .6], hp: 20000, dmg: 12, spd: 150, sc: 3.6, sk: ['seeds', 'ring'] },
+  { n: '荊棘將軍', prefab: 7, tint: [1.2, .5, 1.5], hp: 26000, dmg: 16, spd: 190, sc: 1.9, sk: ['charge', 'ring'] },
+  { n: '巨藤', prefab: 1, tint: [.5, 1.4, .4], hp: 32000, dmg: 16, spd: 150, sc: 4, sk: ['slam', 'seeds'] },
+  { n: '吐籽怪', prefab: 12, tint: [1.5, 1.2, .4], hp: 36000, dmg: 14, spd: 200, sc: 3.4, sk: ['ring', 'ring2'] },
+  { n: '石像地精', prefab: 11, tint: [.8, .8, .9], hp: 44000, dmg: 20, spd: 160, sc: 3.6, sk: ['slam', 'charge'] },
+  { n: '蒲公英隊長', prefab: 2, tint: [1.7, 1.5, .5], hp: 50000, dmg: 20, spd: 210, sc: 4.2, sk: ['seeds', 'ring', 'charge'] },
+  { n: '葛藤女皇', prefab: 5, tint: [1.3, .4, 1.6], hp: 64000, dmg: 24, spd: 200, sc: 4.4, sk: ['charge', 'seeds', 'ring', 'slam'] },
 ];
-const ARENA_R = 1050;
+const ARENA_R = 1700, MAX_BLADES = OG.RotatingKnife_PlayerMaxKnifeCount;
+const SKN = { charge: '衝撞', seeds: '噴種子', ring: '彈幕', ring2: '雙重彈幕', slam: '跳砸' };
+// 精英依種類帶不同的刀和招式；關卡越後面刀越多
+const ETYPE = { 101: { n: '荊棘刀', el: 3, c: [1.3, .5, 1.9] }, 103: { n: '火焰刀', el: 1, c: [2.1, .7, .15], skill: 'ring' }, 105: { n: '冰霜刀', el: 2, c: [.5, 1.5, 2.1], skill: 'dash' }, 106: { n: '毒刺刀', el: 3, c: [.6, 1.9, .35], skill: 'spin' } };
+gameWin = function () { }; // 不再是「撐到時間到」就贏，改成一關一關打首領
+const _spawnEnemy = spawnEnemy;
+spawnEnemy = function (D, lv) { const n = EN.length; _spawnEnemy(D, lv); if (EN.length <= n) return; const e = EN[EN.length - 1], s = V2.seg || 0;
+  if (s) { e.maxhp = Math.round(e.maxhp * (1 + .3 * s)); e.hp = e.maxhp; e.dmg += s; }
+  if (e.elite) { e.et = ETYPE[D.prefab] || ETYPE[101]; const ex = Math.min(4, Math.floor(s / 2)); for (let i = 0; i < ex; i++) e.kn.push({ a: 0, uid: G.uid++, inP: false }); e.kn.forEach((q, i) => { q.a = i * 360 / e.kn.length; }); e.skT = 4 + Math.random() * 3; e._kn = e.kn.length; } };
 function mkEnemy(D, x, y, lv) { const e = { uid: G.uid++, D, x, y, r: enemyRadius(D), maxhp: D.hp + lv * D.hpR, spd: D.spd, dmg: D.dmg, elite: D.elite, alive: true, atkT: 0, flash: 0, sq: 0, face: 0, t: Math.random() * 9, es: 0, kn: [], ka: 0, kin: new Set() }; e.hp = e.maxhp; ENEMY_COUNT++; EN.push(e); return e; }
+function shotRing(x, y, n, spd, dmg, off) { for (let i = 0; i < n; i++) { const a = i / n * TAU + (off || 0); V2.shots.push({ x, y, dx: Math.cos(a) * spd, dy: Math.sin(a) * spd, t: 4, dmg }); } }
+function stageNo() { return V2.seg + 1; }
+function bossOf(n) { return BOSS[(n - 1) % BOSS.length]; }
 function bossTick(dt) {
-  const B = BOSS[V2.bossI];
-  if (!V2.boss && B && V2.warn <= 0 && G.t >= B.t - 3) { V2.warn = 3; FXQ.push({ k: 'bosswarn', n: B.n }); }
-  if (V2.warn > 0) { V2.warn -= dt; if (V2.warn <= 0) bossSpawn(B); }
+  const st = stageNo();
+  // 祭壇：這一關開始一陣子後出現，走進去才開打
+  if (!V2.altar && !V2.boss && V2.clearT <= 0) { V2.altarT -= dt; if (V2.altarT <= 0) { const a = Math.random() * TAU; V2.altar = { x: P.x + Math.cos(a) * 1500, y: P.y + Math.sin(a) * 1500 }; FXQ.push({ k: 'altar' }); } }
+  if (V2.fleeCd > 0) V2.fleeCd -= dt;
+  if (V2.altar && !V2.boss && V2.warn <= 0 && V2.fleeCd <= 0 && (P.x - V2.altar.x) ** 2 + (P.y - V2.altar.y) ** 2 < 230 * 230) { V2.warn = 2.5; FXQ.push({ k: 'bosswarn', n: bossOf(st).n }); }
+  if (V2.warn > 0) { V2.warn -= dt; if (V2.warn <= 0) bossSpawn(bossOf(st)); }
+  // 精英的招式和掉刀
+  for (const e of EN) { if (!e.elite || !e.alive || !e.et) continue;
+    if (e.kn.length < e._kn) { e._kn = e.kn.length; if (Math.random() < .3) { dropItem(e.x, e.y, DT.Weapon); PK[PK.length - 1].el = e.et.el; } }
+    if (e.spinT > 0) { e.spinT -= dt; e.ka += dt * 420; }
+    if (!e.et.skill || !e.vis) continue; e.skT -= dt; if (e.skT > 0) continue; e.skT = 6 + Math.random() * 2;
+    if (e.et.skill === 'ring') { shotRing(e.x, e.y, 8, 420, e.dmg + 2, Math.random()); FXQ.push({ k: 'eskill', x: e.x, y: e.y, c: e.et.c }); }
+    else if (e.et.skill === 'dash') { const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1; e.kvx = dx / d * 1500; e.kvy = dy / d * 1500; e.kT = .32; if (!(e.stun > 0)) e._spd = e.spd; e.spd = 0; e.stun = .34; FXQ.push({ k: 'eskill', x: e.x, y: e.y, c: e.et.c }); }
+    else if (e.et.skill === 'spin') { e.spinT = 2.2; FXQ.push({ k: 'eskill', x: e.x, y: e.y, c: e.et.c }); } }
+  // 敵人的子彈
+  for (let i = V2.shots.length - 1; i >= 0; i--) { const s = V2.shots[i]; s.x += s.dx * dt; s.y += s.dy * dt; s.t -= dt; if ((s.x - P.x) ** 2 + (s.y - P.y) ** 2 < 75 * 75) { hurtPlayer(s.dmg, true); V2.shots.splice(i, 1); continue; } if (s.t <= 0) V2.shots.splice(i, 1); }
+  // 跳砸的落點
+  for (let i = V2.slams.length - 1; i >= 0; i--) { const s = V2.slams[i]; s.t -= dt; if (s.t <= 0) { if ((s.x - P.x) ** 2 + (s.y - P.y) ** 2 < (s.r + 40) ** 2) hurtPlayer(s.dmg, true); if (s.e && s.e.alive) { s.e.x = s.x; s.e.y = s.y; s.e.spd = s.e._bs; s.e.ch = 0; } FXQ.push({ k: 'bossland', x: s.x, y: s.y }); V2.slams.splice(i, 1); } }
+  // 時間表跑完之後：一直有雜草冒出來，關卡越後面越多
+  if (G.t > LAST_TIME - 20) { V2.endT -= dt; if (V2.endT <= 0) { V2.endT = 1; const ids = [0, 1, 3, 5, 7, 9, 11, 12]; for (let i = 0; i < 3 + V2.seg; i++) spawnEnemy(OEN[pick(ids)], 18 + V2.seg * 4); if (Math.random() < .09) spawnEnemy(OEN[pick([13, 14, 15, 16, 17])], 0); } }
   const e = V2.boss; if (!e) return; const A = V2.arena;
-  // 圍場：玩家和首領都出不去
   for (const o of [P, e]) { const dx = o.x - A.x, dy = o.y - A.y, d = Math.hypot(dx, dy); if (d > ARENA_R - 60) { o.x = A.x + dx / d * (ARENA_R - 60); o.y = A.y + dy / d * (ARENA_R - 60); } }
   A.up = Math.min(1, A.up + dt * 2.5);
   const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1;
   if (d < e.r + 70 && e.batk <= 0) { e.batk = .5; hurtPlayer(e.dmg, true); } e.batk -= dt;
-  // 衝撞：先停下來抖 0.8 秒預告，再直線衝
-  e.chT -= dt;
-  if (e.ch === 0 && e.chT <= 0 && !(e.stun > 0)) { e.ch = 1; e.chT = .8; e.cdx = dx / d; e.cdy = dy / d; e._bs = e.spd; e.spd = 0; FXQ.push({ k: 'bosstele', x: e.x, y: e.y, dx: e.cdx, dy: e.cdy }); }
-  else if (e.ch === 1 && e.chT <= 0) { e.ch = 2; e.chT = .7; }
-  else if (e.ch === 2) { e.x += e.cdx * 1500 * dt; e.y += e.cdy * 1500 * dt; if (e.chT <= 0) { e.ch = 0; e.chT = e.BD.charge; e.spd = e._bs; FXQ.push({ k: 'bossland', x: e.x, y: e.y }); } }
-  // 噴種子：一圈小兵
-  if (e.BD.seeds) { e.sdT -= dt; if (e.sdT <= 0) { e.sdT = 5; const D = OEN[0], lv = Math.floor(G.t / 60); for (let i = 0; i < e.BD.seeds; i++) { const a = i / e.BD.seeds * TAU; mkEnemy(D, e.x + Math.cos(a) * (e.r + 90), e.y + Math.sin(a) * (e.r + 90), lv); } FXQ.push({ k: 'bossseed', x: e.x, y: e.y }); } }
+  if (e.ch === 1) { e.chT -= dt; if (e.chT <= 0) { e.ch = 2; e.chT = .7; } }
+  else if (e.ch === 2) { e.x += e.cdx * 1500 * dt; e.y += e.cdy * 1500 * dt; e.chT -= dt; if (e.chT <= 0) { e.ch = 0; e.spd = e._bs; FXQ.push({ k: 'bossland', x: e.x, y: e.y }); } }
+  if (e.r2 > 0) { e.r2 -= dt; if (e.r2 <= 0) shotRing(e.x, e.y, 16, 520, e.dmg, .2); }
+  // 輪流放招
+  if (e.ch === 0) { e.skT -= dt; if (e.skT <= 0 && !(e.stun > 0)) { const sk = e.BD.sk[e.skI++ % e.BD.sk.length]; e.skT = Math.max(2.2, 4.2 - V2.seg * .15); V2.bossSay = SKN[sk]; V2.bossSayN = (V2.bossSayN || 0) + 1;
+      if (sk === 'charge') { e.ch = 1; e.chT = .8; e.cdx = dx / d; e.cdy = dy / d; e._bs = e.spd; e.spd = 0; FXQ.push({ k: 'bosstele', x: e.x, y: e.y }); }
+      else if (sk === 'seeds') { const n = 8 + Math.min(8, V2.seg), D = OEN[0], lv = Math.floor(G.t / 60); for (let i = 0; i < n; i++) { const a = i / n * TAU; mkEnemy(D, e.x + Math.cos(a) * (e.r + 90), e.y + Math.sin(a) * (e.r + 90), lv); } FXQ.push({ k: 'bossseed', x: e.x, y: e.y }); }
+      else if (sk === 'ring') { shotRing(e.x, e.y, 16, 520, e.dmg, 0); FXQ.push({ k: 'bossseed', x: e.x, y: e.y }); }
+      else if (sk === 'ring2') { shotRing(e.x, e.y, 16, 520, e.dmg, 0); e.r2 = .45; FXQ.push({ k: 'bossseed', x: e.x, y: e.y }); }
+      else if (sk === 'slam') { e.ch = 3; e._bs = e.spd; e.spd = 0; V2.slams.push({ x: P.x, y: P.y, t: 1.1, t0: 1.1, r: 340, dmg: e.dmg * 1.5, e }); FXQ.push({ k: 'bosstele', x: e.x, y: e.y }); } } }
 }
 function bossSpawn(B) {
-  // 清場：畫面上的普通小怪直接倒下（不掉東西），精英留著
   for (const q of EN) if (q.alive && !q.elite && q.vis) { q.alive = false; q.dvx = q.dvy = 0; q.dt = 0; q.flash = 1; DY.push(q); }
-  V2.arena = { x: P.x, y: P.y, up: 0 };
-  const k = Math.pow(Math.max(1, P.dmg / 20), .6), D = { id: 900 + V2.bossI, prefab: B.prefab, spd: B.spd, hp: Math.round(B.hp * k), hpR: 0, dmg: B.dmg, elite: false, drop: [{ p: 10000, i: 1012 }], bullets: 0, rot: 180, cd: 3 };
-  const a = P.face, e = mkEnemy(D, P.x + Math.cos(a) * 700, P.y + Math.sin(a) * 700, 0);
-  Object.assign(e, { boss: true, BD: B, r: 70 * B.sc * .55 + 60, vs: B.sc, btint: B.tint, ch: 0, chT: B.charge, sdT: 2.5, batk: 0, b0: 0 });
+  const A = V2.altar; V2.arena = { x: A.x, y: A.y, up: 0 }; V2.altar = null;
+  const loop = Math.floor(V2.seg / BOSS.length), k = Math.pow(Math.max(1, P.dmg / 20), .6) * (1 + 1.5 * loop) * (1 + .12 * V2.seg);
+  const D = { id: 900, prefab: B.prefab, spd: B.spd, hp: Math.round(B.hp * k), hpR: 0, dmg: B.dmg + loop * 8, elite: false, drop: [{ p: 10000, i: 1012 }], bullets: 0, rot: 180, cd: 3 };
+  const e = mkEnemy(D, A.x, A.y, 0);
+  Object.assign(e, { boss: true, BD: B, r: 70 * B.sc * .55 + 60, vs: B.sc, btint: B.tint, ch: 0, chT: 0, skT: 2, skI: 0, r2: 0, batk: 0, b0: 0 });
+  if (V2.bossFrac) { e.hp = Math.round(e.maxhp * V2.bossFrac); }
   V2.boss = e; FXQ.push({ k: 'bossin', x: e.x, y: e.y });
 }
+function bossFlee() { // 打不過：撤退。首領回一點血，留在祭壇等你
+  const e = V2.boss; if (!e || G.state !== 'play') return false;
+  V2.bossFrac = Math.min(1, e.hp / e.maxhp + .2); V2.altar = { x: V2.arena.x, y: V2.arena.y }; e.alive = false; ENEMY_COUNT--; const i = EN.indexOf(e); if (i >= 0) EN.splice(i, 1);
+  V2.boss = null; V2.arena = null; V2.shots.length = 0; V2.slams.length = 0; V2.fleeCd = 8; V2.flees = (V2.flees || 0) + 1; P.inv = Math.max(P.inv, 1.5); FXQ.push({ k: 'flee' }); return true;
+}
 function bossDead(e) {
-  V2.boss = null; V2.arena = null; V2.bossI++; V2.bossKills++; V2.hs = Math.max(V2.hs, .16); V2.slow = 1.1;
+  V2.boss = null; V2.arena = null; V2.bossFrac = 0; V2.bossKills++; V2.seg++; V2.shots.length = 0; V2.slams.length = 0; V2.hs = Math.max(V2.hs, .16); V2.slow = 1.1; V2.clearT = 3.2;
   for (let i = 0; i < 14; i++) { const a = Math.random() * TAU, r = 60 + Math.random() * 260; dropItem(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, i < 4 ? DT.Coin3 : i < 9 ? DT.Coin2 : DT.Gem3); }
-  dropItem(e.x, e.y, DT.Pellet); dropItem(e.x + 60, e.y, DT.Pellet);
+  dropItem(e.x, e.y, DT.Pellet); dropItem(e.x + 60, e.y, DT.Pellet); dropItem(e.x - 60, e.y, DT.Weapon);
   FXQ.push({ k: 'bossdead', x: e.x, y: e.y, n: e.BD.n });
 }
 // ---------- v2：商店（金幣的用途；價格是初值） ----------

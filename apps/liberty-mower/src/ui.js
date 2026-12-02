@@ -91,10 +91,10 @@ $('#optFx').onclick = () => { STORE.fx = STORE.fx === 'lite' ? 'full' : 'lite'; 
 $('#btnStart').onclick = () => startRun();
 $('#btnAgain').onclick = () => startRun();
 $('#btnMenu').onclick = () => toTitle();
-function toTitle() { G.state = 'title'; ['#hud', '#horn', '#sos', '#heroov', '#bosswarn', '#bossbar', '#shopov', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#title', true); refreshTitle(); AU.music(false); }
+function toTitle() { G.state = 'title'; ['#hud', '#horn', '#sos', '#heroov', '#flee', '#bosswarn', '#bossbar', '#shopov', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#title', true); refreshTitle(); AU.music(false); }
 function startRun() {
   AU.init(); AU.music(true);
-  ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); uiTier = 0; uiCov = -1; uiTemper = 0; uiBT = -1; uiPN = 0; uiWarn = false; uiBoss = false; uiBK = 0; uiUlt = 0; uiSosN = 0; uiPerk = 0; show('#bosswarn', false); show('#bossbar', false);
+  ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); uiTier = 0; uiCov = -1; uiTemper = 0; uiBT = -1; uiPN = 0; uiWarn = false; uiBoss = false; uiBK = 0; uiUlt = 0; uiSosN = 0; uiPerk = 0; uiStage = 0; uiSay = 0; uiSU = 0; show('#flee', false); show('#bosswarn', false); show('#bossbar', false);
   $('#covS2').style.left = STAR_COV[0] * 100 + '%'; $('#covS3').style.left = STAR_COV[1] * 100 + '%';
   resetVisual();
   hudLv = 0; hudCoin = -1; newRun(); G.state = 'play'; G.won = false; G.cam = [P.x, P.y]; updateView(); slotsDirty = true;
@@ -116,7 +116,8 @@ function renderPause() {
 $('#pauseBtn').onclick = pauseGame;
 // 血量低時的急救鍵：直接買烤火雞
 $('#sos').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (G.state === 'play' && menuBuy(0)) { AU.S.chest(); callout('烤火雞外送！', 2, '生命回復 50%'); hudCoin = -1; } else { AU.S.hurt(); callout('金幣不夠', 1, `烤火雞要 ${MENU[0].price}，你有 ${P ? P.coins : 0}`); } }); $('#btnResume').onclick = resumeGame;
-$('#btnQuit').onclick = () => { show('#pause', false); G.won = false; G.state = 'result'; showResult(); };
+$('#btnQuit').onclick = () => { show('#pause', false); G.won = false; V2.home = !V2.boss; G.state = 'result'; showResult(); };
+$('#flee').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (bossFlee()) { callout('撤退！', 2, '首領回了一點血，在祭壇等你。去撿東西升級再來'); AU.S.pizza(); } });
 // ---------- HUD ----------
 let slotsDirty = true;
 function renderSlots(el) {
@@ -124,7 +125,7 @@ function renderSlots(el) {
   if (P.sk.has(201)) { h += `<div class="btier" style="--c:${BLADE_TIER[bladeTier()][2]}">${BLADE_TIER[bladeTier()][0]}${V2.temper ? ' +' + V2.temper * 10 + '%' : ''}${V2.temper < 10 ? ` · ${V2.pickN}/${temperNeed()}` : ''}</div>`; }
   for (const id of P.pas) h += `<div class="slot">${ICON[OSK[id].ic]}<b>${skillLv(id)}</b></div>`; el.innerHTML = h;
 }
-let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0, uiSos = false, uiSosC = false, uiUlt = 0, uiSosN = 0, uiPerk = 0;
+let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0, uiSos = false, uiSosC = false, uiUlt = 0, uiSosN = 0, uiPerk = 0, uiStage = 0, uiSay = 0, uiSU = 0;
 function hud() {
   if (!P) return;
   const k = `${Math.floor(G.t)}|${P.coins}|${P.pellets}|${P.lv}|${Math.round(P.exp / P.need * 200)}`;
@@ -149,9 +150,12 @@ function hud() {
   if ((V2.sosN || 0) !== uiSosN) { if (V2.sosN > uiSosN) { callout('快掛了！', 3, '按左下角買烤火雞，回 50% 生命'); AU.S.warn(); } uiSosN = V2.sosN || 0; }
   if ((V2.perkN2 || 0) !== uiPerk) { if (V2.perkN2 > uiPerk) callout(V2.hero.n + ' 升級！', 4, V2.perkTxt); uiPerk = V2.perkN2 || 0; }
   if (V2.ultN !== uiUlt) { if (V2.ultN > uiUlt) { const X = BLADE_X[V2.ultT].ult; callout(X[0] + '！', 3, X[1]); } uiUlt = V2.ultN; }
+  if ((V2.stageUp || 0) !== uiSU) { if (V2.stageUp > uiSU) { const nb = bossOf(stageNo()); callout(`第 ${stageNo()} 關`, 4, `雜草變強了 · 獎勵倍率 ×${V2.mult} · 下一個首領「${nb.n}」`); AU.S.streak(2); } uiSU = V2.stageUp || 0; }
+  if (stageNo() !== uiStage) { uiStage = stageNo(); $('#stage').textContent = `第 ${uiStage} 關`; }
+  if ((V2.bossSayN || 0) !== uiSay) { uiSay = V2.bossSayN || 0; if (V2.boss) { $('#bbSkill').textContent = '▶ ' + V2.bossSay; animate('#bbSkill', { scale: [{ from: 1.8, to: 1, duration: 260, ease: 'outBack(2)' }], opacity: [{ from: 1, to: 1, duration: 1500 }, { to: 0, duration: 400 }] }); } }
   // 首領：警告和血條
-  if (V2.warn > 0 !== uiWarn) { uiWarn = V2.warn > 0; if (uiWarn) { $('#bwName').textContent = BOSS[V2.bossI].n; AU.S.warn(); if (navigator.vibrate) try { navigator.vibrate([80, 60, 80, 60, 200]); } catch (_) { } } show('#bosswarn', uiWarn); }
-  if (!!V2.boss !== uiBoss) { uiBoss = !!V2.boss; show('#bossbar', uiBoss); if (uiBoss) { $('#bbName').textContent = V2.boss.BD.n; animate('#bossbar', { y: { from: -60, to: 0 }, opacity: { from: 0, to: 1 }, duration: 500, ease: 'outBack(2)' }); } else if (V2.bossKills > uiBK) { uiBK = V2.bossKills; callout(BOSS[V2.bossI - 1].n + ' 倒下！', 5, '籬笆倒了，禮盒掉出來了'); } }
+  if (V2.warn > 0 !== uiWarn) { uiWarn = V2.warn > 0; if (uiWarn) { $('#bwName').textContent = bossOf(stageNo()).n; AU.S.warn(); if (navigator.vibrate) try { navigator.vibrate([80, 60, 80, 60, 200]); } catch (_) { } } show('#bosswarn', uiWarn); }
+  if (!!V2.boss !== uiBoss) { uiBoss = !!V2.boss; show('#bossbar', uiBoss); show('#flee', uiBoss); if (uiBoss) { $('#bbName').textContent = V2.boss.BD.n; animate('#bossbar', { y: { from: -60, to: 0 }, opacity: { from: 0, to: 1 }, duration: 500, ease: 'outBack(2)' }); } else if (V2.bossKills > uiBK) { uiBK = V2.bossKills; callout(`第 ${V2.seg} 關通過！`, 5, '首領倒下，禮盒和刀掉出來了'); } }
   if (V2.boss) $('#bbFill').style.transform = `scaleX(${clamp(V2.boss.hp / V2.boss.maxhp, 0, 1)})`;
   if (V2.tier > uiTier) { uiTier = V2.tier; callout(TIERS[V2.tier - 1][1], V2.tier); AU.S.streak(V2.tier - 1); if (navigator.vibrate) try { navigator.vibrate([30, 30, 60]); } catch (_) { } } else if (V2.tier < uiTier) uiTier = V2.tier;
 }
@@ -231,13 +235,13 @@ $('#btnGiveup').onclick = () => { show('#reviveov', false); reviveDecline(); sho
 function showResult() {
   AU.music(false); show('#hud', false);
   const l = G.t, s = (l >= 30 ? 2 * Math.floor(l / 60) + Math.floor(P.kills / 100) : 0) + P.pellets; // 原版結算公式
-  show('#sos', false); const R = v2Result(), sm = Math.floor(s * R.mult), cm = Math.floor(P.coins * R.mult); show('#horn', false);
+  show('#sos', false); show('#flee', false); const R = v2Result(), sm = Math.floor(s * R.mult), cm = Math.floor(P.coins * R.mult) + R.covCoin; show('#horn', false);
   STORE.coins = (STORE.coins || 0) + cm; STORE.stars = (STORE.stars || 0) + sm; meta().opens += sm; const stt = STORE.stats || (STORE.stats = {}); stt.bestStar = Math.max(stt.bestStar || 0, R.star);
   const st = STORE.stats || (STORE.stats = {}); if (!st.bestT || l > st.bestT) { st.bestT = l; st.bestLv = P.lv; } st.runs = (st.runs || 0) + 1; saveStore();
   G.res = { stars: s };
-  $('#resT').textContent = G.won ? '撐到天亮！' : V2.home ? '回家吃披薩！' : 'GAME OVER'; $('#resT').style.color = R.passed ? '#ffd24a' : '#ff3b4e';
+  $('#resT').textContent = V2.home ? (R.stage ? `通過 ${R.stage} 關，收工！` : '收工回家') : R.stage ? `倒在第 ${R.stage + 1} 關` : 'GAME OVER'; $('#resT').style.color = R.passed ? '#ffd24a' : '#ff3b4e';
   document.querySelectorAll('#resStar i').forEach((el, i) => el.classList.toggle('on', i < R.star));
-  $('#resMult').textContent = `獎勵倍率 ×${R.mult}${R.died && V2.seg > 0 ? '（繼續割後倒下，只拿一半）' : ''} · 零件箱 +${sm} · 金幣 +${cm}`;
+  $('#resMult').textContent = `通過 ${R.stage} 關 · 獎勵倍率 ×${R.mult} · 零件箱 +${sm} · 金幣 +${cm}（含草坪加成 ${R.covCoin}）`;
   const fun = [`割掉 ${P.kills} 株外星雜草，夠鋪 ${Math.max(1, Math.round(P.kills / 40))} 個後院草坪`, `老爸的割草機跑了 ${mmss(G.t)}，鄰居還在睡`, `撿了 ${P.coins} 枚金幣，夠買 ${Math.max(1, Math.floor(P.coins / 8))} 份熱狗`];
   { const f = R.fun.slice().sort(() => Math.random() - .5).slice(0, 3); $('#resFun').textContent = f.join('\n'); }
   $('#resStats').innerHTML = [['存活', mmss(G.t)], ['草坪', Math.floor(R.cov * 100) + '%'], ['擊殺', P.kills], ['最長連割', V2.maxStreak], ['等級', 'LV ' + P.lv], ['星星徽章', '×' + s]].map(([a, b]) => `<div class="st"><small>${a}</small><b>${b}</b></div>`).join('');
@@ -252,16 +256,16 @@ function showResult() {
 }
 // ---------- 撤離點 ----------
 function openRetreat() {
-  AU.S.pizza(); const nx = 1 + .5 * (V2.seg + 1);
-  $('#rtSay').textContent = pick(['你的披薩到了！要回家吃，還是繼續割？', '外送！大份臘腸、加起司。現在回家還是熱的。', '先生，你的披薩。順便問一下，你家草坪為什麼在動？']);
+  AU.S.pizza(); const nx = V2.mult + .5, nb = bossOf(stageNo());
+  $('#rtSay').textContent = `第 ${V2.seg} 關通過！` + pick(['披薩到了，要回家吃，還是打下一關？', '外送！現在回家還是熱的。', '先生，你的披薩。下一關的首領看起來不太好惹。']);
   $('#rtLoot').innerHTML = `目前：星星徽章 ×${P.pellets} · 金幣 ${P.coins} · 草坪 ${Math.floor(coverage() * 100)}%`;
-  $('#rtHomeS').textContent = `帶走全部，倍率 ×${V2.mult}`; $('#rtStayS').textContent = `倍率升到 ×${nx}，倒下只拿一半`;
+  $('#rtHomeS').textContent = `帶走全部，倍率 ×${V2.mult}`; $('#rtStayS').textContent = `下一關首領「${nb.n}」（${nb.sk.map(k => SKN[k]).join('、')}）· 倍率 ×${nx}，倒下只拿一半`;
   show('#retreatov', true);
   animate('#retreatov .pz', { y: { from: -260, to: 0 }, rotate: { from: -540, to: 0 }, duration: 700, ease: 'outBounce' });
   animate('#retreatov .say', { scale: { from: 0, to: 1 }, delay: 350, duration: 420, ease: 'outBack(2)' });
   animate('#retreatov .big', { y: { from: 50, to: 0 }, opacity: { from: 0, to: 1 }, delay: stagger(90, { start: 600 }), duration: 380, ease: 'outBack(1.5)' });
 }
-$('#btnStay').onclick = () => { show('#retreatov', false); retreatChoose(false); callout('繼續割！', 2); AU.S.streak(1); };
+$('#btnStay').onclick = () => { show('#retreatov', false); retreatChoose(false); callout(`第 ${stageNo()} 關`, 4, '雜草變強了。先割草撿東西，準備好再去找首領'); AU.S.streak(1); };
 $('#btnHome').onclick = () => { show('#retreatov', false); retreatChoose(true); showResult(); };
 // ---------- 分享 ----------
 $('#btnShare').onclick = () => shareShot();
