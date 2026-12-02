@@ -8,7 +8,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 const Q = { ...QC, ...QT };
 
 export const U = 0.375; // 原版 1 單位 = 畫面 0.375 單位
-const LITE = () => STORE.fx === 'lite';
+const LITE = () => STORE.fx === 'lite' || window.AUTOLITE; // AUTOLITE：連續掉幀時自動降特效
 const MOBILE = Math.min(innerWidth, innerHeight) < 700 || /Android|iPhone|iPad/i.test(navigator.userAgent);
 
 // ---------- renderer / scene ----------
@@ -33,7 +33,7 @@ function LT(x, y, h, dist, col, inten) { LQ.push([x, h, -y, col, inten, dist]); 
 const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType });
 composer.addPass(new RenderPass(scene, camera));
 const shock = new ShockWaveEffect(camera, new THREE.Vector3(), { speed: 1.4, maxRadius: .9, waveSize: .25, amplitude: .06 });
-const bloom = new BloomEffect({ mipmapBlur: true, intensity: .85, luminanceThreshold: .82, luminanceSmoothing: .18, radius: .65 });
+const bloom = new BloomEffect({ mipmapBlur: true, intensity: .42, luminanceThreshold: .93, luminanceSmoothing: .08, radius: .5 });
 const tone = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
 const vign = new VignetteEffect({ darkness: .5, offset: .32 });
 const chroma = new ChromaticAberrationEffect({ offset: new THREE.Vector2(0, 0), radialModulation: true, modulationOffset: .25 });
@@ -245,7 +245,7 @@ const PSY = {
 };
 const _bm = new THREE.Matrix4();
 let hitBudget = 0;
-function burst(ps, x, h, z, n, col) { if (col) ps.startColor.color.set(col[0], col[1], col[2], 1); _bm.makeTranslation(x, h, z); ps.spawn(n, ps.emissionState, _bm); }
+function burst(ps, x, h, z, n, col) { if (LITE()) n = Math.ceil(n * .35); if (col) ps.startColor.color.set(col[0], col[1], col[2], 1); _bm.makeTranslation(x, h, z); ps.spawn(n, ps.emissionState, _bm); }
 
 // ---------- Rapier：碎片物理 ----------
 let RW = null, DEB = [], PLAYER_KB = null;
@@ -307,7 +307,9 @@ function applyTheme(dt) { const T = theme(), k = 1 - Math.exp(-2.2 * dt); UNI.uT
   hemi.color.lerp(_tc.set(T.sky), k); hemi.groundColor.lerp(_tc.set(T.gnd), k); moon.color.lerp(_tc.set(T.sun), k); moon.intensity += (T.sunI - moon.intensity) * k; scene.fog.color.lerp(_tc.set(T.fog), k); scene.background.lerp(_tc.set(T.bg), k);
   GRASS.mesh.material.color.lerp(_tc.setRGB(T.tuft[0], T.tuft[1], T.tuft[2]), k);
   if (theme() === THEME[3] && G.state === 'play' && P && !LITE()) for (let i = 0; i < 2; i++) burst(PSY.coin, P.x * U + rnd(-420, 420), 120 + Math.random() * 200, -P.y * U + rnd(-520, 420), 1, [1, 1, 1]); }
+let slowT = 0;
 export function updVisual(dt) {
+  if (G.state === 'play' && !window.AUTOLITE) { slowT = dt > 1 / 30 ? slowT + dt : Math.max(0, slowT - dt * 2); if (slowT > 3) { window.AUTOLITE = true; try { resize(); } catch (e) { } } }
   applyTheme(dt);
   if (G.flash[3] > 0) G.flash[3] = Math.max(0, G.flash[3] - dt * 2.5);
   G.trauma = Math.max(0, Math.min(.7, G.trauma) - dt * 2.2); zoomPunch *= Math.exp(-6 * dt); chromaK = Math.max(0, chromaK - dt * 3);
@@ -339,7 +341,7 @@ function fxEvent(f) {
     case 'aggro': { const x = f.x * U, y = f.y * U; RINGS.push({ x, y, r0: 20, r1: 130, life: .35, m: .35, col: [2, .4, .3] }); break; }
     case 'pickblade': RINGS.push({ x: px, y: py, r0: 10, r1: 160, life: .35, m: .35, col: [1, .9, .9] }); burst(PSY.spark, px, 20, -py, 12, [1, 1, 1]); break;
     case 'die': chromaK = 1; G.trauma = 1; break;
-    case 'zap': { const x = f.x * U, y = f.y * U; burst(PSY.zap, x, 8, -y, 60, [.75, .9, 1]); burst(PSY.spark, x, 14, -y, 26, [1, 1, .7]); debris(x, 12, -y, 4, [.3, .3, .35], 260, 1); STARG.flat(x, 30, -y, 260, 0, 1.4, 1.6, 2.2); RINGS.push({ x, y, r0: 8, r1: f.r * U * 2.2, life: .5, m: .5, col: [1, 1, 1.4] }); shock.position.set(x, 10, -y); shock.explode(); G.flash = [.8, .9, 1, .16]; G.trauma = Math.min(1, G.trauma + .16); RINGS.push({ x, y, r0: 8, r1: f.r * U * 1.3, life: .35, m: .35, col: [.7, .85, 1] }); G.trauma = Math.min(1, G.trauma + .08); break; }
+    case 'zap': { const x = f.x * U, y = f.y * U; burst(PSY.zap, x, 8, -y, 14, [.75, .9, 1]); burst(PSY.spark, x, 14, -y, 6, [1, 1, .7]); debris(x, 12, -y, 1, [.3, .3, .35], 260, 1); STARG.flat(x, 30, -y, 150, 0, .7, .8, 1.2); RINGS.push({ x, y, r0: 8, r1: f.r * U * 2.2, life: .5, m: .5, col: [1, 1, 1.4] });    RINGS.push({ x, y, r0: 8, r1: f.r * U * 1.3, life: .35, m: .35, col: [.7, .85, 1] });  break; }
     case 'hurt': chromaK = Math.max(chromaK, .7); G.trauma = Math.min(1, G.trauma + .22); break;
     case 'perk': { RINGS.push({ x: px, y: py, r0: 10, r1: 300, life: .6, m: .6, col: [.4, 1, .6] }); burst(PSY.rise, px, 4, -py, 50, [.5, 1, .6]); zoomPunch = .06; G.flash = [.4, 1, .6, .15]; AU.S.evolve(); break; }
     case 'gift': { burst(PSY.coin, px, 60, -py, 20, [1, .3, .3]); burst(PSY.coin, px, 60, -py, 20, [.3, 1, .4]); AU.S.chest(); break; }
@@ -448,7 +450,7 @@ function drawWeapons(t) {
     const a = k.a * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
     const TR = bladeTier(), EL = k.el ? BLADE_EL[k.el][2] : null, bt = EL || BLADE_TIER[TR][1], BLn = TR === 6 ? 172 : TR === 0 ? 108 : 146;
     if (k.flash > 0) k.flash -= .016;
-    MD['blade' + TR].add(px, 15, -py, a, 1.12, k.flash > 0 ? 1 : k.el ? .25 : 0, 1, 1.5, 1, 0, 0, EL);
+    MD['blade' + TR].add(px, 15, -py, a, 1.12, k.flash > 0 ? .3 : k.el ? .1 : 0, 1, 1.5, 1, 0, 0, EL);
     if (bt) { const mx = Math.max(bt[0], bt[1], bt[2]), sk = Math.min(1, 5 / K.arr.length) * (TR >= 3 ? 1.1 : .75); SWOOSH.flat(px, 17, -py, BLn * 2.25, a + SWA, (bt[0] / mx) ** 2.4 * sk, (bt[1] / mx) ** 2.4 * sk, (bt[2] / mx) ** 2.4 * sk); }
     if (!LITE()) { const rr = 50 + Math.random() * (BLn - 50), bx = px + ca * rr, bz = -(py + sa * rr), tx = px + ca * BLn, tz = -(py + sa * BLn);
       if (TR === 1) burst(PSY.trail, tx, 17, tz, 1, [.3, .6, 1]);
