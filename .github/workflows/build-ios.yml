@@ -11,6 +11,19 @@ on:
         description: 'Upload to TestFlight after building'
         type: boolean
         default: true
+  # Lets an app-specific workflow reuse this build (e.g. spin-mower-ios.yml, started by a push to its trigger file).
+  workflow_call:
+    inputs:
+      app:
+        required: true
+        type: string
+      upload:
+        type: boolean
+        default: true
+      build_number:
+        description: 'Build number to use instead of this run number (must keep rising per app)'
+        type: string
+        default: ''
 
 jobs:
   build-ios:
@@ -84,7 +97,7 @@ jobs:
           # the flags into Generated.xcconfig, which the archive step reads.
           OBF=""
           if [ -f .ci-obfuscate ]; then OBF="--obfuscate --split-debug-info=build/symbols"; fi
-          flutter build ios --config-only --release --no-codesign --build-number=${{ github.run_number }} $OBF
+          flutter build ios --config-only --release --no-codesign --build-number=${{ inputs.build_number || github.run_number }} $OBF
 
       - name: Archive (cloud signing via ASC API key)
         env:

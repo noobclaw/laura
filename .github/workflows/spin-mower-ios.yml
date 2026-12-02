@@ -1,0 +1,28 @@
+name: Spin Mower iOS
+# Builds apps/spin-mower-ios (the Spin Mower web game in a WKWebView) and uploads it to TestFlight.
+# Starts when apps/spin-mower-ios/.ci-build changes on main, or by hand from the Actions tab.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['apps/spin-mower-ios/.ci-build']
+concurrency:
+  group: spin-mower-ios
+  cancel-in-progress: false
+jobs:
+  number:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.n.outputs.build }}
+    steps:
+      # Time-based so it keeps rising whichever workflow built the previous one (TestFlight rejects reuse).
+      - id: n
+        run: echo "build=$(date -u +%y%m%d%H%M)" >> "$GITHUB_OUTPUT"
+  build:
+    needs: number
+    uses: ./.github/workflows/build-ios.yml
+    with:
+      app: apps/spin-mower-ios
+      upload: true
+      build_number: ${{ needs.number.outputs.build }}
+    secrets: inherit
