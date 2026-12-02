@@ -74,7 +74,7 @@ $('#btnMenu').onclick = () => toTitle();
 function toTitle() { G.state = 'title'; ['#hud', '#horn', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#title', true); refreshTitle(); AU.music(false); }
 function startRun() {
   AU.init(); AU.music(true);
-  ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); uiTier = 0; uiCov = -1;
+  ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); uiTier = 0; uiCov = -1; uiTemper = 0; uiBT = -1;
   $('#covS2').style.left = STAR_COV[0] * 100 + '%'; $('#covS3').style.left = STAR_COV[1] * 100 + '%';
   resetVisual();
   hudLv = 0; hudCoin = -1; newRun(); G.state = 'play'; G.won = false; G.cam = [P.x, P.y]; updateView(); slotsDirty = true;
@@ -90,10 +90,11 @@ $('#btnQuit').onclick = () => { show('#pause', false); G.won = false; G.state = 
 // ---------- HUD ----------
 let slotsDirty = true;
 function renderSlots(el) {
-  let h = ''; for (const id of P.weps) h += `<div class="slot w">${ICON[OSK[id].ic]}<b>${skillLv(id)}</b></div>`;
+  let h = ''; for (const id of P.weps) h += `<div class="slot w${P.evo.has(id) ? ' evo' : ''}">${ICON[OSK[id].ic]}<b>${P.evo.has(id) ? '★' : skillLv(id)}</b></div>`;
+  if (P.sk.has(201)) { const c = BLADE_TIER[bladeTier()][1]; h += `<div class="btier" style="--c:rgb(${Math.min(255, c[0] * 150) | 0},${Math.min(255, c[1] * 150) | 0},${Math.min(255, c[2] * 150) | 0})">${BLADE_TIER[bladeTier()][0]}${V2.temper ? ' +' + V2.temper * 10 + '%' : ''}${V2.temper < 10 ? ` · ${V2.pickN}/${temperNeed()}` : ''}</div>`; }
   for (const id of P.pas) h += `<div class="slot">${ICON[OSK[id].ic]}<b>${skillLv(id)}</b></div>`; el.innerHTML = h;
 }
-let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true;
+let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0;
 function hud() {
   if (!P) return;
   const k = `${Math.floor(G.t)}|${P.coins}|${P.pellets}|${P.lv}|${Math.round(P.exp / P.need * 200)}`;
@@ -111,11 +112,14 @@ function hud() {
   const hk = clamp(1 - P.hornCd / HORN_CD, 0, 1), hb = $('#horn'); hb.classList.toggle('cd', hk < 1); $('#hornRing').style.background = hk < 1 ? `conic-gradient(#ffe14d ${hk * 360}deg, rgba(0,0,0,.55) 0)` : 'none'; $('#hornRing').style.webkitMask = $('#hornRing').style.mask = 'radial-gradient(circle, transparent 62%, #000 64%)';
   if (hk >= 1 && !hornReady) { hornReady = true; animate(hb, { scale: [{ to: 1.25, duration: 140 }, { to: 1, duration: 420, ease: 'outElastic(1,.4)' }] }); } else if (hk < 1) hornReady = false;
   const se = $('#streak'); if (V2.streak >= 5) { if (V2.streak !== uiSt) { if (uiSt < 5) animate(se, { opacity: 1, duration: 120 }); uiSt = V2.streak; $('#stN').textContent = V2.streak; se.style.transform = `scale(${1 + Math.min(.6, V2.streak / 400)})`; animate('#stN', { scale: [{ to: 1.35, duration: 50 }, { to: 1, duration: 160, ease: 'outBack(3)' }] }); } $('#stBar').style.transform = `scaleX(${clamp(V2.streakT / 1, 0, 1)})`; } else if (uiSt >= 5) { uiSt = 0; animate(se, { opacity: 0, duration: 250 }); }
+  if (V2.temper !== uiTemper) { if (V2.temper > uiTemper) { const up = Math.floor(V2.temper / 3) > Math.floor(uiTemper / 3); callout(up ? BLADE_TIER[bladeTier()][0] + '！' : `刀片淬鍊 ${V2.temper} 級`, up ? 4 : 1); up ? AU.S.evolve() : AU.S.level(); } uiTemper = V2.temper; slotsDirty = true; }
+  if (V2.pickN !== uiPN) { uiPN = V2.pickN; slotsDirty = true; }
+  if (bladeTier() !== uiBT) { uiBT = bladeTier(); slotsDirty = true; }
   if (V2.tier > uiTier) { uiTier = V2.tier; callout(TIERS[V2.tier - 1][1], V2.tier); AU.S.streak(V2.tier - 1); if (navigator.vibrate) try { navigator.vibrate([30, 30, 60]); } catch (_) { } } else if (V2.tier < uiTier) uiTier = V2.tier;
 }
 // ---------- level-up（1 武器 + 2 技能，洗牌） ----------
 function cardFor(id) {
-  if (id >= 100) { const S = OSK[id], h = skillLv(id); return { t: id < 200 ? 't1' : 't2', ic: ICON[S.ic], n: S.n, d: S.d[h >= 5 ? 4 : h], st: h + 1, nw: h === 0 }; }
+  if (id >= 100) { const S = OSK[id], h = skillLv(id), pt = evoPartner(id), wid = EVO[id] ? id : pt, ev = pt && !P.evo.has(wid) ? `<em class="evh${P.sk.has(pt) ? ' ok' : ''}">${P.sk.has(pt) ? '✔ ' : ''}配「${OSK[pt].n}」進化：${EVO[wid].n}</em>` : ''; return { t: id < 200 ? 't1' : 't2', ic: ICON[S.ic], n: S.n, d: S.d[h >= 5 ? 4 : h] + ev, st: h + 1, nw: h === 0 }; }
   if (id === DT.Chicken) return { t: 't3', ic: ICON.turkey, n: '烤火雞', d: '恢復50%生命值', st: 0 };
   if (id === DT.Coin3) return { t: 't3', ic: ICON.coin, n: '金幣', d: '獲得隨機數量的金幣', st: 0 };
   return { t: 't3', ic: ICON.star, n: '星星徽章', d: '獲得1個星星徽章', st: 0 };
@@ -176,6 +180,7 @@ function showReward() {
     else { n = '金幣'; d = `獲得 ${it.c} 個金幣`; st = it.id === DT.Coin1 ? 1 : it.id === DT.Coin2 ? 3 : 5; }
     const row = document.createElement('div'); row.className = 'rwi'; row.innerHTML = `${it.id > 100 ? ICON[OSK[it.id].ic] : ICON[DTIC[it.id]]}<div><b>${n}</b><p>${d}</p>${stars(st)}</div>`; L.appendChild(row);
   }
+  if (BOX.data.evo) { const id = BOX.data.evo, E = EVO[id]; evolve(id); const row = document.createElement('div'); row.className = 'rwi evo'; row.innerHTML = `${ICON[OSK[id].ic]}<div><b>進化！${E.n}</b><p>${OSK[id].n} ＋ ${OSK[E.pas].n}：${E.d}</p></div>`; L.prepend(row); setTimeout(() => { callout(E.n + '！', 5); AU.S.evolve(); }, 250); }
   slotsDirty = true; show('#bgrid', false); show('#rwlist', true); show('#rwOk', true);
   animate('#rwlist .rwi', { x: { from: -120, to: 0 }, opacity: { from: 0, to: 1 }, delay: stagger(110), duration: 460, ease: 'outBack(1.5)' });
   animate('#rwOk', { scale: { from: 0, to: 1 }, delay: 400, duration: 500, ease: 'outElastic(1,.5)' });

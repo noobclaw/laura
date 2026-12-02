@@ -38,7 +38,7 @@ window.SIM = {
           if (pol === 'good') { const w = c.filter(x => x > 200); id = w.length ? w[0] : c[0]; } else id = pick(c);
           selectSkill(id); levelUpEnd(); log.lv.push([G.t, P.lv, id]);
         }
-        if (G.state === 'box') { const d = boxReward(G.boxLv); const got = d.idx.map(i => d.items[i]); for (const it of got) selectSkill(it.id, it.c); log.boxes.push([Math.round(G.t), G.boxLv, got.map(x => x.id)]); G.state = 'play'; }
+        if (G.state === 'box') { const d = boxReward(G.boxLv); const got = d.idx.map(i => d.items[i]); for (const it of got) selectSkill(it.id, it.c); if (d.evo) { evolve(d.evo); log.evos = (log.evos || []).concat([[Math.round(G.t), d.evo]]); } log.boxes.push([Math.round(G.t), G.boxLv, got.map(x => x.id)]); G.state = 'play'; }
         if (G.state === 'revive') { log.revives++; log.deaths.push(G.t); revive(); }
         if (G.state === 'nuke') log.nukes++;
         if (G.state === 'retreat') { const go = o.home === 'always' || (o.home !== 'never' && P.hp / P.maxHp < .5); log.retreats = (log.retreats || []).concat([[Math.round(G.t), go ? 'home' : 'stay', Math.round(coverage() * 100)]]); retreatChoose(go); if (G.state === 'result') break; }
@@ -49,7 +49,7 @@ window.SIM = {
       log.maxEn = Math.max(log.maxEn, EN.length);
       if (i % 600 === 0) { log.kps.push(Math.round((P.kills - lastK) / 10)); lastK = P.kills; log.enAt.push(EN.length); log.knives.push(W.knife ? W.knife.arr.length : 0); }
     }
-    { const R = v2Result(); log.cov = Math.round(R.cov * 100); log.star = R.star; log.mult = R.mult; log.maxStreak = V2.maxStreak; log.honks = V2.honks; log.hornHit = V2.hornHit; log.home = V2.home; log.calls = V2.calls.length; log.maxTier = V2.maxTier; log.callT = V2.calls.slice(0, 30); }
+    { const R = v2Result(); log.cov = Math.round(R.cov * 100); log.star = R.star; log.mult = R.mult; log.maxStreak = V2.maxStreak; log.honks = V2.honks; log.hornHit = V2.hornHit; log.home = V2.home; log.calls = V2.calls.length; log.maxTier = V2.maxTier; log.temper = V2.temper; log.picked = V2.picked; log.btier = bladeTier(); }
     log.t = G.t; log.state = G.state; log.won = !!G.won; log.kills = P.kills; log.level = P.lv; log.sk = [...P.sk.entries()]; log.coins = P.coins; log.pellets = P.pellets;
     log.dmgBy = P.dmgBy; log.deathT = G.state === 'result' && !G.won ? G.t : null;
     return log;
