@@ -431,7 +431,7 @@ function drawEnemy(e, t, dying) {
   if (gold && !e.boss) { HALO.flat(x, 1.5, -y, rr * 4, t, .9, .7, .25); LT(x, y, 40, 260, 0xffc84a, 1.6); }
   if (e.elite || e.mini) HALO.flat(x, 1.5, -y, rr * 5.5, t, ...(e.mini ? [.9, .5, .1] : e.kn.length ? [.6, .25, .8] : [.9, .2, .1]));
   if (e.kn.length) { const B = EBLADE[e.kb] || EBLADE.thorn, spin = e.spinT > 0, off = (e.koff || OCOL.eknife.off) * (spin && !e.elite ? 1.6 : 1), len = e.klen || OCOL.eknife.len, hero = B.m !== 'eblade', r0 = hero ? 0 : (off - len / 2) * U, ks = hero ? (off + len / 2) * U / 170 : len / OCOL.eknife.len;
-    for (const q of e.kn) { const a = (q.ring ? q.a - e.ka * .7 : q.a + e.ka) * Math.PI / 180, kq = q.ring ? (e.koff2 + e.klen2 / 2) * U / 170 : ks; if (q.ring) GlowIM_ring(x, y, a, e, t); MD[e.kbm || B.m].add(x + Math.cos(a) * r0, e.boss ? (q.ring ? 30 : 46) : 22, -(y + Math.sin(a) * r0), a, kq * (spin ? 1.2 : 1), spin ? .3 : e.kcd > .1 ? .2 : 0, 1, hero ? 1.5 : 1, 1, 0, 0, B.m === 'eblade' && e.et ? e.et.c : e.boss ? [1, .82, .78] : null); if (q.ring && e.boss) SWOOSH.flat(x, 28, -y, (e.koff2 + e.klen2 / 2) * U * 2.05, -a - .55, .5, .12, .1); }
+    for (const q of e.kn) { const a = (q.ring ? q.a - e.ka * .7 : q.a + e.ka) * Math.PI / 180, kq = q.ring ? (e.koff2 + e.klen2 / 2) * U / 170 : ks; if (e.boss) { const RR = (q.ring ? e.koff2 + e.klen2 / 2 : (e.koff || 0) + (e.klen || 0) / 2) * U, gx = x + Math.cos(a) * RR, gy = y + Math.sin(a) * RR; STARG.flat(gx, 34, -gy, q.ring ? 70 : 52, t * 3, 1.5, .4, .2); HALO.flat(gx, 6, -gy, q.ring ? 60 : 44, t * 2, .8, .12, .08); } MD[e.kbm || B.m].add(x + Math.cos(a) * r0, e.boss ? (q.ring ? 30 : 46) : 22, -(y + Math.sin(a) * r0), a, kq * (spin ? 1.2 : 1), spin ? .3 : e.kcd > .1 ? .2 : 0, 1, hero ? 1.5 : 1, 1, 0, 0, B.m === 'eblade' && e.et ? e.et.c : e.boss ? [1, .82, .78] : null); if (q.ring && e.boss) SWOOSH.flat(x, 28, -y, (e.koff2 + e.klen2 / 2) * U * 2.05, -a - .55, .5, .12, .1); }
     if (e.elite) LT(x, y, 50, 260, 0xb05cff, 1.2); }
 }
 function drawEnemies(t) {
@@ -447,7 +447,7 @@ function drawPlayer(t) {
   const eng = Math.sin(t * 46) * .7 + (P.moving ? Math.sin(t * 23) * .5 : 0);
   if (P.moving && !dead && !LITE() && Math.random() < .22) burst(PSY.smoke, x - Math.cos(P.face) * 34, 16, -(y - Math.sin(P.face) * 34), 1, [.55, .56, .6]);
   const HR = V2.hero || HERO[0]; if (HR.id === 'santa' && !LITE() && Math.random() < .5) burst(PSY.coin, x + rnd(-40, 40), 60 + Math.random() * 40, -y + rnd(-40, 40), 1, [1, 1, 1]);
-  MD[HR.mesh].add(x, bob + eng, -y, P.face, HR.sc, blink, 1 + hk * .28, 1 - hk * .22, 1 + hk * .28, dead ? 1.2 : drawPlayer.roll, 0, PAINT[STORE.paint || 0][1]);
+  MD[HR.mesh].add(x, bob + eng, -y, P.face, HR.sc * .8, blink, 1 + hk * .28, 1 - hk * .22, 1 + hk * .28, dead ? 1.2 : drawPlayer.roll, 0, PAINT[STORE.paint || 0][1]);
   if (P.hornCd <= 0 && G.state === 'play') HALO.flat(x, 1.2, -y, 150, t * 1.5, .5, .4, .1);
   LT(x + Math.cos(P.face) * 90, y + Math.sin(P.face) * 90, 34, 420, 0xfff1d6, 2.4);
   if (MAGNET_T > 0) HALO.flat(x, 2, -y, 260, t * 2, .12, .22, .45);
