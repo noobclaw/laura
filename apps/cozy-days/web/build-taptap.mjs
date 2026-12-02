@@ -106,7 +106,7 @@ var errs=[],ready=false,shown=false;
 function gl(){try{var c=document.createElement('canvas');return c.getContext('webgl2')?'webgl2':c.getContext('webgl')?'webgl1':'none'}catch(e){return 'error'}}
 function show(){if(shown)return;shown=true;var d=document.createElement('div');d.id='cozy-diag';
 d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:200;max-height:45vh;overflow:auto;background:#fff8e8;color:#5a2b16;border:2px solid #d9663c;border-radius:12px;padding:10px;font:12px/1.4 system-ui,sans-serif;white-space:pre-wrap;word-break:break-all';
-d.textContent='启动遇到问题，请截图发给开发者：\n'+errs.slice(0,6).join('\n')+'\n\n'+navigator.userAgent+'\nGL: '+gl()+' · 屏幕 '+innerWidth+'×'+innerHeight+' @'+devicePixelRatio+' · 内存 '+(navigator.deviceMemory||'?')+'G · '+(isSecureContext?'secure':'insecure')+' · '+location.protocol;
+d.textContent='启动遇到问题，请截图发给开发者：\\n'+errs.slice(0,6).join('\\n')+'\\n\\n'+navigator.userAgent+'\\nGL: '+gl()+' · 屏幕 '+innerWidth+'×'+innerHeight+' @'+devicePixelRatio+' · 内存 '+(navigator.deviceMemory||'?')+'G · '+(isSecureContext?'secure':'insecure')+' · '+location.protocol;
 document.body.appendChild(d);}
 addEventListener('error',function(e){errs.push('错误: '+(e.message||(e.target&&(e.target.src||e.target.href))||'资源加载失败'));setTimeout(show,1500)},true);
 addEventListener('unhandledrejection',function(e){var r=e.reason;errs.push('异步错误: '+(r&&(r.stack||r.message)||r));setTimeout(show,1500)});
