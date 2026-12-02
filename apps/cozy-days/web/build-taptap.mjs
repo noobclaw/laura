@@ -1,6 +1,8 @@
 // TapTap H5 mini-game package (TapTap 小游戏 → H5小游戏).
 //
 // Run after the normal build:   node web/build.mjs && node web/build-taptap.mjs [V1.0.0]
+// Env (optional): TAPTAP_PORTRAIT_UNIT / TAPTAP_LANDSCAPE_UNIT override src/platform/taptap-config.js, so the
+// rewarded-video unit ids can live in CI variables; TAPTAP_OUT + TAPTAP_NO_ZIP=1 build a test copy elsewhere.
 // Output: dist/taptap-h5/ (index.html at the root) and dist/cozy-days-taptap-h5-V1.0.0.zip to upload under
 // 游戏包管理 → 小游戏管理 → 包体管理. The zip root is index.html, as the TapTap H5 upload expects.
 //
@@ -17,7 +19,7 @@ import path from 'node:path';
 
 const version = process.argv[2] ?? 'V1.0.0';
 if (!/^V\d+\.\d+\.\d+$/.test(version)) throw new Error(`Version must look like V1.0.0 (TapTap: V x.y.z), got ${version}`);
-const OUT = 'dist/taptap-h5';
+const OUT = process.env.TAPTAP_OUT ?? 'dist/taptap-h5';
 const ZIP = `dist/cozy-days-taptap-h5-${version}.zip`;
 // TapTap: 整包不超过 60 MB. Some H5 uploads report a lower limit; the size is printed so it can be checked.
 const HARD_LIMIT = 60 * 1024 * 1024;
@@ -28,10 +30,17 @@ await rm(ZIP, { force: true });
 await mkdir(OUT, { recursive: true });
 
 // 1) Bundle with the TapTap host.
+const unitOverride = process.env.TAPTAP_PORTRAIT_UNIT || process.env.TAPTAP_LANDSCAPE_UNIT
+  ? { portrait: process.env.TAPTAP_PORTRAIT_UNIT ?? '', landscape: process.env.TAPTAP_LANDSCAPE_UNIT ?? '' }
+  : null;
 const hostSwap = {
   name: 'taptap-host',
   setup(b) {
     b.onResolve({ filter: /platform\/host\.js$/ }, args => ({ path: path.resolve(args.resolveDir, args.path.replace(/host\.js$/, 'host-taptap.js')) }));
+    if (unitOverride) b.onLoad({ filter: /platform\/taptap-config\.js$/ }, () => ({
+      contents: `export const TAPTAP_REWARDED_UNITS = Object.freeze(${JSON.stringify(unitOverride)});`,
+      loader: 'js',
+    }));
   },
 };
 const result = await build({
@@ -111,6 +120,7 @@ for (const file of await readdir('build'))
     throw new Error(`Ad code leaked into the web/native bundle: build/${file}`);
 
 // 5) Zip with index.html at the root.
+if (process.env.TAPTAP_NO_ZIP === '1') { console.log(`TapTap H5 test copy: ${OUT} (${files} files)`); process.exit(0); }
 execFileSync('zip', ['-r', '-X', '-q', '-9', path.relative(OUT, ZIP), '.'], { cwd: OUT, stdio: 'inherit' });
 const zipBytes = (await stat(ZIP)).size;
 const mb = n => (n / 1024 / 1024).toFixed(1);

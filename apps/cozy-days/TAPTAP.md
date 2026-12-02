@@ -25,7 +25,7 @@
 ## 上架步骤
 
 1. 后台开通小游戏：基础信息 → 游戏平台 → 小游戏（先同意《TapTap 小游戏开发者协议》）。
-2. 开通广告：商店 → 小游戏广告 → 申请开通（需财务主体与收款账户）。通过后把竖屏激励位 ID 填进 `src/platform/taptap-config.js`。**ID 为空时游戏里不出现任何看视频按钮。**
+2. 开通广告：商店 → 小游戏广告 → 申请开通（需财务主体与收款账户）。通过后把竖屏激励位 ID 填进 `src/platform/taptap-config.js`，或设成 GitHub 仓库变量 `TAPTAP_PORTRAIT_UNIT`（CI 打包时覆盖配置文件）。**ID 为空时游戏里不出现任何看视频按钮。**
 3. 出包：GitHub Actions →「Build TapTap H5 (cozy-days)」→ 填版本号（V x.y.z）→ 下载产物 zip；或本地 `pnpm run build:taptap`（需先 `pnpm install`）。zip 根目录就是 `index.html`。
 4. 上传：游戏包管理 → 小游戏管理 → 包体管理 → 上传包体，扫码自测。
 5. 资质：小游戏管理 → 小游戏资质 → 小游戏前置备案（无内购不需要版号；约 20 个工作日，工信部短信 24 小时内必须认证）。
@@ -34,5 +34,5 @@
 ## 待真机确认
 
 - 包体约 46 MB（zip）。官方文档写整包不超过 60 MB；如果 H5 上传提示更低的上限，需要把 `data/` 和 `presentation/` 放到 CDN 远程加载。
-- `tap` 存储和激励视频在 TapTap App 里的真实表现（只用模拟的 `tap` 测过，见 `test/taptap-minigame.test.js`）。
+- `tap` 存储和激励视频在 TapTap App 里的真实表现。目前用模拟的 `tap` 测过：单元测试 `test/taptap-minigame.test.js`，以及 CI 里用 Chrome 跑的 `qa/tools/taptap-smoke.mjs`（耗尽体力 → 看完视频 +1 体力进关 → 中途关闭不发奖 → 存档写进 tap 存储 → 补给站隐藏）。
 - 没有接 TapTap 登录：游戏纯单机、不联网，存档只在本机。如果审核要求登录，再加。

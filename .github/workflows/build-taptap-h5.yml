@@ -35,10 +35,27 @@ jobs:
       - name: Test
         run: node --test test/*.test.js
 
-      - name: Build web bundle, then the TapTap package
+      - name: Build web bundle
+        run: node web/build.mjs
+
+      - name: Smoke test the TapTap build in Chrome (fake tap host)
+        env:
+          TAPTAP_OUT: dist/taptap-smoke
+          TAPTAP_NO_ZIP: '1'
+          TAPTAP_PORTRAIT_UNIT: smoke-unit
+          PW_MODULES: /tmp/pw/node_modules
+          CHROME: /usr/bin/google-chrome
         run: |
-          node web/build.mjs
-          node web/build-taptap.mjs "${{ inputs.version || 'V1.0.0' }}"
+          npm install --no-save --prefix /tmp/pw playwright-core@1.63.0
+          node web/build-taptap.mjs V0.0.1
+          node qa/tools/taptap-smoke.mjs dist/taptap-smoke
+
+      - name: Build the TapTap package
+        env:
+          # Optional repository variables; otherwise src/platform/taptap-config.js is used.
+          TAPTAP_PORTRAIT_UNIT: ${{ vars.TAPTAP_PORTRAIT_UNIT }}
+          TAPTAP_LANDSCAPE_UNIT: ${{ vars.TAPTAP_LANDSCAPE_UNIT }}
+        run: node web/build-taptap.mjs "${{ inputs.version || 'V1.0.0' }}"
 
       - uses: actions/upload-artifact@v4
         with:
