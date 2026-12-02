@@ -64,11 +64,25 @@ jobs:
 
       # New UI text needs its glyphs in the subset fonts. Regenerate, and commit them back when they changed
       # (a push made with GITHUB_TOKEN does not start another run).
+      # Only when some UI character is missing: the subsetter is not byte-for-byte reproducible.
       - name: Refresh subset fonts
         run: |
           pip install -q -r tools/requirements.txt
-          python tools/fetch_font_sources.py
-          python tools/prepare_fonts.py > /dev/null
+          missing=$(python - <<'PY'
+          import json
+          from fontTools.ttLib import TTFont
+          s=json.load(open('data/strings.json')); l=json.load(open('data/locales.json'))
+          text=''.join(v for lang in s.values() for v in lang.values())+''.join(i['name'] for i in l)
+          cov=set()
+          for f in ['BayText','BayJP','BayKR','BayTC']: cov|=set(TTFont(f'assets/fonts/{f}.ttf').getBestCmap())
+          print(''.join(sorted({c for c in text if ord(c)>31 and ord(c) not in cov})))
+          PY
+          )
+          echo "missing glyphs: [$missing]"
+          if [ -n "$missing" ]; then
+            python tools/fetch_font_sources.py
+            python tools/prepare_fonts.py > /dev/null
+          fi
           if ! git diff --quiet -- assets/fonts qa/results/font-report.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
