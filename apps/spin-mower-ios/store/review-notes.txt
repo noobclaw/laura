@@ -1,0 +1,11 @@
+1. Screen recording: attached. Recorded on a physical iPhone with the TestFlight build of version 1.0 (v2.37). It starts on the iPhone home screen, opens the app, plays stage 1, opens the daily check-in, opens the shop and completes a sandbox purchase of "5 XP Books" (Apple's purchase sheet and the books arriving are both shown), switches the language in Settings, shows the "Rate us" button and the share button on the result screen. The app has no account registration, no login and no user-generated content.
+
+2. Purpose and audience: Spin Mower: Blade Clash is a single-player arcade action game for teens and adults. The player drives a riding lawn mower ringed with spinning blades and mows down cartoon alien weeds. The number over the player's head is the blade count; enemies also carry blades, and elites and bosses have a blade shield that must be broken before they take damage. 20 stages in 5 chapters, 8 bosses, 5 heroes.
+
+3. How to reach the main features: no login is needed. Tap "Start mowing" on the home screen to play. The in-app purchase products are on the home screen "Shop" button (revive cards), the home screen "Starter Pack" button, the "Upgrade" page (heroes, XP books, skill books) and the hero picker (locked heroes). "Restore purchases" is in the Shop. Settings (gear icon, top right) has language, sound, music, effects, graphics and "Rate us".
+
+4. External services: StoreKit for in-app purchases (11 products: 4 non-consumable heroes, 7 consumables), Apple's in-app rating prompt (SKStoreReviewController, shown at most 3 times, 30 days apart, only after clearing stage 3 or later) and the system share sheet. There is no server of our own, no ads, no analytics, no tracking, no third-party SDKs and no AI features. The game plays fully offline; progress is stored on the device only.
+
+5. Regions and languages: the same features in every region. Languages: English, Traditional Chinese, Simplified Chinese, Japanese, Korean, German, French, Spanish and Arabic, selectable in Settings; the first launch follows the device language.
+
+6. Regulated content and third-party material: not in a regulated industry. All characters, art, music and sound are original or generated for this game; it uses no third-party protected content, brands or real people.

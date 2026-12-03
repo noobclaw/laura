@@ -95,6 +95,55 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
   final Map<String, PurchaseDetails> _undelivered = {};
   String? _buyRequest;
   bool _gameReady = false;
+  // Start-up watchdog: the game sends 'products' once it has booted. Until then a loading cover is shown;
+  // if it never arrives (page failed to load, server raced, WebContent died) the page is reloaded.
+  bool _shown = false;
+  bool _failed = false;
+  int _tries = 0;
+  bool _recovering = false;
+  Timer? _watch;
+
+  void _load() {
+    _gameReady = false;
+    _watch?.cancel();
+    _watch = Timer(const Duration(seconds: 25), () { if (!_shown) unawaited(_recover()); });
+    _controller.loadRequest(_home);
+  }
+
+  static Future<void> _ensureServer() async {
+    try {
+      final socket = await Socket.connect(InternetAddress.loopbackIPv4, _port, timeout: const Duration(seconds: 1));
+      socket.destroy();
+    } catch (_) {
+      await _LocalServer.start();
+    }
+  }
+
+  Future<void> _recover() async {
+    if (_recovering || !mounted) return;
+    _recovering = true;
+    try {
+      if (_tries >= 3) { setState(() => _failed = true); return; }
+      _tries++;
+      setState(() { _shown = false; _failed = false; });
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      await _ensureServer();
+      _load();
+    } finally {
+      _recovering = false;
+    }
+  }
+
+  // Back from the background: make sure the server still answers and the page is still alive.
+  Future<void> _checkAlive() async {
+    await _ensureServer();
+    try {
+      await _controller.runJavaScriptReturningResult('1').timeout(const Duration(seconds: 3));
+    } catch (_) {
+      _tries = 0;
+      await _recover();
+    }
+  }
 
   Future<void> _nativeReply(String id, bool ok, {String code = 'ok', Object? data}) async {
     if (!mounted) return;
@@ -154,6 +203,8 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
       switch (request['action']) {
         case 'products':
           _gameReady = true;
+          _watch?.cancel();
+          if (!_shown && mounted) setState(() { _shown = true; _failed = false; _tries = 0; });
           if (!await _iap.isAvailable()) { await _nativeReply(id, false, code: 'storeUnavailable'); break; }
           final response = await _iap.queryProductDetails(_productIds);
           for (final product in response.productDetails) { _products[product.id] = product; }
@@ -229,11 +280,13 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
         },
         onPageFinished: (_) => _controller.runJavaScript(_appFeel),
         onWebResourceError: (error) {
-          // iOS may kill the WebContent process in the background (WebGL); reload instead of a blank page.
-          if (error.errorType == WebResourceErrorType.webContentProcessTerminated) _controller.reload();
+          // iOS may kill the WebContent process in the background (WebGL), or the first request can race the
+          // loopback server: reload instead of leaving a black page.
+          if (error.errorType == WebResourceErrorType.webContentProcessTerminated) { _tries = 0; unawaited(_recover()); return; }
+          if (error.isForMainFrame ?? true) unawaited(_recover());
         },
-      ))
-      ..loadRequest(_home);
+      ));
+    _load();
     final platform = _controller.platform;
     if (platform is WebKitWebViewController) {
       platform.setAllowsBackForwardNavigationGestures(false);
@@ -243,16 +296,13 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // iOS may reclaim the listening socket while the app is in the background; bind again on return.
-    if (state == AppLifecycleState.resumed) {
-      unawaited(_LocalServer.start().then((ok) {
-        if (!ok) debugPrint('Spin Mower: local server could not rebind on port $_port');
-      }));
-    }
+    if (state == AppLifecycleState.resumed) unawaited(_checkAlive());
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _watch?.cancel();
     _purchaseSub?.cancel();
     super.dispose();
   }
@@ -265,7 +315,22 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
       home: Scaffold(
         backgroundColor: _night,
         // The game handles the safe area itself (env(safe-area-inset-*)), so the WebView fills the screen.
-        body: WebViewWidget(controller: _controller),
+        body: Stack(children: [
+          WebViewWidget(controller: _controller),
+          if (!_shown)
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: _failed ? () { _tries = 0; unawaited(_recover()); } : null,
+                child: Container(
+                  color: _night,
+                  alignment: Alignment.center,
+                  child: _failed
+                      ? const Text('Tap to try again', style: TextStyle(color: Colors.white, fontSize: 18))
+                      : const SizedBox(width: 36, height: 36, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFFFFD24A))),
+                ),
+              ),
+            ),
+        ]),
       ),
     );
   }
