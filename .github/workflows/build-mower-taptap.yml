@@ -1,0 +1,71 @@
+name: Spin Mower TapTap H5
+
+# 我的刀盾 (apps/liberty-mower) as a TapTap H5 mini-game: tools/build_taptap.py -> smoke with a fake `tap` -> package.
+# The artifact zip is the upload itself: its only top entry is spin-mower/ with index.html inside.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'TapTap package version (V x.y.z)'
+        required: true
+        default: 'V1.0.0'
+  push:
+    branches: [feature/mower-taptap]
+    paths:
+      - 'apps/liberty-mower/**'
+      - '.github/workflows/build-mower-taptap.yml'
+
+env:
+  APP: apps/liberty-mower
+  VERSION: ${{ inputs.version || 'V1.0.0' }}
+
+jobs:
+  h5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build tools (esbuild, acorn) and Playwright
+        run: |
+          mkdir -p /tmp/tools && cd /tmp/tools && npm init -y >/dev/null && npm i --no-audit --no-fund esbuild@0.25 acorn@8 >/dev/null
+          pip install --quiet playwright && python3 -m playwright install --with-deps chromium >/dev/null
+
+      - name: Smoke build (fake ad unit) and smoke test
+        env:
+          ESBUILD: /tmp/tools/node_modules/.bin/esbuild
+          ACORN: /tmp/tools/node_modules/acorn
+          SPIN_TAPTAP_PORTRAIT_UNIT: smoke-unit
+        run: |
+          cd "$APP"
+          python3 tools/build_taptap.py "$VERSION"
+          python3 tools/taptap/smoke.py dist/taptap-h5/spin-mower "$GITHUB_WORKSPACE/shots/smoke"
+
+      - name: Package for TapTap
+        env:
+          ESBUILD: /tmp/tools/node_modules/.bin/esbuild
+          ACORN: /tmp/tools/node_modules/acorn
+          SPIN_TAPTAP_PORTRAIT_UNIT: ${{ vars.SPIN_TAPTAP_PORTRAIT_UNIT }}
+        run: cd "$APP" && python3 tools/build_taptap.py "$VERSION"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mower-taptap-shots
+          path: shots
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spin-mower-taptap-h5-${{ env.VERSION }}
+          path: ${{ env.APP }}/dist/taptap-h5/
+          if-no-files-found: error
+          compression-level: 9
+          retention-days: 14

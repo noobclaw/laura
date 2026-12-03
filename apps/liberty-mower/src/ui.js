@@ -42,16 +42,22 @@ function setSafe() { const t = (screen.orientation && screen.orientation.type) |
   if (!land || notchLeft === null) { R.removeProperty('--sl'); R.removeProperty('--sr'); return; } R.setProperty('--sl', notchLeft ? 'env(safe-area-inset-left,0px)' : 'min(env(safe-area-inset-left,0px),14px)'); R.setProperty('--sr', notchLeft ? 'min(env(safe-area-inset-right,0px),14px)' : 'env(safe-area-inset-right,0px)'); }
 addEventListener('resize', setSafe); addEventListener('orientationchange', setSafe); if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => { setSafe(); doResize(); });
 // ---------- 內購（只在 App 殼裡才有；網頁版沒有任何付費入口，也不模擬購買） ----------
-const NAT = window.SpinNative, IAPP = {}, natWait = {}; let natN = 0, iapBusy = false;
+const NAT = window.SpinNative, TAP = window.SpinTap, IAPP = {}, natWait = {}; let natN = 0, iapBusy = false; // TAP：TapTap 小遊戲版，商品改成看激勵視頻換（tools/taptap/spin-tap.js）
 function nat(action, extra) { return new Promise(res => { if (!NAT) return res({ ok: false, code: 'noShell' }); const id = 'r' + (++natN) + Date.now().toString(36); natWait[id] = res; try { NAT.postMessage(JSON.stringify(Object.assign({ id, action }, extra || {}))); } catch (e) { delete natWait[id]; res({ ok: false, code: 'failed' }); } }); }
 addEventListener('spin-native-result', e => { const d = e.detail || {}, f = natWait[d.id]; if (f) { delete natWait[d.id]; f(d); } });
 addEventListener('spin-native-purchase', e => { const d = e.detail || {}; if (iapGrant(d.productId, d.transactionId)) { nat('finish', { transactionId: d.transactionId }); onPaid(d.productId); } });
 window.IAPOK = pid => !!IAPP[pid];
-function iapLoad() { if (!NAT) return; nat('products').then(r => { if (r.ok && Array.isArray(r.data)) { for (const p of r.data) IAPP[p.id] = p.price; refreshTitle(); } }); }
+function iapLoad() { if (TAP) { tapLabels(); refreshTitle(); return; } if (!NAT) return; nat('products').then(r => { if (r.ok && Array.isArray(r.data)) { for (const p of r.data) IAPP[p.id] = p.price; refreshTitle(); } }); }
 function payMsg(t) { for (const id of ['#shMsg', '#heroMsg', '#rvMsg']) { const el = $(id); if (el) el.textContent = t; } }
-async function iapBuy(pid) { if (iapBusy || !IAPP[pid]) return false; iapBusy = true; payMsg('連到 App Store…'); const r = await nat('buy', { productId: pid }); iapBusy = false; payMsg(r.ok ? `買到「${PROD[pid].n}」：${rewardText(PROD[pid])}` : r.code === 'cancelled' ? '已取消' : r.code === 'pending' ? '等待付款確認，完成後會自動到帳' : '購買沒有完成'); return !!r.ok; }
+function tapLabels() { for (const k in IAPP) delete IAPP[k]; for (const pid of TAP.offer()) IAPP[pid] = TAP.label(pid); }
+// TapTap：看一個視頻往這件商品前進一步，看滿就到帳（同一件只發一次，由 iapGrant 的交易號擋重複）
+async function tapBuy(pid) { if (iapBusy || !IAPP[pid]) return false; iapBusy = true; payMsg('正在載入視頻…'); const r = await TAP.watch(pid); iapBusy = false; tapLabels();
+  if (r.done) { iapGrant(pid, r.tid); payMsg(`拿到「${PROD[pid].n}」：${rewardText(PROD[pid])}`); onPaid(pid); return true; }
+  payMsg(r.step ? `已看 ${r.n}/${r.need} 個視頻` : r.code === 'limit' ? '今天的視頻看完了，明天再來' : r.code === 'none' ? '現在沒有可以看的視頻' : '視頻沒有看完，這次沒有獎勵');
+  renderGarage(); if (!$('#heroov').classList.contains('hidden')) renderHeroes(); if (!$('#shopov').classList.contains('hidden')) renderShop(); if (G.state === 'revive') setRevive(); return false; }
+async function iapBuy(pid) { if (TAP) return tapBuy(pid); if (iapBusy || !IAPP[pid]) return false; iapBusy = true; payMsg('連到 App Store…'); const r = await nat('buy', { productId: pid }); iapBusy = false; payMsg(r.ok ? `買到「${PROD[pid].n}」：${rewardText(PROD[pid])}` : r.code === 'cancelled' ? '已取消' : r.code === 'pending' ? '等待付款確認，完成後會自動到帳' : '購買沒有完成'); return !!r.ok; }
 function onPaid(pid) { AU.S.evolve(); renderGarage(); if (G.state === 'path' && P) { let joined = ''; for (const id of (PROD[pid] && PROD[pid].heroes) || []) if (teamJoin(id)) joined = HERO.find(h => h.id === id).n; if (joined) { uiTeam = ''; toast(`「${joined}」加入這一局的隊伍了`); } if (pathSel >= 0) { pathPrep(); } else openPathNext(); } if (!$('#heroov').classList.contains('hidden')) renderHeroes(); if (!$('#shopov').classList.contains('hidden')) renderShop(); if (G.state === 'revive') setRevive(); }
-function setRevive() { const pay = cardN() <= 0 && IAPP[PID + 'revive5']; $('#btnRevive').innerHTML = pay ? `買 5 張復活卡 ${IAPP[PID + 'revive5']}<small>復活卡用完了 · 買完就能原地復活</small>` : `用 1 張復活卡<small>你有 ${cardN()} 張 · 這一局還能用 ${reviveLeft()} 次</small>`; }
+function setRevive() { const pay = cardN() <= 0 && IAPP[PID + 'revive5']; $('#btnRevive').innerHTML = pay ? (TAP ? `看視頻拿 5 張復活卡 ${IAPP[PID + 'revive5']}<small>復活卡用完了 · 看滿就能原地復活</small>` : `買 5 張復活卡 ${IAPP[PID + 'revive5']}<small>復活卡用完了 · 買完就能原地復活</small>`) : `用 1 張復活卡<small>你有 ${cardN()} 張 · 這一局還能用 ${reviveLeft()} 次</small>`; }
 // ---------- 每日簽到 ----------
 function renderDaily() { const s = dailyState(); $('#dailyRow').innerHTML = DAILY.map((R, i) => `<div class="dc${i < s.i || (i === s.i && !s.can) ? ' got' : i === s.i ? ' now' : ''}"><u>第 ${i + 1} 天</u><b>${rewardText(R)}</b></div>`).join(''); const b = $('#dailyGet'); b.disabled = !s.can; b.textContent = s.can ? '領今天的獎勵' : '今天領過了，明天再來'; }
 function openDaily() { $('#dailyMsg').textContent = ''; renderDaily(); show('#dailySheet', true); }
