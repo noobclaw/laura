@@ -131,6 +131,7 @@ function im(key, cap, o) { const f = MBS[key]; MD[key] = new IM(f(), cap, o); re
 im('m_dad', 2, { outline: .9 }); for (const k of ['dad', 'santa', 'baby', 'earl', 'barb']) im('m_r_' + k, 2, { outline: .9 }); for (const k of CAR_IDS) im('m_car_' + k, 2, { outline: .9 }); im('m_santa', 2, { outline: .9 }); im('m_baby', 2, { outline: .9 }); im('m_earl', 2, { outline: .9 }); im('m_barb', 2, { outline: .9 }); im('crown', 2, { outline: .5 }); for (let i = 0; i < 20; i++) im('b' + i, 2, { outline: .9 });
 for (const k of ['m_weed', 'm_puff', 'm_gnome', 'm_trap', 'thorn', 'spitter']) im(k, 460, { outline: .75 });
 for (let c = 1; c <= 4; c++) for (const k of ['weed', 'puff', 'gnome', 'brute', 'thorn', 'spitter']) im('c' + c + '_' + k, 460, { outline: .75 }); // v2.38：第 2～5 章的新雜兵
+for (let c = 0; c <= 4; c++) im('el' + c, 120, { outline: .75 }); // v2.38：每章的精英模型
 im('blade', 32, { outline: .4 }); for (let i = 0; i < 20; i++) im('blade' + i, 400, { outline: i === 19 ? .25 : .4 }); for (let f = 0; f < 4; f++) for (let g = 1; g <= 4; g++) im('bf' + f + g, 400, { outline: .35 }); im('gear', 10, { outline: .4 }); im('eblade', 300, { outline: .35 }); for (let i = 0; i < 6; i++) im('eb' + i, 220, { outline: .4 }); im('club', 12, { outline: .45 }); im('eagle', 6, { outline: .5 });
 for (const k of ['gemB', 'gemG', 'gemR', 'star', 'magnet', 'nuke', 'turkey', 'bladeDrop', 'coin']) im(k, k.startsWith('gem') ? 700 : 80, { outline: .35, shadow: false });
 im('chest', 8, { outline: .6 }); im('trash', 8, { outline: .55 });
@@ -138,7 +139,7 @@ im('m_lamp', 40, { outline: .5 }); im('m_bush', 260, { outline: .5, receive: tru
 const CHUNK = new IM((() => { const m = new MB(); m.mat([1, 1, 1], .4).rbox(3, 3, 3, 1.2, 2); return m; })(), 240, { outline: .3 });
 // 敵人換皮：原版 prefab → 我們的模型
 const SKIN = { weed: 'm_weed', puff: 'm_puff', gnome: 'm_gnome', brute: 'm_trap', thorn: 'thorn', spitter: 'spitter' };
-for (let c = 1; c <= 4; c++) for (const k of ['weed', 'puff', 'gnome', 'brute', 'thorn', 'spitter']) SKIN['c' + c + '_' + k] = 'c' + c + '_' + k;
+for (let c = 1; c <= 4; c++) for (const k of ['weed', 'puff', 'gnome', 'brute', 'thorn', 'spitter']) SKIN['c' + c + '_' + k] = 'c' + c + '_' + k; for (let c = 0; c <= 4; c++) SKIN['el' + c] = 'el' + c;
 
 // ---------- 地面：程式生成草地 + 割草紀錄貼圖 ----------
 const MOWN = 512, MOWS = 6144; // v2：512×512 格覆蓋 4608 畫面單位（= 一塊草坪 12288 原版單位），四方循環，和覆蓋率同一塊地
