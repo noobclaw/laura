@@ -99,6 +99,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: souq-tycoon-taptap-h5-${{ env.VERSION }}
-          path: dist/souq-tycoon-taptap-h5-${{ env.VERSION }}.zip
-          compression-level: 0
+          # the artifact zip itself is the upload: GitHub zips the folder, so souq-tycoon/ (with index.html) is its only top entry
+          path: dist/souq-tycoon/
+          compression-level: 9
           retention-days: 14
