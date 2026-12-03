@@ -61,6 +61,7 @@ android {
 val tapio = (findProperty("tapio") as String?) == "true"
 if (tapio) {
     android.sourceSets.getByName("main").java.srcDir("src/tapio/java")
+    android.buildTypes.getByName("release").proguardFile(file("tapio-rules.pro"))
     dependencies {
         implementation("com.taptap.sdk:tap-core:4.10.1")
         implementation("com.taptap.android.payment:iap:4.10.1")
