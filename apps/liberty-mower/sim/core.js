@@ -24,9 +24,7 @@ const AU = (() => {
   const SIL = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
   // iOS：靜音鍵會把 Web Audio 靜掉。宣告成媒體播放；系統沒有 audioSession 時改放一段無聲 <audio> 把聲道切過去
   function wake() {
-    /* v2.37：跟 Cozy Days 一樣聽靜音鍵（Apple 建議遊戲用 ambient）：iPhone 切到靜音就沒有聲音，不再用無聲 <audio> 繞過 */
-    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { }
-    return;
+    try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) { }
     if (sil) { if (sil.paused) { try { const p = sil.play(); if (p) p.catch(() => { }); } catch (e) { } } return; } /* v2.37：切到背景回來，iOS 會把無聲 <audio> 停掉，聲道跟著被靜音鍵關掉 → 重新播放 */ if (!(/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)))) return;
     try { sil = new Audio(SIL); sil.loop = true; sil.setAttribute('playsinline', ''); const p = sil.play(); if (p) p.catch(() => { sil = null; }); } catch (e) { sil = null; }
   }
