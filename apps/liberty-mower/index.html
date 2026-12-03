@@ -543,7 +543,7 @@ body,button,input{font-family:"Noto Sans TC",system-ui,sans-serif}
 .startrow .big small{font-size:11px;font-weight:900;opacity:.85;letter-spacing:0}.startrow .big.hidden{display:none}
 .startrow .big span{display:flex;align-items:center;gap:5px}.startrow .big svg{width:20px;height:20px}
 #title.home.hidden{display:none!important}
-/* v2.36：倒下和結算畫面的底色加深，字不再和戰場上的數字混在一起 */
+/* v2.37：倒下和結算畫面的底色加深，字不再和戰場上的數字混在一起 */
 #reviveov{background:rgba(3,5,14,.9)}#result{background:rgba(3,5,14,.96)}
 #title.home{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;column-gap:12px;row-gap:4px;align-items:center;justify-items:center}
 #title.home .topbar{grid-column:1/-1;grid-row:1}
@@ -551,7 +551,7 @@ body,button,input{font-family:"Noto Sans TC",system-ui,sans-serif}
 #title.home .startrow{grid-column:1/-1;grid-row:3}#title.home .hfoot{grid-column:1/-1!important;grid-row:4!important;min-height:0!important}
 @media (orientation:portrait){#title.home{grid-template-columns:1fr 1fr!important;grid-template-rows:auto minmax(0,1fr) auto auto auto!important;padding:0 10px calc(10px + env(safe-area-inset-bottom))}.logo2{flex-direction:column;gap:0}.logo2 img{height:26px;max-width:40vw}.logo2 span{font-size:11px;letter-spacing:.08em;max-width:46vw;white-space:normal;text-align:center}#title.home .hcar{grid-column:1/-1;grid-row:2}#title.home .railL{grid-column:1;grid-row:4;flex-direction:row;flex-wrap:wrap;justify-content:center}#title.home .railR{grid-column:2;grid-row:4;flex-direction:row;flex-wrap:wrap;justify-content:center}#title.home .startrow{grid-row:3;flex-direction:column;align-items:center}#title.home .hfoot{grid-row:5!important}.rail button{width:64px}.hcard{width:min(44vw,190px);height:min(44vw,190px)}}
 
-/* v2.36 戰鬥介面：中間對陣條；左邊小地圖、連割、物品；右邊星星金幣設定、商店；閃現在飛刀上面；搖桿常駐 */
+/* v2.37 戰鬥介面：中間對陣條；左邊小地圖、連割、物品；右邊星星金幣設定、商店；閃現在飛刀上面；搖桿常駐 */
 #hud .row{position:absolute;right:calc(12px + var(--sr,0px));top:calc(8px + var(--st,0px));display:flex;gap:8px;align-items:center;margin:0}
 #hud .row .cnt{margin:0}
 #pauseBtn{display:grid;place-items:center;width:38px!important;height:38px!important}
@@ -606,7 +606,7 @@ body,button,input{font-family:"Noto Sans TC",system-ui,sans-serif}
 #blink{right:calc(30px + var(--sr,0px))!important;bottom:calc(187px + var(--sb,0px))!important}
 #stick.idle{display:block;opacity:.55}
 
-/* v2.36 升級頁：英雄（等級＋4 技能）、刀片（永久鍛造）、割草機（車型＋升級）、任務 */
+/* v2.37 升級頁：英雄（等級＋4 技能）、刀片（永久鍛造）、割草機（車型＋升級）、任務 */
 .bkrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
 .bkp{display:flex;align-items:center;gap:4px;background:#1f2a6e;border:1px solid #34429c;border-radius:9px;padding:3px 8px;font:900 12px "Noto Sans TC",sans-serif;color:#fff}
 .bkp b{font:400 15px Anton,sans-serif;color:#ffd84a}.bkp.x b{color:#9dffb0}.bkp.s b{color:#9fd0ff}
@@ -650,7 +650,7 @@ body,button,input{font-family:"Noto Sans TC",system-ui,sans-serif}
 @media (orientation:portrait){.trg{grid-template-columns:1fr 1fr}}
 .langrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0 2px}.langrow .chip.on{background:linear-gradient(#ffe36a,#ffb52e);color:#2a1600}
 
-/* v2.36 阿拉伯文：面板與說明文字由右至左；HUD、地圖、搖桿不翻轉 */
+/* v2.37 阿拉伯文：面板與說明文字由右至左；HUD、地圖、搖桿不翻轉 */
 html[lang=ar] .sheet,html[lang=ar] .ov:not(.home){direction:rtl}
 html[lang=ar] .sheet .how{text-align:right!important}
 html[lang=ar] #langRow{direction:ltr}
@@ -707,7 +707,7 @@ html[lang=ar] #langRow{direction:ltr}
     <button class="big gold hidden" id="homePay"></button>
     <button class="big blue hidden" id="homePayAll"></button>
   </div>
-  <div class="ver">v2.36</div>
+  <div class="ver">v2.37</div>
   <div class="hfoot"><div id="gBoost" class="best"></div><div class="best hidden" id="bestT"></div></div>
   <div id="setSheet" class="sheet hidden"><b class="gt" style="font-size:20px">設定</b><div class="opts langrow" id="langRow"></div><div class="opts setg"><button class="chip" id="optSnd">音效：開</button><button class="chip" id="optMus">音樂：開</button><button class="chip" id="optFx">特效：全開</button><button class="chip" id="optQ">畫質：高清</button><button class="chip" id="optHow">玩法說明</button><button class="chip hidden" id="optRate">給我們評分</button></div><div class="note" id="setNote">畫質「高清」用螢幕原本的解析度，最清楚；手機發燙或卡頓時改「標準」或「省電」。<br><span id="setInfo"></span></div><button class="big blue" id="setClose" style="width:200px;min-height:46px">好</button></div>
   <div id="dailySheet" class="sheet hidden"><b class="gt" style="font-size:20px">每日簽到</b><div id="dailyRow"></div><div class="note" id="dailyMsg"></div><div class="note">七天一輪，漏一天不會重來。</div><div style="display:flex;gap:10px"><button class="big gold" id="dailyGet" style="width:230px;min-height:46px">領今天的獎勵</button><button class="big blue" id="dailyClose" style="width:110px;min-height:46px">關閉</button></div></div>
@@ -2330,7 +2330,7 @@ newRun = function () {
 const _hitEnemy = hitEnemy;
 hitEnemy = function (e, p, src, col) { V2.src = src; const H = V2.hero; if (H && e.boss && e.BD && (e.BD.ty || 0) === HVS[H.id]) p *= 1.3; if (H && P) { if (H.id === 'hank') p *= 1 + coverage() * 10 * (V2.perk >= 1 ? .04 : .02); else if (H.id === 'santa' && V2.perk >= 2 && e.stun > 0) p *= 1.5; } p *= 1 + .15 * (V2.seg || 0); if (src !== 201 && V2.path) p *= 1 + .3 * V2.path[1]; if (e.boss && e.BD.ty === 1) p *= src === 201 ? (V2.seg ? .6 : .9) : 1.5; if (e.boss) { e._lh = G.t; if (e.stoneT > 0) p *= .15; else if (e.BD.tr === 'royal' && summonAlive() > 0) p *= .6; } if (e.boss || e.mini || e.elite) { /* v2.34：精英破防後也限每秒傷害（以前沒限，刀一掉就被秒） */ const cap = e.maxhp * (e.boss ? (V2.seg ? Math.max(.011, .02 - .0006 * V2.seg) : .035) : e.mini ? .06 : (V2.seg ? .09 : .14)), sec = Math.floor(G.t); if (e._ds !== sec) { e._ds = sec; e._dd = 0; } if (e._dd >= cap) p *= .1; e._dd += p; }
   // v2.21 刀盾：身上還有刀的怪不掉血，傷害先打在刀上，累積夠了就掉一片；刀打光才開始掉血（破防）
-  { const kb = e.kn ? e.kn.length + (e.kres || 0) : 0; if (kb > 0 && e.alive) { if (!e.sh0 || e.sh0 < kb) e.sh0 = kb; const per = e.maxhp * SHIELD_K(e) / e.sh0; e.shd = Math.min(per, (e.shd || 0) + p); let n = 0; /* v2.27：一下最多砍掉 1 片刀；你的刀比牠少時不一定砍得掉（機率 = 你的刀 ÷ 牠的刀，最低 25%）。以前一下能砍掉 17 片 */ if (src === 'sk') { /* v2.31：技能是破盾主力，一下削 1 + 技能等級÷10 片，不看機率 */ const b = Math.min(kb, 1 + Math.floor(skLv(V2.skCur || 0) / 10)); e.shd = 0; for (let q = 0; q < b; q++) { if (e.kres > 0) e.kres--; else e.kn.pop(); } n = b; } else if (e.shd >= per && kb > 0 && Math.random() < Math.max(V2.seg ? .25 : .6, Math.min(1, bladeTotal() / kb)) * gapK(e)) { e.shd = 0; if (e.kres > 0) e.kres--; else e.kn.pop(); n = 1; }
+  { const kb = e.kn ? e.kn.length + (e.kres || 0) : 0; if (kb > 0 && e.alive) { if (!e.sh0 || e.sh0 < kb) e.sh0 = kb; const per = e.maxhp * SHIELD_K(e) / e.sh0; e.shd = Math.min(per, (e.shd || 0) + p); let n = 0; /* v2.27：一下最多砍掉 1 片刀；你的刀比牠少時不一定砍得掉（機率 = 你的刀 ÷ 牠的刀，最低 25%）。以前一下能砍掉 17 片 */ if (src === 'sk') { /* v2.31：技能是破盾主力，一下削 1 + 技能等級÷10 片，不看機率 */ const b = Math.min(kb, 1 + Math.floor(skLv(V2.skCur || 0) / 10)); e.shd = 0; for (let q = 0; q < b; q++) { if (e.kres > 0) e.kres--; else e.kn.pop(); } n = b; } else if (e.shd >= per && kb > 0 && !(e.shdCd > G.t) && Math.random() < Math.max(V2.seg ? .25 : .6, Math.min(1, bladeTotal() / kb)) * gapK(e) * tierK(e)) { e.shdCd = G.t + (e.boss ? .25 : e.elite || e.mini ? .35 : 0); /* v2.37：同一隻精英/首領被一般攻擊削刀有間隔，不再一直掉 */ e.shd = 0; if (e.kres > 0) e.kres--; else e.kn.pop(); n = 1; }
     e.flash = Math.max(e.flash || 0, .6); if (!e.shSaid) { e.shSaid = 1; if ((e.boss || e.mini || e.elite || e.capt) && (V2.shSay = (V2.shSay || 0) + 1) <= 3) ftxt(e.x, e.y + 170, __L("刀盾：先把刀打光"), '#7ee3ff'); }
     if (n) { V2.shN = (V2.shN || 0) + n; e.shAcc = (e.shAcc || 0) + n; if (e.kn.length + (e.kres || 0) === 0) { e.es = 1; e.shd = 0; ftxt(e.x, e.y + 190, __L("破防！"), '#ffe36a'); FXQ.push({ k: 'aggro', x: e.x, y: e.y }); if (!e.boss) { if (!(e.stun > 0)) e._spd = e.spd; e.spd = 0; e.stun = Math.max(e.stun || 0, .8); } } else if ((e.boss || e.mini) && !(e.shT > G.t)) { e.shT = G.t + .6; ftxt(e.x, e.y + 150, '−' + e.shAcc + __L(" 刀"), '#9fe8ff'); e.shAcc = 0; } }
     return; } }
@@ -2601,6 +2601,7 @@ function eliteBlades(s) { return Math.min(480, Math.round((s ? 12 + 22 * s : 12)
 // v2.29：每關怪物定額（殺到 35% 出小首領、70% 出首領祭壇）與同時在場上限（手機跑得動）
 function foeLvOf(e) { const s = V2.seg || 0, b = 1 + 2 * s; return Math.max(1, b + (e.boss ? (chapEnd(s) ? 4 : 2) : e.mini ? 1 : 0) + (e.lvAdj || 0)); } // 怪物等級：精英 = 2×關卡−1，小首領 +1，首領 +2，章末首領 +4
 function heroLv() { return 1 + mowRaw('h_' + (V2.hero || hero()).id); }
+function tierK(e) { const d = BKEY.indexOf(e.kb) - bladeTier(); return d > 0 ? Math.max(.3, 1 - .22 * d) : 1; } // v2.37：牠的刀比你高階，你削牠刀的機率下降（每高 1 階 −22%，最低 30%）
 function gapK(e) { const g = foeLvOf(e) - heroLv(); return g > 0 ? Math.max(.35, 1 - .06 * g) : 1; } // 怪物比你高等：你的刀削牠的機率下降
 function gapHurt(e) { const g = e ? foeLvOf(e) - heroLv() : 0; return g > 0 ? 1 + .05 * g : 1; } // 怪物比你高等：你受到的傷害增加
 function normQuota(s) { return 360 + 120 * s; }
@@ -2971,7 +2972,7 @@ updEliteKnives = function (dt) {
       let gone = false;
       if (K && e.kcd <= 0) for (const k of K.arr) { const s = K.seg(k); if (segSeg(s[0], s[1], A, Bp) < OCOL.knife.w / 2 + OCOL.eknife.w / 2) {
         e.kcd = .12; AU.S.zap(); FXQ.push({ k: 'spark', x: (A[0] + Bp[0]) / 2, y: (A[1] + Bp[1]) / 2 }); V2.clash = (V2.clash || 0) + 1;
-        const mine = Math.max(1, bladeTotal()), theirs = Math.max(1, e.kn.length + (e.kres || 0)), eLose = Math.random() < Math.max(.25, Math.min(1, mine / theirs)), pLose = Math.random() < Math.max(.25, Math.min(1, theirs / mine)) * Math.max(.5, 1 - .12 * V2.path[0]);
+        const mine = Math.max(1, bladeTotal()), theirs = Math.max(1, e.kn.length + (e.kres || 0)), tk = tierK(e), eLose = Math.random() < Math.max(.25, Math.min(1, mine / theirs)) * tk, pLose = Math.random() < Math.min(1, Math.max(.25, Math.min(1, theirs / mine)) * Math.max(.5, 1 - .12 * V2.path[0]) / tk);
         if (eLose) q.used = (q.used || 0) + 1;
         if (q.used >= B.q) { q.used = 0; let dx = e.x - P.x, dy = e.y - P.y; const l = Math.hypot(dx, dy) || 1; if (FK.length < 40) FK.push({ x: (A[0] + Bp[0]) / 2, y: (A[1] + Bp[1]) / 2, dx: dx / l, dy: dy / l, t: 3, a: q.a + e.ka, power: e.dmg, inside: new Set() });
           if (e.kres > 0) e.kres--; else { e.kn.splice(i, 1); gone = true; if (e.kn.length === 0) e.es = 1; } }

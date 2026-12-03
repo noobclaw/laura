@@ -1,0 +1,376 @@
+{
+ "hero.all": {
+  "zh-Hant": [
+   "英雄全包",
+   "一次解鎖寶寶、厄爾爺爺和聖誕老人。"
+  ],
+  "zh-Hans": [
+   "英雄全包",
+   "一次解锁宝宝、厄尔爷爷和圣诞老人。"
+  ],
+  "ja": [
+   "ヒーロー全部セット",
+   "ベビー、アールじいちゃん、サンタをまとめて解放。"
+  ],
+  "ko": [
+   "영웅 전체 패키지",
+   "아기, 얼 할아버지, 산타를 한 번에 해금합니다."
+  ],
+  "de-DE": [
+   "Alle-Helden-Paket",
+   "Baby, Opa Earl und Santa auf einmal."
+  ],
+  "fr-FR": [
+   "Pack tous les héros",
+   "Débloque Bébé, Papy Earl et Père Noël."
+  ],
+  "es-ES": [
+   "Pack de todos los héroes",
+   "Desbloquea a Bebé, Abuelo Earl y Papá Noel."
+  ],
+  "ar-SA": [
+   "حزمة كل الأبطال",
+   "تفتح الرضيع والجد إيرل وبابا نويل دفعة واحدة."
+  ]
+ },
+ "hero.baby": {
+  "zh-Hant": [
+   "英雄：寶寶",
+   "解鎖寶寶：速度快，技能附護盾。"
+  ],
+  "zh-Hans": [
+   "英雄：宝宝",
+   "解锁宝宝：速度快，技能附护盾。"
+  ],
+  "ja": [
+   "ヒーロー：ベビー",
+   "素早く、スキルにシールド付きのベビーを解放。"
+  ],
+  "ko": [
+   "영웅: 아기",
+   "빠르고 스킬에 보호막이 붙는 아기를 해금합니다."
+  ],
+  "de-DE": [
+   "Held: Baby",
+   "Baby: schnell, Skills mit Schild."
+  ],
+  "fr-FR": [
+   "Héros : Bébé",
+   "Débloque Bébé : rapide, avec boucliers."
+  ],
+  "es-ES": [
+   "Héroe: Bebé",
+   "Desbloquea a Bebé: rápido, con escudos."
+  ],
+  "ar-SA": [
+   "بطل: الرضيع",
+   "تفتح الرضيع: سريع ومهاراته تمنح درعًا."
+  ]
+ },
+ "hero.earl": {
+  "zh-Hant": [
+   "英雄：厄爾爺爺",
+   "解鎖厄爾爺爺：血厚，技能帶火焰。"
+  ],
+  "zh-Hans": [
+   "英雄：厄尔爷爷",
+   "解锁厄尔爷爷：血厚，技能带火焰。"
+  ],
+  "ja": [
+   "ヒーロー：アールじいちゃん",
+   "タフで炎スキルのアールじいちゃんを解放。"
+  ],
+  "ko": [
+   "영웅: 얼 할아버지",
+   "튼튼하고 불 스킬을 쓰는 얼 할아버지 해금."
+  ],
+  "de-DE": [
+   "Held: Opa Earl",
+   "Opa Earl freischalten: zäh, mit Feuer-Skills."
+  ],
+  "fr-FR": [
+   "Héros : Papy Earl",
+   "Papy Earl : costaud, compétences de feu."
+  ],
+  "es-ES": [
+   "Héroe: Abuelo Earl",
+   "Desbloquea al Abuelo Earl: duro, con fuego."
+  ],
+  "ar-SA": [
+   "بطل: الجد إيرل",
+   "تفتح الجد إيرل: صلب ومهاراته نارية."
+  ]
+ },
+ "hero.santa": {
+  "zh-Hant": [
+   "英雄：聖誕老人",
+   "解鎖聖誕老人：冰凍敵人，還會掉禮物。"
+  ],
+  "zh-Hans": [
+   "英雄：圣诞老人",
+   "解锁圣诞老人：冰冻敌人，还会掉礼物。"
+  ],
+  "ja": [
+   "ヒーロー：サンタ",
+   "敵を凍らせ、プレゼントを落とすサンタを解放。"
+  ],
+  "ko": [
+   "영웅: 산타",
+   "적을 얼리고 선물을 떨어뜨리는 산타를 해금."
+  ],
+  "de-DE": [
+   "Held: Weihnachtsmann",
+   "Friert Gegner ein und lässt Geschenke fallen."
+  ],
+  "fr-FR": [
+   "Héros : Père Noël",
+   "Gèle les ennemis et lâche des cadeaux."
+  ],
+  "es-ES": [
+   "Héroe: Papá Noel",
+   "Congela enemigos y suelta regalos."
+  ],
+  "ar-SA": [
+   "بطل: بابا نويل",
+   "يجمّد الأعداء ويُسقط الهدايا."
+  ]
+ },
+ "revive20": {
+  "zh-Hant": [
+   "復活卡 ×20",
+   "20 張復活卡，單張最划算。"
+  ],
+  "zh-Hans": [
+   "复活卡 ×20",
+   "20 张复活卡，单张最划算。"
+  ],
+  "ja": [
+   "復活カード ×20",
+   "復活カード20枚。1枚あたり最もお得。"
+  ],
+  "ko": [
+   "부활 카드 ×20",
+   "부활 카드 20장. 장당 가장 저렴합니다."
+  ],
+  "de-DE": [
+   "Wiederbelebungskarten ×20",
+   "20 Karten. Bester Preis pro Karte."
+  ],
+  "fr-FR": [
+   "Cartes de résurrection ×20",
+   "20 cartes. Le meilleur prix par carte."
+  ],
+  "es-ES": [
+   "Tarjetas de resurrección ×20",
+   "20 tarjetas. El mejor precio por tarjeta."
+  ],
+  "ar-SA": [
+   "بطاقات إحياء ×20",
+   "20 بطاقة إحياء، الأوفر لكل بطاقة."
+  ]
+ },
+ "revive5": {
+  "zh-Hant": [
+   "復活卡 ×5",
+   "5 張復活卡，倒下時原地復活。"
+  ],
+  "zh-Hans": [
+   "复活卡 ×5",
+   "5 张复活卡，倒下时原地复活。"
+  ],
+  "ja": [
+   "復活カード ×5",
+   "復活カード5枚。倒れてもその場で復活。"
+  ],
+  "ko": [
+   "부활 카드 ×5",
+   "부활 카드 5장. 쓰러져도 그 자리에서 부활."
+  ],
+  "de-DE": [
+   "Wiederbelebungskarten ×5",
+   "5 Karten: sofort vor Ort wiederbeleben."
+  ],
+  "fr-FR": [
+   "Cartes de résurrection ×5",
+   "5 cartes pour revivre sur place."
+  ],
+  "es-ES": [
+   "Tarjetas de resurrección ×5",
+   "5 tarjetas para revivir en el sitio."
+  ],
+  "ar-SA": [
+   "بطاقات إحياء ×5",
+   "5 بطاقات للنهوض في مكانك عند السقوط."
+  ]
+ },
+ "books10": {
+  "zh-Hant": [
+   "技能書 ×10",
+   "10 本技能書，用來升級和突破技能。"
+  ],
+  "zh-Hans": [
+   "技能书 ×10",
+   "10 本技能书，用来升级和突破技能。"
+  ],
+  "ja": [
+   "スキル書 ×10",
+   "スキル書10冊。スキルの強化と突破に。"
+  ],
+  "ko": [
+   "스킬서 ×10",
+   "스킬서 10권. 스킬 강화와 돌파에 사용."
+  ],
+  "de-DE": [
+   "Fähigkeitsbücher ×10",
+   "10 Bücher zum Verbessern von Skills."
+  ],
+  "fr-FR": [
+   "Livres de compétence ×10",
+   "10 livres pour améliorer les compétences."
+  ],
+  "es-ES": [
+   "Libros de habilidad ×10",
+   "10 libros para mejorar habilidades."
+  ],
+  "ar-SA": [
+   "كتب المهارات ×10",
+   "10 كتب لترقية المهارات واختراقها."
+  ]
+ },
+ "books3": {
+  "zh-Hant": [
+   "技能書 ×3",
+   "3 本技能書，用來升級和突破技能。"
+  ],
+  "zh-Hans": [
+   "技能书 ×3",
+   "3 本技能书，用来升级和突破技能。"
+  ],
+  "ja": [
+   "スキル書 ×3",
+   "スキル書3冊。スキルの強化と突破に。"
+  ],
+  "ko": [
+   "스킬서 ×3",
+   "스킬서 3권. 스킬 강화와 돌파에 사용."
+  ],
+  "de-DE": [
+   "Fähigkeitsbücher ×3",
+   "3 Bücher zum Verbessern von Skills."
+  ],
+  "fr-FR": [
+   "Livres de compétence ×3",
+   "3 livres pour améliorer les compétences."
+  ],
+  "es-ES": [
+   "Libros de habilidad ×3",
+   "3 libros para mejorar habilidades."
+  ],
+  "ar-SA": [
+   "كتب المهارات ×3",
+   "3 كتب لترقية المهارات واختراقها."
+  ]
+ },
+ "starter": {
+  "zh-Hant": [
+   "新手包",
+   "5 張復活卡、12 個道具、30,000 金幣，限購一次。"
+  ],
+  "zh-Hans": [
+   "新手包",
+   "5 张复活卡、12 个道具、30,000 金币，限购一次。"
+  ],
+  "ja": [
+   "スターターパック",
+   "復活カード5枚、アイテム12個、3万コイン。1回限り。"
+  ],
+  "ko": [
+   "스타터 팩",
+   "부활 카드 5장, 아이템 12개, 30,000코인. 1회 한정."
+  ],
+  "de-DE": [
+   "Starterpaket",
+   "5 Karten, 12 Items, 30.000 Münzen. Einmalig."
+  ],
+  "fr-FR": [
+   "Pack de démarrage",
+   "5 cartes, 12 objets, 30 000 pièces. Unique."
+  ],
+  "es-ES": [
+   "Pack de inicio",
+   "5 tarjetas, 12 objetos y 30.000 monedas."
+  ],
+  "ar-SA": [
+   "حزمة البداية",
+   "5 بطاقات و12 غرضًا و30,000 عملة. مرة واحدة."
+  ]
+ },
+ "xbooks20": {
+  "zh-Hant": [
+   "經驗書 ×20",
+   "20 本經驗書，用來升英雄等級。"
+  ],
+  "zh-Hans": [
+   "经验书 ×20",
+   "20 本经验书，用来升英雄等级。"
+  ],
+  "ja": [
+   "経験書 ×20",
+   "経験書20冊。ヒーローのレベル上げに。"
+  ],
+  "ko": [
+   "경험서 ×20",
+   "경험서 20권. 영웅 레벨업에 사용."
+  ],
+  "de-DE": [
+   "EP-Bücher ×20",
+   "20 EP-Bücher, um Helden zu leveln."
+  ],
+  "fr-FR": [
+   "Livres d'XP ×20",
+   "20 livres d'XP pour faire monter tes héros."
+  ],
+  "es-ES": [
+   "Libros de XP ×20",
+   "20 libros de XP para subir de nivel a héroes."
+  ],
+  "ar-SA": [
+   "كتب الخبرة ×20",
+   "20 كتاب خبرة لرفع مستوى الأبطال."
+  ]
+ },
+ "xbooks5": {
+  "zh-Hant": [
+   "經驗書 ×5",
+   "5 本經驗書，用來升英雄等級。"
+  ],
+  "zh-Hans": [
+   "经验书 ×5",
+   "5 本经验书，用来升英雄等级。"
+  ],
+  "ja": [
+   "経験書 ×5",
+   "経験書5冊。ヒーローのレベル上げに。"
+  ],
+  "ko": [
+   "경험서 ×5",
+   "경험서 5권. 영웅 레벨업에 사용."
+  ],
+  "de-DE": [
+   "EP-Bücher ×5",
+   "5 EP-Bücher, um Helden zu leveln."
+  ],
+  "fr-FR": [
+   "Livres d'XP ×5",
+   "5 livres d'XP pour faire monter tes héros."
+  ],
+  "es-ES": [
+   "Libros de XP ×5",
+   "5 libros de XP para subir de nivel a héroes."
+  ],
+  "ar-SA": [
+   "كتب الخبرة ×5",
+   "5 كتب خبرة لرفع مستوى الأبطال."
+  ]
+ }
+}
