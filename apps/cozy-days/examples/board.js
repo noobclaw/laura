@@ -5,7 +5,8 @@ export async function loadPictures(payload, onProgress) {
   let done = 0;
   return new Map(await Promise.all([...paths].map(src => new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => { onProgress?.(++done, paths.size); resolve([src, image]); };
+    // decode() now, so the first frame of the round does not stall decoding dozens of pictures.
+    image.onload = () => Promise.resolve(image.decode?.()).catch(() => {}).then(() => { onProgress?.(++done, paths.size); resolve([src, image]); });
     image.onerror = () => reject(new Error('Image unavailable'));
     image.src = src;
   }))));

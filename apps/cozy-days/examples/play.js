@@ -1364,11 +1364,17 @@ try {
   if (native.available()) loadStorefront();
   // TapTap mini-game: preload the first rewarded video once the page is laid out.
   ads?.warm();
-  // Ready means the home screen's pictures are decoded, not just requested (bounded so a bad image cannot hold
-  // the loading screen forever).
+  // Ready means everything the first tap needs is in memory: the home screen's pictures decoded, the 3D
+  // module parsed, and the round "Play"/"Continue" opens loaded with its pictures decoded. The loading screen
+  // stays up meanwhile (bounded so one bad file cannot hold it forever), so Play answers at once afterwards.
+  const firstRound = game.inspect().player.attempt?.number ?? Math.min(160, game.inspect().player.frontier);
   await Promise.race([
-    Promise.all([...document.images].map(image => image.decode?.().catch(() => {}))),
-    new Promise(resolve => setTimeout(resolve, 8000)),
+    Promise.all([
+      ...[...document.images].map(image => image.decode?.().catch(() => {})),
+      loadScenes().catch(() => {}),
+      prepare(firstRound).catch(() => {}),
+    ]),
+    new Promise(resolve => setTimeout(resolve, 25000)),
   ]);
   performance.mark('cozy-ready-mark');
   window.dispatchEvent(new Event('cozy-ready'));

@@ -18,7 +18,7 @@ import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
-const version = process.argv[2] ?? 'V1.0.6';
+const version = process.argv[2] ?? 'V1.0.7';
 if (!/^V\d+\.\d+\.\d+$/.test(version)) throw new Error(`Version must look like V1.0.0 (TapTap: V x.y.z), got ${version}`);
 const OUT = process.env.TAPTAP_OUT ?? 'dist/taptap-h5/cozy-days';
 const ZIP = `dist/cozy-days-taptap-h5-${version}.zip`;
@@ -83,6 +83,8 @@ const walk = file => {
   for (const item of outputs[file].imports) if (item.kind === 'import-statement' && outputs[item.path]) walk(item.path);
 };
 walk(entry);
+// The loading screen now also waits for the 3D module (dynamic import), so count every script chunk.
+for (const file of Object.keys(outputs)) if (file.endsWith('.js') && !startup.has(file)) startup.set(file, outputs[file].bytes);
 const sizeOf = async file => (await stat(file)).size;
 const startupFiles = [...startup].map(([file, bytes]) => [path.relative(OUT, file), bytes]);
 for (const asset of ['examples/game.css', 'presentation/american-v1/home-world.webp', 'presentation/american-v1/ui-icons.webp', 'data/catalog.json'])
@@ -143,6 +145,8 @@ await cp('THIRD_PARTY_NOTICES.txt', `${OUT}/THIRD_PARTY_NOTICES.txt`);
 
 // Lossy WebP for the package (see tools/taptap-recompress.py): same pixels sizes, ~5x fewer bytes.
 execFileSync('python3', ['tools/taptap-recompress.py', OUT], { stdio: 'inherit' });
+// Each distinct stage form stored once (tools/taptap-dedupe-forms.py); readStage restores them.
+execFileSync('python3', ['tools/taptap-dedupe-forms.py', OUT], { stdio: 'inherit' });
 
 // Every image the game references must be packed (same check as the iOS asset step).
 const manifest = JSON.parse(await readFile('presentation/american-v1/manifest.json', 'utf8'));
