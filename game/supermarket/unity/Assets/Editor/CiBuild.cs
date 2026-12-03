@@ -19,7 +19,7 @@ public static class CiBuild
 
     // URP types are reached by name so that an API change shows up as a logged
     // exception instead of a compile error that hides everything else.
-    static bool SetupUrp()
+    static bool SetupUrp(bool lite = false)
     {
         try
         {
@@ -37,7 +37,11 @@ public static class CiBuild
             var create = assetType.GetMethod("Create", new[] { Type.GetType("UnityEngine.Rendering.Universal.ScriptableRendererData, " + asm, true) });
             var asset = (RenderPipelineAsset)create.Invoke(null, new object[] { data });
             AssetDatabase.CreateAsset(asset, "Assets/Settings/URP.asset");
-            foreach (var kv in new (string, object)[] { ("shadowDistance", 150f), ("msaaSampleCount", 4), ("supportsHDR", true), ("shadowCascadeCount", 2), ("mainLightShadowmapResolution", 4096), ("supportsSoftShadows", true) })
+            // lite: TapTap WebView on mid-range Android phones (WebGL), where 4K soft shadows and 4x MSAA cost too much
+            var settings = lite
+                ? new (string, object)[] { ("shadowDistance", 120f), ("msaaSampleCount", 1), ("supportsHDR", false), ("shadowCascadeCount", 1), ("mainLightShadowmapResolution", 1024), ("supportsSoftShadows", false), ("renderScale", 0.85f) }
+                : new (string, object)[] { ("shadowDistance", 150f), ("msaaSampleCount", 4), ("supportsHDR", true), ("shadowCascadeCount", 2), ("mainLightShadowmapResolution", 4096), ("supportsSoftShadows", true) };
+            foreach (var kv in settings)
             {
                 try { var pi = assetType.GetProperty(kv.Item1, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); if (pi != null && pi.GetSetMethod(true) != null) pi.SetValue(asset, kv.Item2); else Debug.Log("CiBuild: no setter for " + kv.Item1); }
                 catch (Exception e) { Debug.Log("CiBuild: could not set " + kv.Item1 + ": " + e.Message); }
@@ -167,7 +171,8 @@ public static class CiBuild
 
     /// Everything a person would normally set up by hand in the editor: pipeline asset and the materials the game clones.
     static bool urpOk;
-    public static void Setup()
+    public static void Setup() => Setup(false);
+    static void Setup(bool lite)
     {
         Directory.CreateDirectory("Assets/Settings");
         Directory.CreateDirectory("Assets/Resources");
@@ -175,7 +180,7 @@ public static class CiBuild
         AssetDatabase.Refresh();
 
         PlayerSettings.colorSpace = ColorSpace.Linear;
-        urpOk = SetupUrp(); bool urp = urpOk;
+        urpOk = SetupUrp(lite); bool urp = urpOk;
 
         // Material assets keep the shaders in the build; runtime objects clone them.
         var shader = (urp ? Shader.Find("Universal Render Pipeline/Lit") : null) ?? Shader.Find("Standard");
@@ -223,4 +228,113 @@ public static class CiBuild
         Debug.Log("CiBuild result: " + report.summary.result + ", errors: " + report.summary.totalErrors + ", urpOk: " + urpOk);
         EditorApplication.Exit(ok ? 0 : 1);
     }
+
+    // ---------- TapTap H5 mini-game (WebGL) ----------
+    // The workflow writes Assets/csc.rsp with -define:SOUQ_TAPTAP and drops Unity IAP from the manifest before Unity starts,
+    // so the editor checks below and the player build both see the TapTap code paths (Scripts/Game/TapHost.cs).
+    public static void TapTap()
+    {
+#if !SOUQ_TAPTAP
+        throw new Exception("CiBuild.TapTap: SOUQ_TAPTAP is not defined (Assets/csc.rsp missing)");
+#else
+        Setup(true);
+        TapChecks();
+        try { TapShots(); } catch (Exception e) { Debug.LogWarning("CiBuild: TapShots failed: " + e); }
+        Souq.TapHost.FakeAds = false;
+
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        EditorSceneManager.SaveScene(scene, "Assets/Scenes/Main.unity");
+        PlayerSettings.companyName = "noobclaw";
+        PlayerSettings.productName = "Souq Tycoon";
+        PlayerSettings.bundleVersion = Arg("-tapVersion", "1.0.0");
+        PlayerSettings.runInBackground = false;
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;    // the TapTap zip compresses; no server headers needed
+        PlayerSettings.WebGL.decompressionFallback = false;
+        PlayerSettings.WebGL.dataCaching = false;                                     // files are already local inside the TapTap package
+        PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+        PlayerSettings.WebGL.nameFilesAsHashes = false;
+        PlayerSettings.WebGL.showDiagnostics = false;
+        PlayerSettings.WebGL.template = "PROJECT:SouqTap";
+        PlayerSettings.stripEngineCode = true;
+        PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.WebGL, ManagedStrippingLevel.Medium);
+        try { PlayerSettings.SetIl2CppCodeGeneration(UnityEditor.Build.NamedBuildTarget.WebGL, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize); } catch (Exception e) { Debug.Log("CiBuild: code generation setting: " + e.Message); }
+        PlayerSettings.SetScriptingDefineSymbols(UnityEditor.Build.NamedBuildTarget.WebGL, "SOUQ_TAPTAP");
+        AssetDatabase.SaveAssets();
+
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        {
+            scenes = new[] { "Assets/Scenes/Main.unity" },
+            locationPathName = Arg("-customBuildPath", "build/WebGL/souq"),
+            target = BuildTarget.WebGL,
+            options = BuildOptions.None,
+            extraScriptingDefines = new[] { "SOUQ_TAPTAP" },
+        });
+        var ok = report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded;
+        Debug.Log("CiBuild result: " + report.summary.result + ", errors: " + report.summary.totalErrors + ", size: " + report.summary.totalSize + ", urpOk: " + urpOk);
+        EditorApplication.Exit(ok ? 0 : 1);
+#endif
+    }
+
+#if SOUQ_TAPTAP
+    /// The TapTap shop, offers and offline reward, driven with pretend videos. Any wrong number stops the build.
+    static void TapChecks()
+    {
+        Souq.TapHost.FakeAds = true;
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        var s = Souq.Core.Save.Fresh(); s.lang = "zh"; s.tut = Souq.Tutorial.Done; s.music = false; s.sfx = false;
+        var g = new Souq.Game(); g.editor = true; g.Start(s, false);
+        var fails = new System.Collections.Generic.List<string>();
+        void Check(string name, bool ok) { Debug.Log("TAPCHECK " + name + ": " + (ok ? "pass" : "FAIL")); if (!ok) fails.Add(name); }
+
+        Check("no price anywhere", g.store.Products.TrueForAll(p => string.IsNullOrEmpty(p.price)));
+        Check("shop open with videos", g.store.Open);
+        var gems = g.store.Find("gemsad"); int before = s.gem;
+        for (int i = 0; i < Souq.TapHost.GemVideosPerDay + 3; i++) g.store.Buy(gems, null);
+        Check("gem videos capped per day", s.gem == before + Souq.TapHost.GemsPerVideo * Souq.TapHost.GemVideosPerDay);
+        var starter = g.store.Find("starter"); int need = Souq.TapHost.PackVideos("starter"); int gemsBefore = s.gem;
+        for (int i = 0; i < need - 1; i++) g.store.Buy(starter, null);
+        Check("pack not granted early", !s.starter && s.adStarter == need - 1);
+        g.store.Buy(starter, null);
+        Check("pack granted on last video", s.starter && s.gem == gemsBefore + 300);
+        g.store.Buy(starter, null);
+        Check("pack granted once", s.gem == gemsBefore + 300);
+        var x2 = g.store.Find("x2"); for (int i = 0; i < Souq.TapHost.PackVideos("x2"); i++) g.store.Buy(x2, null);
+        Check("double profit pack", s.profitX2);
+        Check("simplified chinese", Souq.Loc.G("collect3") == "看视频 双倍领取" && Souq.Loc.Names[7] == "简体中文" && Souq.Loc.Offered.Length == 2);
+        Check("bundled chinese font", Souq.U.TapCjkFont() != null);
+        int day = Souq.TapHost.Today(g.Now()); s.adDay = day - 1; s.adGemsToday = 99;
+        Check("caps reset next day", Souq.TapHost.CanGemVideo(s, day) && s.adGemsToday == 0);
+        Souq.TapHost.FakeAds = false;
+        Check("no shop without videos", !g.store.Open);
+        Souq.TapHost.FakeAds = true;
+        if (fails.Count > 0) throw new Exception("TapChecks failed: " + string.Join(", ", fails));
+    }
+
+    /// Simplified Chinese screenshots of the TapTap build (store listing and a look at the new buttons).
+    static void TapShots()
+    {
+        Souq.TapHost.FakeAds = true; shotDir = "../../../shots/taptap";
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        var s = Souq.Core.Save.Fresh();
+        int[] lv = { 130, 62, 27, 9, 40, 80, 30, 60 }; int[] st = { 5, 4, 3, 2, 2, 3, 2, 3 };
+        for (int d = 0; d < lv.Length; d++) { s.dOpen[d] = true; s.dLevel[d] = lv[d]; s.dStaff[d] = st[d]; s.dSpeed[d] = 3; }
+        s.cLevel[0] = 12; s.cLevel[1] = 8; s.cLevel[2] = 5; s.cLevel[3] = 2; s.cLevel[4] = 1;
+        s.parkLevel = 5; s.adLevel = 42; s.coin = 7.4e12; s.gem = 345; s.task = 9; s.star = 2; s.lang = "zh"; s.music = false; s.sfx = false; s.tut = Souq.Tutorial.Done; s.storeName = "幸福超市";
+        var g = new Souq.Game(); g.editor = true; g.Start(s, false);
+        shotRt = new RenderTexture(1206, 2622, 24, RenderTextureFormat.ARGB32); g.cam.targetTexture = shotRt;
+        Canvas.ForceUpdateCanvases(); g.cam.Render();
+        g.sim.truckHere = true; g.sim.busOffer = true;
+        for (int i = 0; i < 1500; i++) g.Tick(0.05f);
+        g.world.SyncStatic(true, false); g.world.RefreshStore();
+        g.focus = new Vector3(0, 0, 8); g.zoom = 22f; g.PlaceCamera(); g.Tick(0.02f); Snap(g, "t1_store");
+        g.focus = new Vector3(0, 0, 14); g.zoom = 13f; g.PlaceCamera(); g.Tick(0.02f); Snap(g, "t2_close");
+        g.focus = new Vector3(0, 0, 8); g.zoom = 20.5f; g.PlaceCamera();
+        g.ui.OpenDept(1); for (int i = 0; i < 20; i++) g.Tick(0.03f); Snap(g, "t3_department");
+        g.ui.CloseSheet(); g.ui.OpenShop(); for (int i = 0; i < 20; i++) g.Tick(0.03f); Snap(g, "t4_shop");
+        g.ui.CloseSheet(); g.ui.OfflinePopup(3.2e13, 30000, true); for (int i = 0; i < 20; i++) g.Tick(0.03f); Snap(g, "t5_offline");
+        g.ui.ClosePopup(); g.ui.OfferPopup("bus", "busd", () => { }); for (int i = 0; i < 20; i++) g.Tick(0.03f); Snap(g, "t6_offer");
+        g.ui.ClosePopup(); g.ui.LangPopup(); for (int i = 0; i < 20; i++) g.Tick(0.03f); Snap(g, "t7_language");
+        g.ui.ClosePopup();
+    }
+#endif
 }

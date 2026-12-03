@@ -13,8 +13,10 @@ namespace Souq
         public static bool Ar => Lang == 1;
         public static bool Cjk => Lang == 2 || Lang == 3 || Lang == 7;
         public static readonly string[] Codes = { "en", "ar", "ja", "ko", "de", "fr", "es", "zh" };
-        public static readonly string[] Names = { "English", "العربية", "日本語", "한국어", "Deutsch", "Français", "Español", "繁體中文" };
-        public static void Set(string code) { Lang = Math.Max(0, Array.IndexOf(Codes, code)); }
+        public static readonly string[] Names = { "English", "العربية", "日本語", "한국어", "Deutsch", "Français", "Español", TapHost.Enabled ? "简体中文" : "繁體中文" };
+        /// Languages in the picker. The TapTap build (mainland China) is Simplified Chinese with English; its font only covers those.
+        public static readonly int[] Offered = TapHost.Enabled ? new[] { 7, 0 } : new[] { 0, 1, 2, 3, 4, 5, 6, 7 };
+        public static void Set(string code) { Lang = Math.Max(0, Array.IndexOf(Codes, code)); if (Array.IndexOf(Offered, Lang) < 0) Lang = Offered[0]; }
         static readonly Dictionary<string, string[]> S = new Dictionary<string, string[]>
         {
             {"produce", new[]{"Fresh Produce","الخضار والفواكه"}}, {"bakery", new[]{"Bakery","المخبز"}}, {"butcher", new[]{"Deli & Meat","اللحوم والأجبان"}},
@@ -40,7 +42,11 @@ namespace Souq
             {"qbuy", new[]{"Rush service","خدمة سريعة"}}, {"qbuyd", new[]{"Staff work twice as fast for 3 min","الموظفون أسرع مرتين لمدة 3 دقائق"}},
             {"qcheck", new[]{"Express checkout","دفع سريع"}}, {"qcheckd", new[]{"Every bill pays double for 2 min","كل فاتورة مضاعفة لمدة دقيقتين"}},
             {"adboost", new[]{"Ad campaign","حملة إعلانية"}}, {"adboostd", new[]{"Double profit for 30 min","ربح مضاعف لمدة 30 دقيقة"}},
-            {"watch", new[]{"WATCH AD","شاهد إعلاناً"}}, {"go", new[]{"GO","ابدأ"}}, {"nothanks", new[]{"No thanks","لا شكراً"}}, {"close", new[]{"Close","إغلاق"}},
+            {"watch", new[]{"WATCH AD","شاهد إعلاناً"}},
+            {"adleft", new[]{"{0} left today","متبقٍ اليوم {0}"}}, {"adstep", new[]{"Video {0}/{1} watched","تمت مشاهدة {0}/{1}"}},
+            {"adnone", new[]{"Videos are not available right now","الفيديو غير متاح الآن"}}, {"adlimit", new[]{"That's all the videos for today, come back tomorrow","انتهت فيديوهات اليوم، عد غداً"}},
+            {"adfail", new[]{"The video did not finish, no reward this time","لم يكتمل الفيديو، لا مكافأة"}}, {"shopad", new[]{"Watch short videos to get gems and packs","شاهد فيديوهات قصيرة لتحصل على الجواهر"}},
+            {"gemsadd", new[]{"One video","فيديو واحد"}}, {"go", new[]{"GO","ابدأ"}}, {"nothanks", new[]{"No thanks","لا شكراً"}}, {"close", new[]{"Close","إغلاق"}},
             {"gems", new[]{"Gems","الجواهر"}}, {"buy", new[]{"BUY","شراء"}}, {"owned", new[]{"OWNED","مملوك"}}, {"best", new[]{"BEST VALUE","أفضل قيمة"}},
             {"popular", new[]{"POPULAR","الأكثر طلباً"}}, {"starter", new[]{"Starter Pack","باقة البداية"}}, {"starterd", new[]{"300 gems + 4 h of income, once only","300 جوهرة + دخل 4 ساعات، مرة واحدة"}},
             {"noads", new[]{"No Ads","بدون إعلانات"}}, {"noadsd", new[]{"Every ad reward becomes instant","كل مكافآت الإعلانات فورية"}},
@@ -77,6 +83,7 @@ namespace Souq
         };
 
         public static string Raw(string key) { string[] v; if (!S.TryGetValue(key, out v)) return key;
+            if (TapHost.Enabled && Lang == 7) { string c; if (LocCn.X.TryGetValue(key, out c)) return c; }
             if (Lang >= 2) { string[] x; if (LocMore.X.TryGetValue(key, out x) && Lang - 2 < x.Length && !string.IsNullOrEmpty(x[Lang - 2])) return x[Lang - 2]; return v[0]; }
             return v[Lang];
         }

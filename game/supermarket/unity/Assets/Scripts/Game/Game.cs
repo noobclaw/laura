@@ -6,7 +6,9 @@ using Souq.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+#if !SOUQ_TAPTAP
 using UnityEngine.Purchasing;
+#endif
 
 namespace Souq
 {
@@ -18,11 +20,22 @@ namespace Souq
     {
         public static readonly int[] WarpHours = { 1, 4, 24 }; public static readonly int[] WarpGems = { 40, 120, 500 };
         public readonly List<Product> Products = new List<Product>(); readonly Game g;
-        StoreController iap; bool connected, busy; Action<bool> pending; readonly Dictionary<string, string> localPrice = new Dictionary<string, string>();
+#if !SOUQ_TAPTAP
+        StoreController iap;
+#endif
+        bool connected, busy; Action<bool> pending; readonly Dictionary<string, string> localPrice = new Dictionary<string, string>();
         public bool Ready => connected;
         public Store(Game game)
         {
             g = game;
+#if SOUQ_TAPTAP
+            // TapTap: nothing is sold. Gems come from videos (daily cap), the one-time packs fill up one video at a time.
+            Products.Add(new Product { id = "starter", key = "starter", desc = "starterd", tag = "best", once = true, owned = s => s.starter });
+            Products.Add(new Product { id = "offpro", key = "offpro", desc = "offprod", once = true, owned = s => s.offlinePro });
+            Products.Add(new Product { id = "x2", key = "x2", desc = "x2d", tag = "popular", once = true, owned = s => s.profitX2 });
+            Products.Add(new Product { id = "gemsad", key = "gems", desc = "gemsadd", gems = TapHost.GemsPerVideo });
+            return;
+#endif
             Products.Add(new Product { id = "starter", key = "starter", desc = "starterd", price = "$1.99", tag = "best", once = true, owned = s => s.starter });
             Products.Add(new Product { id = "x2", key = "x2", desc = "x2d", price = "$9.99", tag = "popular", once = true, owned = s => s.profitX2 });
             Products.Add(new Product { id = "offpro", key = "offpro", desc = "offprod", price = "$5.99", once = true, owned = s => s.offlinePro });
@@ -36,7 +49,17 @@ namespace Souq
         public Product Find(string id) { foreach (var p in Products) if (p.id == id) return p; return null; }
         Product BySku(string sku) { foreach (var p in Products) if (p.Sku == sku) return p; return null; }
         /// The App Store's own price text for the player's country once the store has answered, else the US price.
-        public string PriceOf(Product p) => localPrice.TryGetValue(p.id, out var t) && !string.IsNullOrEmpty(t) ? t : p.price;
+        public string PriceOf(Product p)
+        {
+#if SOUQ_TAPTAP
+            if (p.gems > 0) return Loc.F("adleft", Math.Max(0, TapHost.GemVideosPerDay - (g.sim.s.adDay == TapHost.Today(g.Now()) ? g.sim.s.adGemsToday : 0)));
+            return TapHost.PackDone(g.sim.s, p.id) + "/" + TapHost.PackVideos(p.id);
+#else
+            return localPrice.TryGetValue(p.id, out var t) && !string.IsNullOrEmpty(t) ? t : p.price;
+#endif
+        }
+        /// TapTap: the shop only exists when the host can show videos.
+        public bool Open => !TapHost.Enabled || TapHost.AdsAvailable;
 
         /// Gives the goods for one transaction id exactly once; a repeated id or an owned one-time item is ignored.
         public bool Grant(Product p, string tx)
@@ -55,6 +78,7 @@ namespace Souq
             g.SaveNow(); return true;
         }
 
+#if !SOUQ_TAPTAP
         // ---------- Apple payments ----------
         public async void StartIap()
         {
@@ -106,11 +130,16 @@ namespace Souq
             }
             return any;
         }
+#else
+        public void StartIap() { }
+#endif
         void Finish(bool ok) { var cb = pending; pending = null; cb?.Invoke(ok); }
 
         public void Buy(Product p, Action<bool> done)
         {
-#if UNITY_EDITOR
+#if SOUQ_TAPTAP
+            BuyWithVideo(p, done); return;
+#elif UNITY_EDITOR
             done?.Invoke(Grant(p, "editor-" + Guid.NewGuid().ToString("N"))); return;
 #else
             if (iap == null || !connected) { g.ui.Notice(Loc.G("nostore")); done?.Invoke(false); return; }
@@ -121,9 +150,34 @@ namespace Souq
         }
         public void Restore()
         {
+#if SOUQ_TAPTAP
+            return;
+#else
             if (iap == null || !connected) { g.ui.Notice(Loc.G("nostore")); return; }
             iap.RestoreTransactions((ok, msg) => { if (ok) iap.FetchPurchases(); g.ui.Notice(Loc.G(ok ? "restored" : "nostore")); });
+#endif
         }
+#if SOUQ_TAPTAP
+        /// One video: a gem product pays at once (daily cap); a pack moves one step and is granted on its last video.
+        void BuyWithVideo(Product p, Action<bool> done)
+        {
+            var s = g.sim.s; int day = TapHost.Today(g.Now());
+            if (p == null || (p.owned != null && p.owned(s))) { done?.Invoke(false); return; }
+            if (!TapHost.AdsAvailable) { g.ui.Toast(Loc.G("adnone")); done?.Invoke(false); return; }
+            if (p.gems > 0 && !TapHost.CanGemVideo(s, day)) { g.ui.Toast(Loc.G("adlimit")); done?.Invoke(false); return; }
+            if (busy) return; busy = true;
+            TapHost.Watch(ok =>
+            {
+                busy = false;
+                if (!ok) { g.ui.Toast(Loc.G("adfail")); done?.Invoke(false); return; }
+                bool granted;
+                if (p.gems > 0) { TapHost.CountGem(s, day); granted = Grant(p, "ad-" + Guid.NewGuid().ToString("N")); }
+                else if (TapHost.PackStep(s, p.id)) granted = Grant(p, "ad-" + p.id);
+                else { g.SaveNow(); g.ui.Toast(Loc.F("adstep", TapHost.PackDone(s, p.id), TapHost.PackVideos(p.id))); granted = false; }
+                done?.Invoke(granted);
+            });
+        }
+#endif
     }
 
     public class AudioKit
@@ -204,10 +258,11 @@ namespace Souq
         public static Save LoadSave()
         {
             Save s = null; var json = PlayerPrefs.GetString(SaveKey, "");
+            if (json.Length == 0) json = TapHost.Load(SaveKey);      // TapTap: the WebView lost IndexedDB, the host kept a copy
             if (json.Length > 0) { try { s = JsonUtility.FromJson<Save>(json); } catch { s = null; } }
             if (s == null || !s.Valid()) s = Save.Fresh();
             s.Repair();
-            if (string.IsNullOrEmpty(s.lang)) s.lang = SystemLang();
+            if (string.IsNullOrEmpty(s.lang)) s.lang = TapHost.Enabled ? "zh" : SystemLang();
             if (s.tut < Tutorial.Done && s.dOpen[1]) s.tut = Tutorial.Done;      // a store that already grew does not need the first-steps guide
             return s;
         }
@@ -215,7 +270,7 @@ namespace Souq
         {
             if (editor) return;
             if (pendingOffline <= 0) sim.s.lastSeen = Now();       // an uncollected welcome-back reward keeps its start time
-            PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(sim.s)); PlayerPrefs.Save();
+            var json = JsonUtility.ToJson(sim.s); PlayerPrefs.SetString(SaveKey, json); PlayerPrefs.Save(); TapHost.Save(SaveKey, json);
         }
 
         public void Start(Save save, bool overlayUi)
@@ -282,7 +337,7 @@ namespace Souq
             comboT -= dt; if (comboT <= 0) combo = 0;
             paidFx -= dt; stuckCd -= dt; saveT += dt; if (saveT > 5) { saveT = 0; SaveNow(); }
             // a first-purchase offer once the player has seen the loop and hit the first real wait
-            if (!editor && starterShown == 0 && !sim.s.starter && sim.s.played > 240 && sim.s.dOpen[1] && !ui.Busy && !tut.Active) { starterShown = 1; ui.OpenShop(); }
+            if (!editor && starterShown == 0 && store.Open && !sim.s.starter && sim.s.played > 240 && sim.s.dOpen[1] && !ui.Busy && !tut.Active) { starterShown = 1; ui.OpenShop(); }
         }
 
         // ---------- rewards ----------

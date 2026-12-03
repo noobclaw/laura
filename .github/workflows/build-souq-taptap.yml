@@ -1,0 +1,104 @@
+name: Souq Tycoon TapTap H5
+
+# Unity WebGL build of Souq Tycoon for the TapTap mini-game (mainland China, no in-app purchases, rewarded videos).
+# Steps: Simplified Chinese font subset -> SOUQ_TAPTAP symbol + no Unity IAP -> Unity WebGL (editor checks + shots)
+# -> package (one top folder, ad unit written in) -> headless smoke with a fake `tap` -> artifacts.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'TapTap package version (V x.y.z)'
+        required: true
+        default: 'V1.0.0'
+  push:
+    branches: [feature/souq-taptap]
+    paths:
+      - 'game/supermarket/unity/**'
+      - 'game/supermarket/tools/souq-taptap/**'
+      - '.github/workflows/build-souq-taptap.yml'
+
+env:
+  PROJECT: game/supermarket/unity
+  VERSION: ${{ inputs.version || 'V1.0.0' }}
+
+jobs:
+  webgl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space for the Unity image
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Simplified Chinese font (Noto Sans SC, OFL) for WebGL
+        run: |
+          pip install --quiet fonttools brotli
+          curl -sSfL -o /tmp/NotoSansSC.ttf 'https://github.com/google/fonts/raw/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf'
+          python3 game/supermarket/tools/souq-taptap/font_subset.py /tmp/NotoSansSC.ttf "$PROJECT/Assets/Resources/Font/NotoSansSC-Souq.ttf"
+
+      - name: TapTap variant - SOUQ_TAPTAP symbol, no Unity IAP
+        run: |
+          echo '-define:SOUQ_TAPTAP' > "$PROJECT/Assets/csc.rsp"
+          python3 - <<'EOF'
+          import json, os
+          p = os.path.join(os.environ['PROJECT'], 'Packages/manifest.json')
+          m = json.load(open(p)); m['dependencies'].pop('com.unity.purchasing', None)
+          json.dump(m, open(p, 'w'), indent=2)
+          EOF
+          cat "$PROJECT/Packages/manifest.json"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.PROJECT }}/Library
+          key: unity-library-webgl-${{ hashFiles('game/supermarket/unity/Packages/manifest.json', 'game/supermarket/unity/ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: unity-library-webgl-
+
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: ${{ env.PROJECT }}
+          targetPlatform: WebGL
+          unityVersion: 6000.0.23f1
+          buildMethod: CiBuild.TapTap
+          buildName: souq
+          allowDirtyBuild: true
+          customParameters: -tapVersion ${{ env.VERSION }}
+
+      - name: Editor checks (TAPCHECK lines)
+        if: always()
+        run: |
+          sudo chown -R "$(id -u)" build shots 2>/dev/null || true
+          ls -la build/WebGL/souq 2>/dev/null || ls -R build | head -40
+
+      - name: Package for TapTap
+        env:
+          SOUQ_TAPTAP_PORTRAIT_UNIT: ${{ vars.SOUQ_TAPTAP_PORTRAIT_UNIT }}
+        run: python3 game/supermarket/tools/souq-taptap/package.py build/WebGL/souq "$VERSION" dist
+
+      - name: Smoke test in headless Chrome (fake tap host)
+        run: |
+          pip install --quiet playwright && python3 -m playwright install --with-deps chromium >/dev/null
+          python3 game/supermarket/tools/souq-taptap/smoke.py dist/souq-tycoon shots/smoke
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: souq-taptap-shots
+          path: shots
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: souq-tycoon-taptap-h5-${{ env.VERSION }}
+          path: dist/souq-tycoon-taptap-h5-${{ env.VERSION }}.zip
+          compression-level: 0
+          retention-days: 14

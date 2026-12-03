@@ -536,7 +536,8 @@ namespace Souq
         {
             var body = OpenSheet(Loc.G("shop"), U.Red, 1700); var list = g.store.Products; int warps = Store.WarpHours.Length;
             var content = Scroll(body, list.Count * 180 + warps * 162 + 140);
-            var restore = U.Button(content, Loc.G("restore"), new Color(0.45f, 0.50f, 0.66f), 28, () => g.store.Restore(), "restore"); U.Pin(restore.rt, 0.5f, 1, 0, -14, 520, 76); restore.rt.pivot = new Vector2(0.5f, 1);
+            if (TapHost.Enabled) { if (!g.store.Open) list = new List<Product>(); var note = U.Txt(content, Loc.G(g.store.Open ? "shopad" : "adnone"), 30, new Color(0.35f, 0.40f, 0.55f)); U.Pin(note.rectTransform, 0.5f, 1, 0, -14, 900, 90); note.rectTransform.pivot = new Vector2(0.5f, 1); }
+            else { var restore = U.Button(content, Loc.G("restore"), new Color(0.45f, 0.50f, 0.66f), 28, () => g.store.Restore(), "restore"); U.Pin(restore.rt, 0.5f, 1, 0, -14, 520, 76); restore.rt.pivot = new Vector2(0.5f, 1); }
             var rows = new List<Row>(); float y = -120;
             foreach (var p in list)
             {
@@ -553,7 +554,7 @@ namespace Souq
             }
             sheetRefresh = () =>
             {
-                for (int i = 0; i < list.Count; i++) { var p = list[i]; bool own = p.owned != null && p.owned(s); rows[i].sub.text = p.desc != null ? Loc.G(p.desc) : ""; rows[i].btn.label.text = own ? Loc.G("owned") : Loc.G("buy"); rows[i].cost.text = own ? "" : g.store.PriceOf(p); U.Enable(rows[i].btn, !own); }
+                for (int i = 0; i < list.Count; i++) { var p = list[i]; bool own = p.owned != null && p.owned(s); rows[i].sub.text = p.desc != null ? Loc.G(p.desc) : ""; rows[i].btn.label.text = own ? Loc.G("owned") : Loc.G(TapHost.Enabled ? "watch" : "buy"); rows[i].cost.text = own ? "" : g.store.PriceOf(p); U.Enable(rows[i].btn, !own); }
                 for (int i = 0; i < warps; i++) SetRow(warpRows[i], "+" + Loc.Num(sim.IdleIncome(Store.WarpHours[i] * 3600)), Loc.G("buy"), Store.WarpGems[i], s.gem >= Store.WarpGems[i]);
             };
             sheetRefresh();
@@ -617,19 +618,29 @@ namespace Souq
         {
             RectTransform card; var body = OpenPopup(Loc.G(title), U.Blue, 620, out card);
             var d = U.Txt(body, Loc.G(desc), 40, U.Ink); U.Place(d.rectTransform, 0, 0.5f, 1, 1, 0, 0, 0, 0);
-            var yes = U.Button(body, Loc.G("go"), U.Green, 44, () => { ClosePopup(); onYes(); }); U.Place(yes.rt, 0.08f, 0, 0.92f, 0, 0, 100, 0, 220);
+            bool video = TapHost.AdsAvailable;
+            Action go = () => { ClosePopup(); onYes(); };
+            if (video) go = () =>
+            {
+                int day = TapHost.Today(g.Now());
+                if (!TapHost.CanOfferVideo(s, day)) { Toast(Loc.G("adlimit")); return; }
+                TapHost.Watch(ok => { if (!ok) { Toast(Loc.G("adfail")); return; } TapHost.CountOffer(s, day); ClosePopup(); onYes(); g.SaveNow(); });
+            };
+            var yes = U.Button(body, Loc.G(video ? "watch" : "go"), U.Green, 44, go, "offer_go"); U.Place(yes.rt, 0.08f, 0, 0.92f, 0, 0, 100, 0, 220);
             var no = U.Txt(body, Loc.G("nothanks"), 32, new Color(0.45f, 0.48f, 0.60f)); U.Place(no.rectTransform, 0, 0, 1, 0, 0, 0, 0, 80); no.raycastTarget = true; no.gameObject.AddComponent<Button>().onClick.AddListener(() => { ClosePopup(); onNo?.Invoke(); });
         }
         /// All eight languages at once, each written in its own script.
         public void LangPopup()
         {
             RectTransform card; var body = OpenPopup(Loc.G("lang"), U.Purple, 1000, out card); Font cjk = null;
-            try { cjk = Font.CreateDynamicFontFromOSFont(new[] { "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", "Noto Sans CJK TC", "Noto Sans CJK JP", "Noto Sans CJK KR" }, 40); } catch { cjk = null; }
-            for (int i = 0; i < Loc.Codes.Length; i++)
+            if (TapHost.Enabled) cjk = U.TapCjkFont();      // WebGL has no system fonts: the build carries a Simplified Chinese one
+            else try { cjk = Font.CreateDynamicFontFromOSFont(new[] { "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", "Noto Sans CJK TC", "Noto Sans CJK JP", "Noto Sans CJK KR" }, 40); } catch { cjk = null; }
+            var offered = Loc.Offered;
+            for (int j = 0; j < offered.Length; j++)
             {
-                int k = i; bool now = i == Loc.Lang; string name = i == 1 ? Loc.Shape(Loc.Names[1]) : Loc.Names[i];
+                int i = offered[j], k = i; bool now = i == Loc.Lang; string name = i == 1 ? Loc.Shape(Loc.Names[1]) : Loc.Names[i];
                 var b = U.Button(body, name, now ? U.Gold : U.Blue, 46, () => { ClosePopup(); CloseSheet(); if (k != Loc.Lang) g.SetLang(Loc.Codes[k]); }, "lang" + i);
-                U.Place(b.rt, (i % 2) * 0.5f, 1, (i % 2) * 0.5f + 0.5f, 1, 12, -(i / 2 + 1) * 178 + 12, -12, -(i / 2) * 178 - 8);
+                U.Place(b.rt, (j % 2) * 0.5f, 1, (j % 2) * 0.5f + 0.5f, 1, 12, -(j / 2 + 1) * 178 + 12, -12, -(j / 2) * 178 - 8);
                 if ((i == 2 || i == 3 || i == 7) && cjk != null) b.label.font = cjk;
             }
             var no = U.Txt(body, Loc.G("close"), 34, new Color(0.45f, 0.48f, 0.60f)); U.Place(no.rectTransform, 0, 0, 1, 0, 0, 0, 0, 80); no.raycastTarget = true; no.gameObject.AddComponent<Button>().onClick.AddListener(() => ClosePopup());
@@ -647,13 +658,20 @@ namespace Souq
         }
         public void OfflinePopup(double reward, double away, bool capped)
         {
-            RectTransform card; var body = OpenPopup(Loc.G("welcome"), new Color(0.95f, 0.65f, 0.10f), capped && !s.offlinePro ? 960 : 640, out card);
+            bool video = TapHost.AdsAvailable && TapHost.CanOfflineVideo(s, TapHost.Today(g.Now())); bool sellPro = capped && !s.offlinePro && g.store.Open;
+            RectTransform card; var body = OpenPopup(Loc.G("welcome"), new Color(0.95f, 0.65f, 0.10f), (sellPro ? 960 : 640) + (video ? 160 : 0), out card);
             var d = U.Txt(body, Loc.G("away") + "\n" + Loc.Time(away), 36, U.Ink); U.Place(d.rectTransform, 0, 1, 1, 1, 0, -150, 0, 0);
             var ic = U.Img(body, Spr.Coin, Color.white, "coin", false); U.Pin(ic.rectTransform, 0.5f, 1, -250, -170, 110, 110);
             var amt = U.Txt(body, Loc.Num(reward), 88, new Color(0.95f, 0.62f, 0.05f), TextAnchor.MiddleLeft); U.Pin(amt.rectTransform, 0.5f, 1, -120, -160, 540, 130); amt.rectTransform.pivot = new Vector2(0, 1);
             Action<double> pay = m => { var at = CanvasPosOf(card); ClosePopup(); g.pendingOffline = 0; sim.Earn(reward * m); FlyIcons(Spr.Coin, at, coinPill, 16); Float("+" + Loc.Num(reward * m), at, U.Gold, 70); g.audio.Play("win"); if (m > 1) Flash(U.Gold); };
-                        var x1 = U.Button(body, Loc.G("collect"), U.Green, 44, () => pay(1)); U.Pin(x1.rt, 0.5f, 1, 0, -330, 760, 130); x1.rt.pivot = new Vector2(0.5f, 1);
-            if (capped && !s.offlinePro)
+            if (video)
+            {
+                // TapTap: a video doubles it; the plain collect stays one tap away underneath
+                var x2 = U.Button(body, Loc.G("collect3"), U.Gold, 44, () => TapHost.Watch(ok => { if (!ok) { Toast(Loc.G("adfail")); return; } TapHost.CountOffline(s, TapHost.Today(g.Now())); pay(2); g.SaveNow(); }), "offline_x2");
+                U.Pin(x2.rt, 0.5f, 1, 0, -330, 760, 130); x2.rt.pivot = new Vector2(0.5f, 1);
+            }
+            var x1 = U.Button(body, Loc.G("collect"), U.Green, 44, () => pay(1)); U.Pin(x1.rt, 0.5f, 1, 0, video ? -490 : -330, 760, 130); x1.rt.pivot = new Vector2(0.5f, 1);
+            if (sellPro)
             {
                 // the shopper lost income past the cap: the moment the longer cap is worth most to them
                 var note = U.Txt(body, Loc.Fix(Loc.Raw("capped") + " " + (int)(T.OfflineCap / 3600) + Loc.Raw("hours")) + "\n" + Loc.G("offprod"), 30, U.Red); U.Pin(note.rectTransform, 0.5f, 0, 0, 140, 800, 100); note.rectTransform.pivot = new Vector2(0.5f, 0);

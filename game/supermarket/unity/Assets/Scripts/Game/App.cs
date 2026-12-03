@@ -23,6 +23,10 @@ namespace Souq
             g.CheckOffline();
         }
 
+        /// TapTap rewarded video answer from Plugins/WebGL/SouqTap.jslib ("rewarded" | "closed" | "unavailable").
+        public void OnTapAd(string result) => TapHost.Finish(result);
+        int frames;
+
         void OnApplicationPause(bool paused)
         {
             if (g == null) return;
@@ -33,6 +37,7 @@ namespace Souq
         void Update()
         {
             Pointer(); g.Tick(Time.unscaledDeltaTime);
+            if (++frames == 3) TapHost.Ready();                      // TapTap page: drop the loading screen once the store is on screen
         }
 
         void Pointer()

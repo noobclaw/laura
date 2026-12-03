@@ -22,6 +22,8 @@ namespace Souq.Core
         public string[] txDone = new string[0];
         public string lang = ""; public bool sfx = true, music = true; public string storeName = "";
         public double played = 0; public int adsWatched = 0;
+        // TapTap build only (Game/TapHost.cs): rewarded-video caps per day and progress towards the one-time packs.
+        public int adDay = 0, adGemsToday = 0, adOffersToday = 0, adOfflineToday = 0, adStarter = 0, adOffpro = 0, adX2 = 0;
 
         public static Save Fresh()
         {

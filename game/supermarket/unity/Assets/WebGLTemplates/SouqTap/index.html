@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>超市大亨</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#7dc45a;touch-action:none;-webkit-user-select:none;user-select:none}
+  #unity-canvas{position:fixed;left:0;right:0;bottom:0;top:var(--capsule-gap,0px);width:100%;height:calc(100% - var(--capsule-gap,0px));display:block;background:#7dc45a;outline:none}
+  #loader{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(#8fd06a,#4c9e47);color:#fffbe6;font-family:system-ui,'PingFang SC','Noto Sans SC',sans-serif;transition:opacity .35s}
+  #loader.done{opacity:0;pointer-events:none}
+  #loader h1{margin:0;font-size:34px;letter-spacing:2px;text-shadow:0 3px 0 #2f6f33}
+  #loader small{font-size:13px;opacity:.85}
+  #bar{width:62%;max-width:300px;height:14px;border-radius:9px;background:#2f6f3355;overflow:hidden;box-shadow:inset 0 2px 3px #0003}
+  #fill{height:100%;width:0;background:linear-gradient(#ffe27a,#f5b52c);border-radius:9px;transition:width .2s}
+  #pct{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+  #err{display:none;max-width:80%;font-size:13px;text-align:center;line-height:1.6}
+</style>
+<script>
+  // TapTap host bridge used by Plugins/WebGL/SouqTap.jslib. The ad unit is written in by tools/souq-taptap/package.py.
+  (function () {
+    var UNIT = '__SOUQ_TAP_UNIT__'; if (UNIT.indexOf('__') === 0) UNIT = '';
+    var tap = function () { return window.tap; };
+    var local = function () { try { return window.localStorage; } catch (e) { return null; } };
+    var ad = null, pending = null, timer = null;
+    function settle(result) { var cb = pending; pending = null; clearTimeout(timer); if (cb) cb(result); }
+    function instance() {
+      if (ad) return ad;
+      var t = tap(); if (!UNIT || !t || typeof t.createRewardedVideoAd !== 'function') return null;
+      ad = t.createRewardedVideoAd({ adUnitId: UNIT, orientation: 'portrait' });
+      if (ad.onClose) ad.onClose(function (res) { settle(res && res.isEnded ? 'rewarded' : 'closed'); });
+      if (ad.onError) ad.onError(function () { settle('unavailable'); });
+      try { var p = ad.load && ad.load(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      return ad;
+    }
+    window.souqTap = {
+      hasAds: function () { var t = tap(); return !!(UNIT && t && typeof t.createRewardedVideoAd === 'function'); },
+      watch: function (cb) {
+        if (pending) { cb('closed'); return; }
+        var a = instance(); if (!a) { cb('unavailable'); return; }
+        pending = cb; timer = setTimeout(function () { settle('closed'); }, 180000);
+        var shown;
+        try { shown = a.show(); } catch (e) { settle('unavailable'); return; }
+        if (shown && shown.catch) shown.catch(function () {
+          // not loaded yet: load once more, then show
+          var l = a.load && a.load(); if (l && l.then) l.then(function () { return a.show(); }).catch(function () { settle('unavailable'); }); else settle('unavailable');
+        });
+      },
+      save: function (key, value) {
+        var t = tap(); if (t && t.setStorageSync && value.length < 900000) { try { t.setStorageSync(key, value); } catch (e) {} }
+        var l = local(); if (l) { try { l.setItem('souq-' + key, value); } catch (e) {} }
+      },
+      load: function (key) {
+        var t = tap(); if (t && t.getStorageSync) { try { var v = t.getStorageSync(key); if (typeof v === 'string' && v) return v; } catch (e) {} }
+        var l = local(); if (l) { try { return l.getItem('souq-' + key) || ''; } catch (e) {} }
+        return '';
+      },
+      ready: function (version) {
+        window.__souqReady = version || true;
+        var el = document.getElementById('loader'); if (el) { el.classList.add('done'); setTimeout(function () { el.remove(); }, 500); }
+        setTimeout(function () { try { instance(); } catch (e) {} }, 1500);   // preload the first video once the store is up
+      }
+    };
+    // TapTap draws its own capsule (··· / close) over the top-right corner: start the game below it.
+    function fitCapsule() {
+      var t = tap(), gap = 0;
+      try { var r = t && t.getMenuButtonBoundingClientRect && t.getMenuButtonBoundingClientRect(); if (r && r.bottom > 0) gap = Math.round(r.bottom + 6); } catch (e) {}
+      if (!gap && t) gap = 52;
+      document.documentElement.style.setProperty('--capsule-gap', gap + 'px');
+    }
+    fitCapsule(); window.addEventListener('resize', fitCapsule);
+  })();
+</script>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="loader"><h1>超市大亨</h1><div id="bar"><div id="fill"></div></div><div id="pct">0%</div><small>首次打开需要准备一会儿</small><div id="err"></div></div>
+<script src="Build/{{{ LOADER_FILENAME }}}"></script>
+<script>
+  (function () {
+    var fill = document.getElementById('fill'), pct = document.getElementById('pct');
+    var canvas = document.getElementById('unity-canvas');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    createUnityInstance(canvas, {
+      dataUrl: 'Build/{{{ DATA_FILENAME }}}',
+      frameworkUrl: 'Build/{{{ FRAMEWORK_FILENAME }}}',
+      codeUrl: 'Build/{{{ CODE_FILENAME }}}',
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      devicePixelRatio: dpr,
+      matchWebGLToCanvasSize: true
+    }, function (p) {
+      // download + start-up; the last few percent wait for the first frame (souqTap.ready)
+      var n = Math.min(95, Math.round(p * 95)); fill.style.width = n + '%'; pct.textContent = n + '%';
+    }).then(function () {
+      fill.style.width = '97%'; pct.textContent = '97%';
+    }).catch(function (e) {
+      var err = document.getElementById('err'); err.style.display = 'block'; err.textContent = '启动失败，请重新打开：' + e;
+      window.__souqError = String(e);
+    });
+  })();
+</script>
+</body>
+</html>
