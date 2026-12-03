@@ -172,6 +172,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .pt b{font-weight:900;font-size:12px;color:var(--q,#667)}
 #btnParts{font-size:15px}
 #vsSh{white-space:nowrap}
+#saveov{display:flex;align-items:center;justify-content:center}#saveov.hidden{display:none}.svbox{width:min(620px,92vw);max-height:86vh;overflow:auto;background:#141b45;border:2px solid #3d5bd0;border-radius:20px;padding:14px 16px}.svh{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}.svx{background:none;border:0;color:#fff;font-size:22px}.svi{display:flex;align-items:center;gap:10px;background:#1d2766;border-radius:14px;padding:8px 10px;margin-bottom:8px}.svi img{width:44px;height:44px;border-radius:50%;object-fit:cover}.svt{flex:1;min-width:0}.svt b{display:block}.svt small{opacity:.8;font-size:12px}.svgo{background:linear-gradient(#ffd84a,#f0a020);border:0;border-radius:12px;padding:8px 16px;font-weight:900;color:#3a2400}.svdel{background:#2a1530;border:0;border-radius:10px;padding:8px 10px;color:#fff}.svnew{width:100%;margin-top:6px}
 .hlvg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(760px,92vw);margin:6px auto 0}.hlvg button{border:2px solid #ffffff55;border-radius:16px;padding:10px 8px;background:linear-gradient(#2b3a8a,#1a2360);color:#fff;font-weight:900;font-size:15px;line-height:1.25;box-shadow:0 4px 0 #0b1030}.hlvg button small{display:block;font-size:11px;font-weight:700;opacity:.85;margin-top:4px}.hlvg button.ult{background:linear-gradient(#b8327a,#6a1648)}.hlvg button.mx{opacity:.45}
 #resTip{margin:6px auto 2px;padding:6px 14px;border-radius:12px;background:#ffd84a22;border:1px solid #ffd84a88;color:#ffe9a0;font-size:13px;font-weight:800;text-align:center;max-width:92%}#resTip b{color:#fff}
 .hcap{display:block;margin-top:2px;font-size:12px;font-weight:800;color:#ffd84a;text-shadow:0 1px 2px #000a;white-space:nowrap}.hcap b{color:#fff}.hcap svg{width:13px;height:13px;vertical-align:-2px;margin-right:3px}
@@ -752,7 +753,7 @@ html[lang=ar] #langRow{direction:ltr}
     <button class="big blue" id="btnPShop">商店<small>用這一局撿到的金幣</small></button>
     <button class="big blue" id="btnPGuide">指南<small>武器 · 刀階 · 進化</small></button>
     <button class="big blue" id="btnPSet">設定<small>聲音 · 特效 · 畫質</small></button>
-    <button class="big blue hidden" id="btnSaveQuit">存檔離開<small>下次從這一關開頭繼續</small></button>
+    <button class="big gold hidden" id="btnSaveQuit">存檔離開<small>不結算，下次可以讀這個存檔繼續</small></button>
     <button class="big blue" id="btnQuit">收工結算<small>領獎勵，這一局結束</small></button>
   </div>
 </div>

@@ -996,9 +996,16 @@ const PATH = [
 ];
 function pathPick(i) { V2.path[i]++; PATH[i].f(); V2.pathPend = false; if (G.state === 'path') G.state = 'play'; runSave(); }
 // v2.17：每過一關自動存檔（存在本關開頭的狀態）。關掉 App 或按「存檔離開」之後，首頁可以「繼續上一局」。倒下又沒復活，存檔就作廢
-function runSave() { if (!P || !V2.team || window.NORENDER) return; const T = V2.team; STORE.run = {  v: 1, at: today(), hero: T[0].H.id, team: T.map((t, j) => ({ id: t.H.id, f: j === V2.cur ? P.hp / P.maxHp : t.f, dead: t.dead })), cur: V2.cur, lv: P.lv, exp: P.exp, sk: [...P.sk], weps: P.weps.slice(), pas: P.pas.slice(), evo: [...P.evo], coins: P.coins, pellets: P.pellets, kills: P.kills, t: G.t, seg: V2.seg, mult: V2.mult, bank: V2.bank, blades: W.knife ? W.knife.arr.length : 0, temper: V2.temper, pickN: V2.pickN || 0, path: V2.path.slice(), revN: V2.revN, covAll: V2.covAll || 0, chapN: V2.chapN, bossKills: V2.bossKills, miniKills: V2.miniKills, bossFix: V2.bossFix, miniFix: V2.miniFix, bladeKills: V2.bladeKills, stageUp: V2.stageUp, banked: V2.banked || 0, kills0: V2.kills0 || 0, t0: V2.t0 || 0 }; saveStore(); }
-function runClear() { if (STORE.run) { delete STORE.run; saveStore(); } }
-function runLoad() { const S = STORE.run; if (!S || S.v !== 1 || !P) return false; // 先 newRun()，再把存檔的成長套回去；敵人和地圖照第 N 關重新生成
+function runSave() { if (!P || !V2.team || window.NORENDER) return; const T = V2.team; STORE.run = {  v: 1, id: V2.saveId || (V2.saveId = Date.now()), when: Date.now(), at: today(), hero: T[0].H.id, team: T.map((t, j) => ({ id: t.H.id, f: j === V2.cur ? P.hp / P.maxHp : t.f, dead: t.dead })), cur: V2.cur, lv: P.lv, exp: P.exp, sk: [...P.sk], weps: P.weps.slice(), pas: P.pas.slice(), evo: [...P.evo], coins: P.coins, pellets: P.pellets, kills: P.kills, t: G.t, seg: V2.seg, mult: V2.mult, bank: V2.bank, blades: W.knife ? W.knife.arr.length : 0, temper: V2.temper, pickN: V2.pickN || 0, path: V2.path.slice(), revN: V2.revN, covAll: V2.covAll || 0, chapN: V2.chapN, bossKills: V2.bossKills, miniKills: V2.miniKills, bossFix: V2.bossFix, miniFix: V2.miniFix, bladeKills: V2.bladeKills, stageUp: V2.stageUp, banked: V2.banked || 0, kills0: V2.kills0 || 0, t0: V2.t0 || 0 }; saveUpsert(STORE.run); saveStore(); }
+/* v2.38：多個存檔（最多 5 個）。離開時存檔，不結算；首頁可以選一個存檔繼續、刪掉，或開新的一局。這一局真的結束（倒下）才刪掉它的存檔 */
+const SAVE_MAX = 5;
+function saveList() { const L = Array.isArray(STORE.saves) ? STORE.saves : (STORE.saves = []); if (STORE.run && !L.some(x => x.id === STORE.run.id)) { STORE.run.id = STORE.run.id || 1; L.push(STORE.run); } return L.sort((a, b) => (b.when || 0) - (a.when || 0)); }
+function saveUpsert(R) { const L = saveList().filter(x => x.id !== R.id); L.unshift(R); STORE.saves = L.slice(0, SAVE_MAX); }
+function saveDelete(id) { STORE.saves = saveList().filter(x => x.id !== id); if (STORE.run && STORE.run.id === id) delete STORE.run; saveStore(); }
+function saveUse(id) { const R = saveList().find(x => x.id === id); if (!R) return false; STORE.run = R; V2.saveId = R.id; return true; }
+function runClear() { if (STORE.run) { const id = STORE.run.id; delete STORE.run; if (id) STORE.saves = saveList().filter(x => x.id !== id); saveStore(); } }
+function runDetach() { if (STORE.run) { delete STORE.run; saveStore(); } V2.saveId = Date.now(); } // 開新的一局：舊存檔留著
+function runLoad() { const S = STORE.run; if (!S || S.v !== 1 || !P) return false; V2.saveId = S.id || V2.saveId; // 先 newRun()，再把存檔的成長套回去；敵人和地圖照第 N 關重新生成
   for (const id of S.weps.concat(S.pas)) { const e = S.sk.find(x => x[0] === id); if (e) while ((P.sk.get(id) || 0) < e[1]) selectSkill(id); }
   P.lv = S.lv; P.exp = S.exp; P.need = P.lv < OEXP.length ? OEXP[P.lv] : OEXP[OEXP.length - 1]; P.coins = S.coins; P.pellets = S.pellets; P.kills = S.kills || 0;
   for (const id of S.evo) evolve(id);
