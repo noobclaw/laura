@@ -293,3 +293,8 @@ html[data-tier=lite] body:before{backdrop-filter:none}html[data-tier=lite] dialo
 .settings-version{opacity:.6;text-align:center}
 #app[aria-busy=true][data-busy-text]::before{content:attr(data-busy-text);position:fixed;left:0;right:0;top:calc(50% + 34px);text-align:center;font:700 14px/1.4 system-ui,sans-serif;color:#8a4d22;z-index:90;pointer-events:none}
 .load-report{white-space:pre-wrap;font:11px/1.35 ui-monospace,monospace;text-align:left;background:#fff6e6;border-radius:8px;padding:8px;word-break:break-all}
+/* TapTap: the host capsule (··· / close) covers the top-right corner; --capsule-gap comes from tap.getMenuButtonBoundingClientRect, 100px when unreported. */
+.app[data-host=taptap] .masthead{padding-right:var(--capsule-gap,100px)}
+.app[data-host=taptap][data-view=game] .bays{padding-right:var(--capsule-gap,100px)}
+.board-pause{position:absolute;left:9px;top:9px;right:auto;z-index:2;width:44px;height:44px;margin:0;padding:9px;border:2px solid #fff6cd;background:#fff2c7db;box-shadow:0 3px 0 #ab844b}
+.board-pause .glyph{width:20px;height:20px}

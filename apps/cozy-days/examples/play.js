@@ -60,6 +60,19 @@ const SAVE_KEY = 'sorting-playthrough-v1';
 const platform = createPlatform();
 const saveStore = platform.storage;
 const ads = platform.ads;
+// TapTap's capsule covers the top-right corner: keep our top-right controls clear of it (examples/game.css).
+if (platform.kind === 'taptap') {
+  const app = byId('app');
+  app.dataset.host = 'taptap';
+  const fitCapsule = () => {
+    const rect = platform.menuButton?.(), box = app.getBoundingClientRect();
+    if (!rect) return;
+    app.style.setProperty('--capsule-gap', `${Math.max(0, Math.round(box.right - rect.left + 6))}px`);
+    app.style.setProperty('--capsule-bottom', `${Math.max(0, Math.round(rect.bottom - box.top + 4))}px`);
+  };
+  fitCapsule();
+  addEventListener('resize', fitCapsule);
+}
 // First launch follows the system language; unsupported languages fall back to English.
 const systemLocale=()=>supportedLocale(navigator.languages??[navigator.language]);
 let locale = saveStore.getItem('sorting-language') ?? systemLocale();
@@ -403,7 +416,9 @@ function makeGame() {
   pause.append(icon('pause'));
   pause.setAttribute('aria-label', t('pause'));
   const badge=el('h2','stage-badge');badge.setAttribute('aria-label',t('level',{n:run.number}));badge.append(el('small','',t('stageLabel')),el('strong','',String(run.number)));
-  heading.append(badge,pause);
+  // On TapTap the head row's right end sits under the host capsule, so pause moves to the board's top-left corner.
+  if (platform.kind === 'taptap') { pause.classList.add('board-pause'); heading.append(badge); }
+  else heading.append(badge,pause);
   const status = el('div', 'game-status');
   for (const id of ['play-phase', 'play-time', 'play-left']) {
     const item = el('span');
@@ -431,6 +446,7 @@ function makeGame() {
   const atmosphere=el('div','room-atmosphere');atmosphere.setAttribute('aria-hidden','true');
   atmosphere.append(el('i','sunbeam'),el('i','sun-dust'),el('i','sun-dust dust-two'));
   wrapper.append(canvas, atmosphere, zoom);
+  if (pause.classList.contains('board-pause')) wrapper.append(pause);
   const tray = el('section', 'tray');
   tray.id = 'play-tray';
   tray.setAttribute('aria-label', t('tray'));

@@ -126,5 +126,16 @@ export function createPlatform(host = globalThis) {
     kind: 'taptap',
     storage: createTapStorage(host),
     ads: createRewardedVideo({ host }),
+    menuButton: () => menuButtonRect(host),
   };
+}
+
+// TapTap draws its own capsule (··· / close) over the top-right corner of the page. Returns its rect in CSS px,
+// or null when the host does not report one (then the page keeps a fixed reserve, see examples/game.css).
+export function menuButtonRect(host = globalThis) {
+  try {
+    const rect = host.tap?.getMenuButtonBoundingClientRect?.();
+    if (rect && rect.width > 0 && rect.height > 0 && rect.left > 0) return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+  } catch {}
+  return null;
 }
