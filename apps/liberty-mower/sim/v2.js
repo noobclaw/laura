@@ -208,7 +208,12 @@ function refillCost() { return Math.round(800 * Math.pow(1.5, V2.refillN || 0) /
 function refill() { if (!refillOk() || (STORE.coins || 0) < refillCost()) return false; STORE.coins -= refillCost(); V2.refillN = (V2.refillN || 0) + 1; V2.refillAt = V2.seg; V2.bank = Math.min(bladeCap() - VIS_BLADES, (V2.bank || 0) + 12); saveStore(); return true; }
 function temperNeed() { return 12 * (V2.temper + 1); } // 第 n 級要撿 12n 把（初值）
 function tierCap() { return Math.min(BLADE_TIER.length - 1, 1 + Math.floor((V2.seg || 0) / 3)); } // 刀的階級上限跟著關卡走：每 3 關開放一階
-function baseTier() { return Math.min(tierCap() + Math.floor(mowRaw('forge') / 6), Math.max(0, skillLv(201) - 1) + Math.floor((V2.temper + mowRaw('forge')) / 3)); } // v2.31：永久鍛造每 3 級起始刀階 +1；每 6 級刀階上限 +1
+function tierOfLv(l) { return Math.min(BLADE_TIER.length - 1, Math.floor((l - 1) / 4)); } /* v2.38：刀階只跟英雄等級走：1～4 鐵刃、5～8 藍鋼刃 … 25 級起自由之刃。鍛造只加傷害 */
+/* v2.38：前 4 階（鐵刃～烈焰刃）跟著英雄等級免費升；也可以花金幣提早升。黃金刃、星條刃、自由之刃只能用金幣買（金幣可以用內購換） */
+const BT_FREE = 3, BT_PRICE = [0, 5000, 15000, 40000, 100000, 250000, 600000];
+function btOwned() { return Math.max(0, Math.min(BLADE_TIER.length - 1, STORE.btier || 0)); }
+function baseTier() { return Math.max(Math.min(BT_FREE, tierOfLv(heroLv())), btOwned()); }
+function btBuyNext() { const t = baseTier() + 1; if (t >= BLADE_TIER.length || (STORE.coins || 0) < BT_PRICE[t]) return false; STORE.coins -= BT_PRICE[t]; STORE.btier = t; saveStore(); return true; } // v2.31：永久鍛造每 3 級起始刀階 +1；每 6 級刀階上限 +1
 function bladeTier() { const b = baseTier(); return V2.tempT > 0 ? Math.max(b, V2.tempTier) : b; } // 撿到限時好刀時暫時高一兩階
 function bladeSetup(K) {
   K._v2 = true; const mk0 = K.mk, pick0 = K.pickUp;
@@ -317,9 +322,9 @@ function heroLvCap() { return Math.min(30, 3 + Math.floor(1.5 * ((STORE.best || 
 function heroXp(id) { return ((STORE.hx || {})[id || (V2.hero || hero()).id]) || 0; }
 function heroGainXp(v) { if (!V2.hero || !P || window.NORENDER) return; const id = V2.hero.id, k = 'h_' + id, hx = STORE.hx || (STORE.hx = {}); let raw = mowRaw(k); if (raw >= 29) return; hx[id] = (hx[id] || 0) + v; let up = 0;
   while (raw < 29 && raw + 1 < heroLvCap() && hx[id] >= hxNeed(raw + 1)) { hx[id] -= hxNeed(raw + 1); raw++; up++; } if (raw + 1 >= heroLvCap()) hx[id] = Math.min(hx[id], hxNeed(raw + 1) - 1);
-  if (up) { const c0 = bladeCap(); STORE.mow = Object.assign({}, STORE.mow || {}, { [k]: raw }); rebase(); V2.hlvQ = (V2.hlvQ || 0) + up; V2.hlvCap = [V2.hlvCap ? V2.hlvCap[0] : c0, bladeCap()]; FXQ.push({ k: 'perk' }); saveStore(); if (G.state === 'play') G.state = 'herolv'; } }
+  if (up) { const c0 = bladeCap(), t0 = baseTier(); STORE.mow = Object.assign({}, STORE.mow || {}, { [k]: raw }); rebase(); V2.hlvQ = (V2.hlvQ || 0) + up; V2.hlvCap = [V2.hlvCap ? V2.hlvCap[0] : c0, bladeCap()]; if (baseTier() > t0) { V2.hlvTier = baseTier(); FXQ.push({ k: 'tierup', t: baseTier() }); } FXQ.push({ k: 'perk' }); saveStore(); if (G.state === 'play') G.state = 'herolv'; } }
 /* 英雄升級：暫停，讓你挑一個英雄技能 +1 級（免費），同時告訴你刀片上限加了多少 */
-function heroLvPick(slot) { if (G.state !== 'herolv') return false; const H = V2.hero, k = skKey(slot, H), l = mowRaw(k); if (l < SK_MAX) STORE.mow = Object.assign({}, STORE.mow || {}, { [k]: l + 1 }); V2.hlvQ = Math.max(0, (V2.hlvQ || 1) - 1); if (!V2.hlvQ) { V2.hlvCap = null; G.state = 'play'; } else G.state = 'herolv2'; saveStore(); return true; }
+function heroLvPick(slot) { if (G.state !== 'herolv') return false; const H = V2.hero, k = skKey(slot, H), l = mowRaw(k); if (l < SK_MAX) STORE.mow = Object.assign({}, STORE.mow || {}, { [k]: l + 1 }); V2.hlvQ = Math.max(0, (V2.hlvQ || 1) - 1); if (!V2.hlvQ) { V2.hlvCap = null; V2.hlvTier = 0; G.state = 'play'; } else G.state = 'herolv2'; saveStore(); return true; }
 const _addExp0 = addExp; addExp = function (v) { _addExp0(v); heroGainXp(v * (P.expBonus || 1)); };
 function bladeCap() { return bladeCapOf(curLv()); } /* v2.38：局內每升 1 級上限也 +15，跟英雄等級一樣 */
 function bladeFull() { return !!W.knife && bladeTotal() >= bladeCap(); }
