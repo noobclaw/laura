@@ -56,6 +56,21 @@ android {
     }
 }
 
+// TapTap international (taptap.io) build: `flutter build apk` with ORG_GRADLE_PROJECT_tapio=true adds TapTap Payments
+// and src/tapio (TapIapBridge). Without it the App Store / Google Play builds are unchanged.
+val tapio = (findProperty("tapio") as String?) == "true"
+if (tapio) {
+    android.sourceSets.getByName("main").java.srcDir("src/tapio/kotlin")
+    dependencies {
+        implementation("com.taptap.sdk:tap-core:4.10.1")
+        implementation("com.taptap.android.payment:iap:4.10.1")
+        implementation("com.taptap.android.payment:base:4.10.1")
+        implementation("com.taptap.android.payment:stripe:4.10.1")
+        implementation("com.taptap.android.payment:braintree:4.10.1")
+        implementation("com.taptap.android.payment:alipay:4.10.1")
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

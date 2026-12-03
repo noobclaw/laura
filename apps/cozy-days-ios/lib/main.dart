@@ -18,6 +18,13 @@ const int _port = 47321;
 // Store products created in App Store Connect (all consumable). Anything else is refused.
 const Set<String> _productIds = {'cozy.toolbox.welcome', 'cozy.toolbox.helpers', 'cozy.space.bundle', 'cozy.energy.refill'};
 const String _appStoreId = '6840346021';
+// TapTap international Android build (taptap.io): flutter build apk --dart-define=COZY_STORE=tapio
+// --dart-define=TAPIO_CLIENT_ID=... --dart-define=TAPIO_CLIENT_TOKEN=... (CI, .github/workflows/build-cozy-tapio.yml).
+// Purchases then go through TapTap Payments (android/app/src/tapio/.../TapIapBridge.kt) instead of the platform store.
+const String _store = String.fromEnvironment('COZY_STORE');
+const String _tapClientId = String.fromEnvironment('TAPIO_CLIENT_ID');
+const String _tapClientToken = String.fromEnvironment('TAPIO_CLIENT_TOKEN');
+const bool _tapio = _store == 'tapio';
 // ?shell=app hides web-preview-only controls (the level sandbox) in the game.
 final Uri _home = Uri.parse('http://127.0.0.1:$_port/index.html?shell=app');
 // App feel inside WKWebView: no long-press callout or text selection, no pinch zoom of the whole page.
@@ -120,6 +127,84 @@ class _CozyDaysAppState extends State<CozyDaysApp> with WidgetsBindingObserver {
   final Map<String, PurchaseDetails> _undelivered = {};
   String? _buyRequest;
   bool _gameReady = false;
+  // TapTap Payments (taptap.io build): paid orders waiting for the game, orderId -> purchaseToken.
+  static const _tapIap = MethodChannel('com.laura.cozydays/tapiap');
+  final Map<String, String> _tapUndelivered = {};
+  final Map<String, String> _tapProductOf = {};
+  bool _tapReady = false;
+
+  Future<bool> _tapInit() async {
+    if (_tapReady) return true;
+    try { _tapReady = await _tapIap.invokeMethod<bool>('init', {'clientId': _tapClientId, 'clientToken': _tapClientToken}) ?? false; } catch (_) { _tapReady = false; }
+    return _tapReady;
+  }
+
+  Future<void> _announceTap(String productId, String orderId) async {
+    if (!mounted || !_gameReady || orderId.isEmpty) return;
+    try {
+      await _controller.runJavaScript(
+        "window.dispatchEvent(new CustomEvent('cozy-native-purchase',{detail:${jsonEncode({'productId': productId, 'transactionId': orderId})}}));",
+      );
+    } catch (_) {}
+  }
+
+  // TapIapBridge -> Dart: {state, productId?, orderId?, purchaseToken?}
+  Future<dynamic> _onTapCall(MethodCall call) async {
+    if (call.method != 'purchase') return null;
+    final m = Map<String, dynamic>.from(call.arguments as Map);
+    final request = _buyRequest;
+    switch (m['state']) {
+      case 'purchased':
+        final productId = '${m['productId'] ?? ''}', orderId = '${m['orderId'] ?? ''}', token = '${m['purchaseToken'] ?? ''}';
+        if (orderId.isEmpty || !_productIds.contains(productId)) break;
+        _tapUndelivered[orderId] = token; _tapProductOf[orderId] = productId;
+        await _announceTap(productId, orderId);
+        if (request != null) { _buyRequest = null; await _nativeReply(request, true); }
+        break;
+      case 'pending':
+        if (request != null) { _buyRequest = null; await _nativeReply(request, false, code: 'pending'); }
+        break;
+      case 'cancelled':
+        if (request != null) { _buyRequest = null; await _nativeReply(request, false, code: 'cancelled'); }
+        break;
+      default:
+        if (request != null) { _buyRequest = null; await _nativeReply(request, false, code: 'failed'); }
+    }
+    return null;
+  }
+
+  Future<bool> _tapNative(String id, Map<String, dynamic> request) async {
+    switch (request['action']) {
+      case 'products':
+        _gameReady = true;
+        if (!await _tapInit()) { await _nativeReply(id, false, code: 'storeUnavailable'); return true; }
+        final list = await _tapIap.invokeListMethod<dynamic>('products', {'ids': _productIds.toList()}) ?? const [];
+        final data = [for (final p in list) {'id': '${(p as Map)['id']}', 'price': '${p['price'] ?? ''}'}];
+        await _nativeReply(id, true, data: data);
+        // Paid earlier but not granted yet (TapTap refunds unfinished orders after 3 days).
+        for (final e in _tapUndelivered.entries.toList()) { await _announceTap(_tapProductOf[e.key] ?? '', e.key); }
+        unawaited(_tapIap.invokeMethod('unfinished').catchError((Object _) => null));
+        return true;
+      case 'buy':
+        if (!await _tapInit()) { await _nativeReply(id, false, code: 'storeUnavailable'); return true; }
+        if (_buyRequest != null) { await _nativeReply(id, false, code: 'busy'); return true; }
+        _buyRequest = id;
+        try {
+          await _tapIap.invokeMethod('buy', {'id': request['productId']});
+        } catch (_) {
+          if (_buyRequest == id) { _buyRequest = null; await _nativeReply(id, false, code: 'failed'); }
+        }
+        return true;
+      case 'finish':
+        final orderId = '${request['transactionId'] ?? ''}';
+        final token = _tapUndelivered.remove(orderId);
+        _tapProductOf.remove(orderId);
+        if (token != null) { try { await _tapIap.invokeMethod('finish', {'orderId': orderId, 'purchaseToken': token}); } catch (_) {} }
+        await _nativeReply(id, true);
+        return true;
+    }
+    return false;
+  }
 
   Future<void> _nativeReply(String id, bool ok, {String code = 'ok', Object? data}) async {
     if (!mounted) return;
@@ -176,6 +261,7 @@ class _CozyDaysAppState extends State<CozyDaysApp> with WidgetsBindingObserver {
       final request = jsonDecode(message.message) as Map<String, dynamic>;
       id = request['id'] as String?;
       if (id == null || id.length > 32) return;
+      if (_tapio && await _tapNative(id, request)) return;
       switch (request['action']) {
         case 'products':
           _gameReady = true;
@@ -260,7 +346,11 @@ class _CozyDaysAppState extends State<CozyDaysApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _purchaseSub = _iap.purchaseStream.listen(_onPurchases, onError: (Object _) {});
+    if (_tapio) {
+      _tapIap.setMethodCallHandler(_onTapCall);
+    } else {
+      _purchaseSub = _iap.purchaseStream.listen(_onPurchases, onError: (Object _) {});
+    }
     final params = WebKitWebViewControllerCreationParams(
       allowsInlineMediaPlayback: true,
       mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{},
@@ -295,6 +385,8 @@ class _CozyDaysAppState extends State<CozyDaysApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // iOS may reclaim the listening socket while the app is in the background; bind again on return.
     if (state == AppLifecycleState.resumed) {
+      // TapTap: re-deliver paid orders that were not finished (checkout in another app, killed mid-purchase).
+      if (_tapio && _tapReady) unawaited(_tapIap.invokeMethod('unfinished').catchError((Object _) => null));
       // WebKit does not always dispatch a visibility change after an audio interruption.
       unawaited(_controller.runJavaScript(
         "window.dispatchEvent(new Event('cozy-resume'));",
