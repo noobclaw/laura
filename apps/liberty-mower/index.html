@@ -2693,7 +2693,7 @@ const BOSS = [ // sk：會用的招式，輪流放。數字是初值
 const ARENA_R = 1700, MAX_BLADES = 500, VIS_BLADES = 24; OG.RotatingKnife_PlayerMaxKnifeCount = VIS_BLADES;
 /* v2.38：能帶幾片刀看英雄等級：60＋15×(等級−1)，1 級 60、10 級 195、20 級 345、30 級 500 */
 function bladeCapOf(lv) { return Math.min(MAX_BLADES, 60 + 15 * (lv - 1)); }
-function bladeCap() { return Math.min(MAX_BLADES, bladeCapOf(heroLv()) + 10 * Math.max(0, ((P && P.lv) || 1) - 1)); } /* v2.38：局內每升 1 級上限再 +10 */
+function bladeCap() { return Math.min(MAX_BLADES, bladeCapOf(heroLv()) + 15 * Math.max(0, ((P && P.lv) || 1) - 1)); } /* v2.38：局內每升 1 級上限也 +15，跟英雄等級一樣 */
 function bladeFull() { return !!W.knife && bladeTotal() >= bladeCap(); }
 function bladeTotal() { return W.knife ? Math.min(bladeCap(), W.knife.arr.length + (V2.bank || 0)) : 0; }
 function bankMul() { return 1 + (V2.bank || 0) * .004; }
