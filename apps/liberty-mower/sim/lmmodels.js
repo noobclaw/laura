@@ -20,7 +20,7 @@
   // 5 星條刃：紅白條紋旗桿，刀尖一顆大白星，藍色星區
   M.blade5 = () => { const m = new MB(); flat(m, () => { const N = 8; for (let k = 0; k < N; k++) { m.mat(H(k % 2 ? '#f4f1e8' : '#e2283c'), .8, .7, .8); quadX(m, 44 + k * 9.5, 44 + (k + 1) * 9.5, 11, 11, 0, 0, 3); } m.mat(H('#1f3f9e'), .8, .6); quadX(m, 20, 44, 11, 11, 0, 0, 3.4); m.mat(H('#ffffff'), 1, 2.4, 1); starPoly(m, 132, 0, 26, 11, 4.6); starPoly(m, 32, 0, 8, 3.4, 4.2); }); hub(m, '#1f3f9e', '#f4f1e8'); return m; };
   // 6 自由之刃：超長光劍，白芯青邊，金色十字護手
-  M.blade6 = () => { const m = new MB(); flat(m, () => { m.mat(H('#7fe3ff'), 1, 2.2, 1); quadX(m, 26, 176, 8.5, 4, 0, 0, 2.4); m.mat(H('#ffffff'), 1, 3.2, 1); quadX(m, 26, 180, 3.6, 1.6, 0, 0, 4.4); m.mat(H('#ffd24a'), 1, 1.2, 1); quadX(m, 18, 27, 20, 20, 0, 0, 4.4); starPoly(m, 22, 0, 9, 4, 5.6); }); hub(m, '#ffd24a', '#b37d00', .6); return m; };
+  M.blade19 = () => { const m = new MB(); flat(m, () => { m.mat(H('#7fe3ff'), 1, 2.2, 1); quadX(m, 26, 176, 8.5, 4, 0, 0, 2.4); m.mat(H('#ffffff'), 1, 3.2, 1); quadX(m, 26, 180, 3.6, 1.6, 0, 0, 4.4); m.mat(H('#ffd24a'), 1, 1.2, 1); quadX(m, 18, 27, 20, 20, 0, 0, 4.4); starPoly(m, 22, 0, 9, 4, 5.6); }); hub(m, '#ffd24a', '#b37d00', .6); return m; };
   // v2.38：四系刀各自的外形（火焰波浪刃／冰晶串／閃電鋸齒／毒牙彎刃），每系 4 級越高越長、越華麗；鋼系沿用原本 7 階刀
   const famBlade = (f, g) => () => { const m = new MB(), L = 96 + 16 * g; flat(m, () => {
     if (f === 0) { const N = 8; for (let k = 0; k < N; k++) { const t0 = k / N, t1 = (k + 1) / N, c = t => Math.sin(t * 8) * 6 * (1 - t * .5), w = t => (9 + g) * (1 - t) + 1.2; m.mat(H(['#ff3a0a', '#ff6a1a', '#ff9a2a', '#ffd24a'][Math.min(3, Math.floor(t0 * 4))]), 1, 1 + .4 * g, 1); quadX(m, 20 + L * t0, 20 + L * t1, w(t0), w(t1), c(t0), c(t1), 3); }
@@ -33,6 +33,38 @@
       m.mat(H('#b04ad0'), .9, 1.2); for (let k = 0; k < g + 1; k++) { const t = .3 + k * .15, x = 20 + L * t; m.push().t(x, 30 * t * t - (10 + g) * (1 - t * .9), 0).sphere(2.2 + .3 * g, 4).pop(); } }
   }); hub(m, ['#7a1a0a', '#1a4a7a', '#7a6a0a', '#2a5a1a'][f], ['#3a0a04', '#0a2440', '#40360a', '#14300a'][f], .4); return m; };
   for (let f = 0; f < 4; f++) for (let g = 1; g <= 4; g++) M['bf' + f + g] = famBlade(f, g);
+  // v2.38：第 7～19 種刀（第 20 種是原本的激光劍 blade19）
+  const strip = (m, N, x0, L, w, c, cols, th) => { for (let k = 0; k < N; k++) { const t0 = k / N, t1 = (k + 1) / N; m.mat(H(cols[k % cols.length][0]), cols[k % cols.length][1], cols[k % cols.length][2], 1); quadX(m, x0 + L * t0, x0 + L * t1, w(t0), w(t1), c(t0), c(t1), th || 3); } };
+  M.blade6 = () => { const m = new MB(); flat(m, () => { // 鋸齒獵刃：長刀，一邊整排鋸齒
+    strip(m, 6, 20, 128, t => 9 * (1 - t * .6) + 2, t => 0, [['#9aa6b8', .9, .3], ['#b8c4d6', .9, .4]]); m.mat(H('#e8eef8'), 1, .6, 1); for (let k = 0; k < 9; k++) { const x = 30 + k * 13; m.extrude([[x, 7], [x + 6, 15], [x + 10, 7]], 3); } m.mat(H('#ff3b4e'), 1, 1.4); quadX(m, 20, 146, 1, .6, 0, 0, 3.6); }); hub(m, '#3a4256', '#1a2030'); return m; };
+  M.blade7 = () => { const m = new MB(); flat(m, () => { // 彎月刃：大彎月，銀藍
+    const N = 10; for (let k = 0; k < N; k++) { const a0 = -1.1 + k / N * 2.2, a1 = -1.1 + (k + 1) / N * 2.2, R = 70, cx = 60; const p = a => [cx + Math.cos(a) * R, Math.sin(a) * R], q = a => [cx + Math.cos(a) * (R - 16 * Math.cos(a * .9)), Math.sin(a) * (R - 16 * Math.cos(a * .9))]; m.mat(H(k % 2 ? '#bfe0ff' : '#8fb8ff'), 1, 1, 1).extrude([p(a0), p(a1), q(a1), q(a0)], 3); }
+    m.mat(H('#5a6a9a'), .8, .4); quadX(m, 18, 62, 3.4, 3.4, 0, 0, 3.4); }); hub(m, '#2a3a6a', '#16234a'); return m; };
+  M.blade8 = () => { const m = new MB(); flat(m, () => { // 三叉戟刃：長柄＋三叉，金藍
+    m.mat(H('#c9a24a'), 1, .6); quadX(m, 18, 120, 3.2, 3.2, 0, 0, 3.4); m.mat(H('#ffd24a'), 1, .8); quadX(m, 112, 122, 18, 18, 0, 0, 3.6);
+    for (const y of [-15, 0, 15]) { m.mat(H('#7ee3ff'), 1, 1.4, 1); quadX(m, 120, y ? 156 : 166, 3.4, 1, y, y * 1.15, 3); m.extrude([[156 + (y ? 0 : 10), y * 1.15 - 5], [168 + (y ? 0 : 10), y * 1.15], [156 + (y ? 0 : 10), y * 1.15 + 5]], 3); } }); hub(m, '#7a5a1a', '#4a3410'); return m; };
+  M.blade9 = () => { const m = new MB(); flat(m, () => { // 龍牙刃：彎牙，紅光
+    strip(m, 8, 20, 130, t => 13 * (1 - t) + 1.4, t => -36 * t * t, [['#f4ead2', .8, .3], ['#e6d6b0', .8, .3]], 3.4); m.mat(H('#ff2a1a'), 1, 2.4, 1); for (let k = 0; k < 5; k++) { const t = .15 + k * .15; m.push().t(20 + 130 * t, -36 * t * t + 4, 0).sphere(1.8, 4).pop(); } }); hub(m, '#7a1a0a', '#3a0a04', .6); return m; };
+  M.blade10 = () => { const m = new MB(); flat(m, () => { // 鳳羽刃：燃燒的羽毛
+    m.mat(H('#ffd24a'), 1, 1.2); quadX(m, 18, 150, 1.6, .6, 0, -8, 3.6); for (let k = 0; k < 12; k++) { const x = 30 + k * 10, s = k % 2 ? 1 : -1, l = 20 - k * .9; m.mat(H(k < 4 ? '#ff6a1a' : k < 8 ? '#ff9a2a' : '#ffe36a'), 1, 1.6, 1).extrude([[x, -k * .6], [x + 8, s * l - k * .6], [x + 12, s * (l - 4) - k * .6], [x + 10, -k * .6]], 2.6); } }); hub(m, '#a8320a', '#5a1a04', .5); return m; };
+  M.blade11 = () => { const m = new MB(); flat(m, () => { // 隕鐵巨刃：黑色厚刃、熔岩裂紋
+    strip(m, 6, 20, 120, t => 16 * (1 - t * .5) + 2, t => 0, [['#2a2622', .4, 0], ['#3a3430', .4, 0]], 5); m.mat(H('#ff6a1a'), 1, 2.6, 1); for (const [x0, x1, y0, y1] of [[30, 60, -6, 4], [60, 92, 4, -5], [92, 130, -5, 2]]) quadX(m, x0, x1, 1.1, 1.1, y0, y1, 5.6); m.mat(H('#ffb347'), 1, 2, 1).extrude([[136, -9], [152, 0], [136, 9]], 5); }); hub(m, '#1a1614', '#0a0806'); return m; };
+  M.blade12 = () => { const m = new MB(); flat(m, () => { // 寒冥刃：暗藍冰刺
+    strip(m, 6, 20, 120, t => 7 * (1 - t) + 1.5, t => 0, [['#1a2a5a', .9, .6], ['#2a4a8a', .9, .8]]); for (let k = 0; k < 7; k++) { const x = 34 + k * 16, s = k % 2 ? 1 : -1; m.mat(H(k % 2 ? '#bff0ff' : '#7ec8ff'), 1, 1.6, 1).extrude([[x, 0], [x + 6, s * (16 - k)], [x + 10, 0]], 3.2); } m.mat(H('#ffffff'), 1, 2.4, 1).extrude([[140, -5], [160, 0], [140, 5]], 3.6); }); hub(m, '#0a1a3a', '#050d20', .5); return m; };
+  M.blade13 = () => { const m = new MB(); flat(m, () => { // 雷神錘刃：長柄刀尖一顆雷錘
+    m.mat(H('#6a6a7a'), .9, .3); quadX(m, 18, 120, 4, 3, 0, 0, 3.4); m.mat(H('#c9d3e2'), 1, .6, 1); quadX(m, 116, 150, 20, 20, 0, 0, 7); m.mat(H('#ffe14d'), 1, 3, 1); for (const y of [-12, 0, 12]) quadX(m, 118, 148, 1, 1, y, y, 7.6);
+    m.mat(H('#ffe14d'), 1, 2.6, 1).extrude([[60, 6], [72, 14], [68, 6], [80, 12], [74, 3]], 3); }); hub(m, '#4a4a5a', '#2a2a36'); return m; };
+  M.blade14 = () => { const m = new MB(); flat(m, () => { // 毒蠍尾刃：一節節＋毒針
+    for (let k = 0; k < 7; k++) { const x = 20 + k * 17, y = -18 * Math.sin(k / 6 * 1.6), r = 9 - k * .6; m.mat(H(k % 2 ? '#3a2a1a' : '#5a3a22'), .7, .2).push().t(x, y, 0).s(1.1, 1, .5).sphere(r, 6).pop(); } m.mat(H('#7dff6a'), 1, 2.2, 1).extrude([[134, -20], [158, -34], [140, -14]], 4); m.mat(H('#b6ff3c'), 1, 2.4).push().t(150, -28, 0).sphere(3, 4).pop(); }); hub(m, '#3a2a1a', '#1a120a'); return m; };
+  M.blade15 = () => { const m = new MB(); flat(m, () => { // 星河刃：紫色刀身灑滿星點
+    strip(m, 6, 20, 140, t => 10 * (1 - t * .7) + 1.5, t => -8 * t, [['#3a1a7a', 1, 1.2], ['#5a2aa8', 1, 1.4]]); m.mat(H('#ffffff'), 1, 3, 1); for (let k = 0; k < 12; k++) { const t = .08 + k * .075, x = 20 + 140 * t; m.push().t(x, -8 * t + ((k * 37) % 9 - 4), 0).sphere(1 + (k % 3) * .5, 4).pop(); } starPoly(m, 160, -8, 9, 4, 3.6); }); hub(m, '#2a1a5a', '#140a30', .6); return m; };
+  M.blade16 = () => { const m = new MB(); flat(m, () => { // 黑曜魔刃：黑曜石鋸齒＋紫符文
+    const P = [[20, -8], [50, -14], [62, -6], [90, -18], [104, -6], [132, -16], [162, 0], [132, 12], [104, 6], [90, 16], [62, 6], [50, 13], [20, 8]]; m.mat(H('#140c1c'), 1, .3, 1).extrude(P, 4); m.mat(H('#c78bff'), 1, 2.8, 1); for (const x of [40, 74, 112]) m.push().t(x, 0, 0).rz(.785).rbox(3, 3, 2.6, .6, 1).pop(); quadX(m, 24, 150, .8, .4, 0, 0, 4.6); }); hub(m, '#2a1640', '#140a20', .6); return m; };
+  M.blade17 = () => { const m = new MB(); flat(m, () => { // 黃金鷹刃：金色鷹翅
+    for (let k = 0; k < 9; k++) { const x = 22 + k * 14, l = 26 - k * 2.2; m.mat(H(k % 2 ? '#ffd24a' : '#f0b020'), 1, 1.1, 1).extrude([[x, 2], [x + 16, -l * .3], [x + 22, -l], [x + 12, 2]], 3); } m.mat(H('#fff3a0'), 1, 2, 1); quadX(m, 20, 156, 3, 1, 4, -6, 3.6); m.mat(H('#ffffff'), 1, 1.4, 1).extrude([[150, -10], [170, -4], [152, 2]], 3.4); }); hub(m, '#b37d00', '#6a4800', .6); return m; };
+  M.blade18 = () => { const m = new MB(); flat(m, () => { // 天使聖刃：白金十字聖劍、光翼護手
+    m.mat(H('#f4f8ff'), 1, 1.6, 1); quadX(m, 34, 168, 8, 2, 0, 0, 3.4); m.mat(H('#ffd24a'), 1, 1.8, 1); quadX(m, 34, 168, 1.4, .5, 0, 0, 4); quadX(m, 24, 34, 4, 4, 0, 0, 4.4);
+    for (const s of [1, -1]) for (let k = 0; k < 4; k++) m.mat(H('#ffffff'), 1, 2.2, 1).extrude([[28, s * 4], [24 - k * 3, s * (12 + k * 5)], [32 - k * 2, s * (10 + k * 4)]], 3); m.mat(H('#7fe3ff'), 1, 3).push().t(29, 0, 0).sphere(3.4, 5).pop(); }); hub(m, '#ffd24a', '#b37d00', .8); return m; };
   M.blade = M.blade0;
   // v2.3：八個首領各自的模型（面向 +x，高約 60–90）
   const eyes = (m, x, y, dz, r, angry) => { for (const s of [1, -1]) { m.mat(H('#ffffff'), .9).push().t(x, y, dz * s).sphere(r, 6).pop(); m.mat(H('#1a0f30'), .95).push().t(x + r * .6, y, dz * s).sphere(r * .5, 4).pop(); if (angry) m.mat(H('#1a0f30'), .4).push().t(x + r * .4, y + r * 1.1, dz * s).rx(.5 * s).rbox(.8, .9, r * 1.3, .5, 1).pop(); } };

@@ -106,7 +106,7 @@ function renderGarage() {
     if (!open) { const no = (STORE.coins || 0) < H.price; $('#homeBuy').innerHTML = `<span>${ICON.coin}${H.price} 解鎖</span><small>${no ? `還差 ${H.price - (STORE.coins || 0)} 金幣` : `你有 ${STORE.coins || 0} 金幣`}</small>`; $('#homeBuy').classList.toggle('blue', no); $('#homeBuy').classList.toggle('cta', !no); if (IAPP[pid]) { $('#homePay').innerHTML = `<span>直接解鎖 ${IAPP[pid]}</span><small>馬上可以出戰</small>`; $('#homePay').dataset.p = pid; } if (IAPP[PID + 'hero.all']) { $('#homePayAll').innerHTML = `<span>三個英雄 ${IAPP[PID + 'hero.all']}</span><small>寶寶、厄爾爺爺、聖誕老人</small>`; $('#homePayAll').dataset.p = PID + 'hero.all'; } } }
   $('#gCoin').textContent = STORE.coins || 0; { const n = QUEST.filter(Q => qs(Q.k).n >= questNeed(Q)).length; $('#qDot').textContent = n; show('#qDot', n > 0); } { const bo = STORE.boost || {}, on = SHOP.filter(i => i.boost && bo[i.boost]).map(i => i.n); $('#gBoost').textContent = on.length ? '下一局：' + on.join('、') : ''; }
   { const ss = $('#startSub'), R = STORE.run, sp = $('#btnStart span'); if (ss) ss.textContent = R ? `第 ${R.seg + 1} 關 · LV ${R.lv} · 倍率 ×${R.mult}` : '第 1 關 · ' + STAGE[0].n; if (sp) sp.textContent = R ? '繼續上一局' : '開始割草'; }
-  $('#btnParts').disabled = m.opens <= 0; $('#pDot').textContent = m.opens; show('#pDot', m.opens > 0);
+  show('#btnParts', false); /* v2.38：拿掉零件箱（已裝上的零件加成保留） */
 }
 let heroView = -1, heroSeg = 0, homeView = -1, homeHid = '';
 const LOCK_SVG = '<svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5" fill="#fff"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="12" cy="15.5" r="1.8" fill="#34429c"/></svg>';
@@ -185,7 +185,7 @@ let trainHero = null;
 // 過關第三步「整備」：三個入口（技能訓練、刀片鍛造、商店），各開一個小視窗；不想弄就直接出發
 function pathPrep() { if (pathSel < 0) return; $('#pathSteps').querySelectorAll('i')[1].textContent = `2 ${PATH[pathSel].n}路線 ✓`; $('#prepCoin').textContent = STORE.coins || 0;
   $('#hubTrainI').style.backgroundImage = `url(${PORTRAIT[V2.hero.id]})`; $('#hubForgeI').innerHTML = ICON.disc || ''; $('#hubShopI').innerHTML = ICON.leg || '';
-  $('#hubTrainS').innerHTML = skHalf() ? '<em>第一次升級半價</em>' : bookN() ? `有 ${bookN()} 本技能書` : '花金幣升技能等級'; $('#hubForgeS').textContent = W.knife ? `${BLADE_TIER[baseTier()][0]} ${baseTier() + 1}/7 階 · ${bladeTotal()} 片刀` : '還沒有刀片';
+  $('#hubTrainS').innerHTML = skHalf() ? '<em>第一次升級半價</em>' : bookN() ? `有 ${bookN()} 本技能書` : '花金幣升技能等級'; $('#hubForgeS').textContent = W.knife ? `${BLADE_TIER[baseTier()][0]} ${baseTier() + 1}/${BLADE_TIER.length} 階 · ${bladeTotal()} 片刀` : '還沒有刀片';
   if (!$('#trainSheet').classList.contains('hidden')) renderTrain(); if (!$('#forgeSheet').classList.contains('hidden')) renderForge(); }
 function costBtn(c, attr, half) { const no = (STORE.coins || 0) < c; return no ? `<button class="tb no" ${attr}>還差 ${c - (STORE.coins || 0)} 金幣</button>` : `<button class="tb" ${attr}><span>${ICON.coin}${c}${half ? `<s>${c * 2}</s>` : ''}</span></button>`; }
 function renderTrain() { const T = (V2.team || []).map(t => t.H); if (!trainHero || !T.includes(trainHero)) trainHero = V2.hero; const h = trainHero, bk = bookN(), half = skHalf(), CL = ['k1', 'k2', 'k3', 'k5'];
@@ -200,13 +200,13 @@ function renderTrain() { const T = (V2.team || []).map(t => t.H); if (!trainHero
   $('#trainList').querySelectorAll('button.tb').forEach(b => b.onclick = () => { const k = b.dataset.k, nd = upNeed(k), ok = skBuy(k); if (!ok) toast((STORE.coins || 0) < nd.coins ? `金幣不夠，還差 ${nd.coins - (STORE.coins || 0)}` : `技能書不夠，突破要 ${nd.books} 本`); ok ? AU.S.level() : AU.S.hurt(); if (ok) toast(`「${b.dataset.n}」升到 Lv ${mowRaw(k) + 1}，威力 +${mowRaw(k) * 8}%`); pathPrep(); });
   $('#trainPay').querySelectorAll('.pay').forEach(b => b.onclick = () => iapBuy(b.dataset.p)); }
 function renderForge() { const t = bladeTier(), tp = V2.temper % 3, fc = forgeCost(), rc = refillCost();
-  const bt = baseTier(); $('#forgeInfo').innerHTML = `${ICON.coin}<b>${STORE.coins || 0}</b>${W.knife ? `${BLADE_TIER[bt][0]} ${bt + 1}/7 階 · 進度 ${tp}/3 · 刀片傷害 +${V2.temper * 10}% · ${bladeTotal()} 片刀` : ''}`;
+  const bt = baseTier(); $('#forgeInfo').innerHTML = `${ICON.coin}<b>${STORE.coins || 0}</b>${W.knife ? `${BLADE_TIER[bt][0]} ${bt + 1}/${BLADE_TIER.length} 階 · 進度 ${tp}/3 · 刀片傷害 +${V2.temper * 10}% · ${bladeTotal()} 片刀` : ''}`;
   const rows = [];
   if (W.knife) { rows.push(`<div class="trow k5"><b>鍛造</b><p><strong>刀片傷害 +10%</strong>每關 1 次</p>${forgeOk() ? costBtn(fc, 'data-a="forge"') : `<span class="tb max">${V2.forgeAt === V2.seg ? '本關已鍛造' : '已鍛到頂'}</span>`}</div>`);
     rows.push(`<div class="trow k2"><b>補刀</b><p><strong>+12 片刀</strong>現在 ${bladeTotal()} 片 · 每關 1 次</p>${refillOk() ? costBtn(rc, 'data-a="refill"') : '<span class="tb max">本關已補刀</span>'}</div>`); }
   for (const [k, n, d] of [['edge', '磨刀石', '刀片傷害 +10%'], ['rack', '刀架', '開場多帶 6 片刀']]) { const l = mowRaw(k), mx = l >= mowMax(k); rows.push(`<div class="trow"><b>${n}</b><p><strong>Lv ${l}${mx ? '' : ' → ' + (l + 1)}</strong>${d} · 永久</p>${mx ? '<span class="tb max">滿級</span>' : costBtn(mowCost(k), `data-a="mow" data-k="${k}"`)}</div>`); }
   $('#forgeList').innerHTML = rows.join('');
-  $('#forgeList').querySelectorAll('button.tb').forEach(b => b.onclick = () => { const a = b.dataset.a, ok = a === 'forge' ? forge() : a === 'refill' ? refill() : mowBuy(b.dataset.k); ok ? AU.S.level() : AU.S.hurt(); if (ok) { if (a === 'mow') rebase(); slotsDirty = true; toast(a === 'forge' ? `鍛造完成：刀片傷害 +${V2.temper * 10}%，現在 ${BLADE_TIER[baseTier()][0]} ${baseTier() + 1}/7 階` : a === 'refill' ? `補了 12 片刀，現在 ${bladeTotal()} 片` : '升級了'); } pathPrep(); }); }
+  $('#forgeList').querySelectorAll('button.tb').forEach(b => b.onclick = () => { const a = b.dataset.a, ok = a === 'forge' ? forge() : a === 'refill' ? refill() : mowBuy(b.dataset.k); ok ? AU.S.level() : AU.S.hurt(); if (ok) { if (a === 'mow') rebase(); slotsDirty = true; toast(a === 'forge' ? `鍛造完成：刀片傷害 +${V2.temper * 10}%，現在 ${BLADE_TIER[baseTier()][0]} ${baseTier() + 1}/${BLADE_TIER.length} 階` : a === 'refill' ? `補了 12 片刀，現在 ${bladeTotal()} 片` : '升級了'); } pathPrep(); }); }
 $('#hubTrain').onclick = () => { AU.S.streak(0); renderTrain(); show('#trainSheet', true); }; $('#trainClose').onclick = () => show('#trainSheet', false);
 $('#hubForge').onclick = () => { AU.S.streak(0); renderForge(); show('#forgeSheet', true); }; $('#forgeClose').onclick = () => show('#forgeSheet', false);
 function openPathNext() { const nb = bossOf(stageNo()), ty = BTY[nb.ty || 0], T = V2.team || [], j = T.findIndex(t => HVS[t.H.id] === (nb.ty || 0) && !t.dead), li = HERO.findIndex((h, i) => HVS[h.id] === (nb.ty || 0) && !heroOpen(i)), lp = li >= 0 ? PID + 'hero.' + HERO[li].id : '';
@@ -316,7 +316,7 @@ $('#flee').addEventListener('pointerdown', e => { e.preventDefault(); e.stopProp
 let slotsDirty = true, uiBladeN = -1, uiGoal = '', uiSkLv = '', uiBook = 0;
 function renderSlots(el, full) {
   let h = ''; if (full) for (const id of P.weps) h += `<div class="slot w nm${P.evo.has(id) ? ' evo' : ''}">${ICON[OSK[id].ic]}<b>${P.evo.has(id) ? '★' : skillLv(id)}</b><u>${OSK[id].n}</u></div>`;
-  if (P.sk.has(201)) { h += `<div class="btier" style="--c:${BLADE_TIER[bladeTier()][2]}"><b class="bladeN">${bladeTotal()}</b>片刀 · ${BLADE_TIER[bladeTier()][0]} ${bladeTier() + 1}/7 階${bladeTier() < 6 ? ' ' + '▮'.repeat(V2.temper % 3) + '▯'.repeat(3 - V2.temper % 3) : ''}</div>`; }
+  if (P.sk.has(201)) { h += `<div class="btier" style="--c:${BLADE_TIER[bladeTier()][2]}"><b class="bladeN">${bladeTotal()}</b>片刀 · ${BLADE_TIER[bladeTier()][0]} ${bladeTier() + 1}/${BLADE_TIER.length} 階${bladeTier() < 6 ? ' ' + '▮'.repeat(V2.temper % 3) + '▯'.repeat(3 - V2.temper % 3) : ''}</div>`; }
   if (full) for (const id of P.pas) h += `<div class="slot nm">${ICON[OSK[id].ic]}<b>${skillLv(id)}</b><u>${OSK[id].n}</u></div>`; el.innerHTML = h;
 }
 let uiShopHint = false, uiTemp = 0, uiZero = false, uiHero = '', uiLoot = 0, uiBl = '', uiSlow = false; let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0, uiSos = false, uiSosC = false, uiUlt = 0, uiSosN = 0, uiPerk = 0, uiStage = 0, uiSay = 0, uiSU = 0;

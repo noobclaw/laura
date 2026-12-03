@@ -130,7 +130,7 @@ const MD = {};
 function im(key, cap, o) { const f = MBS[key]; MD[key] = new IM(f(), cap, o); return MD[key]; }
 im('m_dad', 2, { outline: .9 }); for (const k of ['dad', 'santa', 'baby', 'earl', 'barb']) im('m_r_' + k, 2, { outline: .9 }); for (const k of CAR_IDS) im('m_car_' + k, 2, { outline: .9 }); im('m_santa', 2, { outline: .9 }); im('m_baby', 2, { outline: .9 }); im('m_earl', 2, { outline: .9 }); im('m_barb', 2, { outline: .9 }); im('crown', 2, { outline: .5 }); for (let i = 0; i < 20; i++) im('b' + i, 2, { outline: .9 });
 for (const k of ['m_weed', 'm_puff', 'm_gnome', 'm_trap', 'thorn', 'spitter']) im(k, 460, { outline: .75 });
-im('blade', 32, { outline: .4 }); for (let i = 0; i < 7; i++) im('blade' + i, 400, { outline: i === 6 ? .25 : .4 }); for (let f = 0; f < 4; f++) for (let g = 1; g <= 4; g++) im('bf' + f + g, 400, { outline: .35 }); im('gear', 10, { outline: .4 }); im('eblade', 300, { outline: .35 }); for (let i = 0; i < 6; i++) im('eb' + i, 220, { outline: .4 }); im('club', 12, { outline: .45 }); im('eagle', 6, { outline: .5 });
+im('blade', 32, { outline: .4 }); for (let i = 0; i < 20; i++) im('blade' + i, 400, { outline: i === 19 ? .25 : .4 }); for (let f = 0; f < 4; f++) for (let g = 1; g <= 4; g++) im('bf' + f + g, 400, { outline: .35 }); im('gear', 10, { outline: .4 }); im('eblade', 300, { outline: .35 }); for (let i = 0; i < 6; i++) im('eb' + i, 220, { outline: .4 }); im('club', 12, { outline: .45 }); im('eagle', 6, { outline: .5 });
 for (const k of ['gemB', 'gemG', 'gemR', 'star', 'magnet', 'nuke', 'turkey', 'bladeDrop', 'coin']) im(k, k.startsWith('gem') ? 700 : 80, { outline: .35, shadow: false });
 im('chest', 8, { outline: .6 }); im('trash', 8, { outline: .55 });
 im('m_lamp', 40, { outline: .5 }); im('m_bush', 260, { outline: .5, receive: true }); im('m_mailbox', 40, { outline: .45 }); im('flagpole', 40, { outline: .4 }); im('m_grill', 30, { outline: .45 }); im('m_fence', 520, { outline: .4, receive: true });
@@ -464,7 +464,7 @@ function drawWeapons0(t, DIMT) {
   const px = P.x * U, py = P.y * U, K = W.knife;
   if (K) for (const k of K.arr) {
     const a = k.a * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
-    const TR = bladeTier(), BTm = myBt(), EL = BTm.f < 4 ? BFAM[BTm.f].t.map(v => v * (.7 + .15 * BTm.g)) : null, bt = EL || BLADE_TIER[TR][1], BLn = TR === 6 ? 172 : TR === 0 ? 108 : 146;
+    const TR = bladeTier(), BTm = myBt(), EL = BTm.f < 4 ? BFAM[BTm.f].t.map(v => v * (.7 + .15 * BTm.g)) : null, bt = EL || BLADE_TIER[TR][1], BLn = TR === 19 ? 172 : TR === 0 ? 108 : 146;
     if (k.flash > 0) k.flash -= .016;
     MD[BTm.f < 4 ? 'bf' + BTm.f + BTm.g : 'blade' + TR].add(px, 15, -py, a, 1.12, k.flash > 0 ? .3 : 0, 1, 1.5, 1, 0, 0, BTm.f < 4 ? null : DIMT); /* v2.38：四系刀用自己的模型，鋼系用 7 階刀 */
     if (bt) { const mx = Math.max(bt[0], bt[1], bt[2]), sk = Math.min(1, 5 / K.arr.length) * (TR >= 3 ? 1.1 : .75); SWOOSH.flat(px, 17, -py, BLn * 2.25, a + SWA, (bt[0] / mx) ** 2.4 * sk, (bt[1] / mx) ** 2.4 * sk, (bt[2] / mx) ** 2.4 * sk); }
@@ -474,13 +474,13 @@ function drawWeapons0(t, DIMT) {
       if (TR === 3) { burst(PSY.rise, bx, 14, bz, 2, Math.random() < .5 ? [1, .4, .05] : [1, .8, .2]); burst(PSY.goo, tx, 16, tz, 1, [1, .5, .1]); if (Math.random() < .35) burst(PSY.smoke, bx, 26, bz, 1, [.22, .18, .18]); HALO.flat(px + ca * 90, 16, -(py + sa * 90), 130, t * 3, .8, .28, .04); }
       if (TR === 4) { burst(PSY.coin, bx, 20, bz, 1, [1, .85, .3]); STARG.flat(tx, 24, tz, 30 + 26 * Math.abs(Math.sin(t * 7 + k.uid)), t * 2, 1.2, .95, .35); }
       if (TR === 5) { burst(PSY.trail, bx, 17, bz, 1, [[1, .2, .25], [1, 1, 1], [.25, .45, 1]][(k.uid + (t * 8 | 0)) % 3]); STARG.flat(tx - ca * 16, 24, tz + sa * 16, 70, -a, 1.3, 1.3, 1.5); }
-      if (TR === 6) { HALO.flat(px + ca * 100, 17, -(py + sa * 100), 150, 0, .3, .6, .85); burst(PSY.trail, bx, 17, bz, 2, [.75, .95, 1]); } }
+      if (TR === 19) { HALO.flat(px + ca * 100, 17, -(py + sa * 100), 150, 0, .3, .6, .85); burst(PSY.trail, bx, 17, bz, 2, [.75, .95, 1]); } }
     for (const f of [.4, .7, .97]) mowStamp(px + ca * 140 * f, -(py + sa * 140 * f), 13);
     if (!LITE()) { if (Math.random() < .35) burst(PSY.clip, px + ca * 120, 5, -(py + sa * 120), 2, Math.random() < .5 ? [.3, .7, .15] : [.5, .9, .25]); }
   }
   if (V2.ring && K) for (const k of V2.ring.arr) { const a = k.a * Math.PI / 180; MD.blade.add(px, 21, -py, a, .64, .35); burst(PSY.trail, px + Math.cos(a) * 86, 22, -(py + Math.sin(a) * 86), 1, [1, .8, .3]); }
   if (V2.ring && K) { RINGG.flat(px, 3, -py, 190, 0, .5, .36, .1); LT(px, py, 30, 240, 0xffc040, 1.4); }
-  if (K && bladeTier() >= 6 && K.arr.length > 1) { const pts = K.arr.map(k => { const a = k.a * Math.PI / 180; return [P.x + Math.cos(a) * 375 * 1.25, P.y + Math.sin(a) * 375 * 1.25]; }); pts.push(pts[0]); V2.arcDraw = { pts, t: .2 }; } else V2.arcDraw = null;
+  if (K && bladeTier() >= BT_MAX && K.arr.length > 1) { const pts = K.arr.map(k => { const a = k.a * Math.PI / 180; return [P.x + Math.cos(a) * 375 * 1.25, P.y + Math.sin(a) * 375 * 1.25]; }); pts.push(pts[0]); V2.arcDraw = { pts, t: .2 }; } else V2.arcDraw = null;
   // 外圈齒輪
   if (K && V2.gearN) { const R = gearR() * U, c = BLADE_TIER[bladeTier()][1] || [1, 1, 1], mx = Math.max(c[0], c[1], c[2]); for (let i = 0; i < V2.gearN; i++) { const a = (V2.gearA + i * 360 / V2.gearN) * Math.PI / 180, gx = px + Math.cos(a) * R, gy = py + Math.sin(a) * R; MD.gear.add(gx, 15, -gy, -t * 16 + i, 1.15, 0, 1, 1.4, 1, 0, 0, [c[0] / mx * 1.5 + .2, c[1] / mx * 1.5 + .2, c[2] / mx * 1.5 + .2]); mowStamp(gx, -gy, 26); HALO.flat(gx, 3, -gy, 70, t * 6, c[0] / mx * .3, c[1] / mx * .3, c[2] / mx * .3); if (!LITE()) { burst(PSY.trail, gx, 16, -gy, 1, [Math.min(1, c[0] / mx), Math.min(1, c[1] / mx), Math.min(1, c[2] / mx)]); if (Math.random() < .5) burst(PSY.clip, gx, 5, -gy, 2, [.4, .8, .2]); } } RINGG.flat(px, 2.2, -py, R * 2.1, 0, .05, .07, .1); }
   // 大招
@@ -491,7 +491,7 @@ function drawWeapons0(t, DIMT) {
   for (const f of V2.fires) { const x = f.x * U, y = f.y * U, k = Math.min(1, f.t / .6); HALO.flat(x, 2, -y, 95 * k, t * 2 + f.x, .9 * k, .3 * k, .04 * k); if (Math.random() < .5) burst(PSY.rise, x + rnd(-14, 14), 4, -y + rnd(-14, 14), 1, Math.random() < .5 ? [1, .35, .05] : [1, .75, .15]); if (Math.random() < .06) burst(PSY.smoke, x, 20, -y, 1, [.2, .17, .17]); }
   if (V2.fires.length) { const f = V2.fires[V2.fires.length - 1]; LT(f.x * U, f.y * U, 30, 380, 0xff6a1a, 2.6); }
   for (const c of (V2.arcDraw ? V2.chains.concat([V2.arcDraw]) : V2.chains)) { const al = c.t / .28; for (let i = 0; i + 1 < c.pts.length; i++) { const A = c.pts[i], B = c.pts[i + 1]; let ax = A[0] * U, az = -A[1] * U; const bx = B[0] * U, bz = -B[1] * U; for (let s = 1; s <= 4; s++) { const k = s / 4, nx = ax0(A, B, k, 0) , nz = ax0(A, B, k, 1); _v.set(nx - ax, 0, nz - az); const L = _v.length() || 1; _q.setFromUnitVectors(_up, _v.normalize()); _m.compose(_p3.set((ax + nx) / 2, 24, (az + nz) / 2), _q, _s3.set(5 * al + 1, L, 5 * al + 1)); BOLT.set(_m, 2.4 * al, 2.6 * al, 3 * al); ax = nx; az = nz; } } }
-  if (K && K.arr.length) { const TR = bladeTier(); if (TR === 3) LT(px, py, 36, 420, 0xff7a1a, 3.2); if (TR === 4) LT(px, py, 36, 380, 0xffd24a, 2.2); if (TR === 6) LT(px, py, 40, 520, 0xcfefff, 4); if (TR === 2) LT(px, py, 36, 360, 0xb77bff, 2); }
+  if (K && K.arr.length) { const TR = bladeTier(); if (TR === 3) LT(px, py, 36, 420, 0xff7a1a, 3.2); if (TR === 4) LT(px, py, 36, 380, 0xffd24a, 2.2); if (TR === 19) LT(px, py, 40, 520, 0xcfefff, 4); if (TR === 2) LT(px, py, 36, 360, 0xb77bff, 2); }
   { const cx = G.cam[0], cy = G.cam[1], vx = G.view[0] + 300, vy = G.view[1] + 500, E = HB + 60; // 地圖邊界的圍籬
     for (const sx of [-1, 1]) if (Math.abs(sx * E - cx) < vx) for (let y = Math.max(-E, Math.floor((cy - vy) / 110) * 110); y <= Math.min(E, cy + vy); y += 110) MD.m_fence.add(sx * E * U, 0, -y * U, Math.PI / 2, 1.5, 0, 1, 1.6, 1, 0, 0, [1.3, 1.1, .9]);
     for (const sy of [-1, 1]) if (Math.abs(sy * E - cy) < vy) for (let x = Math.max(-E, Math.floor((cx - vx) / 110) * 110); x <= Math.min(E, cx + vx); x += 110) MD.m_fence.add(x * U, 0, -sy * E * U, 0, 1.5, 0, 1, 1.6, 1, 0, 0, [1.3, 1.1, .9]); }
