@@ -277,27 +277,27 @@ function evoTick(dt) {
 
 // ---------- v2.2：關卡制。每一關：在場上割草撿東西升級 → 走進首領祭壇開打 → 打不過可以撤退再來 → 打倒就過關 ----------
 const BOSS = [ // sk：會用的招式，輪流放。數字是初值
-  { n: '地精工頭', ty: 1, prefab: 6, tint: [1.5, .5, .4], hp: 14000, dmg: 12, spd: 170, sc: 2.6, mesh: 'b0', b: 'rust', sig: 'quake', tr: 'shock',  sk: ['charge', 'throw', 'mines'] },
-  { n: '毒菇婆婆', ty: 2, prefab: 2, tint: [.7, 1.5, .6], hp: 20000, dmg: 12, spd: 150, sc: 2.6, mesh: 'b1', b: 'venom', sig: 'garden', tr: 'trail',  sk: ['seeds', 'venom', 'ring'] },
-  { n: '荊棘將軍', ty: 0, prefab: 7, tint: [1.2, .5, 1.5], hp: 26000, dmg: 16, spd: 190, sc: 2.8, mesh: 'b2', b: 'thorn', sig: 'cage', tr: 'thorns',  sk: ['whirl', 'fan', 'dash'] },
-  { n: '巨藤', ty: 1, prefab: 1, tint: [.5, 1.4, .4], hp: 32000, dmg: 16, spd: 150, sc: 2.4, mesh: 'b3', b: 'thorn', sig: 'root', tr: 'regen',  sk: ['slam', 'pull', 'summon'] },
-  { n: '吐籽怪', ty: 2, prefab: 12, tint: [1.5, 1.2, .4], hp: 36000, dmg: 14, spd: 200, sc: 2.6, mesh: 'b4', b: 'ember', sig: 'gatling', tr: 'spit',  sk: ['spiral', 'ring2', 'beam'] },
-  { n: '石像地精', ty: 1, prefab: 11, tint: [.8, .8, .9], hp: 44000, dmg: 20, spd: 160, sc: 2.8, mesh: 'b5', b: 'bone', sig: 'stone', tr: 'heavy',  sk: ['rain', 'frost', 'slam'] },
-  { n: '蒲公英隊長', ty: 2, prefab: 2, tint: [1.7, 1.5, .5], hp: 50000, dmg: 20, spd: 210, sc: 2.6, mesh: 'b6', b: 'ice', sig: 'drift', tr: 'gust',  sk: ['tele', 'whirl', 'ring2'] },
-  { n: '葛藤女皇', ty: 0, prefab: 5, tint: [1.3, .4, 1.6], hp: 64000, dmg: 24, spd: 200, sc: 2.8, mesh: 'b7', b: 'obs', sig: 'crown', tr: 'royal',  sk: ['charge', 'seeds', 'spiral', 'slam', 'whirl', 'rain', 'beam', 'pull', 'throw'] },
+  { n: '地精工頭', fam: 4, bk: 1.0, ty: 1, prefab: 6, tint: [1.5, .5, .4], hp: 14000, dmg: 12, spd: 170, sc: 2.6, mesh: 'b0', b: 'rust', sig: 'quake', tr: 'shock',  sk: ['charge', 'throw', 'mines'] },
+  { n: '毒菇婆婆', fam: 3, bk: 1.1, ty: 2, prefab: 2, tint: [.7, 1.5, .6], hp: 20000, dmg: 12, spd: 150, sc: 2.6, mesh: 'b1', b: 'venom', sig: 'garden', tr: 'trail',  sk: ['seeds', 'venom', 'ring'] },
+  { n: '荊棘將軍', fam: 4, bk: 1.15, ty: 0, prefab: 7, tint: [1.2, .5, 1.5], hp: 26000, dmg: 16, spd: 190, sc: 2.8, mesh: 'b2', b: 'thorn', sig: 'cage', tr: 'thorns',  sk: ['whirl', 'fan', 'dash'] },
+  { n: '巨藤', fam: 3, bk: 0.95, ty: 1, prefab: 1, tint: [.5, 1.4, .4], hp: 32000, dmg: 16, spd: 150, sc: 2.4, mesh: 'b3', b: 'thorn', sig: 'root', tr: 'regen',  sk: ['slam', 'pull', 'summon'] },
+  { n: '吐籽怪', fam: 0, bk: 0.85, ty: 2, prefab: 12, tint: [1.5, 1.2, .4], hp: 36000, dmg: 14, spd: 200, sc: 2.6, mesh: 'b4', b: 'ember', sig: 'gatling', tr: 'spit',  sk: ['spiral', 'ring2', 'beam'] },
+  { n: '石像地精', fam: 1, bk: 1.05, ty: 1, prefab: 11, tint: [.8, .8, .9], hp: 44000, dmg: 20, spd: 160, sc: 2.8, mesh: 'b5', b: 'bone', sig: 'stone', tr: 'heavy',  sk: ['rain', 'frost', 'slam'] },
+  { n: '蒲公英隊長', fam: 2, bk: 0.95, ty: 2, prefab: 2, tint: [1.7, 1.5, .5], hp: 50000, dmg: 20, spd: 210, sc: 2.6, mesh: 'b6', b: 'ice', sig: 'drift', tr: 'gust',  sk: ['tele', 'whirl', 'ring2'] },
+  { n: '葛藤女皇', fam: 3, bk: 1.1, ty: 0, prefab: 5, tint: [1.3, .4, 1.6], hp: 64000, dmg: 24, spd: 200, sc: 2.8, mesh: 'b7', b: 'obs', sig: 'crown', tr: 'royal',  sk: ['charge', 'seeds', 'spiral', 'slam', 'whirl', 'rain', 'beam', 'pull', 'throw'] },
   // v2.38：第 9～20 關各一隻新首領（12 隻），每隻自己的模型、3 招、招牌技、特性。新模型 b8～b19 由美術補上；還沒到之前先用 alt 的模型換色頂著
-  { n: '熔岩工頭', ty: 1, prefab: 6, tint: [2.1, .6, .25], hp: 14000, dmg: 12, spd: 175, sc: 2.7, mesh: 'b8', alt: 'b0', b: 'ember', sig: 'meteor', tr: 'burn', sk: ['slam', 'fan', 'rain'] },
-  { n: '冰晶女巫', ty: 2, prefab: 2, tint: [.6, 1.3, 2.2], hp: 20000, dmg: 12, spd: 165, sc: 2.6, mesh: 'b9', alt: 'b1', b: 'ice', sig: 'blizzard', tr: 'chill', sk: ['frost', 'spiral', 'tele'] },
-  { n: '鐵刺騎士', ty: 0, prefab: 7, tint: [.75, .8, .95], hp: 26000, dmg: 16, spd: 205, sc: 2.7, mesh: 'b10', alt: 'b2', b: 'obs', sig: 'wall', tr: 'regrow', sk: ['charge', 'dash', 'throw'] },
-  { n: '食人花王', ty: 1, prefab: 1, tint: [1.9, .45, .8], hp: 32000, dmg: 16, spd: 150, sc: 2.6, mesh: 'b11', alt: 'b3', b: 'venom', sig: 'vortex', tr: 'leech', sk: ['pull', 'venom', 'seeds'] },
-  { n: '雷電南瓜', ty: 2, prefab: 12, tint: [2, 1.6, .3], hp: 36000, dmg: 14, spd: 215, sc: 2.6, mesh: 'b12', alt: 'b4', b: 'ice', sig: 'nova', tr: 'static', sk: ['beam', 'ring', 'mines'] },
-  { n: '巨石魔像', ty: 1, prefab: 11, tint: [.55, .5, .45], hp: 44000, dmg: 20, spd: 140, sc: 2.7, mesh: 'b13', alt: 'b5', b: 'bone', sig: 'quakering', tr: 'stomp', sk: ['slam', 'charge', 'summon'] },
-  { n: '蜂后', ty: 2, prefab: 2, tint: [1.9, 1.5, .25], hp: 50000, dmg: 20, spd: 225, sc: 2.5, mesh: 'b14', alt: 'b6', b: 'venom', sig: 'swarm', tr: 'haste', sk: ['fan', 'dash', 'ring2'] },
-  { n: '暗影女皇', ty: 0, prefab: 5, tint: [.5, .3, 1], hp: 64000, dmg: 24, spd: 210, sc: 2.7, mesh: 'b15', alt: 'b7', b: 'obs', sig: 'snipe', tr: 'blink', sk: ['tele', 'whirl', 'throw'] },
-  { n: '機械割草魔', ty: 0, prefab: 6, tint: [.9, 1, 1.15], hp: 14000, dmg: 12, spd: 190, sc: 2.7, mesh: 'b16', alt: 'b0', b: 'obs', sig: 'rainbow', tr: 'volley', sk: ['whirl', 'spiral', 'mines'] },
-  { n: '腐沼巨蛙', ty: 1, prefab: 12, tint: [.5, 1.4, .5], hp: 20000, dmg: 12, spd: 160, sc: 2.6, mesh: 'b17', alt: 'b4', b: 'venom', sig: 'bombs', tr: 'magnet', sk: ['pull', 'slam', 'venom'] },
-  { n: '星條巨像', ty: 2, prefab: 11, tint: [1.9, .5, .55], hp: 26000, dmg: 16, spd: 185, sc: 2.8, mesh: 'b18', alt: 'b5', b: 'venom', sig: 'clone', tr: 'fury', sk: ['beam', 'rain', 'ring2'] },
-  { n: '外星母艦', ty: 0, prefab: 5, tint: [.4, 1.8, 1.9], hp: 32000, dmg: 16, spd: 200, sc: 2.3, mesh: 'b19', alt: 'b7', b: 'obs', sig: 'mothership', tr: 'shieldx', sk: ['spiral', 'beam', 'summon', 'tele'] },
+  { n: '熔岩工頭', fam: 0, bk: 1.0, ty: 1, prefab: 6, tint: [2.1, .6, .25], hp: 14000, dmg: 12, spd: 175, sc: 2.7, mesh: 'b8', alt: 'b0', b: 'ember', sig: 'meteor', tr: 'burn', sk: ['slam', 'fan', 'rain'] },
+  { n: '冰晶女巫', fam: 1, bk: 0.85, ty: 2, prefab: 2, tint: [.6, 1.3, 2.2], hp: 20000, dmg: 12, spd: 165, sc: 2.6, mesh: 'b9', alt: 'b1', b: 'ice', sig: 'blizzard', tr: 'chill', sk: ['frost', 'spiral', 'tele'] },
+  { n: '鐵刺騎士', fam: 4, bk: 1.2, ty: 0, prefab: 7, tint: [.75, .8, .95], hp: 26000, dmg: 16, spd: 205, sc: 2.7, mesh: 'b10', alt: 'b2', b: 'obs', sig: 'wall', tr: 'regrow', sk: ['charge', 'dash', 'throw'] },
+  { n: '食人花王', fam: 3, bk: 1.05, ty: 1, prefab: 1, tint: [1.9, .45, .8], hp: 32000, dmg: 16, spd: 150, sc: 2.6, mesh: 'b11', alt: 'b3', b: 'venom', sig: 'vortex', tr: 'leech', sk: ['pull', 'venom', 'seeds'] },
+  { n: '雷電南瓜', fam: 2, bk: 0.92, ty: 2, prefab: 12, tint: [2, 1.6, .3], hp: 36000, dmg: 14, spd: 215, sc: 2.6, mesh: 'b12', alt: 'b4', b: 'ice', sig: 'nova', tr: 'static', sk: ['beam', 'ring', 'mines'] },
+  { n: '巨石魔像', fam: 1, bk: 1.12, ty: 1, prefab: 11, tint: [.55, .5, .45], hp: 44000, dmg: 20, spd: 140, sc: 2.7, mesh: 'b13', alt: 'b5', b: 'bone', sig: 'quakering', tr: 'stomp', sk: ['slam', 'charge', 'summon'] },
+  { n: '蜂后', fam: 2, bk: 0.82, ty: 2, prefab: 2, tint: [1.9, 1.5, .25], hp: 50000, dmg: 20, spd: 225, sc: 2.5, mesh: 'b14', alt: 'b6', b: 'venom', sig: 'swarm', tr: 'haste', sk: ['fan', 'dash', 'ring2'] },
+  { n: '暗影女皇', fam: 1, bk: 0.85, ty: 0, prefab: 5, tint: [.5, .3, 1], hp: 64000, dmg: 24, spd: 210, sc: 2.7, mesh: 'b15', alt: 'b7', b: 'obs', sig: 'snipe', tr: 'blink', sk: ['tele', 'whirl', 'throw'] },
+  { n: '機械割草魔', fam: 4, bk: 1.06, ty: 0, prefab: 6, tint: [.9, 1, 1.15], hp: 14000, dmg: 12, spd: 190, sc: 2.7, mesh: 'b16', alt: 'b0', b: 'obs', sig: 'rainbow', tr: 'volley', sk: ['whirl', 'spiral', 'mines'] },
+  { n: '腐沼巨蛙', fam: 3, bk: 1.0, ty: 1, prefab: 12, tint: [.5, 1.4, .5], hp: 20000, dmg: 12, spd: 160, sc: 2.6, mesh: 'b17', alt: 'b4', b: 'venom', sig: 'bombs', tr: 'magnet', sk: ['pull', 'slam', 'venom'] },
+  { n: '星條巨像', fam: 0, bk: 1.1, ty: 2, prefab: 11, tint: [1.9, .5, .55], hp: 26000, dmg: 16, spd: 185, sc: 2.8, mesh: 'b18', alt: 'b5', b: 'venom', sig: 'clone', tr: 'fury', sk: ['beam', 'rain', 'ring2'] },
+  { n: '外星母艦', fam: 2, bk: 1.17, ty: 0, prefab: 5, tint: [.4, 1.8, 1.9], hp: 32000, dmg: 16, spd: 200, sc: 2.3, mesh: 'b19', alt: 'b7', b: 'obs', sig: 'mothership', tr: 'shieldx', sk: ['spiral', 'beam', 'summon', 'tele'] },
 ];
 const ARENA_R = 1700, MAX_BLADES = 500, VIS_BLADES = 24; OG.RotatingKnife_PlayerMaxKnifeCount = VIS_BLADES;
 /* v2.38：能帶幾片刀看英雄等級：60＋15×(等級−1)，1 級 60、10 級 195、20 級 345、30 級 500 */
@@ -510,12 +510,13 @@ function miniOf() { return MINI[(V2.seg || 0) % MINI.length]; }
 const BKEY = ['rust', 'bone', 'thorn', 'ember', 'ice', 'venom', 'obs'];
 function rivalN() { return 0; } /* v2.11 起不用：敵人刀數每關固定 */
 function chapEnd(s) { return s % 4 === 3; } // 每章第 4 關是章末首領
-function bossTotal(s) { const B = BOSS[s % BOSS.length], base = Math.min(480, Math.round((s ? 20 + 28 * s : 18) * ((B.ty || 0) === 0 ? 1.2 : 1) * (chapEnd(s) ? 1.3 : 1))); return s === (V2.seg || 0) && V2.bossFix ? Math.max(base, V2.bossFix) : base; }
+function bossTotal(s) { const B = BOSS[s % BOSS.length], base = Math.min(600, Math.round((s ? 20 + 28 * s : 18) * ((B.ty || 0) === 0 ? 1.2 : 1) * (chapEnd(s) ? 1.3 : 1) * (B.bk || 1))); /* v2.38：每隻首領自己的刀數係數 bk，上限 600 */ return s === (V2.seg || 0) && V2.bossFix ? Math.max(base, V2.bossFix) : base; }
 function miniTotal(s) { const base = s ? 12 + 22 * s : 10; return s === (V2.seg || 0) && V2.miniFix ? Math.max(base, V2.miniFix) : base; }
 function chapterNo() { return Math.floor(((V2.seg || 0) % STAGE.length) / 4) + 1; }
 /* v2.38：怪的刀也分種類。每關、每一類怪（小兵/老兵/隊長/精英/小首領）配不同刀型，被牠的刀掃到會吃到對應效果 */
 function enemyEl(e) { /* 以你目前的刀為準：普通怪 5 成同系、3 成被你克、2 成克你；精英和小首領 5 成克你；首領一定克你。等級跟著關卡走，精英和首領高 1 級 */
   const pf = myBt().f, s = V2.seg || 0, r = Math.random(), strong = e.boss || e.elite || e.mini, c = (pf + 4) % 5, w = (pf + 1) % 5;
+  if (e.boss && e.BD && e.BD.fam !== undefined) return { f: e.BD.fam, g: Math.min(4, stageGrade(s) + 1) }; /* v2.38：首領固定自己的系別 */
   const f = e.boss ? c : strong ? (r < .5 ? c : r < .8 ? pf : w) : (r < .5 ? pf : r < .8 ? w : c); return { f, g: Math.min(4, stageGrade(s) + (strong && s >= 2 ? 1 : 0)) }; }
 function enemyElHit(e) { const B = e.bel; if (!B || P.inv > 0) return 1; const g = B.g;
   if (B.f === 1 && !(V2.slowIm > 0)) V2.slowT = Math.max(V2.slowT, .4 + .15 * g);
@@ -535,7 +536,7 @@ function bossSpawn(B) {
   const e = mkEnemy(D, A.x, A.y, 0);
   Object.assign(e, { boss: true, BD: B, r: 150, vs: B.sc, bmesh: B.mesh, btint: null, ch: 0, chT: 0, skT: 2, skI: 0, r2: 0, batk: 0, b0: 0 });
   if (V2.bossFrac) { e.hp = Math.round(e.maxhp * V2.bossFrac); }
-  const tot0b = V2.bossKn || bossTotal(sg); { const tot = tot0b; giveBlades(e, 12, Math.max(0, tot - 28), BKEY[Math.min(6, Math.max(bladeTier() + 1, 2 + Math.floor(sg / 2)))], e.r + 150, 250); e.kn.length = 12; e.kn.forEach((q, i) => { q.a = i * 30; }); if (sg) for (let i = 0; i < 16; i++) e.kn.push({ a: i * 22.5, uid: G.uid++, inP: false, ring: 1 }); /* 第 1 關首領只有內圈刀 */ e.kres = Math.max(0, tot - e.kn.length); e.koff2 = e.r + 460; e.klen2 = 340; } e.kbm = sg < 2 ? 'blade3' : sg < 6 ? 'blade5' : 'blade6'; e._kn = undefined; e.loop = loop; e.vs *= chapEnd(sg) ? 1.5 : 1.25; if (!V2.bossAt[sg]) V2.bossAt[sg] = [bladeTotal(), tot0b]; { const ty = B.ty || 0; if (chapEnd(sg)) e.maxhp = Math.round(e.maxhp * 1.5); if (ty === 0) { e.maxhp = Math.round(e.maxhp * .75); } else if (ty === 1) e.maxhp = Math.round(e.maxhp * 1.35); else e.maxhp = Math.round(e.maxhp * .9); e.hp = V2.bossFrac ? Math.round(e.maxhp * V2.bossFrac) : e.maxhp; V2.bossSay = `${BTY[ty].n}：${BTY[ty].d}`; V2.bossSayN = (V2.bossSayN || 0) + 1; } if (!V2.bossT0) V2.bossT0 = G.t;
+  const tot0b = V2.bossKn || bossTotal(sg); { const tot = tot0b; giveBlades(e, 12, Math.max(0, tot - 28), BKEY[Math.min(6, bladeTier() + (chapEnd(sg) ? 1 : sg % 2))], e.r + 150, 250); /* v2.38：首領的刀階只比你高 0～1 階 */ e.kn.length = 12; e.kn.forEach((q, i) => { q.a = i * 30; }); if (sg) for (let i = 0; i < 16; i++) e.kn.push({ a: i * 22.5, uid: G.uid++, inP: false, ring: 1 }); /* 第 1 關首領只有內圈刀 */ e.kres = Math.max(0, tot - e.kn.length); e.koff2 = e.r + 460; e.klen2 = 340; } e.kbm = sg < 2 ? 'blade3' : sg < 6 ? 'blade5' : 'blade6'; e._kn = undefined; e.loop = loop; e.vs *= chapEnd(sg) ? 1.5 : 1.25; if (!V2.bossAt[sg]) V2.bossAt[sg] = [bladeTotal(), tot0b]; { const ty = B.ty || 0; if (chapEnd(sg)) e.maxhp = Math.round(e.maxhp * 1.5); if (ty === 0) { e.maxhp = Math.round(e.maxhp * .75); } else if (ty === 1) e.maxhp = Math.round(e.maxhp * 1.35); else e.maxhp = Math.round(e.maxhp * .9); e.hp = V2.bossFrac ? Math.round(e.maxhp * V2.bossFrac) : e.maxhp; V2.bossSay = `${BTY[ty].n}：${BTY[ty].d}`; V2.bossSayN = (V2.bossSayN || 0) + 1; } if (!V2.bossT0) V2.bossT0 = G.t;
   V2.boss = e; FXQ.push({ k: 'bossin', x: e.x, y: e.y }); V2.bossSay = '★' + SIGN[B.sig] + ' · ' + TRN[B.tr]; V2.bossSayN = (V2.bossSayN || 0) + 1;
 }
 function bossRest(e, heal) { if (!e || e.rest) return false; e.rest = 1; e._rs = e.ch || e.stoneT > 0 ? (e._bs || e.BD.spd) : e.spd; e.ch = 0; e.gat = 0; e.drift = 0; if (e.stoneT > 0) { e.stoneT = 0; e.btint = null; } if (heal) e.hp = Math.min(e.maxhp, e.hp + e.maxhp * .05); V2.pull = null; V2.gust = null; V2.shots.length = 0; V2.slams.length = 0; return true; }
