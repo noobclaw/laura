@@ -66,3 +66,5 @@ build f1d69ec：95 例 78 过 / 0 败 / 0 未测 / 17 待人工。设置第一�
 - 第一次 API 送审（17:57）只带了版本：`reviewSubmissionItems` 不接受 `inAppPurchaseV2` 关系（409）。已撤回（Developer Rejected），在网页对内购按「Add for Review」建草稿，再由脚本加入版本并提交 → **WAITING_FOR_REVIEW，含 Spindle Pro + iOS 1.0 (3)**。脚本已改为没带上首个内购就拒绝提交。
 - **R1 真机 D 类未做即送审**：用户 11-30 明确指示上架，未回报真机测试结果。若审核期间用户真机发现 P0，撤回修复。
 
+### 5.9 过审上架（2026-12-02）
+App Review 完成（11-30 18:04 提交，约 1 天），版本 1.0 (3) 状态 Ready for Distribution；美区商店页 https://apps.apple.com/us/app/id6840793076 实查可见「Free · In‑App Purchases」。R8 上架后核对：商店页可见 ✅；真机 D 类与沙盒/正式购买仍待用户回报。
