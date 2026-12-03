@@ -745,6 +745,19 @@ function stageMod(dt) { const md = stageDef().mod; if (!md || V2.boss) return; V
   else V2.modT = 5; }
 
 // ---------- v2.4：刀片泡泡。帶刀的敵人倒下，剩下的刀有機率變成泡泡留在地上；每關開場地圖上也會先放一些 ----------
+/* v2.38：場上物資控制。每秒數一次你身邊（2600 內）的物資，少了就在你附近 500～1400 補一個；
+   全圖每類有上限，超過就把離你最遠的收掉，所以不會沒有、也不會越積越多。 */
+const SUP = [
+  { k: 'bub', near: 10, max: 22, is: p => p.bub, add(x, y) { const bt = baseTier(); if (Math.random() < .14 && bt < 6) { const tt = Math.min(6, bt + 1 + (Math.random() < .3)); dropBubble(x, y, BKEY[tt], 1); const q = PK[PK.length - 1]; if (q && q.bub) q.tt = tt; } else dropBubble(x, y, BKEY[Math.min(6, bt)], 1 + (Math.random() < .2) + (Math.random() < .04) * 2); } },
+  { k: 'spd', near: 4, max: 8, is: p => p.spd, add(x, y) { const n = PK.length; dropItem(x, y, DT.Coin1); if (PK.length > n) PK[PK.length - 1].spd = 1; } },
+  { k: 'food', near: 1, max: 3, is: p => p.k === DT.Chicken, add(x, y) { dropItem(x, y, DT.Chicken); } },
+  { k: 'gem', near: 0, max: 260, is: p => p.k >= DT.Gem1 && p.k <= DT.Gem3 },
+  { k: 'coin', near: 0, max: 80, is: p => !p.spd && p.k >= DT.Coin1 && p.k <= DT.Coin3 },
+];
+function supplyTick(dt) { V2.supT = (V2.supT || 0) - dt; if (V2.supT > 0) return; V2.supT = 1; const R2 = 2600 * 2600;
+  for (const c of SUP) { let near = 0, all = 0; const list = []; for (let i = 0; i < PK.length; i++) { const p = PK[i]; if (!c.is(p)) continue; all++; const d = (p.x - P.x) ** 2 + (p.y - P.y) ** 2; if (d < R2) near++; if (!p.tgt) list.push([d, p]); }
+    if (all > c.max) { list.sort((a, b) => b[0] - a[0]); const kill = new Set(list.slice(0, all - c.max).map(v => v[1])); for (let i = PK.length - 1; i >= 0; i--) if (kill.has(PK[i])) { PK.splice(i, 1); DROP_COUNT--; } all = c.max; }
+    let want = c.near + (c.k === 'food' && P.hp < P.maxHp * .5 ? 1 : 0); if (c.add && near < want) { const a = Math.random() * TAU, r = 500 + Math.random() * 900, x = clampB(P.x + Math.cos(a) * r), y = clampB(P.y + Math.sin(a) * r); if (all < c.max) c.add(x, y - 100); else { let f = null, fd = R2; for (const v of list) if (v[0] > fd) { fd = v[0]; f = v[1]; } if (f) { f.x = x; f.y = y; } } } } } // 滿了就把最遠那個搬到你附近
 function dropBubble(x, y, eb, bn) { const n = PK.length; if (DROP_COUNT >= OC.MaxDropItemCount) { for (let i = 0; i < PK.length; i++) if (!PK[i].bub && !PK[i].tgt) { PK.splice(i, 1); DROP_COUNT--; break; } } /* v2.38：地上掉落物滿了也一定生得出刀片，擠掉最舊的一顆 */ dropItem(x, y, DT.Weapon); if (PK.length > n) { const p = PK[PK.length - 1]; p.eb = eb; p.bn = bn; p.bub = 1; } }
 function popBlades(e) { if (e.elite && !e.boss && !e.mini && e._kn0) { /* v2.34：帶刀的精英倒下也爆刀：開場刀數的 15%，分 4 顆泡泡 */ const s = V2.seg || 0, keep = Math.max(3, Math.min(Math.round(e._kn0 * .15), 6 + 2 * s)), nb = 4, each = Math.max(1, Math.round(keep / nb)); for (let i = 0; i < nb; i++) { const a = i / nb * TAU + Math.random() * .6, r = e.r + 60 + Math.random() * 140; dropBubble(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r - 100, e.kb, each); } return; } const tot = e.kn.length + (e.kres || 0); if (!tot || e.elite) return; if (!e.boss && !e.mini && !e.capt && Math.random() > (e.rank === 2 ? .55 : .4)) return; // 普通怪不一定爆（v2.38：20%→40%，強怪 35%→55%）
   const s = V2.seg || 0, keep = Math.max(1, Math.min(Math.round(tot * .5), e.boss ? 16 + 4 * s : e.mini ? 8 + 3 * s : e.capt ? 5 + 2 * s : 2 + Math.floor(s / 2))), nb = Math.min(e.boss ? 10 : e.mini ? 6 : e.capt ? 4 : 2, keep), each = Math.max(1, Math.round(keep / nb));
@@ -766,10 +779,8 @@ function moveTick(dt) {
   if (V2.slowT > 0) { V2.slowAcc += dt; if (V2.slowAcc > 3) { V2.slowT = 0; V2.slowAcc = 0; V2.slowIm = 3; } } else V2.slowAcc = 0; // 連續被減速 3 秒後免疫 3 秒
   if (V2.pull && V2.boss) { V2.pull.t -= dt; const b = V2.boss, dx = b.x - P.x, dy = b.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > 260) { P.x += dx / d * 330 * dt; P.y += dy / d * 330 * dt; } if (V2.pull.t <= 0) { V2.slams.push({ x: b.x, y: b.y, t: .8, t0: .8, r: 420, dmg: b.dmg * 1.5 }); V2.pull = null; } }
   // 地圖上定時刷刀片泡泡和加速道具：刀主要靠撿
-  V2.bubT -= dt; if (V2.bubT <= 0) { V2.bubT = 3; let n = 0, far = null, fd = 0; for (const p of PK) if (p.bub) { n++; const d = (p.x - P.x) ** 2 + (p.y - P.y) ** 2; if (d > fd) { fd = d; far = p; } } /* v2.38：刀片泡泡 3 秒一顆、85% 生在你身邊 500～1400（畫面內或剛出畫面）；滿 28 顆時把最遠那顆搬到你附近 */ const nearP = Math.random() < .85, ra = Math.random() * TAU, rd = 500 + Math.random() * 900, bx = nearP ? clampB(P.x + Math.cos(ra) * rd) : rnd(-HB, HB), by = nearP ? clampB(P.y + Math.sin(ra) * rd) : rnd(-HB, HB); if (n >= 28 && far && fd > 2600 * 2600) { far.x = bx; far.y = by; } else if (n < 28) { if (Math.random() < .14 && baseTier() < 6) { const tt = Math.min(6, baseTier() + 1 + (Math.random() < .3)); dropBubble(bx, by - 100, BKEY[tt], 1); if (PK.length && PK[PK.length - 1].bub) PK[PK.length - 1].tt = tt; } else dropBubble(bx, by - 100, BKEY[Math.min(6, baseTier())], 1 + (Math.random() < .2) + (Math.random() < .04) * 2); } }
+  supplyTick(dt);
   if (V2.tempT > 0) { V2.tempT -= dt; if (V2.tempT <= 0) ftxt(P.x, P.y + 220, '限時刀片結束', '#9fb6ff'); }
-  V2.foodT -= dt; if (V2.foodT <= 0) { V2.foodT = 16; let n = 0; for (const p of PK) if (p.k === DT.Chicken) n++; if (n < 4) dropItem(clampB(P.x + rnd(-2400, 2400)), clampB(P.y + rnd(-2400, 2400)) - 100, DT.Chicken); }
-  V2.spdT -= dt; if (V2.spdT <= 0) { V2.spdT = 7; let n = 0; for (const p of PK) if (p.spd) n++; if (n < 14) dropSpeed(Math.random() < .6); }
   if (V2.slowT > 0) { V2.slowT -= dt; P.x -= (P.x - V2.lx) * SLOW_K; P.y -= (P.y - V2.ly) * SLOW_K; }
   else if (V2.hasteT > 0) { P.x += (P.x - V2.lx) * .6; P.y += (P.y - V2.ly) * .6; }
   else if (V2.path[2]) { P.x += (P.x - V2.lx) * .1 * V2.path[2]; P.y += (P.y - V2.ly) * .1 * V2.path[2]; }
