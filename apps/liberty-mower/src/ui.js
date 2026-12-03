@@ -483,7 +483,7 @@ function openHeroLv() { const H = V2.hero, C = V2.hlvCap || [bladeCap(), bladeCa
   $('#hlvList').querySelectorAll('button').forEach(b => b.onclick = () => { if (heroLvPick(+b.dataset.i)) { AU.S.evolve(); show('#hlvov', false); slotsDirty = true; uiSkLv = ''; } });
   show('#hlvov', true); animate('#hlvov .rv', { scale: { from: .3, to: 1 }, duration: 600, ease: 'outElastic(1,.45)' }); }
 $('#btYes').onclick = () => { show('#btov', false); btPick(true); AU.S.level(); }; $('#btNo').onclick = () => { show('#btov', false); btPick(false); };
-$('#btnGiveup').onclick = () => { show('#reviveov', false); if (G.state === 'herodown') { heroDownSwap(V2.downJ); uiTeam = ''; return; } reviveDecline(); showResult(); };
+$('#btnGiveup').onclick = () => { show('#reviveov', false); if (G.state === 'herodown') { heroDownSwap(V2.downJ); uiTeam = ''; return; } saveExit(); toast(`${'已存檔'}：${'下次從第'} ${(V2.seg || 0) + 1} ${'關開頭繼續'}`); toTitle(); };
 function showResult() {
   runClear(); // 這一局結束（倒下或收工結算），存檔作廢
   AU.music(false); show('#hud', false); hideStreak();
@@ -513,14 +513,14 @@ function openRetreat() {
   AU.S.pizza(); const nx = V2.mult + .5, nb = bossOf(stageNo());
   $('#rtSay').textContent = `第 ${V2.seg} 關通過！` + pick(['披薩到了，要回家吃，還是打下一關？', '外送！現在回家還是熱的。', '先生，你的披薩。下一關的首領看起來不太好惹。']);
   $('#rtLoot').innerHTML = `目前：星星徽章 ×${P.pellets} · 金幣 ${P.coins} · 草坪 ${Math.floor(coverage() * 100)}%`;
-  $('#rtHomeS').textContent = `帶走全部，倍率 ×${V2.mult}`; $('#rtStayS').textContent = `下一關首領「${nb.n}」（${nb.sk.map(k => SKN[k]).join('、')}）· 倍率 ×${nx}，倒下只拿一半`;
+  $('#rtHomeS').textContent = '不結算，下次可以讀這個存檔繼續'; $('#rtStayS').textContent = `下一關首領「${nb.n}」（${nb.sk.map(k => SKN[k]).join('、')}）· 倍率 ×${nx}，倒下只拿一半`;
   show('#retreatov', true);
   animate('#retreatov .pz', { y: { from: -260, to: 0 }, rotate: { from: -540, to: 0 }, duration: 700, ease: 'outBounce' });
   animate('#retreatov .say', { scale: { from: 0, to: 1 }, delay: 350, duration: 420, ease: 'outBack(2)' });
   animate('#retreatov .big', { y: { from: 50, to: 0 }, opacity: { from: 0, to: 1 }, delay: stagger(90, { start: 600 }), duration: 380, ease: 'outBack(1.5)' });
 }
 $('#btnStay').onclick = () => { show('#retreatov', false); retreatChoose(false); callout(`第 ${stageNo()} 關`, 4, '雜草變強了。先割草撿東西，準備好再去找首領'); AU.S.streak(1); };
-$('#btnHome').onclick = () => { show('#retreatov', false); retreatChoose(true); showResult(); };
+$('#btnHome').onclick = () => { show('#retreatov', false); retreatChoose(true); saveExit(); toast(`${'已存檔'}：${'下次從第'} ${(V2.seg || 0) + 1} ${'關開頭繼續'}`); toTitle(); };
 // ---------- 分享 ----------
 $('#btnShare').onclick = () => shareShot();
 function shareShot() {
@@ -553,7 +553,7 @@ function frameStep(dt) {
   if (G.state !== prev) { uiPrevSt = G.state;
     if (G.state === 'level') openLevelUp();
     if (G.state === 'box') openBox();
-    if (G.state === 'revive' || G.state === 'herodown') { const hd = G.state === 'herodown'; $('#reviveov .rv').textContent = hd ? V2.hero.n + ' ' + '倒下了！' : '倒下了！'; $('#reviveov .tag').textContent = hd ? '用 1 張復活卡原地復活、回滿生命；或換下一個英雄上場' : '用 1 張復活卡：回滿生命，無敵 3 秒。復活卡在首頁商店買，章末首領也會掉。'; $('#btnGiveup').textContent = hd ? '換 ' + heroDownNext() + ' 上場' : '結算'; $('#rvMsg').textContent = ''; setRevive(); show('#reviveov', true); animate('#reviveov .rv', { scale: { from: .3, to: 1 }, rotate: { from: -12, to: 0 }, duration: 700, ease: 'outElastic(1,.45)' }); }
+    if (G.state === 'revive' || G.state === 'herodown') { const hd = G.state === 'herodown'; $('#reviveov .rv').textContent = hd ? V2.hero.n + ' ' + '倒下了！' : '倒下了！'; $('#reviveov .tag').textContent = hd ? '用 1 張復活卡原地復活、回滿生命；或換下一個英雄上場' : '用 1 張復活卡：回滿生命，無敵 3 秒。復活卡在首頁商店買，章末首領也會掉。'; $('#btnGiveup').textContent = hd ? '換 ' + heroDownNext() + ' 上場' : '存檔離開'; $('#rvMsg').textContent = ''; setRevive(); show('#reviveov', true); animate('#reviveov .rv', { scale: { from: .3, to: 1 }, rotate: { from: -12, to: 0 }, duration: 700, ease: 'outElastic(1,.45)' }); }
     if (G.state === 'btpick' && V2.btAsk) { const B = V2.btAsk, M = myBt(), F = BFAM[B.f]; $('#btT').textContent = '撿到新刀' + '：' + btName(B.f, B.g); $('#btT').style.color = F.c;
       $('#btInfo').innerHTML = `<b style="color:${F.c}">${F.n} ${B.g}${' 級'}</b> · ${F.d}<br>${'克制'} <b>${BFAM[(B.f + 1) % 5].n}</b> · ${'被克制'} <b>${BFAM[(B.f + 4) % 5].n}</b><br><small>${'整組 24 片一起換；這一關的怪會跟著你換的刀調整'}</small>`;
       $('#btYes').textContent = '換成' + ' ' + btName(B.f, B.g); $('#btNo').textContent = '保留' + ' ' + btName(M.f, M.g); show('#btov', true); }

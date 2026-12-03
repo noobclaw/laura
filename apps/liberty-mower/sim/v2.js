@@ -67,7 +67,7 @@ update = function (dt) {
   if (P && !(isFinite(P.x) && isFinite(P.y))) { P.x = isFinite(V2.okX) ? V2.okX : 0; P.y = isFinite(V2.okY) ? V2.okY : 0; P.dx = P.dy = 0; } else if (P) { V2.okX = P.x; V2.okY = P.y; } /* 座標防呆：算壞了就回到上一個正常位置，不讓整個畫面消失 */
   if (P && was === 'play') v2Tick(dt, V2.fk);
   // v2.16：倒下後有復活卡、這局還沒用滿，才問要不要復活；否則直接結算
-  if (P && was === 'dying' && (G.state === 'revive' || G.state === 'result') && !G.won && !V2.home) G.state = (cardN() > 0 || (window.IAPOK && window.IAPOK(PID + 'revive5'))) && reviveLeft() > 0 ? 'revive' : 'result';
+  if (P && was === 'dying' && (G.state === 'revive' || G.state === 'result') && !G.won && !V2.home) G.state = 'revive'; /* v2.38：倒下一律先停在這裡，可以復活或存檔離開，不會被強制結算 */
   // 快掛了：金幣夠買烤火雞時放慢一下提醒（每 25 秒最多一次）
   if (P && G.state === 'play') { V2.sosCd -= dt; if (P.hp / P.maxHp < .25 && P.coins >= MENU[0].price && V2.sosCd <= 0) { V2.sosCd = 25; V2.slow = Math.max(V2.slow, 1.4); V2.sosN = (V2.sosN || 0) + 1; } }
 };
@@ -112,7 +112,7 @@ function honk() { V2.fxT = 1.5;
 }
 function retreatChoose(home) { // 披薩外送員：回家或繼續割
   if (G.state !== 'retreat') return;
-  if (home) { V2.home = true; G.won = false; G.state = 'result'; } else { V2.mult += .5; V2.altarT = 12; G.state = 'play'; P.inv = Math.max(P.inv, 1.5); }
+  if (home) { G.state = 'saveexit'; } /* v2.38：回家＝存檔離開，不結算 */ else { V2.mult += .5; V2.altarT = 12; G.state = 'play'; P.inv = Math.max(P.inv, 1.5); }
 }
 function v2Result() { // 星級、倍率、好笑統計
   const cov = (V2.covAll || 0) + coverage(), passed = V2.home, died = !passed, covCoin = Math.round(cov * 100) * COV_COIN;
@@ -1004,6 +1004,7 @@ function saveUpsert(R) { const L = saveList().filter(x => x.id !== R.id); L.unsh
 function saveDelete(id) { STORE.saves = saveList().filter(x => x.id !== id); if (STORE.run && STORE.run.id === id) delete STORE.run; saveStore(); }
 function saveUse(id) { const R = saveList().find(x => x.id === id); if (!R) return false; STORE.run = R; V2.saveId = R.id; return true; }
 function runClear() { if (STORE.run) { const id = STORE.run.id; delete STORE.run; if (id) STORE.saves = saveList().filter(x => x.id !== id); saveStore(); } }
+function saveExit() { if (!P) return; if (V2.team) for (const t of V2.team) { t.dead = false; t.f = Math.max(t.f || 0, .6); } P.hp = Math.max(P.hp, P.maxHp * .6); try { runSave(); } catch (e) { } }
 function runDetach() { if (STORE.run) { delete STORE.run; saveStore(); } V2.saveId = Date.now(); } // 開新的一局：舊存檔留著
 function runLoad() { const S = STORE.run; if (!S || S.v !== 1 || !P) return false; V2.saveId = S.id || V2.saveId; // 先 newRun()，再把存檔的成長套回去；敵人和地圖照第 N 關重新生成
   for (const id of S.weps.concat(S.pas)) { const e = S.sk.find(x => x[0] === id); if (e) while ((P.sk.get(id) || 0) < e[1]) selectSkill(id); }
