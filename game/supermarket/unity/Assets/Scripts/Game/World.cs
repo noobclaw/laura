@@ -313,9 +313,10 @@ namespace Souq
         {
             float hgt = w * 0.56f, st = hgt / 13f;
 #if SOUQ_TAPTAP
-            // mainland China build: the store's own banner instead of a national flag (green, cream, orange bands with a cart-red dot)
-            s.C("#2f9e44").Box(w, hgt * 0.4f, 0.03f, x + w / 2, y + hgt * 0.6f, z).C("#fff4d6").Box(w, hgt * 0.3f, 0.03f, x + w / 2, y + hgt * 0.3f, z).C("#f08c00").Box(w, hgt * 0.3f, 0.03f, x + w / 2, y, z);
-            s.C("#e03131").Box(w * 0.16f, w * 0.16f, 0.05f, x + w * 0.5f, y + hgt * 0.35f, z);
+            // mainland China build: an orange store banner with a gold coin (no national flag, and no band layout that reads like one)
+            s.C("#f76707").Box(w, hgt, 0.03f, x + w / 2, y + hgt * 0.5f, z);
+            s.C("#fff4d6").Box(w, hgt * 0.08f, 0.04f, x + w / 2, y + hgt * 0.1f, z).Box(w, hgt * 0.08f, 0.04f, x + w / 2, y + hgt * 0.9f, z);
+            s.C("#ffd43b").Box(w * 0.22f, w * 0.22f, 0.05f, x + w * 0.5f, y + hgt * 0.5f, z);
             return;
 #endif
             for (int k = 0; k < 13; k++) s.C(k % 2 == 0 ? "#c8102e" : "#ffffff").Box(w, st, 0.03f, x + w / 2, y + k * st, z);
