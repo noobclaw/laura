@@ -464,11 +464,11 @@ body,button,input{font-family:"Noto Sans TC",system-ui,sans-serif}
 #streak{left:calc(14px + var(--sl,0px))!important;right:auto!important;top:calc(150px + var(--st,0px))!important;text-align:left!important;transform-origin:left center!important}
 /* 大招在右下角，三個小招環著它，閃現在外圈 */
 #sk3{width:86px!important;height:86px!important;right:calc(14px + var(--sr,0px))!important;bottom:calc(14px + var(--sb,0px))!important;border:3px solid #ffd84a}
-#sk3 b{font-size:16px!important}
+#sk3 b{font-size:16px!important}#sk3 b.wl1{font-size:13px!important;max-width:74px}#sk3 b.wl2{font-size:12px!important;max-width:76px;line-height:1.05}#sk3 b.wl3{font-size:10.5px!important;max-width:78px;line-height:1.05}
 .skb.ult::after{content:var(--ult-tag,'大招');position:absolute;top:-9px;left:50%;transform:translateX(-50%);font:900 10px 'Noto Sans TC',sans-serif;color:#3a2200;background:#ffd84a;border-radius:7px;padding:0 6px;white-space:nowrap}
 #horn{width:60px!important;height:60px!important;right:calc(119px + var(--sr,0px))!important;bottom:calc(27px + var(--sb,0px))!important;box-shadow:0 6px 0 #8a5a00,0 0 18px rgba(255,200,60,.6)!important}#hornTxt{font-size:14px!important;line-height:1.1}
 .skb{width:60px!important;height:60px!important}
-.skb b{font-size:13px;line-height:1.12;max-width:3.3em;text-align:center}.skb b.w2{max-width:2.2em}.skb b.wl1{max-width:60px;font-size:12px;overflow-wrap:anywhere}.skb b.wl2{max-width:60px;font-size:10px;line-height:1.05;overflow-wrap:anywhere}.skb b.wl3{max-width:62px;font-size:8.5px;line-height:1.02;overflow-wrap:anywhere}
+.skb b{font-size:13px;line-height:1.12;max-width:3.3em;text-align:center}.skb b.w2{max-width:2.2em}.skb b.wl1{word-break:normal;max-width:60px;font-size:12px;overflow-wrap:break-word}.skb b.wl2{word-break:normal;max-width:60px;font-size:10px;line-height:1.05;overflow-wrap:break-word}.skb b.wl3{word-break:normal;max-width:62px;font-size:8.5px;line-height:1.02;overflow-wrap:break-word}
 .skb small{position:absolute;inset:0;display:grid;place-items:center;bottom:auto;font:400 24px Anton,sans-serif;text-shadow:0 2px 0 #000}.skb.cd b{opacity:.3}
 #sk2{right:calc(93px + var(--sr,0px))!important;bottom:calc(93px + var(--sb,0px))!important}
 #sk4{right:calc(27px + var(--sr,0px));bottom:calc(119px + var(--sb,0px));background:radial-gradient(circle at 35% 30%,#ffe2b8,#ff8a2a 55%,#b04a00);box-shadow:0 6px 0 #6e2e00,0 0 20px rgba(255,150,60,.6)}
