@@ -8,7 +8,7 @@ on:
       version:
         description: 'TapTap package version (V x.y.z)'
         required: true
-        default: 'V1.0.3'
+        default: 'V1.0.11'
   push:
     branches: [feature/taptap-minigame]
     paths:
@@ -35,6 +35,9 @@ jobs:
       - name: Install
         run: npx --yes pnpm@10.28.0 install --frozen-lockfile --ignore-scripts
 
+      - name: Pillow (WebP recompression for the TapTap package)
+        run: python3 -m pip install --quiet pillow
+
       - name: Test
         run: node --test test/*.test.js
 
@@ -52,6 +55,21 @@ jobs:
           npm install --no-save --prefix /tmp/pw playwright-core@1.63.0
           node web/build-taptap.mjs V0.0.1
           node qa/tools/taptap-smoke.mjs dist/taptap-smoke
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: taptap-smoke-board
+          path: apps/cozy-days/dist/taptap-smoke-board.png
+          if-no-files-found: ignore
+
+      # Phone-like timing (CPU throttled 6x): boot to home, and Play → first frame of the round, per phase.
+      - name: Timing on a throttled CPU
+        continue-on-error: true
+        env:
+          PW_MODULES: /tmp/pw/node_modules
+          CHROME: /usr/bin/google-chrome
+        run: node qa/tools/taptap-perf.mjs dist/taptap-smoke
 
       # Simplified-Chinese store screenshots, only when the commit message contains [shots]. They are committed
       # back to this branch under apps/cozy-days/store-taptap/screenshots (a push made with GITHUB_TOKEN does not
@@ -74,13 +92,13 @@ jobs:
           # Optional repository variables; otherwise src/platform/taptap-config.js is used.
           TAPTAP_PORTRAIT_UNIT: ${{ vars.TAPTAP_PORTRAIT_UNIT }}
           TAPTAP_LANDSCAPE_UNIT: ${{ vars.TAPTAP_LANDSCAPE_UNIT }}
-        run: node web/build-taptap.mjs "${{ inputs.version || 'V1.0.3' }}"
+        run: node web/build-taptap.mjs "${{ inputs.version || 'V1.0.11' }}"
 
       # The artifact holds the package folder itself, so the file GitHub downloads
       # (cozy-days-taptap-h5-V1.0.0.zip) has index.html at its root and can be uploaded to TapTap as is.
       - uses: actions/upload-artifact@v4
         with:
-          name: cozy-days-taptap-h5-${{ inputs.version || 'V1.0.3' }}
+          name: cozy-days-taptap-h5-${{ inputs.version || 'V1.0.11' }}
           path: apps/cozy-days/dist/taptap-h5/
           if-no-files-found: error
           compression-level: 9

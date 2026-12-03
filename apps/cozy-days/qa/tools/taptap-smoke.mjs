@@ -31,6 +31,8 @@ const FAKE_TAP = () => {
     removeStorageSync: key => { delete state.store[key]; },
     getStorageInfoSync: () => ({ keys: Object.keys(state.store) }),
     getSystemInfoSync: () => ({ windowWidth: innerWidth, windowHeight: innerHeight }),
+    // Same place as the capsule seen on a phone (V1.0.10 screenshot): ~87x32 px, 7 px from the right edge.
+    getMenuButtonBoundingClientRect: () => ({ left: innerWidth - 94, right: innerWidth - 7, top: 14, bottom: 46, width: 87, height: 32 }),
     createRewardedVideoAd(options) {
       state.calls.push(['create', options.adUnitId, options.orientation]);
       const on = {};
@@ -55,16 +57,37 @@ const check = (name, ok, detail = '') => { report[name] = ok ? 'pass' : `FAIL ${
 const modalText = () => page.evaluate(() => document.querySelector('#modal')?.open ? document.querySelector('#modal-content').innerText.replace(/\s+/g, ' ') : '');
 const toastText = () => page.evaluate(() => document.querySelector('#toast')?.textContent ?? '');
 
+const underCapsule = () => page.evaluate(() => {
+  const c = window.tap.getMenuButtonBoundingClientRect();
+  return [...document.querySelectorAll('button, .bay')].filter(node => {
+    const r = node.getBoundingClientRect();
+    return r.width && r.height && getComputedStyle(node).visibility !== 'hidden' && r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top;
+  }).map(node => node.id || node.className || node.textContent.trim().slice(0, 12));
+});
 try {
   await page.goto(url);
   await page.waitForSelector('.play-button', { timeout: 30000 });
   check('loaderFinished', await page.waitForSelector('#boot-loader', { state: 'detached', timeout: 20000 }).then(() => true, () => false));
-  check('shopHidden', await page.evaluate(() => document.querySelector('#shop')?.hidden === true));
+  check('versionInSettings', await page.evaluate(() => /^V\d+\.\d+\.\d+$/.test(window.COZY_VERSION ?? '')));
+  // With an ad unit the shop trades videos for packs, so it is shown.
+  check('shopShownWithAds', await page.evaluate(() => document.querySelector('#shop')?.hidden === false));
   check('liteTier', await page.evaluate(() => document.documentElement.dataset.tier === 'lite'));
   check('noGameCenterTab', await page.evaluate(() => document.querySelectorAll('#navigation button').length === 4));
   check('labLinkHidden', await page.evaluate(() => document.querySelector('#lab-link')?.hidden === true));
+  const homeUnder = await underCapsule();
+  check('homeClearOfCapsule', homeUnder.length === 0, JSON.stringify(homeUnder));
   await page.click('.play-button');
   await page.waitForSelector('#play-board', { timeout: 30000 });
+  // TapTap draws the round on a 2D canvas (web/board-2d.js); check it is there and painted, then pick once.
+  check('board2d', await page.waitForFunction(() => {
+    const c = document.querySelector('#play-board canvas.board-2d');
+    if (!c || !c.width) return false;
+    const d = c.getContext('2d').getImageData(c.width >> 1, c.height >> 1, 1, 1).data;
+    return d[3] > 0;
+  }, null, { timeout: 15000 }).then(() => true, () => false));
+  await page.screenshot({ path: 'dist/taptap-smoke-board.png' }).catch(() => {});
+  const gameUnder = await underCapsule();
+  check('gameClearOfCapsule', gameUnder.length === 0, JSON.stringify(gameUnder));
   await wait(1500);
 
   let offer = null;

@@ -18,7 +18,7 @@ import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
-const version = process.argv[2] ?? 'V1.0.3';
+const version = process.argv[2] ?? 'V1.0.11';
 if (!/^V\d+\.\d+\.\d+$/.test(version)) throw new Error(`Version must look like V1.0.0 (TapTap: V x.y.z), got ${version}`);
 const OUT = process.env.TAPTAP_OUT ?? 'dist/taptap-h5/cozy-days';
 const ZIP = `dist/cozy-days-taptap-h5-${version}.zip`;
@@ -37,6 +37,8 @@ const unitOverride = process.env.TAPTAP_PORTRAIT_UNIT || process.env.TAPTAP_LAND
 const hostSwap = {
   name: 'taptap-host',
   setup(b) {
+    // 2D canvas board instead of three.js + React + Rapier (web/board-2d.js has the same exports).
+    b.onResolve({ filter: /web\/scenes\.jsx$/ }, args => ({ path: path.resolve(args.resolveDir, args.path.replace(/scenes\.jsx$/, 'board-2d.js')) }));
     b.onResolve({ filter: /platform\/host\.js$/ }, args => ({ path: path.resolve(args.resolveDir, args.path.replace(/host\.js$/, 'host-taptap.js')) }));
     if (unitOverride) b.onLoad({ filter: /platform\/taptap-config\.js$/ }, () => ({
       contents: `export const TAPTAP_REWARDED_UNITS = Object.freeze(${JSON.stringify(unitOverride)});`,
@@ -65,6 +67,8 @@ const entry = Object.entries(result.metafile.outputs).find(([, value]) => value.
 const inputs = Object.keys(result.metafile.inputs);
 if (!inputs.some(file => file.endsWith('src/platform/host-taptap.js')) || inputs.some(file => file.endsWith('src/platform/host.js')))
   throw new Error('Host swap failed: the TapTap bundle must use src/platform/host-taptap.js only.');
+for (const heavy of ['node_modules/three/', 'node_modules/react-dom/', '@dimforge/rapier', 'node_modules/three.quarks', 'node_modules/postprocessing'])
+  if (inputs.some(file => file.includes(heavy))) throw new Error(`TapTap bundle still contains ${heavy} (the 2D board swap failed).`);
 
 // 2) Page: point at the TapTap bundle, drop the lab link (lab.html is not shipped).
 let page = await readFile('index.html', 'utf8');
@@ -83,6 +87,8 @@ const walk = file => {
   for (const item of outputs[file].imports) if (item.kind === 'import-statement' && outputs[item.path]) walk(item.path);
 };
 walk(entry);
+// The loading screen now also waits for the 3D module (dynamic import), so count every script chunk.
+for (const file of Object.keys(outputs)) if (file.endsWith('.js') && !startup.has(file)) startup.set(file, outputs[file].bytes);
 const sizeOf = async file => (await stat(file)).size;
 const startupFiles = [...startup].map(([file, bytes]) => [path.relative(OUT, file), bytes]);
 for (const asset of ['examples/game.css', 'presentation/american-v1/home-world.webp', 'presentation/american-v1/ui-icons.webp', 'data/catalog.json'])
@@ -97,6 +103,23 @@ try{new PerformanceObserver(list=>list.getEntries().forEach(e=>note(e.name))).ob
 const tick=()=>{const target=ready?100:Math.min(95,Math.max(loaded/total*95,shown+(95-shown)*0.012));shown+=Math.max(0.3,(target-shown)*0.15);if(shown>target)shown=target;const p=Math.floor(shown);bar.style.width=p+'%';text.textContent=label(p);root.setAttribute('aria-valuenow',p);
 if(ready&&p>=100){root.classList.add('done');setTimeout(()=>root.remove(),400);return;}requestAnimationFrame(tick);};
 addEventListener('cozy-ready',()=>{ready=true;});setTimeout(()=>{ready=true;},45000);tick();})();</script>`;
+// Device diagnostics (2026-12-02: review reported "cannot play" on vivo X200 / Honor 400, not reproducible here).
+// Runs before any game code: polyfills what a non-secure WebView may lack, records errors, and if the game has
+// not become ready, shows them on screen with the device facts, so a phone screenshot tells us what broke.
+const diag = `<script>(function(){
+if(window.crypto&&!crypto.randomUUID&&crypto.getRandomValues){crypto.randomUUID=function(){var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;var h=[].map.call(b,function(x){return(x+256).toString(16).slice(1)}).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)};}
+var errs=[],ready=false,shown=false;
+function gl(){try{var c=document.createElement('canvas');return c.getContext('webgl2')?'webgl2':c.getContext('webgl')?'webgl1':'none'}catch(e){return 'error'}}
+function show(){if(shown)return;shown=true;var d=document.createElement('div');d.id='cozy-diag';
+d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:200;max-height:45vh;overflow:auto;background:#fff8e8;color:#5a2b16;border:2px solid #d9663c;border-radius:12px;padding:10px;font:12px/1.4 system-ui,sans-serif;white-space:pre-wrap;word-break:break-all';
+d.textContent='启动遇到问题，请截图发给开发者：\\n'+errs.slice(0,6).join('\\n')+'\\n\\n'+navigator.userAgent+'\\nGL: '+gl()+' · 屏幕 '+innerWidth+'×'+innerHeight+' @'+devicePixelRatio+' · 内存 '+(navigator.deviceMemory||'?')+'G · '+(isSecureContext?'secure':'insecure')+' · '+location.protocol;
+document.body.appendChild(d);}
+addEventListener('error',function(e){errs.push('错误: '+(e.message||(e.target&&(e.target.src||e.target.href))||'资源加载失败'));setTimeout(show,1500)},true);
+addEventListener('unhandledrejection',function(e){var r=e.reason;errs.push('异步错误: '+(r&&(r.stack||r.message)||r));setTimeout(show,1500)});
+addEventListener('cozy-ready',function(){ready=true});
+setTimeout(function(){if(!ready){errs.push('30 秒内首页未就绪');show()}},30000);
+})();</script>`;
+page = page.replace(/<head>/, `<head>\n<script>window.COZY_VERSION=${JSON.stringify(version)};</script>\n${diag}`);
 page = page.replace(/<body([^>]*)>/, `<body$1>\n${loader}`);
 await writeFile(`${OUT}/index.html`, page);
 
@@ -123,6 +146,11 @@ await mkdir(`${OUT}/examples`, { recursive: true });
 await cp('examples/game.css', `${OUT}/examples/game.css`);
 await cp('build/licenses.json', `${OUT}/build/licenses.json`);
 await cp('THIRD_PARTY_NOTICES.txt', `${OUT}/THIRD_PARTY_NOTICES.txt`);
+
+// Lossy WebP for the package (see tools/taptap-recompress.py): same pixels sizes, ~5x fewer bytes.
+execFileSync('python3', ['tools/taptap-recompress.py', OUT], { stdio: 'inherit' });
+// Each distinct stage form stored once (tools/taptap-dedupe-forms.py); readStage restores them.
+execFileSync('python3', ['tools/taptap-dedupe-forms.py', OUT], { stdio: 'inherit' });
 
 // Every image the game references must be packed (same check as the iOS asset step).
 const manifest = JSON.parse(await readFile('presentation/american-v1/manifest.json', 'utf8'));

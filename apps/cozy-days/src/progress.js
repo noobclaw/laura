@@ -1,6 +1,6 @@
 import { stageGift, DAILY_REWARDS } from './shop.js';
 import { InvalidSaveError } from './save-recovery.js';
-import { AD_RECEIPT_PREFIX, adContents, adReceipt, adsLeft, validDateKey, validWatchId } from './ad-rewards.js';
+import { AD_RECEIPT_PREFIX, adContents, adPackCost, adPackProgress, adReceipt, adsLeft, validDateKey, validWatchId } from './ad-rewards.js';
 import {
   ACCOUNT_LIMITS,
   ratingFor
@@ -273,6 +273,37 @@ export class PlayerJournal {
       this.#grant(s, contents);
       return 'granted';
     });
+  }
+  // One video toward a supply pack. The daily shop cap, the progress step and (when the count is reached) the pack
+  // itself are one write. A once-only pack that was already granted cannot be worked on again.
+  // -> { status: 'progress', progress, cost } | { status: 'granted', cost } | 'duplicate' | 'limit' | 'invalid' | 'owned'
+  grantAdPackStep(dateKey, productId, contents, once, watchId) {
+    return this.#write(s => {
+      const cost = adPackCost(productId);
+      if (!cost || !validDateKey(dateKey) || !validWatchId(watchId)) return 'invalid';
+      const entries = Object.entries(contents ?? {});
+      if (!entries.length || entries.some(([kind, n]) => !['sweep', 'return', 'scan', 'rub', 'bay', 'tray', 'stamina'].includes(kind) || !Number.isInteger(n) || n < 1 || n > 99)) return 'invalid';
+      const mark = `product:${productId}`;
+      if (once && s.receipts.includes(mark)) return 'owned';
+      s.receipts = s.receipts.filter(receipt => !receipt.startsWith(AD_RECEIPT_PREFIX) || receipt.startsWith(`${AD_RECEIPT_PREFIX}${dateKey}:`));
+      const receipt = adReceipt(dateKey, 'shop', watchId);
+      if (s.receipts.includes(receipt)) return 'duplicate';
+      if (adsLeft(s.receipts, dateKey, 'shop') < 1) return 'limit';
+      s.receipts.push(receipt);
+      const progress = adPackProgress(s, productId) + 1;
+      s.adPacks = { ...(s.adPacks && typeof s.adPacks === 'object' ? s.adPacks : {}) };
+      if (progress < cost) {
+        s.adPacks[productId] = progress;
+        return { status: 'progress', progress, cost };
+      }
+      delete s.adPacks[productId];
+      if (once) s.receipts.push(mark);
+      this.#grant(s, Object.fromEntries(entries));
+      return { status: 'granted', cost };
+    });
+  }
+  adPackStatus(productId) {
+    return { progress: adPackProgress(this.#record, productId), cost: adPackCost(productId) };
   }
   #grant(s, contents) {
     for (const [kind, n] of Object.entries(contents)) {
