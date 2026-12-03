@@ -312,6 +312,12 @@ namespace Souq
         static void Flag(Geo s, float x, float y, float z, float w)
         {
             float hgt = w * 0.56f, st = hgt / 13f;
+#if SOUQ_TAPTAP
+            // mainland China build: the store's own banner instead of a national flag (green, cream, orange bands with a cart-red dot)
+            s.C("#2f9e44").Box(w, hgt * 0.4f, 0.03f, x + w / 2, y + hgt * 0.6f, z).C("#fff4d6").Box(w, hgt * 0.3f, 0.03f, x + w / 2, y + hgt * 0.3f, z).C("#f08c00").Box(w, hgt * 0.3f, 0.03f, x + w / 2, y, z);
+            s.C("#e03131").Box(w * 0.16f, w * 0.16f, 0.05f, x + w * 0.5f, y + hgt * 0.35f, z);
+            return;
+#endif
             for (int k = 0; k < 13; k++) s.C(k % 2 == 0 ? "#c8102e" : "#ffffff").Box(w, st, 0.03f, x + w / 2, y + k * st, z);
             s.C("#0a3161").Box(w * 0.42f, st * 7, 0.04f, x + w * 0.21f, y + st * 6, z);
             for (int r = 0; r < 4; r++) for (int c = 0; c < 5; c++) s.C("#ffffff").Box(w * 0.03f, w * 0.03f, 0.05f, x + w * 0.05f + c * w * 0.08f + (r % 2) * w * 0.02f, y + st * 6.4f + r * st * 1.6f, z);
@@ -999,7 +1005,7 @@ namespace Souq
             }
             g.Make("front", stageGo.transform, Kit.Solid); band.Make("frontband", stageGo.transform, bandMat);
             // the name: the player's own if they set one
-            string name = string.IsNullOrWhiteSpace(sim.s.storeName) ? "SOUQ MARKET" : sim.s.storeName.Trim(); bool arabic = false; foreach (char ch in name) if (ch >= 0x600 && ch <= 0x6FF) { arabic = true; break; }
+            string name = string.IsNullOrWhiteSpace(sim.s.storeName) ? Loc.G("defname") : sim.s.storeName.Trim(); bool arabic = false; foreach (char ch in name) if (ch >= 0x600 && ch <= 0x6FF) { arabic = true; break; }
             storeSign.transform.localScale = Vector3.one; storeSign.characterSize = signH * 10f / 110f * 1.3f; storeSign.transform.position = new Vector3(0, signY, z - 0.27f);
             Kit.SetLabel(storeSign, arabic ? Loc.Shape(name) : name);
             float wide = storeSign.GetComponent<MeshRenderer>().bounds.size.x; if (wide > signW) storeSign.transform.localScale = Vector3.one * (signW / wide);

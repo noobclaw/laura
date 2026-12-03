@@ -46,7 +46,7 @@ namespace Souq
             {"adleft", new[]{"{0} left today","متبقٍ اليوم {0}"}}, {"adstep", new[]{"Video {0}/{1} watched","تمت مشاهدة {0}/{1}"}},
             {"adnone", new[]{"Videos are not available right now","الفيديو غير متاح الآن"}}, {"adlimit", new[]{"That's all the videos for today, come back tomorrow","انتهت فيديوهات اليوم، عد غداً"}},
             {"adfail", new[]{"The video did not finish, no reward this time","لم يكتمل الفيديو، لا مكافأة"}}, {"shopad", new[]{"Watch short videos to get gems and packs","شاهد فيديوهات قصيرة لتحصل على الجواهر"}},
-            {"gemsadd", new[]{"One video","فيديو واحد"}}, {"go", new[]{"GO","ابدأ"}}, {"nothanks", new[]{"No thanks","لا شكراً"}}, {"close", new[]{"Close","إغلاق"}},
+            {"gemsadd", new[]{"One video","فيديو واحد"}}, {"defname", new[]{"SOUQ MARKET","SOUQ MARKET"}}, {"go", new[]{"GO","ابدأ"}}, {"nothanks", new[]{"No thanks","لا شكراً"}}, {"close", new[]{"Close","إغلاق"}},
             {"gems", new[]{"Gems","الجواهر"}}, {"buy", new[]{"BUY","شراء"}}, {"owned", new[]{"OWNED","مملوك"}}, {"best", new[]{"BEST VALUE","أفضل قيمة"}},
             {"popular", new[]{"POPULAR","الأكثر طلباً"}}, {"starter", new[]{"Starter Pack","باقة البداية"}}, {"starterd", new[]{"300 gems + 4 h of income, once only","300 جوهرة + دخل 4 ساعات، مرة واحدة"}},
             {"noads", new[]{"No Ads","بدون إعلانات"}}, {"noadsd", new[]{"Every ad reward becomes instant","كل مكافآت الإعلانات فورية"}},

@@ -169,6 +169,7 @@ adlimit|今天的视频看完了，明天再来吧
 adfail|视频没有看完，这次没有奖励
 shopad|看短视频，免费拿宝石和礼包
 gemsadd|看一个视频
+defname|幸福超市
 ";
     }
 }

@@ -584,7 +584,7 @@ namespace Souq
             RectTransform card; var body = OpenPopup(Loc.G("storename"), U.Green, 620, out card);
             var box = U.Img(body, Spr.Round, Color.white, "box", true, true); U.Pin(box.rectTransform, 0.5f, 1, 0, -40, 760, 130); box.rectTransform.pivot = new Vector2(0.5f, 1);
             var txt = U.Txt(box.transform, "", 52, U.Ink); U.Place(txt.rectTransform, 0, 0, 1, 1, 24, 6, -24, -6); txt.supportRichText = false; txt.resizeTextForBestFit = false; txt.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var hint = U.Txt(box.transform, "SOUQ MARKET", 52, new Color(0.6f, 0.63f, 0.72f)); U.Place(hint.rectTransform, 0, 0, 1, 1, 24, 6, -24, -6);
+            var hint = U.Txt(box.transform, Loc.G("defname"), 52, new Color(0.6f, 0.63f, 0.72f)); U.Place(hint.rectTransform, 0, 0, 1, 1, 24, 6, -24, -6);
             var input = box.gameObject.AddComponent<InputField>(); input.textComponent = txt; input.placeholder = hint; input.characterLimit = 16; input.lineType = InputField.LineType.SingleLine; input.text = s.storeName ?? "";
             var note = U.Txt(body, Loc.G("namenote"), 30, new Color(0.35f, 0.40f, 0.55f)); U.Pin(note.rectTransform, 0.5f, 1, 0, -190, 760, 60); note.rectTransform.pivot = new Vector2(0.5f, 1);
             var ok = U.Button(body, Loc.G("save"), U.Green, 44, () => { s.storeName = (input.text ?? "").Replace("\n", " ").Trim(); g.world.RefreshStore(); g.SaveNow(); ClosePopup(); g.audio.Play("win"); });
