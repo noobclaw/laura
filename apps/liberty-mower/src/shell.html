@@ -172,6 +172,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .pt b{font-weight:900;font-size:12px;color:var(--q,#667)}
 #btnParts{font-size:15px}
 #vsSh{white-space:nowrap}
+.hlvg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(760px,92vw);margin:6px auto 0}.hlvg button{border:2px solid #ffffff55;border-radius:16px;padding:10px 8px;background:linear-gradient(#2b3a8a,#1a2360);color:#fff;font-weight:900;font-size:15px;line-height:1.25;box-shadow:0 4px 0 #0b1030}.hlvg button small{display:block;font-size:11px;font-weight:700;opacity:.85;margin-top:4px}.hlvg button.ult{background:linear-gradient(#b8327a,#6a1648)}.hlvg button.mx{opacity:.45}
 #resTip{margin:6px auto 2px;padding:6px 14px;border-radius:12px;background:#ffd84a22;border:1px solid #ffd84a88;color:#ffe9a0;font-size:13px;font-weight:800;text-align:center;max-width:92%}#resTip b{color:#fff}
 .hcap{display:block;margin-top:2px;font-size:12px;font-weight:800;color:#ffd84a;text-shadow:0 1px 2px #000a;white-space:nowrap}.hcap b{color:#fff}.hcap svg{width:13px;height:13px;vertical-align:-2px;margin-right:3px}
 #btnParts[disabled]{filter:grayscale(1) brightness(.6)}
@@ -733,6 +734,11 @@ html[lang=ar] #langRow{direction:ltr}
   <p class="tag">用 1 張復活卡：回滿生命，無敵 3 秒。復活卡在首頁商店買，章末首領也會掉。</p>
   <div id="rvMsg" style="min-height:18px;font-size:13px;font-weight:900;color:#ffe9a8;text-align:center;margin-bottom:6px"></div>
   <div class="menu"><button class="big" id="btnRevive">復活再戰</button><button class="big blue" id="btnGiveup">結算</button></div>
+</div>
+<div id="hlvov" class="ov hidden">
+  <div class="rv" id="hlvT" style="color:#ffe36a">LV UP</div>
+  <p class="tag" id="hlvCap"></p>
+  <div class="hlvg" id="hlvList"></div>
 </div>
 <div id="btov" class="ov hidden">
   <div class="rv" id="btT" style="color:#ffe36a">撿到新刀</div>

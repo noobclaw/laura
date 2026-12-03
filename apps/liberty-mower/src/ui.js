@@ -334,7 +334,7 @@ function vsHud() {
   if (H.id !== uiVsH) { uiVsH = H.id; $('#vsImg').src = PORTRAIT[H.id]; $('#heroName').textContent = H.n; }
   $('#heroName').classList.toggle('sw', (V2.team || []).length > 1);
   const lv = 'LV ' + curLv(); if ($('#vsLv').textContent !== lv) { $('#vsLv').textContent = lv; } /* v2.38：頭像上的等級改顯示局內等級，和下面的經驗條一致；英雄永久等級看首頁 */
-  { const hl = heroLv(), cap = heroLvCap(); $('#vsXp').style.transform = `scaleX(${hl >= 30 ? 1 : clamp(heroXp() / hxNeed(hl), 0, 1)})`; $('#vsXp').style.background = hl >= cap && hl < 30 ? '#ffb347' : ''; } if (V2.lvUpQ) { callout('LV ' + V2.lvUpQ + '！', 2, '刀片上限 ' + bladeCap()); V2.lvUpQ = 0; } $('#vsHp').style.transform = `scaleX(${clamp(P.hp / P.maxHp, 0, 1)})`;
+  { const hl = heroLv(), cap = heroLvCap(); $('#vsXp').style.transform = `scaleX(${hl >= 30 ? 1 : clamp(heroXp() / hxNeed(hl), 0, 1)})`; $('#vsXp').style.background = hl >= cap && hl < 30 ? '#ffb347' : ''; } $('#vsHp').style.transform = `scaleX(${clamp(P.hp / P.maxHp, 0, 1)})`;
   const sh = bladeTotal() + '/' + bladeCap() + (bladeFull() ? ' MAX' : ''); if ($('#vsSh').textContent !== sh) $('#vsSh').textContent = sh; const BTm = myBt(), bl = (BTm.f < 4 ? BFAM[BTm.f].n + ' ' + '附魔' + ' ' + Math.ceil(BTm.t) + 's · ' : '') + BLADE_TIER[bladeTier()][0]; if ($('#vsBl').textContent !== bl) $('#vsBl').textContent = bl;
   const T = pickFoe(); uiFoe = T; $('#vs').classList.toggle('solo', !T); $('#vsFoe').classList.toggle('hidden', !T);
   if (T) { const cur = T.kn.length + (T.kres || 0); T.knMax = Math.max(T.knMax || 0, cur, T.sh0 || 0); const face = T.boss ? '首領' : T.mini ? '小首領' : T.capt ? '隊長' : '精英', nm = T.boss ? T.BD.n : T.mini ? miniOf().n : T.capt ? '帶刀隊長' : (T.et && T.et.n) || '精英', k = face + '|' + nm + '|' + foeLv(T) + '|' + cur + '|' + T.knMax;
@@ -371,7 +371,7 @@ function hud() { vsHud(); if (V2.toastQ) { toast(V2.toastQ); V2.toastQ = null; }
   if (cp !== uiCov) { uiCov = cp; $('#covFill').style.width = Math.min(100, cv / STAGE_COV * 100) + '%'; $('#covPct').textContent = Math.min(100, Math.round(cv / STAGE_COV * 100)) + '%'; const a = cv >= STAR_COV[0], b = cv >= STAR_COV[1]; if (a !== $('#covS2').classList.contains('on')) { $('#covS2').classList.toggle('on', a); if (a) { callout('小首領來了', 2, `「${miniOf().n}」· 看牠頭上的數字，刀比牠多再硬碰`); AU.S.warn(); } } if (b !== $('#covS3').classList.contains('on')) { $('#covS3').classList.toggle('on', b); if (b) { callout('首領現身', 4, `「${bossName(stageNo())}」· 看小地圖的金色菱形`); AU.S.warn(); } } }
   const hk = clamp(1 - P.hornCd / ((P.hornMax || HORN_CD) * skCdK(0)), 0, 1), hb = $('#horn'); hb.classList.toggle('cd', hk < 1); $('#hornRing').style.background = hk < 1 ? `conic-gradient(#ffe14d ${hk * 360}deg, rgba(0,0,0,.55) 0)` : 'none'; $('#hornRing').style.webkitMask = $('#hornRing').style.mask = 'radial-gradient(circle, transparent 62%, #000 64%)';
   if (hk >= 1 && !hornReady) { hornReady = true; animate(hb, { scale: [{ to: 1.25, duration: 140 }, { to: 1, duration: 420, ease: 'outElastic(1,.4)' }] }); } else if (hk < 1) hornReady = false;
-  const se = $('#streak'); if (V2.streak >= 5 && !/title|result|revive|herodown|btpick|path/.test(G.state)) { if (V2.streak !== uiSt) { if (uiSt < 5) animate(se, { opacity: 1, duration: 120 }); uiSt = V2.streak; $('#stN').textContent = V2.streak; se.style.transform = `scale(${1 + Math.min(.25, V2.streak / 1600)})`; animate('#stN', { scale: [{ to: 1.35, duration: 50 }, { to: 1, duration: 160, ease: 'outBack(3)' }] }); } $('#stBar').style.transform = `scaleX(${clamp(V2.streakT / 1, 0, 1)})`; } else if (uiSt >= 5) { uiSt = 0; animate(se, { opacity: 0, duration: 250 }); }
+  const se = $('#streak'); if (V2.streak >= 5 && !/title|result|revive|herodown|btpick|herolv|path/.test(G.state)) { if (V2.streak !== uiSt) { if (uiSt < 5) animate(se, { opacity: 1, duration: 120 }); uiSt = V2.streak; $('#stN').textContent = V2.streak; se.style.transform = `scale(${1 + Math.min(.25, V2.streak / 1600)})`; animate('#stN', { scale: [{ to: 1.35, duration: 50 }, { to: 1, duration: 160, ease: 'outBack(3)' }] }); } $('#stBar').style.transform = `scaleX(${clamp(V2.streakT / 1, 0, 1)})`; } else if (uiSt >= 5) { uiSt = 0; animate(se, { opacity: 0, duration: 250 }); }
   if (V2.temper !== uiTemper) { if (V2.temper > uiTemper && bladeTier() === uiBT) { callout(`刀階進度 ${V2.temper % 3 || 3}/3`, 1, '刀片傷害 +10%，滿 3 格升一階'); AU.S.level(); } uiTemper = V2.temper; slotsDirty = true; }
   if (V2.pickN !== uiPN) { uiPN = V2.pickN; slotsDirty = true; }
   if (bladeTier() !== uiBT) { if (uiBT >= 0 && bladeTier() > uiBT) { const B = BLADE_TIER[bladeTier()], X = BLADE_X[bladeTier()]; callout(B[0] + '！', 5, `${B[3]} · 耐久 ${X.dur} · 齒輪 ${X.gear} · 大招「${X.ult[0]}」`); FXQ.push({ k: 'tierup' }); AU.S.evolve(); } uiBT = bladeTier(); slotsDirty = true; }
@@ -468,6 +468,11 @@ function showReward() {
 $('#rwOk').onclick = () => { show('#boxov', false); BOX.shown = false; G.state = 'play'; };
 // ---------- revive / result ----------
 $('#btnRevive').onclick = async () => { if (cardN() <= 0 && IAPP[PID + 'revive5']) { if (!(await iapBuy(PID + 'revive5')) || cardN() <= 0) { setRevive(); return; } } if (!reviveAccept()) { AU.S.hurt(); return; } show('#reviveov', false); AU.S.level(); hudCoin = -1; };
+function openHeroLv() { const H = V2.hero, C = V2.hlvCap || [bladeCap(), bladeCap()]; AU.S.level(); $('#hlvT').textContent = 'LV ' + heroLv() + '！';
+  $('#hlvCap').innerHTML = `${'可攜帶刀片'} <b>${C[0]} → ${C[1]}</b>（<b style="color:#7dff7a">+${C[1] - C[0]}</b>）<br>${'選一個英雄技能升 1 級'}`;
+  $('#hlvList').innerHTML = SK_ORDER.map(i => { const I = skInfo(H, i), k = skKey(i, H), l = mowRaw(k), mx = l >= SK_MAX; return `<button class="${I.ult ? 'ult' : ''}${mx ? ' mx' : ''}" data-i="${i}">${I.n}<small>Lv ${l + 1}${mx ? ' MAX' : ' → ' + (l + 2)} · ${'傷害'} +${Math.round((skXOf(l + (mx ? 0 : 1)) - 1) * 100)}%</small></button>`; }).join('');
+  $('#hlvList').querySelectorAll('button').forEach(b => b.onclick = () => { if (heroLvPick(+b.dataset.i)) { AU.S.evolve(); show('#hlvov', false); slotsDirty = true; uiSkLv = ''; } });
+  show('#hlvov', true); animate('#hlvov .rv', { scale: { from: .3, to: 1 }, duration: 600, ease: 'outElastic(1,.45)' }); }
 $('#btYes').onclick = () => { show('#btov', false); btPick(true); AU.S.level(); }; $('#btNo').onclick = () => { show('#btov', false); btPick(false); };
 $('#btnGiveup').onclick = () => { show('#reviveov', false); if (G.state === 'herodown') { heroDownSwap(V2.downJ); uiTeam = ''; return; } reviveDecline(); showResult(); };
 function showResult() {
@@ -543,6 +548,7 @@ function frameStep(dt) {
     if (G.state === 'btpick' && V2.btAsk) { const B = V2.btAsk, M = myBt(), F = BFAM[B.f]; $('#btT').textContent = '撿到新刀' + '：' + btName(B.f, B.g); $('#btT').style.color = F.c;
       $('#btInfo').innerHTML = `<b style="color:${F.c}">${F.n} ${B.g}${' 級'}</b> · ${F.d}<br>${'克制'} <b>${BFAM[(B.f + 1) % 5].n}</b> · ${'被克制'} <b>${BFAM[(B.f + 4) % 5].n}</b><br><small>${'整組 24 片一起換；這一關的怪會跟著你換的刀調整'}</small>`;
       $('#btYes').textContent = '換成' + ' ' + btName(B.f, B.g); $('#btNo').textContent = '保留' + ' ' + btName(M.f, M.g); show('#btov', true); }
+    if (G.state === 'herolv' || G.state === 'herolv2') { if (G.state === 'herolv2') { G.state = 'herolv'; uiPrevSt = 'herolv'; } openHeroLv(); }
     if (G.state === 'result') showResult();
     if (G.state === 'retreat') openRetreat();
     if (G.state === 'path') openPath();

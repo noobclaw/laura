@@ -317,7 +317,9 @@ function heroLvCap() { return Math.min(30, 3 + Math.floor(1.5 * ((STORE.best || 
 function heroXp(id) { return ((STORE.hx || {})[id || (V2.hero || hero()).id]) || 0; }
 function heroGainXp(v) { if (!V2.hero || !P || window.NORENDER) return; const id = V2.hero.id, k = 'h_' + id, hx = STORE.hx || (STORE.hx = {}); let raw = mowRaw(k); if (raw >= 29) return; hx[id] = (hx[id] || 0) + v; let up = 0;
   while (raw < 29 && raw + 1 < heroLvCap() && hx[id] >= hxNeed(raw + 1)) { hx[id] -= hxNeed(raw + 1); raw++; up++; } if (raw + 1 >= heroLvCap()) hx[id] = Math.min(hx[id], hxNeed(raw + 1) - 1);
-  if (up) { STORE.mow = Object.assign({}, STORE.mow || {}, { [k]: raw }); rebase(); V2.lvUpQ = raw + 1; FXQ.push({ k: 'perk' }); saveStore(); } }
+  if (up) { const c0 = bladeCap(); STORE.mow = Object.assign({}, STORE.mow || {}, { [k]: raw }); rebase(); V2.hlvQ = (V2.hlvQ || 0) + up; V2.hlvCap = [V2.hlvCap ? V2.hlvCap[0] : c0, bladeCap()]; FXQ.push({ k: 'perk' }); saveStore(); if (G.state === 'play') G.state = 'herolv'; } }
+/* 英雄升級：暫停，讓你挑一個英雄技能 +1 級（免費），同時告訴你刀片上限加了多少 */
+function heroLvPick(slot) { if (G.state !== 'herolv') return false; const H = V2.hero, k = skKey(slot, H), l = mowRaw(k); if (l < SK_MAX) STORE.mow = Object.assign({}, STORE.mow || {}, { [k]: l + 1 }); V2.hlvQ = Math.max(0, (V2.hlvQ || 1) - 1); if (!V2.hlvQ) { V2.hlvCap = null; G.state = 'play'; } else G.state = 'herolv2'; saveStore(); return true; }
 const _addExp0 = addExp; addExp = function (v) { _addExp0(v); heroGainXp(v * (P.expBonus || 1)); };
 function bladeCap() { return bladeCapOf(curLv()); } /* v2.38：局內每升 1 級上限也 +15，跟英雄等級一樣 */
 function bladeFull() { return !!W.knife && bladeTotal() >= bladeCap(); }
@@ -893,7 +895,7 @@ function moveTick(dt) {
   if (V2.slowT > 0) { V2.slowAcc += dt; if (V2.slowAcc > 3) { V2.slowT = 0; V2.slowAcc = 0; V2.slowIm = 3; } } else V2.slowAcc = 0; // 連續被減速 3 秒後免疫 3 秒
   if (V2.pull && V2.boss) { V2.pull.t -= dt; const b = V2.boss, dx = b.x - P.x, dy = b.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > 260) { P.x += dx / d * 330 * dt; P.y += dy / d * 330 * dt; } if (V2.pull.t <= 0) { V2.slams.push({ x: b.x, y: b.y, t: .8, t0: .8, r: 420, dmg: b.dmg * 1.5 }); V2.pull = null; } }
   // 地圖上定時刷刀片泡泡和加速道具：刀主要靠撿
-  supplyTick(dt); enchTick(dt);
+  supplyTick(dt); enchTick(dt); if (V2.hlvQ > 0 && G.state === 'play') G.state = 'herolv';
   if (V2.tempT > 0) { V2.tempT -= dt; if (V2.tempT <= 0) ftxt(P.x, P.y + 220, '限時刀片結束', '#9fb6ff'); }
   if (V2.slowT > 0) { V2.slowT -= dt; P.x -= (P.x - V2.lx) * SLOW_K; P.y -= (P.y - V2.ly) * SLOW_K; }
   else if (V2.hasteT > 0) { P.x += (P.x - V2.lx) * .6; P.y += (P.y - V2.ly) * .6; }
