@@ -409,7 +409,7 @@ function drawWorld(t) {
   }
 }
 function drawEnemy(e, t, dying) {
-  const s = skinOf(e), mesh = e.boss && MD[e.bmesh] || MD[SKIN[s[0]]]; if (!mesh) return;
+  const s = skinOf(e), mesh = e.boss && (MD[e.bmesh] || (e.BD && MD[e.BD.alt])) || MD[SKIN[s[0]]]; if (!mesh) return;
   const x = e.x * U, y = e.y * U, rr = e.r * U;
   let sc = e.boss ? e.vs * (1 + (e.ch === 1 ? Math.sin(t * 60) * .05 : 0)) : rr * 1.15 / mesh.r * (e.elite ? 1.9 : 1);
   const sq = 1 + (e.sq > 0 ? e.sq * .25 : 0), bob = Math.abs(Math.sin(e.t * 9 + e.uid)) * 3;
@@ -417,7 +417,7 @@ function drawEnemy(e, t, dying) {
   if (gold) tint = [1.6, 1.25, .45];
   if (e.trait) tint = e.trait === 'pois' ? [.5, 1.9, .4] : e.trait === 'boom' ? [2.2, .5, .3] : [2, 1.8, .4];
   if (e.mini || e.capt) tint = e.et.c; else if (e.rank === 2) tint = [1.5, 1.15, .75];
-  if (e.boss) { MD.crown.add(x, e.vs * ({ b0: 92, b1: 68, b2: 70, b3: 114, b4: 92, b5: 94, b6: 80, b7: 92 }[e.bmesh] || 90) + 10 + Math.sin(t * 3) * 4, -y, t * 1.5, e.vs * .55); tint = e.ch === 1 || e.ch === 3 ? [2.2, .5, .4] : e.btint; { const R2 = e.koff2 ? (e.koff2 + e.klen2 / 2) * U : e.r * U * 2, pu = 1 + Math.sin(t * 4) * .06; HALO.flat(x, 2, -y, R2 * 2.3 * pu, t, .16, .02, .02); RINGG.flat(x, 3, -y, R2 * 2.05, t * .6, .7, .1, .08); RINGG.flat(x, 3.5, -y, R2 * 1.2, -t * .9, .5, .18, .06); if (e.ph2) RINGG.flat(x, 4, -y, R2 * 2.3 * pu, t * 1.4, .8, .3, .1); LT(x, y, 90, 700, 0xff4030, 1.2); if (e.beamT > 0) { const warn = e.beamT >= 3; for (let i = 1; i <= 22; i++) { const bx = x + Math.cos(e.beamA) * i * 68 * U, by = y + Math.sin(e.beamA) * i * 68 * U; if (warn) HALO.flat(bx, 6, -by, 30, 0, .5, .1, .1); else { HALO.flat(bx, 8, -by, 60, 0, .8, .15, .1); STARG.flat(bx, 9, -by, 44, t * 9 + i, 1, .45, .2); } } } } }
+  if (e.boss) { MD.crown.add(x, e.vs * ({ b0: 92, b1: 68, b2: 70, b3: 114, b4: 92, b5: 94, b6: 80, b7: 92 }[MD[e.bmesh] ? e.bmesh : e.BD && e.BD.alt] || 90) + 10 + Math.sin(t * 3) * 4, -y, t * 1.5, e.vs * .55); tint = e.ch === 1 || e.ch === 3 ? [2.2, .5, .4] : e.btint || (!MD[e.bmesh] && e.BD && e.BD.alt ? e.BD.tint : null); { const R2 = e.koff2 ? (e.koff2 + e.klen2 / 2) * U : e.r * U * 2, pu = 1 + Math.sin(t * 4) * .06; HALO.flat(x, 2, -y, R2 * 2.3 * pu, t, .16, .02, .02); RINGG.flat(x, 3, -y, R2 * 2.05, t * .6, .7, .1, .08); RINGG.flat(x, 3.5, -y, R2 * 1.2, -t * .9, .5, .18, .06); if (e.ph2) RINGG.flat(x, 4, -y, R2 * 2.3 * pu, t * 1.4, .8, .3, .1); LT(x, y, 90, 700, 0xff4030, 1.2); if (e.beamT > 0) { const warn = e.beamT >= 3; for (let i = 1; i <= 22; i++) { const bx = x + Math.cos(e.beamA) * i * 68 * U, by = y + Math.sin(e.beamA) * i * 68 * U; if (warn) HALO.flat(bx, 6, -by, 30, 0, .5, .1, .1); else { HALO.flat(bx, 8, -by, 60, 0, .8, .15, .1); STARG.flat(bx, 9, -by, 44, t * 9 + i, 1, .45, .2); } } } } }
   if (e.burn > 0 && !dying) { tint = [2.2, .7, .15]; burst(PSY.rise, x + rnd(-8, 8), 16, -y, 1, Math.random() < .5 ? [1, .4, .05] : [1, .8, .2]); if (Math.random() < .1) burst(PSY.smoke, x, 34, -y, 1, [.2, .18, .18]); HALO.flat(x, 2, -y, rr * 4.5, t * 4, .7, .25, .03); }
   if (e.frz > 0) { e.frz -= .016; tint = [.5, 1.2, 1.9]; } else if (e.stun > 0) { const b = tint || [1, 1, 1]; tint = [b[0] * .6 + .7, b[1] * .6 + .6, b[2] * .6 + .15]; }
   let fl = e.flash > 0 ? e.flash : 0;
