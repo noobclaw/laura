@@ -332,7 +332,7 @@ function vsHud() {
   const H = V2.hero; if (!H || !P) return;
   if (H.id !== uiVsH) { uiVsH = H.id; $('#vsImg').src = PORTRAIT[H.id]; $('#heroName').textContent = H.n; }
   $('#heroName').classList.toggle('sw', (V2.team || []).length > 1);
-  const lv = 'LV ' + heroLv(); if ($('#vsLv').textContent !== lv) $('#vsLv').textContent = lv;
+  const lv = 'LV ' + P.lv; if ($('#vsLv').textContent !== lv) { $('#vsLv').textContent = lv; $('#vsLv').title = 'Hero Lv ' + heroLv(); } /* v2.38：頭像上的等級改顯示局內等級，和下面的經驗條一致；英雄永久等級看首頁 */
   $('#vsXp').style.transform = `scaleX(${clamp(P.exp / P.need, 0, 1)})`; $('#vsHp').style.transform = `scaleX(${clamp(P.hp / P.maxHp, 0, 1)})`;
   const sh = String(bladeTotal()); if ($('#vsSh').textContent !== sh) $('#vsSh').textContent = sh; const bl = BLADE_TIER[bladeTier()][0]; if ($('#vsBl').textContent !== bl) $('#vsBl').textContent = bl;
   const T = pickFoe(); uiFoe = T; $('#vs').classList.toggle('solo', !T); $('#vsFoe').classList.toggle('hidden', !T);
@@ -484,6 +484,7 @@ function showResult() {
   $('#resStats').innerHTML = [['存活', mmss(G.t)], ['草坪', Math.floor(R.cov * 100) + '%'], ['擊殺', P.kills], ['最長連割', V2.maxStreak], ['等級', 'LV ' + P.lv], ['星星徽章', '×' + s]].map(([a, b]) => `<div class="st"><small>${a}</small><b>${b}</b></div>`).join('');
   const tot = Object.values(P.dmgBy).reduce((a, b) => a + b, 0) || 1, nm = { 201: '割草刀片', 202: '捕蚊燈閃電', 203: '煙火光束', 204: '飛天球桿', 205: '白頭鷹', fk: '彈飛的荊棘' }, col = { 201: '#d9e2f2', 202: '#ffe14d', 203: '#ff3b4e', 204: '#7ee3ff', 205: '#c79a6a', fk: '#c78bff' };
   $('#resDmg').innerHTML = Object.entries(P.dmgBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="dl" style="--c:${col[k]}"><span>${nm[k]}</span><i style="width:${Math.max(2, v / tot * 100)}%"></i><span>${Math.round(v / tot * 100)}%</span></div>`).join('');
+  { let tip = $('#resTip'); if (!tip) { tip = document.createElement('div'); tip.id = 'resTip'; $('#resStats').after(tip); } const hl = heroLv(); tip.innerHTML = hl < 30 ? `${V2.capHit ? `<b>${'這局刀片滿了'}</b> · ` : ''}${'升級英雄可以帶更多刀片'}：${bladeCapOf(hl)} → <b>${bladeCapOf(hl + 1)}</b>` : ''; show('#resTip', hl < 30); }
   show('#result', true);
   animate('#resStar i.on', { scale: [{ from: 0, to: 1.5, duration: 220, ease: 'outBack(3)' }, { to: 1, duration: 300, ease: 'outElastic(1,.5)' }], rotate: { from: -180, to: 0, duration: 420 }, delay: stagger(260, { start: 500 }), onBegin: () => AU.S.level() });
   animate('#resT', { scale: { from: 3, to: 1 }, opacity: { from: 0, to: 1 }, duration: 600, ease: 'outBack(2)' });
