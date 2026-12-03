@@ -155,6 +155,7 @@ function renderBlade() {
 }
 $('#heroSeg').querySelectorAll('button').forEach((b, i) => b.onclick = () => { AU.S.streak(0); setSeg(i); });
 function openHero(seg, view) { AU.init(); heroView = view >= 0 ? view : -1; $('#heroMsg').textContent = ''; renderGarage(); renderHeroes(); setSeg(seg); show('#heroov', true); }
+$('#btnCar').onclick = () => openHero(2); // v2.35：首頁直接進車庫（警車、校車…）
 $('#btnUp').onclick = () => openHero(QUEST.some(Q => qs(Q.k).n >= questNeed(Q)) ? 3 : 0); // 有任務可領就直接開任務分頁
 $('#btnSet').onclick = () => { refreshSet(); show('#setSheet', true); }; $('#btnPSet').onclick = () => { refreshSet(); show('#setSheet', true); }; $('#setClose').onclick = () => show('#setSheet', false);
 $('#btnDaily').onclick = () => openDaily(); $('#dailyClose').onclick = () => { show('#dailySheet', false); refreshTitle(); }; $('#dailyGet').onclick = () => { const R = dailyClaim(); if (R) { AU.S.chest(); $('#dailyMsg').textContent = '拿到 ' + rewardText(R); } renderDaily(); renderGarage(); };
