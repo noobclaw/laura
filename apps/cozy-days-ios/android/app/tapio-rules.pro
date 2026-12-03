@@ -8,3 +8,7 @@
 -dontwarn javax.naming.**
 -dontwarn org.bouncycastle.**
 -dontwarn com.nimbusds.**
+# Build-time annotations of the TapTap SDK (service manager / startup) that are not shipped at runtime.
+-dontwarn com.taptap.**
+-dontwarn **.startup.annotation.**
+-dontwarn com.taptap.sdk.servicemanager.annotation.**
