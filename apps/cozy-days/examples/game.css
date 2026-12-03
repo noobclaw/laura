@@ -298,3 +298,6 @@ html[data-tier=lite] body:before{backdrop-filter:none}html[data-tier=lite] dialo
 .app[data-host=taptap][data-view=game] .bays{padding-right:var(--capsule-gap,100px)}
 .board-pause{position:absolute;left:9px;top:9px;right:auto;z-index:2;width:44px;height:44px;margin:0;padding:9px;border:2px solid #fff6cd;background:#fff2c7db;box-shadow:0 3px 0 #ab844b}
 .board-pause .glyph{width:20px;height:20px}
+.app[data-host=taptap] .account{gap:8px;padding-left:4px}
+.app[data-host=taptap] .account>span{min-width:62px;padding-right:10px}
+.app[data-host=taptap] .header-actions .round-button{width:38px;height:38px;padding:6px}
