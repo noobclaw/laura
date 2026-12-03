@@ -438,7 +438,8 @@ function loseMyBlade(n, already) { if (n) { if (bladeTotal() <= 0) return; if (V
    精英的刀數跟你現在能帶的刀片上限走（上限的 50%～80%），刀階和你一樣；小首領刀數至少是你上限的 1.1 倍、刀階 +0～1；首領刀數至少是小首領的 1.25 倍、刀階 +1。耐久加成：精英 +1、小首領 +2、首領 +3 */
 /* v2.38：首領的刀至少是這一關的最低刀型（每 2 關升一種：第 1～2 關鐵刃 … 第 19～20 關龍牙刃），跟正常升級的你差不多 */
 function bossMinTier(s) { return Math.min(9, Math.floor((s || 0) / 2)); }
-function eliteBladesFor() { return Math.max(8, Math.round(bladeCap() * (.5 + Math.random() * .3))); }
+/* v2.38：精英刀數看你身上「現在」的刀數：三分之一是對等精英（你的 90%～110%），其餘是你的 50%～80%；最少 6 片，不超過你的上限 */
+function eliteBladesFor() { const cur = Math.max(8, bladeTotal()), k = Math.random() < 1 / 3 ? .9 + Math.random() * .2 : .5 + Math.random() * .3; return Math.max(6, Math.min(bladeCap(), Math.round(cur * k))); }
 function miniHp(s) { return Math.round(3000 * Math.pow(Math.max(1, ((P && P.dmg) || 20) / 20), .6) * (1 + .2 * s)); }
 function miniDmg(s) { return 6 + s; }
 function eliteBlades(s) { return Math.min(480, Math.round((s ? 12 + 22 * s : 12) * (1 + Math.random() * .3))); } // v2.26：精英刀數按關卡固定（第 2 關約 50~68、第 5 關約 150~200），比同關「正常成長」的你多 0~35%
