@@ -167,13 +167,13 @@ $('#btnCar').onclick = () => openHero(2); // v2.35：首頁直接進車庫（警
 $('#btnUp').onclick = () => openHero(QUEST.some(Q => qs(Q.k).n >= questNeed(Q)) ? 3 : 0); // 有任務可領就直接開任務分頁
 $('#btnSet').onclick = () => { refreshSet(); show('#setSheet', true); }; $('#btnPSet').onclick = () => { refreshSet(); show('#setSheet', true); }; $('#setClose').onclick = () => show('#setSheet', false);
 $('#btnDaily').onclick = () => openDaily(); $('#dailyClose').onclick = () => { show('#dailySheet', false); refreshTitle(); }; $('#dailyGet').onclick = () => { const R = dailyClaim(); if (R) { AU.S.chest(); $('#dailyMsg').textContent = '拿到 ' + rewardText(R); } renderDaily(); renderGarage(); };
-$('#btnPack').onclick = () => { AU.init(); renderShop(); show('#shopov', true); };
+$('#btnPack').onclick = () => { AU.init(); shopRun = false; setShTab(0); renderShop(); show('#shopov', true); };
 function renderLang() { $('#langRow').innerHTML = LANGS.map(([k, n]) => `<button class="chip${LANG === k ? ' on' : ''}" data-l="${k}">${n}</button>`).join(''); $('#langRow').querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.l === LANG) return; setLang(b.dataset.l); if (G.state === 'title') { location.reload(); return; } window.__langReload = true; renderLang(); toast('回到首頁就會換成新語言'); }); }
 renderLang(); show('#optRate', !!NAT); $('#optRate').onclick = () => nat('rate');
 $('#optHow').onclick = () => { show('#setSheet', false); show('#howSheet', true); }; $('#howClose').onclick = () => show('#howSheet', false);
 
 $('#heroClose').onclick = () => { show('#heroov', false); refreshTitle(); if (G.state === 'path') { rebase(); pathPrep(); uiTeam = ''; } };
-$('#pathUp').onclick = () => { show('#trainSheet', false); openHero(0); }; $('#pathShop').onclick = () => { renderShop(); show('#shopov', true); };
+$('#pathUp').onclick = () => { show('#trainSheet', false); openHero(0); }; $('#pathShop').onclick = () => { shopRun = false; renderShop(); show('#shopov', true); };
 let pathSel = -1, pathAnim = 0;
 function pathStep(n) { ['#pathS1', '#pathS2', '#pathS3'].forEach((q, i) => show(q, i === n)); $('#pathSteps').querySelectorAll('i').forEach((e, i) => { e.className = i === n ? 'on' : i < n ? 'done' : ''; }); }
 function pathStat(k) { const bank = Math.round((V2.stageBank || 0) * k); $('#pathStat').innerHTML = `<div class="pcell"><b>${Math.round((V2.stageRaw || 0) * k)}</b>本關金幣</div><div class="pcell"><b>×${V2.mult}</b>倍率</div><div class="pcell big2"><b>+${bank}</b>入帳金幣</div><div class="pcell"><b>${mmss(V2.stageTime || 0)}</b>用時</div><div class="pcell"><b>${Math.round((V2.stageKills || 0) * k)}</b>割掉雜草</div><div class="pcell"><b>${(STORE.coins || 0) - (V2.stageBank || 0) + bank}</b>金幣總數</div><div class="pcell"><b>${cardN()}</b>復活卡</div>`; }
@@ -221,16 +221,23 @@ function renderQuests() { $('#questList').innerHTML = QUEST.map(Q => { const q =
 function renderShop() {
   $('#shCoin').textContent = STORE.coins || 0; const bo = STORE.boost || {}, own = STORE.paints || [0], cur = STORE.paint || 0;
   { iapEnsure(); show('#shPayT', false); show('#shPay', !!NAT); setTimeout(() => setShTab(shTab)); const sp = $('#shPay');
-    sp.innerHTML = payBlock([PID + 'starter', PID + 'revive5', PID + 'revive20', PID + 'xbooks5', PID + 'xbooks20', PID + 'books3', PID + 'books10']); { const sc = $('#shCoins'); sc.innerHTML = NAT ? payBlock([PID + 'coins1', PID + 'coins2', PID + 'coins3']) : '<p class="note">金幣包只在 App 版提供</p>'; sc.querySelectorAll('.shi.pay[data-p]').forEach(b => b.onclick = () => iapBuy(b.dataset.p)); sc.querySelectorAll('.iapretry').forEach(b => b.onclick = () => { iapT = 0; iapEnsure(); b.querySelector('p').textContent = '連線中…'; }); } sp.querySelectorAll('.shi.pay[data-p]').forEach(b => b.onclick = () => iapBuy(b.dataset.p)); sp.querySelectorAll('.iapretry').forEach(b => b.onclick = () => { iapT = 0; iapEnsure(); b.querySelector('p').textContent = '連線中…'; }); }
+    sp.innerHTML = payBlock([PID + 'starter', PID + 'revive5', PID + 'revive20', PID + 'xbooks5', PID + 'xbooks20', PID + 'books3', PID + 'books10']); { const sc = $('#shCoins'); sc.innerHTML = NAT ? payBlock([PID + 'coins1', PID + 'coins2', PID + 'coins3']) : '<p class="note">' + '金幣包只在 App 版提供' + '</p>'; sc.querySelectorAll('.shi.pay[data-p]').forEach(b => b.onclick = () => iapBuy(b.dataset.p)); sc.querySelectorAll('.iapretry').forEach(b => b.onclick = () => { iapT = 0; iapEnsure(); b.querySelector('p').textContent = '連線中…'; }); } sp.querySelectorAll('.shi.pay[data-p]').forEach(b => b.onclick = () => iapBuy(b.dataset.p)); sp.querySelectorAll('.iapretry').forEach(b => b.onclick = () => { iapT = 0; iapEnsure(); b.querySelector('p').textContent = '連線中…'; }); }
   $('#shItems').innerHTML = ITEM.map((it, i) => { if (it.bagOnly) return ''; const n = itemN(i), full = n >= ITEM_MAX, no = (STORE.coins || 0) < it.price; return `<button class="shi${full ? ' had' : no ? ' no' : ''}" data-i="${i}">${ICON[it.ic]}<div><b>${it.n}<em>持有 ${n}/${ITEM_MAX}</em></b><p>${it.d} · 冷卻 ${it.cd} 秒</p></div><span>${full ? '已滿' : ICON.coin + it.price}</span></button>`; }).join('');
   $('#shItems').querySelectorAll('.shi').forEach(b => b.onclick = () => { const i = +b.dataset.i, it = ITEM[i], ok = itemBuy(i); ok ? AU.S.chest() : AU.S.hurt(); renderShop(); $('#shMsg').textContent = ok ? `買了「${it.n}」，現在有 ${itemN(i)} 個` : itemN(i) >= ITEM_MAX ? `「${it.n}」最多帶 ${ITEM_MAX} 個` : `金幣不夠，還差 ${it.price - (STORE.coins || 0)}。打一局可以賺金幣`; });
   $('#shList').innerHTML = SHOP.map((it, i) => { const had = (it.boost && bo[it.boost]) || (it.can && !it.can()), no = (STORE.coins || 0) < it.price; return `<button class="shi${had ? ' had' : no ? ' no' : ''}" data-i="${i}"><div><b>${it.n}</b><p>${it.d}</p></div><span>${had ? (it.can ? '明天再來' : '已買') : ICON.coin + it.price}</span></button>`; }).join('');
   $('#shPaint').innerHTML = PAINT.map((p, i) => { const c = p[1] || [1.6, .3, .3], o = own.includes(i); return `<button class="shp${cur === i ? ' on' : ''}${!o && (STORE.coins || 0) < p[2] ? ' no' : ''}" data-p="${i}"><i style="background:rgb(${Math.min(255, c[0] * 130) | 0},${Math.min(255, c[1] * 130) | 0},${Math.min(255, c[2] * 130) | 0})"></i><b>${p[0]}</b><span>${cur === i ? '使用中' : o ? '換上' : ICON.coin + p[2]}</span></button>`; }).join('');
   $('#shList').querySelectorAll('.shi').forEach(b => b.onclick = () => { const it = SHOP[+b.dataset.i], ok = shopBuy(it); ok ? AU.S.chest() : AU.S.hurt(); renderShop(); $('#shMsg').textContent = ok ? `買了「${it.n}」` : it.can && !it.can() ? '今天已經買過，明天再來' : (STORE.boost || {})[it.boost] ? '這個已經買了，下一局會用掉' : `金幣不夠，還差 ${it.price - (STORE.coins || 0)}。打一局可以賺金幣`; if (ok) animate('#shCoin', { scale: [{ to: 1.4, duration: 80 }, { to: 1, duration: 300, ease: 'outBack(2)' }] }); });
+  { const cur = carId(), own = STORE.cars || [], CP = (typeof CARPIC !== 'undefined' && CARPIC) || {}; /* v2.37：商店「車型」頁：警車、校車、消防車…（只換外觀） */
+    $('#shCars').innerHTML = `<div class="cars">${CARS.map(c => { const o = c.id === 'mower' || own.includes(c.id); return `<button class="car${cur === c.id ? ' on' : ''}${o ? '' : ' lk'}" data-c="${c.id}">${CP[c.id] ? `<img src="${CP[c.id]}" alt="">` : ''}<span>${c.n}</span><small>${cur === c.id ? '使用中' : o ? '點一下換上' : `${c.price} 金幣`}</small></button>`; }).join('')}</div>`;
+    $('#shCars').querySelectorAll('.car').forEach(b => b.onclick = () => { const id = b.dataset.c, C0 = CARS.find(x => x.id === id), had = id === 'mower' || (STORE.cars || []).includes(id), ok = carBuy(id); ok ? (had ? AU.S.level() : AU.S.evolve()) : AU.S.hurt(); $('#shMsg').textContent = ok ? `換上「${C0.n}」` : `金幣不夠，還差 ${C0.price - (STORE.coins || 0)}`; renderShop(); try { renderGarage(); } catch (e) { } }); }
+  if (shopRun && P) { $('#shCoin').textContent = P.coins; $('#shItemsT').textContent = '用這一局撿到的金幣買，馬上生效'; show('#shListT', false); show('#shList', false);
+    $('#shItems').innerHTML = MENU.map((it, i) => `<button class="shi${P.coins < it.price ? ' no' : ''}" data-i="${i}">${ICON[it.ic] || ''}<div><b>${it.n}</b><p>${it.d}</p></div><span>${ICON.coin}${it.price}</span></button>`).join('');
+    $('#shItems').querySelectorAll('.shi').forEach(b => b.onclick = () => { const ok = menuBuy(+b.dataset.i); ok ? AU.S.chest() : AU.S.hurt(); slotsDirty = true; hudCoin = -1; renderShop(); }); }
+  else { $('#shItemsT').textContent = '道具（放進物品格，局內點一下就用）'; show('#shListT', true); show('#shList', true); }
   $('#shPaint').querySelectorAll('.shp').forEach(b => b.onclick = () => { const ok = paintBuy(+b.dataset.p); ok ? AU.S.level() : AU.S.hurt(); renderShop(); $('#shMsg').textContent = ok ? `換上「${PAINT[+b.dataset.p][0]}」` : `金幣不夠，還差 ${PAINT[+b.dataset.p][2] - (STORE.coins || 0)}`; });
 }
-$('#btnShop').onclick = () => { AU.init(); renderShop(); show('#shopov', true); animate('#shopov .shi, #shopov .shp', { y: { from: 30, to: 0 }, opacity: { from: 0, to: 1 }, delay: stagger(40), duration: 300, ease: 'outBack(1.5)' }); };
-$('#shClose').onclick = () => { show('#shopov', false); refreshTitle(); if (G.state === 'path') { pathPrep(); uiItems = ''; } };
+$('#btnShop').onclick = () => { AU.init(); shopRun = false; renderShop(); show('#shopov', true); animate('#shopov .shi, #shopov .shp', { y: { from: 30, to: 0 }, opacity: { from: 0, to: 1 }, delay: stagger(40), duration: 300, ease: 'outBack(1.5)' }); };
+$('#shClose').onclick = () => { show('#shopov', false); if (shopRun) { shopRun = false; if (rshopFromPlay) resumeGame(); return; } refreshTitle(); if (G.state === 'path') { pathPrep(); uiItems = ''; } };
 $('#shRestore').onclick = async () => { payMsg('向 App Store 查詢買過的東西…'); const r = await nat('restore'); payMsg(r.ok ? '查詢完成：買過的英雄會自動回來' : '現在連不上 App Store，晚點再試'); };
 let PART = null;
 function showPart() {
@@ -278,10 +285,11 @@ function startRun(resume) {
   for (let n = 0; n < o; n++) { const i = r100(400, 500), a = n * (360 / o) * r100(80, 120) * .01 * Math.PI / 180; dropItem(P.x + i * Math.cos(a), P.y + i * Math.sin(a), t[n]); }
 }
 function pauseGame() { if (G.state !== 'play') return; G.state = 'pause'; show('#btnSaveQuit', !!STORE.run && (V2.seg || 0) >= 1); show('#pause', true); AU.music(false); }
-function resumeGame() { if (G.state !== 'pause') return; G.state = 'play'; rshopFromPlay = false; show('#pause', false); show('#rshopov', false); show('#guideov', false); AU.music(true); }
+function resumeGame() { if (G.state !== 'pause') return; G.state = 'play'; rshopFromPlay = false; show('#pause', false); show('#rshopov', false); show('#shopov', false); shopRun = false; show('#guideov', false); AU.music(true); }
 // 局內商店、指南各自一個畫面；暫停只留選單
 let rshopFromPlay = false;
-function openRShop(fromPlay) { if (fromPlay) { if (G.state !== 'play') return; G.state = 'pause'; AU.music(false); } else if (G.state !== 'pause') return; rshopFromPlay = !!fromPlay; renderPause(); show('#rshopov', true); }
+let shopRun = false; // v2.37：局內商店和首頁商店是同一個介面（同樣的分頁），局內的「道具」頁用這一局的金幣、馬上生效
+function openRShop(fromPlay) { if (fromPlay) { if (G.state !== 'play') return; G.state = 'pause'; AU.music(false); } else if (G.state !== 'pause') return; rshopFromPlay = !!fromPlay; shopRun = true; renderShop(); show('#shopov', true); }
 $('#rshopClose').onclick = () => { if (rshopFromPlay) resumeGame(); else show('#rshopov', false); };
 $('#btnPShop').onclick = () => openRShop(false);
 $('#btnPGuide').onclick = () => { renderSlots($('#pslots'), true); renderPause(); show('#guideov', true); };
