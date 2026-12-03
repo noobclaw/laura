@@ -280,7 +280,7 @@ function openSaves() { let ov = $('#saveov'); if (!ov) { ov = document.createEle
   ov.querySelectorAll('.svdel').forEach(b => b.onclick = () => { saveDelete(+b.dataset.id || b.dataset.id); AU.S.hurt(); if (saveList().length) openSaves(); else { show('#saveov', false); refreshTitle(); } });
   ov.querySelector('.svnew').onclick = () => { show('#saveov', false); startRun(false); };
   translateDom(); show('#saveov', true); }
-$('#btnSaveQuit').onclick = () => { show('#pause', false); try { runSave(); } catch (e) { } toast(`${'已存檔'}：${'下次從第'} ${(STORE.run ? STORE.run.seg : 0) + 1} ${'關開頭繼續'}`); toTitle(); };
+$('#btnSaveQuit').onclick = () => { show('#pause', false); try { bankRunCoins(); runSave(); } catch (e) { } toast(`${'已存檔'}：${'下次從第'} ${(STORE.run ? STORE.run.seg : 0) + 1} ${'關開頭繼續'}${V2.bankedNow ? ` · +${V2.bankedNow} ${'金幣'}` : ''}`); V2.bankedNow = 0; toTitle(); };
 $('#btnAgain').onclick = () => startRun();
 $('#btnMenu').onclick = () => toTitle();
 function toTitle() { if (window.__langReload) { location.reload(); return; } G.state = 'title'; ['#items', '#team', '#setSheet', '#blink', '#sk2', '#sk3', '#sk4', '#rshopov', '#guideov', '#trainSheet', '#forgeSheet', '#shopBtn', '#hud', '#horn', '#sos', '#heroov', '#flee', '#bosswarn', '#bossbar', '#shopov', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov', '#pathov'].forEach(s => show(s, false)); show('#title', true); hideStreak(); refreshTitle(); AU.music(false); }
@@ -483,7 +483,7 @@ function openHeroLv() { const H = V2.hero, C = V2.hlvCap || [bladeCap(), bladeCa
   $('#hlvList').querySelectorAll('button').forEach(b => b.onclick = () => { if (heroLvPick(+b.dataset.i)) { AU.S.evolve(); show('#hlvov', false); slotsDirty = true; uiSkLv = ''; } });
   show('#hlvov', true); animate('#hlvov .rv', { scale: { from: .3, to: 1 }, duration: 600, ease: 'outElastic(1,.45)' }); }
 $('#btYes').onclick = () => { show('#btov', false); btPick(true); AU.S.level(); }; $('#btNo').onclick = () => { show('#btov', false); btPick(false); };
-$('#btnGiveup').onclick = () => { show('#reviveov', false); if (G.state === 'herodown') { heroDownSwap(V2.downJ); uiTeam = ''; return; } saveExit(); toast(`${'已存檔'}：${'下次從第'} ${(V2.seg || 0) + 1} ${'關開頭繼續'}`); toTitle(); };
+$('#btnGiveup').onclick = () => { show('#reviveov', false); if (G.state === 'herodown') { heroDownSwap(V2.downJ); uiTeam = ''; return; } saveExit(); toast(`${'已存檔'}：${'下次從第'} ${(V2.seg || 0) + 1} ${'關開頭繼續'}${V2.bankedNow ? ` · +${V2.bankedNow} ${'金幣'}` : ''}`); V2.bankedNow = 0; toTitle(); };
 function showResult() {
   runClear(); // 這一局結束（倒下或收工結算），存檔作廢
   AU.music(false); show('#hud', false); hideStreak();
@@ -520,7 +520,7 @@ function openRetreat() {
   animate('#retreatov .big', { y: { from: 50, to: 0 }, opacity: { from: 0, to: 1 }, delay: stagger(90, { start: 600 }), duration: 380, ease: 'outBack(1.5)' });
 }
 $('#btnStay').onclick = () => { show('#retreatov', false); retreatChoose(false); callout(`第 ${stageNo()} 關`, 4, '雜草變強了。先割草撿東西，準備好再去找首領'); AU.S.streak(1); };
-$('#btnHome').onclick = () => { show('#retreatov', false); retreatChoose(true); saveExit(); toast(`${'已存檔'}：${'下次從第'} ${(V2.seg || 0) + 1} ${'關開頭繼續'}`); toTitle(); };
+$('#btnHome').onclick = () => { show('#retreatov', false); retreatChoose(true); saveExit(); toast(`${'已存檔'}：${'下次從第'} ${(V2.seg || 0) + 1} ${'關開頭繼續'}${V2.bankedNow ? ` · +${V2.bankedNow} ${'金幣'}` : ''}`); V2.bankedNow = 0; toTitle(); };
 // ---------- 分享 ----------
 $('#btnShare').onclick = () => shareShot();
 function shareShot() {

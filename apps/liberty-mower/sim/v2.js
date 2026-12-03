@@ -1004,7 +1004,9 @@ function saveUpsert(R) { const L = saveList().filter(x => x.id !== R.id); L.unsh
 function saveDelete(id) { STORE.saves = saveList().filter(x => x.id !== id); if (STORE.run && STORE.run.id === id) delete STORE.run; saveStore(); }
 function saveUse(id) { const R = saveList().find(x => x.id === id); if (!R) return false; STORE.run = R; V2.saveId = R.id; return true; }
 function runClear() { if (STORE.run) { const id = STORE.run.id; delete STORE.run; if (id) STORE.saves = saveList().filter(x => x.id !== id); saveStore(); } }
-function saveExit() { if (!P) return; if (V2.team) for (const t of V2.team) { t.dead = false; t.f = Math.max(t.f || 0, .6); } P.hp = Math.max(P.hp, P.maxHp * .6); try { runSave(); } catch (e) { } }
+/* v2.38：存檔離開時把這一局撿到的金幣（乘上倍率）存進錢包，存檔裡的局內金幣歸零，不會重複拿 */
+function bankRunCoins() { if (!P || !(P.coins > 0)) return 0; const c = Math.floor(P.coins * (V2.mult || 1)); STORE.coins = (STORE.coins || 0) + c; P.coins = 0; V2.bankedNow = c; return c; }
+function saveExit() { if (!P) return; bankRunCoins(); if (V2.team) for (const t of V2.team) { t.dead = false; t.f = Math.max(t.f || 0, .6); } P.hp = Math.max(P.hp, P.maxHp * .6); try { runSave(); } catch (e) { } }
 function runDetach() { if (STORE.run) { delete STORE.run; saveStore(); } V2.saveId = Date.now(); } // 開新的一局：舊存檔留著
 function runLoad() { const S = STORE.run; if (!S || S.v !== 1 || !P) return false; V2.saveId = S.id || V2.saveId; // 先 newRun()，再把存檔的成長套回去；敵人和地圖照第 N 關重新生成
   for (const id of S.weps.concat(S.pas)) { const e = S.sk.find(x => x[0] === id); if (e) while ((P.sk.get(id) || 0) < e[1]) selectSkill(id); }
