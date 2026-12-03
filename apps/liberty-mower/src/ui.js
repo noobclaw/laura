@@ -159,6 +159,7 @@ $('#btnUp').onclick = () => openHero(QUEST.some(Q => qs(Q.k).n >= questNeed(Q)) 
 $('#btnSet').onclick = () => { refreshSet(); show('#setSheet', true); }; $('#btnPSet').onclick = () => { refreshSet(); show('#setSheet', true); }; $('#setClose').onclick = () => show('#setSheet', false);
 $('#btnDaily').onclick = () => openDaily(); $('#dailyClose').onclick = () => { show('#dailySheet', false); refreshTitle(); }; $('#dailyGet').onclick = () => { const R = dailyClaim(); if (R) { AU.S.chest(); $('#dailyMsg').textContent = '拿到 ' + rewardText(R); } renderDaily(); renderGarage(); };
 $('#btnPack').onclick = () => { AU.init(); renderShop(); show('#shopov', true); };
+show('#optRate', !!NAT); $('#optRate').onclick = () => nat('rate');
 $('#optHow').onclick = () => { show('#setSheet', false); show('#howSheet', true); }; $('#howClose').onclick = () => show('#howSheet', false);
 
 $('#heroClose').onclick = () => { show('#heroov', false); refreshTitle(); if (G.state === 'path') { rebase(); pathPrep(); uiTeam = ''; } };
@@ -198,7 +199,7 @@ $('#hubForge').onclick = () => { AU.S.streak(0); renderForge(); show('#forgeShee
 function openPathNext() { const nb = bossOf(stageNo()), ty = BTY[nb.ty || 0], T = V2.team || [], j = T.findIndex(t => HVS[t.H.id] === (nb.ty || 0) && !t.dead), li = HERO.findIndex((h, i) => HVS[h.id] === (nb.ty || 0) && !heroOpen(i)), lp = li >= 0 ? PID + 'hero.' + HERO[li].id : '';
   const need = stagePower(V2.seg || 0), mine = myPower(), low = mine < need; $('#pathNext').innerHTML = `下一關首領「${bossName(stageNo())}」是<b>${ty.n}</b>，帶 <b>${bossTotal(V2.seg)}</b> 片刀（你現在 ${bladeTotal()} 片）<br>${ty.d}<br><span class="pwline ${low ? 'warn' : 'ok'}">推薦戰力 <b>${need}</b> · 你的戰力 <b>${mine}</b>${low ? '　戰力不足，下一步記得升級技能、鍛造刀片' : ''}</span>` + (j >= 0 ? `<br>隊伍裡的「${T[j].H.n}」剋制牠（傷害 +30%）${j === V2.cur ? '' : '，可以換他上場'}` : li >= 0 && IAPP[lp] && T.length < TEAM_MAX ? `<br>「${HERO[li].n}」剋制牠（傷害 +30%）<button class="chip pay" id="pathHeroPay" data-p="${lp}">解鎖並馬上加入隊伍　${IAPP[lp]}</button>` : '');
   const hb = $('#pathHeroPay'); if (hb) hb.onclick = () => iapBuy(hb.dataset.p); }
-function openPath() { const nb = bossOf(stageNo()); pathSel = -1; trainHero = null; $('#pathSteps').querySelectorAll('i')[1].textContent = '2 選路線'; $('#pathov .say').textContent = `第 ${V2.seg} 關 過關！` + (V2.chapCoin ? `第 ${V2.chapN} 章完成` : ''); pathStep(0); pathCount();
+function openPath() { if (V2.revAsk) { V2.revAsk = false; setTimeout(() => nat('review'), 1800); } /* 過關成就時刻：叫系統評分（在殼裡才有，網頁版沒有） */ const nb = bossOf(stageNo()); pathSel = -1; trainHero = null; $('#pathSteps').querySelectorAll('i')[1].textContent = '2 選路線'; $('#pathov .say').textContent = `第 ${V2.seg} 關 過關！` + (V2.chapCoin ? `第 ${V2.chapN} 章完成` : ''); pathStep(0); pathCount();
   openPathNext();
   $('#pathBtns').innerHTML = PATH.map((p, i) => `<button class="shi" data-i="${i}" style="${(nb.ty || 0) === i ? 'outline:3px solid var(--gold)' : ''}"><div><b>${p.n}路線 Lv ${V2.path[i]} → ${V2.path[i] + 1}${(nb.ty || 0) === i ? '（剋制下一個首領）' : ''}</b><p>${p.d}</p></div><span>選</span></button>`).join('');
   $('#pathBtns').querySelectorAll('.shi').forEach(b => b.onclick = () => { pathSel = +b.dataset.i; AU.S.level(); pathPrep(); pathStep(2); });

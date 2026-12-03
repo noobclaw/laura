@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
@@ -183,6 +184,16 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
         case 'restore':
           if (!await _iap.isAvailable()) { await _nativeReply(id, false, code: 'storeUnavailable'); break; }
           await _iap.restorePurchases();
+          await _nativeReply(id, true);
+          break;
+        case 'review':
+          // System review prompt (Apple decides whether it actually appears; never shown in TestFlight).
+          final review = InAppReview.instance;
+          if (await review.isAvailable()) { await review.requestReview(); await _nativeReply(id, true); } else { await _nativeReply(id, false, code: 'unavailable'); }
+          break;
+        case 'rate':
+          // Settings button: open the App Store write-review page instead of calling the prompt API.
+          await InAppReview.instance.openStoreListing(appStoreId: '6841904131');
           await _nativeReply(id, true);
           break;
         default:
