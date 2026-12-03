@@ -867,14 +867,19 @@ const AU = (() => {
   // iOS：靜音鍵會把 Web Audio 靜掉。宣告成媒體播放；系統沒有 audioSession 時改放一段無聲 <audio> 把聲道切過去
   function wake() {
     try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) { }
-    if (sil || !(/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)))) return;
+    if (sil) { if (sil.paused) { try { const p = sil.play(); if (p) p.catch(() => { }); } catch (e) { } } return; } /* v2.37：切到背景回來，iOS 會把無聲 <audio> 停掉，聲道跟著被靜音鍵關掉 → 重新播放 */ if (!(/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)))) return;
     try { sil = new Audio(SIL); sil.loop = true; sil.setAttribute('playsinline', ''); const p = sil.play(); if (p) p.catch(() => { sil = null; }); } catch (e) { sil = null; }
   }
   const last = {};
   let noiseBuf = null;
   function init() {
     wake();
-    if (ctx) { if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p) p.catch(() => { }); } catch (e) { } } return; } // iOS 回前景後是 interrupted，不是 suspended
+    if (ctx) { if (ctx.state !== 'running') { const c0 = ctx; try { const p = ctx.resume(); if (p) p.catch(() => { }); } catch (e) { } setTimeout(() => { if (ctx === c0 && ctx.state !== 'running' && !document.hidden) rebuild(); }, 400); } return; } // iOS 回前景後是 interrupted，不是 suspended
+    build();
+  }
+  // v2.37：WKWebView 從背景回來，AudioContext 有時一直卡在 interrupted，resume 無效 → 整個重建，音樂接著放
+  function rebuild() { const play = !!seqTimer; if (seqTimer) { clearInterval(seqTimer); seqTimer = null; } try { ctx.close(); } catch (e) { } ctx = null; build(); if (ctx && play) { nextT = ctx.currentTime + 0.05; seqTimer = setInterval(sched, 30); } }
+  function build() {
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
     master = ctx.createGain(); master.gain.value = on ? 0.8 : 0; master.connect(ctx.destination);
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.connect(master);
