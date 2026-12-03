@@ -47,7 +47,7 @@ newRun = function () {
 const _hitEnemy = hitEnemy;
 hitEnemy = function (e, p, src, col) { V2.src = src; const H = V2.hero; if (H && e.boss && e.BD && (e.BD.ty || 0) === HVS[H.id]) p *= 1.3; if (H && P) { if (H.id === 'hank') p *= 1 + coverage() * 10 * (V2.perk >= 1 ? .04 : .02); else if (H.id === 'santa' && V2.perk >= 2 && e.stun > 0) p *= 1.5; } p *= 1 + .15 * (V2.seg || 0); if (src !== 201 && V2.path) p *= 1 + .3 * V2.path[1]; if (e.boss && e.BD.ty === 1) p *= src === 201 ? (V2.seg ? .6 : .9) : 1.5; if (e.boss) { e._lh = G.t; if (e.stoneT > 0) p *= .15; else if (e.BD.tr === 'royal' && summonAlive() > 0) p *= .6; } if (e.boss || e.mini || e.elite) { /* v2.34：精英破防後也限每秒傷害（以前沒限，刀一掉就被秒） */ const cap = e.maxhp * (e.boss ? (V2.seg ? Math.max(.011, .02 - .0006 * V2.seg) : .035) : e.mini ? .06 : (V2.seg ? .09 : .14)), sec = Math.floor(G.t); if (e._ds !== sec) { e._ds = sec; e._dd = 0; } if (e._dd >= cap) p *= .1; e._dd += p; }
   // v2.21 刀盾：身上還有刀的怪不掉血，傷害先打在刀上，累積夠了就掉一片；刀打光才開始掉血（破防）
-  { const kb = e.kn ? e.kn.length + (e.kres || 0) : 0; if (kb > 0 && e.alive) { if (!e.sh0 || e.sh0 < kb) e.sh0 = kb; const per = e.maxhp * SHIELD_K(e) / e.sh0; e.shd = Math.min(per, (e.shd || 0) + p); let n = 0; /* v2.27：一下最多砍掉 1 片刀；你的刀比牠少時不一定砍得掉（機率 = 你的刀 ÷ 牠的刀，最低 25%）。以前一下能砍掉 17 片 */ if (src === 'sk') { /* v2.31：技能是破盾主力，一下削 1 + 技能等級÷10 片，不看機率 */ const b = Math.min(kb, 1 + Math.floor(skLv(V2.skCur || 0) / 10)); e.shd = 0; for (let q = 0; q < b; q++) { if (e.kres > 0) e.kres--; else e.kn.pop(); } n = b; } else if (e.shd >= per && kb > 0 && !(e.shdCd > G.t) && Math.random() < Math.max(V2.seg ? .25 : .6, Math.min(1, bladeTotal() / kb)) * gapK(e) * tierK(e)) { e.shdCd = G.t + (e.boss ? .25 : e.elite || e.mini ? .35 : 0); /* v2.37：同一隻精英/首領被一般攻擊削刀有間隔，不再一直掉 */ e.shd = 0; if (e.kres > 0) e.kres--; else e.kn.pop(); n = 1; }
+  { const kb = e.kn ? e.kn.length + (e.kres || 0) : 0; if (kb > 0 && e.alive) { if (!e.sh0 || e.sh0 < kb) e.sh0 = kb; const per = e.maxhp * SHIELD_K(e) / e.sh0; e.shd = Math.min(per, (e.shd || 0) + p); let n = 0; /* v2.27：一下最多砍掉 1 片刀；你的刀比牠少時不一定砍得掉（機率 = 你的刀 ÷ 牠的刀，最低 25%）。以前一下能砍掉 17 片 */ if (src === 'sk') { /* v2.31：技能是破盾主力，一下削 1 + 技能等級÷10 片，不看機率 */ const b = Math.min(kb, 1 + skBrk(skLv(V2.skCur || 0))); e.shd = 0; for (let q = 0; q < b; q++) { if (e.kres > 0) e.kres--; else e.kn.pop(); } n = b; } else if (e.shd >= per && kb > 0 && !(e.shdCd > G.t) && Math.random() < Math.max(V2.seg ? .25 : .6, Math.min(1, bladeTotal() / kb)) * gapK(e) * tierK(e)) { e.shdCd = G.t + (e.boss ? .25 : e.elite || e.mini ? .35 : 0); /* v2.37：同一隻精英/首領被一般攻擊削刀有間隔，不再一直掉 */ e.shd = 0; if (e.kres > 0) e.kres--; else e.kn.pop(); n = 1; }
     e.flash = Math.max(e.flash || 0, .6); if (!e.shSaid) { e.shSaid = 1; if ((e.boss || e.mini || e.elite || e.capt) && (V2.shSay = (V2.shSay || 0) + 1) <= 3) ftxt(e.x, e.y + 170, '刀盾：先把刀打光', '#7ee3ff'); }
     if (n) { V2.shN = (V2.shN || 0) + n; e.shAcc = (e.shAcc || 0) + n; if (e.kn.length + (e.kres || 0) === 0) { e.es = 1; e.shd = 0; ftxt(e.x, e.y + 190, '破防！', '#ffe36a'); FXQ.push({ k: 'aggro', x: e.x, y: e.y }); if (!e.boss) { if (!(e.stun > 0)) e._spd = e.spd; e.spd = 0; e.stun = Math.max(e.stun || 0, .8); } } else if ((e.boss || e.mini) && !(e.shT > G.t)) { e.shT = G.t + .6; ftxt(e.x, e.y + 150, '−' + e.shAcc + ' 刀', '#9fe8ff'); e.shAcc = 0; } }
     return; } }
@@ -570,7 +570,12 @@ function castUlt(T, power) { V2.fxT = Math.max(V2.fxT || 0, 1.2);
 // v2.16：復活要用復活卡（局外持有，商店用金幣買；每局最多用 REV_MAX 張）。新玩家送 3 張，章末首領掉 1 張
 function cardN() { if (typeof STORE.cards !== 'number') STORE.cards = 3; return STORE.cards; }
 function reviveLeft() { return Math.max(0, REV_MAX - (V2.revN || 0)); }
-function reviveAccept() { if (G.state !== 'revive' || cardN() <= 0 || reviveLeft() <= 0) return false; STORE.cards--; V2.revN++; saveStore(); revive(); return true; }
+function heroDownSwap(j) { const T = V2.team; if (G.state === 'herodown') G.state = 'play'; V2.downN++; V2.downName = T[V2.cur].H.n; V2.hs = Math.max(V2.hs, .12); swapHero(j, true); }
+function heroDownNext() { return V2.team && V2.team[V2.downJ] ? V2.team[V2.downJ].H.n : ''; }
+/* v2.38：已經換人之後，也能在局內商店用復活卡把倒下的隊友救回來（半血） */
+function teamDead() { return (V2.team || []).filter((t, j) => t.dead && j !== V2.cur); }
+function reviveTeammate() { const D = teamDead(); if (!D.length || cardN() <= 0 || reviveLeft() <= 0) return false; STORE.cards--; V2.revN++; saveStore(); for (const t of D) { t.dead = false; t.f = .5; } return true; }
+function reviveAccept() { if (G.state === 'herodown') { if (cardN() <= 0 || reviveLeft() <= 0) return false; STORE.cards--; V2.revN++; saveStore(); G.state = 'play'; P.hp = P.maxHp; P.inv = 3; return true; } if (G.state !== 'revive' || cardN() <= 0 || reviveLeft() <= 0) return false; STORE.cards--; V2.revN++; saveStore(); revive(); return true; }
 function reviveDecline() { G.state = 'result'; G.won = false; }
 
 // ---------- v2：英雄（各有被動、喇叭技、局內 5/10/15 級解鎖的專屬路線）和割草機升級。數字是初值 ----------
@@ -612,14 +617,17 @@ function reapplyPassives() { P.move = P.baseMove; P.cdBonus = 0; P.magnet = OG.m
   for (const w of W.list) w.reset(); }
 function swapNext() { const T = V2.team; if (!T) return false; for (let d = 1; d < T.length; d++) { const j = (V2.cur + d) % T.length; if (!T[j].dead) return swapHero(j); } return false; }
 const _gameFail = gameFail;
-gameFail = function () { const T = V2.team; if (T && P && G.state === 'play') for (let d = 1; d < T.length; d++) { const j = (V2.cur + d) % T.length; if (!T[j].dead) { V2.downN++; V2.downName = T[V2.cur].H.n; V2.hs = Math.max(V2.hs, .12); swapHero(j, true); return; } } _gameFail(); }; // 場上英雄倒下：還有隊友就自動換人，全倒才算輸
+gameFail = function () { const T = V2.team; if (T && P && G.state === 'play') for (let d = 1; d < T.length; d++) { const j = (V2.cur + d) % T.length; if (!T[j].dead) { if ((cardN() > 0 || (window.IAPOK && window.IAPOK(PID + 'revive5'))) && reviveLeft() > 0 && !window.NORENDER) { V2.downJ = j; G.state = 'herodown'; return; } /* v2.38：英雄倒下先問要不要用復活卡，不要就換人 */ heroDownSwap(j); return; } } _gameFail(); }; // 場上英雄倒下：還有隊友就自動換人，全倒才算輸
 // v2.17：技能傷害不再只是「傷害 × 幾倍」（到後面像刮痧）：會跟關卡成長，對精英按最大生命的比例；並且會直接砍掉敵人的刀
 // v2.18：每個技能可以單獨升級（0 = 喇叭技能，1、2 = 第二、三顆）。每級效果 +10%、冷卻 −5%，最高 5 級
 const SK_MAX = 29; // v2.31：技能 1~30 級（存檔 0~29）。每 5 級一個突破，要技能書
 function skKey(i, H) { return 'k' + i + '_' + (H || V2.hero).id; }
 function skLv(i, H) { return mowRaw(skKey(i, H)); }
-function skX() { return 1 + .08 * skLv(V2.skCur || 0); } /* 目前正在放的那個技能的等級加成 */
-function skCdK(i, H) { return 1 - .015 * skLv(i, H); }
+/* v2.38：技能升級要明顯影響戰局。每級效果 +12%（以前 8%），每 5 級突破再 +20%、冷卻再 −4%、每下多砍 1 片刀。30 級效果約 5.7 倍（以前 3.3 倍） */
+function skBrk(l) { return Math.floor((l + 1) / 5); }
+function skXOf(l) { return 1 + .12 * l + .2 * skBrk(l); }
+function skX() { return skXOf(skLv(V2.skCur || 0)); } /* 目前正在放的那個技能的等級加成 */
+function skCdK(i, H) { const l = skLv(i, H); return Math.max(.45, 1 - .015 * l - .04 * skBrk(l)); }
 function skCdOf(i, H) { H = H || V2.hero; const base = i === 0 ? ((P && G.state !== 'title' && H === V2.hero && P.hornMax) || HORN_CD) : HSK[H.id].sk[i - 1].cd * heroCdK(H); return base * skCdK(i, H); }
 function skillK() { return (1 + .04 * mowRaw('h_' + V2.hero.id)) * skX(); } // 英雄每升 1 級，技能效果 +3%；技能自己每級再 +10%
 function skillHit(e, mul, col) { mul *= skillK(); const base = P.dmg * mul * (1 + .3 * (V2.seg || 0)), pct = e.boss ? .02 : e.mini ? .06 : e.elite || e.capt ? .12 : e.rank ? .5 : 1; /* v2.20：技能多了一個，對首領和精英的比例傷害下調 */ hitEnemy(e, Math.max(base, e.maxhp * pct * mul / 6), 'sk', col || '#ffe36a'); }
