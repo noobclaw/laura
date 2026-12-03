@@ -2,7 +2,7 @@
 v2.33: every Chinese UI string is first wrapped in __L(...) (tools/i18n_tx.js, needs the `acorn` npm package;
 set ACORN=/path/to/acorn if it is not resolvable) and the dictionaries in i18n/*.json are embedded.
 Usage: python3 build.py   (needs esbuild: set ESBUILD=/path/to/esbuild, default `npx esbuild`)"""
-import os, subprocess, sys, shlex, json, shutil
+import base64, os, subprocess, sys, shlex, json, shutil
 D = os.path.dirname(os.path.abspath(__file__))
 LEGACY = ['core.js', 'icons.js', 'odata.js', 'mb.js', 'wbmodels.js', 'models.js', 'lmmodels.js', 'osim.js', 'ometa.js', 'v2.js']
 ALIAS = {'three': 'three.module.js', 'postprocessing': 'postprocessing.js', 'quarks.core': 'quarks.core.js',
@@ -28,6 +28,9 @@ rt = 'const I18N = ' + json.dumps(I18N, ensure_ascii=False, separators=(',', ':'
 legacy = rt + '\n' + '\n'.join(open(os.path.join(T, f), encoding='utf-8').read() for f in LEGACY) + '\ntranslateDom();\n'
 bundle = open(os.path.join(D, 'build', 'bundle.js'), encoding='utf-8').read()
 shell = open(os.path.join(D, 'src', 'shell.html'), encoding='utf-8').read()
+with open(os.path.join(D, 'src', 'spin-mower-logo.svg'), 'rb') as logo:
+    logo_url = 'data:image/svg+xml;base64,' + base64.b64encode(logo.read()).decode('ascii')
+shell = shell.replace('__SPIN_MOWER_LOGO__', logo_url)
 out = shell.replace('/*__LEGACY__*/', legacy.replace('</script', '<\\/script')).replace('/*__BUNDLE__*/', bundle.replace('</script', '<\\/script'))
 open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(out)
 print('index.html', len(out), 'bytes')

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 364 50" width="364" height="50" role="img" aria-label="SPIN MOWER">
+  <defs>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop offset=".48" stop-color="#f5fdff"/>
+      <stop offset=".5" stop-color="#80defa"/>
+      <stop offset="1" stop-color="#4196ce"/>
+    </linearGradient>
+    <linearGradient id="red" x2="0" y2="1">
+      <stop offset=".48" stop-color="#ffb8a5"/>
+      <stop offset=".5" stop-color="#ff554a"/>
+      <stop offset="1" stop-color="#d7283d"/>
+    </linearGradient>
+  </defs>
+  <path d="M5 26 27 10l16 1-8 12-9 2-6 11-15 3Z" fill="url(#steel)" stroke="#10152d" stroke-width="5" stroke-linejoin="round"/>
+  <path d="m8 31 13-9m13 2 8-6" stroke="#b4f7ff" stroke-width="2" stroke-linecap="round"/>
+  <g transform="translate(7 4) skewX(-9)" fill-rule="evenodd" stroke="#10152d" stroke-width="5" stroke-linejoin="round" paint-order="stroke">
+    <g fill="url(#red)"><path transform="translate(49)" d="M24 5H7L2 10v10l5 5h10v4H2v8h20l5-5V22l-5-5H12v-4h12Z"/><path transform="translate(80)" d="M2 5h20l5 5v13l-5 5H12v9H2Zm10 8v7h6v-7Z"/><path transform="translate(111)" d="M2 5h10v32H2Z"/><path transform="translate(128)" d="M2 5h9l10 15V5h9v32h-9L11 22v15H2Z"/></g>
+    <g fill="url(#steel)"><path transform="translate(169)" d="M2 5h9l8 12 8-12h9v32H26V21l-7 10-7-10v16H2Z"/><path transform="translate(209)" d="M7 5h17l5 5v22l-5 5H7l-5-5V10Zm5 9v14h7V14Z"/><path transform="translate(243)" d="M2 5h9l3 19 5-15h7l5 15 3-19h9l-6 32h-9l-6-15-5 15H8Z"/><path transform="translate(291)" d="M2 5h24v8H12v4h12v8H12v4h14v8H2Z"/><path transform="translate(322)" d="M2 5h21l5 5v11l-5 4 8 12H20l-8-11v11H2Zm10 8v6h6v-6Z"/></g>
+  </g>
+  <path d="M52 45h92l12-2m14 2h158l14-3" fill="none" stroke="#5ee1ff" stroke-width="2" stroke-linecap="round"/>
+</svg>
