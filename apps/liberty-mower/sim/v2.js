@@ -10,7 +10,11 @@ const STAR_STAGE = [1, 3, 5], COV_COIN = 6; // 通過 1/3/5 關拿 1/2/3 星；�
 const V2 = { hs: 0, slow: 0, streak: 0, streakT: 0, tier: 0, maxStreak: 0, honks: 0, hornHit: 0, cov: new Uint8Array(COVN * COVN), covN: 0, seg: 0, mult: 1, home: false, hurtN: 0, noHurtT: 0, bestNoHurt: 0 };
 // ---------- 局外：玩家等級 + 零件箱（原版煉丹） ----------
 function meta() { if (!STORE.meta) { STORE.meta = { lv: 1, exp: 0, parts: [0, 0, 0, 0, 0, 0, 0], pq: [-1, -1, -1, -1, -1, -1, -1], opens: OMETA.startOpens, timer: 0, total: 0 }; } return STORE.meta; }
-function metaStats() { const m = meta(), L = OMETA.lv[m.lv], a = m.parts; return { maxHp: Math.ceil(L[0] + a[0]), damagePoint: Math.ceil(L[1] + a[1]), armor: a[2], moveSpeed: 300 + a[3] + 100, restoreLife: .01 * a[4], expBonus: 1 + 1e-4 * a[5], lucky: .1 * a[6] }; }
+// v2.26：原版帳號表到 60 級血量是 90 倍、傷害 90 倍，關卡怪只長到 3~5 倍，機器人第 2 天就打不死。
+// 改成：帳號每級 +2% 生命、+1.5% 傷害；零件按「同等級零件 / 同等級基礎值」換算成百分比，滿品質約 +25%（生命、傷害各自一格）。
+function partPct(a, i, lv) { const ref = OMETA.lv[Math.max(1, lv)][2 + i] || 1; return Math.max(0, a / ref); }
+function metaStats() { const m = meta(), lv = m.lv, a = m.parts, ph = partPct(a[0], 0, lv), pd = partPct(a[1], 1, lv);
+  return { maxHp: Math.ceil(100 * (1 + .02 * (lv - 1)) * (1 + .2 * Math.min(1.5, ph))), damagePoint: Math.ceil(20 * (1 + .015 * (lv - 1)) * (1 + .2 * Math.min(1.5, pd))), armor: Math.round(2 * Math.min(1.5, partPct(a[2], 2, lv)) + .1 * (lv - 1)), moveSpeed: 400 + Math.round(30 * Math.min(1.5, partPct(a[3], 3, lv))), restoreLife: .5 * Math.min(1.5, partPct(a[4], 4, lv)), expBonus: 1 + .1 * Math.min(1.5, partPct(a[5], 5, lv)), lucky: 2 * Math.min(1.5, partPct(a[6], 6, lv)) }; }
 function wpick(w) { let x = Math.floor(Math.random() * w.reduce((a, b) => a + b, 0)), n = 0; for (let i = 0; i < w.length; i++) { n += w[i]; if (x < n) return i; } return 0; }
 function openPart() { // 照原版 getAlchemyPulletType / getAlchemyQuality / getPulletInfoValue
   const m = meta(); if (m.opens <= 0) return null;
@@ -48,7 +52,7 @@ hitEnemy = function (e, p, src, col) { V2.src = src; const H = V2.hero; if (H &&
     if (n) { V2.shN = (V2.shN || 0) + n; e.shAcc = (e.shAcc || 0) + n; if (e.kn.length + (e.kres || 0) === 0) { e.es = 1; e.shd = 0; ftxt(e.x, e.y + 190, '破防！', '#ffe36a'); FXQ.push({ k: 'aggro', x: e.x, y: e.y }); if (!e.boss) { if (!(e.stun > 0)) e._spd = e.spd; e.spd = 0; e.stun = Math.max(e.stun || 0, .8); } } else if ((e.boss || e.mini) && !(e.shT > G.t)) { e.shT = G.t + .6; ftxt(e.x, e.y + 150, '−' + e.shAcc + ' 刀', '#9fe8ff'); e.shAcc = 0; } }
     return; } }
   _hitEnemy(e, p, src, col); };
-function SHIELD_K(e) { return e.boss ? .35 : e.mini || e.elite || e.capt ? .4 : .5; } // 整組刀能擋掉的傷害 = 最大生命的這個比例
+function SHIELD_K(e) { return e.boss ? .45 : e.elite ? .5 : e.mini || e.capt ? .4 : .5; } // 整組刀能擋掉的傷害 = 最大生命的這個比例
 enemyDeath = function (e) { _enemyDeath(e); popBlades(e); if (e.trait === 'pois') pool(e.x, e.y, 110, 3); else if (e.trait === 'boom') V2.slams.push({ x: e.x, y: e.y, t: .7, t0: .7, r: 170, dmg: 6 + (V2.seg || 0) }); if (e.boss) bossDead(e); else if (stageDef().mod === 'gold' && Math.random() < .07) dropItem(e.x, e.y, DT.Coin1);
   if (V2.src === 201 && W.knife && W.knife._v2) { V2.bladeKills++; if (V2.bladeKills % KILLS_PER_PICK === 0) temperGain(W.knife); } // 刀片（含燃燒、齒輪、大招）打倒的雜草也算磨刀
   if (e.elite && Math.random() < .25) { dropItem(e.x, e.y, DT.Weapon); if (e.et) PK[PK.length - 1].el = e.et.el; } /* 精英倒下 25% 掉一把刀，種類跟著牠 */
@@ -91,7 +95,7 @@ function v2Tick(dt, kills) { if (P && P.maxHp % 1) P.maxHp = Math.round(P.maxHp)
   for (const e of EN) if (e.stun > 0) { e.stun -= dt; if (e.kT > 0) { e.x += e.kvx * dt; e.y += e.kvy * dt; e.kT -= dt; } if (e.stun <= 0) e.spd = e._spd; }
   // 撤離點
   bossTick(dt);
-  if (V2.clearT > 0) { V2.clearT -= dt; if (V2.clearT <= 0) { V2.bossFix = Math.min(480, Math.round(bladeTotal() * 1.4)); V2.miniFix = Math.min(400, Math.round(bladeTotal() * .8)); if (V2.seg % 4 === 0) { V2.chapN++; V2.chapCoin = 300 * V2.chapN; P.coins += V2.chapCoin; } else V2.chapCoin = 0; V2.pathPend = true; if (!window.NORENDER) G.state = 'path'; questSet('stage', V2.seg); V2.mult += .5; V2.skDisc = true; V2.stageBank = Math.floor(P.coins * V2.mult); V2.stageRaw = P.coins; STORE.coins = (STORE.coins || 0) + V2.stageBank; V2.banked = (V2.banked || 0) + V2.stageBank; P.coins = 0; V2.stageKills = P.kills - (V2.kills0 || 0); V2.kills0 = P.kills; V2.stageTime = G.t - (V2.t0 || 0); V2.t0 = G.t; saveStore(); V2.covAll += coverage(); V2.cov.fill(0); V2.covN = 0; V2.miniDone = false; seedBubbles(18); FXQ.push({ k: 'newlawn' }); V2.stageUp = (V2.stageUp || 0) + 1; } } // 過關後直接進下一關，不再問要不要回家
+  if (V2.clearT > 0) { V2.clearT -= dt; if (V2.clearT <= 0) { if (V2.seg % 4 === 0) { V2.chapN++; V2.chapCoin = 300 * V2.chapN; P.coins += V2.chapCoin; } else V2.chapCoin = 0; V2.pathPend = true; if (!window.NORENDER) G.state = 'path'; questSet('stage', V2.seg); V2.mult += .5; V2.skDisc = true; V2.stageBank = Math.floor(P.coins * V2.mult); V2.stageRaw = P.coins; STORE.coins = (STORE.coins || 0) + V2.stageBank; V2.banked = (V2.banked || 0) + V2.stageBank; P.coins = 0; V2.stageKills = P.kills - (V2.kills0 || 0); V2.kills0 = P.kills; V2.stageTime = G.t - (V2.t0 || 0); V2.t0 = G.t; saveStore(); V2.covAll += coverage(); V2.cov.fill(0); V2.covN = 0; V2.miniDone = false; seedBubbles(18); FXQ.push({ k: 'newlawn' }); V2.stageUp = (V2.stageUp || 0) + 1; } } // 過關後直接進下一關，不再問要不要回家
 }
 function coverage() { return V2.covN / (COVN * COVN); }
 function honk() { V2.fxT = 1.5;
@@ -279,6 +283,9 @@ const _enemyDrop = enemyDrop;
 enemyDrop = function (x, y, drop, elite) { if (!elite) return _enemyDrop(x, y, drop, false); if (Math.random() < BOX_ELITE) dropItem(x, y, Math.random() < .25 ? DT.Box2 : DT.Box1); else { dropItem(x, y, DT.Coin3); dropItem(x + 70, y, DT.Gem3); } };
 gameWin = function () { }; // 不再是「撐到時間到」就贏，改成一關一關打首領
 const _spawnEnemy = spawnEnemy;
+const BOSS_HPK = 4.5, ELITE_HPK = 1.5; // v2.26 調參：首領、精英血量基準
+function runBoxes() { const s = V2.seg || 0; return 1 + 2 * s + 3 * Math.floor(s / 4); } // 每局 1 箱 + 每過一關 2 箱 + 每過一章 3 箱（結算時再乘獎勵倍率）
+function eliteBlades(s) { return Math.min(480, Math.round((s ? 12 + 22 * s : 12) * (1 + Math.random() * .3))); } // v2.26：精英刀數按關卡固定（第 2 關約 50~68、第 5 關約 150~200），比同關「正常成長」的你多 0~35%
 function eliteCap(s) { return (s < 2 ? 1 : s < 5 ? 2 : s < 10 ? 3 : 4) + (stageDef().mod === 'elite' ? 1 : 0); } // v2.22：同時存在的精英數量上限，按關卡慢慢加（1、1、2、2、2、3…），精英少而強
 function eliteAlive() { let n = 0; for (const o of EN) if (o.alive && o.elite) n++; return n; }
 spawnEnemy = function (D, lv) { if (D.elite && (Math.random() < .5 || eliteAlive() >= eliteCap(V2.seg || 0))) return; const n = EN.length; _spawnEnemy(D, lv); if (EN.length <= n) return; const e = EN[EN.length - 1], s = V2.seg || 0;
@@ -292,7 +299,7 @@ spawnEnemy = function (D, lv) { if (D.elite && (Math.random() < .5 || eliteAlive
       else if (x < Math.min(.05, (.02 + .003 * s) * am)) { e.rank = 2; e.maxhp = e.hp = Math.round(e.maxhp * 2.5); e.r *= 1.2; e.dmg += 1; giveBlades(e, 8, Math.max(2 + 3 * s, rivalN(.2, .4) - 8), 'bone', e.r + 66, 90); }
       else if (x < Math.min(.10, (.05 + .005 * s) * am)) { e.rank = 1; giveBlades(e, (s ? 5 : 3) + Math.floor(Math.random() * 4), s, 'rust', e.r + 62, 80); } } } // 小兵的刀品質最低，用數量補
   if (!e.elite && !e.rank && s >= 1) { const x = Math.random(); if (x < .04) e.trait = 'pois'; else if (x < .08) e.trait = 'boom'; else if (x < .13) { e.trait = 'fast'; e.spd *= 1.7; e.maxhp = e.hp = Math.ceil(e.maxhp * .6); } }
-  if (e.elite) { e.et = ETYPE[D.prefab] || ETYPE[101]; e.kb = BKEY[Math.max(1, Math.min(6, baseTier() + (s >= 3 || Math.random() < .4 ? 1 : 0)))]; { const k = 1.8 * (s >= 3 ? 1 + .1 * (s - 2) : 1); e.maxhp = e.hp = Math.round(e.maxhp * k); e.dmg = Math.round(e.dmg * 1.4 * (s >= 3 ? 1 + .06 * (s - 2) : 1)); e.r *= 1.15; } /* v2.20：精英從第 1 關就加強：血 ×1.4、傷害 ×1.25、刀更多更長、半血暴怒 */ /* 第 4 關起精英再加血加傷害，刀數追到你的 85%~130% */ { const tot = Math.min(480, Math.max(s ? 14 + 8 * s : 8, Math.round(bladeTotal() * (s >= 3 ? 1.3 + Math.random() * .6 : s ? 1 + Math.random() * .4 : .7 + Math.random() * .3)))); giveBlades(e, s ? 10 : 6, Math.max(3 * s, tot - (s ? 10 : 6)), e.kb, OCOL.eknife.off * 1.2, OCOL.eknife.len * 1.55); } const ex = 0; for (let i = 0; i < ex; i++) e.kn.push({ a: 0, uid: G.uid++, inP: false }); e.kn.forEach((q, i) => { q.a = i * 360 / e.kn.length; }); e.skT = 2.5 + Math.random() * 2; e._kn = e.kn.length + e.kres; } };
+  if (e.elite) { e.et = ETYPE[D.prefab] || ETYPE[101]; e.kb = BKEY[Math.max(1, Math.min(6, baseTier() + (s >= 3 || Math.random() < .4 ? 1 : 0)))]; { const k = ELITE_HPK * (1 + .3 * s + .04 * s * s); /* v2.26：精英血量按關卡加快成長，後面不再越打越快 */ e.maxhp = e.hp = Math.round(e.maxhp * k); e.dmg = Math.round(e.dmg * 1.4 * (s >= 3 ? 1 + .06 * (s - 2) : 1)); e.r *= 1.15; } /* v2.20：精英從第 1 關就加強：血 ×1.4、傷害 ×1.25、刀更多更長、半血暴怒 */ /* 第 4 關起精英再加血加傷害，刀數追到你的 85%~130% */ { const tot = eliteBlades(s); giveBlades(e, s ? 10 : 6, Math.max(3 * s, tot - (s ? 10 : 6)), e.kb, OCOL.eknife.off * 1.2, OCOL.eknife.len * 1.55); } const ex = 0; for (let i = 0; i < ex; i++) e.kn.push({ a: 0, uid: G.uid++, inP: false }); e.kn.forEach((q, i) => { q.a = i * 360 / e.kn.length; }); e.skT = 2.5 + Math.random() * 2; e._kn = e.kn.length + e.kres; } };
 function mkEnemy(D, x, y, lv) { const e = { uid: G.uid++, D, x, y, r: enemyRadius(D), maxhp: D.hp + lv * D.hpR, spd: D.spd, dmg: D.dmg, elite: D.elite, alive: true, atkT: 0, flash: 0, sq: 0, face: 0, t: Math.random() * 9, es: 0, kn: [], ka: 0, kin: new Set() }; e.hp = e.maxhp; ENEMY_COUNT++; EN.push(e); return e; }
 function shotRing(x, y, n, spd, dmg, off) { for (let i = 0; i < n; i++) { const a = i / n * TAU + (off || 0); V2.shots.push({ x, y, dx: Math.cos(a) * spd, dy: Math.sin(a) * spd, t: 4, dmg }); } }
 function stageNo() { return V2.seg + 1; }
@@ -379,8 +386,8 @@ function miniOf() { return MINI[(V2.seg || 0) % MINI.length]; }
 const BKEY = ['rust', 'bone', 'thorn', 'ember', 'ice', 'venom', 'obs'];
 function rivalN() { return 0; } /* v2.11 起不用：敵人刀數每關固定 */
 function chapEnd(s) { return s % 4 === 3; } // 每章第 4 關是章末首領
-function bossTotal(s) { const B = BOSS[s % BOSS.length], base = Math.min(480, Math.round((s ? 30 + 22 * s : 16) * ((B.ty || 0) === 0 ? 1.4 : 1) * (chapEnd(s) ? 1.3 : 1))); return s === (V2.seg || 0) && V2.bossFix ? Math.max(base, V2.bossFix) : base; }
-function miniTotal(s) { const base = s ? 16 + 9 * s : 8; return s === (V2.seg || 0) && V2.miniFix ? Math.max(base, V2.miniFix) : base; }
+function bossTotal(s) { const B = BOSS[s % BOSS.length], base = Math.min(480, Math.round((s ? 20 + 28 * s : 18) * ((B.ty || 0) === 0 ? 1.2 : 1) * (chapEnd(s) ? 1.3 : 1))); return s === (V2.seg || 0) && V2.bossFix ? Math.max(base, V2.bossFix) : base; }
+function miniTotal(s) { const base = s ? 12 + 22 * s : 10; return s === (V2.seg || 0) && V2.miniFix ? Math.max(base, V2.miniFix) : base; }
 function chapterNo() { return Math.floor(((V2.seg || 0) % STAGE.length) / 4) + 1; }
 function giveBlades(e, n, res, kb, off, len) { const tot0 = n + res; n = Math.min(16, Math.max(n, Math.round(4 + tot0 / 14))); res = Math.max(0, tot0 - n); e.kn.length = 0; for (let i = 0; i < n; i++) e.kn.push({ a: i * 360 / n, uid: G.uid++, inP: false }); e.kres = res; e.kb = kb; e.koff = off; e.klen = len; e._kn = n + res; }
 function miniSpawn() { const M = miniOf(), s = V2.seg || 0, a = Math.random() * TAU, k = Math.pow(Math.max(1, P.dmg / 20), .6) * (1 + .2 * s);
@@ -389,7 +396,7 @@ function miniSpawn() { const M = miniOf(), s = V2.seg || 0, a = Math.random() * 
 function bossSpawn(B) {
   for (const q of EN) if (q.alive && !q.elite && q.vis) { q.alive = false; q.dvx = q.dvy = 0; q.dt = 0; q.flash = 1; DY.push(q); }
   const A = V2.altar; V2.arena = { x: A.x, y: A.y, up: 0 }; V2.altar = null;
-  const loop = Math.floor(V2.seg / BOSS.length), sg = V2.seg, k = Math.pow(Math.max(1, P.dmg / 20), .6) * (1 + 1.5 * loop) * (1 + .35 * sg + .03 * sg * sg) * bankMul();
+  const loop = Math.floor(V2.seg / BOSS.length), sg = V2.seg, k = BOSS_HPK * (1 + 1.5 * loop) * (1 + .35 * sg + .03 * sg * sg) * (chapEnd(sg) ? 1.3 : 1); // v2.26：首領血量只看關卡，不再跟著你的傷害和刀數長（以前你升級牠也升級）
   const D = { id: 900, prefab: B.prefab, spd: B.spd, hp: Math.round(B.hp * k), hpR: 0, dmg: Math.round(B.dmg * (sg ? 1 + .15 * sg : .6)) + loop * 8, elite: false, drop: [], bullets: 0, rot: 180, cd: 3 };
   const e = mkEnemy(D, A.x, A.y, 0);
   Object.assign(e, { boss: true, BD: B, r: 150, vs: B.sc, bmesh: B.mesh, btint: null, ch: 0, chT: 0, skT: 2, skI: 0, r2: 0, batk: 0, b0: 0 });
@@ -466,7 +473,7 @@ function menuBuy(i) { const it = MENU[i]; if (!P || P.coins < it.price) return f
 function guideData() {
   const T = bladeTier(), lv = skillLv(201), nextBy = T >= BLADE_TIER.length - 1 ? '' : lv < 5 ? `升級時選「割草刀片」（現在 ${lv} 級）` + (V2.temper < 10 ? `，或再撿 ${Math.max(0, temperNeed() * (3 - V2.temper % 3) - V2.pickN)} 把掉落的刀` : '') : V2.temper < 10 ? `和精英對砍，撿 ${temperNeed() - V2.pickN} 把掉落的刀淬鍊` : '';
   const X = BLADE_X[T], NX = BLADE_X[T + 1];
-  return { T, name: BLADE_TIER[T][0], dur: X.dur, gear: X.gear, ult: X.ult, nx: NX, kills: V2.bladeKills % KILLS_PER_PICK, has: BLADE_TIER.slice(1, T + 1).map(b => b[3]),
+  return { T, name: BLADE_TIER[T][0], dur: X.dur, gear: X.gear, ult: X.ult, nx: NX, next: BLADE_TIER[T + 1] || null, nextBy: (nextBy ? nextBy + '；' : '') + '過關後也可以花金幣鍛造' + (tierCap() <= T ? `（這一關最高到 ${tierCap() + 1} 階，每 3 關開放一階）` : ''), kills: V2.bladeKills % KILLS_PER_PICK, has: BLADE_TIER.slice(1, T + 1).map(b => b[3]),
     evo: Object.keys(EVO).map(id => { id = +id; const E = EVO[id]; return { w: OSK[id].n, p: OSK[E.pas].n, n: E.n, d: E.d, lv: skillLv(id), hasW: P.sk.has(id), hasP: P.sk.has(E.pas), done: P.evo.has(id) }; }) };
 }
 
@@ -503,7 +510,7 @@ function heroK(H) { const hl = mowLv('h_' + H.id), k = HSTAT[H.id] || [1, 1, 1];
 function baseStats() { const st = metaStats(); return { hp: st.maxHp * (1 + .06 * mowLv('tank')), dmg: st.damagePoint * (1 + .04 * mowLv('eng')), spd: st.moveSpeed, armor: st.armor + mowLv('armor') }; }
 // v2.22 戰力：把英雄等級、裝備（零件）、割草機升級、技能等級折成一個數字，和每一關的「推薦戰力」比，讓玩家知道該去升級什麼
 function heroPower(i) { const H = HERO[i], S = heroStats(i); let sk = 0; for (let k = 0; k < 4; k++) sk += skLv(k, H); return Math.round(S.hp + S.dmg * 10 + S.armor * 15 + sk * 18 + mowRaw('edge') * 40 + mowRaw('rack') * 25 + mowRaw('deck') * 25 + mowRaw('blink') * 15); }
-function stagePower(s) { return Math.round(300 * Math.pow(1 + .22 * s + .012 * s * s, .75) / 10) * 10; } // 跟怪物血量曲線同一條式子，開 0.75 次方（局內成長會補一部分）
+function stagePower(s) { return Math.round((700 + 150 * s + 8 * s * s) / 10) * 10; } // v2.26：用機器人實測校準 —— 戰力到這個數，大約一半的局能打過這一關 // 跟怪物血量曲線同一條式子，開 0.75 次方（局內成長會補一部分）
 function myPower() { return heroPower(HERO.indexOf(typeof G !== 'undefined' && G.state !== 'title' && V2.hero ? V2.hero : hero())); }
 function heroStats(i, dl, dk) { const k0 = STORE.mow || {}, H = HERO[i]; let r; if (dk) { const o = k0[dk] || 0; STORE.mow = Object.assign({}, k0, { [dk]: o + dl }); } const B = baseStats(), k = heroK(H); r = { hp: Math.ceil(Math.ceil(B.hp) * k[0]), dmg: Math.ceil(Math.ceil(B.dmg) * k[1]), spd: Math.round(B.spd * k[2]), armor: B.armor }; STORE.mow = k0; return r; } // dk、dl：假設某項升級多 dl 級時的數值（給「升級前 → 升級後」用）
 // 過關畫面裡升級之後，把新的數值套回這一局（生命上限變多時，多出來的直接補上）
