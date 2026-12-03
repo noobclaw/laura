@@ -467,9 +467,9 @@ function drawWeapons0(t, DIMT) {
   const px = P.x * U, py = P.y * U, K = W.knife;
   if (K) for (const k of K.arr) {
     const a = k.a * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
-    const TR = bladeTier(), BTm = myBt(), EL = BTm.f < 4 ? BFAM[BTm.f].t.map(v => v * (.7 + .15 * BTm.g)) : null, bt = EL || BLADE_TIER[TR][1], BLn = TR === 19 ? 172 : TR === 0 ? 108 : 146;
+    const TR = bladeTier(), BTm = myBt(), EL = null, bt = BLADE_TIER[TR][1], BLn = TR === 19 ? 172 : TR === 0 ? 108 : 146;
     if (k.flash > 0) k.flash -= .016;
-    MD[BTm.f < 4 ? 'bf' + BTm.f + BTm.g : 'blade' + TR].add(px, 15, -py, a, 1.12, k.flash > 0 ? .3 : 0, 1, 1.5, 1, 0, 0, BTm.f < 4 ? null : DIMT); /* v2.38：四系刀用自己的模型，鋼系用 7 階刀 */
+    MD['blade' + TR].add(px, 15, -py, a, 1.12, k.flash > 0 ? .3 : 0, 1, 1.5, 1, 0, 0, DIMT); /* v2.38：附魔不改刀的樣子，只在頭上顯示附魔和秒數 */
     if (bt) { const mx = Math.max(bt[0], bt[1], bt[2]), sk = Math.min(1, 5 / K.arr.length) * (TR >= 3 ? 1.1 : .75); SWOOSH.flat(px, 17, -py, BLn * 2.25, a + SWA, (bt[0] / mx) ** 2.4 * sk, (bt[1] / mx) ** 2.4 * sk, (bt[2] / mx) ** 2.4 * sk); }
     if (!LITE()) { const rr = 50 + Math.random() * (BLn - 50), bx = px + ca * rr, bz = -(py + sa * rr), tx = px + ca * BLn, tz = -(py + sa * BLn);
       if (TR === 1) burst(PSY.trail, tx, 17, tz, 1, [.3, .6, 1]);
