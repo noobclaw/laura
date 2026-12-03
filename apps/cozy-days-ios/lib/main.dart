@@ -20,7 +20,7 @@ const Set<String> _productIds = {'cozy.toolbox.welcome', 'cozy.toolbox.helpers',
 const String _appStoreId = '6840346021';
 // TapTap international Android build (taptap.io): flutter build apk --dart-define=COZY_STORE=tapio
 // --dart-define=TAPIO_CLIENT_ID=... --dart-define=TAPIO_CLIENT_TOKEN=... (CI, .github/workflows/build-cozy-tapio.yml).
-// Purchases then go through TapTap Payments (android/app/src/tapio/.../TapIapBridge.kt) instead of the platform store.
+// Purchases then go through TapTap Payments (android/app/src/tapio/java/.../TapIapBridge.java) instead of the platform store.
 const String _store = String.fromEnvironment('COZY_STORE');
 const String _tapClientId = String.fromEnvironment('TAPIO_CLIENT_ID');
 const String _tapClientToken = String.fromEnvironment('TAPIO_CLIENT_TOKEN');
