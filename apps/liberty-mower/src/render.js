@@ -128,7 +128,7 @@ for (const k in WB) MBS[k] = WB[k];
 for (const k in MODELS) MBS['m_' + k] = MODELS[k];
 const MD = {};
 function im(key, cap, o) { const f = MBS[key]; MD[key] = new IM(f(), cap, o); return MD[key]; }
-im('m_dad', 2, { outline: .9 }); im('m_santa', 2, { outline: .9 }); im('m_baby', 2, { outline: .9 }); im('m_earl', 2, { outline: .9 }); im('m_barb', 2, { outline: .9 }); im('crown', 2, { outline: .5 }); for (let i = 0; i < 8; i++) im('b' + i, 2, { outline: .9 });
+im('m_dad', 2, { outline: .9 }); for (const k of ['dad', 'santa', 'baby', 'earl', 'barb']) im('m_r_' + k, 2, { outline: .9 }); for (const k of CAR_IDS) im('m_car_' + k, 2, { outline: .9 }); im('m_santa', 2, { outline: .9 }); im('m_baby', 2, { outline: .9 }); im('m_earl', 2, { outline: .9 }); im('m_barb', 2, { outline: .9 }); im('crown', 2, { outline: .5 }); for (let i = 0; i < 8; i++) im('b' + i, 2, { outline: .9 });
 for (const k of ['m_weed', 'm_puff', 'm_gnome', 'm_trap', 'thorn', 'spitter']) im(k, 460, { outline: .75 });
 im('blade', 32, { outline: .4 }); for (let i = 0; i < 7; i++) im('blade' + i, 400, { outline: i === 6 ? .25 : .4 }); im('gear', 10, { outline: .4 }); im('eblade', 300, { outline: .35 }); for (let i = 0; i < 6; i++) im('eb' + i, 220, { outline: .4 }); im('club', 12, { outline: .45 }); im('eagle', 6, { outline: .5 });
 for (const k of ['gemB', 'gemG', 'gemR', 'star', 'magnet', 'nuke', 'turkey', 'bladeDrop', 'coin']) im(k, k.startsWith('gem') ? 700 : 80, { outline: .35, shadow: false });
@@ -447,7 +447,7 @@ function drawPlayer(t) {
   const eng = Math.sin(t * 46) * .7 + (P.moving ? Math.sin(t * 23) * .5 : 0);
   if (P.moving && !dead && !LITE() && Math.random() < .22) burst(PSY.smoke, x - Math.cos(P.face) * 34, 16, -(y - Math.sin(P.face) * 34), 1, [.55, .56, .6]);
   const HR = V2.hero || HERO[0]; if (HR.id === 'santa' && !LITE() && Math.random() < .5) burst(PSY.coin, x + rnd(-40, 40), 60 + Math.random() * 40, -y + rnd(-40, 40), 1, [1, 1, 1]);
-  MD[HR.mesh].add(x, bob + eng, -y, P.face, HR.sc * .8, blink, 1 + hk * .28, 1 - hk * .22, 1 + hk * .28, dead ? 1.2 : drawPlayer.roll, 0, PAINT[STORE.paint || 0][1]);
+  { const car = carId(); if (car !== 'mower' && MD['m_car_' + car]) { MD['m_car_' + car].add(x, bob + eng, -y, P.face, HR.sc * .8, blink, 1 + hk * .28, 1 - hk * .22, 1 + hk * .28, dead ? 1.2 : drawPlayer.roll, 0, null); MD['m_r_' + HR.mesh.slice(2)].add(x, bob + eng, -y, P.face, HR.sc * .8, blink, 1 + hk * .28, 1 - hk * .22, 1 + hk * .28, dead ? 1.2 : drawPlayer.roll, 0, null); } else MD[HR.mesh].add(x, bob + eng, -y, P.face, HR.sc * .8, blink, 1 + hk * .28, 1 - hk * .22, 1 + hk * .28, dead ? 1.2 : drawPlayer.roll, 0, PAINT[STORE.paint || 0][1]); }
   if (P.hornCd <= 0 && G.state === 'play') HALO.flat(x, 1.2, -y, 150, t * 1.5, .5, .4, .1);
   LT(x + Math.cos(P.face) * 90, y + Math.sin(P.face) * 90, 34, 420, 0xfff1d6, 2.4);
   if (MAGNET_T > 0) HALO.flat(x, 2, -y, 260, t * 2, .12, .22, .45);

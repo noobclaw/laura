@@ -55,14 +55,13 @@ RUN = r"""
 SPEND = r"""
 () => {
   // 每枚金幣換最多戰力；英雄（目前用的）、割草機 7 項、目前英雄的 4 個技能
-  const H = hero(), keys = ['h_' + H.id, ...MOW_KEYS, ...[0, 1, 2, 3].map(i => skKey(i, H))]; const bought = [];
+  const H = hero(), keys = ['h_' + H.id, 'forge', ...MOW_KEYS, ...[0, 1, 2, 3].map(i => skKey(i, H))]; const bought = [];
   for (let guard = 0; guard < 200; guard++) {
     const p0 = myPower(); let best = null, bv = 0;
-    for (const k of keys) { if (mowRaw(k) >= mowMax(k)) continue; const c = mowCost(k); if (c > STORE.coins) continue;
+    for (const k of keys) { if (!upOk(k)) continue; const c = mowCost(k);
       STORE.mow = STORE.mow || {}; STORE.mow[k] = mowRaw(k) + 1; const d = myPower() - p0; STORE.mow[k]--; const v = (d + 1) / c; if (v > bv) { bv = v; best = k; } }
     if (!best) break; if (/^k\d_/.test(best)) skBuy(best); else mowBuy(best); bought.push(best);
   }
-  while (bookN() > 0) { const k = [0, 1, 2, 3].map(i => skKey(i, H)).filter(k => mowRaw(k) < 5).sort((a, b) => mowRaw(a) - mowRaw(b))[0]; if (!k) break; skBuy(k, true); bought.push('book'); }
   return { pow: myPower(), coins: STORE.coins, lv: meta().lv, bought: bought.length, mow: JSON.stringify(STORE.mow || {}) };
 }
 """
@@ -71,6 +70,7 @@ PAYJS = {
   'starter': "()=>{ give({cards:5, items:{leg:3,mag:3,shd:3,bomb:3}, coins:30000}); }",
   'books10': "()=>{ STORE.books=(STORE.books||0)+10; saveStore(); }",
   'books3': "()=>{ STORE.books=(STORE.books||0)+3; saveStore(); }",
+  'xbooks20': "()=>{ STORE.xbooks=(STORE.xbooks||0)+20; saveStore(); }",
   'revive20': "()=>{ STORE.cards=(STORE.cards||0)+20; saveStore(); }",
   'hero_baby': "()=>{ STORE.own=[...(STORE.own||[]),'baby']; STORE.heroId='baby'; saveStore(); }",
   'hero_santa': "()=>{ STORE.own=[...(STORE.own||[]),'santa']; STORE.heroId='santa'; saveStore(); }",
@@ -94,7 +94,7 @@ async def main():
                 res = await pg.evaluate(RUN, 1200)
                 runs.append(res)
                 print(res['end'], f"d{d} r{r+1} cleared {res['cleared']} t {res['t']} +{res['coins']} cards {res['cards']} ({time.time()-t0:.0f}s)", flush=True)
-            sp = await pg.evaluate(SPEND)
+            sp = await pg.evaluate(SPEND) if TAG.find('noup') < 0 else await pg.evaluate("()=>({pow: myPower(), coins: STORE.coins, lv: meta().lv, bought: 0, mow: JSON.stringify(STORE.mow || {})})")
             days.append({'day': d, 'runs': runs, 'after': sp})
             print(f"  day {d} spend -> {sp}", flush=True)
             json.dump(days, open(f'/home/claude/lm4/qa/f2p_{TAG}.json', 'w'), ensure_ascii=False)

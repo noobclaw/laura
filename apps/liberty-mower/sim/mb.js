@@ -28,6 +28,8 @@ const M4 = {
 // ---------------- mesh builder ----------------
 class MB {
   constructor() { this.p = []; this.n = []; this.c = []; this.m = []; this.pt = []; this.pat = 0; this.idx = []; this.T = M4.id(); this.st = []; this.col = [1, 1, 1]; this.em = 0; this.gloss = .25; this.rim = 1; }
+  // v2.31：只留下「不是車」的部分（英雄本人），並平移到別的車的座位上
+  riderOnly(dx, dy) { const o = new MB(), V = this.vf || [], map = new Map(); for (let i = 0; i < this.idx.length; i += 3) { const a = this.idx[i], b = this.idx[i + 1], c = this.idx[i + 2]; if (V[a] || V[b] || V[c]) continue; for (const v of [a, b, c]) { if (!map.has(v)) { map.set(v, o.p.length / 3); o.p.push(this.p[v * 3] + dx, this.p[v * 3 + 1] + dy, this.p[v * 3 + 2]); o.n.push(this.n[v * 3], this.n[v * 3 + 1], this.n[v * 3 + 2]); o.c.push(this.c[v * 4], this.c[v * 4 + 1], this.c[v * 4 + 2], this.c[v * 4 + 3]); o.m.push(this.m[v * 2], this.m[v * 2 + 1]); o.pt.push(this.pt[v]); } o.idx.push(map.get(v)); } } return o; }
   push() { this.st.push(this.T); return this; }
   pop() { this.T = this.st.pop(); return this; }
   apply(m) { this.T = M4.mul(this.T, m); return this; }
@@ -42,7 +44,7 @@ class MB {
     this.p.push(T[0] * x + T[4] * y + T[8] * z + T[12], T[1] * x + T[5] * y + T[9] * z + T[13], T[2] * x + T[6] * y + T[10] * z + T[14]);
     let a = N[0] * nx + N[1] * ny + N[2] * nz, b = N[3] * nx + N[4] * ny + N[5] * nz, c = N[6] * nx + N[7] * ny + N[8] * nz; const l = Math.hypot(a, b, c) || 1;
     this.n.push(a / l, b / l, c / l);
-    const cc = col || this.col; this.c.push(cc[0], cc[1], cc[2], this.em); this.m.push(this.gloss, this.rim); this.pt.push(this.pat);
+    const cc = col || this.col; this.c.push(cc[0], cc[1], cc[2], this.em); this.m.push(this.gloss, this.rim); this.pt.push(this.pat); (this.vf || (this.vf = [])).push(this.veh ? 1 : 0);
   }
   _grid(base, rows, cols, flip) { for (let r = 0; r < rows - 1; r++) for (let q = 0; q < cols - 1; q++) { const a = base + r * cols + q, b = a + 1, c = a + cols, d = c + 1; if (flip) this.idx.push(a, b, c, b, d, c); else this.idx.push(a, c, b, b, c, d); } }
   // rounded box via Minkowski sum (exact flat faces + rounded edges)
