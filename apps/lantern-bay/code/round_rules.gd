@@ -92,6 +92,33 @@ func step_back() -> bool:
 	restore(rewind.pop_back())
 	return true
 
+## TapTap rewarded video (2026-12): after a loss, put up to count already-played cards
+## (never the current top card) back into the empty draw pile. The 52-card set is unchanged.
+## Cards that fit an open card come first. Undo history is cleared: play continues from here.
+func recycle(count: int) -> int:
+	if outcome != -1 or surface.size() < 2 or count <= 0:
+		return 0
+	var open_cards: Array = []
+	for slot in origin.field.size():
+		if exposed(slot): open_cards.append(int(origin.field[slot]))
+	var helpful: Array = []
+	var rest: Array = []
+	for i in range(surface.size() - 2, -1, -1):
+		var card: int = int(surface[i])
+		var fits: bool = false
+		for other in open_cards:
+			if neighboring(card, other): fits = true
+		if fits: helpful.append(card)
+		else: rest.append(card)
+	var picked: Array = (helpful + rest).slice(0, mini(count, surface.size() - 1))
+	for card in picked:
+		surface.erase(card)
+	reserve = picked + reserve
+	outcome = 0
+	run = 0
+	rewind.clear()
+	return picked.size()
+
 func retry() -> void:
 	begin(origin, geometry)
 

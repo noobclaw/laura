@@ -139,7 +139,11 @@
     "form0": "三峰",
     "form1": "菱镜",
     "form2": "山谷",
-    "form3": "剧场"
+    "form3": "剧场",
+    "ad_more": "看视频，再拿%d张牌",
+    "ad_granted": "已放回%d张牌，从这里继续",
+    "ad_closed": "视频没看完，这次没有加牌",
+    "ad_unavailable": "暂时没有视频，请稍后再试"
   },
   "zh_TW": {
     "title": "燈灣接龍",
@@ -281,7 +285,11 @@
     "form0": "三峰",
     "form1": "菱鏡",
     "form2": "山谷",
-    "form3": "劇場"
+    "form3": "劇場",
+    "ad_more": "看影片，再拿%d張牌",
+    "ad_granted": "已放回%d張牌，從這裡繼續",
+    "ad_closed": "影片沒看完，這次沒有加牌",
+    "ad_unavailable": "暫時沒有影片，請稍後再試"
   },
   "en": {
     "title": "LANTERN BAY",
@@ -423,7 +431,11 @@
     "form0": "Three peaks",
     "form1": "Diamonds",
     "form2": "Valley",
-    "form3": "Theatre"
+    "form3": "Theatre",
+    "ad_more": "Watch a video: %d more cards",
+    "ad_granted": "%d cards are back in the deck. Play on!",
+    "ad_closed": "The video was closed early, so no cards were added.",
+    "ad_unavailable": "No video right now. Please try again later."
   },
   "ja": {
     "title": "ランタンベイ",
@@ -565,7 +577,11 @@
     "form0": "三つの山",
     "form1": "ダイヤモンド",
     "form2": "谷",
-    "form3": "劇場"
+    "form3": "劇場",
+    "ad_more": "動画を見て%d枚追加",
+    "ad_granted": "%d枚を山札に戻しました",
+    "ad_closed": "動画が途中で閉じられたため、追加はありません",
+    "ad_unavailable": "今は動画がありません。後でもう一度お試しください"
   },
   "ko": {
     "title": "랜턴 베이",
@@ -707,7 +723,11 @@
     "form0": "세 봉우리",
     "form1": "다이아몬드",
     "form2": "계곡",
-    "form3": "극장"
+    "form3": "극장",
+    "ad_more": "영상 보고 카드 %d장 더",
+    "ad_granted": "카드 %d장을 덱에 돌려놓았어요",
+    "ad_closed": "영상을 끝까지 보지 않아 카드가 추가되지 않았어요",
+    "ad_unavailable": "지금은 영상이 없어요. 잠시 후 다시 시도하세요"
   },
   "de": {
     "title": "LANTERN BAY",
@@ -849,7 +869,11 @@
     "form0": "Drei Gipfel",
     "form1": "Diamanten",
     "form2": "Tal",
-    "form3": "Theater"
+    "form3": "Theater",
+    "ad_more": "Video ansehen: %d Karten mehr",
+    "ad_granted": "%d Karten sind zurück im Stapel",
+    "ad_closed": "Video vorzeitig beendet, keine Karten hinzugefügt",
+    "ad_unavailable": "Gerade kein Video verfügbar. Bitte später erneut versuchen"
   },
   "fr": {
     "title": "LANTERN BAY",
@@ -991,7 +1015,11 @@
     "form0": "Trois sommets",
     "form1": "Diamants",
     "form2": "Vallée",
-    "form3": "Théâtre"
+    "form3": "Théâtre",
+    "ad_more": "Vidéo : %d cartes de plus",
+    "ad_granted": "%d cartes reviennent dans la pioche",
+    "ad_closed": "Vidéo interrompue, aucune carte ajoutée",
+    "ad_unavailable": "Aucune vidéo pour le moment. Réessayez plus tard"
   },
   "es": {
     "title": "LANTERN BAY",
@@ -1133,7 +1161,11 @@
     "form0": "Tres picos",
     "form1": "Diamantes",
     "form2": "Valle",
-    "form3": "Teatro"
+    "form3": "Teatro",
+    "ad_more": "Ver vídeo: %d cartas más",
+    "ad_granted": "%d cartas vuelven al mazo",
+    "ad_closed": "El vídeo se cerró antes, no se añadieron cartas",
+    "ad_unavailable": "No hay vídeo ahora. Inténtalo más tarde"
   },
   "it": {
     "title": "LANTERN BAY",
@@ -1275,7 +1307,11 @@
     "form0": "Tre picchi",
     "form1": "Diamanti",
     "form2": "Valle",
-    "form3": "Teatro"
+    "form3": "Teatro",
+    "ad_more": "Guarda un video: %d carte in più",
+    "ad_granted": "%d carte tornano nel mazzo",
+    "ad_closed": "Video chiuso prima, nessuna carta aggiunta",
+    "ad_unavailable": "Nessun video ora. Riprova più tardi"
   },
   "pt_BR": {
     "title": "LANTERN BAY",
@@ -1417,6 +1453,10 @@
     "form0": "Três picos",
     "form1": "Diamantes",
     "form2": "Vale",
-    "form3": "Teatro"
+    "form3": "Teatro",
+    "ad_more": "Assista a um vídeo: mais %d cartas",
+    "ad_granted": "%d cartas voltaram ao monte",
+    "ad_closed": "O vídeo foi fechado antes, nenhuma carta adicionada",
+    "ad_unavailable": "Nenhum vídeo agora. Tente mais tarde"
   }
 }

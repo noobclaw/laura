@@ -28,6 +28,7 @@ var restore_label: Label
 var best: Dictionary
 var resume_stage: int = 0
 var mid_round: bool = false
+var shop_enabled: bool = true
 var scene: TextureRect
 var controls: Dictionary = {}
 var particles: Array = []
@@ -45,7 +46,7 @@ func _ready() -> void:
 	size = Vector2(720, tall)
 	scene = _scene(GARDEN if mode in ["collection","shop"] else SCENES[state.built])
 	if mode == "collection": _collection()
-	elif mode == "shop": _shop()
+	elif mode == "shop" and shop_enabled: _shop()
 	else: _home()
 	fx = Control.new()
 	fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -151,9 +152,13 @@ func _home() -> void:
 	elif state.next_stage(best) < 10: caption=s("play_stop") % state.ordinal(state.next_stage(best))
 	else: caption=s("sail_on")
 	button("play",caption,Rect2(133,y(1062),454,84),func(): play_requested.emit(),true).grab_focus()
-	button("voyage",s("back"),Rect2(24,y(1154),212,84),func(): voyage_requested.emit())
-	button("looks",s("looks"),Rect2(254,y(1154),212,84),func(): collection_requested.emit())
-	button("shop",s("shop"),Rect2(484,y(1154),212,84),func(): shop_requested.emit())
+	if shop_enabled:
+		button("voyage",s("back"),Rect2(24,y(1154),212,84),func(): voyage_requested.emit())
+		button("looks",s("looks"),Rect2(254,y(1154),212,84),func(): collection_requested.emit())
+		button("shop",s("shop"),Rect2(484,y(1154),212,84),func(): shop_requested.emit())
+	else:
+		button("voyage",s("back"),Rect2(24,y(1154),328,84),func(): voyage_requested.emit())
+		button("looks",s("looks"),Rect2(368,y(1154),328,84),func(): collection_requested.emit())
 	label(s("star_rule"),Rect2(40,y(1240),640,38),18)
 
 func _site_info(index: int) -> void:
@@ -184,8 +189,11 @@ func _collection() -> void:
 	plate(Rect2(28,y(1020),664,168))
 	label(s("collection_desc"),Rect2(55,y(1030),610,55),21)
 	button("appearance",s("use_compass") if shell_selected else s("use_shell"),Rect2(112,y(1094),496,84),func(): appearance_requested.emit(not shell_selected),true).grab_focus()
-	button("home_bottom",s("return_harbor"),Rect2(28,y(1191),320,84),func(): home_requested.emit())
-	button("shop",s("shop"),Rect2(372,y(1191),320,84),func(): shop_requested.emit())
+	if shop_enabled:
+		button("home_bottom",s("return_harbor"),Rect2(28,y(1191),320,84),func(): home_requested.emit())
+		button("shop",s("shop"),Rect2(372,y(1191),320,84),func(): shop_requested.emit())
+	else:
+		button("home_bottom",s("return_harbor"),Rect2(28,y(1191),664,84),func(): home_requested.emit())
 
 func _shop() -> void:
 	button("home","",Rect2(24,28,84,84),func(): home_requested.emit(),false,"back")

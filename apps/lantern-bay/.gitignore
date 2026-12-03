@@ -12,3 +12,5 @@ __pycache__/
 *.keystore
 !data/
 !data/**
+dist/
+qa/results/taptap/
