@@ -2677,7 +2677,9 @@ function bladeSetup(K) {
   K.pickUp = function () { const gain = V2.nextGain || 1; V2.nextGain = 0; if ((V2.bank || 0) >= bladeCap() - VIS_BLADES) V2.capHit = 1; /* v2.38：局內不提示，結算時再提醒升級英雄 */ if (this.arr.length >= VIS_BLADES) { V2.bank = Math.min(bladeCap() - VIS_BLADES, (V2.bank || 0) + gain); V2.picked++; FXQ.push({ k: 'pickblade' }); temperGain(this); return; } V2.bank = Math.min(bladeCap() - VIS_BLADES, (V2.bank || 0) + gain - 1); const n = this.arr.length; pick0.call(this); V2.picked++; if (this.arr.length > n) { const k = this.arr[this.arr.length - 1]; V2.nextEl = 0;}
     temperGain(this); };
   const rm0 = K.remove; // 耐久：高階刀能擋好幾次精英的刀才碎；屬性刀多擋 1 次
-  K.remove = function (k) { const d = BLADE_X[bladeTier()].dur; k.used = (k.used || 0) + 1; if (k.used < d) { V2.blocks++; k.flash = .25; FXQ.push({ k: 'block', a: k.a }); return; } if (V2.bank > 0) { V2.bank--; k.used = 0; k.flash = .25; return; } rm0.call(this, k); };
+  /* v2.38：對砍磨滿耐久時直接斷一片（不再經過舊的第二層耐久）：有備用就用備用頂上，刀圈不變；沒備用就少一片 */
+K.breakOne = function (k) { if (V2.bank > 0) { V2.bank--; k.used = 0; k.flash = .3; FXQ.push({ k: 'block', a: k.a }); return; } rm0.call(this, k); };
+K.remove = function (k) { const d = BLADE_X[bladeTier()].dur; k.used = (k.used || 0) + 1; if (k.used < d) { V2.blocks++; k.flash = .25; FXQ.push({ k: 'block', a: k.a }); return; } if (V2.bank > 0) { V2.bank--; k.used = 0; k.flash = .25; return; } rm0.call(this, k); };
   K.tick = function (dt) { // 同原版 KNIFE.tick，只在命中後加上屬性效果
     const T = bladeTier();
     for (const k of this.arr) k.a -= dt * (V2.stormT > 0 ? 2.5 : 1) * OG.RotatingKnife_base_rotateSpeed * (T >= 1 ? 1.25 : 1) * (V2.hero.id === 'baby' ? 1.4 : 1);
@@ -3281,7 +3283,7 @@ updEliteKnives = function (dt) {
         if (e.wear >= eDur(e, B)) { e.wear -= eDur(e, B); let dx = e.x - P.x, dy = e.y - P.y; const l = Math.hypot(dx, dy) || 1; if (FK.length < 40) FK.push({ x: (A[0] + Bp[0]) / 2, y: (A[1] + Bp[1]) / 2, dx: dx / l, dy: dy / l, t: 3, a: q.a + e.ka, power: e.dmg, inside: new Set() });
           if (e.kres > 0) e.kres--; else { e.kn.splice(i, 1); gone = true; if (e.kn.length === 0) e.es = 1; } }
         if (pLose) V2.pWear = (V2.pWear || 0) + wearOf(ef, mf); /* v2.38：你的刀也有耐久，跟敵人同一張表（鐵刃 1 下 … 自由之刃 5 下） */
-        const pDur = (EBLADE[BKEY[bladeTier()]] || EBLADE.rust).q + (V2.path[0] || 0) + (myBt().f === 4 && myBt().g >= 3 ? 1 : 0); if (pLose && V2.pWear >= pDur) { V2.pWear -= pDur; const b0 = bladeTotal(); K.remove(k); if (bladeTotal() < b0) loseMyBlade(0, b0 - bladeTotal()); } else { k.flash = .2; } break; } }
+        const pDur = (EBLADE[BKEY[bladeTier()]] || EBLADE.rust).q + (V2.path[0] || 0) + (myBt().f === 4 && myBt().g >= 3 ? 1 : 0); if (pLose && V2.pWear >= pDur) { V2.pWear -= pDur; const b0 = bladeTotal(); K.breakOne(k); if (bladeTotal() < b0) loseMyBlade(0, b0 - bladeTotal()); } else { k.flash = .2; } break; } }
       if (gone) continue;
       const inP = segDist(A[0], A[1], Bp[0], Bp[1], P.x, P.y) < 50 + OCOL.eknife.w / 2;
       if (inP && !q.inP && !(e.bcd > 0)) { const ek = enemyElHit(e); if (!(P.inv > 0)) loseMyBlade(1); hurtPlayer(Math.max(1, Math.ceil(ek * gapHurt(e) * e.dmg * (e.boss ? .7 : V2.seg ? .8 : .5) * (bladeTotal() >= e.kn.length + (e.kres || 0) ? .35 : 1))), false); e.bcd = e.boss || e.mini ? .7 : .9; } // 你的刀比牠多：被掃到只受 35% 傷害 q.inP = inP;
