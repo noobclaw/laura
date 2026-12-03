@@ -81,12 +81,14 @@ jobs:
       - name: Package for TapTap
         env:
           SOUQ_TAPTAP_PORTRAIT_UNIT: ${{ vars.SOUQ_TAPTAP_PORTRAIT_UNIT }}
-        run: python3 game/supermarket/tools/souq-taptap/package.py build/WebGL/souq "$VERSION" dist
+        run: |
+          python3 game/supermarket/tools/souq-taptap/package.py build/WebGL/souq "$VERSION" dist/pkg
+          mv dist/pkg/*.zip dist/
 
       - name: Smoke test in headless Chrome (fake tap host)
         run: |
           pip install --quiet playwright && python3 -m playwright install --with-deps chromium >/dev/null
-          python3 game/supermarket/tools/souq-taptap/smoke.py dist/souq-tycoon shots/smoke
+          python3 game/supermarket/tools/souq-taptap/smoke.py dist/pkg/souq-tycoon shots/smoke
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -99,7 +101,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: souq-tycoon-taptap-h5-${{ env.VERSION }}
-          # the artifact zip itself is the upload: GitHub zips the folder, so souq-tycoon/ (with index.html) is its only top entry
-          path: dist/souq-tycoon/
+          # the artifact zip itself is the upload: GitHub zips dist/pkg, whose only entry is souq-tycoon/ (with index.html)
+          path: dist/pkg/
           compression-level: 9
           retention-days: 14
