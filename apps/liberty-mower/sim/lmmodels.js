@@ -21,6 +21,18 @@
   M.blade5 = () => { const m = new MB(); flat(m, () => { const N = 8; for (let k = 0; k < N; k++) { m.mat(H(k % 2 ? '#f4f1e8' : '#e2283c'), .8, .7, .8); quadX(m, 44 + k * 9.5, 44 + (k + 1) * 9.5, 11, 11, 0, 0, 3); } m.mat(H('#1f3f9e'), .8, .6); quadX(m, 20, 44, 11, 11, 0, 0, 3.4); m.mat(H('#ffffff'), 1, 2.4, 1); starPoly(m, 132, 0, 26, 11, 4.6); starPoly(m, 32, 0, 8, 3.4, 4.2); }); hub(m, '#1f3f9e', '#f4f1e8'); return m; };
   // 6 自由之刃：超長光劍，白芯青邊，金色十字護手
   M.blade6 = () => { const m = new MB(); flat(m, () => { m.mat(H('#7fe3ff'), 1, 2.2, 1); quadX(m, 26, 176, 8.5, 4, 0, 0, 2.4); m.mat(H('#ffffff'), 1, 3.2, 1); quadX(m, 26, 180, 3.6, 1.6, 0, 0, 4.4); m.mat(H('#ffd24a'), 1, 1.2, 1); quadX(m, 18, 27, 20, 20, 0, 0, 4.4); starPoly(m, 22, 0, 9, 4, 5.6); }); hub(m, '#ffd24a', '#b37d00', .6); return m; };
+  // v2.38：四系刀各自的外形（火焰波浪刃／冰晶串／閃電鋸齒／毒牙彎刃），每系 4 級越高越長、越華麗；鋼系沿用原本 7 階刀
+  const famBlade = (f, g) => () => { const m = new MB(), L = 96 + 16 * g; flat(m, () => {
+    if (f === 0) { const N = 8; for (let k = 0; k < N; k++) { const t0 = k / N, t1 = (k + 1) / N, c = t => Math.sin(t * 8) * 6 * (1 - t * .5), w = t => (9 + g) * (1 - t) + 1.2; m.mat(H(['#ff3a0a', '#ff6a1a', '#ff9a2a', '#ffd24a'][Math.min(3, Math.floor(t0 * 4))]), 1, 1 + .4 * g, 1); quadX(m, 20 + L * t0, 20 + L * t1, w(t0), w(t1), c(t0), c(t1), 3); }
+      for (let j = 0; j < g - 1; j++) { const x0 = 40 + j * 22, s = j % 2 ? 1 : -1; m.mat(H('#ffb347'), 1, 1.6, 1).extrude([[x0, 0], [x0 + 14, 8 * s], [x0 + 26, 22 * s], [x0 + 10, 6 * s]], 2.6); } }
+    else if (f === 1) { const n = 3 + g; let x = 22; for (let k = 0; k < n; k++) { const len = 14 + k * (L - 30) / n / 1.6, w = 6 + k * 1.6 + g; m.mat(H(k % 2 ? '#d8f6ff' : '#7ee3ff'), 1, 1 + .3 * g, 1).extrude([[x, 0], [x + len * .4, -w], [x + len, 0], [x + len * .4, w]], 3.2); x += len * .82; }
+      if (g >= 3) { m.mat(H('#ffffff'), 1, 2.4, 1).extrude([[x - 6, 0], [x + 10, -4], [x + 22, 0], [x + 10, 4]], 3.6); } }
+    else if (f === 2) { const pts = [], z = 6 + g; const n = 5 + g; for (let k = 0; k <= n; k++) pts.push([20 + L * k / n, (k % 2 ? z : -z) * (1 - k / n * .4)]); for (let k = 0; k < n; k++) { const [x0, y0] = pts[k], [x1, y1] = pts[k + 1]; m.mat(H(k % 2 ? '#fff6a0' : '#ffe14d'), 1, 1.4 + .4 * g, 1); quadX(m, x0, x1, 3.4, 3, y0, y1, 3); }
+      if (g >= 2) { m.mat(H('#ffffff'), 1, 3, 1); for (let k = 0; k < n; k++) { const [x0, y0] = pts[k], [x1, y1] = pts[k + 1]; quadX(m, x0, x1, 1, 1, y0, y1, 3.8); } } if (g >= 4) m.mat(H('#ffe14d'), 1, 2.6, 1).extrude([[L + 14, 0], [L + 26, -10], [L + 40, 0], [L + 26, 10]], 3); }
+    else { const N = 8; for (let k = 0; k < N; k++) { const t0 = k / N, t1 = (k + 1) / N, c = t => 30 * t * t, w = t => (10 + g) * (1 - t * .9) + 1; m.mat(H(k % 2 ? '#7dff6a' : '#3fbf3a'), .8, .6 + .3 * g, .9); quadX(m, 20 + L * t0, 20 + L * t1, w(t0), w(t1), c(t0), c(t1), 3); }
+      m.mat(H('#b04ad0'), .9, 1.2); for (let k = 0; k < g + 1; k++) { const t = .3 + k * .15, x = 20 + L * t; m.push().t(x, 30 * t * t - (10 + g) * (1 - t * .9), 0).sphere(2.2 + .3 * g, 4).pop(); } }
+  }); hub(m, ['#7a1a0a', '#1a4a7a', '#7a6a0a', '#2a5a1a'][f], ['#3a0a04', '#0a2440', '#40360a', '#14300a'][f], .4); return m; };
+  for (let f = 0; f < 4; f++) for (let g = 1; g <= 4; g++) M['bf' + f + g] = famBlade(f, g);
   M.blade = M.blade0;
   // v2.3：八個首領各自的模型（面向 +x，高約 60–90）
   const eyes = (m, x, y, dz, r, angry) => { for (const s of [1, -1]) { m.mat(H('#ffffff'), .9).push().t(x, y, dz * s).sphere(r, 6).pop(); m.mat(H('#1a0f30'), .95).push().t(x + r * .6, y, dz * s).sphere(r * .5, 4).pop(); if (angry) m.mat(H('#1a0f30'), .4).push().t(x + r * .4, y + r * 1.1, dz * s).rx(.5 * s).rbox(.8, .9, r * 1.3, .5, 1).pop(); } };
