@@ -67,6 +67,14 @@ try {
   check('labLinkHidden', await page.evaluate(() => document.querySelector('#lab-link')?.hidden === true));
   await page.click('.play-button');
   await page.waitForSelector('#play-board', { timeout: 30000 });
+  // TapTap draws the round on a 2D canvas (web/board-2d.js); check it is there and painted, then pick once.
+  check('board2d', await page.waitForFunction(() => {
+    const c = document.querySelector('#play-board canvas.board-2d');
+    if (!c || !c.width) return false;
+    const d = c.getContext('2d').getImageData(c.width >> 1, c.height >> 1, 1, 1).data;
+    return d[3] > 0;
+  }, null, { timeout: 15000 }).then(() => true, () => false));
+  await page.screenshot({ path: 'dist/taptap-smoke-board.png' }).catch(() => {});
   await wait(1500);
 
   let offer = null;

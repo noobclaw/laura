@@ -18,7 +18,7 @@ import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
-const version = process.argv[2] ?? 'V1.0.7';
+const version = process.argv[2] ?? 'V1.0.8';
 if (!/^V\d+\.\d+\.\d+$/.test(version)) throw new Error(`Version must look like V1.0.0 (TapTap: V x.y.z), got ${version}`);
 const OUT = process.env.TAPTAP_OUT ?? 'dist/taptap-h5/cozy-days';
 const ZIP = `dist/cozy-days-taptap-h5-${version}.zip`;
@@ -37,6 +37,8 @@ const unitOverride = process.env.TAPTAP_PORTRAIT_UNIT || process.env.TAPTAP_LAND
 const hostSwap = {
   name: 'taptap-host',
   setup(b) {
+    // 2D canvas board instead of three.js + React + Rapier (web/board-2d.js has the same exports).
+    b.onResolve({ filter: /web\/scenes\.jsx$/ }, args => ({ path: path.resolve(args.resolveDir, args.path.replace(/scenes\.jsx$/, 'board-2d.js')) }));
     b.onResolve({ filter: /platform\/host\.js$/ }, args => ({ path: path.resolve(args.resolveDir, args.path.replace(/host\.js$/, 'host-taptap.js')) }));
     if (unitOverride) b.onLoad({ filter: /platform\/taptap-config\.js$/ }, () => ({
       contents: `export const TAPTAP_REWARDED_UNITS = Object.freeze(${JSON.stringify(unitOverride)});`,
@@ -65,6 +67,8 @@ const entry = Object.entries(result.metafile.outputs).find(([, value]) => value.
 const inputs = Object.keys(result.metafile.inputs);
 if (!inputs.some(file => file.endsWith('src/platform/host-taptap.js')) || inputs.some(file => file.endsWith('src/platform/host.js')))
   throw new Error('Host swap failed: the TapTap bundle must use src/platform/host-taptap.js only.');
+for (const heavy of ['node_modules/three/', 'node_modules/react-dom/', '@dimforge/rapier', 'node_modules/three.quarks', 'node_modules/postprocessing'])
+  if (inputs.some(file => file.includes(heavy))) throw new Error(`TapTap bundle still contains ${heavy} (the 2D board swap failed).`);
 
 // 2) Page: point at the TapTap bundle, drop the lab link (lab.html is not shipped).
 let page = await readFile('index.html', 'utf8');
