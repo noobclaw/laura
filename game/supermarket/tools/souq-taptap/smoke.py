@@ -8,8 +8,10 @@ from playwright.sync_api import sync_playwright
 
 root, out = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve()
 out.mkdir(parents=True, exist_ok=True)
-handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(root))
-handler.extensions_map.update({'.wasm': 'application/wasm', '.js': 'application/javascript'})
+class Handler(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, '.wasm': 'application/wasm', '.js': 'application/javascript'}
+    def log_message(self, *args): pass
+handler = functools.partial(Handler, directory=str(root))
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 url = f'http://127.0.0.1:{server.server_address[1]}/index.html'
