@@ -38,7 +38,7 @@ rep, errs = {}, []
 def check(k, ok, d=''): rep[k] = 'pass' if ok else ('FAIL ' + str(d)).strip()
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-    pg = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='zh-CN').new_page()
+    pg = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, locale='zh-CN').new_page()
     pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
     pg.add_init_script(FAKE)
     t0 = time.time(); pg.goto(url)
