@@ -18,7 +18,7 @@ import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
-const version = process.argv[2] ?? 'V1.0.5';
+const version = process.argv[2] ?? 'V1.0.6';
 if (!/^V\d+\.\d+\.\d+$/.test(version)) throw new Error(`Version must look like V1.0.0 (TapTap: V x.y.z), got ${version}`);
 const OUT = process.env.TAPTAP_OUT ?? 'dist/taptap-h5/cozy-days';
 const ZIP = `dist/cozy-days-taptap-h5-${version}.zip`;
@@ -140,6 +140,9 @@ await mkdir(`${OUT}/examples`, { recursive: true });
 await cp('examples/game.css', `${OUT}/examples/game.css`);
 await cp('build/licenses.json', `${OUT}/build/licenses.json`);
 await cp('THIRD_PARTY_NOTICES.txt', `${OUT}/THIRD_PARTY_NOTICES.txt`);
+
+// Lossy WebP for the package (see tools/taptap-recompress.py): same pixels sizes, ~5x fewer bytes.
+execFileSync('python3', ['tools/taptap-recompress.py', OUT], { stdio: 'inherit' });
 
 // Every image the game references must be packed (same check as the iOS asset step).
 const manifest = JSON.parse(await readFile('presentation/american-v1/manifest.json', 'utf8'));
