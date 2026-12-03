@@ -165,13 +165,15 @@ export function attachThreeBoard(host, { payload, pictures, currentRound, onPick
     }
     paint.setTransform(dpr, 0, 0, dpr, 0, 0);
     paint.imageSmoothingQuality = 'high';
-    const v = view(w, h), now = performance.now();
+    const v = view(w, h), now = performance.now(), t0 = now;
     drawRoom(v, w, h);
+    const t1 = performance.now();
     for (const prop of payload.scene.decorations ?? []) {
       const image = pictures.get(prop.path);
       plane(shadowOf(image), [prop.at[0] + prop.extent[0] * 0.018, prop.at[1] - prop.extent[1] * 0.025], prop.extent, v, w, h, { alpha: 0.19 });
       plane(image, prop.at, prop.extent, v, w, h);
     }
+    const t2 = performance.now();
     const state = round.inspect();
     const ids = [...state.board].sort((a, b) => a - b);
     const marked = [];
@@ -183,7 +185,10 @@ export function attachThreeBoard(host, { payload, pictures, currentRound, onPick
       plane(image, token.at, form.extent, v, w, h, { stretch: token.stretch, heading: token.heading });
       if (state.promptToken === id || state.scanTokens.includes(id) || focusToken === id) marked.push([token, form, focusToken === id]);
     }
+    const t3 = performance.now();
     for (const [token, form, focused] of marked) drawOutline(token, form, v, w, h, focused);
+    // Timings of the first frame (read by qa/tools/taptap-perf.mjs and the settings load report).
+    if (!host.dataset.firstFrame) host.dataset.firstFrame = `room ${Math.round(t1 - t0)} · furniture ${Math.round(t2 - t1)} · items ${Math.round(t3 - t2)} · ${ids.length} items ${canvas.width}x${canvas.height}`;
     drawSparks(v, w, h, now);
     // Keep animating only while something moves: sparks, or a pulsing hint outline.
     if (sparks.length || (marked.length && motionAllowed())) schedule();

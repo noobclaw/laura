@@ -486,6 +486,7 @@ function makeGame() {
       });
     }
   });
+  performance.mark('board-attached');
   updateGame();
   updateFirstPickGuide();
   }).catch(error => { scenesModule = null; console.error('3D board failed to load', error); window.dispatchEvent(new ErrorEvent('error', { message: `3D board: ${error?.message ?? error}` })); toast(t('loadFailureTitle')); });

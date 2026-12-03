@@ -41,6 +41,8 @@ async function run(waitBeforeTap) {
   const names = Object.keys(marks);
   for (let i = 1; i < names.length; i++) gaps[`${names[i - 1]} → ${names[i]}`] = marks[names[i]] - marks[names[i - 1]];
   gaps.total = marks['round-frame'] - marks['round-tap'];
+  gaps.firstFrame = await page.evaluate(() => document.querySelector('#play-board')?.dataset.firstFrame ?? '');
+  gaps.attach = await page.evaluate(() => Math.round((performance.getEntriesByName('board-attached').at(-1)?.startTime ?? -1) - (performance.getEntriesByName('round-scenes').at(-1)?.startTime ?? 0)));
   await page.close();
   return { bootToHomeMs: boot, roundMs: gaps };
 }
