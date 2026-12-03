@@ -1,0 +1,265 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild -project Spindle.xcodeproj -scheme SpindleUITour -destination id=0C95D7BB-B55C-4EE0-ACB9-8616BB736183 -derivedDataPath dd-ui CODE_SIGNING_ALLOWED=NO test-without-building "-only-testing:SpindleUITests/UITests/testTourEnglish"
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:0C95D7BB-B55C-4EE0-ACB9-8616BB736183, OS:18.5, name:iPhone 16 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:0C95D7BB-B55C-4EE0-ACB9-8616BB736183, OS:18.5, name:iPhone 16 Pro }
+2026-12-03 04:33:55.115553+0000 SpindleUITests-Runner[38364:112823] [Default] Running tests...
+2026-12-03 04:33:55.187495+0000 SpindleUITests-Runner[38364:113225] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-03 04:33:55.227434+0000 SpindleUITests-Runner[38364:113227] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-03 04:34:04.201.
+Test Suite 'SpindleUITests.xctest' started at 2026-12-03 04:34:04.203.
+Test Suite 'UITests' started at 2026-12-03 04:34:04.204.
+Test Case '-[SpindleUITests.UITests testTourEnglish]' started.
+    t =     0.00s Start Test at 2026-12-03 04:34:04.207
+    t =    30.23s Set Up
+    t =    30.27s Open com.laura.spindle
+    t =    30.31s     Launch com.laura.spindle
+    t =    37.30s         Setting up automation session
+    t =    39.17s         Wait for com.laura.spindle to idle
+    t =    41.48s Waiting 20.0s for "home-sources" Button to exist
+    t =    42.56s     Checking `Expect predicate `existsNoRetry == 1` for object "home-sources" Button`
+    t =    42.56s         Checking existence of `"home-sources" Button`
+    t =    42.85s Waiting 25.0s for "album-Harbor Lights" Button to exist
+    t =    43.89s     Checking `Expect predicate `existsNoRetry == 1` for object "album-Harbor Lights" Button`
+    t =    43.89s         Checking existence of `"album-Harbor Lights" Button`
+    t =    43.95s Checking existence of `"album-Harbor Lights" Button`
+    t =    45.18s Added attachment named 'en-01-shelf'
+    t =    45.19s Swipe up Target Application 'com.laura.spindle'
+    t =    45.19s     Wait for com.laura.spindle to idle
+    t =    45.23s     Find the Target Application 'com.laura.spindle'
+    t =    45.35s     Check for interrupting elements affecting "Spindle" Application
+    t =    45.41s     Synthesize event
+    t =    46.07s     Wait for com.laura.spindle to idle
+    t =    46.81s Added attachment named 'en-02-shelf-albums'
+    t =    46.81s Swipe down Target Application 'com.laura.spindle'
+    t =    46.81s     Wait for com.laura.spindle to idle
+    t =    46.84s     Find the Target Application 'com.laura.spindle'
+    t =    46.94s     Check for interrupting elements affecting "Spindle" Application
+    t =    46.99s     Synthesize event
+    t =    47.44s     Wait for com.laura.spindle to idle
+    t =    48.08s Checking existence of `"album-Harbor Lights" Button`
+    t =    48.43s Find the "album-Harbor Lights" Button
+    t =    48.64s Swipe up Target Application 'com.laura.spindle'
+    t =    48.64s     Wait for com.laura.spindle to idle
+    t =    48.67s     Find the Target Application 'com.laura.spindle'
+    t =    48.80s     Check for interrupting elements affecting "Spindle" Application
+    t =    48.85s     Synthesize event
+    t =    49.35s     Wait for com.laura.spindle to idle
+    t =    50.02s Checking existence of `"album-Harbor Lights" Button`
+    t =    50.14s Find the "album-Harbor Lights" Button
+    t =    50.64s Tap "album-Harbor Lights" Button
+    t =    50.64s     Wait for com.laura.spindle to idle
+    t =    50.81s     Find the "album-Harbor Lights" Button
+    t =    50.86s     Check for interrupting elements affecting "album-Harbor Lights" Button
+    t =    50.92s     Synthesize event
+    t =    51.34s     Wait for com.laura.spindle to idle
+    t =    52.19s Waiting 8.0s for "album-play" Button to exist
+    t =    53.22s     Checking `Expect predicate `existsNoRetry == 1` for object "album-play" Button`
+    t =    53.22s         Checking existence of `"album-play" Button`
+    t =    53.52s Added attachment named 'en-03-album'
+    t =    53.52s Waiting 8.0s for "track-0" Button to exist
+    t =    54.56s     Checking `Expect predicate `existsNoRetry == 1` for object "track-0" Button`
+    t =    54.56s         Checking existence of `"track-0" Button`
+    t =    54.64s Tap "track-0" Button
+    t =    54.64s     Wait for com.laura.spindle to idle
+    t =    54.69s     Find the "track-0" Button
+    t =    54.80s     Check for interrupting elements affecting "track-0" Button
+    t =    54.86s     Synthesize event
+    t =    55.29s     Wait for com.laura.spindle to idle
+    t =    55.96s Waiting 8.0s for "mini-player" Button to exist
+    t =    57.06s     Checking `Expect predicate `existsNoRetry == 1` for object "mini-player" Button`
+    t =    57.06s         Checking existence of `"mini-player" Button`
+    t =    57.13s Waiting 8.0s for "mini-player" Button to exist
+    t =    58.20s     Checking `Expect predicate `existsNoRetry == 1` for object "mini-player" Button`
+    t =    58.20s         Checking existence of `"mini-player" Button`
+    t =    58.35s Tap "mini-player" Button
+    t =    58.35s     Wait for com.laura.spindle to idle
+    t =    59.03s     Find the "mini-player" Button
+    t =    59.55s     Check for interrupting elements affecting "mini-player" Button
+    t =    60.37s     Synthesize event
+    t =    61.40s     Wait for com.laura.spindle to idle
+    t =    64.77s Added attachment named 'en-04-now-playing'
+    t =    64.78s Waiting 8.0s for "now-queue" Button to exist
+    t =    65.83s     Checking `Expect predicate `existsNoRetry == 1` for object "now-queue" Button`
+    t =    65.83s         Checking existence of `"now-queue" Button`
+    t =    66.30s Tap "now-queue" Button
+    t =    66.30s     Wait for com.laura.spindle to idle
+    t =    66.44s     Find the "now-queue" Button
+    t =    66.80s     Check for interrupting elements affecting "now-queue" Button
+    t =    67.02s     Synthesize event
+    t =    67.51s     Wait for com.laura.spindle to idle
+    t =    68.99s Added attachment named 'en-05-queue'
+    t =    69.00s Waiting 8.0s for "queue-done" Button to exist
+    t =    70.06s     Checking `Expect predicate `existsNoRetry == 1` for object "queue-done" Button`
+    t =    70.06s         Checking existence of `"queue-done" Button`
+    t =    70.37s Tap "queue-done" Button
+    t =    70.37s     Wait for com.laura.spindle to idle
+    t =    70.47s     Find the "queue-done" Button
+    t =    70.92s     Check for interrupting elements affecting "queue-done" Button
+    t =    71.31s     Synthesize event
+    t =    72.08s     Wait for com.laura.spindle to idle
+    t =    72.51s Waiting 5.0s for "now-close" Button to exist
+    t =    73.55s     Checking `Expect predicate `existsNoRetry == 1` for object "now-close" Button`
+    t =    73.55s         Checking existence of `"now-close" Button`
+    t =    73.75s Waiting 8.0s for "now-close" Button to exist
+    t =    74.81s     Checking `Expect predicate `existsNoRetry == 1` for object "now-close" Button`
+    t =    74.81s         Checking existence of `"now-close" Button`
+    t =    74.97s Tap "now-close" Button
+    t =    74.97s     Wait for com.laura.spindle to idle
+    t =    75.07s     Find the "now-close" Button
+    t =    75.43s     Check for interrupting elements affecting "now-close" Button
+    t =    75.68s     Synthesize event
+    t =    76.22s     Wait for com.laura.spindle to idle
+    t =    77.92s Tap Button (Element at index 0)
+    t =    77.92s     Wait for com.laura.spindle to idle
+    t =    77.97s     Find the Button (Element at index 0)
+    t =    78.16s     Check for interrupting elements affecting "Back" Button
+    t =    78.28s     Synthesize event
+    t =    78.67s     Wait for com.laura.spindle to idle
+    t =    79.22s Waiting 5.0s for "home-sources" Button to exist
+    t =    80.26s     Checking `Expect predicate `existsNoRetry == 1` for object "home-sources" Button`
+    t =    80.26s         Checking existence of `"home-sources" Button`
+    t =    80.36s Get number of matches for: Descendants matching type Keyboard
+    t =    80.49s Waiting 5.0s for Button (Element at index 1) to exist
+    t =    81.51s     Checking `Expect predicate `existsNoRetry == 1` for object Button (Element at index 1)`
+    t =    81.51s         Checking existence of `Button (Element at index 1)`
+    t =    81.55s Tap Button (Element at index 1)
+    t =    81.55s     Wait for com.laura.spindle to idle
+    t =    81.69s     Find the Button (Element at index 1)
+    t =    82.03s     Check for interrupting elements affecting "magnifyingglass" Button
+    t =    82.14s     Synthesize event
+    t =    82.55s     Wait for com.laura.spindle to idle
+    t =    83.21s Waiting 5.0s for "search-field" TextField to exist
+    t =    84.25s     Checking `Expect predicate `existsNoRetry == 1` for object "search-field" TextField`
+    t =    84.25s         Checking existence of `"search-field" TextField`
+    t =    84.40s Tap "search-field" TextField
+    t =    84.40s     Wait for com.laura.spindle to idle
+    t =    84.45s     Find the "search-field" TextField
+    t =    84.56s     Check for interrupting elements affecting "search-field" TextField
+    t =    84.66s     Synthesize event
+    t =    85.09s     Wait for com.laura.spindle to idle
+    t =    87.31s Type 'light
+' into "search-field" TextField
+    t =    87.32s     Wait for com.laura.spindle to idle
+    t =    88.72s     Find the "search-field" TextField
+    t =    88.92s     Check for interrupting elements affecting "search-field" TextField
+    t =    89.05s     Synthesize event
+    t =    89.46s     Wait for com.laura.spindle to idle
+    t =    91.03s Added attachment named 'en-06-search'
+    t =    91.03s Get number of matches for: Descendants matching type Keyboard
+    t =    91.42s Waiting 5.0s for Button (Element at index 2) to exist
+    t =    92.46s     Checking `Expect predicate `existsNoRetry == 1` for object Button (Element at index 2)`
+    t =    92.46s         Checking existence of `Button (Element at index 2)`
+    t =    92.86s Tap Button (Element at index 2)
+    t =    92.86s     Wait for com.laura.spindle to idle
+    t =    92.92s     Find the Button (Element at index 2)
+    t =    93.06s     Check for interrupting elements affecting "music.note.list" Button
+    t =    93.51s     Synthesize event
+    t =    94.05s     Wait for com.laura.spindle to idle
+    t =    94.88s Added attachment named 'en-07-playlists'
+    t =    94.88s Get number of matches for: Descendants matching type Keyboard
+    t =    95.03s Waiting 5.0s for Button (Element at index 0) to exist
+    t =    96.09s     Checking `Expect predicate `existsNoRetry == 1` for object Button (Element at index 0)`
+    t =    96.09s         Checking existence of `Button (Element at index 0)`
+    t =    96.14s Tap Button (Element at index 0)
+    t =    96.14s     Wait for com.laura.spindle to idle
+    t =    96.20s     Find the Button (Element at index 0)
+    t =    96.27s     Check for interrupting elements affecting "square.stack.3d.up" Button
+    t =    96.40s     Synthesize event
+    t =    96.85s     Wait for com.laura.spindle to idle
+    t =    97.42s Waiting 5.0s for "home-sources" Button to exist
+    t =    98.46s     Checking `Expect predicate `existsNoRetry == 1` for object "home-sources" Button`
+    t =    98.46s         Checking existence of `"home-sources" Button`
+    t =    98.57s Waiting 8.0s for "home-sources" Button to exist
+    t =    99.63s     Checking `Expect predicate `existsNoRetry == 1` for object "home-sources" Button`
+    t =    99.63s         Checking existence of `"home-sources" Button`
+    t =    99.72s Tap "home-sources" Button
+    t =    99.72s     Wait for com.laura.spindle to idle
+    t =    99.79s     Find the "home-sources" Button
+    t =    99.90s     Check for interrupting elements affecting "home-sources" Button
+    t =    99.97s     Synthesize event
+    t =   100.44s     Wait for com.laura.spindle to idle
+    t =   102.09s Added attachment named 'en-08-sources'
+    t =   102.09s Tap Button (Element at index 0)
+    t =   102.09s     Wait for com.laura.spindle to idle
+    t =   102.17s     Find the Button (Element at index 0)
+    t =   102.22s     Check for interrupting elements affecting "Back" Button
+    t =   102.27s     Synthesize event
+    t =   102.65s     Wait for com.laura.spindle to idle
+    t =   103.09s Waiting 8.0s for "home-settings" Button to exist
+    t =   104.14s     Checking `Expect predicate `existsNoRetry == 1` for object "home-settings" Button`
+    t =   104.14s         Checking existence of `"home-settings" Button`
+    t =   104.20s Tap "home-settings" Button
+    t =   104.20s     Wait for com.laura.spindle to idle
+    t =   104.29s     Find the "home-settings" Button
+    t =   104.38s     Check for interrupting elements affecting "home-settings" Button
+    t =   104.43s     Synthesize event
+    t =   104.54s         Scroll element to visible
+    t =   104.56s         Find the "home-settings" Button
+    t =   104.72s         Computed hit point {364, 84} after scrolling to visible
+    t =   105.01s     Wait for com.laura.spindle to idle
+    t =   106.54s Added attachment named 'en-09-settings'
+    t =   106.54s Waiting 8.0s for "settings-pro" Button to exist
+    t =   107.58s     Checking `Expect predicate `existsNoRetry == 1` for object "settings-pro" Button`
+    t =   107.58s         Checking existence of `"settings-pro" Button`
+    t =   107.80s Tap "settings-pro" Button
+    t =   107.80s     Wait for com.laura.spindle to idle
+    t =   107.88s     Find the "settings-pro" Button
+    t =   108.03s     Check for interrupting elements affecting "settings-pro" Button
+    t =   108.12s     Synthesize event
+    t =   108.51s     Wait for com.laura.spindle to idle
+    t =   109.84s Added attachment named 'en-10-paywall'
+    t =   109.85s Waiting 8.0s for "paywall-close" Button to exist
+    t =   110.89s     Checking `Expect predicate `existsNoRetry == 1` for object "paywall-close" Button`
+    t =   110.89s         Checking existence of `"paywall-close" Button`
+    t =   111.08s Tap "paywall-close" Button
+    t =   111.08s     Wait for com.laura.spindle to idle
+    t =   111.16s     Find the "paywall-close" Button
+    t =   111.33s     Check for interrupting elements affecting "paywall-close" Button
+    t =   111.49s     Synthesize event
+    t =   111.94s     Wait for com.laura.spindle to idle
+    t =   112.45s Waiting 5.0s for "settings-sources" Button to exist
+    t =   113.49s     Checking `Expect predicate `existsNoRetry == 1` for object "settings-sources" Button`
+    t =   113.49s         Checking existence of `"settings-sources" Button`
+    t =   113.66s Waiting 8.0s for "settings-sources" Button to exist
+    t =   114.71s     Checking `Expect predicate `existsNoRetry == 1` for object "settings-sources" Button`
+    t =   114.71s         Checking existence of `"settings-sources" Button`
+    t =   114.85s Tap "settings-sources" Button
+    t =   114.85s     Wait for com.laura.spindle to idle
+    t =   114.99s     Find the "settings-sources" Button
+    t =   115.22s     Check for interrupting elements affecting "settings-sources" Button
+    t =   115.32s     Synthesize event
+    t =   115.73s     Wait for com.laura.spindle to idle
+    t =   116.22s Waiting 8.0s for "add-source" Button to exist
+    t =   117.29s     Checking `Expect predicate `existsNoRetry == 1` for object "add-source" Button`
+    t =   117.31s         Checking existence of `"add-source" Button`
+    t =   117.53s Tap "add-source" Button
+    t =   117.53s     Wait for com.laura.spindle to idle
+    t =   117.58s     Find the "add-source" Button
+    t =   117.70s     Check for interrupting elements affecting "add-source" Button
+    t =   117.82s     Synthesize event
+    t =   118.34s     Wait for com.laura.spindle to idle
+    t =   119.83s Added attachment named 'en-11-add-source'
+    t =   119.85s Tear Down
+Test Case '-[SpindleUITests.UITests testTourEnglish]' passed (120.059 seconds).
+Test Suite 'UITests' passed at 2026-12-03 04:36:04.267.
+	 Executed 1 test, with 0 failures (0 unexpected) in 120.059 (120.063) seconds
+Test Suite 'SpindleUITests.xctest' passed at 2026-12-03 04:36:04.270.
+	 Executed 1 test, with 0 failures (0 unexpected) in 120.059 (120.067) seconds
+Test Suite 'Selected tests' passed at 2026-12-03 04:36:04.270.
+	 Executed 1 test, with 0 failures (0 unexpected) in 120.059 (120.069) seconds
+2026-12-03 04:36:42.783 xcodebuild[36549:106815] [MT] IDETestOperationsObserverDebug: 254.023 elapsed -- Testing started completed.
+2026-12-03 04:36:42.792 xcodebuild[36549:106815] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-03 04:36:42.792 xcodebuild[36549:106815] [MT] IDETestOperationsObserverDebug: 254.023 sec, +254.023 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/laura/laura/apps/spindle/dd-ui/Logs/Test/Test-SpindleUITour-2026.12.03_04-32-23-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

@@ -1,0 +1,23 @@
+Test Case '-[SpindleUITests.UITests test_TC_CRASH_01_rapidTaps]' passed (57.390 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_HOME_01_TC_HOME_02_TC_HOME_03_TC_LIB_13_firstLaunchPlaysWithoutSetup]' passed (13.129 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_HOME_05_emptyStateOffersBothSources]' passed (15.706 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_HOME_07_addMusicCardOnFirstScreen]' passed (30.156 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_L10N_02_tourGerman]' passed (69.854 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_L10N_02_tourJapanese]' passed (69.075 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_L10N_02_tourTraditionalChinese]' passed (70.188 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_LIB_06_searchGroupsResults]' passed (13.907 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_LIB_14_artistPage]' passed (12.619 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_OFF_01_downloadAlbum]' passed (13.189 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_PL_01_addSongToPlaylist]' passed (22.178 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_PL_01_TC_PL_02_playlistsAndLimit]' passed (21.850 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_PLY_10_sleepTimerIsPro]' passed (19.089 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_PLY_12_TC_SHR_03_nowPlayingAndShare]' passed (24.022 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_SET_01_TC_SET_03_TC_RVW_06_settingsRows]' passed (11.084 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_SET_02_languageSwitchesInstantlyAndPersists]' passed (18.533 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_SET_04_privacyRowOnFirstScreen]' passed (9.485 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_SHR_01_shareShelfCard]' passed (9.632 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_SRC_08_TC_IAP_01_secondSourceOpensPaywall]' passed (10.772 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_UX_01_largestText]' passed (66.644 seconds).
+Test Case '-[SpindleUITests.UITests test_TC_UX_02_lightAndDark]' passed (33.223 seconds).
+Test Case '-[SpindleUITests.UITests testTourEnglish]' passed (72.234 seconds).
+** TEST SUCCEEDED **
