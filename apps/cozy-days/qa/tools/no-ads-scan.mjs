@@ -14,7 +14,10 @@ const PATTERNS = [
   ['ad / tracking host', /googlesyndication|doubleclick\.net|googleadservices|adservice\.google|pagead|imasdk|applovin\.com|unityads\.unity3d|ironsrc|adjust\.com|appsflyer|branch\.io|kochava|google-analytics|googletagmanager|gtag\(|fbq\(|connect\.facebook\.net/i],
   ['tracking ID', /advertisingIdentifier|ATTrackingManager|requestTrackingAuthorization|IDFA|\bGAID\b|AdSupport/i],
 ];
-const SKIP_DIRS = new Set(['node_modules', '.git', 'qa', 'data', 'verification']);
+const SKIP_DIRS = new Set(['node_modules', '.git', 'qa', 'data', 'verification', 'dist']);
+// TapTap H5 mini-game edition (2026-12-02): rewarded video lives only in these files. web/build-taptap.mjs swaps
+// src/platform/host.js for host-taptap.js and fails if ad code reaches build/ (the bundle the native apps ship).
+const TAPTAP_ONLY = new Set(['src/platform/host-taptap.js', 'web/build-taptap.mjs', 'test/taptap-minigame.test.js']);
 const EXT = /\.(m?js|ts|tsx|jsx|html|json|ya?ml|css|txt|md)$/;
 async function* walk(dir) {
   for (const name of await readdir(dir)) {
@@ -27,6 +30,7 @@ async function* walk(dir) {
 const staticHits = [];
 let scanned = 0;
 for await (const p of walk(ROOT)) {
+  if (TAPTAP_ONLY.has(relative(ROOT, p))) continue;
   const text = await readFile(p, 'utf8');
   scanned++;
   for (const [label, re] of PATTERNS) {

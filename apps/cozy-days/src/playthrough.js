@@ -222,6 +222,14 @@ export class Playthrough {
   claimDaily() {
     return this.#change(context => context.journal.claimDaily(this.#today()));
   }
+  // Rewarded video (TapTap mini-game edition): how many videos are left today for a placement, and the grant after
+  // a video was watched to the end. Returns 'granted' | 'duplicate' | 'limit' | 'invalid'.
+  adStatus(placement) {
+    return this.#context.journal.adStatus(this.#today(), placement);
+  }
+  adReward(placement, kind, watchId) {
+    return this.#change(context => context.journal.grantAdReward(this.#today(), placement, kind, watchId));
+  }
   start(number, {
     restart = false
   } = {}) {

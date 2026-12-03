@@ -1,5 +1,6 @@
 import { stageGift, DAILY_REWARDS } from './shop.js';
 import { InvalidSaveError } from './save-recovery.js';
+import { AD_RECEIPT_PREFIX, adContents, adReceipt, adsLeft, validDateKey, validWatchId } from './ad-rewards.js';
 import {
   ACCOUNT_LIMITS,
   ratingFor
@@ -251,6 +252,25 @@ export class PlayerJournal {
           if (['sweep', 'return', 'scan', 'rub'].includes(kind)) s.acquired[kind] = true;
         }
       }
+      return 'granted';
+    });
+  }
+  // Rewarded video (TapTap mini-game edition). The daily cap and the grant happen in one write, so two fast taps
+  // cannot pass the cap. Ad receipts from earlier dates only served the cap and are dropped here, so the receipt
+  // list does not grow with every video. Energy from videos is not clipped, like paid energy.
+  adStatus(dateKey, placement) {
+    return { left: validDateKey(dateKey) ? adsLeft(this.#record.receipts, dateKey, placement) : 0 };
+  }
+  grantAdReward(dateKey, placement, kind, watchId) {
+    return this.#write(s => {
+      const contents = adContents(placement, kind);
+      if (!contents || !validDateKey(dateKey) || !validWatchId(watchId)) return 'invalid';
+      s.receipts = s.receipts.filter(receipt => !receipt.startsWith(AD_RECEIPT_PREFIX) || receipt.startsWith(`${AD_RECEIPT_PREFIX}${dateKey}:`));
+      const receipt = adReceipt(dateKey, placement, watchId);
+      if (s.receipts.includes(receipt)) return 'duplicate';
+      if (adsLeft(s.receipts, dateKey, placement) < 1) return 'limit';
+      s.receipts.push(receipt);
+      this.#grant(s, contents);
       return 'granted';
     });
   }
