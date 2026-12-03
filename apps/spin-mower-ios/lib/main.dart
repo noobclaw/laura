@@ -13,7 +13,7 @@ import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 const int _port = 47331;
 // Store products created in App Store Connect. Anything else is refused.
 const String _pid = 'com.laura.spinmower.';
-const Set<String> _consumableIds = {'${_pid}revive5', '${_pid}revive20', '${_pid}starter', '${_pid}books3', '${_pid}books10', '${_pid}xbooks5', '${_pid}xbooks20'};
+const Set<String> _consumableIds = {'${_pid}coins1', '${_pid}coins2', '${_pid}coins3', '${_pid}revive5', '${_pid}revive20', '${_pid}starter', '${_pid}books3', '${_pid}books10', '${_pid}xbooks5', '${_pid}xbooks20'};
 const Set<String> _productIds = {'${_pid}hero.baby', '${_pid}hero.earl', '${_pid}hero.santa', '${_pid}hero.all', ..._consumableIds};
 final Uri _home = Uri.parse('http://127.0.0.1:$_port/index.html?shell=app');
 // App feel inside WKWebView: no long-press callout or text selection, no pinch zoom of the whole page.
