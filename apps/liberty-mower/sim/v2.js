@@ -307,7 +307,19 @@ const BOSS = [ // sk：會用的招式，輪流放。數字是初值
 const ARENA_R = 1700, MAX_BLADES = 500, VIS_BLADES = 24; OG.RotatingKnife_PlayerMaxKnifeCount = VIS_BLADES;
 /* v2.38：能帶幾片刀看英雄等級：60＋15×(等級−1)，1 級 60、10 級 195、20 級 345、30 級 500 */
 function bladeCapOf(lv) { return Math.min(MAX_BLADES, 60 + 15 * (lv - 1)); }
-function bladeCap() { return Math.min(MAX_BLADES, bladeCapOf(heroLv()) + 15 * Math.max(0, ((P && P.lv) || 1) - 1)); } /* v2.38：局內每升 1 級上限也 +15，跟英雄等級一樣 */
+/* v2.38：只有一個等級。局內從英雄等級開始往上升，結束後回到英雄等級 */
+function curLv() { return heroLv(); }
+/* v2.38：只有一個等級＝英雄等級，會一直留著。局內撿經驗也會升英雄等級；每升 1 級所需經驗 6000＋2500×(等級−1)。
+   不能超過「最佳關卡」允許的等級（3＋1.5×關卡數，最多 30），不會一下子升得比關卡快；經驗書不受這個限制。
+   三選一（強化）照舊按局內經驗跳，跟等級分開。 */
+function hxNeed(l) { return 6000 + 2500 * (l - 1); }
+function heroLvCap() { return Math.min(30, 3 + Math.floor(1.5 * ((STORE.best || 0) + 1))); }
+function heroXp(id) { return ((STORE.hx || {})[id || (V2.hero || hero()).id]) || 0; }
+function heroGainXp(v) { if (!V2.hero || !P || window.NORENDER) return; const id = V2.hero.id, k = 'h_' + id, hx = STORE.hx || (STORE.hx = {}); let raw = mowRaw(k); if (raw >= 29) return; hx[id] = (hx[id] || 0) + v; let up = 0;
+  while (raw < 29 && raw + 1 < heroLvCap() && hx[id] >= hxNeed(raw + 1)) { hx[id] -= hxNeed(raw + 1); raw++; up++; } if (raw + 1 >= heroLvCap()) hx[id] = Math.min(hx[id], hxNeed(raw + 1) - 1);
+  if (up) { STORE.mow = Object.assign({}, STORE.mow || {}, { [k]: raw }); rebase(); V2.lvUpQ = raw + 1; FXQ.push({ k: 'perk' }); saveStore(); } }
+const _addExp0 = addExp; addExp = function (v) { _addExp0(v); heroGainXp(v * (P.expBonus || 1)); };
+function bladeCap() { return bladeCapOf(curLv()); } /* v2.38：局內每升 1 級上限也 +15，跟英雄等級一樣 */
 function bladeFull() { return !!W.knife && bladeTotal() >= bladeCap(); }
 function bladeTotal() { return W.knife ? Math.min(bladeCap(), W.knife.arr.length + (V2.bank || 0)) : 0; }
 function bankMul() { return 1 + (V2.bank || 0) * .004; }
