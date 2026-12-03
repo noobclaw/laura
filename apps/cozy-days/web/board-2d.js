@@ -24,7 +24,7 @@ function silhouettes() {
     let canvas = cache.get(image);
     if (!canvas) {
       canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.min(512, image.naturalWidth || image.width));
+      canvas.width = Math.max(1, Math.min(128, image.naturalWidth || image.width)); // shadows are soft and offset: 128 px is plenty and keeps the first frame cheap
       canvas.height = Math.max(1, Math.round(canvas.width * (image.naturalHeight || image.height) / (image.naturalWidth || image.width || 1)));
       const g = canvas.getContext('2d');
       g.drawImage(image, 0, 0, canvas.width, canvas.height);
