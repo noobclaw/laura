@@ -285,6 +285,8 @@ gameWin = function () { }; // 不再是「撐到時間到」就贏，改成一�
 const _spawnEnemy = spawnEnemy;
 const BOSS_HPK = 4.5, ELITE_HPK = 1.5; // v2.26 調參：首領、精英血量基準
 function runBoxes() { const s = V2.seg || 0; return 1 + 2 * s + 3 * Math.floor(s / 4); } // 每局 1 箱 + 每過一關 2 箱 + 每過一章 3 箱（結算時再乘獎勵倍率）
+// v2.28：你也有刀盾 —— 被敵人的刀掃到身體先掉 1 片刀；掉刀在車旁跳紅字（以前從備用刀補上，畫面上看不出來）
+function loseMyBlade(n, already) { if (n) { if (bladeTotal() <= 0) return; if (V2.bank > 0) V2.bank--; else if (W.knife && W.knife.arr.length) W.knife.remove(W.knife.arr[W.knife.arr.length - 1]); } V2.myLost = (V2.myLost || 0) + (n || already || 0); if (!(V2.myLostT > G.t)) { V2.myLostT = G.t + .5; if (V2.myLost) ftxt(P.x, P.y + 150, '−' + V2.myLost + ' 刀', '#ff5a5a'); V2.myLost = 0; } }
 function eliteBlades(s) { return Math.min(480, Math.round((s ? 12 + 22 * s : 12) * (1 + Math.random() * .3))); } // v2.26：精英刀數按關卡固定（第 2 關約 50~68、第 5 關約 150~200），比同關「正常成長」的你多 0~35%
 function eliteCap(s) { return (s < 2 ? 1 : s < 5 ? 2 : s < 10 ? 3 : 4) + (stageDef().mod === 'elite' ? 1 : 0); } // v2.22：同時存在的精英數量上限，按關卡慢慢加（1、1、2、2、2、3…），精英少而強
 function eliteAlive() { let n = 0; for (const o of EN) if (o.alive && o.elite) n++; return n; }
@@ -613,15 +615,15 @@ updEliteKnives = function (dt) {
       const q = e.kn[i], a = (q.ring ? q.a - e.ka * .7 : q.a + e.ka) * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a), R0 = q.ring ? e.koff2 - e.klen2 / 2 : r0, R1 = q.ring ? e.koff2 + e.klen2 / 2 : r1, A = [e.x + cx * R0, e.y + cy * R0], Bp = [e.x + cx * R1, e.y + cy * R1];
       let gone = false;
       if (K && e.kcd <= 0) for (const k of K.arr) { const s = K.seg(k); if (segSeg(s[0], s[1], A, Bp) < OCOL.knife.w / 2 + OCOL.eknife.w / 2) {
-        e.kcd = .2; AU.S.zap(); FXQ.push({ k: 'spark', x: (A[0] + Bp[0]) / 2, y: (A[1] + Bp[1]) / 2 }); V2.clash = (V2.clash || 0) + 1;
+        e.kcd = .12; AU.S.zap(); FXQ.push({ k: 'spark', x: (A[0] + Bp[0]) / 2, y: (A[1] + Bp[1]) / 2 }); V2.clash = (V2.clash || 0) + 1;
         const mine = Math.max(1, bladeTotal()), theirs = Math.max(1, e.kn.length + (e.kres || 0)), eLose = Math.random() < Math.max(.25, Math.min(1, mine / theirs)), pLose = Math.random() < Math.max(.25, Math.min(1, theirs / mine)) * Math.max(.5, 1 - .12 * V2.path[0]);
         if (eLose) q.used = (q.used || 0) + 1;
         if (q.used >= B.q) { q.used = 0; let dx = e.x - P.x, dy = e.y - P.y; const l = Math.hypot(dx, dy) || 1; if (FK.length < 40) FK.push({ x: (A[0] + Bp[0]) / 2, y: (A[1] + Bp[1]) / 2, dx: dx / l, dy: dy / l, t: 3, a: q.a + e.ka, power: e.dmg, inside: new Set() });
           if (e.kres > 0) e.kres--; else { e.kn.splice(i, 1); gone = true; if (e.kn.length === 0) e.es = 1; } }
-        if (pLose) K.remove(k); else { k.flash = .2; } break; } }
+        if (pLose) { const b0 = bladeTotal(); K.remove(k); if (bladeTotal() < b0) loseMyBlade(0, b0 - bladeTotal()); } else { k.flash = .2; } break; } }
       if (gone) continue;
       const inP = segDist(A[0], A[1], Bp[0], Bp[1], P.x, P.y) < 50 + OCOL.eknife.w / 2;
-      if (inP && !q.inP && !(e.bcd > 0)) { hurtPlayer(Math.max(1, Math.ceil(e.dmg * (e.boss ? .7 : V2.seg ? .8 : .5) * (bladeTotal() >= e.kn.length + (e.kres || 0) ? .35 : 1))), false); e.bcd = e.boss || e.mini ? .7 : .9; } // 你的刀比牠多：被掃到只受 35% 傷害 q.inP = inP;
+      if (inP && !q.inP && !(e.bcd > 0)) { if (!(P.inv > 0)) loseMyBlade(1); hurtPlayer(Math.max(1, Math.ceil(e.dmg * (e.boss ? .7 : V2.seg ? .8 : .5) * (bladeTotal() >= e.kn.length + (e.kres || 0) ? .35 : 1))), false); e.bcd = e.boss || e.mini ? .7 : .9; } // 你的刀比牠多：被掃到只受 35% 傷害 q.inP = inP;
     }
   }
   for (const e of EN) if (e.bcd > 0) e.bcd -= dt;
