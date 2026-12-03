@@ -579,7 +579,7 @@ function drawNuke(t) {
 const C2 = $('#fx2d').getContext('2d');
 function bar(x, y, w, h, k, col) { C2.fillStyle = 'rgba(5,8,20,.85)'; C2.beginPath(); C2.roundRect(x - w / 2 - 1.5, y - 1.5, w + 3, h + 3, 3); C2.fill(); C2.fillStyle = col; C2.beginPath(); C2.roundRect(x - w / 2, y, Math.max(0, w * clamp(k, 0, 1)), h, 2); C2.fill(); }
 let MMC = null, MMX = null, MMI = null, mmT = 0;
-function miniMap(cw, ch) { const land = cw > ch, S = land ? Math.max(84, Math.min(112, Math.round(ch * .25))) : 96, x0 = cw - S - 12 - SAFE.r, y0 = land ? 58 + SAFE.t : 110 + SAFE.t, N = 64, now = performance.now() / 1000;
+function miniMap(cw, ch) { const land = cw > ch, S = land ? Math.max(84, Math.min(112, Math.round(ch * .25))) : 96, x0 = 12 + SAFE.l, y0 = land ? 8 + SAFE.t : 110 + SAFE.t, N = 64, now = performance.now() / 1000;
   if (!MMC) { MMC = document.createElement('canvas'); MMC.width = MMC.height = N; MMX = MMC.getContext('2d'); MMI = MMX.createImageData(N, N); }
   if (now - mmT > .35) { mmT = now; const d = MMI.data, k = COVN / N; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const v = V2.cov[Math.floor(((N - 1 - j + N / 2) % N) * k) * COVN + Math.floor(((i + N / 2) % N) * k)], o = (j * N + i) * 4; d[o] = v ? 170 : 24; d[o + 1] = v ? 235 : 78; d[o + 2] = v ? 120 : 34; d[o + 3] = 240; } MMX.putImageData(MMI, 0, 0); }
   const c01 = v => Math.max(0, Math.min(1, v)), mp = (x, y) => [x0 + c01((x + COVS / 2) / COVS) * S, y0 + (1 - c01((y + COVS / 2) / COVS)) * S];

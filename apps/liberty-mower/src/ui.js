@@ -9,9 +9,10 @@ addEventListener('blur', () => { KEYS.clear(); if (G.state === 'play') pauseGame
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'play') pauseGame(); if (!document.hidden) { try { doResize(); } catch (e) { } } });
 const STICK = { on: false, id: -1, ox: 0, oy: 0, x: 0, y: 0 }, stickEl = $('#stick'), knob = stickEl.querySelector('i');
 const glc = $('#gl');
-glc.addEventListener('pointerdown', e => { if (G.state !== 'play') return; STICK.on = true; STICK.id = e.pointerId; STICK.ox = e.clientX; STICK.oy = e.clientY; STICK.x = STICK.y = 0; stickEl.style.display = 'block'; stickEl.style.left = e.clientX + 'px'; stickEl.style.top = e.clientY + 'px'; knob.style.transform = ''; try { glc.setPointerCapture(e.pointerId); } catch (_) { } AU.init(); });
+glc.addEventListener('pointerdown', e => { if (G.state !== 'play') return; STICK.on = true; STICK.id = e.pointerId; STICK.ox = e.clientX; STICK.oy = e.clientY; STICK.x = STICK.y = 0; stickEl.classList.remove('idle'); stickEl.style.display = 'block'; stickEl.style.left = e.clientX + 'px'; stickEl.style.top = e.clientY + 'px'; knob.style.transform = ''; try { glc.setPointerCapture(e.pointerId); } catch (_) { } AU.init(); });
 glc.addEventListener('pointermove', e => { if (!STICK.on || e.pointerId !== STICK.id) return; if (e.pointerType === 'mouse' && e.buttons === 0) { dropStick(); return; } let dx = e.clientX - STICK.ox, dy = e.clientY - STICK.oy; const l = Math.hypot(dx, dy), m = 50; if (l > m) { dx *= m / l; dy *= m / l; } STICK.x = dx / m; STICK.y = -dy / m; knob.style.transform = `translate(${dx}px,${dy}px)`; });
-const dropStick = () => { STICK.on = false; STICK.id = -1; STICK.x = STICK.y = 0; stickEl.style.display = 'none'; };
+const dropStick = () => { STICK.on = false; STICK.id = -1; STICK.x = STICK.y = 0; stickIdle(); };
+function stickIdle() { if (G.state !== 'play') { stickEl.classList.remove('idle'); stickEl.style.display = 'none'; return; } stickEl.classList.add('idle'); stickEl.style.display = 'block'; stickEl.style.left = Math.round(innerWidth * .22) + 'px'; stickEl.style.top = Math.round(innerHeight - 78 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb')) || 0)) + 'px'; knob.style.transform = ''; }
 const endStick = e => { if (e.pointerId !== STICK.id) return; dropStick(); };
 for (const ev of ['pointerup', 'pointercancel']) { glc.addEventListener(ev, endStick); addEventListener(ev, endStick, true); }
 glc.addEventListener('lostpointercapture', endStick);
@@ -268,7 +269,33 @@ function renderSlots(el, full) {
   if (full) for (const id of P.pas) h += `<div class="slot nm">${ICON[OSK[id].ic]}<b>${skillLv(id)}</b><u>${OSK[id].n}</u></div>`; el.innerHTML = h;
 }
 let uiShopHint = false, uiTemp = 0, uiZero = false, uiHero = '', uiLoot = 0, uiBl = '', uiSlow = false; let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0, uiSos = false, uiSosC = false, uiUlt = 0, uiSosN = 0, uiPerk = 0, uiStage = 0, uiSay = 0, uiSU = 0;
-function hud() {
+// v2.29 對陣條：左邊英雄（點名字換人），右邊正在打的目標（首領優先，否則最近的精英／小首領／隊長）
+let uiVsH = '', uiFoe = null, uiFoeK = '', uiSub = '', uiSayT = -9, uiSayN = 0, uiDropT = 0;
+const SHD = '<svg class="shd" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#4fa3ff" stroke="#cfe6ff" stroke-width="1.5"/></svg>';
+function foeLv(e) { const s = V2.seg || 0, b = 2 + 5 * s; return Math.max(1, b + (e.boss ? (chapEnd(s) ? 5 : 3) : e.mini ? 1 : 0) + (e.lvAdj || 0)); }
+function pickFoe() { if (V2.boss && V2.boss.alive) return V2.boss; let T = uiFoe; if (T && (!T.alive || (T.x - P.x) ** 2 + (T.y - P.y) ** 2 > 1500 * 1500 || T.boss)) T = null; if (T) return T; let bd = 1200 * 1200; for (const e of EN) { if (!e.alive || !(e.elite || e.mini || e.capt) || e.boss) continue; const d = (e.x - P.x) ** 2 + (e.y - P.y) ** 2; if (d < bd) { bd = d; T = e; } } return T; }
+function renderDrop() { const T = V2.team || []; $('#heroDrop').innerHTML = T.map((t, j) => { const f = j === V2.cur ? P.hp / P.maxHp : (t.dead ? 0 : t.f), st = j === V2.cur ? '出戰中' : t.dead ? '倒下' : V2.swapCd > 0 ? Math.ceil(V2.swapCd) + ' 秒' : '換上'; return `<button class="hd${j === V2.cur ? ' on' : ''}${t.dead ? ' dead' : ''}" data-j="${j}"><img src="${PORTRAIT[t.H.id]}" alt=""><span>${t.H.n}</span><span class="hb"><i style="width:${Math.round(clamp(f, 0, 1) * 100)}%"></i></span><em>${st}</em></button>`; }).join(''); }
+$('#heroName').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AU.init(); if ((V2.team || []).length < 2 || G.state !== 'play') return; const open = $('#heroDrop').classList.contains('hidden'); if (open) renderDrop(); show('#heroDrop', open); });
+$('#heroDrop').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const b = e.target.closest('.hd'); if (!b) return; const j = +b.dataset.j; if (j !== V2.cur) doSwap(j); show('#heroDrop', false); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#heroDrop,#heroName')) show('#heroDrop', false); }, true);
+function vsHud() {
+  const H = V2.hero; if (!H || !P) return;
+  if (H.id !== uiVsH) { uiVsH = H.id; $('#vsImg').src = PORTRAIT[H.id]; $('#heroName').textContent = H.n; }
+  $('#heroName').classList.toggle('sw', (V2.team || []).length > 1);
+  const lv = 'LV ' + P.lv; if ($('#vsLv').textContent !== lv) $('#vsLv').textContent = lv;
+  $('#vsXp').style.transform = `scaleX(${clamp(P.exp / P.need, 0, 1)})`; $('#vsHp').style.transform = `scaleX(${clamp(P.hp / P.maxHp, 0, 1)})`;
+  const sh = String(bladeTotal()); if ($('#vsSh').textContent !== sh) $('#vsSh').textContent = sh; const bl = BLADE_TIER[bladeTier()][0]; if ($('#vsBl').textContent !== bl) $('#vsBl').textContent = bl;
+  const T = pickFoe(); uiFoe = T; $('#vs').classList.toggle('solo', !T); $('#vsFoe').classList.toggle('hidden', !T);
+  if (T) { const cur = T.kn.length + (T.kres || 0); T.knMax = Math.max(T.knMax || 0, cur, T.sh0 || 0); const face = T.boss ? '首領' : T.mini ? '小首領' : T.capt ? '隊長' : '精英', nm = T.boss ? T.BD.n : T.mini ? miniOf().n : T.capt ? '帶刀隊長' : (T.et && T.et.n) || '精英', k = face + '|' + nm + '|' + foeLv(T) + '|' + cur + '|' + T.knMax;
+    if (k !== uiFoeK) { uiFoeK = k; $('#fFace').textContent = face; $('#fFace').classList.toggle('boss', !!(T.boss || T.mini)); $('#fName').textContent = nm; $('#fLv').textContent = 'LV ' + foeLv(T); $('#fSh').innerHTML = cur > 0 ? `<small>${(EBLADE[T.kb] || {}).n || ''}</small><b>${cur}/${T.knMax}</b>${SHD}` : '<span class="brk">破防！</span>'; }
+    $('#fHp').style.transform = `scaleX(${clamp(T.hp / T.maxhp, 0, 1)})`; }
+  if ((V2.bossSayN || 0) !== uiSayN) { uiSayN = V2.bossSayN || 0; uiSayT = G.t; }
+  const sub = `${mmss(G.t)} · 第 ${stageNo()} 關` + (V2.boss ? (G.t - uiSayT < 3 && V2.bossSay ? ' · ▶ ' + V2.bossSay : '') : V2.altar ? ' · 首領祭壇出現了（小地圖金色菱形）' : V2.clearT > 0 ? '' : (killPct() >= .7 && bossGate() > 0 ? ` · 首領 ${mmss(bossGate())} 後出現` : ` · 清怪 ${Math.min(70, Math.floor(killPct() * 100))}% / 70%`));
+  if (sub !== uiSub) { uiSub = sub; $('#vsSub').textContent = sub; }
+  if (!$('#heroDrop').classList.contains('hidden')) { if (G.state !== 'play') show('#heroDrop', false); else if (G.t - uiDropT > .5) { uiDropT = G.t; renderDrop(); } }
+  if (!STICK.on && G.state === 'play' && stickEl.style.display !== 'block') stickIdle();
+}
+function hud() { vsHud();
   if (!P) return;
   const k = `${Math.floor(G.t)}|${P.coins}|${P.pellets}|${P.lv}|${Math.round(P.exp / P.need * 200)}`;
   if (k !== lastHud) {
@@ -314,7 +341,7 @@ function hud() {
   if ((V2.bossSayN || 0) !== uiSay) { uiSay = V2.bossSayN || 0; if (V2.boss) { $('#bbSkill').textContent = '▶ ' + V2.bossSay; animate('#bbSkill', { scale: [{ from: 1.8, to: 1, duration: 260, ease: 'outBack(2)' }], opacity: [{ from: 1, to: 1, duration: 1500 }, { to: 0, duration: 400 }] }); } }
   // 首領：警告和血條
   if (V2.warn > 0 !== uiWarn) { uiWarn = V2.warn > 0; if (uiWarn) { $('#bwName').textContent = bossOf(stageNo()).n; AU.S.warn(); if (navigator.vibrate) try { navigator.vibrate([80, 60, 80, 60, 200]); } catch (_) { } } show('#bosswarn', uiWarn); }
-  if (!!V2.boss !== uiBoss) { uiBoss = !!V2.boss; show('#bossbar', uiBoss); if (uiBoss) { $('#bbName').textContent = V2.boss.BD.n; animate('#bossbar', { y: { from: -60, to: 0 }, opacity: { from: 0, to: 1 }, duration: 500, ease: 'outBack(2)' }); } else if (V2.bossKills > uiBK) { uiBK = V2.bossKills; callout(`第 ${V2.seg} 關通過！`, 5, '首領倒下，禮盒和刀掉出來了'); } }
+  if (!!V2.boss !== uiBoss) { uiBoss = !!V2.boss; if (uiBoss) { } else if (V2.bossKills > uiBK) { uiBK = V2.bossKills; callout(`第 ${V2.seg} 關通過！`, 5, '首領倒下，禮盒和刀掉出來了'); } }
   if (V2.boss) $('#bbFill').style.transform = `scaleX(${clamp(V2.boss.hp / V2.boss.maxhp, 0, 1)})`;
   if (V2.tier > uiTier) { uiTier = V2.tier; callout(TIERS[V2.tier - 1][1], V2.tier); AU.S.streak(V2.tier - 1); if (navigator.vibrate) try { navigator.vibrate([30, 30, 60]); } catch (_) { } } else if (V2.tier < uiTier) uiTier = V2.tier;
 }
