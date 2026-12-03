@@ -25,6 +25,7 @@ const AU = (() => {
   // iOS：靜音鍵會把 Web Audio 靜掉。宣告成媒體播放；系統沒有 audioSession 時改放一段無聲 <audio> 把聲道切過去
   function wake() {
     try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) { }
+    if (window.SpinNative) { if (sil) { try { sil.pause(); sil.removeAttribute('src'); sil.load(); } catch (e) { } sil = null; } return; } /* v2.38：App 裡由原生設定音訊（不受靜音鍵影響），不再放無聲 <audio>，否則控制中心/通知欄會多一個「127.0.0.1」的播放項目 */
     if (sil) { if (sil.paused) { try { const p = sil.play(); if (p) p.catch(() => { }); } catch (e) { } } return; } /* v2.37：切到背景回來，iOS 會把無聲 <audio> 停掉，聲道跟著被靜音鍵關掉 → 重新播放 */ if (!(/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)))) return;
     try { sil = new Audio(SIL); sil.loop = true; sil.setAttribute('playsinline', ''); const p = sil.play(); if (p) p.catch(() => { sil = null; }); } catch (e) { sil = null; }
   }

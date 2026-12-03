@@ -142,7 +142,13 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
     } catch (_) {
       _tries = 0;
       await _recover();
+      return;
     }
+    // Restart the game's Web Audio after the native audio session is active again (no tap needed).
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    try {
+      await _controller.runJavaScript('try{AU.init()}catch(e){}');
+    } catch (_) {}
   }
 
   Future<void> _nativeReply(String id, bool ok, {String code = 'ok', Object? data}) async {
