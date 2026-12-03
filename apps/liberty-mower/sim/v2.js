@@ -440,8 +440,8 @@ function loseMyBlade(n, already) { if (n) { if (bladeTotal() <= 0) return; if (V
    精英的刀數跟你現在能帶的刀片上限走（上限的 50%～80%），刀階和你一樣；小首領刀數至少是你上限的 1.1 倍、刀階 +0～1；首領刀數至少是小首領的 1.25 倍、刀階 +1。耐久加成：精英 +1、小首領 +2、首領 +3 */
 /* v2.38：首領的刀至少是這一關的最低刀型（每 2 關升一種：第 1～2 關鐵刃 … 第 19～20 關龍牙刃），跟正常升級的你差不多 */
 function bossMinTier(s) { return Math.min(9, Math.floor((s || 0) / 2)); }
-/* v2.38：精英刀數看你身上「現在」的刀數：三分之一是對等精英（你的 90%～110%），其餘是你的 50%～80%；最少 6 片，不超過你的上限 */
-function eliteBladesFor() { const cur = Math.max(8, bladeTotal()), k = Math.random() < 1 / 3 ? .9 + Math.random() * .2 : .5 + Math.random() * .3; return Math.max(6, Math.min(bladeCap(), Math.round(cur * k))); }
+/* v2.38：精英刀數看你身上「現在」的刀數：三分之一是對等精英（你的 90%～110%），其餘是你的 30%～60%；最少 6 片，不超過你的上限 */
+function eliteBladesFor() { const cur = Math.max(8, bladeTotal()), k = Math.random() < 1 / 3 ? .9 + Math.random() * .2 : .3 + Math.random() * .3; return Math.max(6, Math.min(bladeCap(), Math.round(cur * k))); }
 function miniHp(s) { return Math.round(3000 * Math.pow(Math.max(1, ((P && P.dmg) || 20) / 20), .6) * (1 + .2 * s)); }
 function miniDmg(s) { return 6 + s; }
 function eliteBlades(s) { return Math.min(480, Math.round((s ? 12 + 22 * s : 12) * (1 + Math.random() * .3))); } // v2.26：精英刀數按關卡固定（第 2 關約 50~68、第 5 關約 150~200），比同關「正常成長」的你多 0~35%
@@ -468,7 +468,8 @@ function mixOver(D) { const k = MIXC[D.id]; if (!k) return false; const c = mixC
 function mixPick() { const s = V2.seg || 0, w = mixShare(s), c = { s: 0, n: 0, h: 0 }; let t = 0; const cls = {}; for (const k in MIX) for (const i of MIX[k]) cls[i] = k; for (const o of EN) if (o.alive && !o.elite && o.D && cls[o.D.id] !== undefined) { c[cls[o.D.id]]++; t++; } let best = 's', gap = -1e9; for (const k in w) { const g = w[k] - (t ? c[k] / t : 0); if (g > gap) { gap = g; best = k; } } const pool = best === 'h' ? MIX.h.slice(0, Math.min(MIX.h.length, 2 + Math.floor(s / 2))) : MIX[best]; return pick(pool); }
 /* v2.38：每一關怪換模型和顏色（同一種怪換成另一個模型＋該關的色調）。只換外觀，血量、刀、掉落照舊。第 1 關不變 */
 const SKM = ['weed', 'puff', 'gnome', 'brute', 'thorn', 'spitter'], SKPAL = [[1, 1, 1], [1.35, .8, .6], [.7, 1, 1.4], [1.3, 1.2, .6], [1.2, .7, 1.3], [.7, 1.35, .8], [1.4, .6, .6], [.85, .85, 1.25]];
-function stageSkin(pf, s) { const o = OSKIN[pf] || OSKIN[1], i = SKM.indexOf(o[0]), t = o[1] || [1, 1, 1], p = SKPAL[s % SKPAL.length], m = SKM[(i + s) % SKM.length]; return [m, [t[0] * p[0], t[1] * p[1], t[2] * p[2]], o[2]]; }
+/* v2.38：每一章一套新雜兵：第 1 章原本的、第 2 章冰雪、第 3 章沙漠、第 4 章機械、第 5 章外星。同一章裡同一種怪長相固定，各關再換一點色調 */
+function stageSkin(pf, s) { const o = OSKIN[pf] || OSKIN[1], ch = Math.floor(s / 4) % 5, p = SKPAL[s % 4]; if (!ch) { const t = o[1] || [1, 1, 1]; return [o[0], [t[0] * p[0], t[1] * p[1], t[2] * p[2]], o[2]]; } const q = [1 + (p[0] - 1) * .3, 1 + (p[1] - 1) * .3, 1 + (p[2] - 1) * .3]; return ['c' + ch + '_' + o[0], q, o[2]]; }
 function eliteAlive() { let n = 0; for (const o of EN) if (o.alive && o.elite) n++; return n; }
 spawnEnemy = function (D, lv) { const s0 = V2.seg || 0, forced = V2.forceElite; if (!forced) { if (V2.boss || V2.altar) { if (D.elite || ENEMY_COUNT >= normCap(s0) * .75) return; } else if (D.elite) { if ((V2.qE || 0) >= eliteQuota(s0) || G.t < (V2.eNext || 0) || Math.random() < .5 || eliteAlive() >= eliteCap(s0)) return; } else { if (ENEMY_COUNT - eliteAlive() >= normCap(s0) || (!V2.dirSp && mixOver(D))) return; /* v2.38：不再按刷怪總數停刷，場上一直補到上限，直到首領出現 */ } } const n = EN.length; _spawnEnemy(D, lv); if (EN.length <= n) return; const e = EN[EN.length - 1], s = V2.seg || 0; if (s) e.sk = stageSkin(D.prefab, s); if (!forced && !V2.boss && !V2.altar) { e.q = 1; if (D.elite) V2.qE = (V2.qE || 0) + 1; else V2.qSp = (V2.qSp || 0) + 1; }
   if (s) { e.maxhp = Math.round(e.maxhp * (1 + .22 * s + .012 * s * s)); e.hp = e.maxhp; e.dmg = Math.round(e.dmg * (1 + .15 * s)) + s; }
