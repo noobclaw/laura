@@ -99,7 +99,7 @@ function renderGarage() {
   { const gc = $('#gCard'); if (gc) gc.textContent = cardN(); } show('#dDot', dailyState().can); show('#btnPack', !!IAPP[PID + 'starter'] && !STORE.starter); if (IAPP[PID + 'starter']) $('#packP').textContent = IAPP[PID + 'starter']; if (homeView < 0 || homeView >= HERO.length || homeHid !== hero().id) homeView = HERO.indexOf(hero()); if (heroOpen(homeView) && HERO[homeView].id !== hero().id && G.state === 'title') { STORE.heroId = HERO[homeView].id; saveStore(); } homeHid = hero().id; { const hs = heroStats(homeView); $('#gPow').textContent = heroPower(homeView); $('#gHp').textContent = hs.hp; $('#gDmg').textContent = hs.dmg; $('#gAr').textContent = hs.armor; }
   $('#parts').innerHTML = PART_N.map((n, i) => `<div class="pt" style="${m.pq[i] >= 0 ? '--q:' + QUAL_C[m.pq[i]] : ''}"><span>${n}</span><b>${m.parts[i] ? '+' + m.parts[i] : '—'}</b></div>`).join('');
   { const H = HERO[homeView], open = heroOpen(homeView), pid = PID + 'hero.' + H.id, lockN = HERO.filter((h, i) => !heroOpen(i)).length;
-    $('#homeHero').src = PORTRAIT[H.id]; $('#homeHeroN').innerHTML = H.n + (open ? ` <small class="hlvt">Lv ${1 + mowRaw('h_' + H.id)}</small>` : ''); $('#hcard').classList.toggle('locked', !open); $('#homeLock').innerHTML = LOCK_SVG;
+    $('#homeHero').src = PORTRAIT[H.id]; $('#homeHeroN').innerHTML = H.n + (open ? ` <small class="hlvt">Lv ${1 + mowRaw('h_' + H.id)}</small><small class="hcap">${ICON.disc || ''}${'刀片上限'} <b>${bladeCapOf(1 + mowRaw('h_' + H.id))}</b>${mowRaw('h_' + H.id) < 29 ? ` · ${'升級英雄 +15'}` : ''}</small>` : ''); $('#hcard').classList.toggle('locked', !open); $('#homeLock').innerHTML = LOCK_SVG;
     $('#homeTag').innerHTML = open ? H.d.split('。')[0] : `還沒解鎖 · <b>${H.price}</b> 金幣${H.stage ? `，或單局打過第 <b>${H.stage}</b> 關免費解鎖` : ''}`;
     $('#homeDots').innerHTML = HERO.map((h, i) => `<i class="${i === homeView ? 'on' : ''}${heroOpen(i) ? '' : ' lk'}"></i>`).join('');
     const R = STORE.run; show('#btnStart', open); show('#btnNew', open && !!R); show('#homeBuy', !open); show('#homePay', !open && !!IAPP[pid]); show('#homePayAll', !open && lockN >= 2 && !!IAPP[PID + 'hero.all']);
@@ -345,7 +345,7 @@ function vsHud() {
   if (!$('#heroDrop').classList.contains('hidden')) { if (G.state !== 'play') show('#heroDrop', false); else if (G.t - uiDropT > .5) { uiDropT = G.t; renderDrop(); } }
   if (!STICK.on && G.state === 'play' && stickEl.style.display !== 'block') stickIdle();
 }
-function hud() { vsHud();
+function hud() { vsHud(); if (V2.toastQ) { toast(V2.toastQ); V2.toastQ = null; }
   if (!P) return;
   const k = `${Math.floor(G.t)}|${P.coins}|${P.pellets}|${P.lv}|${Math.round(P.exp / P.need * 200)}`;
   if (k !== lastHud) {

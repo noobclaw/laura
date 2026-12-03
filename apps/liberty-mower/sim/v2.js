@@ -194,7 +194,7 @@ function bladeTier() { const b = baseTier(); return V2.tempT > 0 ? Math.max(b, V
 function bladeSetup(K) {
   K._v2 = true; const mk0 = K.mk, pick0 = K.pickUp;
   K.mk = function () { const k = mk0.call(this); k.power *= (1 + .1 * V2.temper) * (1 + .05 * mowLv('edge')) * (1 + .06 * mowRaw('forge')); k.el = 0; return k; };
-  K.pickUp = function () { const gain = V2.nextGain || 1; V2.nextGain = 0; if ((V2.bank || 0) >= bladeCap() - VIS_BLADES && G.t > (V2.capSay || 0)) { V2.capSay = G.t + 20; ftxt(P.x, P.y + 240, '刀片已滿，升級英雄可以帶更多', '#ffd84a'); } if (this.arr.length >= VIS_BLADES) { V2.bank = Math.min(bladeCap() - VIS_BLADES, (V2.bank || 0) + gain); V2.picked++; FXQ.push({ k: 'pickblade' }); temperGain(this); return; } V2.bank = Math.min(bladeCap() - VIS_BLADES, (V2.bank || 0) + gain - 1); const n = this.arr.length; pick0.call(this); V2.picked++; if (this.arr.length > n) { const k = this.arr[this.arr.length - 1]; k.el = V2.nextEl || 1 + Math.floor(Math.random() * 3); V2.nextEl = 0; ftxt(P.x, P.y + 260, '+' + BLADE_EL[k.el][0], BLADE_EL[k.el][1]); }
+  K.pickUp = function () { const gain = V2.nextGain || 1; V2.nextGain = 0; if ((V2.bank || 0) >= bladeCap() - VIS_BLADES && G.t > (V2.capSay || 0)) { V2.capSay = G.t + 20; V2.toastQ = '刀片已滿（上限 ' + bladeCap() + ' 片）｜升級英雄，每級多帶 15 片'; } if (this.arr.length >= VIS_BLADES) { V2.bank = Math.min(bladeCap() - VIS_BLADES, (V2.bank || 0) + gain); V2.picked++; FXQ.push({ k: 'pickblade' }); temperGain(this); return; } V2.bank = Math.min(bladeCap() - VIS_BLADES, (V2.bank || 0) + gain - 1); const n = this.arr.length; pick0.call(this); V2.picked++; if (this.arr.length > n) { const k = this.arr[this.arr.length - 1]; k.el = V2.nextEl || 1 + Math.floor(Math.random() * 3); V2.nextEl = 0; ftxt(P.x, P.y + 260, '+' + BLADE_EL[k.el][0], BLADE_EL[k.el][1]); }
     temperGain(this); };
   const rm0 = K.remove; // 耐久：高階刀能擋好幾次精英的刀才碎；屬性刀多擋 1 次
   K.remove = function (k) { const d = BLADE_X[bladeTier()].dur; k.used = (k.used || 0) + 1; if (k.used < d) { V2.blocks++; k.flash = .25; FXQ.push({ k: 'block', a: k.a }); return; } if (V2.bank > 0) { V2.bank--; k.used = 0; k.flash = .25; return; } rm0.call(this, k); };
@@ -261,13 +261,13 @@ function evoTick(dt) {
 
 // ---------- v2.2：關卡制。每一關：在場上割草撿東西升級 → 走進首領祭壇開打 → 打不過可以撤退再來 → 打倒就過關 ----------
 const BOSS = [ // sk：會用的招式，輪流放。數字是初值
-  { n: '地精工頭', ty: 1, prefab: 6, tint: [1.5, .5, .4], hp: 14000, dmg: 12, spd: 170, sc: 2.6, mesh: 'b0', b: 'rust', sig: 'quake', tr: 'shock',  sk: ['charge', 'fan', 'throw'] },
-  { n: '毒菇婆婆', ty: 2, prefab: 2, tint: [.7, 1.5, .6], hp: 20000, dmg: 12, spd: 150, sc: 2.6, mesh: 'b1', b: 'venom', sig: 'garden', tr: 'trail',  sk: ['seeds', 'ring', 'rain', 'pull'] },
-  { n: '荊棘將軍', ty: 0, prefab: 7, tint: [1.2, .5, 1.5], hp: 26000, dmg: 16, spd: 190, sc: 2.8, mesh: 'b2', b: 'thorn', sig: 'cage', tr: 'thorns',  sk: ['charge', 'whirl', 'ring', 'beam'] },
-  { n: '巨藤', ty: 1, prefab: 1, tint: [.5, 1.4, .4], hp: 32000, dmg: 16, spd: 150, sc: 2.4, mesh: 'b3', b: 'thorn', sig: 'root', tr: 'regen',  sk: ['slam', 'seeds', 'spiral', 'pull'] },
-  { n: '吐籽怪', ty: 2, prefab: 12, tint: [1.5, 1.2, .4], hp: 36000, dmg: 14, spd: 200, sc: 2.6, mesh: 'b4', b: 'ember', sig: 'gatling', tr: 'spit',  sk: ['fan', 'ring2', 'spiral', 'beam'] },
-  { n: '石像地精', ty: 1, prefab: 11, tint: [.8, .8, .9], hp: 44000, dmg: 20, spd: 160, sc: 2.8, mesh: 'b5', b: 'bone', sig: 'stone', tr: 'heavy',  sk: ['slam', 'charge', 'rain', 'throw'] },
-  { n: '蒲公英隊長', ty: 2, prefab: 2, tint: [1.7, 1.5, .5], hp: 50000, dmg: 20, spd: 210, sc: 2.6, mesh: 'b6', b: 'ice', sig: 'drift', tr: 'gust',  sk: ['seeds', 'spiral', 'charge', 'whirl', 'beam'] },
+  { n: '地精工頭', ty: 1, prefab: 6, tint: [1.5, .5, .4], hp: 14000, dmg: 12, spd: 170, sc: 2.6, mesh: 'b0', b: 'rust', sig: 'quake', tr: 'shock',  sk: ['charge', 'throw', 'mines'] },
+  { n: '毒菇婆婆', ty: 2, prefab: 2, tint: [.7, 1.5, .6], hp: 20000, dmg: 12, spd: 150, sc: 2.6, mesh: 'b1', b: 'venom', sig: 'garden', tr: 'trail',  sk: ['seeds', 'venom', 'ring'] },
+  { n: '荊棘將軍', ty: 0, prefab: 7, tint: [1.2, .5, 1.5], hp: 26000, dmg: 16, spd: 190, sc: 2.8, mesh: 'b2', b: 'thorn', sig: 'cage', tr: 'thorns',  sk: ['whirl', 'fan', 'dash'] },
+  { n: '巨藤', ty: 1, prefab: 1, tint: [.5, 1.4, .4], hp: 32000, dmg: 16, spd: 150, sc: 2.4, mesh: 'b3', b: 'thorn', sig: 'root', tr: 'regen',  sk: ['slam', 'pull', 'summon'] },
+  { n: '吐籽怪', ty: 2, prefab: 12, tint: [1.5, 1.2, .4], hp: 36000, dmg: 14, spd: 200, sc: 2.6, mesh: 'b4', b: 'ember', sig: 'gatling', tr: 'spit',  sk: ['spiral', 'ring2', 'beam'] },
+  { n: '石像地精', ty: 1, prefab: 11, tint: [.8, .8, .9], hp: 44000, dmg: 20, spd: 160, sc: 2.8, mesh: 'b5', b: 'bone', sig: 'stone', tr: 'heavy',  sk: ['rain', 'frost', 'slam'] },
+  { n: '蒲公英隊長', ty: 2, prefab: 2, tint: [1.7, 1.5, .5], hp: 50000, dmg: 20, spd: 210, sc: 2.6, mesh: 'b6', b: 'ice', sig: 'drift', tr: 'gust',  sk: ['tele', 'whirl', 'ring2'] },
   { n: '葛藤女皇', ty: 0, prefab: 5, tint: [1.3, .4, 1.6], hp: 64000, dmg: 24, spd: 200, sc: 2.8, mesh: 'b7', b: 'obs', sig: 'crown', tr: 'royal',  sk: ['charge', 'seeds', 'spiral', 'slam', 'whirl', 'rain', 'beam', 'pull', 'throw'] },
 ];
 const ARENA_R = 1700, MAX_BLADES = 500, VIS_BLADES = 24; OG.RotatingKnife_PlayerMaxKnifeCount = VIS_BLADES;
@@ -305,6 +305,9 @@ function bossTrait(e, dt) { if (V2.gust) { V2.gust.t -= dt; P.x = clampB(P.x + V
   else if (tr === 'royal') e.trT = .3;
  }
 // 精英依種類帶不同的刀和招式；關卡越後面刀越多
+/* v2.38：精英每關換一種（技能、顏色、刀），第 1 關跟以前一樣 */
+const ETYPE2 = [{ n: '扇彈刃', b: 'rust', el: 1, c: [2, 1.3, .3], skill: 'fan' }, { n: '疾衝刃', b: 'bone', el: 2, c: [1.9, 1.9, 1.9], skill: 'dash' }, { n: '地雷刃', b: 'obs', el: 1, c: [1.1, .5, 1.8], skill: 'mines' }, { n: '幻影刃', b: 'ice', el: 2, c: [.4, 1.8, 2], skill: 'tele' }];
+function eliteType(pf, s) { const L = [ETYPE[101], ETYPE[103], ETYPE[105], ETYPE[106], ...ETYPE2], i = Math.max(0, [101, 103, 105, 106].indexOf(pf)); return L[(i + s * 3) % L.length]; }
 const ETYPE = { 101: { n: '紫晶刃', b: 'thorn', el: 3, c: [1.3, .5, 1.9], skill: 'spin' }, 103: { n: '烈焰刃', b: 'ember', el: 1, c: [2.1, .7, .15], skill: 'ring' }, 105: { n: '黃金刃', b: 'ice', el: 2, c: [.5, 1.5, 2.1], skill: 'frost' }, 106: { n: '毒藤刃', b: 'ember', el: 3, c: [.6, 1.9, .35], skill: 'venom' } };
 // 敵人的刀：六種材質，和主角的七階刀都不同。q = 品質：要對砍 q 次才會少一片
 const EBLADE = { rust: { n: '鐵刃', m: 'blade0', q: 1 }, bone: { n: '藍鋼刃', m: 'blade1', q: 2 }, thorn: { n: '紫晶刃', m: 'blade2', q: 2 }, ember: { n: '烈焰刃', m: 'blade3', q: 3 }, ice: { n: '黃金刃', m: 'blade4', q: 3 }, venom: { n: '星條刃', m: 'blade5', q: 4 }, obs: { n: '自由之刃', m: 'blade6', q: 5 } }; // v2.7：敵人用和主角同一套七階刀，階級越高的怪拿越好的刀
@@ -339,8 +342,11 @@ function mixShare(s) { const h = Math.min(.28, .12 + .02 * s); return { s: .45 -
 function mixCount() { const c = { s: 0, n: 0, h: 0, t: 0 }; for (const o of EN) if (o.alive && !o.elite && o.D && MIXC[o.D.id]) { c[MIXC[o.D.id]]++; c.t++; } return c; }
 function mixOver(D) { const k = MIXC[D.id]; if (!k) return false; const c = mixCount(); return c.t >= 12 && c[k] / c.t > mixShare(V2.seg || 0)[k] + .08; } // 時間表刷的怪，那一類已經超出比例 8% 以上就不刷，空位留給補怪
 function mixPick() { const s = V2.seg || 0, w = mixShare(s), c = { s: 0, n: 0, h: 0 }; let t = 0; const cls = {}; for (const k in MIX) for (const i of MIX[k]) cls[i] = k; for (const o of EN) if (o.alive && !o.elite && o.D && cls[o.D.id] !== undefined) { c[cls[o.D.id]]++; t++; } let best = 's', gap = -1e9; for (const k in w) { const g = w[k] - (t ? c[k] / t : 0); if (g > gap) { gap = g; best = k; } } const pool = best === 'h' ? MIX.h.slice(0, Math.min(MIX.h.length, 2 + Math.floor(s / 2))) : MIX[best]; return pick(pool); }
+/* v2.38：每一關怪換模型和顏色（同一種怪換成另一個模型＋該關的色調）。只換外觀，血量、刀、掉落照舊。第 1 關不變 */
+const SKM = ['weed', 'puff', 'gnome', 'brute', 'thorn', 'spitter'], SKPAL = [[1, 1, 1], [1.35, .8, .6], [.7, 1, 1.4], [1.3, 1.2, .6], [1.2, .7, 1.3], [.7, 1.35, .8], [1.4, .6, .6], [.85, .85, 1.25]];
+function stageSkin(pf, s) { const o = OSKIN[pf] || OSKIN[1], i = SKM.indexOf(o[0]), t = o[1] || [1, 1, 1], p = SKPAL[s % SKPAL.length], m = SKM[(i + s) % SKM.length]; return [m, [t[0] * p[0], t[1] * p[1], t[2] * p[2]], o[2]]; }
 function eliteAlive() { let n = 0; for (const o of EN) if (o.alive && o.elite) n++; return n; }
-spawnEnemy = function (D, lv) { const s0 = V2.seg || 0, forced = V2.forceElite; if (!forced) { if (V2.boss || V2.altar) { if (D.elite || ENEMY_COUNT >= normCap(s0) * .75) return; } else if (D.elite) { if ((V2.qE || 0) >= eliteQuota(s0) || G.t < (V2.eNext || 0) || Math.random() < .5 || eliteAlive() >= eliteCap(s0)) return; } else { if (ENEMY_COUNT - eliteAlive() >= normCap(s0) || (!V2.dirSp && mixOver(D))) return; /* v2.38：不再按刷怪總數停刷，場上一直補到上限，直到首領出現 */ } } const n = EN.length; _spawnEnemy(D, lv); if (EN.length <= n) return; const e = EN[EN.length - 1], s = V2.seg || 0; if (!forced && !V2.boss && !V2.altar) { e.q = 1; if (D.elite) V2.qE = (V2.qE || 0) + 1; else V2.qSp = (V2.qSp || 0) + 1; }
+spawnEnemy = function (D, lv) { const s0 = V2.seg || 0, forced = V2.forceElite; if (!forced) { if (V2.boss || V2.altar) { if (D.elite || ENEMY_COUNT >= normCap(s0) * .75) return; } else if (D.elite) { if ((V2.qE || 0) >= eliteQuota(s0) || G.t < (V2.eNext || 0) || Math.random() < .5 || eliteAlive() >= eliteCap(s0)) return; } else { if (ENEMY_COUNT - eliteAlive() >= normCap(s0) || (!V2.dirSp && mixOver(D))) return; /* v2.38：不再按刷怪總數停刷，場上一直補到上限，直到首領出現 */ } } const n = EN.length; _spawnEnemy(D, lv); if (EN.length <= n) return; const e = EN[EN.length - 1], s = V2.seg || 0; if (s) e.sk = stageSkin(D.prefab, s); if (!forced && !V2.boss && !V2.altar) { e.q = 1; if (D.elite) V2.qE = (V2.qE || 0) + 1; else V2.qSp = (V2.qSp || 0) + 1; }
   if (s) { e.maxhp = Math.round(e.maxhp * (1 + .22 * s + .012 * s * s)); e.hp = e.maxhp; e.dmg = Math.round(e.dmg * (1 + .15 * s)) + s; }
   if (!e.elite && P) e.spd = Math.min(e.spd, P.move * .8); // 普通雜草一定跑不過你
   if (!s) e.dmg = Math.max(1, Math.ceil(e.dmg * .75)); e.x = clampB(e.x); e.y = clampB(e.y); const md = stageDef().mod; if (md === 'fast') e.spd *= 1.25;
@@ -351,7 +357,7 @@ spawnEnemy = function (D, lv) { const s0 = V2.seg || 0, forced = V2.forceElite; 
       else if (x < Math.min(.05, (.02 + .003 * s) * am)) { e.rank = 2; e.maxhp = e.hp = Math.round(e.maxhp * 2.5); e.r *= 1.2; e.dmg += 1; giveBlades(e, 8, Math.max(2 + 3 * s, rivalN(.2, .4) - 8), 'bone', e.r + 66, 90); }
       else if (x < Math.min(.10, (.05 + .005 * s) * am)) { e.rank = 1; giveBlades(e, (s ? 5 : 3) + Math.floor(Math.random() * 4), s, 'rust', e.r + 62, 80); } } } // 小兵的刀品質最低，用數量補
   if (!e.elite && !e.rank && s >= 1) { const x = Math.random(); if (x < .04) e.trait = 'pois'; else if (x < .08) e.trait = 'boom'; else if (x < .13) { e.trait = 'fast'; e.spd *= 1.7; e.maxhp = e.hp = Math.ceil(e.maxhp * .6); } }
-  if (e.elite) { e.et = ETYPE[D.prefab] || ETYPE[101]; e.kb = BKEY[Math.max(1, Math.min(6, baseTier() + (s >= 3 || Math.random() < .4 ? 1 : 0)))]; { const k = ELITE_HPK * (1 + .3 * s + .04 * s * s); /* v2.26：精英血量按關卡加快成長，後面不再越打越快 */ e.maxhp = e.hp = Math.round(e.maxhp * k); e.dmg = Math.round(e.dmg * 1.4 * (s >= 3 ? 1 + .06 * (s - 2) : 1)); e.r *= 1.15; } /* v2.20：精英從第 1 關就加強：血 ×1.4、傷害 ×1.25、刀更多更長、半血暴怒 */ /* 第 4 關起精英再加血加傷害，刀數追到你的 85%~130% */ { const tot = eliteBlades(s); giveBlades(e, s ? 10 : 6, Math.max(3 * s, tot - (s ? 10 : 6)), e.kb, OCOL.eknife.off * 1.2, OCOL.eknife.len * 1.55); } const ex = 0; for (let i = 0; i < ex; i++) e.kn.push({ a: 0, uid: G.uid++, inP: false }); e.kn.forEach((q, i) => { q.a = i * 360 / e.kn.length; }); e.skT = 2.5 + Math.random() * 2; e._kn = e.kn.length + e.kres; } };
+  if (e.elite) { e.et = eliteType(D.prefab, s); e.kb = BKEY[Math.max(1, Math.min(6, baseTier() + (s >= 3 || Math.random() < .4 ? 1 : 0)))]; { const k = ELITE_HPK * (1 + .3 * s + .04 * s * s); /* v2.26：精英血量按關卡加快成長，後面不再越打越快 */ e.maxhp = e.hp = Math.round(e.maxhp * k); e.dmg = Math.round(e.dmg * 1.4 * (s >= 3 ? 1 + .06 * (s - 2) : 1)); e.r *= 1.15; } /* v2.20：精英從第 1 關就加強：血 ×1.4、傷害 ×1.25、刀更多更長、半血暴怒 */ /* 第 4 關起精英再加血加傷害，刀數追到你的 85%~130% */ { const tot = eliteBlades(s); giveBlades(e, s ? 10 : 6, Math.max(3 * s, tot - (s ? 10 : 6)), e.kb, OCOL.eknife.off * 1.2, OCOL.eknife.len * 1.55); } const ex = 0; for (let i = 0; i < ex; i++) e.kn.push({ a: 0, uid: G.uid++, inP: false }); e.kn.forEach((q, i) => { q.a = i * 360 / e.kn.length; }); e.skT = 2.5 + Math.random() * 2; e._kn = e.kn.length + e.kres; } };
 function mkEnemy(D, x, y, lv) { const e = { uid: G.uid++, D, x, y, r: enemyRadius(D), maxhp: D.hp + lv * D.hpR, spd: D.spd, dmg: D.dmg, elite: D.elite, alive: true, atkT: 0, flash: 0, sq: 0, face: 0, t: Math.random() * 9, es: 0, kn: [], ka: 0, kin: new Set() }; e.hp = e.maxhp; ENEMY_COUNT++; EN.push(e); return e; }
 function shotRing(x, y, n, spd, dmg, off) { for (let i = 0; i < n; i++) { const a = i / n * TAU + (off || 0); V2.shots.push({ x, y, dx: Math.cos(a) * spd, dy: Math.sin(a) * spd, t: 4, dmg }); } }
 function stageNo() { return V2.seg + 1; }
@@ -412,7 +418,8 @@ function bossTick(dt) {
       else if (sk === 'throw') { const a0 = Math.atan2(dy, dx); for (let i = -4; i <= 4; i++) V2.shots.push({ x: e.x, y: e.y, dx: Math.cos(a0 + i * .13) * 720, dy: Math.sin(a0 + i * .13) * 720, t: 3.5, dmg: e.dmg, bl: 1 }); FXQ.push({ k: 'bossseed', x: e.x, y: e.y }); }
       else if (sk === 'whirl') { e.spinT = 3; FXQ.push({ k: 'bosstele', x: e.x, y: e.y }); }
       else if (sk === 'ring2') { shotRing(e.x, e.y, 16, 520, e.dmg, 0); e.r2 = .45; FXQ.push({ k: 'bossseed', x: e.x, y: e.y }); }
-      else if (sk === 'slam') { e.ch = 3; e._bs = e.spd; e.spd = 0; V2.slams.push({ x: P.x, y: P.y, t: 1.1, t0: 1.1, r: 340, dmg: e.dmg * 1.5, e }); FXQ.push({ k: 'bosstele', x: e.x, y: e.y }); } } }
+      else if (sk === 'slam') { e.ch = 3; e._bs = e.spd; e.spd = 0; V2.slams.push({ x: P.x, y: P.y, t: 1.1, t0: 1.1, r: 340, dmg: e.dmg * 1.5, e }); FXQ.push({ k: 'bosstele', x: e.x, y: e.y }); }
+      else if (ESKN[sk]) eSkill(e, sk); /* v2.38：首領也能用地雷、毒液、冰彈、衝刺、瞬移、召喚 */ } }
 }
 const ESKN = { ring: '彈幕', dash: '衝刺', spin: '刀輪', fan: '扇形彈', venom: '毒液', frost: '冰彈', tele: '瞬移', mines: '地雷', summon: '召喚' };
 function eSkill(e, sk) { const sd = Math.ceil((e.dmg + 2) * (V2.seg ? .8 : .5)); ftxt(e.x, e.y + 190, ESKN[sk] + '！', '#ffb060'); const c = e.et ? e.et.c : [2, .5, .4], dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1; FXQ.push({ k: 'eskill', x: e.x, y: e.y, c });

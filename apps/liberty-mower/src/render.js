@@ -387,7 +387,7 @@ const RINGS = [];
 export function resetVisual() { RINGS.length = 0; FWL.length = 0; for (const d of DEB) { d.on = false; d.b.setEnabled(false); } clearMow(); }
 
 // ---------- 畫各種東西 ----------
-function skinOf(e) { return OSKIN[e.D.prefab] || OSKIN[1]; }
+function skinOf(e) { return e.sk || OSKIN[e.D.prefab] || OSKIN[1]; }
 function skinCol(e) { const s = skinOf(e), b = { weed: [.35, .85, .3], puff: [.95, .92, .6], gnome: [.3, .5, .95], thorn: [.75, .4, .25], spitter: [.7, .35, .9], brute: [.4, .85, .3] }[s[0]] || [.5, .9, .5]; const t = s[1] || [1, 1, 1]; return [Math.min(1, b[0] * t[0]), Math.min(1, b[1] * t[1]), Math.min(1, b[2] * t[2])]; }
 function drawWorld(t) {
   const TH = theme(), KB = TH.look.blk, BI = TH.biome, TILE = 1536 * U, m = 160, cx = G.cam[0] * U, cy = G.cam[1] * U, vx = G.view[0] * U + m, vy = G.view[1] * U + m * 2;
