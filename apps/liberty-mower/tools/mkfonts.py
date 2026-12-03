@@ -2,7 +2,7 @@
 import re, base64, io, glob
 from fontTools import subset
 from fontTools.ttLib import TTFont
-src = ''.join(open(f, encoding='utf-8', errors='ignore').read() for f in ['i18n/zh-Hans.json','i18n/en.json','shell.html','v2.js','osim.js','odata.js','core.js','ometa.js','icons.js','models.js','lmmodels.js'] + glob.glob('src/ui.js') + glob.glob('src/render.js'))
+src = ''.join(open(f, encoding='utf-8', errors='ignore').read() for f in ['i18n/zh-Hans.json','i18n/en.json','i18n/ja.json','i18n/ko.json','shell.html','v2.js','osim.js','odata.js','core.js','ometa.js','icons.js','models.js','lmmodels.js'] + glob.glob('src/ui.js') + glob.glob('src/render.js'))
 src = re.sub(r"data:[a-z/+-]+;base64,[A-Za-z0-9+/=]+", '', src)
 cjk = sorted({c for c in src if ord(c) > 0x2E00} | set('，。！？：；「」（）、·—…％＋−×→←↑↓★☆◆●▲▼✓✕％'))
 latin = ''.join(chr(i) for i in range(0x20, 0x7F)) + '×÷·–—…°±−→'

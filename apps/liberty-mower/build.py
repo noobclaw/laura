@@ -15,8 +15,9 @@ def tx(src, out, mod=False):
 for f in LEGACY: tx(os.path.join(D, 'sim', f), os.path.join(T, f))
 for f in os.listdir(os.path.join(D, 'src')):
     if f.endswith('.js'): tx(os.path.join(D, 'src', f), os.path.join(T, 'src', f), True)
-I18N = {'en': json.load(open(os.path.join(D, 'i18n', 'en.json'), encoding='utf-8')), 'zh-Hans': json.load(open(os.path.join(D, 'i18n', 'zh-Hans.json'), encoding='utf-8'))}
-keys = json.load(open(KB, encoding='utf-8')); miss = [k for k in keys if k not in I18N['en']]
+LG = ['en', 'zh-Hans', 'ja', 'ko', 'de', 'fr', 'es', 'ar']
+I18N = {l: json.load(open(os.path.join(D, 'i18n', l + '.json'), encoding='utf-8')) for l in LG}
+keys = json.load(open(KB, encoding='utf-8')); miss = [k for l in LG for k in keys if k not in I18N[l]]
 if miss: print('i18n: %d untranslated keys, e.g. %s' % (len(miss), miss[:5]))
 esb = shlex.split(os.environ.get('ESBUILD', 'npx esbuild'))
 cmd = esb + [os.path.join(T, 'src', 'main.js'), '--bundle', '--format=iife', '--minify', '--target=es2020', '--legal-comments=none',

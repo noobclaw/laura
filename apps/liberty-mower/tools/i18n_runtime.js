@@ -1,6 +1,6 @@
 // v2.33 多語言：L(原文) 依目前語言回傳譯文；原文是繁體中文。語言存在 localStorage 'spin_lang'
-const LANGS = [['zh-Hant', '繁體中文'], ['zh-Hans', '简体中文'], ['en', 'English']];
-let LANG = (() => { try { const s = localStorage.getItem('spin_lang'); if (s && LANGS.some(l => l[0] === s)) return s; } catch (e) {} const n = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase(); if (n.startsWith('zh')) return /hant|tw|hk|mo/.test(n) ? 'zh-Hant' : 'zh-Hans'; return 'en'; })();
+const LANGS = [['zh-Hant', '繁體中文'], ['zh-Hans', '简体中文'], ['en', 'English'], ['ja', '日本語'], ['ko', '한국어'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['ar', 'العربية']];
+let LANG = (() => { try { const s = localStorage.getItem('spin_lang'); if (s && LANGS.some(l => l[0] === s)) return s; } catch (e) {} const n = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase(); if (n.startsWith('zh')) return /hant|tw|hk|mo/.test(n) ? 'zh-Hant' : 'zh-Hans'; const b = n.slice(0, 2); return LANGS.some(l => l[0] === b) ? b : 'en'; })();
 function __L(s) { if (LANG === 'zh-Hant') return s; const d = I18N[LANG], v = d && d[s]; return v === undefined ? s : v; }
 function setLang(l) { if (!LANGS.some(x => x[0] === l)) return false; try { localStorage.setItem('spin_lang', l); } catch (e) {} LANG = l; return true; }
 // 靜態 HTML 的文字與 aria-label、title、placeholder：載入時翻一次（換語言時整頁重新載入）

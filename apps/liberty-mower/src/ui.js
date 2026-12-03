@@ -290,7 +290,7 @@ $('#pauseBtn').onclick = pauseGame;
 // 血量低時的急救鍵：直接買烤火雞
 $('#sos').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (G.state === 'play' && menuBuy(0, true)) { AU.S.chest(); callout('烤火雞外送！', 2, '生命回復 50%'); hudCoin = -1; } else { AU.S.hurt(); callout('金幣不夠', 1, `烤火雞要 ${MENU[0].price}，你有 ${P ? P.coins : 0}`); } }); $('#btnResume').onclick = resumeGame;
 $('#btnQuit').onclick = () => { show('#pause', false); G.won = false; V2.home = !V2.boss; G.state = 'result'; showResult(); };
-$('#flee').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (bossFlee()) { callout('撤退！', 2, '首領回了一點血，在祭壇等你。去撿東西升級再來'); AU.S.pizza(); } });
+$('#flee').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (bossFlee()) { callout('撤退！', 2, '首領回祭壇休息、回了一點血，地圖上看得到牠。升級好了走近就再開打'); AU.S.pizza(); } });
 // ---------- HUD ----------
 let slotsDirty = true, uiBladeN = -1, uiGoal = '', uiSkLv = '', uiBook = 0;
 function renderSlots(el, full) {
@@ -360,7 +360,7 @@ function hud() { vsHud();
   if ((V2.perkN2 || 0) !== uiPerk) { if (V2.perkN2 > uiPerk) callout(V2.hero.n + ' 升級！', 4, V2.perkTxt); uiPerk = V2.perkN2 || 0; }
   if (V2.ultN !== uiUlt) { if (V2.ultN > uiUlt) { const X = BLADE_X[V2.ultT].ult; callout(X[0] + '！', 3, X[1]); } uiUlt = V2.ultN; }
   if ((V2.stageUp || 0) !== uiSU) { if (V2.stageUp > uiSU) { const nb = bossOf(stageNo()); callout(stageTitle(), 4, stageDef().s + (stageDef().mod ? `【${MODN[stageDef().mod]}】` : '')); AU.S.streak(2); } uiSU = V2.stageUp || 0; }
-  if (V2.hero && V2.hero.id !== uiHero) { uiHero = V2.hero.id; $('#hudHero').src = PORTRAIT[uiHero]; const K = HSK[uiHero]; $('#hornTxt').textContent = K.s1; SKID.forEach((id, i) => { const b = $(id).querySelector('b'); b.textContent = K.sk[i].n; b.className = K.sk[i].n.length >= 4 ? 'w2' : ''; }); }
+  if (V2.hero && V2.hero.id !== uiHero) { uiHero = V2.hero.id; $('#hudHero').src = PORTRAIT[uiHero]; const K = HSK[uiHero]; $('#hornTxt').textContent = K.s1; SKID.forEach((id, i) => { const b = $(id).querySelector('b'); b.textContent = K.sk[i].n; const nm = K.sk[i].n; b.className = /[\u3040-\u9fff\uac00-\ud7af]/.test(nm) ? (nm.length >= 4 ? 'w2' : '') : nm.length > 16 ? 'wl3' : nm.length > 9 ? 'wl2' : 'wl1'; /* v2.34：外文技能名按長度縮字，不溢出圓鈕 */ }); }
   { const sig = uiHero + [0, 1, 2, 3].map(i => skLv(i)).join(''); if (sig !== uiSkLv) { uiSkLv = sig; [['#horn', 0], ['#sk2', 1], ['#sk3', 2], ['#sk4', 3]].forEach(([id, k]) => { $(id).querySelector('.sklvb').textContent = 'Lv ' + (skLv(k) + 1); }); } }
   if (V2.skCd) SKID.forEach((id, i) => { const el = $(id), c = V2.skCd[i] > 0; if (c !== el.classList.contains('cd')) el.classList.toggle('cd', c); const tx = c ? Math.ceil(V2.skCd[i]) + '' : ''; if (el._t !== tx) { el._t = tx; el.querySelector('small').textContent = tx; } });
   { const bc = V2.blinkCd > 0, bb = $('#blink'); if (bc !== bb.classList.contains('cd')) bb.classList.toggle('cd', bc); const tx = bc ? Math.ceil(V2.blinkCd) + '' : ''; if (tx !== uiBl) { uiBl = tx; $('#blinkCd').textContent = tx; } if ((V2.slowT > 0) !== uiSlow) { uiSlow = V2.slowT > 0; if (uiSlow) callout('變慢了！', 1, '離開毒液，或按閃現脫身'); } }

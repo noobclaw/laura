@@ -448,7 +448,7 @@ function updPickups(dt) {
   for (let i = PK.length - 1; i >= 0; i--) {
     const p = PK[i]; p.t += dt;
     if (!p.act) { if (p.t >= .5) p.act = true; else continue; }
-    if (!p.tgt) { const inR = (P.x - p.x) ** 2 + (P.y - p.y) ** 2 <= P.magnetSq; if (inR || (MAGNET_T > 0 && p.k !== DT.Nuke && p.k !== DT.Magnet)) { p.tgt = true; p.sp = fly; p.opp = MAGNET_T > 0 && !inR ? .045 : .12; if (MAGNET_T > 0) p.opp = .045; } }
+    if (!p.tgt) { const inR = (P.x - p.x) ** 2 + (P.y - p.y) ** 2 <= P.magnetSq; if (inR || (MAGNET_T > 0 && p.k !== DT.Nuke && p.k !== DT.Magnet && (P.x - p.x) ** 2 + (P.y - p.y) ** 2 <= 1500 * 1500)) { /* v2.34：磁鐵只吸 1500 範圍內（約一個半畫面），不再全場 */ p.tgt = true; p.sp = fly; p.opp = MAGNET_T > 0 && !inR ? .045 : .12; if (MAGNET_T > 0) p.opp = .045; } }
     if (p.tgt) {
       p.opp -= dt; let dx = P.x - p.x, dy = P.y - p.y; const d2 = dx * dx + dy * dy, l = Math.sqrt(d2) || 1; dx /= l; dy /= l;
       if (p.opp >= 0) { p.x -= dx * p.sp * dt * 1.5; p.y -= dy * p.sp * dt * 1.5; }
