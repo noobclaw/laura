@@ -159,7 +159,8 @@ $('#btnUp').onclick = () => openHero(QUEST.some(Q => qs(Q.k).n >= questNeed(Q)) 
 $('#btnSet').onclick = () => { refreshSet(); show('#setSheet', true); }; $('#btnPSet').onclick = () => { refreshSet(); show('#setSheet', true); }; $('#setClose').onclick = () => show('#setSheet', false);
 $('#btnDaily').onclick = () => openDaily(); $('#dailyClose').onclick = () => { show('#dailySheet', false); refreshTitle(); }; $('#dailyGet').onclick = () => { const R = dailyClaim(); if (R) { AU.S.chest(); $('#dailyMsg').textContent = '拿到 ' + rewardText(R); } renderDaily(); renderGarage(); };
 $('#btnPack').onclick = () => { AU.init(); renderShop(); show('#shopov', true); };
-show('#optRate', !!NAT); $('#optRate').onclick = () => nat('rate');
+function renderLang() { $('#langRow').innerHTML = LANGS.map(([k, n]) => `<button class="chip${LANG === k ? ' on' : ''}" data-l="${k}">${n}</button>`).join(''); $('#langRow').querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.l === LANG) return; setLang(b.dataset.l); if (G.state === 'title') { location.reload(); return; } window.__langReload = true; renderLang(); toast('回到首頁就會換成新語言'); }); }
+renderLang(); show('#optRate', !!NAT); $('#optRate').onclick = () => nat('rate');
 $('#optHow').onclick = () => { show('#setSheet', false); show('#howSheet', true); }; $('#howClose').onclick = () => show('#howSheet', false);
 
 $('#heroClose').onclick = () => { show('#heroov', false); refreshTitle(); if (G.state === 'path') { rebase(); pathPrep(); uiTeam = ''; } };
@@ -255,7 +256,7 @@ $('#btnNew').onclick = () => { runClear(); startRun(false); };
 $('#btnSaveQuit').onclick = () => { show('#pause', false); toast(`已存檔：下次從第 ${(STORE.run ? STORE.run.seg : 0) + 1} 關開頭繼續`); toTitle(); };
 $('#btnAgain').onclick = () => startRun();
 $('#btnMenu').onclick = () => toTitle();
-function toTitle() { G.state = 'title'; ['#items', '#team', '#setSheet', '#blink', '#sk2', '#sk3', '#sk4', '#rshopov', '#guideov', '#trainSheet', '#forgeSheet', '#shopBtn', '#hud', '#horn', '#sos', '#heroov', '#flee', '#bosswarn', '#bossbar', '#shopov', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov', '#pathov'].forEach(s => show(s, false)); show('#title', true); hideStreak(); refreshTitle(); AU.music(false); }
+function toTitle() { if (window.__langReload) { location.reload(); return; } G.state = 'title'; ['#items', '#team', '#setSheet', '#blink', '#sk2', '#sk3', '#sk4', '#rshopov', '#guideov', '#trainSheet', '#forgeSheet', '#shopBtn', '#hud', '#horn', '#sos', '#heroov', '#flee', '#bosswarn', '#bossbar', '#shopov', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov', '#pathov'].forEach(s => show(s, false)); show('#title', true); hideStreak(); refreshTitle(); AU.music(false); }
 function hideStreak() { const se = $('#streak'); if (se) { se.style.opacity = 0; } uiSt = 0; }
 function startRun(resume) {
   AU.init(); AU.music(true); if (resume && STORE.run) STORE.heroId = STORE.run.hero; else runClear(); V2.runSaved = false;

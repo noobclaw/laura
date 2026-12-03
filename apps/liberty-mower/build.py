@@ -1,17 +1,30 @@
 """Build index.html: sim/*.js (classic globals) + esbuild bundle of src/main.js with vendored libs.
+v2.33: every Chinese UI string is first wrapped in __L(...) (tools/i18n_tx.js, needs the `acorn` npm package;
+set ACORN=/path/to/acorn if it is not resolvable) and the dictionaries in i18n/*.json are embedded.
 Usage: python3 build.py   (needs esbuild: set ESBUILD=/path/to/esbuild, default `npx esbuild`)"""
-import os, subprocess, sys, shlex
+import os, subprocess, sys, shlex, json, shutil
 D = os.path.dirname(os.path.abspath(__file__))
 LEGACY = ['core.js', 'icons.js', 'odata.js', 'mb.js', 'wbmodels.js', 'models.js', 'lmmodels.js', 'osim.js', 'ometa.js', 'v2.js']
 ALIAS = {'three': 'three.module.js', 'postprocessing': 'postprocessing.js', 'quarks.core': 'quarks.core.js',
          'three.quarks': 'three.quarks.js', '@dimforge/rapier3d-compat': 'rapier.js', 'animejs': 'anime.js'}
+T = os.path.join(D, 'build', 'i18n'); shutil.rmtree(T, ignore_errors=True); os.makedirs(os.path.join(T, 'src'))
+KB = os.path.join(T, 'keys.json')
+def tx(src, out, mod=False):
+    r = subprocess.run(['node', os.path.join(D, 'tools', 'i18n_tx.cjs'), src, out, KB] + (['module'] if mod else []), capture_output=True, text=True)
+    if r.returncode: print(r.stderr); sys.exit(1)
+for f in LEGACY: tx(os.path.join(D, 'sim', f), os.path.join(T, f))
+for f in os.listdir(os.path.join(D, 'src')):
+    if f.endswith('.js'): tx(os.path.join(D, 'src', f), os.path.join(T, 'src', f), True)
+I18N = {'en': json.load(open(os.path.join(D, 'i18n', 'en.json'), encoding='utf-8')), 'zh-Hans': json.load(open(os.path.join(D, 'i18n', 'zh-Hans.json'), encoding='utf-8'))}
+keys = json.load(open(KB, encoding='utf-8')); miss = [k for k in keys if k not in I18N['en']]
+if miss: print('i18n: %d untranslated keys, e.g. %s' % (len(miss), miss[:5]))
 esb = shlex.split(os.environ.get('ESBUILD', 'npx esbuild'))
-cmd = esb + ['src/main.js', '--bundle', '--format=iife', '--minify', '--target=es2020', '--legal-comments=none',
+cmd = esb + [os.path.join(T, 'src', 'main.js'), '--bundle', '--format=iife', '--minify', '--target=es2020', '--legal-comments=none',
              '--outfile=build/bundle.js', '--log-level=warning'] + [f'--alias:{k}=./vendor/{v}' for k, v in ALIAS.items()]
-os.makedirs(os.path.join(D, 'build'), exist_ok=True)
 r = subprocess.run(cmd, cwd=D, capture_output=True, text=True)
 if r.returncode: print(r.stderr); sys.exit(1)
-legacy = '\n'.join(open(os.path.join(D, 'sim', f), encoding='utf-8').read() for f in LEGACY)
+rt = 'const I18N = ' + json.dumps(I18N, ensure_ascii=False, separators=(',', ':')) + ';\n' + open(os.path.join(D, 'tools', 'i18n_runtime.js'), encoding='utf-8').read()
+legacy = rt + '\n' + '\n'.join(open(os.path.join(T, f), encoding='utf-8').read() for f in LEGACY) + '\ntranslateDom();\n'
 bundle = open(os.path.join(D, 'build', 'bundle.js'), encoding='utf-8').read()
 shell = open(os.path.join(D, 'src', 'shell.html'), encoding='utf-8').read()
 out = shell.replace('/*__LEGACY__*/', legacy.replace('</script', '<\\/script')).replace('/*__BUNDLE__*/', bundle.replace('</script', '<\\/script'))
