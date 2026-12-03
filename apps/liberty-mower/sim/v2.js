@@ -446,14 +446,14 @@ const _collect = collect;
 collect = function (p) { if (p.tt) { V2.tempTier = p.tt; V2.tempT = 22; V2.tempN = (V2.tempN || 0) + 1; FXQ.push({ k: 'tierup', t: p.tt }); } if (p.k === DT.Weapon) questAdd('bub', 1); if (p.spd) { V2.hasteT = Math.max(V2.hasteT, 6); FXQ.push({ k: 'blink', x: P.x, y: P.y }); ftxt(P.x, P.y + 220, '加速！', '#7ee3ff'); AU.S.streak(2); return; } if (p.k === DT.Weapon) { V2.nextEl = p.el || 0; V2.nextGain = p.bn || 0; } _collect(p); };
 // ---------- v2：外送菜單（局內用這一局撿到的金幣買；價格是初值） ----------
 const MENU = [
-  { n: '烤火雞', d: '回復 50% 生命', price: 150, ic: 'turkey', buy() { eatChicken(); } },
-  { n: '磁鐵', d: '把全場寶石吸過來', price: 100, ic: 'magnet', buy() { dropItem(P.x, P.y, DT.Magnet); } },
-  { n: '兩片刀', d: '馬上多 2 片刀', price: 200, ic: 'disc', buy() { if (W.knife) { W.knife.pickUp(); W.knife.pickUp(); } } },
-  { n: '煙火核彈', d: '清掉畫面上的雜草', price: 450, ic: 'bomb', buy() { dropItem(P.x, P.y, DT.Nuke); } },
-  { n: '限時神刀', d: '刀片升兩階，持續 30 秒', price: 220, ic: 'disc', buy() { V2.tempTier = Math.min(6, baseTier() + 2); V2.tempT = 30; V2.tempN = (V2.tempN || 0) + 1; FXQ.push({ k: 'tierup', t: V2.tempTier }); } },
-  { n: '十片刀', d: '馬上多 10 片刀', price: 300, ic: 'disc', buy() { V2.bank = Math.min(MAX_BLADES - VIS_BLADES, V2.bank + 10); } },
-  { n: '護盾', d: '8 秒內不會受傷', price: 150, ic: 'shield', buy() { V2.shieldT = 8; } },
-  { n: '加速', d: '15 秒內移動加快 60%', price: 80, ic: 'magnet', buy() { V2.hasteT = 15; } },
+  { n: '烤火雞', d: '回復 50% 生命（放進背包）', price: 150, ic: 'turkey', bag: 'turkey', buy() { eatChicken(); } },
+  { n: '磁鐵', d: '把全場寶石吸過來（放進背包）', price: 100, ic: 'magnet', bag: 'mag', buy() { dropItem(P.x, P.y, DT.Magnet); } },
+  { n: '兩片刀', d: '多 2 片刀（放進背包）', price: 200, ic: 'disc', bag: 'b2', buy() { if (W.knife) { W.knife.pickUp(); W.knife.pickUp(); } } },
+  { n: '煙火彈', d: '清掉畫面上的雜草（放進背包）', price: 450, ic: 'bomb', bag: 'bomb', buy() { dropItem(P.x, P.y, DT.Nuke); } },
+  { n: '限時神刀', d: '刀片升兩階，持續 30 秒（放進背包）', price: 220, ic: 'disc', bag: 'tier', buy() { V2.tempTier = Math.min(6, baseTier() + 2); V2.tempT = 30; V2.tempN = (V2.tempN || 0) + 1; FXQ.push({ k: 'tierup', t: V2.tempTier }); } },
+  { n: '十片刀', d: '多 10 片刀（放進背包）', price: 300, ic: 'disc', bag: 'b10', buy() { V2.bank = Math.min(MAX_BLADES - VIS_BLADES, V2.bank + 10); } },
+  { n: '護盾', d: '8 秒內不會受傷（放進背包）', price: 150, ic: 'shield', bag: 'shd', buy() { V2.shieldT = 8; } },
+  { n: '加速', d: '15 秒內移動加快 60%（放進背包）', price: 80, ic: 'magnet', bag: 'haste', buy() { V2.hasteT = 15; } },
 ];
 // ---------- v2.16：物品格（平時在商店用金幣買，帶進局內點格子用；價格和冷卻是初值） ----------
 const ITEM = [
@@ -461,7 +461,13 @@ const ITEM = [
   { k: 'mag', n: '磁鐵', d: '把全場寶石吸過來', price: 400, cd: 15, ic: 'magnet', use() { dropItem(P.x, P.y, DT.Magnet); } },
   { k: 'shd', n: '護盾', d: '8 秒內不會受傷', price: 800, cd: 25, ic: 'shield', use() { V2.shieldT = Math.max(V2.shieldT || 0, 8); V2.fxT = Math.max(V2.fxT || 0, 1); } },
   { k: 'bomb', n: '煙火彈', d: '清掉畫面上的雜草', price: 1400, cd: 30, ic: 'bomb', use() { dropItem(P.x, P.y, DT.Nuke); } },
-], ITEM_MAX = 9;
+  { k: 'turkey', n: '烤火雞', d: '回復 50% 生命', bagOnly: 1, cd: 8, ic: 'turkey', use() { eatChicken(); } },
+  { k: 'b2', n: '兩片刀', d: '多 2 片刀', bagOnly: 1, cd: 1, ic: 'disc', use() { if (W.knife) { W.knife.pickUp(); W.knife.pickUp(); } } },
+  { k: 'b10', n: '十片刀', d: '多 10 片刀', bagOnly: 1, cd: 1, ic: 'disc', use() { V2.bank = Math.min(MAX_BLADES - VIS_BLADES, (V2.bank || 0) + 10); } },
+  { k: 'tier', n: '限時神刀', d: '刀片升兩階，持續 30 秒', bagOnly: 1, cd: 30, ic: 'disc', use() { V2.tempTier = Math.min(6, baseTier() + 2); V2.tempT = 30; V2.tempN = (V2.tempN || 0) + 1; FXQ.push({ k: 'tierup', t: V2.tempTier }); } },
+  { k: 'haste', n: '加速', d: '15 秒內移動加快 60%', bagOnly: 1, cd: 15, ic: 'magnet', use() { V2.hasteT = 15; } },
+], ITEM_MAX = 9, QUICK = 4; // 前 4 個放在物品欄，其餘只在背包
+function bagN(k) { return inv()[k] || 0; }
 function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function teamJoin(id) { const i = HERO.findIndex(h => h.id === id); if (i < 0 || !V2.team || V2.team.length >= TEAM_MAX || V2.team.some(t => t.H.id === id)) return false; V2.team.push({ i, H: HERO[i], f: 1, dead: false, skCd: [0, 0, 0], horn: 0 }); return true; }
 function bookN() { return STORE.books || 0; } // 技能書：1 本直接把任何一個技能升 1 級
@@ -479,9 +485,9 @@ function iapGrant(pid, tid) { const R = PROD[pid]; if (!R || !tid) return false;
 function inv() { return STORE.inv || (STORE.inv = { leg: 2, mag: 1 }); } // 第一次玩送 2 隻雞腿、1 個磁鐵
 function itemN(i) { return inv()[ITEM[i].k] || 0; }
 function itemBuy(i) { const it = ITEM[i], b = inv(); if ((b[it.k] || 0) >= ITEM_MAX || (STORE.coins || 0) < it.price) return false; STORE.coins -= it.price; b[it.k] = (b[it.k] || 0) + 1; saveStore(); return true; }
-function itemUse(i) { const it = ITEM[i], b = inv(); if (G.state !== 'play' || !P || P.hp <= 0 || !(b[it.k] > 0) || V2.itCd[i] > 0) return false; if (it.k === 'leg' && P.hp >= P.maxHp) return false; b[it.k]--; V2.itCd[i] = it.cd; it.use(); V2.itemsUsed = (V2.itemsUsed || 0) + 1; saveStore(); return true; }
-function itemGift() { const c = ITEM.map((it, i) => i).filter(i => itemN(i) < ITEM_MAX); if (!c.length) return; const i = c[Math.floor(Math.random() * c.length)], b = inv(); b[ITEM[i].k] = (b[ITEM[i].k] || 0) + 1; V2.giftI = i; V2.giftN = (V2.giftN || 0) + 1; saveStore(); }
-function menuBuy(i) { const it = MENU[i]; if (!P || P.coins < it.price) return false; P.coins -= it.price; it.buy(); V2.bought = (V2.bought || 0) + 1; return true; }
+function itemUse(i) { const it = ITEM[i], b = inv(); if (G.state !== 'play' || !P || P.hp <= 0 || !(b[it.k] > 0) || V2.itCd[i] > 0) return false; if ((it.k === 'leg' || it.k === 'turkey') && P.hp >= P.maxHp) return false; b[it.k]--; V2.itCd[i] = it.cd; it.use(); V2.itemsUsed = (V2.itemsUsed || 0) + 1; saveStore(); return true; }
+function itemGift() { const c = ITEM.map((it, i) => i).filter(i => !ITEM[i].bagOnly && itemN(i) < ITEM_MAX); if (!c.length) return; const i = c[Math.floor(Math.random() * c.length)], b = inv(); b[ITEM[i].k] = (b[ITEM[i].k] || 0) + 1; V2.giftI = i; V2.giftN = (V2.giftN || 0) + 1; saveStore(); }
+function menuBuy(i, now) { const it = MENU[i]; if (!P || P.coins < it.price) return false; if (it.bag && !now && bagN(it.bag) >= ITEM_MAX) return false; P.coins -= it.price; if (it.bag && !now) { inv()[it.bag] = bagN(it.bag) + 1; saveStore(); } else it.buy(); V2.bought = (V2.bought || 0) + 1; return true; }
 // 升級指南要用的資料
 function guideData() {
   const T = bladeTier(), lv = skillLv(201), nextBy = T >= BLADE_TIER.length - 1 ? '' : lv < 5 ? `升級時選「割草刀片」（現在 ${lv} 級）` + (V2.temper < 10 ? `，或再撿 ${Math.max(0, temperNeed() * (3 - V2.temper % 3) - V2.pickN)} 把掉落的刀` : '') : V2.temper < 10 ? `和精英對砍，撿 ${temperNeed() - V2.pickN} 把掉落的刀淬鍊` : '';
