@@ -9,7 +9,7 @@ on:
       version:
         description: 'TapTap package version (V x.y.z)'
         required: true
-        default: 'V1.0.2'
+        default: 'V1.0.3'
   push:
     branches: [feature/souq-taptap]
     paths:
@@ -19,7 +19,7 @@ on:
 
 env:
   PROJECT: game/supermarket/unity
-  VERSION: ${{ inputs.version || 'V1.0.2' }}
+  VERSION: ${{ inputs.version || 'V1.0.3' }}
 
 jobs:
   webgl:

@@ -157,7 +157,7 @@ tut5|攒钱建造面包房
 tutdone|开局不错！送你一份礼物
 opening|盛大开业
 newstoret|全新店面
-title|超市大亨
+title|超市模拟器
 bonus|奖励
 gift|礼物！
 daily|每日礼物
