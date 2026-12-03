@@ -431,7 +431,7 @@ function drawEnemy(e, t, dying) {
   if (gold && !e.boss) { HALO.flat(x, 1.5, -y, rr * 4, t, .9, .7, .25); LT(x, y, 40, 260, 0xffc84a, 1.6); }
   if (e.elite || e.mini) HALO.flat(x, 1.5, -y, rr * 5.5, t, ...(e.mini ? [.9, .5, .1] : e.kn.length ? [.6, .25, .8] : [.9, .2, .1]));
   if (e.kn.length) { const B = EBLADE[e.kb] || EBLADE.thorn, spin = e.spinT > 0, off = (e.koff || OCOL.eknife.off) * (spin && !e.elite ? 1.6 : 1), len = e.klen || OCOL.eknife.len, hero = B.m !== 'eblade', r0 = hero ? 0 : (off - len / 2) * U, ks = hero ? (off + len / 2) * U / 170 : len / OCOL.eknife.len;
-    for (const q of e.kn) { const a = (q.ring ? q.a - e.ka * .7 : q.a + e.ka) * Math.PI / 180, kq = q.ring ? (e.koff2 + e.klen2 / 2) * U / 170 : ks; if (e.boss) { const RR = (q.ring ? e.koff2 + e.klen2 / 2 : (e.koff || 0) + (e.klen || 0) / 2) * U, gx = x + Math.cos(a) * RR, gy = y + Math.sin(a) * RR; STARG.flat(gx, 34, -gy, q.ring ? 70 : 52, t * 3, 1.5, .4, .2); HALO.flat(gx, 6, -gy, q.ring ? 60 : 44, t * 2, .8, .12, .08); } MD[e.kbm || B.m].add(x + Math.cos(a) * r0, e.boss ? (q.ring ? 30 : 46) : 22, -(y + Math.sin(a) * r0), a, kq * (spin ? 1.2 : 1), spin ? .3 : e.kcd > .1 ? .2 : 0, 1, hero ? 1.5 : 1, 1, 0, 0, e.bel ? BLADE_EL[e.bel][2] : B.m === 'eblade' && e.et ? e.et.c : e.boss ? [1, .82, .78] : null); if (q.ring && e.boss) SWOOSH.flat(x, 28, -y, (e.koff2 + e.klen2 / 2) * U * 2.05, -a - .55, .5, .12, .1); }
+    for (const q of e.kn) { const a = (q.ring ? q.a - e.ka * .7 : q.a + e.ka) * Math.PI / 180, kq = q.ring ? (e.koff2 + e.klen2 / 2) * U / 170 : ks; if (e.boss) { const RR = (q.ring ? e.koff2 + e.klen2 / 2 : (e.koff || 0) + (e.klen || 0) / 2) * U, gx = x + Math.cos(a) * RR, gy = y + Math.sin(a) * RR; STARG.flat(gx, 34, -gy, q.ring ? 70 : 52, t * 3, 1.5, .4, .2); HALO.flat(gx, 6, -gy, q.ring ? 60 : 44, t * 2, .8, .12, .08); } MD[e.kbm || B.m].add(x + Math.cos(a) * r0, e.boss ? (q.ring ? 30 : 46) : 22, -(y + Math.sin(a) * r0), a, kq * (spin ? 1.2 : 1), spin ? .3 : e.kcd > .1 ? .2 : 0, 1, hero ? 1.5 : 1, 1, 0, 0, e.bel && BFAM[e.bel.f].t ? BFAM[e.bel.f].t : B.m === 'eblade' && e.et ? e.et.c : e.boss ? [1, .82, .78] : null); if (q.ring && e.boss) SWOOSH.flat(x, 28, -y, (e.koff2 + e.klen2 / 2) * U * 2.05, -a - .55, .5, .12, .1); }
     if (e.elite) LT(x, y, 50, 260, 0xb05cff, 1.2); }
 }
 function drawEnemies(t) {
@@ -464,9 +464,9 @@ function drawWeapons0(t, DIMT) {
   const px = P.x * U, py = P.y * U, K = W.knife;
   if (K) for (const k of K.arr) {
     const a = k.a * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
-    const TR = bladeTier(), EL = k.el ? BLADE_EL[k.el][2] : null, bt = EL || BLADE_TIER[TR][1], BLn = TR === 6 ? 172 : TR === 0 ? 108 : 146;
+    const TR = bladeTier(), BTm = myBt(), EL = BTm.f < 4 ? BFAM[BTm.f].t.map(v => v * (.7 + .15 * BTm.g)) : null, bt = EL || BLADE_TIER[TR][1], BLn = TR === 6 ? 172 : TR === 0 ? 108 : 146;
     if (k.flash > 0) k.flash -= .016;
-    MD['blade' + TR].add(px, 15, -py, a, 1.12, k.flash > 0 ? .3 : k.el ? .1 : 0, 1, 1.5, 1, 0, 0, EL || DIMT);
+    MD['blade' + TR].add(px, 15, -py, a, 1.12, k.flash > 0 ? .3 : EL ? .1 : 0, 1, 1.5, 1, 0, 0, EL || DIMT);
     if (bt) { const mx = Math.max(bt[0], bt[1], bt[2]), sk = Math.min(1, 5 / K.arr.length) * (TR >= 3 ? 1.1 : .75); SWOOSH.flat(px, 17, -py, BLn * 2.25, a + SWA, (bt[0] / mx) ** 2.4 * sk, (bt[1] / mx) ** 2.4 * sk, (bt[2] / mx) ** 2.4 * sk); }
     if (!LITE()) { const rr = 50 + Math.random() * (BLn - 50), bx = px + ca * rr, bz = -(py + sa * rr), tx = px + ca * BLn, tz = -(py + sa * BLn);
       if (TR === 1) burst(PSY.trail, tx, 17, tz, 1, [.3, .6, 1]);
@@ -555,7 +555,7 @@ function drawPickups(t) {
     if (p.tt) { const bob = Math.sin(t * 3 + p.x) * 5, c = BLADE_TIER[p.tt][1] || [1, 1, 1]; MD['blade' + p.tt].add(x, 26 + bob, -y, t * 2.2, .34, .15); HALO.flat(x, 22 + bob, -y, 150, 0, c[0] * .25, c[1] * .25, c[2] * .25); RINGG.flat(x, 24 + bob, -y, 112, t * 2, 1.1, .85, .25); RINGG.flat(x, 25 + bob, -y, 84, -t * 3, c[0] * .6, c[1] * .6, c[2] * .6); STARG.flat(x, 40 + bob, -y, 40, t * 4, 1.2, 1, .4); continue; }
     if (p.k === 8 && p.bub) { const B = EBLADE[p.eb] || EBLADE.thorn, bc = { rust: [1, .6, .3], bone: [1, 1, .85], thorn: [.8, .4, 1], ember: [1, .5, .15], ice: [.5, .9, 1], venom: [.5, 1, .35], obs: [.8, .4, 1] }[p.eb] || [.5, 1, .6], bob = Math.sin(t * 3 + p.x) * 4, R = 44 + Math.min(20, (p.bn || 1) * 3) + Math.sin(t * 5 + p.y) * 2;
       MD[B.m].add(x - 16, 18 + hop + bob, -y, t * 1.2 + p.x, .42, .1); HALO.flat(x, 24 + hop + bob, -y, R * 2.1, 0, bc[0] * .22, bc[1] * .22, bc[2] * .22); RINGG.flat(x, 26 + hop + bob, -y, R * 2, 0, bc[0] * .55 + .1, bc[1] * .55 + .1, bc[2] * .55 + .1); STARG.flat(x - R * .38, 30 + hop + bob, -y - R * .38, 12, .6, .7, .7, .7); continue; }
-    if (p.k === 8) { if (!p.el) p.el = 1 + Math.floor(Math.random() * EL_N); const E = BLADE_EL[p.el], c = E[2]; MD['blade' + [0, 3, 6, 2, 4, 5, 1, 3][p.el]].add(x, 12 + hop + Math.sin(t * 4 + p.x) * 3, -y, t * 3 + p.x, .5, .2, 1, 1.5, 1, 0, 0, p.el === 3 ? null : c); HALO.flat(x, 1.5, -y, 70, t * 2, c[0] * .35, c[1] * .35, c[2] * .35); STARG.flat(x, 30, -y, 26 + 10 * Math.sin(t * 6 + p.x), t, c[0] * .6, c[1] * .6, c[2] * .6); continue; }
+    if (p.k === 8) { const bq = p.bt || { f: 4, g: 1 }, c = BFAM[bq.f].t || [1.4, 1.5, 1.7]; MD['blade' + [3, 4, 5, 2, 1][bq.f]].add(x, 12 + hop + Math.sin(t * 4 + p.x) * 3, -y, t * 3 + p.x, .5, .2, 1, 1.5, 1, 0, 0, bq.f === 4 ? null : c); HALO.flat(x, 1.5, -y, 70, t * 2, c[0] * .35, c[1] * .35, c[2] * .35); STARG.flat(x, 30, -y, 26 + 10 * Math.sin(t * 6 + p.x), t, c[0] * .6, c[1] * .6, c[2] * .6); continue; }
     m.add(x, 6 + hop + Math.sin(t * 4 + p.x) * 2, -y, t * 2 + p.x, sc * (p.k === 11 ? 1.3 : p.k === 10 ? 1.15 : 1), p.k <= 3 ? .15 : 0);
     if (p.k <= 3) HALO.flat(x, 1.2, -y, 16 * sc, 0, ...GEMC[p.k].map(v => v * .5));
     else if (p.k === 5 || p.k === 6 || p.k === 7) { HALO.flat(x, 1.2, -y, 46, t, ...(p.k === 6 ? [1, .35, .25] : [1, .85, .4])); }
