@@ -245,7 +245,14 @@ public static class CiBuild
         File.WriteAllText("Assets/Plugins/Android/gradleTemplate.properties", props);
         // Unity IAP's Google Play Billing library adds com.android.vending.BILLING; the taptap.io build pays through
         // TapTap Payments only, so the app manifest (highest merge priority) removes it, as the other tapio builds do.
-        var launcher = File.ReadAllText(src + "LauncherManifest.xml");
+        string player = EditorApplication.applicationContentsPath + "/PlaybackEngines/AndroidPlayer/";
+        string tpl = null;
+        foreach (var f in Directory.GetFiles(player, "LauncherManifest.xml", SearchOption.AllDirectories)) { tpl = f; break; }
+        Debug.Log("CiBuild: launcher manifest template: " + (tpl ?? "none, using the built-in default"));
+        var launcher = tpl != null ? File.ReadAllText(tpl) :
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" android:installLocation=\"preferExternal\">\n" +
+            "  <supports-screens android:smallScreens=\"true\" android:normalScreens=\"true\" android:largeScreens=\"true\" android:xlargeScreens=\"true\" android:anyDensity=\"true\" />\n" +
+            "  <application android:extractNativeLibs=\"true\" android:label=\"@string/app_name\" android:icon=\"@mipmap/app_icon\" />\n</manifest>\n";
         if (!launcher.Contains("xmlns:tools")) launcher = launcher.Replace("<manifest ", "<manifest xmlns:tools=\"http://schemas.android.com/tools\" ");
         if (!launcher.Contains("</manifest>")) throw new Exception("LauncherManifest.xml has no </manifest>");
         launcher = launcher.Replace("</manifest>", "  <uses-permission android:name=\"com.android.vending.BILLING\" tools:node=\"remove\" />\n</manifest>");
