@@ -133,7 +133,7 @@ public class TapIapBridge implements MethodChannel.MethodCallHandler {
     private void send(TapPaymentResult r, Purchase p) {
         String c = code(r).toUpperCase();
         String state;
-        if (ok(r) && p != null && String.valueOf(p.getPurchaseState()).toUpperCase().contains("PENDING")) state = "pending";
+        if (ok(r) && p != null && p.getPurchaseState() == pendingState()) state = "pending";
         else if (ok(r) && p != null) state = "purchased";
         else if (owned(r)) state = "owned";
         else if (c.contains("CANCEL")) state = "cancelled";
@@ -150,6 +150,19 @@ public class TapIapBridge implements MethodChannel.MethodCallHandler {
         sendPurchase(state, p);
     }
 
+    // Purchase.getPurchaseState() is an int; read the PENDING constant from the SDK if it has one
+    // (Google Billing convention: 1 purchased, 2 pending).
+    private static Integer pending;
+    private static int pendingState() {
+        if (pending != null) return pending;
+        int v = 2;
+        for (String cls : new String[]{"com.taptap.payment.iap.api.bean.Purchase$PurchaseState", "com.taptap.payment.iap.api.bean.PurchaseState", "com.taptap.payment.iap.api.Purchase$PurchaseState"}) {
+            try { v = Class.forName(cls).getField("PENDING").getInt(null); break; } catch (Throwable ignored) { }
+        }
+        pending = v;
+        return v;
+    }
+
     private void sendPurchase(String state, Purchase p) {
         Map<String, Object> msg = new HashMap<>();
         msg.put("state", state);
@@ -162,7 +175,8 @@ public class TapIapBridge implements MethodChannel.MethodCallHandler {
         Object offer;
         try { offer = p.getOneTimePurchaseOfferDetails(); } catch (Throwable e) { return ""; }
         if (offer == null) return "";
-        for (String name : new String[]{"getFormattedPrice", "getPriceText", "getDisplayPrice", "getPrice"}) {
+        // 4.10.1 names it getFormatterPrice (javap, CI 2026-12-04); the others are guesses for later versions.
+        for (String name : new String[]{"getFormatterPrice", "getFormattedPrice", "getPriceText", "getDisplayPrice"}) {
             try {
                 Method m = offer.getClass().getMethod(name);
                 Object v = m.invoke(offer);

@@ -113,6 +113,8 @@ jobs:
           for a in iap base; do
             f=$(find ~/.gradle/caches -name "$a-4.10.1.aar" | head -1); echo "== $a $f"; [ -n "$f" ] || continue
             d=$(mktemp -d); unzip -q -o "$f" classes.jar -d "$d"
+            unzip -Z1 "$d/classes.jar" | grep -i -E 'state|owned|restore|history' || true
+            for c in $(unzip -Z1 "$d/classes.jar" | grep -i 'PurchaseState' | sed 's/\.class$//; s#/#.#g'); do javap -constants -cp "$d/classes.jar" "$c"; done
             for c in $(unzip -Z1 "$d/classes.jar" | grep -E 'iap/api/(TapTapIAP|ITapIAP|bean/ProductDetails|bean/Purchase|bean/.*Offer.*)\.class$|iap/api/.*Listener\.class$|ResponseCode\.class$' | sed 's/\.class$//; s#/#.#g'); do
               javap -cp "$d/classes.jar" "$c" | head -60
             done
