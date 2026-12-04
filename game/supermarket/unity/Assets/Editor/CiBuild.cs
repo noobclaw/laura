@@ -315,6 +315,14 @@ public static class CiBuild
 
     // Store promo material for taptap.io, rendered from the real game: a portrait clip (frames, made into an MP4 by CI)
     // and a 1920x1080 header picture without any text (the interface is switched off for it).
+    // Game.PlaceCamera clamps the zoom to the in-game range (13..24) and centres the store; promo close-ups go nearer,
+    // so the camera is placed directly here (editor only, the game itself is unchanged).
+    static void Aim(Souq.Game g, Vector3 focus, float size)
+    {
+        g.focus = focus; g.PlaceCamera();
+        g.cam.orthographicSize = size; g.cam.transform.position = focus - g.cam.transform.forward * 90f;
+    }
+
     static void PromoFrames()
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -352,7 +360,7 @@ public static class CiBuild
         var close = new (float x, float z, float zoom)[] { (0f, 10f, 7.5f), (-1.5f, 15f, 7f), (1.5f, 5f, 8f), (0f, 19f, 7.5f) };
         for (int c = 0; c < close.Length; c++)
         {
-            g.focus = new Vector3(close[c].x, 0, close[c].z); g.zoom = close[c].zoom; g.PlaceCamera(); g.Tick(0.02f); g.cam.Render();
+            g.Tick(0.02f); Aim(g, new Vector3(close[c].x, 0, close[c].z), close[c].zoom); g.cam.Render();
             RenderTexture.active = wide; t2.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); t2.Apply(); RenderTexture.active = null;
             File.WriteAllBytes(dir + "/../header_close" + (c + 1) + "_1920x1080.png", t2.EncodeToPNG());
         }
@@ -362,8 +370,7 @@ public static class CiBuild
         for (int f = 0; f < wf; f++)
         {
             float k = f / (float)(wf - 1), e = Mathf.SmoothStep(0, 1, k);
-            g.focus = new Vector3(Mathf.Sin(k * 2.6f) * 2f, 0, Mathf.Lerp(18f, -2f, e)); g.zoom = Mathf.Lerp(7f, 11f, e);
-            g.PlaceCamera(); g.Tick(1f / 30f); g.cam.Render();
+            g.Tick(1f / 30f); Aim(g, new Vector3(Mathf.Sin(k * 2.6f) * 2f, 0, Mathf.Lerp(18f, -2f, e)), Mathf.Lerp(7f, 11f, e)); g.cam.Render();
             RenderTexture.active = wide; t2.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); t2.Apply(); RenderTexture.active = null;
             File.WriteAllBytes(wdir + "/f" + f.ToString("0000") + ".jpg", t2.EncodeToJPG(92));
         }
