@@ -55,6 +55,45 @@ namespace Souq
             g.SaveNow(); return true;
         }
 
+#if SOUQ_TAPIO
+        // ---------- TapTap Payments (taptap.io Android build; see TapIo.cs) ----------
+        TapIo tap;
+        public void StartIap() { tap = TapIo.Attach(this); tap.Begin(); }
+        public Product TapProduct(string sku) => BySku(sku);
+        public void TapProducts((string sku, string price)[] items)
+        {
+            connected = true;
+            foreach (var it in items) { var p = BySku(it.sku); if (p != null && !string.IsNullOrEmpty(it.price)) localPrice[p.id] = it.price; }
+        }
+        public void TapPaid(Product p, string order)
+        {
+            bool ok = Grant(p, order); bool wasBuying = busy; busy = false; Finish(true);
+            if (ok) g.audio.Play("win");
+            if (!wasBuying && ok) g.ui.Notice(Loc.G("restored"));
+        }
+        public void TapFailed(string state)
+        {
+            if (!busy) return; busy = false; Finish(false);
+            if (state == "pending") g.ui.Toast(Loc.G("waitpay"));
+            else if (state != "cancelled") g.ui.Notice(Loc.G("payfail"));
+        }
+        public void Buy(Product p, Action<bool> done)
+        {
+            if (tap == null || !tap.Ready || !connected) { g.ui.Notice(Loc.G("nostore")); done?.Invoke(false); return; }
+            if (busy) return;
+            busy = true; pending = done;
+            var r = tap.Buy(p.Sku);
+            if (r == "started") return;
+            if (r == "owned" && p.once) { TapPaid(p, "tapowned-" + p.id); return; }
+            busy = false; Finish(false); g.ui.Notice(Loc.G(r == "unavailable" ? "nostore" : "payfail"));
+        }
+        public void Restore()
+        {
+            if (tap == null || !tap.Ready) { g.ui.Notice(Loc.G("nostore")); return; }
+            tap.Unfinished(); g.ui.Notice(Loc.G("restoretap"));
+        }
+        void Finish(bool ok) { var cb = pending; pending = null; cb?.Invoke(ok); }
+#else
         // ---------- Apple payments ----------
         public async void StartIap()
         {
@@ -124,6 +163,7 @@ namespace Souq
             if (iap == null || !connected) { g.ui.Notice(Loc.G("nostore")); return; }
             iap.RestoreTransactions((ok, msg) => { if (ok) iap.FetchPurchases(); g.ui.Notice(Loc.G(ok ? "restored" : "nostore")); });
         }
+#endif
     }
 
     public class AudioKit

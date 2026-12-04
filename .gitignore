@@ -18,3 +18,4 @@ _ref/
 # Gradle output under any app
 **/android/build/
 **/android/app/build/
+game/supermarket/unity/Assets/Resources/tapio.txt

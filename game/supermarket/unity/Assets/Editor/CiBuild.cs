@@ -223,4 +223,117 @@ public static class CiBuild
         Debug.Log("CiBuild result: " + report.summary.result + ", errors: " + report.summary.totalErrors + ", urpOk: " + urpOk);
         EditorApplication.Exit(ok ? 0 : 1);
     }
+
+    // ---------- taptap.io (TapTap international) Android APK with TapTap Payments ----------
+    // The player is compiled with the extra define SOUQ_TAPIO (TapIo.cs + the TapTap branch of Store); the iOS build is untouched.
+    // Arguments: -buildNumber N -versionName x.y.z -tapioId ID -tapioToken TOKEN -keystore PATH -keystorePass P -keyAlias A -keyPass P
+    static readonly string[] TapDeps = {
+        "com.taptap.sdk:tap-core:4.10.1", "com.taptap.android.payment:iap:4.10.1", "com.taptap.android.payment:base:4.10.1",
+        "com.taptap.android.payment:stripe:4.10.1", "com.taptap.android.payment:braintree:4.10.1", "com.taptap.android.payment:alipay:4.10.1" };
+
+    static void GradleTemplates()
+    {
+        string src = EditorApplication.applicationContentsPath + "/PlaybackEngines/AndroidPlayer/Tools/GradleTemplates/";
+        Directory.CreateDirectory("Assets/Plugins/Android");
+        var main = File.ReadAllText(src + "mainTemplate.gradle");
+        var deps = ""; foreach (var d in TapDeps) deps += "    implementation '" + d + "'\n";
+        if (!main.Contains("**DEPS**")) throw new Exception("mainTemplate.gradle has no **DEPS** placeholder");
+        main = main.Replace("**DEPS**", deps + "**DEPS**");
+        File.WriteAllText("Assets/Plugins/Android/mainTemplate.gradle", main);
+        var props = File.ReadAllText(src + "gradleTemplate.properties");
+        props = props.Replace("**ADDITIONAL_PROPERTIES**", "android.useAndroidX=true\nandroid.enableJetifier=true\n**ADDITIONAL_PROPERTIES**");
+        File.WriteAllText("Assets/Plugins/Android/gradleTemplate.properties", props);
+        Debug.Log("CiBuild: gradle templates written with TapTap Payments 4.10.1");
+    }
+
+    public static void Android()
+    {
+        Setup();
+        SimAudit();
+        try { GameShots(); } catch (Exception e) { Debug.LogWarning("CiBuild: GameShots failed: " + e); }
+        try { PromoFrames(); } catch (Exception e) { Debug.LogWarning("CiBuild: PromoFrames failed: " + e); }
+
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        EditorSceneManager.SaveScene(scene, "Assets/Scenes/Main.unity");
+        var android = UnityEditor.Build.NamedBuildTarget.Android;
+        PlayerSettings.companyName = "noobclaw";
+        PlayerSettings.productName = "Souq Tycoon";
+        PlayerSettings.SetApplicationIdentifier(android, "com.noobclaw.souq");   // same id as the App Store build
+        PlayerSettings.bundleVersion = Arg("-versionName", "1.0.1");
+        PlayerSettings.Android.bundleVersionCode = int.Parse(Arg("-buildNumber", "1"));
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+        PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;   // TapTap does not accept 32-bit-only APKs
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+        var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Icon/icon.png");
+        if (icon == null) throw new Exception("Assets/Icon/icon.png missing");
+        PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+        EditorUserBuildSettings.buildAppBundle = false;
+        PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;   // SouqTapIap.java uses UnityPlayer.currentActivity
+
+        // TapTap Client ID / Token for TapIo.cs (not in git: written for this build only)
+        File.WriteAllText("Assets/Resources/tapio.txt", Arg("-tapioId", "") + "\n" + Arg("-tapioToken", "") + "\n");
+        GradleTemplates();
+        var ks = Arg("-keystore", "");
+        if (ks.Length > 0)
+        {
+            PlayerSettings.Android.useCustomKeystore = true;
+            PlayerSettings.Android.keystoreName = Path.GetFullPath(ks);
+            PlayerSettings.Android.keystorePass = Arg("-keystorePass", "");
+            PlayerSettings.Android.keyaliasName = Arg("-keyAlias", "");
+            PlayerSettings.Android.keyaliasPass = Arg("-keyPass", "");
+        }
+        else Debug.LogWarning("CiBuild: no -keystore, the APK is debug-signed");
+        AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
+
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        {
+            scenes = new[] { "Assets/Scenes/Main.unity" },
+            locationPathName = Arg("-customBuildPath", "build/Android/souq.apk"),
+            target = BuildTarget.Android,
+            extraScriptingDefines = new[] { "SOUQ_TAPIO" },
+            options = BuildOptions.None,
+        });
+        var ok = report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded;
+        Debug.Log("CiBuild Android result: " + report.summary.result + ", errors: " + report.summary.totalErrors + ", size: " + report.summary.totalSize);
+        EditorApplication.Exit(ok ? 0 : 1);
+    }
+
+    // Store promo material for taptap.io, rendered from the real game: a portrait clip (frames, made into an MP4 by CI)
+    // and a 1920x1080 header picture without any text (the interface is switched off for it).
+    static void PromoFrames()
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        var s = Souq.Core.Save.Fresh();
+        int[] lv = { 130, 62, 27, 9, 40, 80, 30, 60 }; int[] st = { 5, 4, 3, 2, 2, 3, 2, 3 };
+        for (int d = 0; d < lv.Length; d++) { s.dOpen[d] = true; s.dLevel[d] = lv[d]; s.dStaff[d] = st[d]; s.dSpeed[d] = 3; }
+        s.cLevel[0] = 12; s.cLevel[1] = 8; s.cLevel[2] = 5; s.cLevel[3] = 2; s.cLevel[4] = 1;
+        s.parkLevel = 5; s.adLevel = 42; s.coin = 7.4e12; s.gem = 345; s.task = 9; s.star = 5; s.lang = "en"; s.music = false; s.sfx = false; s.tut = Souq.Tutorial.Done;
+        var g = new Souq.Game(); g.editor = true; g.Start(s, false);
+        var dir = "../../../shots/promo"; Directory.CreateDirectory(dir);
+        shotRt = new RenderTexture(1080, 1920, 24, RenderTextureFormat.ARGB32); g.cam.targetTexture = shotRt;
+        Canvas.ForceUpdateCanvases(); g.cam.Render();
+        for (int i = 0; i < 600; i++) g.Tick(0.05f);                   // shoppers fill the aisles
+        g.sim.truckHere = true; g.sim.vipHere = true; g.sim.vipReward = 4.2e9;
+        int frames = 360; var tex = new Texture2D(1080, 1920, TextureFormat.RGB24, false);
+        for (int f = 0; f < frames; f++)
+        {
+            float k = f / (float)(frames - 1);                             // slow dolly from the car park to the shop floor
+            g.focus = new Vector3(Mathf.Sin(k * 3.1f) * 2.5f, 0, Mathf.Lerp(-10f, 12f, k)); g.zoom = Mathf.Lerp(24f, 13f, Mathf.SmoothStep(0, 1, k));
+            g.PlaceCamera(); g.Tick(1f / 30f); Canvas.ForceUpdateCanvases(); g.cam.Render();
+            RenderTexture.active = shotRt; tex.ReadPixels(new Rect(0, 0, 1080, 1920), 0, 0); tex.Apply(); RenderTexture.active = null;
+            File.WriteAllBytes(dir + "/f" + f.ToString("0000") + ".jpg", tex.EncodeToJPG(88));
+        }
+        // header: landscape, no interface
+        g.ui.canvas.enabled = false;
+        var wide = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32); g.cam.targetTexture = wide; shotRt = wide;
+        g.focus = new Vector3(0, 0, 6f); g.zoom = 20f; g.PlaceCamera(); g.Tick(0.02f); g.cam.Render();
+        var t2 = new Texture2D(1920, 1080, TextureFormat.RGB24, false); RenderTexture.active = wide; t2.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); t2.Apply(); RenderTexture.active = null;
+        File.WriteAllBytes(dir + "/../header_scene_1920x1080.png", t2.EncodeToPNG());
+        g.focus = new Vector3(0, 0, 12f); g.zoom = 15f; g.PlaceCamera(); g.Tick(0.02f); g.cam.Render();
+        RenderTexture.active = wide; t2.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); t2.Apply(); RenderTexture.active = null;
+        File.WriteAllBytes(dir + "/../header_scene2_1920x1080.png", t2.EncodeToPNG());
+        g.ui.canvas.enabled = true;
+        Debug.Log("CiBuild: promo frames " + frames + " + header scenes");
+    }
 }

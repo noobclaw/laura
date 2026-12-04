@@ -50,7 +50,9 @@ namespace Souq
             {"stuck", new[]{"Don't want to wait?","لا تريد الانتظار؟"}}, {"needgems", new[]{"Not enough gems","الجواهر غير كافية"}},
             {"test", new[]{"TEST BUILD - purchases are free and not charged","نسخة تجريبية - المشتريات مجانية"}},
             {"restore", new[]{"Restore purchases","استعادة المشتريات"}}, {"restored", new[]{"Purchases restored","تمت استعادة المشتريات"}},
-            {"nostore", new[]{"App Store not available, try again later","متجر التطبيقات غير متاح، حاول لاحقاً"}}, {"waitpay", new[]{"Waiting for approval","بانتظار الموافقة"}}, {"payfail", new[]{"Purchase did not go through. You were not charged.","لم تكتمل عملية الشراء ولم يتم خصم أي مبلغ."}},
+            {"nostore", new[]{"App Store not available, try again later","متجر التطبيقات غير متاح، حاول لاحقاً"}}, {"waitpay", new[]{"Waiting for approval","بانتظار الموافقة"}},
+            {"nostoretap", new[]{"TapTap payments not available, try again later","مدفوعات TapTap غير متاحة، حاول لاحقاً"}},
+            {"restoretap", new[]{"Checking TapTap for unfinished purchases. To get a one-time item back, tap its buy button again: you will not be charged twice.","جارٍ البحث عن مشتريات غير مكتملة في TapTap. لاستعادة عنصر لمرة واحدة اضغط زر شرائه مرة أخرى: لن يتم الخصم مرتين."}}, {"payfail", new[]{"Purchase did not go through. You were not charged.","لم تكتمل عملية الشراء ولم يتم خصم أي مبلغ."}},
             {"storename", new[]{"Store name","اسم المتجر"}}, {"rename", new[]{"RENAME","تغيير"}}, {"save", new[]{"SAVE","حفظ"}}, {"namenote", new[]{"Shown on your shop sign","يظهر على لافتة متجرك"}},
             {"stage0", new[]{"CORNER SHOP","دكان الحي"}}, {"stage1", new[]{"NEIGHBOURHOOD MARKET","سوق الحي"}}, {"stage2", new[]{"SUPERMARKET","سوبر ماركت"}}, {"stage3", new[]{"HYPERMARKET","هايبر ماركت"}}, {"stage4", new[]{"FLAGSHIP STORE","المتجر الرئيسي"}},
             {"sound", new[]{"Sound","الصوت"}}, {"music", new[]{"Music","الموسيقى"}}, {"lang", new[]{"Language","اللغة"}}, {"on", new[]{"ON","تشغيل"}}, {"off", new[]{"OFF","إيقاف"}},
@@ -76,7 +78,11 @@ namespace Souq
             {"gift", new[]{"Gift!","هدية!"}}, {"daily", new[]{"Daily gift","هدية يومية"}}, {"tap", new[]{"Tap a department to upgrade it","اضغط على قسم لترقيته"}},
         };
 
-        public static string Raw(string key) { string[] v; if (!S.TryGetValue(key, out v)) return key;
+        public static string Raw(string key) { string[] v;
+#if SOUQ_TAPIO
+            if (key == "nostore") key = "nostoretap";   // taptap.io build: the store is TapTap, not the App Store
+#endif
+            if (!S.TryGetValue(key, out v)) return key;
             if (Lang >= 2) { string[] x; if (LocMore.X.TryGetValue(key, out x) && Lang - 2 < x.Length && !string.IsNullOrEmpty(x[Lang - 2])) return x[Lang - 2]; return v[0]; }
             return v[Lang];
         }
