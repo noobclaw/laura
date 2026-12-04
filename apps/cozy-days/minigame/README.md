@@ -18,6 +18,7 @@ The build needs Python Pillow (`pip install pillow`, used for WebP recompression
 | `MINIGAME_APPID` | appid written into `project.config.json`. WeChat defaults to `touristappid` (the dev tools' tourist mode). |
 | `MINIGAME_REWARDED_UNIT` | Rewarded-video ad unit id. If it is empty, every "看视频" button is hidden and the game is still fully playable. |
 | `MINIGAME_OUT` | Output folder. |
+| `MINIGAME_IMAGES=png` | Palette PNG instead of WebP (total 10.5 MB instead of 8.8 MB). Only for a host found not to decode WebP on real phones. |
 
 CI: `.github/workflows/build-cozy-minigame.yml` builds both packages on every push to `feature/cozy-douyin`, or on
 demand with a version. Set the repository variables `DOUYIN_COZY_APPID`, `DOUYIN_COZY_REWARDED_UNIT`,

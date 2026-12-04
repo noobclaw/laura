@@ -64,7 +64,8 @@ const BOTTOM = H - info.safeBottom;
 // ---------------------------------------------------------------- images
 const images = new Map(), pending = new Map();
 let redrawSoon = true;
-const assetPath = path => (path.startsWith('img/') ? path : ASSETS + path);
+const imageFile = path => (MINIGAME_CONFIG.images === 'png' ? path.replace(/\.webp$/, '.png') : path);
+const assetPath = path => imageFile(path.startsWith('img/') ? path : ASSETS + path);
 function loadImage(path) {
   if (images.has(path)) return Promise.resolve(images.get(path));
   if (!pending.has(path)) pending.set(path, host.loadImage(assetPath(path)).then(image => { images.set(path, image); pending.delete(path); redrawSoon = true; return image; }, error => { pending.delete(path); throw error; }));

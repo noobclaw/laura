@@ -26,6 +26,8 @@ if (!/^V\d+\.\d+\.\d+$/.test(version)) throw new Error(`Version must look like V
 const OUT = process.env.MINIGAME_OUT ?? `dist/minigame-${target}`;
 const MAIN_LIMIT = 4 * 1024 * 1024, TOTAL_LIMIT = 20 * 1024 * 1024;
 const ART = 'presentation/american-v1';
+// MINIGAME_IMAGES=png: palette PNG instead of WebP, for a host found not to decode WebP (about +6 MB).
+const IMAGES = process.env.MINIGAME_IMAGES === 'png' ? 'png' : 'webp';
 
 await rm(OUT, { recursive: true, force: true });
 await mkdir(`${OUT}/img`, { recursive: true });
@@ -37,7 +39,7 @@ const configPlugin = {
   name: 'minigame-config',
   setup(b) {
     b.onLoad({ filter: /minigame[\\/]config\.js$/ }, () => ({
-      contents: `export const MINIGAME_CONFIG = Object.freeze(${JSON.stringify({ rewardedUnit: process.env.MINIGAME_REWARDED_UNIT ?? '', version, target })});`,
+      contents: `export const MINIGAME_CONFIG = Object.freeze(${JSON.stringify({ rewardedUnit: process.env.MINIGAME_REWARDED_UNIT ?? '', version, target, images: IMAGES })});`,
       loader: 'js',
     }));
   },
@@ -94,6 +96,7 @@ for (const file of pictures) {
 for (const [name, bytes] of await buildPacks()) await writeFile(`${OUT}/assets/data/${name}`, bytes);
 // Lossy WebP, same pixel sizes (the TapTap package's recompression, tools/taptap-recompress.py).
 execFileSync('python3', ['tools/taptap-recompress.py', OUT], { stdio: 'inherit' });
+if (IMAGES === 'png') execFileSync('python3', ['tools/minigame-png.py', OUT], { stdio: 'inherit' });
 
 // Licences of bundled code and the third-party notices travel with the package.
 if (existsSync('THIRD_PARTY_NOTICES.txt')) await cp('THIRD_PARTY_NOTICES.txt', `${OUT}/THIRD_PARTY_NOTICES.txt`);
@@ -113,7 +116,7 @@ async function scan(dir) {
   }
 }
 await scan(OUT);
-for (const file of pictures) if (!existsSync(`${OUT}/assets/${file}`)) throw new Error(`Missing packaged picture: ${file}`);
+for (const file of pictures) if (!existsSync(`${OUT}/assets/${IMAGES === 'png' ? file.replace(/\.webp$/, '.png') : file}`)) throw new Error(`Missing packaged picture: ${file}`);
 const mb = n => (n / 1024 / 1024).toFixed(2);
 console.log(`${target} mini-game ${version}: ${OUT}`);
 console.log(`  ${files} files · main package ${mb(main)} MB (game.js ${mb(bundle.length)} MB) · subpackage assets ${mb(sub)} MB · total ${mb(main + sub)} MB`);

@@ -3,4 +3,5 @@
 export const MINIGAME_CONFIG = Object.freeze({
   rewardedUnit: '',
   version: 'dev',
+  images: 'webp',
 });
