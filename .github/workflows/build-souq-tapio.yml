@@ -72,6 +72,8 @@ jobs:
             -keyAlias "${{ secrets.ANDROID_KEY_ALIAS }}" -keyPass "${{ secrets.ANDROID_KEY_PASSWORD }}"
 
       - name: Check the APK (package, version, 64-bit, TapTap classes)
+        env:
+          TAPIO_TOKEN_SET: ${{ secrets.TAPIO_SOUQ_CLIENT_TOKEN != '' }}
         run: |
           sudo chown -R "$(id -u)" build shots 2>/dev/null || true
           APK=$(find build -name '*.apk' | head -1); echo "APK: $APK"; ls -la "$APK"
@@ -81,6 +83,12 @@ jobs:
           unzip -l "dist/souq-tapio-V$VERSION.apk" | grep -E "lib/arm64-v8a/libil2cpp.so" || { echo "::error::no arm64 IL2CPP library"; exit 1; }
           unzip -p "dist/souq-tapio-V$VERSION.apk" 'classes*.dex' | grep -a -c 'com/noobclaw/souq/tapio/SouqTapIap' || { echo "::error::SouqTapIap missing"; exit 1; }
           unzip -p "dist/souq-tapio-V$VERSION.apk" 'classes*.dex' | grep -a -c 'com/taptap/payment/iap' || { echo "::error::TapTap Payments missing"; exit 1; }
+          # the signing certificate taptap.io's app settings must match (MD5)
+          unzip -p "dist/souq-tapio-V$VERSION.apk" 'META-INF/*.RSA' 'META-INF/*.EC' 'META-INF/*.DSA' 2>/dev/null > /tmp/cert.p7 || true
+          if [ -s /tmp/cert.p7 ]; then openssl pkcs7 -inform DER -in /tmp/cert.p7 -print_certs | openssl x509 -noout -fingerprint -md5; else keytool -printcert -jarfile "dist/souq-tapio-V$VERSION.apk" | grep -E 'MD5|SHA1|SHA256' || true; fi
+          # the client id must be packed in; the token is only checked for being non-empty
+          if [ -n "$TAPIO_CLIENT_ID" ]; then unzip -p "dist/souq-tapio-V$VERSION.apk" 'assets/bin/Data/*' 2>/dev/null | grep -a -c "$TAPIO_CLIENT_ID" || echo "::warning::client id not found as plain text (resources may be compressed)"; fi
+          [ "$TAPIO_TOKEN_SET" = true ] || { echo "::error::TAPIO_SOUQ_CLIENT_TOKEN secret is empty"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:
