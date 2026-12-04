@@ -153,6 +153,24 @@ await check('sidebar button opens the Douyin sidebar', async () => {
   await app.until(() => app.sidebarOpened === 1, 3000, 'navigateToScene');
 });
 
+await check('empty tool → watch a video → tool granted and used (extra tray cell)', async () => {
+  const app = await launch({ dir, kind });
+  await home(app);
+  const game = app.cozy().game;
+  await openLevel(app);
+  assert.equal(game.wallet('tray'), 0);
+  const open = () => game.round.inspect().tray.filter(cell => cell.available).length;
+  const before = open(), left = game.adStatus('tool').left;
+  const locked = game.round.inspect().tray.findIndex(cell => !cell.available);
+  await app.tapRegion(`tray-${locked}`);
+  await app.until(() => app.cozy().dialogs.length === 1, 3000, 'video dialog');
+  await app.shot('/tmp/minigame-tool-video.png');
+  await app.tapRegion('dlg-1-0');
+  await app.until(() => open() === before + 1 && !app.cozy().busy, 8000, 'cell opened');
+  assert.equal(game.adStatus('tool').left, left - 1);
+  assert.equal(game.wallet('tray'), 0, 'the granted cell was used by the tap that asked for it');
+});
+
 await check('small screen (360×640) and no capsule', async () => {
   const app = await launch({ dir, kind, width: 360, height: 640, capsule: false });
   await home(app);

@@ -538,6 +538,7 @@ function drawLoading(now) {
     paragraph(g, loadError, x - 10, y + 30, w + 20, { size: 14, color: '#fff8df' });
     button('retry-load', { x: W / 2 - 80, y: y + 90, w: 160, h: 48 }, t('tapRetry'), 'secondary', () => { loadError = null; boot(); });
   } else text(g, t('loading', { n: Math.floor(p * 100) }), W / 2, y + 34, { size: 14, color: '#fff8df' });
+  t('healthAdvice').split('\n').forEach((line, i) => text(g, line, W / 2, BOTTOM - 46 + i * 20, { size: 11, weight: 500, color: '#e6f3ea', maxWidth: W - 24 }));
 }
 
 function drawLogo(cx, cy, scale = 1) {

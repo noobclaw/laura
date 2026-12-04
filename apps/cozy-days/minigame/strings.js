@@ -23,6 +23,8 @@ const OVERRIDES = {
   sidebarGot: '侧边栏奖励已到账：体力 × 1 · 提示 × 1',
   sidebarDone: '今天的侧边栏奖励已领取，明天再来',
   loading: '加载中 {n}%',
+  // 健康游戏忠告: the standard advisory shown on the start screen of games released in mainland China.
+  healthAdvice: '抵制不良游戏，拒绝盗版游戏。注意自我保护，谨防受骗上当。\n适度游戏益脑，沉迷游戏伤身。合理安排时间，享受健康生活。',
   loadingFailed: '资源加载失败，请检查网络后点击重试',
   tapRetry: '点击重试',
   feedbackNote: '有问题或建议，可以在右上角“···”里反馈。',
