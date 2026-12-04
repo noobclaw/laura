@@ -88,10 +88,8 @@ jobs:
           git commit -m "cozy-days: zh-CN TapTap store screenshots (CI)" && git push origin HEAD:${{ github.ref_name }} || echo "no screenshot changes"
 
       - name: Build the TapTap package
-        env:
-          # Optional repository variables; otherwise src/platform/taptap-config.js is used.
-          TAPTAP_PORTRAIT_UNIT: ${{ vars.TAPTAP_PORTRAIT_UNIT }}
-          TAPTAP_LANDSCAPE_UNIT: ${{ vars.TAPTAP_LANDSCAPE_UNIT }}
+        # Ad units come from src/platform/taptap-config.js (Dirichlet 推广位 IDs). The old repository
+        # variable TAPTAP_PORTRAIT_UNIT held a wrong value (the game ID), so it is deliberately not read here.
         run: node web/build-taptap.mjs "${{ inputs.version || 'V1.0.11' }}"
 
       # The artifact holds the package folder itself, so the file GitHub downloads
