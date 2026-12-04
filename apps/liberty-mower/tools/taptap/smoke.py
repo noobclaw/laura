@@ -42,6 +42,9 @@ VIS = "s => { const e = document.querySelector(s); if (!e || e.classList.contain
 rep, errs = {}, []
 def check(k, ok, d=''): rep[k] = 'pass' if ok else ('FAIL ' + json.dumps(d, ensure_ascii=False)[:300]).strip()
 def coins(pg): return pg.evaluate("STORE.coins || 0")
+def wait_vis(pg, sel, ms=10000):
+    try: pg.wait_for_function(f"({VIS})({json.dumps(sel)})", timeout=ms); return True
+    except Exception: return False
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
@@ -99,21 +102,21 @@ with sync_playwright() as p:
     pg.wait_for_function("G.state === 'play'", timeout=30000); pg.wait_for_timeout(3000)
     pg.screenshot(path=str(out / 'smoke-play.png'))
     check('playClearOfCapsule', not pg.evaluate(UNDER), pg.evaluate(UNDER))
-    pg.evaluate("STORE.cards = 0; P.hp = 0; G.state = 'revive'"); pg.wait_for_timeout(900)
-    rv = pg.evaluate(VIS, '#btnRvAd')
+    pg.evaluate("STORE.cards = 0; P.hp = 0; G.state = 'revive'"); wait_vis(pg, '#reviveov')
+    rv = wait_vis(pg, '#btnRvAd', 3000 if NO_ADS else 10000)
     if NO_ADS: check('noReviveVideoWithoutUnit', not rv)
     else:
         check('reviveVideoOffered', rv)
         pg.screenshot(path=str(out / 'smoke-revive.png'))
         pg.evaluate("document.getElementById('btnRvAd').click()"); pg.wait_for_timeout(700)
         check('reviveByVideo', pg.evaluate("G.state") == 'play' and pg.evaluate("P.hp") > 0 and pg.evaluate("STORE.cards") == 0, pg.evaluate("[G.state, P.hp]"))
-        pg.evaluate("P.hp = 0; G.state = 'revive'"); pg.wait_for_timeout(900)
+        pg.evaluate("P.hp = 0; G.state = 'revive'"); wait_vis(pg, '#reviveov'); pg.wait_for_timeout(500)
         check('reviveVideoOncePerRun', not pg.evaluate(VIS, '#btnRvAd'))
-    pg.evaluate("P.coins = 500; reviveDecline()"); pg.wait_for_timeout(2500)
-    check('resultsShown', pg.evaluate(VIS, '#result'))
+    pg.evaluate("P.coins = 500; reviveDecline()")
+    check('resultsShown', wait_vis(pg, '#result', 15000)); pg.wait_for_timeout(1500)
     if NO_ADS: check('noDoubleWithoutUnit', not pg.evaluate(VIS, '#btnTapDbl'))
     else:
-        c2 = coins(pg); check('doubleOffered', pg.evaluate(VIS, '#btnTapDbl'))
+        c2 = coins(pg); check('doubleOffered', wait_vis(pg, '#btnTapDbl'))
         pg.screenshot(path=str(out / 'smoke-result.png'))
         pg.evaluate("document.getElementById('btnTapDbl').click()"); pg.wait_for_timeout(700)
         c3 = coins(pg); pg.evaluate("document.getElementById('btnTapDbl').click()"); pg.wait_for_timeout(700)

@@ -70,7 +70,7 @@ SPEND = r"""
   }
   while (btBuyNext()) tiers++;
   const t = permTier(), next = BT_PRICE[t + 1];
-  return { ups, tiers, tier: t, tierName: BLADE_TIER[t][0], nextTierPrice: next || 0, heroLv: heroLv(), pow: myPower(),
+  return { ups, tiers, tier: t, tierName: BLADE_TIER[t][0], nextTierPrice: next || 0, heroLv: 1 + mowRaw('h_' + hero().id), hero: hero().id, pow: myPower(),
            coins: STORE.coins || 0, xbooks: STORE.xbooks || 0, books: STORE.books || 0, cards: cardN(), best: STORE.best || 0,
            lateTiersLeft: BT_PRICE.slice(Math.max(t + 1, 10)).reduce((a, b) => a + b, 0) };
 }
