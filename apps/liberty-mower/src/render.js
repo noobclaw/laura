@@ -19,7 +19,7 @@ let ctxLost = false, ctxLostAt = 0;
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); ctxLost = true; ctxLostAt = performance.now(); }, false);
 canvas.addEventListener('webglcontextrestored', () => { ctxLost = false; try { mowTex.needsUpdate = true; resize(); } catch (e) { } }, false);
 export function ctxLostFor() { return ctxLost ? performance.now() - ctxLostAt : -1; }
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.enabled = __TAP__ ? document.documentElement.dataset.tier !== 'lite' : true; /* TapTap 低畫質檔（html[data-tier=lite]）不畫陰影；改檔後下次開遊戲生效 */ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x060914);
@@ -667,13 +667,13 @@ export function renderFrame(t, dt) { if (ctxLost) return;
   // post
   const ck = chromaK * chromaK * .006 + (P && P.hp / P.maxHp < .3 && G.state === 'play' ? .0012 : 0); chroma.offset.set(ck, ck * .6);
   BR.update(Math.min(dt, .05));
-  composer.render(dt);
+  if (__TAP__ && document.documentElement.dataset.tier === 'lite') renderer.render(scene, camera); else composer.render(dt); /* TapTap 低畫質檔不跑後期特效 */
   if (G.flash[3] > 0) { flashEl.style.opacity = G.flash[3]; flashEl.style.background = `rgb(${G.flash[0] * 255 | 0},${G.flash[1] * 255 | 0},${G.flash[2] * 255 | 0})`; } else if (flashEl.style.opacity !== '0') flashEl.style.opacity = 0;
   if (shareCb) { const f = shareCb; shareCb = null; f(renderer.domElement); }
   draw2D();
 }
 // 解析度：高清 = 螢幕原生倍數（手機最高 3 倍，電腦最高 2 倍）；標準 = 2 倍；省電 = 1.25 倍。再乘上自動調整的階數
-export function pixelRatio() { const d = devicePixelRatio || 1, q = STORE.q; return window.__PR || Math.max(1, Math.min(d, q === 'eco' ? 1.25 : q === 'std' ? 2 : MOBILE ? 3 : 2) * RS[RSI]); }
+export function pixelRatio() { const d = devicePixelRatio || 1, q = STORE.q; return __TAP__ && document.documentElement.dataset.tier === 'lite' ? Math.min(1.5, window.__PR || Math.max(1, Math.min(d, q === 'eco' ? 1.25 : q === 'std' ? 2 : MOBILE ? 3 : 2) * RS[RSI])) : window.__PR || Math.max(1, Math.min(d, q === 'eco' ? 1.25 : q === 'std' ? 2 : MOBILE ? 3 : 2) * RS[RSI]); } /* TapTap 低畫質檔像素比最高 1.5 */
 export function renderInfo() { return { w: renderer.domElement.width, h: renderer.domElement.height, pr: +pixelRatio().toFixed(2), dpr: devicePixelRatio || 1, step: RSI, lite: !!window.AUTOLITE }; }
 let SAFE = { l: 0, r: 0, t: 0, b: 0 };
 function readSafe() { try { let p = document.getElementById('safeProbe'); if (!p) { p = document.createElement('div'); p.id = 'safeProbe'; p.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) var(--sr,env(safe-area-inset-right)) env(safe-area-inset-bottom) var(--sl,env(safe-area-inset-left))'; document.body.appendChild(p); } const c = getComputedStyle(p); SAFE = { t: parseFloat(c.paddingTop) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0 }; } catch (e) { } }

@@ -24,18 +24,26 @@ if miss: print('i18n: %d untranslated keys, e.g. %s' % (len(miss), miss[:5]))
 esb = shlex.split(os.environ.get('ESBUILD', 'npx esbuild'))
 cmd = esb + [os.path.join(T, 'src', 'main.js'), '--bundle', '--format=iife', '--minify', '--target=es2020', '--legal-comments=none',
              '--outfile=build/bundle.js', '--log-level=warning', '--define:__TAP__=' + ('true' if os.environ.get('SPIN_TAP') else 'false')] + [f'--alias:{k}=./vendor/{v}' for k, v in ALIAS.items()]
+TAP = bool(os.environ.get('SPIN_TAP'))  # TapTap mini-game build: tools/taptap/esb.mjs (platform swap, split 3D chunk)
+if TAP: cmd = ['node', os.path.join(D, 'tools', 'taptap', 'esb.mjs'), D, os.environ.get('SPIN_TAPTAP_PORTRAIT_UNIT', '').strip(), os.environ.get('SPIN_TAP_VERSION', 'V1.0.0')]
 r = subprocess.run(cmd, cwd=D, capture_output=True, text=True)
-if r.returncode: print(r.stderr); sys.exit(1)
+if r.returncode: print(r.stdout, r.stderr); sys.exit(1)
+if TAP: print(r.stdout.strip())
 rt = 'const I18N = ' + json.dumps(I18N, ensure_ascii=False, separators=(',', ':')) + ';\n' + open(os.path.join(D, 'tools', 'i18n_runtime.js'), encoding='utf-8').read()
 _src = '\n'.join(open(os.path.join(T, f), encoding='utf-8').read() for f in LEGACY)
 import re as _re
 _tabs = sorted(set(_re.findall(r'(?m)^(?:const|let|var) ([A-Za-z_$][\w$]*) = [\[{]', _src)))  # v2.38: data tables re-translated on an in-run language switch
 legacy = rt + '\nconst __I18N_TABLES = ' + json.dumps(_tabs) + ';\n' + _src + '\ntranslateDom();\n'
-bundle = open(os.path.join(D, 'build', 'bundle.js'), encoding='utf-8').read()
+bundle = '' if TAP else open(os.path.join(D, 'build', 'bundle.js'), encoding='utf-8').read()
 shell = open(os.path.join(D, 'src', 'shell.html'), encoding='utf-8').read()
 with open(os.path.join(D, 'src', 'spin-mower-logo.svg'), 'rb') as logo:
     logo_url = 'data:image/svg+xml;base64,' + base64.b64encode(logo.read()).decode('ascii')
 shell = shell.replace('__SPIN_MOWER_LOGO__', logo_url)
 out = shell.replace('/*__LEGACY__*/', legacy.replace('</script', '<\\/script')).replace('/*__BUNDLE__*/', bundle.replace('</script', '<\\/script'))
-open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(out)
+if TAP:  # the game script is build/tap/game.js (an ES module with a lazily loaded chunk), not inlined
+    if '<script>\n/*__BUNDLE__*/\n</script>' not in shell: sys.exit('bundle placeholder changed in src/shell.html')
+    out = shell.replace('<script>\n/*__BUNDLE__*/\n</script>', '<script type="module" src="game.js"></script>').replace('/*__LEGACY__*/', legacy.replace('</script', '<\\/script'))
+    open(os.path.join(D, 'build', 'tap', 'index.html'), 'w', encoding='utf-8').write(out)
+else:
+    open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(out)
 print('index.html', len(out), 'bytes')
