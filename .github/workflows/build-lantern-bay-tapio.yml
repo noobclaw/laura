@@ -133,10 +133,10 @@ jobs:
         run: |
           cd "$APP_DIR"
           timeout 600 "$GODOT" --headless --path . --import 2>&1 | tail -5 || true
-          "$GODOT" --headless --path . --install-android-build-template 2>&1 | tail -5
-          ls android/build | head
           mkdir -p build/android
-          "$GODOT" --headless --path . --export-release "Android tapio" build/android/lanternbay-unsigned.apk 2>&1 | tail -60
+          # --install-android-build-template only works together with an export flag (alone it opens the editor and waits)
+          set -o pipefail
+          timeout 1500 "$GODOT" --headless --path . --install-android-build-template --export-release "Android tapio" build/android/lanternbay-unsigned.apk 2>&1 | tail -80
           ls -la build/android
 
       - name: Sign with the upload key (same key as every taptap.io build)
