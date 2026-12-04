@@ -12,13 +12,19 @@ export const AD_PLACEMENTS = Object.freeze({
   tool: Object.freeze({ daily: 6 }),
   // Videos toward a supply pack in the shop (see AD_PACK_COST).
   shop: Object.freeze({ daily: 12 }),
+  // Douyin mini-game: opening the game from the Douyin sidebar (侧边栏复访) once a day. Not a video; it shares
+  // the receipt and daily-cap bookkeeping so a repeated launch event grants nothing.
+  sidebar: Object.freeze({ daily: 1 }),
 });
 
 export const AD_RECEIPT_PREFIX = 'ad:';
+// Daily gift for entering from the Douyin sidebar: small, like one day of check-in.
+export const SIDEBAR_REWARD = Object.freeze({ stamina: 1, scan: 1 });
 
 export function adContents(placement, kind) {
   if (placement === 'energy') return { stamina: 1 };
   if (placement === 'tool' && AD_TOOL_KINDS.includes(kind)) return { [kind]: 1 };
+  if (placement === 'sidebar') return { ...SIDEBAR_REWARD };
   return null;
 }
 

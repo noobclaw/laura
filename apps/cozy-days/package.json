@@ -14,7 +14,9 @@
     "test": "node --test",
     "demo": "node examples/play.mjs",
     "build": "node web/build.mjs",
-    "build:taptap": "node web/build.mjs && node web/build-taptap.mjs"
+    "build:taptap": "node web/build.mjs && node web/build-taptap.mjs",
+    "build:douyin": "node minigame/build.mjs douyin",
+    "build:wechat": "node minigame/build.mjs wechat"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",
@@ -29,6 +31,7 @@
     "three.quarks": "0.18.0"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "pako": "1.0.11"
   }
 }
