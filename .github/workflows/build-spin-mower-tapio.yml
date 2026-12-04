@@ -25,7 +25,7 @@ concurrency:
 env:
   VERSION: ${{ inputs.version || '1.0.0' }}
   # Public values from developer.taptap.io (Spin Mower → 游戏服务 → 应用配置); the Client Token is a repo secret.
-  TAPIO_CLIENT_ID: ''
+  TAPIO_CLIENT_ID: kd7mtapl97uzxlts6w
   TAPIO_APP_URL: 'https://www.taptap.io/'
 
 jobs:
