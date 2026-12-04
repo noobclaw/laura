@@ -1,0 +1,48 @@
+name: Souq Douyin - TTSDK recon
+
+# Step 0 of the Douyin (抖音) port of Souq Tycoon. The Douyin Unity SDK (TTSDK) is normally installed from inside the
+# Unity editor through BGDT (ByteGame Develop Tools) after a Douyin login, which CI cannot do. This job downloads the
+# public BGDT package, lists what is inside and prints every download URL it contains, so we can see whether TTSDK
+# itself can be fetched without the editor login. No Unity licence is used.
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/souq-douyin]
+    paths:
+      - '.github/workflows/souq-douyin-ttsdk-recon.yml'
+
+jobs:
+  recon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download BGDT 3.0.271 (link from the Douyin docs, BGDT handbook / install)
+        run: |
+          set -e
+          mkdir -p /tmp/bgdt && cd /tmp/bgdt
+          curl -sSfL -o bgdt.unitypackage \
+            'https://lf3-stark-cdn.bdgp.cc/obj/ide-updateserver-bytegame/bgdt/com.bytedance.bgdt/3.0.271/com.bytedance.bgdt-cp-3.0.271.unitypackage'
+          ls -la bgdt.unitypackage
+          sha256sum bgdt.unitypackage
+
+      - name: List the files inside the package
+        run: |
+          cd /tmp/bgdt
+          mkdir -p x && tar -xzf bgdt.unitypackage -C x
+          for d in x/*/; do [ -f "$d/pathname" ] && printf '%s\t%s\n' "$(head -1 "$d/pathname")" "$( [ -f "$d/asset" ] && stat -c %s "$d/asset" || echo dir)"; done | sort | tee files.txt
+
+      - name: Download URLs and endpoints found in the package
+        run: |
+          cd /tmp/bgdt
+          for f in x/*/asset; do strings -n 8 "$f" 2>/dev/null; strings -n 8 -e l "$f" 2>/dev/null; done \
+            | grep -oE 'https?://[A-Za-z0-9._~:/?#@!$&()*+,;=%-]+' | sort -u | tee urls.txt
+          echo '--- lines mentioning ttsdk / package / download ---'
+          for f in x/*/asset; do strings -n 6 "$f" 2>/dev/null; strings -n 6 -e l "$f" 2>/dev/null; done \
+            | grep -iE 'ttsdk|unitypackage|\.tgz|packageurl|downloadurl|/api/|version_list|versions' | sort -u | head -200
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bgdt-recon
+          path: |
+            /tmp/bgdt/files.txt
+            /tmp/bgdt/urls.txt
