@@ -13,15 +13,17 @@ def tx(src, out, mod=False):
     r = subprocess.run(['node', os.path.join(D, 'tools', 'i18n_tx.cjs'), src, out, KB] + (['module'] if mod else []), capture_output=True, text=True)
     if r.returncode: print(r.stderr); sys.exit(1)
 for f in LEGACY: tx(os.path.join(D, 'sim', f), os.path.join(T, f))
-for f in os.listdir(os.path.join(D, 'src')):
-    if f.endswith('.js'): tx(os.path.join(D, 'src', f), os.path.join(T, 'src', f), True)
+for sub in ('', 'platform'):
+    os.makedirs(os.path.join(T, 'src', sub), exist_ok=True)
+    for f in os.listdir(os.path.join(D, 'src', sub)):
+        if f.endswith('.js'): tx(os.path.join(D, 'src', sub, f), os.path.join(T, 'src', sub, f), True)
 LG = ['en', 'zh-Hans', 'ja', 'ko', 'de', 'fr', 'es', 'ar']
 I18N = {l: json.load(open(os.path.join(D, 'i18n', l + '.json'), encoding='utf-8')) for l in LG}
 keys = json.load(open(KB, encoding='utf-8')); miss = [k for l in LG for k in keys if k not in I18N[l]]
 if miss: print('i18n: %d untranslated keys, e.g. %s' % (len(miss), miss[:5]))
 esb = shlex.split(os.environ.get('ESBUILD', 'npx esbuild'))
 cmd = esb + [os.path.join(T, 'src', 'main.js'), '--bundle', '--format=iife', '--minify', '--target=es2020', '--legal-comments=none',
-             '--outfile=build/bundle.js', '--log-level=warning'] + [f'--alias:{k}=./vendor/{v}' for k, v in ALIAS.items()]
+             '--outfile=build/bundle.js', '--log-level=warning', '--define:__TAP__=' + ('true' if os.environ.get('SPIN_TAP') else 'false')] + [f'--alias:{k}=./vendor/{v}' for k, v in ALIAS.items()]
 r = subprocess.run(cmd, cwd=D, capture_output=True, text=True)
 if r.returncode: print(r.stderr); sys.exit(1)
 rt = 'const I18N = ' + json.dumps(I18N, ensure_ascii=False, separators=(',', ':')) + ';\n' + open(os.path.join(D, 'tools', 'i18n_runtime.js'), encoding='utf-8').read()

@@ -42,7 +42,7 @@ function setSafe() { const t = (screen.orientation && screen.orientation.type) |
   if (!land || notchLeft === null) { R.removeProperty('--sl'); R.removeProperty('--sr'); return; } R.setProperty('--sl', notchLeft ? 'env(safe-area-inset-left,0px)' : 'min(env(safe-area-inset-left,0px),14px)'); R.setProperty('--sr', notchLeft ? 'min(env(safe-area-inset-right,0px),14px)' : 'env(safe-area-inset-right,0px)'); }
 addEventListener('resize', setSafe); addEventListener('orientationchange', setSafe); if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => { setSafe(); doResize(); });
 // ---------- 內購（只在 App 殼裡才有；網頁版沒有任何付費入口，也不模擬購買） ----------
-const NAT = window.SpinNative, IAPP = {}, natWait = {}; let natN = 0, iapBusy = false;
+const NAT = __TAP__ ? null : window.SpinNative, IAPP = {}, natWait = {}; let natN = 0, iapBusy = false;
 function nat(action, extra) { return new Promise(res => { if (!NAT) return res({ ok: false, code: 'noShell' }); const id = 'r' + (++natN) + Date.now().toString(36); natWait[id] = res; try { NAT.postMessage(JSON.stringify(Object.assign({ id, action }, extra || {}))); } catch (e) { delete natWait[id]; res({ ok: false, code: 'failed' }); } }); }
 addEventListener('spin-native-result', e => { const d = e.detail || {}, f = natWait[d.id]; if (f) { delete natWait[d.id]; f(d); } });
 addEventListener('spin-native-purchase', e => { const d = e.detail || {}; if (iapGrant(d.productId, d.transactionId)) { nat('finish', { transactionId: d.transactionId }); onPaid(d.productId); } });
@@ -245,7 +245,7 @@ function renderShop() {
 }
 $('#btnShop').onclick = () => { AU.init(); shopRun = false; renderShop(); show('#shopov', true); animate('#shopov .shi, #shopov .shp', { y: { from: 30, to: 0 }, opacity: { from: 0, to: 1 }, delay: stagger(40), duration: 300, ease: 'outBack(1.5)' }); };
 $('#shClose').onclick = () => { show('#shopov', false); if (shopRun) { shopRun = false; if (rshopFromPlay) resumeGame(); return; } refreshTitle(); if (G.state === 'path') { pathPrep(); uiItems = ''; } };
-$('#shRestore').onclick = async () => { payMsg('向 App Store 查詢買過的東西…'); const r = await nat('restore'); payMsg(r.ok ? '查詢完成：買過的英雄會自動回來' : '現在連不上 App Store，晚點再試'); };
+if (!__TAP__) $('#shRestore').onclick = async () => { payMsg('向 App Store 查詢買過的東西…'); const r = await nat('restore'); payMsg(r.ok ? '查詢完成：買過的英雄會自動回來' : '現在連不上 App Store，晚點再試'); };
 let PART = null;
 function showPart() {
   PART = openPart(); if (!PART) return endParts();
