@@ -1,5 +1,5 @@
 // TapTap build of the game script (called by build.py when SPIN_TAP=1, after the i18n pass wrote build/i18n/src).
-// Usage: node tools/taptap/esb.mjs <app dir> <unit id or ''> <version>
+// Usage: node tools/taptap/esb.mjs <app dir> <portrait unit id or ''> <version> [<landscape unit id>]
 //   build/tap/game.js + build/tap/c-*.js   ES modules: the game, with render.js (Three.js, effects, physics) split
 //                                          out and loaded after the first paint
 //   build/tap/boot.js                      classic script for <head>: tap storage, defaults, loading screen
@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const [, , APP, UNIT = '', VERSION = 'V1.0.0'] = process.argv;
+const [, , APP, UNIT = '', VERSION = 'V1.0.0', UNIT_L = ''] = process.argv;
 const bin = process.env.ESBUILD || '';
 const req = createRequire(bin && bin.includes('node_modules') ? path.resolve(path.dirname(bin), '..', 'esbuild', 'package.json') : import.meta.url);
 const esbuild = req('esbuild');
@@ -19,7 +19,7 @@ const SRC = path.join(APP, 'build', 'i18n', 'src'), OUT = path.join(APP, 'build'
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 const ALIAS = { three: 'three.module.js', postprocessing: 'postprocessing.js', 'quarks.core': 'quarks.core.js', 'three.quarks': 'three.quarks.js', '@dimforge/rapier3d-compat': 'rapier.js', animejs: 'anime.js' };
 const alias = Object.fromEntries(Object.entries(ALIAS).map(([k, v]) => [k, path.resolve(APP, 'vendor', v)]));
-const define = { __TAP__: 'true', __SPIN_TAP_UNIT__: JSON.stringify(UNIT), __SPIN_TAP_VERSION__: JSON.stringify(VERSION) };
+const define = { __TAP__: 'true', __SPIN_TAP_UNIT__: JSON.stringify(UNIT), __SPIN_TAP_UNIT_L__: JSON.stringify(UNIT_L), __SPIN_TAP_VERSION__: JSON.stringify(VERSION) };
 const swap = {
   name: 'taptap-platform',
   setup(b) {

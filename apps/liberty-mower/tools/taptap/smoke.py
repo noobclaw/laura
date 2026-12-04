@@ -45,7 +45,8 @@ def coins(pg): return pg.evaluate("STORE.coins || 0")
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-    ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=3, locale='zh-CN')
+    LAND = '--landscape' in sys.argv
+    ctx = b.new_context(viewport={'width': 844, 'height': 390} if LAND else {'width': 390, 'height': 844}, device_scale_factor=3, locale='zh-CN')
     pg = ctx.new_page()
     pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
     pg.add_init_script(FAKE)

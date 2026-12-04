@@ -25,7 +25,7 @@ esb = shlex.split(os.environ.get('ESBUILD', 'npx esbuild'))
 cmd = esb + [os.path.join(T, 'src', 'main.js'), '--bundle', '--format=iife', '--minify', '--target=es2020', '--legal-comments=none',
              '--outfile=build/bundle.js', '--log-level=warning', '--define:__TAP__=' + ('true' if os.environ.get('SPIN_TAP') else 'false')] + [f'--alias:{k}=./vendor/{v}' for k, v in ALIAS.items()]
 TAP = bool(os.environ.get('SPIN_TAP'))  # TapTap mini-game build: tools/taptap/esb.mjs (platform swap, split 3D chunk)
-if TAP: cmd = ['node', os.path.join(D, 'tools', 'taptap', 'esb.mjs'), D, os.environ.get('SPIN_TAPTAP_PORTRAIT_UNIT', '').strip(), os.environ.get('SPIN_TAP_VERSION', 'V1.0.0')]
+if TAP: cmd = ['node', os.path.join(D, 'tools', 'taptap', 'esb.mjs'), D, os.environ.get('SPIN_TAPTAP_PORTRAIT_UNIT', '').strip(), os.environ.get('SPIN_TAP_VERSION', 'V1.0.0'), os.environ.get('SPIN_TAPTAP_LANDSCAPE_UNIT', '').strip()]
 r = subprocess.run(cmd, cwd=D, capture_output=True, text=True)
 if r.returncode: print(r.stdout, r.stderr); sys.exit(1)
 if TAP: print(r.stdout.strip())

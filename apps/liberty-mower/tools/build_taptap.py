@@ -1,7 +1,8 @@
 """TapTap H5 mini-game package of Spin Mower (我的刀盾), mainland China, no in-app purchases, rewarded videos.
 
 Usage: python3 tools/build_taptap.py V1.0.1
-  env  SPIN_TAPTAP_PORTRAIT_UNIT  rewarded-video unit id (Dirichlet 推广位 ID); empty = every "watch a video" button hidden
+  env  SPIN_TAPTAP_PORTRAIT_UNIT, SPIN_TAPTAP_LANDSCAPE_UNIT  rewarded-video unit ids (Dirichlet 推广位 ID, one per screen
+       orientation; one alone serves both); both empty = every "watch a video" button hidden
        ESBUILD, ACORN             as for build.py
 Output: dist/taptap-h5/spin-mower/{index.html, game.js, c-*.js}   (the folder CI uploads; its zip is the upload)
         dist/spin-mower-taptap-h5-<version>.zip                    (one top folder, index.html inside, ASCII paths)
@@ -23,6 +24,7 @@ D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VERSION = sys.argv[1] if len(sys.argv) > 1 else 'V1.0.0'
 if not re.fullmatch(r'V\d+\.\d+\.\d+', VERSION): sys.exit('version must look like V1.0.1')
 UNIT = os.environ.get('SPIN_TAPTAP_PORTRAIT_UNIT', '').strip()
+UNIT_L = os.environ.get('SPIN_TAPTAP_LANDSCAPE_UNIT', '').strip()
 
 # Mainland wording: the US national-day theme becomes a neutral summer-night theme, in the source text (the game's
 # zh-Hant) and in every language. key -> (zh-Hant, zh-Hans, en, ja, ko, de, fr, es, ar)
@@ -131,7 +133,7 @@ h = re.sub(r'<link href="https://fonts\.googleapis\.com/[^"]*" rel="stylesheet">
 wr(p, h)
 
 # ---- 5. build in TapTap mode ----
-env = dict(os.environ, SPIN_TAP='1', SPIN_TAP_VERSION=VERSION, SPIN_TAPTAP_PORTRAIT_UNIT=UNIT)
+env = dict(os.environ, SPIN_TAP='1', SPIN_TAP_VERSION=VERSION, SPIN_TAPTAP_PORTRAIT_UNIT=UNIT, SPIN_TAPTAP_LANDSCAPE_UNIT=UNIT_L)
 r = subprocess.run([sys.executable, os.path.join(src, 'build.py')], cwd=src, capture_output=True, text=True, env=env)
 print(r.stdout.strip())
 if r.returncode: print(r.stderr); sys.exit('build.py (TapTap mode) failed')
@@ -162,7 +164,11 @@ html = html.replace('<head>', head, 1).replace('<body>', '<body>\n' + LOADER_HTM
 n_top = len(re.findall(r'env\(safe-area-inset-top(,0px)?\)', html))
 html = re.sub(r'env\(safe-area-inset-top(,0px)?\)', 'var(--tap-top,env(safe-area-inset-top,0px))', html)
 TAP_CSS = ('html{--st:var(--tap-top,0px)}'   # portrait rules read var(--st): the capsule height
-           '#shAds{display:flex;flex-direction:column;gap:8px;width:100%}#shAds .shi>svg{width:36px;height:36px;flex:none}#shAds .shi div{flex:1}')  # video tab = items-tab look
+           '#shAds{display:flex;flex-direction:column;gap:8px;width:100%}#shAds .shi>svg{width:36px;height:36px;flex:none}#shAds .shi div{flex:1}'  # video tab = items-tab look
+           '@media (orientation:landscape){#title .topbar{padding-right:var(--tap-right,0px)!important}'   # landscape: top-right groups move left of the capsule
+           '.phead{padding-right:calc(14px + var(--sr,0px) + var(--tap-right,0px))!important}'
+           '#hud .row{right:calc(12px + var(--sr,0px) + var(--tap-right,0px))!important}'
+           '#result .menu #btnTapDbl{flex:1.8 1 0;white-space:nowrap}#result .menu #btnTapDbl small{white-space:nowrap}}')  # landscape results: the video button gets room for one line
 html = html.replace('</head>', f'<style>{TAP_CSS}</style>\n</head>', 1)
 html = re.sub(r'<title>[^<]*</title>', '<title>我的刀盾</title>', html, count=1)
 html = html.replace('<html lang="zh-Hant">', '<html lang="zh-Hans">', 1)
@@ -191,4 +197,4 @@ with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for f in sorted(os.listdir(top)): z.write(os.path.join(top, f), 'spin-mower/' + f)
 sizes = ', '.join(f'{f} {os.path.getsize(os.path.join(top, f)) / 1e6:.2f} MB' for f in sorted(os.listdir(top)))
 print(f'{zpath}: {os.path.getsize(zpath) / 1e6:.1f} MB zipped ({sizes}); top bars moved {n_top}; '
-      f'ad unit {"set" if UNIT else "EMPTY (video buttons hidden)"}; version {VERSION}')
+      f'ad units portrait {UNIT or "-"} / landscape {UNIT_L or "-"}{"" if UNIT or UNIT_L else " (video buttons hidden)"}; version {VERSION}')
