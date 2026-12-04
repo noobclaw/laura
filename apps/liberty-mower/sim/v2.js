@@ -464,7 +464,7 @@ function killPct() { return Math.min(1, (V2.qK || 0) / (normQuota(V2.seg || 0) +
 function summonCap() { return chapEnd(V2.seg || 0) ? 3 : 2; }
 function summonAlive() { let n = 0; for (const o of EN) if (o.alive && o.summ) n++; return n; }
 function bossCallElite(e, n) { const ids = [13, 14, 15, 16, 17]; n = Math.min(n, summonCap() - summonAlive()); V2.forceElite = true; let got = 0; for (let i = 0; i < n; i++) { const k = EN.length; spawnEnemy(OEN[pick(ids)], 0); if (EN.length > k) { const m = EN[EN.length - 1]; m.summ = 1; m.lvAdj = 1; m.maxhp = m.hp = Math.round(m.maxhp * 1.3); m.dmg = Math.round(m.dmg * 1.15); m.kres = Math.round((m.kn.length + (m.kres || 0)) * 1.3) - m.kn.length; m._kn = m.kn.length + m.kres; const a = Math.random() * TAU; m.x = clampB(e.x + Math.cos(a) * (e.r + 260)); m.y = clampB(e.y + Math.sin(a) * (e.r + 260)); got++; } } V2.forceElite = false; if (got) { V2.bossSay = '首領召喚精英！'; V2.bossSayN = (V2.bossSayN || 0) + 1; FXQ.push({ k: 'bosstele', x: e.x, y: e.y }); } }
-function eliteCap(s) { return (s < 2 ? 2 : s < 5 ? 3 : s < 10 ? 3 : 4) + (stageDef().mod === 'elite' ? 1 : 0); } // v2.22：同時存在的精英數量上限，按關卡慢慢加（1、1、2、2、2、3…），精英少而強
+function eliteCap(s) { return 2 * ((s < 2 ? 2 : s < 5 ? 3 : s < 10 ? 3 : 4) + (stageDef().mod === 'elite' ? 1 : 0)); } /* v2.38：同時在場的精英上限 ×2（一關總數不限） */ // v2.22：同時存在的精英數量上限，按關卡慢慢加（1、1、2、2、2、3…），精英少而強
 /* v2.38：場上怪的組成。小怪（快、脆）/ 普通怪 / 高級怪（血厚）按比例補，精英另外由 eliteCap 控制。補怪時挑「離目標比例差最多」的那一類 */
 const MIX = { s: [1, 7, 9, 12], n: [0, 3, 5], h: [11, 6, 10] } /* 18～22 是一定掉寶盒的「寶盒怪」，不放進補怪池，只照原時間表出 */, MIXC = {}; for (const k in MIX) for (const i of MIX[k]) MIXC[i] = k;
 function mixShare(s) { const h = Math.min(.28, .12 + .02 * s); return { s: .45 - h / 2, n: .55 - h / 2, h }; }
