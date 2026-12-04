@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 const int _port = 47331;
@@ -15,6 +16,28 @@ const int _port = 47331;
 const String _pid = 'com.laura.spinmower.';
 const Set<String> _consumableIds = {'${_pid}coins1', '${_pid}coins2', '${_pid}coins3', '${_pid}revive5', '${_pid}revive20', '${_pid}starter', '${_pid}books3', '${_pid}books10', '${_pid}xbooks5', '${_pid}xbooks20'};
 const Set<String> _productIds = {'${_pid}hero.baby', '${_pid}hero.earl', '${_pid}hero.santa', '${_pid}hero.all', ..._consumableIds};
+// TapTap international Android build (taptap.io): flutter build apk --dart-define=SPIN_STORE=tapio
+// --dart-define=TAPIO_CLIENT_ID=... --dart-define=TAPIO_CLIENT_TOKEN=... --dart-define=TAPIO_APP_URL=...
+// (.github/workflows/build-spin-mower-tapio.yml). Purchases then go through TapTap Payments
+// (android/app/src/tapio/java/.../TapIapBridge.java) with the same product ids. The iOS build is unchanged.
+const String _store = String.fromEnvironment('SPIN_STORE');
+const String _tapClientId = String.fromEnvironment('TAPIO_CLIENT_ID');
+const String _tapClientToken = String.fromEnvironment('TAPIO_CLIENT_TOKEN');
+const String _tapAppUrl = String.fromEnvironment('TAPIO_APP_URL', defaultValue: 'https://www.taptap.io/');
+const bool _tapio = _store == 'tapio';
+// Android WebView has no Web Share for files: the game's navigator.share({files}) is routed to the native share sheet.
+const String _androidShare = """
+(() => {
+  if (window.__spinShare) return; window.__spinShare = 1;
+  navigator.canShare = d => !!(d && d.files && d.files.length);
+  navigator.share = d => new Promise((ok, no) => {
+    const f = d && d.files && d.files[0]; if (!f) return no(new Error('nothing to share'));
+    const r = new FileReader();
+    r.onload = () => { try { SpinNative.postMessage(JSON.stringify({ id: 'share' + Date.now().toString(36), action: 'share', png: String(r.result).split(',')[1] || '', text: (d.text || '') })); ok(); } catch (e) { no(e); } };
+    r.onerror = () => no(r.error); r.readAsDataURL(f);
+  });
+})();
+""";
 final Uri _home = Uri.parse('http://127.0.0.1:$_port/index.html?shell=app');
 // App feel inside WKWebView: no long-press callout or text selection, no pinch zoom of the whole page.
 const String _appFeel = """
@@ -95,6 +118,12 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
   final Map<String, PurchaseDetails> _undelivered = {};
   String? _buyRequest;
   bool _gameReady = false;
+  // TapTap Payments (taptap.io build): paid orders waiting for the game, orderId -> purchaseToken.
+  static const _tapIap = MethodChannel('com.laura.spinmower/tapiap');
+  static const _android = MethodChannel('com.laura.spinmower/android');
+  final Map<String, String> _tapUndelivered = {};
+  final Map<String, String> _tapProductOf = {};
+  bool _tapReady = false;
   // Start-up watchdog: the game sends 'products' once it has booted. Until then a loading cover is shown;
   // if it never arrives (page failed to load, server raced, WebContent died) the page is reloaded.
   bool _shown = false;
@@ -200,12 +229,121 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
     }
   }
 
+  Future<bool> _tapInit() async {
+    if (_tapReady) return true;
+    try { _tapReady = await _tapIap.invokeMethod<bool>('init', {'clientId': _tapClientId, 'clientToken': _tapClientToken}) ?? false; } catch (_) { _tapReady = false; }
+    return _tapReady;
+  }
+
+  Future<void> _announceTap(String productId, String transactionId) async {
+    if (!mounted || !_gameReady || transactionId.isEmpty) return;
+    try {
+      await _controller.runJavaScript(
+        "window.dispatchEvent(new CustomEvent('spin-native-purchase',{detail:${jsonEncode({'productId': productId, 'transactionId': transactionId})}}));",
+      );
+    } catch (_) {}
+  }
+
+  // A non-consumable (hero) this TapTap account already owns: grant it again (the game keeps one per hero).
+  // This is how heroes come back after a reinstall: tapping the hero's buy button costs nothing the second time.
+  static String _ownedId(String productId) => 'tapowned-$productId';
+
+  // TapIapBridge -> Dart: {state, productId?, orderId?, purchaseToken?}
+  Future<dynamic> _onTapCall(MethodCall call) async {
+    if (call.method != 'purchase') return null;
+    final m = Map<String, dynamic>.from(call.arguments as Map);
+    final request = _buyRequest;
+    final productId = '${m['productId'] ?? ''}';
+    switch (m['state']) {
+      case 'purchased':
+        final orderId = '${m['orderId'] ?? ''}', token = '${m['purchaseToken'] ?? ''}';
+        if (orderId.isEmpty || !_productIds.contains(productId)) break;
+        _tapUndelivered[orderId] = token;
+        _tapProductOf[orderId] = productId;
+        await _announceTap(productId, orderId);
+        if (request != null) { _buyRequest = null; await _nativeReply(request, true); }
+        break;
+      case 'owned':
+        if (_productIds.contains(productId) && !_consumableIds.contains(productId)) await _announceTap(productId, _ownedId(productId));
+        if (request != null) { _buyRequest = null; await _nativeReply(request, _productIds.contains(productId)); }
+        break;
+      case 'pending':
+        if (request != null) { _buyRequest = null; await _nativeReply(request, false, code: 'pending'); }
+        break;
+      case 'cancelled':
+        if (request != null) { _buyRequest = null; await _nativeReply(request, false, code: 'cancelled'); }
+        break;
+      default:
+        if (request != null) { _buyRequest = null; await _nativeReply(request, false, code: 'failed'); }
+    }
+    return null;
+  }
+
+  // Store actions of the taptap.io build; everything else (review, rate, share) falls through to _handleNative.
+  Future<bool> _tapNative(String id, Map<String, dynamic> request) async {
+    switch (request['action']) {
+      case 'products':
+        _gameReady = true;
+        _watch?.cancel();
+        if (!_shown && mounted) setState(() { _shown = true; _failed = false; _tries = 0; });
+        if (!await _tapInit()) { await _nativeReply(id, false, code: 'storeUnavailable'); return true; }
+        final list = await _tapIap.invokeListMethod<dynamic>('products', {'ids': _productIds.toList()}) ?? const [];
+        await _nativeReply(id, true, data: [for (final p in list) {'id': '${(p as Map)['id']}', 'price': '${p['price'] ?? ''}'}]);
+        // Paid earlier but not granted yet (TapTap refunds orders that are not finished within 3 days).
+        for (final e in _tapProductOf.entries.toList()) { await _announceTap(e.value, e.key); }
+        unawaited(_tapIap.invokeMethod('unfinished').catchError((Object _) => null));
+        return true;
+      case 'buy':
+        if (!await _tapInit()) { await _nativeReply(id, false, code: 'storeUnavailable'); return true; }
+        if (_buyRequest != null) { await _nativeReply(id, false, code: 'busy'); return true; }
+        final productId = '${request['productId'] ?? ''}';
+        _buyRequest = id;
+        try {
+          final r = await _tapIap.invokeMethod<String>('buy', {'id': productId});
+          if (r == 'owned' && _buyRequest == id) {
+            _buyRequest = null;
+            if (!_consumableIds.contains(productId)) await _announceTap(productId, _ownedId(productId));
+            await _nativeReply(id, true);
+          }
+        } catch (_) {
+          if (_buyRequest == id) { _buyRequest = null; await _nativeReply(id, false, code: 'failed'); }
+        }
+        return true;
+      case 'finish':
+        final orderId = '${request['transactionId'] ?? ''}';
+        final token = _tapUndelivered.remove(orderId);
+        _tapProductOf.remove(orderId);
+        if (token != null) { try { await _tapIap.invokeMethod('finish', {'orderId': orderId, 'purchaseToken': token}); } catch (_) {} }
+        await _nativeReply(id, true);
+        return true;
+      case 'restore':
+        if (!await _tapInit()) { await _nativeReply(id, false, code: 'storeUnavailable'); return true; }
+        try { await _tapIap.invokeMethod('unfinished'); } catch (_) { await _nativeReply(id, false, code: 'failed'); return true; }
+        await _nativeReply(id, true);
+        return true;
+      case 'review':
+        // TapTap has no in-app review prompt.
+        await _nativeReply(id, false, code: 'unavailable');
+        return true;
+      case 'rate':
+        try { await _android.invokeMethod('openUrl', {'url': _tapAppUrl}); } catch (_) {}
+        await _nativeReply(id, true);
+        return true;
+    }
+    return false;
+  }
+
   Future<void> _handleNative(JavaScriptMessage message) async {
     String? id;
     try {
       final request = jsonDecode(message.message) as Map<String, dynamic>;
       id = request['id'] as String?;
       if (id == null || id.length > 32) return;
+      if (Platform.isAndroid && request['action'] == 'share') {
+        try { await _android.invokeMethod('share', {'png': '${request['png'] ?? ''}', 'text': '${request['text'] ?? ''}'}); } catch (_) {}
+        return;
+      }
+      if (_tapio && await _tapNative(id, request)) return;
       switch (request['action']) {
         case 'products':
           _gameReady = true;
@@ -268,11 +406,17 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _purchaseSub = _iap.purchaseStream.listen(_onPurchases, onError: (Object _) {});
-    final params = WebKitWebViewControllerCreationParams(
-      allowsInlineMediaPlayback: true,
-      mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{},
-    );
+    if (_tapio) {
+      _tapIap.setMethodCallHandler(_onTapCall);
+    } else {
+      _purchaseSub = _iap.purchaseStream.listen(_onPurchases, onError: (Object _) {});
+    }
+    final PlatformWebViewControllerCreationParams params = Platform.isIOS
+        ? WebKitWebViewControllerCreationParams(
+            allowsInlineMediaPlayback: true,
+            mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{},
+          )
+        : const PlatformWebViewControllerCreationParams();
     _controller = WebViewController.fromPlatformCreationParams(params)
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(_night)
@@ -284,7 +428,10 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
               ? NavigationDecision.navigate
               : NavigationDecision.prevent;
         },
-        onPageFinished: (_) => _controller.runJavaScript(_appFeel),
+        onPageFinished: (_) async {
+          await _controller.runJavaScript(_appFeel);
+          if (Platform.isAndroid) await _controller.runJavaScript(_androidShare);
+        },
         onWebResourceError: (error) {
           // iOS may kill the WebContent process in the background (WebGL), or the first request can race the
           // loopback server: reload instead of leaving a black page.
@@ -297,12 +444,20 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
     if (platform is WebKitWebViewController) {
       platform.setAllowsBackForwardNavigationGestures(false);
     }
+    if (platform is AndroidWebViewController) {
+      // Sound starts without a tap, like WKWebView with mediaTypesRequiringUserAction empty.
+      platform.setMediaPlaybackRequiresUserGesture(false);
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // iOS may reclaim the listening socket while the app is in the background; bind again on return.
-    if (state == AppLifecycleState.resumed) unawaited(_checkAlive());
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_checkAlive());
+      // TapTap: re-deliver paid orders that were not finished (checkout in the TapTap app, killed mid-purchase).
+      if (_tapio && _tapReady) unawaited(_tapIap.invokeMethod('unfinished').catchError((Object _) => null));
+    }
   }
 
   @override
