@@ -238,7 +238,7 @@ function temperNeed() { return 12 * (V2.temper + 1); } // 第 n 級要撿 12n �
 function tierCap() { return Math.min(BLADE_TIER.length - 1, 1 + Math.floor((V2.seg || 0) / 3)); } // 刀的階級上限跟著關卡走：每 3 關開放一階
 function tierOfLv(l) { return Math.min(BLADE_TIER.length - 1, Math.floor((l - 1) / 3)); } /* v2.38：刀階只跟英雄等級走：1～4 鐵刃、5～8 藍鋼刃 … 25 級起自由之刃。鍛造只加傷害 */
 /* v2.38：前 4 階（鐵刃～烈焰刃）跟著英雄等級免費升；也可以花金幣提早升。黃金刃、星條刃、自由之刃只能用金幣買（金幣可以用內購換） */
-const BT_FREE = 9, BT_PRICE = [0, 3000, 6000, 10000, 16000, 25000, 38000, 55000, 80000, 110000, 160000, 220000, 300000, 400000, 520000, 680000, 880000, 1150000, 1500000, 2000000];
+const BT_FREE = 9, BT_PRICE = [0, 8000, 15000, 25000, 40000, 60000, 85000, 115000, 150000, 200000, 250000, 320000, 400000, 500000, 620000, 760000, 930000, 1150000, 1500000, 2000000]; /* v2.38：前 9 階調貴 3～4 倍，一個 8,000 金幣包剛好買一階 */
 function btOwned() { return Math.max(0, Math.min(BLADE_TIER.length - 1, STORE.btier || 0)); }
 function permTier() { return Math.max(Math.min(BT_FREE, tierOfLv(heroLv())), btOwned()); }
 /* v2.38：局內三選一選到「割草刀片」，每升 1 級刀階 +1（這一局有效，最多 +4），刀片上限也 +30 */
