@@ -93,6 +93,17 @@ jobs:
           EOF
           tail -5 project.godot
 
+      - name: Re-subset the bundled fonts for the TapTap wording
+        env:
+          SOURCE_DATE_EPOCH: "1764374400"
+        run: |
+          python3 -m pip install --quiet fonttools==4.55.3
+          if python3 "$APP_DIR/tools/font_coverage.py"; then exit 0; fi
+          python3 "$APP_DIR/tools/fetch_font_sources.py"
+          mkdir -p "$APP_DIR/qa/results"
+          python3 "$APP_DIR/tools/prepare_fonts.py" > /dev/null
+          python3 "$APP_DIR/tools/font_coverage.py"
+
       - name: Install Godot 4.4.1 and the Android export template
         run: |
           mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
