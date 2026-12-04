@@ -1,28 +1,35 @@
 name: Spin Mower TapTap H5
 
-# 我的刀盾 (apps/liberty-mower) as a TapTap H5 mini-game: tools/build_taptap.py -> smoke with a fake `tap` -> package.
-# The artifact zip is the upload itself: its only top entry is spin-mower/ with index.html inside.
+# 我的刀盾 (apps/liberty-mower) as a TapTap H5 mini-game for mainland China (no in-app purchases, rewarded videos).
+# unit tests -> web build must stay byte-identical to the committed index.html (the iOS app ships that file)
+# -> TapTap build with fake ad units -> Playwright smoke with a fake `tap` (portrait, landscape, and no-ad-unit)
+# -> TapTap package with the real ad units -> artifact.
+# The artifact holds dist/taptap-h5/ itself, so the zip GitHub serves has one top folder (spin-mower/ with
+# index.html inside) and is the upload as is.
+# Repository variables: SPIN_TAPTAP_PORTRAIT_UNIT, SPIN_TAPTAP_LANDSCAPE_UNIT (Dirichlet 推广位 IDs; empty = no video buttons).
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'TapTap package version (V x.y.z)'
+        description: 'TapTap package version (V x.y.z, new number for every upload)'
         required: true
-        default: 'V1.0.0'
+        default: 'V1.0.1'
   push:
-    branches: [feature/mower-taptap]
+    branches: [claude/spin-mower-taptap]
     paths:
       - 'apps/liberty-mower/**'
       - '.github/workflows/build-mower-taptap.yml'
 
 env:
   APP: apps/liberty-mower
-  VERSION: ${{ inputs.version || 'V1.0.0' }}
+  VERSION: ${{ inputs.version || 'V1.0.1' }}
+  ESBUILD: /tmp/tools/node_modules/.bin/esbuild
+  ACORN: /tmp/tools/node_modules/acorn
 
 jobs:
   h5:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,35 +39,50 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Build tools (esbuild, acorn) and Playwright
+      - name: Build tools (same esbuild as the committed web build) and Playwright
         run: |
-          mkdir -p /tmp/tools && cd /tmp/tools && npm init -y >/dev/null && npm i --no-audit --no-fund esbuild@0.25 acorn@8 >/dev/null
+          mkdir -p /tmp/tools && cd /tmp/tools && npm init -y >/dev/null && npm i --no-audit --no-fund esbuild@0.28.2 acorn@8.18.0 >/dev/null
           pip install --quiet playwright && python3 -m playwright install --with-deps chromium >/dev/null
+          sudo apt-get install -y -qq fonts-noto-cjk >/dev/null
 
-      - name: Smoke build (fake ad unit) and smoke test
-        env:
-          ESBUILD: /tmp/tools/node_modules/.bin/esbuild
-          ACORN: /tmp/tools/node_modules/acorn
-          SPIN_TAPTAP_PORTRAIT_UNIT: smoke-unit
+      - name: Unit tests (rewarded-video caps and receipts, tap storage)
+        run: node --test "$APP"/qa/tests/*.test.mjs
+
+      - name: Web build is unchanged (iOS ships this file)
         run: |
-          cd "$APP"
-          python3 tools/build_taptap.py "$VERSION"
-          python3 tools/taptap/smoke.py dist/taptap-h5/spin-mower "$GITHUB_WORKSPACE/shots/smoke"
+          cd "$APP" && python3 build.py
+          git diff --exit-code --stat index.html || { echo "::error::web/iOS index.html changed: TapTap code leaked out of __TAP__"; exit 1; }
+
+      - name: Smoke - fake ad units, portrait and landscape
+        env:
+          SPIN_TAPTAP_PORTRAIT_UNIT: smoke-portrait
+          SPIN_TAPTAP_LANDSCAPE_UNIT: smoke-landscape
+        run: |
+          cd "$APP" && python3 tools/build_taptap.py V0.0.1
+          python3 tools/taptap/smoke.py dist/taptap-h5/spin-mower "$GITHUB_WORKSPACE/shots/portrait"
+          python3 tools/taptap/smoke.py dist/taptap-h5/spin-mower "$GITHUB_WORKSPACE/shots/landscape" --landscape
+
+      - name: Smoke - no ad unit (every video button hidden)
+        env:
+          SPIN_TAPTAP_PORTRAIT_UNIT: ''
+          SPIN_TAPTAP_LANDSCAPE_UNIT: ''
+        run: |
+          cd "$APP" && python3 tools/build_taptap.py V0.0.1
+          python3 tools/taptap/smoke.py dist/taptap-h5/spin-mower "$GITHUB_WORKSPACE/shots/no-ads" --no-ads
 
       - name: Package for TapTap
         env:
-          ESBUILD: /tmp/tools/node_modules/.bin/esbuild
-          ACORN: /tmp/tools/node_modules/acorn
           SPIN_TAPTAP_PORTRAIT_UNIT: ${{ vars.SPIN_TAPTAP_PORTRAIT_UNIT }}
+          SPIN_TAPTAP_LANDSCAPE_UNIT: ${{ vars.SPIN_TAPTAP_LANDSCAPE_UNIT }}
         run: cd "$APP" && python3 tools/build_taptap.py "$VERSION"
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mower-taptap-shots
+          name: spin-mower-taptap-smoke-${{ env.VERSION }}
           path: shots
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 14
 
       - uses: actions/upload-artifact@v4
         with:
@@ -68,4 +90,4 @@ jobs:
           path: ${{ env.APP }}/dist/taptap-h5/
           if-no-files-found: error
           compression-level: 9
-          retention-days: 14
+          retention-days: 30
