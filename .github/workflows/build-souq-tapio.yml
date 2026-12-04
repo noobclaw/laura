@@ -25,7 +25,7 @@ env:
   PROJECT: game/supermarket/unity
   VERSION: ${{ inputs.version || '1.0.1' }}
   # Public value from developer.taptap.io (Souq Tycoon → 游戏服务 → 应用配置); the Client Token is a repo secret.
-  TAPIO_CLIENT_ID: ''
+  TAPIO_CLIENT_ID: pxvguo7vxjgxd40uoq
 
 jobs:
   apk:
