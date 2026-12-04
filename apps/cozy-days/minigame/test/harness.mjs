@@ -6,7 +6,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import vm from 'node:vm';
 
-const require = createRequire(import.meta.url);
+// CANVAS_MODULES: a node_modules folder holding @napi-rs/canvas when it is not installed with the app (CI).
+const require = createRequire(process.env.CANVAS_MODULES ? path.join(process.env.CANVAS_MODULES, 'index.js') : import.meta.url);
 const { Canvas, Image } = require('@napi-rs/canvas');
 
 export async function launch({ dir, kind = 'tt', width = 390, height = 844, dpr = 2, capsule = true, storage = new Map(), ads = 'rewarded', launchScene = '', noIntl = false } = {}) {
@@ -84,7 +85,7 @@ export async function launch({ dir, kind = 'tt', width = 390, height = 844, dpr 
     requestAnimationFrame: fn => setTimeout(() => fn(Date.now()), 16),
     [kind]: host,
   };
-  if (!noIntl) context.Intl = Intl;
+  if (noIntl) context.Intl = undefined;
   vm.createContext(context);
   context.globalThis = context;
   // The images handed to drawImage must be the canvas library's own Image objects.

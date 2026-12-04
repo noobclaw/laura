@@ -4,9 +4,9 @@
 // hit-mask grid per form, which the game never reads: applyAmericanArt (src/art.js) replaces every form with the
 // American art's form from the manifest and only looks at the old form's extent. minigame/build.mjs therefore keeps
 // just `extent` per form and stores the stages deflated, STAGES_PER_PACK per file, in the asset subpackage
-// (about 2 MB in all). test/minigame-data.test.js checks that every slim stage gives the same balanced, art-applied
+// (about 2 MB in all, raw DEFLATE decoded by minigame/inflate.js). test/minigame-data.test.js checks that every slim stage gives the same balanced, art-applied
 // payload as the full file.
-import { inflate } from 'pako/lib/inflate.js';
+import { inflateRaw, utf8 } from './inflate.js';
 import { balanceStage, isNeighborhood, CAMPAIGN_EDITION } from '../src/campaign.js';
 import { applyAmericanArt } from '../src/art.js';
 
@@ -15,8 +15,7 @@ export const packName = number => `p${String(Math.floor((number - 1) / STAGES_PE
 
 // Turns one pack's bytes into its stages: { [number]: payload }.
 export function unpack(bytes) {
-  const text = inflate(new Uint8Array(bytes), { to: 'string' });
-  return JSON.parse(text);
+  return JSON.parse(utf8(inflateRaw(new Uint8Array(bytes))));
 }
 
 // readBinary(name) → ArrayBuffer of a pack file. Returns loadStage(number, {edition}) for Playthrough.

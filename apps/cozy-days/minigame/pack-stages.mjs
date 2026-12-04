@@ -1,6 +1,6 @@
 // Build-time half of minigame/data.js: slims each stage file to what the game reads and writes the deflated packs.
 import { readFile } from 'node:fs/promises';
-import { deflateSync } from 'node:zlib';
+import { deflateRawSync } from 'node:zlib';
 import { STAGES_PER_PACK, packName } from './data.js';
 
 // Keep each form's extent only; drop the old outline/grid (replaced by the art manifest, see data.js) and the old
@@ -21,7 +21,7 @@ export async function buildPacks(dir = 'data') {
   for (let first = 1; first <= 160; first += STAGES_PER_PACK) {
     const stages = {};
     for (let number = first; number < first + STAGES_PER_PACK && number <= 160; number++) stages[number] = slimStage(await readFullStage(number, dir));
-    packs.set(packName(first), deflateSync(Buffer.from(JSON.stringify(stages)), { level: 9 }));
+    packs.set(packName(first), deflateRawSync(Buffer.from(JSON.stringify(stages)), { level: 9 }));
   }
   return packs;
 }

@@ -1,0 +1,88 @@
+name: Build Douyin / WeChat mini-game (cozy-days)
+
+# Builds the 收纳日子 mini-game packages (apps/cozy-days/minigame) for Douyin and WeChat and uploads each package
+# folder as a workflow artifact. Download, unzip, and open the folder in 抖音开发者工具 / 微信开发者工具, then upload
+# from there. Before that, a fake-host smoke run plays level 1 and checks the video, sidebar, save and small-screen
+# flows (minigame/test), and its screenshots are uploaded too.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Package version (V x.y.z)'
+        required: true
+        default: 'V1.0.0'
+  push:
+    branches: [feature/cozy-douyin]
+    paths:
+      - 'apps/cozy-days/**'
+      - '.github/workflows/build-cozy-minigame.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: apps/cozy-days
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install
+        run: npx --yes pnpm@10.28.0 install --frozen-lockfile --ignore-scripts
+
+      - name: Pillow (WebP recompression) and CJK fonts (screenshots)
+        run: |
+          python3 -m pip install --quiet pillow
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk >/dev/null
+
+      - name: Test
+        run: node --test test/*.test.js
+
+      - name: Smoke and flow checks (fake tt host)
+        env:
+          CANVAS_MODULES: /tmp/canvas/node_modules
+          MINIGAME_REWARDED_UNIT: smoke-unit
+          MINIGAME_OUT: dist/minigame-smoke
+        run: |
+          npm install --no-save --prefix /tmp/canvas @napi-rs/canvas@0.1.100
+          node minigame/build.mjs douyin V0.0.1
+          node minigame/test/smoke.mjs dist/minigame-smoke dist/minigame-shots
+          node minigame/test/flows.mjs dist/minigame-smoke
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cozy-minigame-smoke-screens
+          path: apps/cozy-days/dist/minigame-shots/
+          if-no-files-found: ignore
+
+      - name: Build the Douyin package
+        env:
+          MINIGAME_APPID: ${{ vars.DOUYIN_COZY_APPID }}
+          MINIGAME_REWARDED_UNIT: ${{ vars.DOUYIN_COZY_REWARDED_UNIT }}
+        run: node minigame/build.mjs douyin "${{ inputs.version || 'V1.0.0' }}"
+
+      - name: Build the WeChat package
+        env:
+          MINIGAME_APPID: ${{ vars.WECHAT_COZY_APPID }}
+          MINIGAME_REWARDED_UNIT: ${{ vars.WECHAT_COZY_REWARDED_UNIT }}
+        run: node minigame/build.mjs wechat "${{ inputs.version || 'V1.0.0' }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cozy-days-douyin-${{ inputs.version || 'V1.0.0' }}
+          path: apps/cozy-days/dist/minigame-douyin/
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cozy-days-wechat-${{ inputs.version || 'V1.0.0' }}
+          path: apps/cozy-days/dist/minigame-wechat/
+          if-no-files-found: error

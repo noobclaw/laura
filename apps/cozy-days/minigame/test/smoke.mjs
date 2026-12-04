@@ -71,7 +71,7 @@ await step('settings', async () => {
   await app.tapRegion('dialog-close');
 });
 
-await step('sidebar reward dialog', async () => {
+if (kind === 'tt') await step('sidebar reward dialog', async () => {
   await app.tapRegion('sidebar');
   await app.until(() => app.cozy().dialogs.length === 1, 3000, 'sidebar');
   await shot('09-sidebar');
