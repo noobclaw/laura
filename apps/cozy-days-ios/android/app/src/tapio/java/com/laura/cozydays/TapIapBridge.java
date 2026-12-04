@@ -123,7 +123,7 @@ public class TapIapBridge implements MethodChannel.MethodCallHandler {
     private void send(TapPaymentResult r, Purchase p) {
         String code = r == null ? "" : String.valueOf(r.getResponseCode());
         String state;
-        if ("OK".equals(code) && p != null && String.valueOf(p.getPurchaseState()).toUpperCase().contains("PENDING")) state = "pending";
+        if ("OK".equals(code) && p != null && p.getPurchaseState() == 2 /* Purchase.PurchaseState.PENDING in 4.10.1 */) state = "pending";
         else if ("OK".equals(code) && p != null) state = "purchased";
         else if (code.toUpperCase().contains("CANCEL")) state = "cancelled";
         else state = "failed";
@@ -138,7 +138,8 @@ public class TapIapBridge implements MethodChannel.MethodCallHandler {
         Object offer;
         try { offer = p.getOneTimePurchaseOfferDetails(); } catch (Throwable e) { return ""; }
         if (offer == null) return "";
-        for (String name : new String[]{"getFormattedPrice", "getPriceText", "getDisplayPrice", "getPrice"}) {
+        // 4.10.1 names it getFormatterPrice (javap, 2026-12-04); without it the shop showed no prices.
+        for (String name : new String[]{"getFormatterPrice", "getFormattedPrice", "getPriceText", "getDisplayPrice"}) {
             try {
                 Method m = offer.getClass().getMethod(name);
                 Object v = m.invoke(offer);
