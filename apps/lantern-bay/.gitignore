@@ -17,3 +17,4 @@ __pycache__/
 qa/results/codex-r3-regression/
 qa/results/codex-r4-regression/
 qa/evidence/**/browser-*.jpg.import
+data/tapio.json

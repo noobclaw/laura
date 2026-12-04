@@ -1,6 +1,7 @@
 extends RefCounted
 
 # Stable UI boundary. On iOS the StoreKit 2 plugin (singleton IOSInAppPurchase, hrk4649 0.1.2) does billing;
+# in the taptap.io Android build the TapTapIAP plugin (tapio/plugin) answers the same request()/response contract;
 # everywhere else (desktop, web, tests) nothing is purchasable and nothing is ever charged or granted.
 signal products_loaded(products: Array)
 signal purchase_succeeded(product_id: String, transaction: Dictionary)
@@ -10,6 +11,9 @@ signal purchase_pending(product_id: String)
 signal restored(result: Dictionary)
 
 const NATIVE_NAME := "IOSInAppPurchase"
+const TAPTAP_NAME := "TapTapIAP"
+# Written by the taptap.io CI build only (git-ignored): {"clientId": ..., "clientToken": ...}.
+const TAPTAP_CONFIG := "res://data/tapio.json"
 
 var settings: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/store.json"))
 var catalog_requested: bool = false
@@ -17,8 +21,17 @@ var native: Object = null
 var prices: Dictionary = {}  # store product id -> StoreKit displayPrice (already localized)
 var catalog_error: String = ""
 
+var taptap: bool = false  # TapTap Payments: the game must finish each order after delivering it
+
 func _init() -> void:
 	if Engine.has_singleton(NATIVE_NAME): attach_native(Engine.get_singleton(NATIVE_NAME))
+	elif Engine.has_singleton(TAPTAP_NAME) and FileAccess.file_exists(TAPTAP_CONFIG):
+		var config: Variant = JSON.parse_string(FileAccess.get_file_as_string(TAPTAP_CONFIG))
+		if config is Dictionary:
+			var adapter: Object = Engine.get_singleton(TAPTAP_NAME)
+			adapter.call("request", "init", {"clientId": str(config.get("clientId", "")), "clientToken": str(config.get("clientToken", ""))})
+			taptap = true
+			attach_native(adapter)
 
 # Tests inject a fake with the same request()/response contract.
 func attach_native(adapter: Object) -> void:
@@ -31,7 +44,7 @@ func attach_native(adapter: Object) -> void:
 	native.call("request", "proceedUnfinishedTransactions", {})
 
 func _store_id(product: Dictionary) -> String:
-	return str(product.get("platform_ids", {}).get("ios", ""))
+	return str(product.get("platform_ids", {}).get("android" if taptap else "ios", ""))
 
 func _product_for_store_id(store_id: String) -> Dictionary:
 	for product in settings.products:
@@ -120,6 +133,10 @@ func _on_native_response(name: String, data: Dictionary) -> void:
 						purchase_failed.emit(product_id, "unknown_product")
 					else:
 						purchase_succeeded.emit(product_id, {"transaction_id": transaction_id(data), "product_type": str(data.get("productType", ""))})
+						# TapTap refunds orders that are not finished within 3 days. The reward is saved inside the
+						# purchase_succeeded handler (signals run synchronously), so finishing here comes after delivery.
+						if taptap and native != null:
+							native.call("request", "finish", {"transactionID": transaction_id(data), "purchaseToken": str(data.get("purchaseToken", ""))})
 				"userCancelled": purchase_cancelled.emit(product_id)
 				"pending": purchase_pending.emit(product_id)
 				"revoked": pass  # tips are consumed decorations; a refund does not take a lantern back

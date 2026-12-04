@@ -1477,7 +1477,7 @@ func _support() -> void:
 
 func _feedback() -> void:
 	var url: String=str(commerce.settings.get("review_url",""))
-	if bool(commerce.settings.get("store_public",false)) and url.begins_with("https://apps.apple.com/"):
+	if bool(commerce.settings.get("store_public",false)) and (url.begins_with("https://apps.apple.com/") or url.begins_with("https://www.taptap.io/")):
 		_open_external_link(url)
 		return
 	var origin: String=screen_mode

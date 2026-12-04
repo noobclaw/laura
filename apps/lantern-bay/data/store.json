@@ -26,7 +26,7 @@
       "content_ready": true,
       "platform_ids": {
         "ios": "com.laura.lanternbay.tip.small",
-        "android": ""
+        "android": "com.laura.lanternbay.tip.small"
       }
     },
     {
@@ -40,7 +40,7 @@
       "content_ready": true,
       "platform_ids": {
         "ios": "com.laura.lanternbay.tip.medium",
-        "android": ""
+        "android": "com.laura.lanternbay.tip.medium"
       }
     },
     {
@@ -54,7 +54,7 @@
       "content_ready": true,
       "platform_ids": {
         "ios": "com.laura.lanternbay.tip.large",
-        "android": ""
+        "android": "com.laura.lanternbay.tip.large"
       }
     },
     {

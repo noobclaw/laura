@@ -1,0 +1,25 @@
+// taptap.io Android plugin AAR for Godot 4.4.1 (built by .github/workflows/build-lantern-bay-tapio.yml).
+// Godot and TapTap are compileOnly: the game's Gradle export brings Godot, and the export plugin
+// (tapio/addon/export_plugin.gd) declares the TapTap Maven dependencies so they reach the APK.
+plugins {
+    id 'com.android.library' version '8.2.2'
+}
+
+android {
+    namespace 'com.laura.lanternbay.tapio'
+    compileSdk 34
+    defaultConfig { minSdk 24 }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    compileOnly 'org.godotengine:godot:4.4.1.stable'
+    compileOnly 'com.taptap.sdk:tap-core:4.10.1'
+    compileOnly 'com.taptap.android.payment:iap:4.10.1'
+    compileOnly 'com.taptap.android.payment:base:4.10.1'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.collection:collection:1.4.0'
+}

@@ -1,0 +1,166 @@
+name: Lantern Bay taptap.io APK
+# taptap.io (international TapTap) Android build: Godot 4.4.1 Gradle export + the TapTap Payments plugin in
+# apps/lantern-bay/tapio. Everything taptap-specific is applied to the checkout here (plugin enabled, export preset,
+# TapTap wording and links); the committed project, and so the iOS build, stay unchanged.
+on:
+  push:
+    branches: [feature/lantern-bay-tapio]
+    paths: ['.github/workflows/build-lantern-bay-tapio.yml', 'apps/lantern-bay/tapio/**']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'versionName (x.y.z)'
+        required: true
+        default: '1.0.0'
+permissions:
+  contents: read
+concurrency:
+  group: lantern-bay-tapio
+  cancel-in-progress: false
+env:
+  APP_DIR: apps/lantern-bay
+  VERSION: ${{ inputs.version || '1.0.0' }}
+  TAPIO_CLIENT_ID: 9aq2u36fj1qs2ca3qs
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/lantern-bay
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build the TapTap plugin AAR
+        run: |
+          cd "$APP_DIR/tapio/plugin"
+          gradle --no-daemon -q assembleRelease
+          AAR=$(find build/outputs/aar -name '*release*.aar' | head -1); ls -la "$AAR"
+          mkdir -p "$GITHUB_WORKSPACE/$APP_DIR/addons/lantern_tapio/bin"
+          cp "$AAR" "$GITHUB_WORKSPACE/$APP_DIR/addons/lantern_tapio/bin/lantern-tapio-release.aar"
+          cp ../addon/plugin.cfg ../addon/plugin.gd ../addon/export_plugin.gd "$GITHUB_WORKSPACE/$APP_DIR/addons/lantern_tapio/"
+
+      - name: taptap.io wording, links, client config, enabled plugin
+        env:
+          TAPIO_CLIENT_TOKEN: ${{ secrets.TAPIO_LANTERNBAY_CLIENT_TOKEN }}
+        run: |
+          cd "$APP_DIR"
+          python3 tools/tapio_prepare.py
+          printf '\n[editor_plugins]\n\nenabled=PackedStringArray("res://addons/lantern_tapio/plugin.cfg")\n' >> project.godot
+          cat >> export_presets.cfg <<EOF
+
+          [preset.9]
+
+          name="Android tapio"
+          platform="Android"
+          runnable=false
+          dedicated_server=false
+          custom_features=""
+          export_filter="all_resources"
+          include_filter="data/*.json,assets/fonts/*.txt"
+          exclude_filter="qa/*,docs/*,tools/*,build/*,assets/expansion/*-atlas.png"
+          export_path="build/android/lanternbay-unsigned.apk"
+          encryption_include_filters=""
+          encryption_exclude_filters=""
+          encrypt_pck=false
+          encrypt_directory=false
+          script_export_mode=2
+
+          [preset.9.options]
+
+          gradle_build/use_gradle_build=true
+          gradle_build/export_format=0
+          gradle_build/min_sdk="24"
+          gradle_build/target_sdk="35"
+          architectures/armeabi-v7a=false
+          architectures/arm64-v8a=true
+          architectures/x86=false
+          architectures/x86_64=false
+          version/code=${{ github.run_number }}
+          version/name="$VERSION"
+          package/unique_name="com.laura.lanternbay"
+          package/name="Lantern Bay: Solitaire"
+          package/signed=false
+          package/show_in_android_tv=false
+          screen/immersive_mode=true
+          permissions/internet=true
+          EOF
+          tail -5 project.godot
+
+      - name: Install Godot 4.4.1 and the Android export template
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          BASE=https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable
+          curl --fail --location --retry 3 -o editor.zip "$BASE/Godot_v4.4.1-stable_linux.x86_64.zip"
+          curl --fail --location --retry 3 -o templates.tpz "$BASE/Godot_v4.4.1-stable_export_templates.tpz"
+          echo "8f461c7d6e91a0fbabfc95b1e4ca70ff1732c6f2920956a16b086ec2a85b5f7e238baf4dbce60dcc5630fae3bcb9a1fa2ae2027b92cb495c02d082705715e441  templates.tpz" | sha512sum --check
+          unzip -q editor.zip
+          T="$HOME/.local/share/godot/export_templates/4.4.1.stable"; mkdir -p "$T"
+          unzip -j -q templates.tpz 'templates/android_*' 'templates/version.txt' -d "$T"; ls "$T"
+          echo "GODOT=$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" > /dev/null 2>&1
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$RUNNER_TEMP/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+      - name: Import project, install the Gradle build template, export
+        run: |
+          cd "$APP_DIR"
+          timeout 600 "$GODOT" --headless --path . --import 2>&1 | tail -5 || true
+          "$GODOT" --headless --path . --install-android-build-template 2>&1 | tail -5
+          ls android/build | head
+          mkdir -p build/android
+          "$GODOT" --headless --path . --export-release "Android tapio" build/android/lanternbay-unsigned.apk 2>&1 | tail -60
+          ls -la build/android
+
+      - name: Sign with the upload key (same key as every taptap.io build)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd "$APP_DIR/build/android"
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -f -p 4 lanternbay-unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/upload.jks" --ks-pass env:KS_PASS --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASS \
+            --out "lantern-bay-tapio-V$VERSION.apk" aligned.apk
+          rm -f "$RUNNER_TEMP/upload.jks"
+          "$BT/apksigner" verify --print-certs "lantern-bay-tapio-V$VERSION.apk" | grep -E 'MD5|SHA-256'
+
+      - name: Check the APK (package, name, 64-bit, TapTap and plugin classes, no Google billing)
+        run: |
+          cd "$APP_DIR/build/android"
+          APK="lantern-bay-tapio-V$VERSION.apk"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging "$APK" | grep -E "^package|application-label:|native-code|sdkVersion|targetSdk"
+          "$BT/aapt2" dump badging "$APK" | grep -q "application-label:'Lantern Bay: Solitaire'" || { echo "::error::app name differs from the TapTap store name"; exit 1; }
+          "$BT/aapt2" dump permissions "$APK"
+          "$BT/aapt2" dump permissions "$APK" | grep -q 'com.android.vending.BILLING' && { echo "::error::BILLING permission present"; exit 1; } || true
+          unzip -l "$APK" | grep -E 'lib/arm64-v8a/libgodot_android.so' || { echo "::error::no arm64 Godot library"; exit 1; }
+          unzip -p "$APK" 'classes*.dex' | grep -a -c 'com/laura/lanternbay/tapio/TapTapIAPPlugin' || { echo "::error::plugin missing"; exit 1; }
+          unzip -p "$APK" 'classes*.dex' | grep -a -c 'com/taptap/payment/iap' || { echo "::error::TapTap Payments missing"; exit 1; }
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | grep -E 'org.godotengine.plugin.v2' || { echo "::error::plugin not registered"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lantern-bay-tapio-V${{ env.VERSION }}
+          path: apps/lantern-bay/build/android/lantern-bay-tapio-V${{ env.VERSION }}.apk
+          compression-level: 0
+          retention-days: 30
