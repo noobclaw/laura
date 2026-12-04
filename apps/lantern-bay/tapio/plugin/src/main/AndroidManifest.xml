@@ -8,7 +8,7 @@
             android:name="org.godotengine.plugin.v2.LanternNative"
             android:value="com.laura.lanternbay.tapio.LanternNativePlugin" />
         <provider
-            android:name="androidx.core.content.FileProvider"
+            android:name="com.laura.lanternbay.tapio.LanternShareProvider"
             android:authorities="${applicationId}.lanternshare"
             android:exported="false"
             android:grantUriPermissions="true">
