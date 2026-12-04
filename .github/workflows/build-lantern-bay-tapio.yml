@@ -55,7 +55,7 @@ jobs:
           printf '\n[editor_plugins]\n\nenabled=PackedStringArray("res://addons/lantern_tapio/plugin.cfg")\n' >> project.godot
           cat >> export_presets.cfg <<EOF
 
-          [preset.9]
+          [preset.3]
 
           name="Android tapio"
           platform="Android"
@@ -72,7 +72,7 @@ jobs:
           encrypt_directory=false
           script_export_mode=2
 
-          [preset.9.options]
+          [preset.3.options]
 
           gradle_build/use_gradle_build=true
           gradle_build/export_format=0
