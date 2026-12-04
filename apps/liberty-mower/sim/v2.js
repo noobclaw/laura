@@ -441,7 +441,12 @@ function loseMyBlade(n, already) { if (n) { if (bladeTotal() <= 0) return; if (V
 /* v2.38：首領的刀至少是這一關的最低刀型（每 2 關升一種：第 1～2 關鐵刃 … 第 19～20 關龍牙刃），跟正常升級的你差不多 */
 function bossMinTier(s) { return Math.min(9, Math.floor((s || 0) / 2)); }
 /* v2.38：精英刀數看你身上「現在」的刀數：三分之一是對等精英（你的 90%～110%），其餘是你的 30%～60%；最少 6 片，不超過你的上限 */
-function eliteBladesFor() { const cur = Math.max(8, bladeTotal()), k = Math.random() < 1 / 3 ? .9 + Math.random() * .2 : .3 + Math.random() * .3; return Math.max(6, Math.min(bladeCap(), Math.round(cur * k))); }
+/* v2.38：刀數公式（B＝你身上現在的刀數，t＝關卡進度 0～1：第 1 關 0、第 20 關起 1）
+   對等精英（三分之一）B×(0.8＋0.2t)；弱精英 B×0.3～0.6；小首領 B×(1.0＋0.2t)；首領 B×(1.2＋0.3t)；最少 10、最多 720 */
+function stageT(s) { return Math.min(1, Math.max(0, (s || 0) / 19)); }
+function myB() { return Math.max(10, bladeTotal()); }
+function bladeClamp(n) { return Math.max(10, Math.min(720, Math.round(n))); }
+function eliteBladesFor() { const t = stageT(V2.seg), k = Math.random() < 1 / 3 ? .8 + .2 * t : .3 + Math.random() * .3; return bladeClamp(myB() * k); }
 function miniHp(s) { return Math.round(3000 * Math.pow(Math.max(1, ((P && P.dmg) || 20) / 20), .6) * (1 + .2 * s)); }
 function miniDmg(s) { return 6 + s; }
 function eliteBlades(s) { return Math.min(480, Math.round((s ? 12 + 22 * s : 12) * (1 + Math.random() * .3))); } // v2.26：精英刀數按關卡固定（第 2 關約 50~68、第 5 關約 150~200），比同關「正常成長」的你多 0~35%
@@ -471,7 +476,7 @@ const SKM = ['weed', 'puff', 'gnome', 'brute', 'thorn', 'spitter'], SKPAL = [[1,
 /* v2.38：每一章一套新雜兵：第 1 章原本的、第 2 章冰雪、第 3 章沙漠、第 4 章機械、第 5 章外星。同一章裡同一種怪長相固定，各關再換一點色調 */
 function stageSkin(pf, s) { const o = OSKIN[pf] || OSKIN[1], ch = Math.floor(s / 4) % 5, p = SKPAL[s % 4]; if (!ch) { const t = o[1] || [1, 1, 1]; return [o[0], [t[0] * p[0], t[1] * p[1], t[2] * p[2]], o[2]]; } const q = [1 + (p[0] - 1) * .3, 1 + (p[1] - 1) * .3, 1 + (p[2] - 1) * .3]; return ['c' + ch + '_' + o[0], q, o[2]]; }
 function eliteAlive() { let n = 0; for (const o of EN) if (o.alive && o.elite) n++; return n; }
-spawnEnemy = function (D, lv) { const s0 = V2.seg || 0, forced = V2.forceElite; if (!forced) { if (V2.boss || V2.altar) { if (D.elite || ENEMY_COUNT >= normCap(s0) * .75) return; } else if (D.elite) { if ((V2.qE || 0) >= eliteQuota(s0) || G.t < (V2.eNext || 0) || Math.random() < .5 || eliteAlive() >= eliteCap(s0)) return; } else { if (ENEMY_COUNT - eliteAlive() >= normCap(s0) || (!V2.dirSp && mixOver(D))) return; /* v2.38：不再按刷怪總數停刷，場上一直補到上限，直到首領出現 */ } } const n = EN.length; _spawnEnemy(D, lv); if (EN.length <= n) return; const e = EN[EN.length - 1], s = V2.seg || 0; if (s) e.sk = stageSkin(D.prefab, s); if (!forced && !V2.boss && !V2.altar) { e.q = 1; if (D.elite) V2.qE = (V2.qE || 0) + 1; else V2.qSp = (V2.qSp || 0) + 1; }
+spawnEnemy = function (D, lv) { const s0 = V2.seg || 0, forced = V2.forceElite; if (!forced) { if (V2.boss || V2.altar) { if (D.elite || ENEMY_COUNT >= normCap(s0) * .75) return; } else if (D.elite) { if (G.t < (V2.eNext || 0) || Math.random() < .5 || eliteAlive() >= eliteCap(s0)) return; } else { if (ENEMY_COUNT - eliteAlive() >= normCap(s0) || (!V2.dirSp && mixOver(D))) return; /* v2.38：不再按刷怪總數停刷，場上一直補到上限，直到首領出現 */ } } const n = EN.length; _spawnEnemy(D, lv); if (EN.length <= n) return; const e = EN[EN.length - 1], s = V2.seg || 0; if (s) e.sk = stageSkin(D.prefab, s); if (!forced && !V2.boss && !V2.altar) { e.q = 1; if (D.elite) V2.qE = (V2.qE || 0) + 1; else V2.qSp = (V2.qSp || 0) + 1; }
   if (s) { e.maxhp = Math.round(e.maxhp * (1 + .22 * s + .012 * s * s)); e.hp = e.maxhp; e.dmg = Math.round(e.dmg * (1 + .15 * s)) + s; }
   if (!e.elite && P) e.spd = Math.min(e.spd, P.move * .8); // 普通雜草一定跑不過你
   if (!s) e.dmg = Math.max(1, Math.ceil(e.dmg * .75)); e.x = clampB(e.x); e.y = clampB(e.y); const md = stageDef().mod; if (md === 'fast') e.spd *= 1.25;
@@ -577,8 +582,8 @@ function miniOf() { return MINI[(V2.seg || 0) % MINI.length]; }
 const BKEY = ['rust', 'bone', 'thorn', 'ember', 'ice', 'venom', 'saw', 'moon', 'trident', 'fang', 'phoenix', 'meteor', 'frostx', 'thor', 'scorp', 'galaxy', 'obsx', 'eagle', 'angel', 'obs'];
 function rivalN() { return 0; } /* v2.11 起不用：敵人刀數每關固定 */
 function chapEnd(s) { return s % 4 === 3; } // 每章第 4 關是章末首領
-function bossTotal(s) { const B = BOSS[s % BOSS.length], base = Math.min(720, Math.max(Math.round((s ? 20 + 28 * s : 18) * ((B.ty || 0) === 0 ? 1.2 : 1) * (chapEnd(s) ? 1.3 : 1) * (B.bk || 1)), Math.round(miniTotal(s) * 1.25 * (B.bk || 1)))); /* v2.38：每隻首領自己的刀數係數 bk，上限 600 */ return s === (V2.seg || 0) && V2.bossFix ? Math.max(base, V2.bossFix) : base; }
-function miniTotal(s) { const base = Math.max(s ? 12 + 22 * s : 10, Math.round(bladeCap() * 1.1)); return s === (V2.seg || 0) && V2.miniFix ? Math.max(base, V2.miniFix) : base; }
+function bossTotal(s) { const base = bladeClamp(myB() * (1.2 + .3 * stageT(s))); return s === (V2.seg || 0) && V2.bossFix ? Math.max(base, V2.bossFix) : base; }
+function miniTotal(s) { const base = bladeClamp(myB() * (1 + .2 * stageT(s))); return s === (V2.seg || 0) && V2.miniFix ? Math.max(base, V2.miniFix) : base; }
 function chapterNo() { return Math.floor(((V2.seg || 0) % STAGE.length) / 4) + 1; }
 /* v2.38：怪的刀也分種類。每關、每一類怪（小兵/老兵/隊長/精英/小首領）配不同刀型，被牠的刀掃到會吃到對應效果 */
 function enemyEl(e) { /* 以你目前的刀為準：普通怪 5 成同系、3 成被你克、2 成克你；精英和小首領 5 成克你；首領一定克你。等級跟著關卡走，精英和首領高 1 級 */
@@ -595,7 +600,7 @@ function wearOf(a, b) { return btBeats(a, b) ? 2 : 1; } // a 的刀碰 b 的刀�
 function giveBlades(e, n, res, kb, off, len) { const tot0 = n + res; n = Math.min(24, tot0); res = Math.max(0, tot0 - n); /* v2.31：轉的刀片數 = 顯示的刀數（超過 24 片才放備用），以前 10 片只轉 5 片 */ e.kn.length = 0; for (let i = 0; i < n; i++) e.kn.push({ a: i * 360 / n, uid: G.uid++, inP: false }); e.kres = res; e.kb = kb; e.koff = off; e.klen = len; e.bel = enemyEl(e); e._kn = n + res; e._kn0 = n + res; }
 function miniSpawn() { const M = miniOf(), s = V2.seg || 0, a = Math.random() * TAU, k = Math.pow(Math.max(1, P.dmg / 20), .6) * (1 + .2 * s);
   const D = { id: 901, prefab: M.prefab, spd: 215, hp: Math.round(3000 * k), hpR: 0, dmg: 6 + s, elite: false, drop: [], bullets: 0, rot: 180, cd: 3 };
-  const e = mkEnemy(D, clampB(P.x + Math.cos(a) * 900), clampB(P.y + Math.sin(a) * 900), 0); Object.assign(e, { mini: true, r: 95, et: M, skT: 3, skI: 0 }); giveBlades(e, s ? 10 : 6, miniTotal(s) - (s ? 10 : 6), BKEY[Math.min(BT_MAX, permTier() + (s % 2))], 205, 115); FXQ.push({ k: 'bosstele', x: e.x, y: e.y }); V2.miniN = (V2.miniN || 0) + 1; }
+  const e = mkEnemy(D, clampB(P.x + Math.cos(a) * 900), clampB(P.y + Math.sin(a) * 900), 0); Object.assign(e, { mini: true, r: 95, et: M, skT: 3, skI: 0 }); giveBlades(e, s ? 10 : 6, miniTotal(s) - (s ? 10 : 6), BKEY[Math.min(BT_MAX, permTier())], 205, 115); FXQ.push({ k: 'bosstele', x: e.x, y: e.y }); V2.miniN = (V2.miniN || 0) + 1; }
 function bossSpawn(B) {
   for (const q of EN) if (q.alive && !q.elite && q.vis) { q.alive = false; q.dvx = q.dvy = 0; q.dt = 0; q.flash = 1; DY.push(q); }
   const A = V2.altar; V2.arena = { x: A.x, y: A.y, up: 0 }; V2.altar = null;
