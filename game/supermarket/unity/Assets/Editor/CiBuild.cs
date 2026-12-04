@@ -347,6 +347,26 @@ public static class CiBuild
         g.focus = new Vector3(0, 0, 12f); g.zoom = 15f; g.PlaceCamera(); g.Tick(0.02f); g.cam.Render();
         RenderTexture.active = wide; t2.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); t2.Apply(); RenderTexture.active = null;
         File.WriteAllBytes(dir + "/../header_scene2_1920x1080.png", t2.EncodeToPNG());
+        // close-ups where the store fills the whole frame at native resolution (taptap.io rejects art that is mostly
+        // flat colour or upscaled), for the header, promo picture and video cover
+        var close = new (float x, float z, float zoom)[] { (0f, 10f, 7.5f), (-1.5f, 15f, 7f), (1.5f, 5f, 8f), (0f, 19f, 7.5f) };
+        for (int c = 0; c < close.Length; c++)
+        {
+            g.focus = new Vector3(close[c].x, 0, close[c].z); g.zoom = close[c].zoom; g.PlaceCamera(); g.Tick(0.02f); g.cam.Render();
+            RenderTexture.active = wide; t2.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); t2.Apply(); RenderTexture.active = null;
+            File.WriteAllBytes(dir + "/../header_close" + (c + 1) + "_1920x1080.png", t2.EncodeToPNG());
+        }
+        // landscape clip, no interface: a slow pan along the shop floor and out over the till line and car park
+        var wdir = dir + "_wide"; Directory.CreateDirectory(wdir);
+        int wf = 330;
+        for (int f = 0; f < wf; f++)
+        {
+            float k = f / (float)(wf - 1), e = Mathf.SmoothStep(0, 1, k);
+            g.focus = new Vector3(Mathf.Sin(k * 2.6f) * 2f, 0, Mathf.Lerp(18f, -2f, e)); g.zoom = Mathf.Lerp(7f, 11f, e);
+            g.PlaceCamera(); g.Tick(1f / 30f); g.cam.Render();
+            RenderTexture.active = wide; t2.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); t2.Apply(); RenderTexture.active = null;
+            File.WriteAllBytes(wdir + "/f" + f.ToString("0000") + ".jpg", t2.EncodeToJPG(92));
+        }
         g.ui.canvas.enabled = true;
         Debug.Log("CiBuild: promo frames " + frames + " + header scenes");
     }

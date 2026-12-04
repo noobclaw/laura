@@ -106,7 +106,8 @@ jobs:
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
           mkdir -p media
           ffmpeg -y -loglevel error -framerate 30 -i shots/promo/f%04d.jpg -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p media/souq-gameplay-1080x1920.mp4
-          cp shots/header_scene*_1920x1080.png media/ 2>/dev/null || true
+          [ -d shots/promo_wide ] && ffmpeg -y -loglevel error -framerate 30 -i shots/promo_wide/f%04d.jpg -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p media/souq-gameplay-1920x1080.mp4 || true
+          cp shots/header_*_1920x1080.png media/ 2>/dev/null || true
           ls -la media
           cd media && git init -q && git checkout -q -b souq-tapio-media
           git config user.name ci && git config user.email ci@users.noreply.github.com
