@@ -120,7 +120,7 @@ wr(p, c)
 # ---- 4. shop: video tab first, blade card on the items tab, no paid tabs, no restore ----
 p = os.path.join(src, 'src', 'shell.html'); h = rd(p)
 h = sub1(h, '<div class="seg" id="shSeg"><button data-t="0" class="on">特惠</button><button data-t="1">金幣</button><button data-t="2">道具</button><button data-t="3">車型</button></div>',
-         '<div class="seg" id="shSeg"><button data-t="0" class="on">領獎勵</button><button data-t="2">道具</button><button data-t="3">車型</button></div>', 'shop tabs')
+         '<div class="seg" id="shSeg"><button data-t="0" class="on">免費</button><button data-t="2">道具</button><button data-t="3">車型</button></div>', 'shop tabs')
 h = sub1(h, '<div class="shtab" data-t="0"><div id="shBlade"></div><div class="sect hidden" id="shPayT">特惠（App Store 付款）</div><div id="shPay" class="hidden"></div></div>',
          '<div class="shtab" data-t="0"><div id="shAds"></div></div>', 'shop deals tab')
 h = sub1(h, '<div class="shtab hidden" data-t="1"><div id="shCoins"></div></div>', '', 'shop coins tab')
@@ -161,7 +161,9 @@ head = (f'<head>\n<script>window.__TAP_FILES={json.dumps(files)};</script>\n<scr
 html = html.replace('<head>', head, 1).replace('<body>', '<body>\n' + LOADER_HTML, 1)
 n_top = len(re.findall(r'env\(safe-area-inset-top(,0px)?\)', html))
 html = re.sub(r'env\(safe-area-inset-top(,0px)?\)', 'var(--tap-top,env(safe-area-inset-top,0px))', html)
-html = html.replace('</head>', '<style>html{--st:var(--tap-top,0px)}</style>\n</head>', 1)
+TAP_CSS = ('html{--st:var(--tap-top,0px)}'   # portrait rules read var(--st): the capsule height
+           '#shAds{display:flex;flex-direction:column;gap:8px;width:100%}#shAds .shi>svg{width:36px;height:36px;flex:none}#shAds .shi div{flex:1}')  # video tab = items-tab look
+html = html.replace('</head>', f'<style>{TAP_CSS}</style>\n</head>', 1)
 html = re.sub(r'<title>[^<]*</title>', '<title>我的刀盾</title>', html, count=1)
 html = html.replace('<html lang="zh-Hant">', '<html lang="zh-Hans">', 1)
 
