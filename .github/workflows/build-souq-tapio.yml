@@ -88,6 +88,7 @@ jobs:
           if [ -s /tmp/cert.p7 ]; then openssl pkcs7 -inform DER -in /tmp/cert.p7 -print_certs | openssl x509 -noout -fingerprint -md5; else keytool -printcert -jarfile "dist/souq-tapio-V$VERSION.apk" | grep -E 'MD5|SHA1|SHA256' || true; fi
           # the client id must be packed in; the token is only checked for being non-empty
           if [ -n "$TAPIO_CLIENT_ID" ]; then unzip -p "dist/souq-tapio-V$VERSION.apk" 'assets/bin/Data/*' 2>/dev/null | grep -a -c "$TAPIO_CLIENT_ID" || echo "::warning::client id not found as plain text (resources may be compressed)"; fi
+          python3 -c "import zipfile,sys;m=zipfile.ZipFile(sys.argv[1]).read('AndroidManifest.xml');b='com.android.vending.BILLING'.encode('utf-16-le') in m;print('BILLING permission present:',b);sys.exit(1 if b else 0)" "dist/souq-tapio-V$VERSION.apk" || { echo "::error::BILLING permission still in the manifest"; exit 1; }
           [ "$TAPIO_TOKEN_SET" = true ] || { echo "::error::TAPIO_SOUQ_CLIENT_TOKEN secret is empty"; exit 1; }
 
       - uses: actions/upload-artifact@v4

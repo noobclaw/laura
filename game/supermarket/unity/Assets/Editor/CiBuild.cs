@@ -243,7 +243,14 @@ public static class CiBuild
         var props = File.ReadAllText(src + "gradleTemplate.properties");
         props = props.Replace("**ADDITIONAL_PROPERTIES**", "android.useAndroidX=true\nandroid.enableJetifier=true\n**ADDITIONAL_PROPERTIES**");
         File.WriteAllText("Assets/Plugins/Android/gradleTemplate.properties", props);
-        Debug.Log("CiBuild: gradle templates written with TapTap Payments 4.10.1");
+        // Unity IAP's Google Play Billing library adds com.android.vending.BILLING; the taptap.io build pays through
+        // TapTap Payments only, so the app manifest (highest merge priority) removes it, as the other tapio builds do.
+        var launcher = File.ReadAllText(src + "LauncherManifest.xml");
+        if (!launcher.Contains("xmlns:tools")) launcher = launcher.Replace("<manifest ", "<manifest xmlns:tools=\"http://schemas.android.com/tools\" ");
+        if (!launcher.Contains("</manifest>")) throw new Exception("LauncherManifest.xml has no </manifest>");
+        launcher = launcher.Replace("</manifest>", "  <uses-permission android:name=\"com.android.vending.BILLING\" tools:node=\"remove\" />\n</manifest>");
+        File.WriteAllText("Assets/Plugins/Android/LauncherManifest.xml", launcher);
+        Debug.Log("CiBuild: gradle templates written with TapTap Payments 4.10.1; BILLING permission removed");
     }
 
     public static void Android()
