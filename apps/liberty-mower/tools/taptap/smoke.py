@@ -64,7 +64,7 @@ with sync_playwright() as p:
     rep['secondsTo3D'] = round(time.time() - t0, 1); check('startEnabledAfter3D', ready3d)
     pg.wait_for_timeout(1200); pg.screenshot(path=str(out / 'smoke-home.png'))
     text = pg.evaluate('document.body.innerText')
-    check('simplifiedChinese', '我的刀盾' in text and ('开始割草' in text or '继续' in text), text[:120])
+    check('simplifiedChinese', '暴走割草机' in text and ('开始割草' in text or '继续' in text), text[:120])
     check('liteTier', pg.evaluate("document.documentElement.dataset.tier") == 'lite')
     pr = pg.evaluate("document.getElementById('gl').width / innerWidth"); rep['pixelRatio'] = round(pr, 2)
     check('pixelRatioCap', 0 < pr <= 1.51, pr)

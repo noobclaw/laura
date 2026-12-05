@@ -29,6 +29,10 @@ UNIT_L = os.environ.get('SPIN_TAPTAP_LANDSCAPE_UNIT', '').strip()
 # Mainland wording: the US national-day theme becomes a neutral summer-night theme, in the source text (the game's
 # zh-Hant) and in every language. key -> (zh-Hant, zh-Hans, en, ja, ko, de, fr, es, ar)
 NEUTRAL = {
+    # 2026-12-04: TapTap already has a game named 我的刀盾, so the mainland package is 暴走割草机 (iOS keeps its name)
+    'SPIN MOWER 我的刀盾': ("SPIN MOWER 暴走割草機", "SPIN MOWER 暴走割草机", "SPIN MOWER Blade Clash", "SPIN MOWER ブレードクラッシュ", "SPIN MOWER 블레이드 클래시", "SPIN MOWER Blade Clash", "SPIN MOWER Blade Clash", "SPIN MOWER Blade Clash", "SPIN MOWER Blade Clash"),
+    'Spin Mower 我的刀盾': ("Spin Mower 暴走割草機", "Spin Mower 暴走割草机", "Spin Mower: Blade Clash", "Spin Mower：ブレードクラッシュ", "Spin Mower: 블레이드 클래시", "Spin Mower: Blade Clash", "Spin Mower Blade Clash", "Spin Mower Blade Clash", "Spin Mower Blade Clash"),
+    '我的刀盾': ("暴走割草機", "暴走割草机", "Blade Clash", "ブレードクラッシュ", "블레이드 클래시", "Blade Clash", "Blade Clash", "Blade Clash", "Blade Clash"),
     '國慶煙火': ('夏夜煙火', '夏夜烟火', 'Summer Night Fireworks', '夏夜の花火', '여름밤 불꽃놀이', 'Sommernachtsfeuerwerk', "Feux d'artifice d'été", 'Fuegos artificiales de verano', 'ألعاب نارية في ليلة صيفية'),
     '國慶禮盒': ('煙火禮盒', '烟火礼盒', 'Fireworks Gift Box', '花火ギフトボックス', '불꽃놀이 선물 상자', 'Feuerwerks-Geschenkbox', "Coffret feux d'artifice", 'Caja de fuegos artificiales', 'صندوق هدايا الألعاب النارية'),
     '星條刃': ('流星刃', '流星刃', 'Meteor Blade', '流星の刃', '유성 칼날', 'Meteorklinge', 'Lame météore', 'Hoja meteoro', 'نصل الشهاب'),
@@ -53,7 +57,7 @@ def neutral_src(text):
 
 # Strings that must not reach a TapTap package (App Store payment, Apple services, US national-day theme)
 BANNED = ['App Store', 'StoreKit', 'SpinNative', 'com.laura.spinmower', 'apps.apple.com', 'Game Center', 'GameCenter',
-          "nat('review')", 'requestReview', '恢復購買', '恢复购买', '特惠'] + NATIONAL
+          "nat('review')", 'requestReview', '恢復購買', '恢复购买', '特惠', '我的刀盾'] + NATIONAL
 DICT_DROP = re.compile(r'App Store|恢復購買|特惠')   # dictionary keys of App Store UI (their code is gone)
 
 
@@ -155,7 +159,7 @@ LOADER_CSS = ('#tapLoad{position:fixed;inset:0;z-index:99999;display:flex;flex-d
               '#tapLoad .tb{width:min(260px,64vw);height:14px;border-radius:8px;background:#0b0f2c;border:2px solid #34429c;overflow:hidden}'
               '#tapLoadFill{display:block;height:100%;background:linear-gradient(90deg,#ffb020,#ffd24a);transform:scaleX(0);transform-origin:left;transition:transform .25s}'
               '#tapLoad small{font-size:13px;opacity:.75}')
-LOADER_HTML = '<div id="tapLoad"><b>我的刀盾</b><div class="tb"><i id="tapLoadFill"></i></div><small>正在加载 <span id="tapLoadPct">0%</span></small></div>'
+LOADER_HTML = '<div id="tapLoad"><b>暴走割草机</b><div class="tb"><i id="tapLoadFill"></i></div><small>正在加载 <span id="tapLoadPct">0%</span></small></div>'
 boot = rd(os.path.join(T, 'boot.js'))
 if '<head>' not in html or '<body>' not in html: sys.exit('no <head>/<body> in index.html')
 head = (f'<head>\n<script>window.__TAP_FILES={json.dumps(files)};</script>\n<script>' + boot.replace('</script', '<\\/script') +
@@ -170,7 +174,7 @@ TAP_CSS = ('html{--st:var(--tap-top,0px)}'   # portrait rules read var(--st): th
            '#hud .row{right:calc(12px + var(--sr,0px) + var(--tap-right,0px))!important}'
            '#result .menu #btnTapDbl{flex:1.8 1 0;white-space:nowrap}#result .menu #btnTapDbl small{white-space:nowrap}}')  # landscape results: the video button gets room for one line
 html = html.replace('</head>', f'<style>{TAP_CSS}</style>\n</head>', 1)
-html = re.sub(r'<title>[^<]*</title>', '<title>我的刀盾</title>', html, count=1)
+html = re.sub(r'<title>[^<]*</title>', '<title>暴走割草机</title>', html, count=1)
 html = html.replace('<html lang="zh-Hant">', '<html lang="zh-Hans">', 1)
 
 # ---- 7. write the package ----
