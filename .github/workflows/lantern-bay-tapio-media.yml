@@ -40,7 +40,7 @@ jobs:
           cd "$APP_DIR"
           rm -f store/screenshots/*.png
           xvfb-run -a -s "-screen 0 2200x3000x24" "$GODOT" --path . --resolution 1320x2868 --script qa/tests/store_shots.gd -- tapio en zh_TW ja ko de fr es it pt_BR 2>&1 | grep -E "STORE_SHOT|ERROR" | head -100
-          ls store/screenshots | grep -c png
+          ls qa/results/store | grep -c png
       - name: Gameplay video, English, 1080x1920 with sound
         run: |
           cd "$APP_DIR" && mkdir -p qa/results/movie
@@ -53,7 +53,7 @@ jobs:
       - name: Push to branch lantern-bay-tapio-media
         run: |
           mkdir -p "$RUNNER_TEMP/out/screenshots"
-          cp "$APP_DIR"/store/screenshots/tapio-*.png "$RUNNER_TEMP/out/screenshots/"
+          cp "$APP_DIR"/qa/results/store/tapio-*.png "$RUNNER_TEMP/out/screenshots/"
           cp "$APP_DIR/qa/results/movie/lantern-bay-gameplay-1080x1920.mp4" "$RUNNER_TEMP/out/"
           cd "$RUNNER_TEMP/out"
           git init -q -b lantern-bay-tapio-media && git add -A
