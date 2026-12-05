@@ -400,6 +400,12 @@ Claude 獨立重做一遍，不採信 Codex 的自評結論：
 
 ### 1. 提交到 TapTap 國服的流程
 
+0. **建遊戲之前先查重名**（用戶 2026-12-04 定；「我的刀盾」送審後才發現 TapTap 上已有同名遊戲，名字、宣傳圖、備案都得跟著改）。
+   - 名字一定下來就查，要在畫宣傳圖、做圖標文字、辦小遊戲備案之前查，因為這三樣都帶遊戲名。
+   - 用 WebSearch 加用戶的 Chrome 搜 `www.taptap.cn/search?keyword=<名字>`，同時搜完整名稱和去掉空格、英文的主名。另外查 App Store 中國區和小遊戲平台有沒有同名。
+   - 判定：完全同名就換名；只差一兩個字、同題材的近似名也換，免得玩家搜不到、或被審核判為仿冒。
+   - 查詢結果截圖存 `apps/<game>/qa/evidence/name-check-<日期>.png`，並在對話裡回報「已查重：TapTap／App Store 無同名」。沒查就不建遊戲、不送審。
+   - 送審後才發現重名：先撤銷審核，再改名，重做帶名字的宣傳圖，再確認備案上的名稱是否要跟著改，最後重新送審。
 1. **打包**：CI 打出 H5 包（zip 第一層要能找到 `index.html`，收納日子的結構是 `cozy-days/index.html`，可直接上傳）。整包 ≤60 MB；`three.js + Rapier` 版太大，TapTap 版改用 2D canvas 棋盤，約 17 MB。沙盒網路下載不了 GitHub Artifact，**請用戶下載**（或用用戶的 Chrome 打開 `…/actions/runs/<run>/artifacts/<id>` 下載到他電腦，再用 device 工具讀回來核對）。
 2. **核對包**：解壓後 grep 廣告位 ID 是否正確，舊錯值不能出現；同名舊包在下載資料夾會變成 `(1)`，按大小和時間認新包，告訴用戶用哪個。
 3. **上傳**：新後台 `developer.taptap.cn/v3/<廠商>/app/<遊戲>/store/update`。超過 3.8 MB 的檔案由用戶上傳（工具一次上限 3.8 MB）。
