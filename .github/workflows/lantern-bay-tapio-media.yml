@@ -1,0 +1,62 @@
+name: Lantern Bay taptap.io media
+# Store screenshots in every taptap.io store language and a real gameplay video (English), rendered by the game
+# itself at native resolution; pushed to branch lantern-bay-tapio-media (force) so they can be fetched without
+# downloading an artifact.
+on:
+  push:
+    branches: [feature/lantern-bay-tapio]
+    paths: ['.github/workflows/lantern-bay-tapio-media.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      APP_DIR: apps/lantern-bay
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.4.1, xvfb, ffmpeg
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb ffmpeg libgl1 > /dev/null
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 -o editor.zip https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip -q editor.zip
+          echo "GODOT=$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: TapTap wording (so screenshots and video never say App Store)
+        env:
+          TAPIO_CLIENT_ID: x
+          TAPIO_CLIENT_TOKEN: x
+        run: |
+          cd "$APP_DIR"
+          python3 tools/tapio_prepare.py
+          rm -f data/tapio.json
+          python3 -m pip install --quiet fonttools==4.55.3
+          if ! python3 tools/font_coverage.py; then python3 tools/fetch_font_sources.py; mkdir -p qa/results; SOURCE_DATE_EPOCH=1764374400 python3 tools/prepare_fonts.py > /dev/null; fi
+          timeout 600 xvfb-run -a "$GODOT" --headless --path . --import 2>&1 | tail -3 || true
+      - name: Screenshots, 1320x2868, every store language
+        run: |
+          cd "$APP_DIR"
+          rm -f store/screenshots/*.png
+          xvfb-run -a -s "-screen 0 2200x3000x24" "$GODOT" --path . --resolution 1320x2868 --script qa/tests/store_shots.gd -- tapio en zh_TW ja ko de fr es it pt_BR 2>&1 | grep -E "STORE_SHOT|ERROR" | head -100
+          ls store/screenshots | grep -c png
+      - name: Gameplay video, English, 1080x1920 with sound
+        run: |
+          cd "$APP_DIR" && mkdir -p qa/results/movie
+          sed 's/view.profile.language="zh"/view.profile.language="en"/' qa/tests/record_feel.gd > qa/tests/record_feel_en.gd
+          grep -c 'language="en"' qa/tests/record_feel_en.gd
+          timeout 400 xvfb-run -a -s "-screen 0 1600x2200x24" "$GODOT" --path . --resolution 1080x1920 --fixed-fps 30 --write-movie qa/results/movie/feel.avi --script qa/tests/record_feel_en.gd 2>&1 | tail -5 || true
+          ls -la qa/results/movie
+          ffmpeg -loglevel error -y -i qa/results/movie/feel.avi -c:v libx264 -preset slow -crf 19 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart qa/results/movie/lantern-bay-gameplay-1080x1920.mp4
+          ffprobe -v error -show_entries format=duration,size -of csv=p=0 qa/results/movie/lantern-bay-gameplay-1080x1920.mp4
+      - name: Push to branch lantern-bay-tapio-media
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/screenshots"
+          cp "$APP_DIR"/store/screenshots/tapio-*.png "$RUNNER_TEMP/out/screenshots/"
+          cp "$APP_DIR/qa/results/movie/lantern-bay-gameplay-1080x1920.mp4" "$RUNNER_TEMP/out/"
+          cd "$RUNNER_TEMP/out"
+          git init -q -b lantern-bay-tapio-media && git add -A
+          git -c user.name=ci -c user.email=ci@noreply.github.com commit -qm "Lantern Bay taptap.io media from ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:lantern-bay-tapio-media
+          ls -la . screenshots | head -60
