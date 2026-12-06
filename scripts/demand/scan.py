@@ -9,6 +9,8 @@
 Writes out/*.json and out/*.md. Standard library only.
 """
 import json, os, re, string, sys, time, urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
+from html import unescape
 
 OUT = os.environ.get("OUT", "out")
 UA = {"User-Agent": "laura-demand-scan/1.0 (research; contact via github noobclaw/laura)", "Accept": "application/json"}
@@ -38,22 +40,46 @@ PAIN = re.compile(r"(no good app|wish there (was|were)|is there (an|a) app|isn.?
                   r"spreadsheet|excel|pen and paper|paper and pen|i('d| would) pay|would pay|take my money|subscription|too expensive)", re.I)
 
 
+RSS_H = {"User-Agent": "Mozilla/5.0 (laura-demand-scan; research)", "Accept": "application/atom+xml, application/rss+xml, text/xml"}
+ATOM = "{http://www.w3.org/2005/Atom}"
+
+
+def rss(url):
+    """Reddit blocks datacenter IPs on .json; its Atom feeds still answer with an Accept header."""
+    for i in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=RSS_H), timeout=30) as r:
+                root = ET.fromstring(r.read())
+            time.sleep(9)   # Reddit RSS rate limit
+            return root.findall(ATOM + "entry")
+        except Exception as e:  # noqa: BLE001
+            print("!! rss", url, e, file=sys.stderr)
+            time.sleep(60 if "429" in str(e) else 10)
+    return []
+
+
+def text_of(entry):
+    html = (entry.findtext(ATOM + "content") or "")
+    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", html))).strip()
+
+
 def reddit_listing(url):
-    d = get(url)
-    time.sleep(3)
-    return [c["data"] for c in (d or {}).get("data", {}).get("children", [])]
+    out = []
+    for rank, e in enumerate(rss(url), 1):
+        link = (e.find(ATOM + "link").get("href") if e.find(ATOM + "link") is not None else "")
+        cat = e.find(ATOM + "category")
+        out.append({"subreddit": cat.get("term") if cat is not None else "", "title": e.findtext(ATOM + "title") or "",
+                    "score": max(0, 101 - rank), "num_comments": 0, "permalink": urllib.parse.urlparse(link).path,
+                    "selftext": text_of(e)[:600]})
+    return out
 
 
 def reddit_comments(permalink, limit=40):
-    d = get("https://www.reddit.com" + permalink.rstrip("/") + ".json?limit=%d&sort=top" % limit)
-    time.sleep(3)
-    if not d or len(d) < 2:
-        return []
     out = []
-    for c in d[1]["data"]["children"]:
-        x = c.get("data", {})
-        if x.get("body"):
-            out.append({"score": x.get("score", 0), "body": x["body"][:500]})
+    for e in rss("https://www.reddit.com" + permalink.rstrip("/") + "/.rss?limit=%d&sort=top" % limit)[1:]:
+        body = text_of(e)
+        if body:
+            out.append({"score": 0, "body": body[:500]})
     return out
 
 
@@ -69,11 +95,11 @@ def youtube_suggest(q, hl="en"):
 
 def discover():
     posts = []
-    for url in ["https://www.reddit.com/r/SomebodyMakeThis/top.json?t=year&limit=100",
-                "https://www.reddit.com/r/SomebodyMakeThis/top.json?t=month&limit=50",
-                "https://www.reddit.com/search.json?q=%22is%20there%20an%20app%22&sort=top&t=year&limit=100",
-                "https://www.reddit.com/search.json?q=%22wish%20there%20was%20an%20app%22&sort=top&t=year&limit=100",
-                "https://www.reddit.com/r/AppIdeas/top.json?t=year&limit=50"]:
+    for url in ["https://www.reddit.com/r/SomebodyMakeThis/top/.rss?t=year&limit=100",
+                "https://www.reddit.com/r/SomebodyMakeThis/top/.rss?t=month&limit=50",
+                "https://www.reddit.com/search/.rss?q=%22is%20there%20an%20app%22&sort=top&t=year&limit=100",
+                "https://www.reddit.com/search/.rss?q=%22wish%20there%20was%20an%20app%22&sort=top&t=year&limit=100",
+                "https://www.reddit.com/r/AppIdeas/top/.rss?t=year&limit=50"]:
         for p in reddit_listing(url):
             posts.append({"sub": p.get("subreddit"), "title": p.get("title", ""), "score": p.get("score", 0),
                           "comments": p.get("num_comments", 0), "permalink": p.get("permalink", ""),
@@ -101,7 +127,7 @@ def discover():
     md = ["# Demand scan: discover", "", "## Autocomplete (what people actually type)", ""]
     for q, v in sugg.items():
         md.append(f"- **{q}** → " + "; ".join(v.get("google", [])[:10]) + (("  ·  YT: " + "; ".join(v["youtube"][:6])) if v.get("youtube") else ""))
-    md += ["", "## Strongest posts (score + 3×comments)", "", "| score | comments | sub | title |", "|---:|---:|---|---|"]
+    md += ["", "## Strongest posts (feed rank; RSS has no vote counts)", "", "| rank score | comments | sub | title |", "|---:|---:|---|---|"]
     for p in uniq[:80]:
         md.append(f"| {p['score']} | {p['comments']} | {p['sub']} | {p['title'][:110].replace('|','/')} |")
     md += ["", "## Pain lines in comment sections (top 30 posts)", ""]
