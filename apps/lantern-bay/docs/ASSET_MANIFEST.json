@@ -16,6 +16,14 @@
     "tool": "OpenAI built-in image_gen; normalization/slices documented in docs/provenance"
   },
   {
+    "path": "assets/branding/lantern-bay-icon-v3.png",
+    "bytes": 1897590,
+    "sha256": "7205a3a61a90b96b8409d88363f11e2d1f37f3feeb97cb33e69f55f1fda8e3ed",
+    "source": "Lantern Bay lighthouse and Solitaire cards, generated in-house for TapTap China, 2026-12-06",
+    "license": "Project-generated artwork; generation-service terms and repository LICENSE apply; not a third-party stock license",
+    "tool": "OpenAI built-in image_gen with original harbor art reference; 1024px square PNG export"
+  },
+  {
     "path": "assets/build.wav",
     "bytes": 46348,
     "sha256": "a31725936f7bdb983b9b0ffb56077144b60dc5cae9544f051ed2e76f2c4237a4",

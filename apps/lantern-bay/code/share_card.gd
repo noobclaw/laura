@@ -23,7 +23,7 @@ func export_card() -> void:
 	viewport.add_child(art)
 	_panel(Rect2(46,532,988,774),Color("fff1d8"),36)
 	var icon := TextureRect.new()
-	icon.texture=load("res://assets/branding/lantern-bay-icon-v2.png")
+	icon.texture=load("res://assets/branding/lantern-bay-icon-v3.png")
 	icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	icon.position=Vector2(80,64)
 	icon.size=Vector2(128,128)

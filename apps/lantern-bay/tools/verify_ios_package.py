@@ -29,6 +29,6 @@ report={'bundle_id':info['CFBundleIdentifier'],'version':info['CFBundleShortVers
         'signed_ipa':'exported_by_xcode','physical_device_test':'not_run',
         'testflight_upload':'not_yet_run','native_plugins_linked':linked,
         'iap_sandbox_test':'not_run',
-        'icon_source_sha256':hashlib.sha256((app/'assets/branding/lantern-bay-icon-v2.png').read_bytes()).hexdigest()}
+        'icon_source_sha256':hashlib.sha256((app/'assets/branding/lantern-bay-icon-v3.png').read_bytes()).hexdigest()}
 (ipa.parent/'package-check.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report))
