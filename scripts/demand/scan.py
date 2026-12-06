@@ -127,6 +127,11 @@ def discover():
     md = ["# Demand scan: discover", "", "## Autocomplete (what people actually type)", ""]
     for q, v in sugg.items():
         md.append(f"- **{q}** → " + "; ".join(v.get("google", [])[:10]) + (("  ·  YT: " + "; ".join(v["youtube"][:6])) if v.get("youtube") else ""))
+    empty = [q for q, v in sugg.items() if not v.get("google")]
+    md += ["", "## Coverage", "",
+           f"- Reddit posts: {len(uniq)}" + ("  **NOT ASSESSED: Reddit returned nothing (blocked or rate-limited); do not read this as 'nobody asks'.**" if not uniq else ""),
+           f"- Google autocomplete: {len(sugg) - len(empty)} of {len(sugg)} queries returned suggestions" + (f"; empty: {', '.join(empty)} (Google returns nothing for Chinese; use Baidu/Xiaohongshu)" if empty else ""),
+           "- Not covered by this job (need a person's login or have no public API): X, Facebook, Xiaohongshu, TikTok autocomplete."]
     md += ["", "## Strongest posts (feed rank; RSS has no vote counts)", "", "| rank score | comments | sub | title |", "|---:|---:|---|---|"]
     for p in uniq[:80]:
         md.append(f"| {p['score']} | {p['comments']} | {p['sub']} | {p['title'][:110].replace('|','/')} |")
@@ -174,6 +179,9 @@ def market(keywords, country="us"):
         for a in res:
             md.append(f"| {a['rank']} | {(a['name'] or '')[:40]} | {(a['seller'] or '')[:22]} | {a['price']} | {a['ratings']:,} | {a['avg']} | {a['updated']} | {a['released']} |")
         md.append("")
+    empty = [kw for kw, res in rows.items() if not res]
+    if empty:
+        md += ["**NOT ASSESSED: the App Store returned no results for: " + ", ".join(empty) + "**", ""]
     md += ["## Low-star reviews of the most-rated apps (1–3★, newest first)", ""]
     for aid, v in reviews.items():
         low = [r for r in v["reviews"] if r["stars"] <= 3]
