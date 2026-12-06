@@ -6,10 +6,10 @@ on:
       mode:
         description: discover = Reddit + autocomplete; market = App Store top 20 + reviews
         type: choice
-        options: [discover, market]
+        options: [discover, market, reviews]
         default: discover
       keywords:
-        description: "market only: keywords separated by |"
+        description: "market: keywords separated by |; reviews: App Store ids separated by |"
         required: false
       country:
         description: "market only: App Store country"

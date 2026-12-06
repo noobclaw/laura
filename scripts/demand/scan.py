@@ -193,8 +193,43 @@ def market(keywords, country="us"):
     print("keywords", len(rows), "apps with reviews", len(reviews))
 
 
+def reviews_for(ids, country="us"):
+    """Step 4/5 for chosen apps: newest reviews (up to 10 pages), star histogram, low-star texts."""
+    md = ["# Demand scan: reviews (%s)" % country.upper(), ""]
+    data = {}
+    for aid in [i.strip() for i in ids.split("|") if i.strip()]:
+        meta = (get(f"https://itunes.apple.com/lookup?id={aid}&country={country}") or {}).get("results", [{}])
+        meta = meta[0] if meta else {}
+        got = []
+        for page in range(1, 11):
+            r = get(f"https://itunes.apple.com/{country}/rss/customerreviews/page={page}/id={aid}/sortby=mostrecent/json")
+            entries = ((r or {}).get("feed", {}).get("entry", []) or [])
+            if isinstance(entries, dict):
+                entries = [entries]
+            for e in entries:
+                if "im:rating" not in e:
+                    continue
+                got.append({"stars": int(e["im:rating"]["label"]), "title": e["title"]["label"], "text": e["content"]["label"][:700],
+                            "version": e.get("im:version", {}).get("label", ""), "date": e.get("updated", {}).get("label", "")[:10]})
+            if not entries:
+                break
+            time.sleep(1)
+        data[aid] = {"name": meta.get("trackName"), "price": meta.get("formattedPrice"), "ratings": meta.get("userRatingCount"),
+                     "avg": meta.get("averageUserRating"), "updated": (meta.get("currentVersionReleaseDate") or "")[:10], "reviews": got}
+        hist = {k: sum(1 for g in got if g["stars"] == k) for k in range(1, 6)}
+        md.append(f"## {meta.get('trackName')} ({meta.get('formattedPrice')}, {meta.get('userRatingCount'):,} ratings, ★{round(meta.get('averageUserRating') or 0, 2)}, updated {(meta.get('currentVersionReleaseDate') or '')[:10]})")
+        md.append(("**NOT ASSESSED: no reviews returned**" if not got else f"Recent reviews read: {len(got)} · stars 1–5: {hist}"))
+        for g in [g for g in got if g["stars"] <= 3][:40]:
+            md.append(f"- {g['stars']}★ {g['date']} v{g['version']} **{g['title'][:60]}** — " + g["text"].replace("\n", " ")[:300])
+        md.append("")
+    write("reviews", data, "\n".join(md) + "\n")
+    print("apps", len(data))
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "discover":
         discover()
+    elif sys.argv[1] == "reviews":
+        reviews_for(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "us")
     else:
         market(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "us")
