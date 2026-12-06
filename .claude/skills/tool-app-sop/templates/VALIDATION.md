@@ -1,6 +1,6 @@
 # <App 候选名> — 需求验证（六步）
 
-> 日期：YYYY-MM-DD · 数据：`demand` 分支 discover.md / market.md（run 号）
+> 日期：YYYY-MM-DD · 数据：`demand-discover` / `demand-market` 分支（run 号）
 
 ## 结论：三问
 | 问题 | 结论（否 / 未评估：原因 / 证据不足 / 是） | 关键证据（原话或数字） |

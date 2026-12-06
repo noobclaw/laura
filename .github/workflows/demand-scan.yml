@@ -30,8 +30,8 @@ jobs:
       - name: Publish to the demand branch
         run: |
           cd "$RUNNER_TEMP/out"
-          git init -q && git checkout -q -b demand
+          git init -q && git checkout -q -b "demand-${{ inputs.mode }}"
           git config user.name ci && git config user.email ci@users.noreply.github.com
           echo "${{ inputs.mode }} ${{ inputs.keywords }} ${{ inputs.country }} $(date -u +%FT%TZ)" > run.txt
           git add -A && git commit -qm "demand scan ${{ inputs.mode }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" demand
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "demand-${{ inputs.mode }}"
