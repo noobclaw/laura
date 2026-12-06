@@ -165,7 +165,10 @@ def market(keywords, country="us"):
             got = []
             for page in (1, 2, 3):
                 r = get(f"https://itunes.apple.com/{country}/rss/customerreviews/page={page}/id={a['id']}/sortby=mostrecent/json")
-                for e in ((r or {}).get("feed", {}).get("entry", []) or [])[1 if page == 1 else 0:]:
+                ents = (r or {}).get("feed", {}).get("entry", []) or []
+                if isinstance(ents, dict):  # one-entry feeds come back as an object, not a list
+                    ents = [ents]
+                for e in ents[1 if page == 1 else 0:]:
                     try:
                         got.append({"stars": int(e["im:rating"]["label"]), "title": e["title"]["label"], "text": e["content"]["label"][:600],
                                     "version": e.get("im:version", {}).get("label", "")})
@@ -204,6 +207,8 @@ def reviews_for(ids, country="us"):
         for page in range(1, 11):
             r = get(f"https://itunes.apple.com/{country}/rss/customerreviews/page={page}/id={aid}/sortby=mostrecent/json")
             entries = ((r or {}).get("feed", {}).get("entry", []) or [])
+            if isinstance(entries, dict):
+                entries = [entries]
             if isinstance(entries, dict):
                 entries = [entries]
             for e in entries:
