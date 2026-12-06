@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from html import unescape
 
 OUT = os.environ.get("OUT", "out")
-UA = {"User-Agent": "laura-demand-scan/1.0 (research; contact via github noobclaw/laura)", "Accept": "application/json"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; laura-demand-scan/1.0)", "Accept": "application/json"}
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -95,11 +95,11 @@ def youtube_suggest(q, hl="en"):
 
 def discover():
     posts = []
-    for url in ["https://www.reddit.com/r/SomebodyMakeThis/top/.rss?t=year&limit=100",
-                "https://www.reddit.com/r/SomebodyMakeThis/top/.rss?t=month&limit=50",
-                "https://www.reddit.com/search/.rss?q=%22is%20there%20an%20app%22&sort=top&t=year&limit=100",
-                "https://www.reddit.com/search/.rss?q=%22wish%20there%20was%20an%20app%22&sort=top&t=year&limit=100",
-                "https://www.reddit.com/r/AppIdeas/top/.rss?t=year&limit=50"]:
+    for url in ["https://www.reddit.com/r/SomebodyMakeThis/top.rss?t=year&limit=100",
+                "https://www.reddit.com/r/SomebodyMakeThis/top.rss?t=month&limit=50",
+                "https://www.reddit.com/search.rss?q=%22is%20there%20an%20app%22&sort=top&t=year&limit=100",
+                "https://www.reddit.com/search.rss?q=%22wish%20there%20was%20an%20app%22&sort=top&t=year&limit=100",
+                "https://www.reddit.com/r/AppIdeas/top.rss?t=year&limit=50"]:
         for p in reddit_listing(url):
             posts.append({"sub": p.get("subreddit"), "title": p.get("title", ""), "score": p.get("score", 0),
                           "comments": p.get("num_comments", 0), "permalink": p.get("permalink", ""),
