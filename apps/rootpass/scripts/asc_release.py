@@ -124,6 +124,15 @@ def meta(app_id):
         rinfo = call("GET", f"/v1/apps/{ref[0]['id']}/appInfos")["data"][0]
         rdecl = call("GET", f"/v1/appInfos/{rinfo['id']}/ageRatingDeclaration")["data"]
         attrs = {k: v for k, v in rdecl["attributes"].items() if v is not None}
+        # The reference may be a game: answer every content question for a plain utility (no content, no features).
+        for k, v in list(attrs.items()):
+            if isinstance(v, bool):
+                attrs[k] = False
+            elif v in ("INFREQUENT_OR_MILD", "FREQUENT_OR_INTENSE", "INFREQUENT", "FREQUENT"):
+                attrs[k] = "NONE"
+            elif k.startswith("ageRatingOverride"):
+                attrs[k] = "NONE"
+        print("age rating answers:", json.dumps(attrs, sort_keys=True))
         if "ageRatingOverrideV2" in attrs:
             attrs.pop("ageRatingOverride", None)   # v1 and v2 overrides cannot both be sent
         call("PATCH", f"/v1/ageRatingDeclarations/{decl['id']}", {"data": {"type": "ageRatingDeclarations", "id": decl["id"], "attributes": attrs}})
@@ -340,6 +349,16 @@ def setup(app_id):
     print("APP_STORE_ID", app_id)
 
 
+def check(app_id):
+    info = editable(call("GET", f"/v1/apps/{app_id}/appInfos")["data"], "appStoreState")
+    print("age rating:", json.dumps(call("GET", f"/v1/appInfos/{info['id']}/ageRatingDeclaration")["data"]["attributes"], sort_keys=True))
+    print("app prices:", [p["attributes"] for p in call("GET", f"/v1/apps/{app_id}/appPriceSchedule/manualPrices?include=appPricePoint&limit=5").get("included", [])])
+    iap = call("GET", f"/v1/apps/{app_id}/inAppPurchasesV2?filter[productId]={PRODUCT_ID}")["data"][0]
+    print("IAP:", iap["attributes"].get("state"), iap["attributes"].get("familySharable"))
+    loc = call("GET", f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=50")["data"]
+    print("privacy urls:", sorted({l["attributes"].get("privacyPolicyUrl") for l in loc}))
+
+
 TESTER_EMAILS = ["284726777@qq.com"]
 
 
@@ -380,4 +399,4 @@ if __name__ == "__main__":
         raise SystemExit("NO_APP_RECORD: create the app in App Store Connect (My Apps > + > New App, bundle " + BUNDLE_ID + "), then run setup again")
     app = apps[0]
     print("app", app["id"], app["attributes"]["name"])
-    {"setup": setup, "meta": meta, "submit": submit, "testers": testers}[sys.argv[1]](app["id"])
+    {"setup": setup, "check": check, "meta": meta, "submit": submit, "testers": testers}[sys.argv[1]](app["id"])
