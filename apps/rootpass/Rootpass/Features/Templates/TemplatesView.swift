@@ -39,6 +39,7 @@ struct TemplatesView: View {
     @State private var shareItem: ShareItem?
     @State private var pdfURL: URL?
     @State private var printFailed = false
+    @State private var confirmPages: Int?
 
     var kind: TemplateKind { TemplateKind(rawValue: kindRaw) ?? .cope }
     var branch: PipeSize { PipeData.size(branchNPS) ?? PipeData.size("4")! }
@@ -176,6 +177,13 @@ struct TemplatesView: View {
                 if let pdfURL { ActivitySheet(items: [pdfURL]) }
             }
             .alert(String(localized: "Couldn’t make the PDF", bundle: .l10n), isPresented: $printFailed) { Button("OK") {} }
+            .alert(String(format: String(localized: "Print %lld sheets?", bundle: .l10n), confirmPages ?? 0),
+                   isPresented: Binding(get: { confirmPages != nil }, set: { if !$0 { confirmPages = nil } })) {
+                Button(String(localized: "Print", bundle: .l10n)) { confirmPages = nil; startPrint() }
+                Button(String(localized: "Cancel", bundle: .l10n), role: .cancel) { confirmPages = nil }
+            } message: {
+                Text("This template is large. Check the page count in the print preview before you start.")
+            }
             .onChange(of: request) { _, r in apply(r) }
             .onAppear { apply(request) }
         }
@@ -240,6 +248,13 @@ struct TemplatesView: View {
     private func printTemplate() {
         guard let drawing else { return }
         guard allowedToPrint else { model.paywall = .templateSize; return }
+        let pages = TemplateRenderer.pageCount(drawing)
+        if pages > 12 { confirmPages = pages; return }
+        startPrint()
+    }
+
+    private func startPrint() {
+        guard let drawing else { return }
         TemplatePrintRenderer.print(drawing, jobName: "Rootpass \(titleText) \(branch.nps)") { done in
             if done { model.noteTemplate() }
         }

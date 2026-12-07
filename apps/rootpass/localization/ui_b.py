@@ -117,4 +117,8 @@ T = {
 "0° TOE": ["0° 趾端（銳角側）", "0° 趾端（锐角侧）", "0° トウ（鋭角側）", "0° 토 (예각 쪽)", "0° SPITZE", "0° POINTE", "0° PUNTA", "0° PONTA", "0° PUNTA"],
 "180° HEEL": ["180° 跟端", "180° 跟端", "180° ヒール", "180° 힐", "180° FERSE", "180° TALON", "180° TALÓN", "180° CALCANHAR", "180° TALLONE"],
 "0° THROAT": ["0° 內弧（腹側）", "0° 内弧（腹侧）", "0° 腹（内側）", "0° 스로트 (안쪽)", "0° BAUCH", "0° VENTRE", "0° GARGANTA", "0° GARGANTA", "0° GOLA"],
+"Print %lld sheets?": ["要列印 %lld 頁嗎？", "要打印 %lld 页吗？", "%lld 枚印刷しますか？", "%lld장을 인쇄할까요?", "%lld Seiten drucken?", "Imprimer %lld pages ?", "¿Imprimir %lld hojas?", "Imprimir %lld folhas?", "Stampare %lld fogli?"],
+"Print": ["列印", "打印", "印刷", "인쇄", "Drucken", "Imprimer", "Imprimir", "Imprimir", "Stampa"],
+"Cancel": ["取消", "取消", "キャンセル", "취소", "Abbrechen", "Annuler", "Cancelar", "Cancelar", "Annulla"],
+"This template is large. Check the page count in the print preview before you start.": ["這個樣板很大，開始前請在列印預覽確認頁數。", "这个样板很大，开始前请在打印预览确认页数。", "大きな型紙です。印刷前にプレビューで枚数を確認してください。", "큰 템플릿입니다. 시작하기 전에 인쇄 미리보기에서 매수를 확인하세요.", "Diese Schablone ist groß. Prüfen Sie vor dem Start die Seitenzahl in der Druckvorschau.", "Ce gabarit est grand. Vérifiez le nombre de pages dans l’aperçu avant de lancer.", "Esta plantilla es grande. Revisa el número de hojas en la vista previa antes de empezar.", "Este gabarito é grande. Confira o número de folhas na pré-visualização antes de começar.", "Questa dima è grande. Controlla il numero di fogli nell’anteprima prima di iniziare."],
 }
