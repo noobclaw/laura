@@ -55,7 +55,9 @@ const result = await build({
   splitting: true,
   format: 'esm',
   platform: 'browser',
-  target: 'es2022',
+  // Older Android WebViews run the TapTap H5 container: syntax down to Chrome 89 (top-level await, import.meta);
+  // runtime APIs newer than that (structuredClone, randomUUID, Object.hasOwn, .at) come from src/compat.js.
+  target: ['chrome89'],
   minify: true,
   metafile: true,
   legalComments: 'external',

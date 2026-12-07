@@ -1,3 +1,4 @@
+import '../src/compat.js'; // must stay first: fallbacks for older Android WebViews (TapTap)
 import {updateMusic,setMusicScene} from './music.js';
 import {languageOptions,supportedLocale,directionFor} from './locales/index.js';
 import { createGameCenterBridge,starScore } from '../src/game-center.js';
