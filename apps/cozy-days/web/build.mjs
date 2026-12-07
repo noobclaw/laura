@@ -20,7 +20,8 @@ const result = await build({
   splitting: true,
   format: 'esm',
   platform: 'browser',
-  target: 'es2022',
+  // The same bundle runs in the Android APK (system WebView, can be old): syntax down to Chrome 89; newer APIs come from src/compat.js.
+  target: ['es2022', 'chrome89', 'safari16'],
   minify: true,
   metafile: true,
   legalComments: 'external',
