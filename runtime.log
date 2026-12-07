@@ -1,0 +1,80 @@
+2026-12-07 17:26:54.118 Df Rootpass[50034:2109e] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x600002112c10; process scope; status: target> was:none
+2026-12-07 17:26:54.118 Df Rootpass[50034:2109e] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to LastOneWins
+2026-12-07 17:26:54.118 Df Rootpass[50034:2109e] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 1; scene: UIWindowScene: 0x104d0a270; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.laura.rootpass-default
+2026-12-07 17:26:54.118 Df Rootpass[50034:2109e] [com.apple.UIKit:EventDeferring] [0x60000290b1e0] Scene target of event deferring environments did update: scene: 0x104d0a270; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2026-12-07 17:26:54.118 Df Rootpass[50034:2109e] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x104d0a270; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.laura.rootpass-default
+2026-12-07 17:26:54.118 Df Rootpass[50034:2109e] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to SystemShellManaged
+2026-12-07 17:26:54.118 Df Rootpass[50034:2109e] [com.apple.UIKit:KeyWindow] Key window needs update: 0; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x104d0a270; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x0; reason: UIWindowScene: 0x104d0a270: Window scene became target of keyboard environment
+2026-12-07 17:26:54.119 Df Rootpass[50034:2109e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104d0a270> (5A8D836C-2630-42A7-A1D2-25DA57EAC25D)
+2026-12-07 17:26:54.119 Df Rootpass[50034:2109e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104d0a270> (5A8D836C-2630-42A7-A1D2-25DA57EAC25D)
+2026-12-07 17:26:54.119 Df Rootpass[50034:2109e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104d0a270> (5A8D836C-2630-42A7-A1D2-25DA57EAC25D)
+2026-12-07 17:26:54.141 Df Rootpass[50034:2109e] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIApplicationSceneDisplaySettings> on FBSSceneSettings
+2026-12-07 17:26:54.151 Df Rootpass[50034:2109e] [com.apple.UIKit:Orientation] <UIWindowScene: 0x104d0a270> (5A8D836C-2630-42A7-A1D2-25DA57EAC25D) Scene updated orientation preferences: none -> ( Pu )
+2026-12-07 17:26:54.152 Df Rootpass[50034:2109e] [com.apple.UIKit:KeyWindow] Key window API is scene-level: YES
+2026-12-07 17:26:54.152 Df Rootpass[50034:2109e] [com.apple.UIKit:KeyWindow] UIWindowScene: 0x104d0a270: Window became key in scene: UIWindow: 0x105407af0; contextId: 0x3905CB58: reason: UIWindowScene: 0x104d0a270: Window requested to become key in scene: 0x105407af0
+2026-12-07 17:26:54.152 Df Rootpass[50034:2109e] [com.apple.UIKit:KeyWindow] Key window needs update: 1; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x104d0a270; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x105407af0; reason: UIWindowScene: 0x104d0a270: Window requested to become key in scene: 0x105407af0
+2026-12-07 17:26:54.152 Df Rootpass[50034:2109e] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x105407af0; contextId: 0x3905CB58; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.laura.rootpass-default
+2026-12-07 17:26:54.152 Df Rootpass[50034:2109e] [com.apple.UIKit:EventDeferring] [0x60000290b1e0] Begin local event deferring requested for token: 0x600002605e00; environments: 1; reason: UIWindowScene: 0x104d0a270: Begin event deferring in keyboardFocus for window: 0x105407af0
+2026-12-07 17:26:54.153 Df Rootpass[50034:2109e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104d0a270> (5A8D836C-2630-42A7-A1D2-25DA57EAC25D)
+2026-12-07 17:26:54.153 Df Rootpass[50034:210b1] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x600002112c10; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.laura.rootpass-default; status: ancestor> was:target
+2026-12-07 17:26:54.153 Df Rootpass[50034:210b1] [com.apple.BackBoard:EventDelivery] observerPolicyDidChange: 0x600002112c10 -> <_UIKeyWindowSceneObserver: 0x600000c14f00>
+2026-12-07 17:26:54.154 Df Rootpass[50034:2109e] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.laura.rootpass-default  persistentID: 5A8D836C-2630-42A7-A1D2-25DA57EAC25D
+2026-12-07 17:26:54.154 Df Rootpass[50034:2109e] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 5; deactivation reasons: 2080
+2026-12-07 17:26:54.154 Df Rootpass[50034:2109e] [com.apple.UIKit:Application] Deactivation reason added: 12; deactivation reasons: 2080 -> 6176; animating application lifecycle event: 1
+2026-12-07 17:26:54.154 Df Rootpass[50034:2109e] [com.apple.UIKit:Application] Deactivation reason removed: 11; deactivation reasons: 6176 -> 4128; animating application lifecycle event: 1
+2026-12-07 17:26:54.154 Df Rootpass[50034:210b1] [com.apple.UIIntelligenceSupport:xpc] establishing connection to agent
+2026-12-07 17:26:54.154 Df Rootpass[50034:2109e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104d0a270> (5A8D836C-2630-42A7-A1D2-25DA57EAC25D)
+2026-12-07 17:26:54.154 Df Rootpass[50034:210b1] [com.apple.xpc:session] [0x600002103d40] Session created.
+2026-12-07 17:26:54.154 Df Rootpass[50034:210b1] [com.apple.xpc:session] [0x600002103d40] Session created from connection [0x600003d004b0]
+2026-12-07 17:26:54.155 Df Rootpass[50034:210b1] [com.apple.xpc:connection] [0x600003d004b0] activating connection: mach=true listener=false peer=false name=com.apple.uiintelligencesupport.agent
+2026-12-07 17:26:54.155 Df Rootpass[50034:210b1] [com.apple.xpc:session] [0x600002103d40] Session activated
+2026-12-07 17:26:54.159 A  Rootpass[50034:2109e] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-07 17:26:54.258 Df Rootpass[50034:2109e] [com.apple.UIKit:_UIVisualStyleRegistry] Warning: no visual style classes have been registered at all.
+2026-12-07 17:26:54.260 Df Rootpass[50034:2109e] [PrototypeTools:domain] Not observing PTDefaults on customer install.
+2026-12-07 17:26:54.283 Df Rootpass[50034:210b1] [com.apple.xpc:connection] [0x105419d10] activating connection: mach=true listener=false peer=false name=com.apple.fontservicesd
+2026-12-07 17:26:54.623 Df Rootpass[50034:210ae] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 2
+2026-12-07 17:26:54.623 Df Rootpass[50034:210ae] [com.apple.UIKit:BackgroundTask] Ending task with identifier 2 and description: <_UIBackgroundTaskInfo: 0x60000170db80>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 1666 (elapsed = 1), _expireHandler: <__NSGlobalBlock__: 0x1e6965d48>
+2026-12-07 17:26:54.623 Df Rootpass[50034:210ae] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x600002103250> (used by background task with identifier 2: <_UIBackgroundTaskInfo: 0x60000170db80>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 1666 (elapsed = 1))
+2026-12-07 17:26:54.895 Df Rootpass[50034:2109e] [com.apple.xpc:connection] [0x105463eb0] activating connection: mach=true listener=false peer=false name=com.apple.metal.simulator
+2026-12-07 17:26:54.897 Df Rootpass[50034:2109e] [com.apple.xpc:connection] [0x105465e70] activating connection: mach=true listener=false peer=false name=com.apple.metal.simulator
+2026-12-07 17:26:54.898 Df Rootpass[50034:2109e] [com.apple.xpc:connection] [0x104d5d510] activating connection: mach=true listener=false peer=false name=com.apple.metal.simulator
+2026-12-07 17:26:54.950 Df Rootpass[50034:2109e] [com.apple.xpc:connection] [0x600003d05b30] activating connection: mach=true listener=false peer=false name=com.apple.IOSurface.Remote
+2026-12-07 17:26:55.016 Df Rootpass[50034:2109e] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [C1EEB33D-CC78-4C17-85C6-B661088DCF83] (reporting strategy default)>
+2026-12-07 17:26:55.016 Df Rootpass[50034:2109e] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [B2262B48-8160-452A-B1B6-970BA2EC4CAE] (reporting strategy default)>
+2026-12-07 17:26:55.016 Df Rootpass[50034:2109e] [com.apple.network:activity] Set activity <nw_activity 50:1 [C1EEB33D-CC78-4C17-85C6-B661088DCF83] (reporting strategy default)> as the global parent
+2026-12-07 17:26:55.016 Df Rootpass[50034:2109e] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 1
+2026-12-07 17:26:55.016 Df Rootpass[50034:2109e] [com.apple.UIKit:BackgroundTask] Ending task with identifier 1 and description: <_UIBackgroundTaskInfo: 0x600001702f80>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 1666 (elapsed = 1), _expireHandler: (null)
+2026-12-07 17:26:55.017 Df Rootpass[50034:2109e] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x600002103250> (used by background task with identifier 1: <_UIBackgroundTaskInfo: 0x600001702f80>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 1666 (elapsed = 1))
+2026-12-07 17:26:55.017 Df Rootpass[50034:2109e] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x600002103250> for task identifier: 1
+2026-12-07 17:26:55.019 Df Rootpass[50034:2109e] [com.apple.UIKit:UpdateScheduler] Target list changed: <CADisplay:LCD PurpleMain>
+2026-12-07 17:26:55.023 Df Rootpass[50034:2109e] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.laura.rootpass-default  persistentID: 5A8D836C-2630-42A7-A1D2-25DA57EAC25D
+2026-12-07 17:26:55.029 Df Rootpass[50034:2109e] [com.apple.xpc:connection] [0x10538ad90] activating connection: mach=true listener=false peer=false name=com.apple.storekitd
+2026-12-07 17:26:55.031 A  Rootpass[50034:2109e] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-07 17:26:55.050 Df Rootpass[50034:210b1] [com.apple.storekit:Default] [e4333868_SK2] Starting product request
+2026-12-07 17:26:55.052 Df Rootpass[50034:2109e] [com.apple.UIKit:EventDeferring] [0x60000290b1e0] Scene target of event deferring environments did update: scene: 0x104d0a270; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2026-12-07 17:26:55.052 Df Rootpass[50034:2109e] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x104d0a270; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.laura.rootpass-default
+2026-12-07 17:26:55.058 Df Rootpass[50034:2109e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104d0a270> (5A8D836C-2630-42A7-A1D2-25DA57EAC25D)
+2026-12-07 17:26:55.059 Df Rootpass[50034:2109e] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.laura.rootpass-default  persistentID: 5A8D836C-2630-42A7-A1D2-25DA57EAC25D
+2026-12-07 17:26:55.060 Df Rootpass[50034:2109e] [com.apple.UIKit:Application] Deactivation reason removed: 12; deactivation reasons: 4128 -> 32; animating application lifecycle event: 1
+2026-12-07 17:26:55.060 Df Rootpass[50034:2109e] [com.apple.KeyboardArbiter:Client] Send setDeactivating: N (-DeactivationReason:SuspendedEventsOnly)
+2026-12-07 17:26:55.068 Df Rootpass[50034:2109e] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 32 -> 0; animating application lifecycle event: 0
+2026-12-07 17:26:55.089 A  Rootpass[50034:210aa] (RunningBoardServices) didChangeInheritances
+2026-12-07 17:26:55.103 A  Rootpass[50034:210b1] (RunningBoardServices) didChangeInheritances
+2026-12-07 17:26:55.103 E  Rootpass[50034:2109e] [com.apple.os_eligibility:library] load_eligibility_plist: Failed to open /Users/runner/Library/Developer/CoreSimulator/Devices/47076EB9-5427-4D3A-85CA-454592ACB077/data/Containers/Data/Application/F51731AD-A7C6-4A6A-A1D4-BB6BCFCC1035/private/var/db/eligibilityd/eligibility.plist: No such file or directory(2)
+2026-12-07 17:26:55.144 Df Rootpass[50034:2109e] [com.apple.KeyboardArbiter:Client] startConnection
+2026-12-07 17:26:55.144 Df Rootpass[50034:2109e] [com.apple.xpc:connection] [0x105395160] activating connection: mach=true listener=false peer=false name=com.apple.UIKit.KeyboardManagement.hosted
+2026-12-07 17:26:55.145 Df Rootpass[50034:2109e] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.laura.rootpass-default  persistentID: 5A8D836C-2630-42A7-A1D2-25DA57EAC25D
+2026-12-07 17:26:55.148 Df Rootpass[50034:2109e] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.laura.rootpass-default  persistentID: 5A8D836C-2630-42A7-A1D2-25DA57EAC25D
+2026-12-07 17:26:55.150 Df Rootpass[50034:2109e] [com.apple.KeyboardArbiter:Client] handleKeyboardChange: set currentKeyboard:N (wasKeyboard:N)
+2026-12-07 17:26:55.151 Df Rootpass[50034:2109e] [com.apple.UIKit:KeyboardSceneDelegate] forceReloadInputViews
+2026-12-07 17:26:55.151 Df Rootpass[50034:2109e] [com.apple.UIKit:KeyboardSceneDelegate] Reloading input views for: <(null): 0x0; > force: 1
+2026-12-07 17:26:55.152 Df Rootpass[50034:2109e] [com.apple.UIKit:KeyboardArbiterClientLog] isWritingToolsHandlingKeyboardTracking:Y (WT ready:Y, Arbiter ready:Y)
+2026-12-07 17:26:55.154 A  Rootpass[50034:210ae] (RunningBoardServices) didChangeInheritances
+2026-12-07 17:26:55.189 Df Rootpass[50034:2109e] [com.apple.network:activity] <nw_activity 50:1 [C1EEB33D-CC78-4C17-85C6-B661088DCF83] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 2002ms
+2026-12-07 17:26:55.189 Df Rootpass[50034:2109e] [com.apple.network:activity] <nw_activity 50:2 [B2262B48-8160-452A-B1B6-970BA2EC4CAE] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 2002ms
+2026-12-07 17:26:55.189 Df Rootpass[50034:2109e] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [C1EEB33D-CC78-4C17-85C6-B661088DCF83] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-07 17:26:55.189 Df Rootpass[50034:2109e] [com.apple.network:activity] Unset the global parent activity
+2026-12-07 17:26:55.470 Df Rootpass[50034:210ae] [com.apple.storekit:Default] [e4333868_SK2] Finished product request
+2026-12-07 17:26:57.614 E  Rootpass[50034:210ab] [com.apple.storekit:Default] Error enumerating unfinished transactions for first transaction listener: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}
+2026-12-07 17:26:57.615 Df Rootpass[50034:210ab] [com.apple.CoreAnalytics:client] No XPC connection in Simulator
+2026-12-07 17:26:58.135 E  Rootpass[50034:210ab] [com.apple.storekit:Default] Error enumerating all current transactions: Error Domain=ASDErrorDomain Code=509 "No active account" UserInfo={NSLocalizedDescription=No active account}

@@ -1,0 +1,902 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 http://docs.oasis-open.org/xliff/v1.2/os/xliff-core-1.2-strict.xsd">
+  <file original="Rootpass/Resources/InfoPlist.xcstrings" source-language="en" target-language="en" datatype="plaintext">
+    <header>
+      <tool tool-id="com.apple.dt.xcode" tool-name="Xcode" tool-version="26.3" build-num="17C529"/>
+    </header>
+    <body>
+      <trans-unit id="CFBundleDisplayName" xml:space="preserve">
+        <source>Rootpass</source>
+        <target state="translated">Rootpass</target>
+        <note>Bundle display name</note>
+      </trans-unit>
+      <trans-unit id="CFBundleName" xml:space="preserve">
+        <source>Rootpass</source>
+        <target state="translated">Rootpass</target>
+        <note>Bundle name</note>
+      </trans-unit>
+    </body>
+  </file>
+  <file original="Rootpass/Resources/Localizable.xcstrings" source-language="en" target-language="en" datatype="plaintext">
+    <header>
+      <tool tool-id="com.apple.dt.xcode" tool-name="Xcode" tool-version="26.3" build-num="17C529"/>
+    </header>
+    <body>
+      <trans-unit id="0" xml:space="preserve">
+        <source>0</source>
+        <target state="translated">0</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="0° THROAT" xml:space="preserve">
+        <source>0° THROAT</source>
+        <target state="translated">0° THROAT</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="0° TOE" xml:space="preserve">
+        <source>0° TOE</source>
+        <target state="translated">0° TOE</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="1:1 templates for every pipe size, 1/8&quot; to 48&quot;" xml:space="preserve">
+        <source>1:1 templates for every pipe size, 1/8" to 48"</source>
+        <target state="translated">1:1 templates for every pipe size, 1/8" to 48"</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="3R" xml:space="preserve">
+        <source>3R</source>
+        <target state="translated">3R</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="45° long radius" xml:space="preserve">
+        <source>45° long radius</source>
+        <target state="translated">45° long radius</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="90° 3R" xml:space="preserve">
+        <source>90° 3R</source>
+        <target state="translated">90° 3R</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="90° long radius" xml:space="preserve">
+        <source>90° long radius</source>
+        <target state="translated">90° long radius</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="90° short radius" xml:space="preserve">
+        <source>90° short radius</source>
+        <target state="translated">90° short radius</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="180° HEEL" xml:space="preserve">
+        <source>180° HEEL</source>
+        <target state="translated">180° HEEL</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="A branch joining at an angle (Y). Wrap it around the branch pipe." xml:space="preserve">
+        <source>A branch joining at an angle (Y). Wrap it around the branch pipe.</source>
+        <target state="translated">A branch joining at an angle (Y). Wrap it around the branch pipe.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="About the data" xml:space="preserve">
+        <source>About the data</source>
+        <target state="translated">About the data</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="All sizes up to 48 inches" xml:space="preserve">
+        <source>All sizes up to 48 inches</source>
+        <target state="translated">All sizes up to 48 inches</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Angle" xml:space="preserve">
+        <source>Angle</source>
+        <target state="translated">Angle</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Angle between pipes" xml:space="preserve">
+        <source>Angle between pipes</source>
+        <target state="translated">Angle between pipes</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Branch" xml:space="preserve">
+        <source>Branch</source>
+        <target state="translated">Branch</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Branch fit" xml:space="preserve">
+        <source>Branch fit</source>
+        <target state="translated">Branch fit</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Branch wall" xml:space="preserve">
+        <source>Branch wall</source>
+        <target state="translated">Branch wall</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Butt-weld elbows (center to end)" xml:space="preserve">
+        <source>Butt-weld elbows (center to end)</source>
+        <target state="translated">Butt-weld elbows (center to end)</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Butt-weld elbows of this radius aren’t made in this size (ASME B16.9)." xml:space="preserve">
+        <source>Butt-weld elbows of this radius aren’t made in this size (ASME B16.9).</source>
+        <target state="translated">Butt-weld elbows of this radius aren’t made in this size (ASME B16.9).</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Calculate" xml:space="preserve">
+        <source>Calculate</source>
+        <target state="translated">Calculate</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Cancel" xml:space="preserve">
+        <source>Cancel</source>
+        <target state="translated">Cancel</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Center to center" xml:space="preserve">
+        <source>Center to center</source>
+        <target state="translated">Center to center</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Check the entry" xml:space="preserve">
+        <source>Check the entry</source>
+        <target state="translated">Check the entry</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Choose a branch no larger than the header." xml:space="preserve">
+        <source>Choose a branch no larger than the header.</source>
+        <target state="translated">Choose a branch no larger than the header.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Circumference" xml:space="preserve">
+        <source>Circumference</source>
+        <target state="translated">Circumference</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Close" xml:space="preserve">
+        <source>Close</source>
+        <target state="translated">Close</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Couldn’t make the PDF" xml:space="preserve">
+        <source>Couldn’t make the PDF</source>
+        <target state="translated">Couldn’t make the PDF</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Cut length" xml:space="preserve">
+        <source>Cut length</source>
+        <target state="translated">Cut length</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Cut the 90° elbow to" xml:space="preserve">
+        <source>Cut the 90° elbow to</source>
+        <target state="translated">Cut the 90° elbow to</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Cutback per pipe" xml:space="preserve">
+        <source>Cutback per pipe</source>
+        <target state="translated">Cutback per pipe</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Deepest point of the cut" xml:space="preserve">
+        <source>Deepest point of the cut</source>
+        <target state="translated">Deepest point of the cut</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Default root gap" xml:space="preserve">
+        <source>Default root gap</source>
+        <target state="translated">Default root gap</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Dimensions" xml:space="preserve">
+        <source>Dimensions</source>
+        <target state="translated">Dimensions</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Done" xml:space="preserve">
+        <source>Done</source>
+        <target state="translated">Done</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Drag to turn the box" xml:space="preserve">
+        <source>Drag to turn the box</source>
+        <target state="translated">Drag to turn the box</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Drop per foot" xml:space="preserve">
+        <source>Drop per foot</source>
+        <target state="translated">Drop per foot</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Each cut" xml:space="preserve">
+        <source>Each cut</source>
+        <target state="translated">Each cut</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Elbow" xml:space="preserve">
+        <source>Elbow</source>
+        <target state="translated">Elbow</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Elbow cut" xml:space="preserve">
+        <source>Elbow cut</source>
+        <target state="translated">Elbow cut</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Elbow radius" xml:space="preserve">
+        <source>Elbow radius</source>
+        <target state="translated">Elbow radius</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Enter a rise or a roll." xml:space="preserve">
+        <source>Enter a rise or a roll.</source>
+        <target state="translated">Enter a rise or a roll.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Enter a spacing greater than zero." xml:space="preserve">
+        <source>Enter a spacing greater than zero.</source>
+        <target state="translated">Enter a spacing greater than zero.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Enter an offset greater than zero." xml:space="preserve">
+        <source>Enter an offset greater than zero.</source>
+        <target state="translated">Enter an offset greater than zero.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Every pipe size, PDF templates — one payment" xml:space="preserve">
+        <source>Every pipe size, PDF templates — one payment</source>
+        <target state="translated">Every pipe size, PDF templates — one payment</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Fish-mouth" xml:space="preserve">
+        <source>Fish-mouth</source>
+        <target state="translated">Fish-mouth</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Fitting A" xml:space="preserve">
+        <source>Fitting A</source>
+        <target state="translated">Fitting A</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Fitting B" xml:space="preserve">
+        <source>Fitting B</source>
+        <target state="translated">Fitting B</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Fitting angle" xml:space="preserve">
+        <source>Fitting angle</source>
+        <target state="translated">Fitting angle</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Follow system" xml:space="preserve">
+        <source>Follow system</source>
+        <target state="translated">Follow system</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Free: print 2&quot;–4&quot; pipe. Pro unlocks every size and PDF export." xml:space="preserve">
+        <source>Free: print 2"–4" pipe. Pro unlocks every size and PDF export.</source>
+        <target state="translated">Free: print 2"–4" pipe. Pro unlocks every size and PDF export.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Ft-in calc" xml:space="preserve">
+        <source>Ft-in calc</source>
+        <target state="translated">Ft-in calc</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Full pipe data and elbow take-outs to 48&quot;" xml:space="preserve">
+        <source>Full pipe data and elbow take-outs to 48"</source>
+        <target state="translated">Full pipe data and elbow take-outs to 48"</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Grade" xml:space="preserve">
+        <source>Grade</source>
+        <target state="translated">Grade</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Header" xml:space="preserve">
+        <source>Header</source>
+        <target state="translated">Header</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Hole length along the header" xml:space="preserve">
+        <source>Hole length along the header</source>
+        <target state="translated">Hole length along the header</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Hole width around the header" xml:space="preserve">
+        <source>Hole width around the header</source>
+        <target state="translated">Hole width around the header</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Inside diameter" xml:space="preserve">
+        <source>Inside diameter</source>
+        <target state="translated">Inside diameter</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Is Rootpass saving you time on the job?" xml:space="preserve">
+        <source>Is Rootpass saving you time on the job?</source>
+        <target state="translated">Is Rootpass saving you time on the job?</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Language" xml:space="preserve">
+        <source>Language</source>
+        <target state="translated">Language</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Lateral" xml:space="preserve">
+        <source>Lateral</source>
+        <target state="translated">Lateral</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Lay it on the header, line up the crossing lines with the header centerline, and trace the hole." xml:space="preserve">
+        <source>Lay it on the header, line up the crossing lines with the header centerline, and trace the hole.</source>
+        <target state="translated">Lay it on the header, line up the crossing lines with the header centerline, and trace the hole.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Layout aid only — measure and verify before you cut." xml:space="preserve">
+        <source>Layout aid only — measure and verify before you cut.</source>
+        <target state="translated">Layout aid only — measure and verify before you cut.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Line this edge up with a square mark around the pipe" xml:space="preserve">
+        <source>Line this edge up with a square mark around the pipe</source>
+        <target state="translated">Line this edge up with a square mark around the pipe</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Long radius" xml:space="preserve">
+        <source>Long radius</source>
+        <target state="translated">Long radius</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Mark on the centerline" xml:space="preserve">
+        <source>Mark on the centerline</source>
+        <target state="translated">Mark on the centerline</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Mark on the heel (outside)" xml:space="preserve">
+        <source>Mark on the heel (outside)</source>
+        <target state="translated">Mark on the heel (outside)</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Mark on the throat (inside)" xml:space="preserve">
+        <source>Mark on the throat (inside)</source>
+        <target state="translated">Mark on the throat (inside)</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Measurements" xml:space="preserve">
+        <source>Measurements</source>
+        <target state="translated">Measurements</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Miter" xml:space="preserve">
+        <source>Miter</source>
+        <target state="translated">Miter</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Miter template" xml:space="preserve">
+        <source>Miter template</source>
+        <target state="translated">Miter template</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Miter template instead" xml:space="preserve">
+        <source>Miter template instead</source>
+        <target state="translated">Miter template instead</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Must measure exactly 2 in (50.8 mm). If not, print at 100% / Actual size." xml:space="preserve">
+        <source>Must measure exactly 2 in (50.8 mm). If not, print at 100% / Actual size.</source>
+        <target state="translated">Must measure exactly 2 in (50.8 mm). If not, print at 100% / Actual size.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="NPS" xml:space="preserve">
+        <source>NPS</source>
+        <target state="translated">NPS</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="No previous Pro purchase was found for this Apple ID." xml:space="preserve">
+        <source>No previous Pro purchase was found for this Apple ID.</source>
+        <target state="translated">No previous Pro purchase was found for this Apple ID.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Nominal carbon-steel pipe dimensions (ASME B36.10M). For reference — check the mill certificate." xml:space="preserve">
+        <source>Nominal carbon-steel pipe dimensions (ASME B36.10M). For reference — check the mill certificate.</source>
+        <target state="translated">Nominal carbon-steel pipe dimensions (ASME B36.10M). For reference — check the mill certificate.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="None" xml:space="preserve">
+        <source>None</source>
+        <target state="translated">None</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Not made in this schedule." xml:space="preserve">
+        <source>Not made in this schedule.</source>
+        <target state="translated">Not made in this schedule.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Not yet" xml:space="preserve">
+        <source>Not yet</source>
+        <target state="translated">Not yet</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="OD" xml:space="preserve">
+        <source>OD</source>
+        <target state="translated">OD</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="OK" xml:space="preserve">
+        <source>OK</source>
+        <target state="translated">OK</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Offset" xml:space="preserve">
+        <source>Offset</source>
+        <target state="translated">Offset</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Offset (center to center)" xml:space="preserve">
+        <source>Offset (center to center)</source>
+        <target state="translated">Offset (center to center)</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="One payment, yours for good. Not a subscription. Shared with your family." xml:space="preserve">
+        <source>One payment, yours for good. Not a subscription. Shared with your family.</source>
+        <target state="translated">One payment, yours for good. Not a subscription. Shared with your family.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Outside diameter" xml:space="preserve">
+        <source>Outside diameter</source>
+        <target state="translated">Outside diameter</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Overlap pages so the matching ◆ lines sit on top of each other." xml:space="preserve">
+        <source>Overlap pages so the matching ◆ lines sit on top of each other.</source>
+        <target state="translated">Overlap pages so the matching ◆ lines sit on top of each other.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="PIPE END ↑ — cut away everything above the line" xml:space="preserve">
+        <source>PIPE END ↑ — cut away everything above the line</source>
+        <target state="translated">PIPE END ↑ — cut away everything above the line</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Page %lld of %lld" xml:space="preserve">
+        <source>Page %lld of %lld</source>
+        <target state="translated">Page %lld of %lld</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Parallel" xml:space="preserve">
+        <source>Parallel</source>
+        <target state="translated">Parallel</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Pipe %lld starts back" xml:space="preserve">
+        <source>Pipe %lld starts back</source>
+        <target state="translated">Pipe %lld starts back</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Pipe data" xml:space="preserve">
+        <source>Pipe data</source>
+        <target state="translated">Pipe data</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Pipe layout &amp; templates" xml:space="preserve">
+        <source>Pipe layout &amp; templates</source>
+        <target state="translated">Pipe layout &amp; templates</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Pipe outside diameters and wall thicknesses are nominal carbon-steel values from ASME B36.10M. Elbow take-outs use the standard long-radius (1.5 × NPS) and short-radius (1 × NPS) centerline radii. Results are a layout aid — always measure and verify before cutting." xml:space="preserve">
+        <source>Pipe outside diameters and wall thicknesses are nominal carbon-steel values from ASME B36.10M. Elbow take-outs use the standard long-radius (1.5 × NPS) and short-radius (1 × NPS) centerline radii. Results are a layout aid — always measure and verify before cutting.</source>
+        <target state="translated">Pipe outside diameters and wall thicknesses are nominal carbon-steel values from ASME B36.10M. Elbow take-outs use the standard long-radius (1.5 × NPS) and short-radius (1 × NPS) centerline radii. Results are a layout aid — always measure and verify before cutting.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Pipe size" xml:space="preserve">
+        <source>Pipe size</source>
+        <target state="translated">Pipe size</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Pipe size (long-radius elbows)" xml:space="preserve">
+        <source>Pipe size (long-radius elbows)</source>
+        <target state="translated">Pipe size (long-radius elbows)</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Pipes" xml:space="preserve">
+        <source>Pipes</source>
+        <target state="translated">Pipes</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Print" xml:space="preserve">
+        <source>Print</source>
+        <target state="translated">Print</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Print %lld sheets?" xml:space="preserve">
+        <source>Print %lld sheets?</source>
+        <target state="translated">Print %lld sheets?</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Print 1:1" xml:space="preserve">
+        <source>Print 1:1</source>
+        <target state="translated">Print 1:1</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Print templates for every pipe size" xml:space="preserve">
+        <source>Print templates for every pipe size</source>
+        <target state="translated">Print templates for every pipe size</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Prints on %lld sheets — overlap them on the ◆ lines" xml:space="preserve">
+        <source>Prints on %lld sheets — overlap them on the ◆ lines</source>
+        <target state="translated">Prints on %lld sheets — overlap them on the ◆ lines</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Prints on 1 sheet" xml:space="preserve">
+        <source>Prints on 1 sheet</source>
+        <target state="translated">Prints on 1 sheet</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Privacy policy" xml:space="preserve">
+        <source>Privacy policy</source>
+        <target state="translated">Privacy policy</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Pro restored. Welcome back!" xml:space="preserve">
+        <source>Pro restored. Welcome back!</source>
+        <target state="translated">Pro restored. Welcome back!</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Rate Rootpass" xml:space="preserve">
+        <source>Rate Rootpass</source>
+        <target state="translated">Rate Rootpass</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Restore Purchases" xml:space="preserve">
+        <source>Restore Purchases</source>
+        <target state="translated">Restore Purchases</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Restore failed: %@" xml:space="preserve">
+        <source>Restore failed: %@</source>
+        <target state="translated">Restore failed: %@</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Retry" xml:space="preserve">
+        <source>Retry</source>
+        <target state="translated">Retry</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Rise" xml:space="preserve">
+        <source>Rise</source>
+        <target state="translated">Rise</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Roll" xml:space="preserve">
+        <source>Roll</source>
+        <target state="translated">Roll</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Rolling offset" xml:space="preserve">
+        <source>Rolling offset</source>
+        <target state="translated">Rolling offset</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Root gap per weld" xml:space="preserve">
+        <source>Root gap per weld</source>
+        <target state="translated">Root gap per weld</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Rootpass" xml:space="preserve">
+        <source>Rootpass</source>
+        <target state="translated">Rootpass</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Rootpass Pro" xml:space="preserve">
+        <source>Rootpass Pro</source>
+        <target state="translated">Rootpass Pro</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Rootpass Pro is unlocked" xml:space="preserve">
+        <source>Rootpass Pro is unlocked</source>
+        <target state="translated">Rootpass Pro is unlocked</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Rootpass collects no data and works fully offline." xml:space="preserve">
+        <source>Rootpass collects no data and works fully offline.</source>
+        <target state="translated">Rootpass collects no data and works fully offline.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Rootpass · Layout aid only — verify before cutting." xml:space="preserve">
+        <source>Rootpass · Layout aid only — verify before cutting.</source>
+        <target state="translated">Rootpass · Layout aid only — verify before cutting.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Rootpass — pipe offsets and 1:1 wrap-around templates for fitters and welders. Search “Rootpass” on the App Store." xml:space="preserve">
+        <source>Rootpass — pipe offsets and 1:1 wrap-around templates for fitters and welders. Search “Rootpass” on the App Store.</source>
+        <target state="translated">Rootpass — pipe offsets and 1:1 wrap-around templates for fitters and welders. Search “Rootpass” on the App Store.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Round to" xml:space="preserve">
+        <source>Round to</source>
+        <target state="translated">Round to</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Run" xml:space="preserve">
+        <source>Run</source>
+        <target state="translated">Run</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Run (setback)" xml:space="preserve">
+        <source>Run (setback)</source>
+        <target state="translated">Run (setback)</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Saddle hole" xml:space="preserve">
+        <source>Saddle hole</source>
+        <target state="translated">Saddle hole</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Save PDF" xml:space="preserve">
+        <source>Save PDF</source>
+        <target state="translated">Save PDF</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Save templates as 1:1 PDFs" xml:space="preserve">
+        <source>Save templates as 1:1 PDFs</source>
+        <target state="translated">Save templates as 1:1 PDFs</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Save templates as PDFs to print anywhere" xml:space="preserve">
+        <source>Save templates as PDFs to print anywhere</source>
+        <target state="translated">Save templates as PDFs to print anywhere</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Schedule" xml:space="preserve">
+        <source>Schedule</source>
+        <target state="translated">Schedule</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Send feedback" xml:space="preserve">
+        <source>Send feedback</source>
+        <target state="translated">Send feedback</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Set-in" xml:space="preserve">
+        <source>Set-in</source>
+        <target state="translated">Set-in</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Set-in (branch OD meets the header)" xml:space="preserve">
+        <source>Set-in (branch OD meets the header)</source>
+        <target state="translated">Set-in (branch OD meets the header)</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Set-on" xml:space="preserve">
+        <source>Set-on</source>
+        <target state="translated">Set-on</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Set-on (sits on the header)" xml:space="preserve">
+        <source>Set-on (sits on the header)</source>
+        <target state="translated">Set-on (sits on the header)</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Setback (run)" xml:space="preserve">
+        <source>Setback (run)</source>
+        <target state="translated">Setback (run)</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Settings" xml:space="preserve">
+        <source>Settings</source>
+        <target state="translated">Settings</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Share" xml:space="preserve">
+        <source>Share</source>
+        <target state="translated">Share</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Short radius" xml:space="preserve">
+        <source>Short radius</source>
+        <target state="translated">Short radius</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Show millimetres too" xml:space="preserve">
+        <source>Show millimetres too</source>
+        <target state="translated">Show millimetres too</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Slope" xml:space="preserve">
+        <source>Slope</source>
+        <target state="translated">Slope</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Spacing between pipes" xml:space="preserve">
+        <source>Spacing between pipes</source>
+        <target state="translated">Spacing between pipes</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Steel weight per foot" xml:space="preserve">
+        <source>Steel weight per foot</source>
+        <target state="translated">Steel weight per foot</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="System" xml:space="preserve">
+        <source>System</source>
+        <target state="translated">System</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Take-out (center to end)" xml:space="preserve">
+        <source>Take-out (center to end)</source>
+        <target state="translated">Take-out (center to end)</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Take-out A" xml:space="preserve">
+        <source>Take-out A</source>
+        <target state="translated">Take-out A</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Take-out B" xml:space="preserve">
+        <source>Take-out B</source>
+        <target state="translated">Take-out B</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Tell a fitter about Rootpass" xml:space="preserve">
+        <source>Tell a fitter about Rootpass</source>
+        <target state="translated">Tell a fitter about Rootpass</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Template" xml:space="preserve">
+        <source>Template</source>
+        <target state="translated">Template</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Templates" xml:space="preserve">
+        <source>Templates</source>
+        <target state="translated">Templates</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="The App Store couldn’t verify this purchase." xml:space="preserve">
+        <source>The App Store couldn’t verify this purchase.</source>
+        <target state="translated">The App Store couldn’t verify this purchase.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="The App Store isn’t reachable right now. Check your connection and try again." xml:space="preserve">
+        <source>The App Store isn’t reachable right now. Check your connection and try again.</source>
+        <target state="translated">The App Store isn’t reachable right now. Check your connection and try again.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="The branch can’t be larger than the header." xml:space="preserve">
+        <source>The branch can’t be larger than the header.</source>
+        <target state="translated">The branch can’t be larger than the header.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="The fittings take up more than the center-to-center." xml:space="preserve">
+        <source>The fittings take up more than the center-to-center.</source>
+        <target state="translated">The fittings take up more than the center-to-center.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="The purchase didn’t go through: %@" xml:space="preserve">
+        <source>The purchase didn’t go through: %@</source>
+        <target state="translated">The purchase didn’t go through: %@</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="This template is large. Check the page count in the print preview before you start." xml:space="preserve">
+        <source>This template is large. Check the page count in the print preview before you start.</source>
+        <target state="translated">This template is large. Check the page count in the print preview before you start.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Thread make-up" xml:space="preserve">
+        <source>Thread make-up</source>
+        <target state="translated">Thread make-up</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Threaded (NPT)" xml:space="preserve">
+        <source>Threaded (NPT)</source>
+        <target state="translated">Threaded (NPT)</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Total drop" xml:space="preserve">
+        <source>Total drop</source>
+        <target state="translated">Total drop</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Total turn" xml:space="preserve">
+        <source>Total turn</source>
+        <target state="translated">Total turn</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Travel" xml:space="preserve">
+        <source>Travel</source>
+        <target state="translated">Travel</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Travel multiplier" xml:space="preserve">
+        <source>Travel multiplier</source>
+        <target state="translated">Travel multiplier</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="True offset" xml:space="preserve">
+        <source>True offset</source>
+        <target state="translated">True offset</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Two root gaps" xml:space="preserve">
+        <source>Two root gaps</source>
+        <target state="translated">Two root gaps</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Type like 8' 6 3/8&quot; or 250mm" xml:space="preserve">
+        <source>Type like 8' 6 3/8" or 250mm</source>
+        <target state="translated">Type like 8' 6 3/8" or 250mm</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Unlock Pro" xml:space="preserve">
+        <source>Unlock Pro</source>
+        <target state="translated">Unlock Pro</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Unlock Pro · %@" xml:space="preserve">
+        <source>Unlock Pro · %@</source>
+        <target state="translated">Unlock Pro · %@</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Version" xml:space="preserve">
+        <source>Version</source>
+        <target state="translated">Version</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Wall" xml:space="preserve">
+        <source>Wall</source>
+        <target state="translated">Wall</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Wall (%@)" xml:space="preserve">
+        <source>Wall (%@)</source>
+        <target state="translated">Wall (%@)</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Water per foot" xml:space="preserve">
+        <source>Water per foot</source>
+        <target state="translated">Water per foot</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Welds in the turn" xml:space="preserve">
+        <source>Welds in the turn</source>
+        <target state="translated">Welds in the turn</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Works offline — no account, nothing to renew" xml:space="preserve">
+        <source>Works offline — no account, nothing to renew</source>
+        <target state="translated">Works offline — no account, nothing to renew</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Wrap it around the branch pipe and trace the cut where it meets the header." xml:space="preserve">
+        <source>Wrap it around the branch pipe and trace the cut where it meets the header.</source>
+        <target state="translated">Wrap it around the branch pipe and trace the cut where it meets the header.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Wrap it around the pipe to cut a mitered turn without an elbow." xml:space="preserve">
+        <source>Wrap it around the pipe to cut a mitered turn without an elbow.</source>
+        <target state="translated">Wrap it around the pipe to cut a mitered turn without an elbow.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Wrap length (circumference)" xml:space="preserve">
+        <source>Wrap length (circumference)</source>
+        <target state="translated">Wrap length (circumference)</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Yes" xml:space="preserve">
+        <source>Yes</source>
+        <target state="translated">Yes</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="Your purchase is waiting for approval. Pro unlocks as soon as it’s approved." xml:space="preserve">
+        <source>Your purchase is waiting for approval. Pro unlocks as soon as it’s approved.</source>
+        <target state="translated">Your purchase is waiting for approval. Pro unlocks as soon as it’s approved.</target>
+        <note/>
+      </trans-unit>
+      <trans-unit id="space" xml:space="preserve">
+        <source>space</source>
+        <target state="translated">space</target>
+        <note/>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

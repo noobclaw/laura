@@ -1,0 +1,19 @@
+** TEST SUCCEEDED **
+Test Case '-[RootpassTests.CoreMathTests test_TC_DATA_01_pipeTable]' passed (0.007 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_FIT_01_longRadiusTakeouts]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_FIT_02_cutLengthSubtractsTakeoutsAndGaps]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_LEN_01_parsesFieldNotation]' passed (0.190 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_LEN_02_formatsToFraction]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_01_simpleOffset45]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_02_simpleOffset22_5]' passed (0.000 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_03_simpleOffsetSolvesAngle]' passed (0.000 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_04_rollingOffset]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_05_parallelCutback]' passed (0.000 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_06_rejectsBadInput]' passed (0.000 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_01_squareTeeCope]' passed (0.002 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_02_equalTeeDepthIsRadius]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_03_lateral45]' passed (0.003 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_04_miter]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_05_rejectsBranchLargerThanHeader]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_06_saddleHoleIsClosedAndSymmetric]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_08_teeTonguesAtNinetyDegrees]' passed (0.024 seconds).

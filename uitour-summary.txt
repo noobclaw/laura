@@ -1,0 +1,14 @@
+Test Case '-[RootpassUITests.UITests testTC_L10N_02_inAppLanguageSwitch]' passed (25.788 seconds).
+Test Case '-[RootpassUITests.UITests testTC_OFF_07_typingUpdatesResult]' passed (15.082 seconds).
+Test Case '-[RootpassUITests.UITests testTC_OFF_08_rollingTool]' passed (16.531 seconds).
+Test Case '-[RootpassUITests.UITests testTC_PAY_01_pdfOpensPaywall]' passed (13.403 seconds).
+Test Case '-[RootpassUITests.UITests testTC_SET_04_privacyUnderLanguage]' passed (10.448 seconds).
+Test Case '-[RootpassUITests.UITests testTC_SHARE_01_shareCard]' passed (9.641 seconds).
+Test Case '-[RootpassUITests.UITests testTC_TPL_07_templatePreviewIsFree]' passed (10.656 seconds).
+Test Case '-[RootpassUITests.UITests testTC_UX_01_firstScreenShowsAnswer]' passed (8.972 seconds).
+Test Case '-[RootpassUITests.UITests testTourEnglish]' passed (56.022 seconds).
+Test Case '-[RootpassUITests.UITests testTourGerman]' passed (54.741 seconds).
+Test Case '-[RootpassUITests.UITests testTourJapanese]' passed (53.069 seconds).
+Test Case '-[RootpassUITests.UITests testTourSpanish]' passed (53.664 seconds).
+Test Case '-[RootpassUITests.UITests testTourTraditionalChinese]' passed (78.655 seconds).
+** TEST SUCCEEDED **

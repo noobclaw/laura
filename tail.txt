@@ -1,0 +1,80 @@
+
+Touch /Users/runner/work/laura/laura/apps/rootpass/dd/Build/Products/Debug-iphonesimulator/Rootpass.app/PlugIns/RootpassTests.xctest (in target 'RootpassTests' from project 'Rootpass')
+    cd /Users/runner/work/laura/laura/apps/rootpass
+    /usr/bin/touch -c /Users/runner/work/laura/laura/apps/rootpass/dd/Build/Products/Debug-iphonesimulator/Rootpass.app/PlugIns/RootpassTests.xctest
+
+RegisterExecutionPolicyException /Users/runner/work/laura/laura/apps/rootpass/dd/Build/Products/Debug-iphonesimulator/Rootpass.app (in target 'Rootpass' from project 'Rootpass')
+    cd /Users/runner/work/laura/laura/apps/rootpass
+    builtin-RegisterExecutionPolicyException /Users/runner/work/laura/laura/apps/rootpass/dd/Build/Products/Debug-iphonesimulator/Rootpass.app
+
+Validate /Users/runner/work/laura/laura/apps/rootpass/dd/Build/Products/Debug-iphonesimulator/Rootpass.app (in target 'Rootpass' from project 'Rootpass')
+    cd /Users/runner/work/laura/laura/apps/rootpass
+    builtin-validationUtility /Users/runner/work/laura/laura/apps/rootpass/dd/Build/Products/Debug-iphonesimulator/Rootpass.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/laura/laura/apps/rootpass/dd/Build/Products/Debug-iphonesimulator/Rootpass.app (in target 'Rootpass' from project 'Rootpass')
+    cd /Users/runner/work/laura/laura/apps/rootpass
+    /usr/bin/touch -c /Users/runner/work/laura/laura/apps/rootpass/dd/Build/Products/Debug-iphonesimulator/Rootpass.app
+
+2026-12-07 17:09:06.802448+0000 Rootpass[16236:48110] [library] load_eligibility_plist: Failed to open /Users/runner/Library/Developer/CoreSimulator/Devices/47076EB9-5427-4D3A-85CA-454592ACB077/data/Containers/Data/Application/2D4A400E-ED7F-4D36-8875-78C58E9B3B21/private/var/db/eligibilityd/eligibility.plist: No such file or directory(2)
+2026-12-07 17:09:08.255358+0000 Rootpass[16236:48110] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-07 17:09:08.255628+0000 Rootpass[16236:48110] Errors found! Invalidating cache...
+2026-12-07 17:09:08.680342+0000 Rootpass[16236:48110] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-07 17:09:08.680660+0000 Rootpass[16236:48110] Errors found! Invalidating cache...
+2026-12-07 17:09:08.908262+0000 Rootpass[16236:49067] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-07 17:09:08.951585+0000 Rootpass[16236:48110] [library] load_eligibility_plist: Failed to open /Users/runner/Library/Developer/CoreSimulator/Devices/47076EB9-5427-4D3A-85CA-454592ACB077/data/Containers/Data/Application/2D4A400E-ED7F-4D36-8875-78C58E9B3B21/private/var/db/eligibilityd/eligibility.plist: No such file or directory(2)
+2026-12-07 17:09:09.325826+0000 Rootpass[16236:49067] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'All tests' started at 2026-12-07 17:09:14.114.
+Test Suite 'RootpassTests.xctest' started at 2026-12-07 17:09:14.116.
+Test Suite 'CoreMathTests' started at 2026-12-07 17:09:14.116.
+Test Case '-[RootpassTests.CoreMathTests test_TC_DATA_01_pipeTable]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_DATA_01_pipeTable]' passed (0.007 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_FIT_01_longRadiusTakeouts]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_FIT_01_longRadiusTakeouts]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_FIT_02_cutLengthSubtractsTakeoutsAndGaps]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_FIT_02_cutLengthSubtractsTakeoutsAndGaps]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_LEN_01_parsesFieldNotation]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_LEN_01_parsesFieldNotation]' passed (0.190 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_LEN_02_formatsToFraction]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_LEN_02_formatsToFraction]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_01_simpleOffset45]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_01_simpleOffset45]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_02_simpleOffset22_5]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_02_simpleOffset22_5]' passed (0.000 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_03_simpleOffsetSolvesAngle]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_03_simpleOffsetSolvesAngle]' passed (0.000 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_04_rollingOffset]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_04_rollingOffset]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_05_parallelCutback]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_05_parallelCutback]' passed (0.000 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_06_rejectsBadInput]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_OFF_06_rejectsBadInput]' passed (0.000 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_01_squareTeeCope]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_01_squareTeeCope]' passed (0.002 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_02_equalTeeDepthIsRadius]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_02_equalTeeDepthIsRadius]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_03_lateral45]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_03_lateral45]' passed (0.003 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_04_miter]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_04_miter]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_05_rejectsBranchLargerThanHeader]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_05_rejectsBranchLargerThanHeader]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_06_saddleHoleIsClosedAndSymmetric]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_06_saddleHoleIsClosedAndSymmetric]' passed (0.001 seconds).
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_08_teeTonguesAtNinetyDegrees]' started.
+Test Case '-[RootpassTests.CoreMathTests test_TC_TPL_08_teeTonguesAtNinetyDegrees]' passed (0.024 seconds).
+Test Suite 'CoreMathTests' passed at 2026-12-07 17:09:17.246.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.234 (3.129) seconds
+Test Suite 'RootpassTests.xctest' passed at 2026-12-07 17:09:17.246.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.234 (3.130) seconds
+Test Suite 'All tests' passed at 2026-12-07 17:09:17.246.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.234 (3.132) seconds
+2026-12-07 17:09:20.342 xcodebuild[1974:9143] [MT] IDETestOperationsObserverDebug: 462.357 elapsed -- Testing started completed.
+2026-12-07 17:09:20.342 xcodebuild[1974:9143] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-07 17:09:20.342 xcodebuild[1974:9143] [MT] IDETestOperationsObserverDebug: 462.357 sec, +462.357 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/laura/laura/apps/rootpass/dd/Logs/Test/Test-Rootpass-2026.12.07_17-01-01-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

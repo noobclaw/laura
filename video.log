@@ -1,0 +1,228 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild -project Rootpass.xcodeproj -scheme RootpassUITour -destination id=47076EB9-5427-4D3A-85CA-454592ACB077 -derivedDataPath dd-ui CODE_SIGNING_ALLOWED=NO test-without-building "-only-testing:RootpassUITests/UITests/testTourEnglish"
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:47076EB9-5427-4D3A-85CA-454592ACB077, OS:18.5, name:iPhone 16 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:47076EB9-5427-4D3A-85CA-454592ACB077, OS:18.5, name:iPhone 16 Pro }
+2026-12-07 17:23:28.087475+0000 RootpassUITests-Runner[42196:116148] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-07 17:23:31.128.
+Test Suite 'RootpassUITests.xctest' started at 2026-12-07 17:23:31.130.
+Test Suite 'UITests' started at 2026-12-07 17:23:31.130.
+Test Case '-[RootpassUITests.UITests testTourEnglish]' started.
+    t =     0.00s Start Test at 2026-12-07 17:23:31.134
+    t =     0.13s Set Up
+    t =     0.16s Open com.laura.rootpass
+    t =     0.16s     Launch com.laura.rootpass
+    t =     8.27s         Setting up automation session
+    t =    11.11s         Wait for com.laura.rootpass to idle
+    t =    15.03s Waiting 10.0s for "offset-travel" StaticText to exist
+    t =    16.08s     Checking `Expect predicate `existsNoRetry == 1` for object "offset-travel" StaticText`
+    t =    16.08s         Checking existence of `"offset-travel" StaticText`
+    t =    16.84s Added attachment named 'en-01-offset'
+    t =    16.84s Waiting 5.0s for "tool-rolling" Button to exist
+    t =    17.85s     Checking `Expect predicate `existsNoRetry == 1` for object "tool-rolling" Button`
+    t =    17.85s         Checking existence of `"tool-rolling" Button`
+    t =    17.94s Find the Window (First Match)
+    t =    17.97s Find the "tool-rolling" Button
+    t =    18.07s Find the "tool-rolling" Button
+    t =    18.20s Tap "tool-rolling" Button
+    t =    18.20s     Wait for com.laura.rootpass to idle
+    t =    18.21s     Find the "tool-rolling" Button
+    t =    18.37s     Check for interrupting elements affecting "tool-rolling" Button
+    t =    18.51s     Synthesize event
+    t =    18.88s     Wait for com.laura.rootpass to idle
+    t =    20.09s Added attachment named 'en-02-rolling'
+    t =    20.09s Waiting 5.0s for "tool-calculator" Button to exist
+    t =    21.12s     Checking `Expect predicate `existsNoRetry == 1` for object "tool-calculator" Button`
+    t =    21.12s         Checking existence of `"tool-calculator" Button`
+    t =    21.35s Find the Window (First Match)
+    t =    21.51s Find the "tool-calculator" Button
+    t =    21.60s Find the "tool-calculator" Button
+    t =    21.68s Checking existence of `"tool-chips" ScrollView`
+    t =    21.73s Swipe left "tool-chips" ScrollView
+    t =    21.73s     Wait for com.laura.rootpass to idle
+    t =    21.74s     Find the "tool-chips" ScrollView
+    t =    21.79s     Check for interrupting elements affecting "tool-chips" ScrollView
+    t =    21.84s     Synthesize event
+    t =    22.42s     Wait for com.laura.rootpass to idle
+    t =    23.30s Find the "tool-calculator" Button
+    t =    23.43s Find the "tool-calculator" Button
+    t =    23.53s Tap "tool-calculator" Button
+    t =    23.53s     Wait for com.laura.rootpass to idle
+    t =    23.53s     Find the "tool-calculator" Button
+    t =    23.63s     Check for interrupting elements affecting "tool-calculator" Button
+    t =    23.70s     Synthesize event
+    t =    24.02s     Wait for com.laura.rootpass to idle
+    t =    25.03s Waiting 3.0s for "key-5" Button to exist
+    t =    26.04s     Checking `Expect predicate `existsNoRetry == 1` for object "key-5" Button`
+    t =    26.04s         Checking existence of `"key-5" Button`
+    t =    26.14s Tap "key-5" Button
+    t =    26.14s     Wait for com.laura.rootpass to idle
+    t =    26.15s     Find the "key-5" Button
+    t =    26.25s     Check for interrupting elements affecting "key-5" Button
+    t =    26.32s     Synthesize event
+    t =    26.64s     Wait for com.laura.rootpass to idle
+    t =    26.65s Waiting 3.0s for "key-'" Button to exist
+    t =    27.65s     Checking `Expect predicate `existsNoRetry == 1` for object "key-'" Button`
+    t =    27.66s         Checking existence of `"key-'" Button`
+    t =    27.79s Tap "key-'" Button
+    t =    27.79s     Wait for com.laura.rootpass to idle
+    t =    27.79s     Find the "key-'" Button
+    t =    27.89s     Check for interrupting elements affecting "key-'" Button
+    t =    27.97s     Synthesize event
+    t =    28.28s     Wait for com.laura.rootpass to idle
+    t =    28.28s Waiting 3.0s for "key-6" Button to exist
+    t =    29.31s     Checking `Expect predicate `existsNoRetry == 1` for object "key-6" Button`
+    t =    29.31s         Checking existence of `"key-6" Button`
+    t =    29.39s Tap "key-6" Button
+    t =    29.39s     Wait for com.laura.rootpass to idle
+    t =    29.39s     Find the "key-6" Button
+    t =    29.46s     Check for interrupting elements affecting "key-6" Button
+    t =    29.55s     Synthesize event
+    t =    29.87s     Wait for com.laura.rootpass to idle
+    t =    29.88s Waiting 3.0s for "key-+" Button to exist
+    t =    30.92s     Checking `Expect predicate `existsNoRetry == 1` for object "key-+" Button`
+    t =    30.92s         Checking existence of `"key-+" Button`
+    t =    30.99s Tap "key-+" Button
+    t =    30.99s     Wait for com.laura.rootpass to idle
+    t =    30.99s     Find the "key-+" Button
+    t =    31.06s     Check for interrupting elements affecting "key-+" Button
+    t =    31.12s     Synthesize event
+    t =    31.42s     Wait for com.laura.rootpass to idle
+    t =    31.43s Waiting 3.0s for "key-1" Button to exist
+    t =    32.46s     Checking `Expect predicate `existsNoRetry == 1` for object "key-1" Button`
+    t =    32.46s         Checking existence of `"key-1" Button`
+    t =    32.56s Tap "key-1" Button
+    t =    32.56s     Wait for com.laura.rootpass to idle
+    t =    32.58s     Find the "key-1" Button
+    t =    32.67s     Check for interrupting elements affecting "key-1" Button
+    t =    32.73s     Synthesize event
+    t =    33.04s     Wait for com.laura.rootpass to idle
+    t =    33.05s Waiting 3.0s for "key-␣" Button to exist
+    t =    34.12s     Checking `Expect predicate `existsNoRetry == 1` for object "key-␣" Button`
+    t =    34.12s         Checking existence of `"key-␣" Button`
+    t =    34.24s Tap "key-␣" Button
+    t =    34.24s     Wait for com.laura.rootpass to idle
+    t =    34.25s     Find the "key-␣" Button
+    t =    34.35s     Check for interrupting elements affecting "key-␣" Button
+    t =    34.45s     Synthesize event
+    t =    34.79s     Wait for com.laura.rootpass to idle
+    t =    34.79s Waiting 3.0s for "key-1" Button to exist
+    t =    35.81s     Checking `Expect predicate `existsNoRetry == 1` for object "key-1" Button`
+    t =    35.81s         Checking existence of `"key-1" Button`
+    t =    35.93s Tap "key-1" Button
+    t =    35.93s     Wait for com.laura.rootpass to idle
+    t =    35.94s     Find the "key-1" Button
+    t =    36.03s     Check for interrupting elements affecting "key-1" Button
+    t =    36.18s     Synthesize event
+    t =    36.51s     Wait for com.laura.rootpass to idle
+    t =    36.52s Waiting 3.0s for "key-/" Button to exist
+    t =    37.59s     Checking `Expect predicate `existsNoRetry == 1` for object "key-/" Button`
+    t =    37.59s         Checking existence of `"key-/" Button`
+    t =    37.87s Tap "key-/" Button
+    t =    37.87s     Wait for com.laura.rootpass to idle
+    t =    37.87s     Find the "key-/" Button
+    t =    38.00s     Check for interrupting elements affecting "key-/" Button
+    t =    38.12s     Synthesize event
+    t =    38.46s     Wait for com.laura.rootpass to idle
+    t =    38.46s Waiting 3.0s for "key-2" Button to exist
+    t =    39.52s     Checking `Expect predicate `existsNoRetry == 1` for object "key-2" Button`
+    t =    39.52s         Checking existence of `"key-2" Button`
+    t =    39.67s Tap "key-2" Button
+    t =    39.67s     Wait for com.laura.rootpass to idle
+    t =    39.68s     Find the "key-2" Button
+    t =    39.82s     Check for interrupting elements affecting "key-2" Button
+    t =    39.91s     Synthesize event
+    t =    40.25s     Wait for com.laura.rootpass to idle
+    t =    40.26s Waiting 3.0s for "key-=" Button to exist
+    t =    41.33s     Checking `Expect predicate `existsNoRetry == 1` for object "key-=" Button`
+    t =    41.33s         Checking existence of `"key-=" Button`
+    t =    41.48s Tap "key-=" Button
+    t =    41.48s     Wait for com.laura.rootpass to idle
+    t =    41.49s     Find the "key-=" Button
+    t =    41.57s     Check for interrupting elements affecting "key-=" Button
+    t =    41.68s     Synthesize event
+    t =    42.02s     Wait for com.laura.rootpass to idle
+    t =    42.22s Added attachment named 'en-03-calculator'
+    t =    42.22s Get number of matches for: Descendants matching type Keyboard
+    t =    42.28s Waiting 5.0s for Button (Element at index 1) to exist
+    t =    43.32s     Checking `Expect predicate `existsNoRetry == 1` for object Button (Element at index 1)`
+    t =    43.33s         Checking existence of `Button (Element at index 1)`
+    t =    43.41s Tap Button (Element at index 1)
+    t =    43.41s     Wait for com.laura.rootpass to idle
+    t =    43.42s     Find the Button (Element at index 1)
+    t =    43.49s     Check for interrupting elements affecting "printer" Button
+    t =    43.60s     Synthesize event
+    t =    43.91s     Wait for com.laura.rootpass to idle
+    t =    45.58s Added attachment named 'en-04-template-cope'
+    t =    45.58s Get number of matches for: Descendants matching type Button
+    t =    45.91s Tap Button (Element at index 2)
+    t =    45.91s     Wait for com.laura.rootpass to idle
+    t =    45.92s     Find the Button (Element at index 2)
+    t =    46.08s     Check for interrupting elements affecting "Saddle hole" Button
+    t =    46.30s     Synthesize event
+    t =    46.67s     Wait for com.laura.rootpass to idle
+    t =    48.11s Added attachment named 'en-05-template-saddle'
+    t =    48.11s Tap Button (Element at index 3)
+    t =    48.11s     Wait for com.laura.rootpass to idle
+    t =    48.12s     Find the Button (Element at index 3)
+    t =    48.28s     Check for interrupting elements affecting "Miter" Button
+    t =    48.38s     Synthesize event
+    t =    48.71s     Wait for com.laura.rootpass to idle
+    t =    50.15s Added attachment named 'en-06-template-miter'
+    t =    50.15s Tap Button (Element at index 0)
+    t =    50.15s     Wait for com.laura.rootpass to idle
+    t =    50.16s     Find the Button (Element at index 0)
+    t =    50.40s     Check for interrupting elements affecting "Fish-mouth" Button
+    t =    50.52s     Synthesize event
+    t =    50.85s     Wait for com.laura.rootpass to idle
+    t =    51.07s Get number of matches for: Descendants matching type Keyboard
+    t =    51.20s Waiting 5.0s for Button (Element at index 2) to exist
+    t =    52.23s     Checking `Expect predicate `existsNoRetry == 1` for object Button (Element at index 2)`
+    t =    52.24s         Checking existence of `Button (Element at index 2)`
+    t =    52.36s Tap Button (Element at index 2)
+    t =    52.36s     Wait for com.laura.rootpass to idle
+    t =    52.37s     Find the Button (Element at index 2)
+    t =    52.45s     Check for interrupting elements affecting "circle.circle" Button
+    t =    52.59s     Synthesize event
+    t =    52.92s     Wait for com.laura.rootpass to idle
+    t =    54.50s Added attachment named 'en-07-pipe-data'
+    t =    54.51s Tap "open-settings" Button
+    t =    54.51s     Wait for com.laura.rootpass to idle
+    t =    54.52s     Find the "open-settings" Button
+    t =    54.73s     Check for interrupting elements affecting "open-settings" Button
+    t =    55.04s     Synthesize event
+    t =    55.40s     Wait for com.laura.rootpass to idle
+    t =    57.83s Added attachment named 'en-08-settings'
+    t =    57.84s Waiting 3.0s for "settings-pro" Button to exist
+    t =    58.86s     Checking `Expect predicate `existsNoRetry == 1` for object "settings-pro" Button`
+    t =    58.87s         Checking existence of `"settings-pro" Button`
+    t =    59.29s Tap "settings-pro" Button
+    t =    59.29s     Wait for com.laura.rootpass to idle
+    t =    59.31s     Find the "settings-pro" Button
+    t =    59.60s     Check for interrupting elements affecting "settings-pro" Button
+    t =    59.76s     Synthesize event
+    t =    60.23s     Wait for com.laura.rootpass to idle
+    t =    63.00s Added attachment named 'en-09-paywall'
+    t =    63.01s Tear Down
+Test Case '-[RootpassUITests.UITests testTourEnglish]' passed (63.288 seconds).
+Test Suite 'UITests' passed at 2026-12-07 17:24:34.422.
+	 Executed 1 test, with 0 failures (0 unexpected) in 63.288 (63.292) seconds
+Test Suite 'RootpassUITests.xctest' passed at 2026-12-07 17:24:34.422.
+	 Executed 1 test, with 0 failures (0 unexpected) in 63.288 (63.292) seconds
+Test Suite 'Selected tests' passed at 2026-12-07 17:24:34.422.
+	 Executed 1 test, with 0 failures (0 unexpected) in 63.288 (63.295) seconds
+2026-12-07 17:24:36.973 xcodebuild[40756:112566] [MT] IDETestOperationsObserverDebug: 83.192 elapsed -- Testing started completed.
+2026-12-07 17:24:36.974 xcodebuild[40756:112566] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-07 17:24:36.974 xcodebuild[40756:112566] [MT] IDETestOperationsObserverDebug: 83.192 sec, +83.192 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/laura/laura/apps/rootpass/dd-ui/Logs/Test/Test-RootpassUITour-2026.12.07_17-23-05-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
