@@ -37,11 +37,10 @@ struct OffsetDiagram: View {
             for p in [b, c] { ctx.stroke(Path(ellipseIn: CGRect(x: p.x - 6, y: p.y - 6, width: 12, height: 12)), with: .color(Theme.soapstone), lineWidth: 2) }
 
             let font = Font.system(size: 12, weight: .semibold, design: .monospaced)
-            ctx.draw(Text(verbatim: labels.run).font(font).foregroundColor(Theme.sub), at: CGPoint(x: (b.x + c.x) / 2, y: yBottom + 14))
-            ctx.draw(Text(verbatim: labels.offset).font(font).foregroundColor(Theme.sub), at: CGPoint(x: c.x + 8, y: (yBottom + c.y) / 2), anchor: .leading)
-            ctx.draw(Text(verbatim: labels.travel).font(font).foregroundColor(Theme.accent),
-                     at: CGPoint(x: (b.x + c.x) / 2 - 10, y: (b.y + c.y) / 2 - 12), anchor: .trailing)
-            ctx.draw(Text(verbatim: AnglePicker.label(angle)).font(font).foregroundColor(Theme.ink), at: CGPoint(x: b.x + 26, y: b.y - 10))
+            plateLabel(ctx, labels.run, at: CGPoint(x: (b.x + c.x) / 2, y: yBottom + 14), color: Theme.sub)
+            plateLabel(ctx, labels.offset, at: CGPoint(x: c.x + 8, y: (yBottom + c.y) / 2), anchor: .leading, color: Theme.sub)
+            plateLabel(ctx, labels.travel, at: CGPoint(x: (b.x + c.x) / 2 - 10, y: (b.y + c.y) / 2 - 12), anchor: .trailing, color: Theme.accent)
+            plateLabel(ctx, AnglePicker.label(angle), at: CGPoint(x: b.x + 26, y: b.y - 10), color: Theme.ink)
         }
         .frame(height: 180)
         .accessibilityHidden(true)
@@ -95,9 +94,9 @@ struct RollingBoxView: View {
             ctx.stroke(travel, with: .color(Theme.accent), style: StrokeStyle(lineWidth: 8, lineCap: .round))
 
             let font = Font.system(size: 12, weight: .semibold, design: .monospaced)
-            ctx.draw(Text(verbatim: labels.rise).font(font).foregroundColor(Theme.sub), at: mid(p[1], p[5]), anchor: .leading)
-            ctx.draw(Text(verbatim: labels.roll).font(font).foregroundColor(Theme.sub), at: mid(p[1], p[2]).offsetBy(0, 14))
-            ctx.draw(Text(verbatim: labels.travel).font(font).foregroundColor(Theme.accent), at: mid(p[0], p[6]).offsetBy(0, -14))
+            plateLabel(ctx, labels.rise, at: mid(p[1], p[5]), anchor: .leading, color: Theme.sub)
+            plateLabel(ctx, labels.roll, at: mid(p[1], p[2]).offsetBy(0, 14), color: Theme.sub)
+            plateLabel(ctx, labels.travel, at: mid(p[0], p[6]).offsetBy(0, -26), color: Theme.accent)
         }
         .frame(height: 220)
         .contentShape(Rectangle())
@@ -112,6 +111,16 @@ struct RollingBoxView: View {
     }
 
     private func mid(_ a: CGPoint, _ b: CGPoint) -> CGPoint { CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2) }
+}
+
+/// Draws a label on a small plate so it never fights the line work behind it.
+func plateLabel(_ ctx: GraphicsContext, _ string: String, at p: CGPoint, anchor: UnitPoint = .center, color: Color) {
+    let t = ctx.resolve(Text(verbatim: string).font(.system(size: 12, weight: .semibold, design: .rounded).monospacedDigit()).foregroundColor(color))
+    let sz = t.measure(in: CGSize(width: 300, height: 40))
+    let origin = CGPoint(x: p.x - sz.width * anchor.x, y: p.y - sz.height * anchor.y)
+    let r = CGRect(origin: origin, size: sz).insetBy(dx: -5, dy: -2)
+    ctx.fill(Path(roundedRect: r, cornerRadius: 5), with: .color(Theme.surface.opacity(0.92)))
+    ctx.draw(t, in: CGRect(origin: origin, size: sz))
 }
 
 extension CGPoint {

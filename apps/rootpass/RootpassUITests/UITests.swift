@@ -37,7 +37,10 @@ final class UITests: XCTestCase {
         let b = app.buttons["tool-\(id)"]
         XCTAssertTrue(b.waitForExistence(timeout: 5))
         var tries = 0
-        while !b.isHittable && tries < 4 { app.scrollViews.firstMatch.swipeLeft(); tries += 1 }
+        let chips = app.scrollViews["tool-chips"]
+        let screen = app.windows.firstMatch.frame
+        func onScreen() -> Bool { b.frame.minX >= screen.minX && b.frame.maxX <= screen.maxX }
+        while !onScreen() && tries < 6 { (chips.exists ? chips : app.scrollViews.firstMatch).swipeLeft(); tries += 1 }
         b.tap()
     }
 

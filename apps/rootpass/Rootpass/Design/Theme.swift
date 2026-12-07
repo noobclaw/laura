@@ -25,7 +25,7 @@ enum Theme {
     static let medium = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.3)
 
     /// Big readout numbers.
-    static func number(_ size: CGFloat) -> Font { .system(size: size, weight: .semibold, design: .monospaced) }
+    static func number(_ size: CGFloat) -> Font { .system(size: size, weight: .semibold, design: .rounded).monospacedDigit() }
     static let label = Font.system(.caption, design: .default).weight(.semibold)
     static let title = Font.system(.title2, design: .default).weight(.bold)
 
