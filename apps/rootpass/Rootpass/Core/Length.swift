@@ -3,6 +3,9 @@ import Foundation
 /// Lengths are stored as inches (Double). Parsing accepts the ways fitters write a measurement:
 /// `8' 6 3/8"`, `8'6-3/8`, `6 3/8`, `102.375`, `3/8`, `5'`, `250mm`, `25cm`, `1.2m`.
 enum Length {
+    /// 10 miles. Anything larger is a typo, and formatting it as Int would overflow.
+    static let maxInches = 633_600.0
+
     static func parse(_ raw: String) -> Double? {
         var s = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !s.isEmpty else { return nil }
@@ -11,6 +14,9 @@ enum Length {
             .replacingOccurrences(of: "\u{2032}", with: "'")
             .replacingOccurrences(of: "\u{2033}", with: "\"")
             .replacingOccurrences(of: ",", with: ".")
+        // Plain field notation only: no exponents, hex or other letters slipping through Double().
+        let allowed = Set("0123456789.'\" /-incm")
+        guard s.allSatisfy({ allowed.contains($0) }) else { return nil }
         var sign = 1.0
         if s.hasPrefix("-") { sign = -1; s.removeFirst() }
 
@@ -18,7 +24,8 @@ enum Length {
         for (suffix, factor) in [("mm", 1 / 25.4), ("cm", 10 / 25.4), ("m", 1000 / 25.4)] where s.hasSuffix(suffix) {
             let num = s.dropLast(suffix.count).trimmingCharacters(in: .whitespaces)
             guard let v = Double(num), v.isFinite else { return nil }
-            return sign * v * factor
+            let total = sign * v * factor
+            return abs(total) <= Length.maxInches ? total : nil
         }
 
         var feet = 0.0
@@ -48,13 +55,14 @@ enum Length {
                 inches += v
             }
         }
-        if tokens.isEmpty && feet == 0 { return nil }
-        return sign * (feet * 12 + inches)
+        if tokens.isEmpty && rest.trimmingCharacters(in: .whitespaces).isEmpty && !s.contains("'") { return nil }
+        let total = sign * (feet * 12 + inches)
+        return abs(total) <= Length.maxInches ? total : nil
     }
 
     /// Formats inches as feet-inch-fraction rounded to 1/denominator, e.g. `2' 9 15/16"`.
     static func format(_ inches: Double, denominator: Int = 16, showFeet: Bool = true) -> String {
-        guard inches.isFinite else { return "—" }
+        guard inches.isFinite, abs(inches) <= maxInches * 1_000 else { return "—" }
         let negative = inches < 0
         let units = Int((abs(inches) * Double(denominator)).rounded())
         var whole = units / denominator

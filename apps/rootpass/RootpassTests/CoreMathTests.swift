@@ -18,6 +18,12 @@ final class CoreMathTests: XCTestCase {
         XCTAssertNil(Length.parse(""))
         XCTAssertNil(Length.parse("abc"))
         XCTAssertNil(Length.parse("3/0"))
+        // Audit P0: huge or exponent input must not crash formatting.
+        XCTAssertNil(Length.parse("1e18"))
+        XCTAssertNil(Length.parse("999999999999999999"))
+        XCTAssertNil(Length.parse("0x10"))
+        XCTAssertEqual(Length.parse("0'")!, 0, accuracy: eps)
+        XCTAssertEqual(Length.format(1e18), "—")
     }
 
     func test_TC_LEN_02_formatsToFraction() {

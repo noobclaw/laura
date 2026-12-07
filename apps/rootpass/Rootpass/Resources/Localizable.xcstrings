@@ -833,6 +833,70 @@
         }
       }
     },
+    "Branch fit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch fit"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支管接法"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支管接法"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "枝管の取付け"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "분기관 결합"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abzweig-Ausführung"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Montage du piquage"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo de ramal"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo de derivação"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo di innesto"
+          }
+        }
+      }
+    },
     "Butt-weld elbows (center to end)": {
       "localizations": {
         "en": {
@@ -893,6 +957,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Curve a saldare testa a testa (asse-estremità)"
+          }
+        }
+      }
+    },
+    "Butt-weld elbows of this radius aren’t made in this size (ASME B16.9).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Butt-weld elbows of this radius aren’t made in this size (ASME B16.9)."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個管徑沒有此半徑的對焊彎頭（ASME B16.9）。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个管径没有此半径的对焊弯头（ASME B16.9）。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このサイズではこの半径の突合せ溶接エルボはありません（ASME B16.9）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 규격에는 해당 반경의 맞대기 용접 엘보가 없습니다 (ASME B16.9)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In dieser Größe gibt es keinen Vorschweißbogen mit diesem Radius (ASME B16.9)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce rayon de coude à souder n’existe pas dans cette taille (ASME B16.9)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se fabrican codos para soldar de este radio en este diámetro (ASME B16.9)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há cotovelos de solda com este raio nesta bitola (ASME B16.9)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curve a saldare con questo raggio non esistono in questa misura (ASME B16.9)."
           }
         }
       }
@@ -3585,6 +3713,70 @@
         }
       }
     },
+    "Line this edge up with a square mark around the pipe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line this edge up with a square mark around the pipe"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把這條邊對齊管子上畫好的垂直環線"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把这条边对齐管子上画好的垂直环线"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この辺を管に引いた直角の周線に合わせる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 가장자리를 관에 그은 직각 둘레선에 맞추세요"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Kante an einer rechtwinkligen Markierung ums Rohr ausrichten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alignez ce bord sur un trait d’équerre tracé autour du tube"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alinea este borde con una marca a escuadra alrededor del tubo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alinhe esta borda com uma marca no esquadro em volta do tubo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allinea questo bordo a un segno in squadra attorno al tubo"
+          }
+        }
+      }
+    },
     "Long radius": {
       "localizations": {
         "en": {
@@ -4289,66 +4481,66 @@
         }
       }
     },
-    "Nominal steel pipe dimensions (ASME B36.10M / B36.19M). For reference — check the mill certificate.": {
+    "Nominal carbon-steel pipe dimensions (ASME B36.10M). For reference — check the mill certificate.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nominal steel pipe dimensions (ASME B36.10M / B36.19M). For reference — check the mill certificate."
+            "value": "Nominal carbon-steel pipe dimensions (ASME B36.10M). For reference — check the mill certificate."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "鋼管公稱尺寸（ASME B36.10M／B36.19M），僅供參考，請以材質證明為準。"
+            "value": "碳鋼管公稱尺寸（ASME B36.10M），僅供參考，請以材質證明為準。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "钢管公称尺寸（ASME B36.10M／B36.19M），仅供参考，请以材质证明为准。"
+            "value": "碳钢管公称尺寸（ASME B36.10M），仅供参考，请以材质证明为准。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "鋼管の呼び寸法（ASME B36.10M／B36.19M）。参考値です。ミルシートで確認してください。"
+            "value": "炭素鋼管の呼び寸法（ASME B36.10M）。参考値です。ミルシートで確認してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "강관 공칭 치수 (ASME B36.10M / B36.19M). 참고용이며 밀시트로 확인하세요."
+            "value": "탄소강관 공칭 치수 (ASME B36.10M). 참고용이며 밀시트로 확인하세요."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nennmaße für Stahlrohr (ASME B36.10M / B36.19M). Nur zur Orientierung – Werkszeugnis prüfen."
+            "value": "Nennmaße für C-Stahl-Rohr (ASME B36.10M). Nur zur Orientierung – Werkszeugnis prüfen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dimensions nominales des tubes acier (ASME B36.10M / B36.19M). À titre indicatif — vérifiez le certificat."
+            "value": "Dimensions nominales des tubes en acier carbone (ASME B36.10M). À titre indicatif — vérifiez le certificat."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Medidas nominales de tubo de acero (ASME B36.10M / B36.19M). Solo de referencia: revisa el certificado."
+            "value": "Medidas nominales de tubo de acero al carbono (ASME B36.10M). Solo de referencia: revisa el certificado."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dimensões nominais de tubos de aço (ASME B36.10M / B36.19M). Apenas referência — confira o certificado."
+            "value": "Dimensões nominais de tubos de aço-carbono (ASME B36.10M). Apenas referência — confira o certificado."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dimensioni nominali dei tubi in acciaio (ASME B36.10M / B36.19M). Solo riferimento: verifica il certificato."
+            "value": "Dimensioni nominali dei tubi in acciaio al carbonio (ASME B36.10M). Solo riferimento: verifica il certificato."
           }
         }
       }
@@ -4929,6 +5121,134 @@
         }
       }
     },
+    "Overlap pages so the matching ◆ lines sit on top of each other.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overlap pages so the matching ◆ lines sit on top of each other."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拼接時讓相同編號的 ◆ 線重疊。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拼接时让相同编号的 ◆ 线重叠。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じ番号の ◆ 線が重なるように貼り合わせます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "번호가 같은 ◆ 선이 겹치도록 이어 붙이세요."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seiten so überlappen, dass gleiche ◆-Linien aufeinanderliegen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Superposez les pages pour que les traits ◆ identiques coïncident."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Superpón las hojas para que las líneas ◆ iguales queden una sobre otra."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobreponha as folhas para que as linhas ◆ iguais fiquem uma sobre a outra."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sovrapponi i fogli in modo che le linee ◆ uguali coincidano."
+          }
+        }
+      }
+    },
+    "PIPE END ↑ — cut away everything above the line": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PIPE END ↑ — cut away everything above the line"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管端 ↑ — 線以上全部切掉"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管端 ↑ — 线以上全部切掉"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管端 ↑ — 線より上はすべて切り落とす"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관 끝 ↑ — 선 위쪽은 모두 잘라내기"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ROHRENDE ↑ — alles oberhalb der Linie wegschneiden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BOUT DU TUBE ↑ — couper tout ce qui est au-dessus du trait"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EXTREMO DEL TUBO ↑ — corta todo lo que está arriba de la línea"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PONTA DO TUBO ↑ — corte tudo acima da linha"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESTREMITÀ DEL TUBO ↑ — taglia tutto sopra la linea"
+          }
+        }
+      }
+    },
     "Page %lld of %lld": {
       "localizations": {
         "en": {
@@ -5249,66 +5569,66 @@
         }
       }
     },
-    "Pipe outside diameters and wall thicknesses are nominal values from ASME B36.10M and B36.19M. Elbow take-outs use the standard long-radius (1.5 × NPS) and short-radius (1 × NPS) centerline radii. Results are a layout aid — always measure and verify before cutting.": {
+    "Pipe outside diameters and wall thicknesses are nominal carbon-steel values from ASME B36.10M. Elbow take-outs use the standard long-radius (1.5 × NPS) and short-radius (1 × NPS) centerline radii. Results are a layout aid — always measure and verify before cutting.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pipe outside diameters and wall thicknesses are nominal values from ASME B36.10M and B36.19M. Elbow take-outs use the standard long-radius (1.5 × NPS) and short-radius (1 × NPS) centerline radii. Results are a layout aid — always measure and verify before cutting."
+            "value": "Pipe outside diameters and wall thicknesses are nominal carbon-steel values from ASME B36.10M. Elbow take-outs use the standard long-radius (1.5 × NPS) and short-radius (1 × NPS) centerline radii. Results are a layout aid — always measure and verify before cutting."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "管外徑與壁厚為 ASME B36.10M、B36.19M 的公稱值。彎頭扣減長度採用標準長半徑（1.5 × NPS）與短半徑（1 × NPS）中心線半徑。結果僅供放樣參考，下料前務必實測核對。"
+            "value": "管外徑與壁厚為 ASME B36.10M 的碳鋼公稱值。彎頭扣減長度採用標準長半徑（1.5 × NPS）與短半徑（1 × NPS）中心線半徑。結果僅供放樣參考，下料前務必實測核對。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "管外径与壁厚为 ASME B36.10M、B36.19M 的公称值。弯头扣减长度采用标准长半径（1.5 × NPS）与短半径（1 × NPS）中心线半径。结果仅供放样参考，下料前务必实测核对。"
+            "value": "管外径与壁厚为 ASME B36.10M 的碳钢公称值。弯头扣减长度采用标准长半径（1.5 × NPS）与短半径（1 × NPS）中心线半径。结果仅供放样参考，下料前务必实测核对。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "管の外径と肉厚は ASME B36.10M・B36.19M の呼び値です。エルボの取り代は標準のロング（1.5 × NPS）とショート（1 × NPS）の中心半径で計算しています。結果はけがきの補助です。切断前に必ず実測してください。"
+            "value": "管の外径と肉厚は ASME B36.10M の炭素鋼の呼び値です。エルボの取り代は標準のロング（1.5 × NPS）とショート（1 × NPS）の中心半径で計算しています。結果はけがきの補助です。切断前に必ず実測してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "관 외경과 두께는 ASME B36.10M, B36.19M 공칭값입니다. 엘보 테이크아웃은 표준 롱(1.5 × NPS)·쇼트(1 × NPS) 중심 반경을 씁니다. 결과는 레이아웃 보조용이니 자르기 전에 꼭 실측하세요."
+            "value": "관 외경과 두께는 ASME B36.10M 탄소강 공칭값입니다. 엘보 테이크아웃은 표준 롱(1.5 × NPS)·쇼트(1 × NPS) 중심 반경을 씁니다. 결과는 레이아웃 보조용이니 자르기 전에 꼭 실측하세요."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rohraußendurchmesser und Wanddicken sind Nennwerte aus ASME B36.10M und B36.19M. Bogen-Abzugsmaße nutzen die Standard-Mittenradien (lang 1,5 × NPS, kurz 1 × NPS). Die Ergebnisse sind eine Anreißhilfe – vor dem Schneiden immer nachmessen."
+            "value": "Rohraußendurchmesser und Wanddicken sind Nennwerte für C-Stahl aus ASME B36.10M. Bogen-Abzugsmaße nutzen die Standard-Mittenradien (lang 1,5 × NPS, kurz 1 × NPS). Die Ergebnisse sind eine Anreißhilfe – vor dem Schneiden immer nachmessen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les diamètres extérieurs et épaisseurs sont les valeurs nominales ASME B36.10M et B36.19M. Les encombrements de coudes utilisent les rayons standard (grand rayon 1,5 × NPS, petit rayon 1 × NPS). Les résultats sont une aide au traçage — mesurez toujours avant de couper."
+            "value": "Les diamètres extérieurs et épaisseurs sont les valeurs nominales acier carbone ASME B36.10M. Les encombrements de coudes utilisent les rayons standard (grand rayon 1,5 × NPS, petit rayon 1 × NPS). Les résultats sont une aide au traçage — mesurez toujours avant de couper."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los diámetros exteriores y espesores son valores nominales de ASME B36.10M y B36.19M. Los descuentos de codo usan los radios estándar (largo 1,5 × NPS, corto 1 × NPS). Los resultados son una ayuda de trazo: mide siempre antes de cortar."
+            "value": "Los diámetros exteriores y espesores son valores nominales de acero al carbono de ASME B36.10M. Los descuentos de codo usan los radios estándar (largo 1,5 × NPS, corto 1 × NPS). Los resultados son una ayuda de trazo: mide siempre antes de cortar."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diâmetros externos e espessuras são valores nominais da ASME B36.10M e B36.19M. Os descontos de cotovelo usam os raios padrão (longo 1,5 × NPS, curto 1 × NPS). Os resultados são um auxílio de traçagem — meça sempre antes de cortar."
+            "value": "Diâmetros externos e espessuras são valores nominais de aço-carbono da ASME B36.10M. Os descontos de cotovelo usam os raios padrão (longo 1,5 × NPS, curto 1 × NPS). Os resultados são um auxílio de traçagem — meça sempre antes de cortar."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diametri esterni e spessori sono valori nominali ASME B36.10M e B36.19M. Gli ingombri delle curve usano i raggi standard (lungo 1,5 × NPS, corto 1 × NPS). I risultati sono un aiuto al tracciamento: misura sempre prima di tagliare."
+            "value": "Diametri esterni e spessori sono valori nominali per acciaio al carbonio ASME B36.10M. Gli ingombri delle curve usano i raggi standard (lungo 1,5 × NPS, corto 1 × NPS). I risultati sono un aiuto al tracciamento: misura sempre prima di tagliare."
           }
         }
       }
@@ -5629,6 +5949,134 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stampa dime per ogni diametro"
+          }
+        }
+      }
+    },
+    "Prints on %lld sheets — overlap them on the ◆ lines": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prints on %lld sheets — overlap them on the ◆ lines"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列印 %lld 張紙 — 依 ◆ 線重疊拼接"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打印 %lld 张纸 — 按 ◆ 线重叠拼接"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 枚に印刷 — ◆ 線で重ねて貼り合わせ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld장에 인쇄 — ◆ 선을 맞춰 겹치세요"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Druckt auf %lld Blätter – an den ◆-Linien überlappen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’imprime sur %lld feuilles — superposez-les sur les traits ◆"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se imprime en %lld hojas: superponlas en las líneas ◆"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imprime em %lld folhas — sobreponha nas linhas ◆"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si stampa su %lld fogli — sovrapponili sulle linee ◆"
+          }
+        }
+      }
+    },
+    "Prints on 1 sheet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prints on 1 sheet"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列印 1 張紙"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打印 1 张纸"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 枚に印刷"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1장에 인쇄"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Druckt auf 1 Blatt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’imprime sur 1 feuille"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se imprime en 1 hoja"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imprime em 1 folha"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si stampa su 1 foglio"
           }
         }
       }
@@ -7229,6 +7677,134 @@
           "stringUnit": {
             "state": "translated",
             "value": "Invia un feedback"
+          }
+        }
+      }
+    },
+    "Set-in (through the hole)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set-in (through the hole)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "插入式（穿進開孔）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "插入式（穿进开孔）"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットイン（穴に差し込む）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세트인 (구멍에 삽입)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingesetzt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pénétrant (dans le trou)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insertado (en el agujero)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserido (no furo)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserito (nel foro)"
+          }
+        }
+      }
+    },
+    "Set-on (sits on the header)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set-on (sits on the header)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "騎座式（坐在主管上）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "骑座式（坐在主管上）"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットオン（本管に載せる）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세트온 (본관 위에 얹음)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgesetzt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posé (sur le collecteur)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Montado (sobre el cabezal)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobreposto (sobre o tubo)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appoggiato (sul collettore)"
           }
         }
       }
@@ -9917,6 +10493,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Il tuo acquisto è in attesa di approvazione. Pro si sblocca appena approvato."
+          }
+        }
+      }
+    },
+    "space": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "space"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空格"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空格"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スペース"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공백"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "espace"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "espacio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "espaço"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "spazio"
           }
         }
       }

@@ -20,6 +20,12 @@ struct PipeSize: Identifiable, Hashable {
     var longRadius: Double { npsValue == 0.5 ? 1.5 : 1.5 * npsValue }
     var shortRadius: Double { npsValue }
     var threeR: Double { 3 * npsValue }
+    /// ASME B16.9 butt-weld elbows exist from 1/2" (long radius), 1" (short radius) and 3/4" (3R).
+    var hasLongRadius: Bool { npsValue >= 0.5 }
+    var hasShortRadius: Bool { npsValue >= 1 }
+    var hasThreeR: Bool { npsValue >= 0.75 }
+    /// Standard wall, used for set-on branch templates.
+    var standardID: Double { od - 2 * (walls[.std] ?? 0) }
 
     /// Steel weight per foot, lb, for a wall (density 0.2836 lb/in³).
     func weightPerFoot(wall: Double) -> Double { .pi * (od - wall) * wall * 12 * 0.2836 }
@@ -82,6 +88,6 @@ enum PipeData {
     static let threadMakeup: [String: Double] = [
         "1/8": 0.25, "1/4": 0.375, "3/8": 0.375, "1/2": 0.5, "3/4": 0.5625, "1": 0.6875,
         "1-1/4": 0.6875, "1-1/2": 0.6875, "2": 0.75, "2-1/2": 0.9375, "3": 1.0, "3-1/2": 1.0625,
-        "4": 1.0625, "5": 1.1875, "6": 1.1875, "8": 1.3125, "10": 1.5, "12": 1.625,
+        "4": 1.125, "5": 1.25, "6": 1.3125, "8": 1.4375, "10": 1.625, "12": 1.75,
     ]
 }

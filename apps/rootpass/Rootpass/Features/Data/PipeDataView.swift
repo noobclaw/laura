@@ -30,7 +30,7 @@ struct PipeDataView: View {
                         Text("NPS"); Spacer(); Text("OD"); Text("Wall").frame(width: 64, alignment: .trailing)
                     }
                 } footer: {
-                    Text("Nominal steel pipe dimensions (ASME B36.10M / B36.19M). For reference — check the mill certificate.")
+                    Text("Nominal carbon-steel pipe dimensions (ASME B36.10M). For reference — check the mill certificate.")
                 }
             }
             .scrollContentBackground(.hidden)
@@ -80,11 +80,13 @@ struct PipeDetailView: View {
                     }
                     line("Circumference", .pi * size.od)
                 }
-                Section("Butt-weld elbows (center to end)") {
-                    line("90° long radius", size.longRadius)
-                    line("45° long radius", OffsetMath.elbowTakeout(radius: size.longRadius, angle: 45) ?? 0)
-                    line("90° short radius", size.shortRadius)
-                    line("90° 3R", size.threeR)
+                if size.hasLongRadius {
+                    Section("Butt-weld elbows (center to end)") {
+                        line("90° long radius", size.longRadius)
+                        line("45° long radius", OffsetMath.elbowTakeout(radius: size.longRadius, angle: 45) ?? 0)
+                        if size.hasShortRadius { line("90° short radius", size.shortRadius) }
+                        if size.hasThreeR { line("90° 3R", size.threeR) }
+                    }
                 }
                 if let m = PipeData.threadMakeup[size.nps] {
                     Section("Threaded (NPT)") { line("Thread make-up", m) }

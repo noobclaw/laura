@@ -164,7 +164,6 @@ struct OffsetTool: View {
                 }
             }
         }
-        .onChange(of: offset) { model.noteCalculation() }
         .sheet(item: $shareItem) { ShareSheet(item: $0) }
     }
 }
@@ -219,7 +218,6 @@ struct RollingTool: View {
                 }
             }
         }
-        .onChange(of: rise) { model.noteCalculation() }
         .sheet(item: $shareItem) { ShareSheet(item: $0) }
     }
 }
@@ -258,7 +256,6 @@ struct ParallelTool: View {
                 }
             }
         }
-        .onChange(of: spacing) { model.noteCalculation() }
     }
 }
 
@@ -273,6 +270,7 @@ struct ElbowTool: View {
 
     var size: PipeSize { PipeData.size(sizeNPS) ?? PipeData.size("4")! }
     var radius: Double { [size.longRadius, size.shortRadius, size.threeR][radiusKind] }
+    var elbowExists: Bool { [size.hasLongRadius, size.hasShortRadius, size.hasThreeR][radiusKind] }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.s3) {
@@ -287,6 +285,10 @@ struct ElbowTool: View {
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("elbow-radius")
                     AnglePicker(title: "Cut the 90° elbow to", angle: $angle, options: [11.25, 22.5, 30, 45, 60, 90], id: "elbow-angle")
+                    if !elbowExists {
+                        Label("Butt-weld elbows of this radius aren’t made in this size (ASME B16.9).", systemImage: "info.circle")
+                            .font(.footnote).foregroundStyle(Theme.warn)
+                    }
                 }
             }
             Plate {
@@ -307,7 +309,6 @@ struct ElbowTool: View {
                 onMakeTemplate(TemplateRequest(kind: .miter, angle: angle, branch: sizeNPS, header: sizeNPS))
             }
         }
-        .onChange(of: angle) { model.noteCalculation() }
     }
 }
 
@@ -351,7 +352,6 @@ struct CutLengthTool: View {
                 }
             }
         }
-        .onChange(of: c2c) { model.noteCalculation() }
     }
 }
 

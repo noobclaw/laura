@@ -29,14 +29,27 @@ struct LengthField: View {
                     if let v = Length.parse(new), v >= 0 { value = v }
                 }
                 .onSubmit { focused = false }
-            Text(Length.parse(text) == nil && !text.isEmpty
-                 ? String(localized: "Type like 8' 6 3/8\" or 250mm", bundle: .l10n)
-                 : model.format(value))
+                .onChange(of: value) { _, v in
+                    // Keep the text in step when the value changes from elsewhere (Settings, "Make template").
+                    if !focused, Length.parse(text) != v { text = LengthField.text(for: v) }
+                }
+            Text(invalid ? String(localized: "Type like 8' 6 3/8\" or 250mm", bundle: .l10n) : model.format(value))
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(Length.parse(text) == nil && !text.isEmpty ? Theme.warn : Theme.sub)
+                .foregroundStyle(invalid ? Theme.warn : Theme.sub)
                 .accessibilityIdentifier(id + "-parsed")
         }
-        .onAppear { if text.isEmpty { text = Length.format(value, denominator: 64, showFeet: false).replacingOccurrences(of: "\"", with: "") } }
+        .onAppear { if text.isEmpty { text = LengthField.text(for: value) } }
+    }
+
+    /// Negative or unreadable input is flagged instead of silently keeping the old value.
+    private var invalid: Bool {
+        guard !text.isEmpty else { return false }
+        guard let v = Length.parse(text) else { return true }
+        return v < 0
+    }
+
+    static func text(for v: Double) -> String {
+        Length.format(v, denominator: 64, showFeet: false).replacingOccurrences(of: "\"", with: "")
     }
 }
 
@@ -130,7 +143,7 @@ struct SizePicker: View {
                         if model.limits.canUse(size: s) { size = s } else { model.paywall = .pipeData }
                     } label: {
                         if model.limits.canUse(size: s) {
-                            Text(verbatim: "\(s.nps)\"  ·  OD \(String(format: "%.3f", s.od))\"")
+                            Text(verbatim: "\(s.nps)\"  ·  \(String(localized: "OD", bundle: .l10n)) \(String(format: "%.3f", s.od))\"")
                         } else {
                             Label { Text(verbatim: "\(s.nps)\"  ·  Pro") } icon: { Image(systemName: "lock") }
                         }
@@ -139,7 +152,7 @@ struct SizePicker: View {
             } label: {
                 HStack {
                     Text(verbatim: "\(size.nps)\"").font(Theme.number(20)).foregroundStyle(Theme.ink)
-                    Text(verbatim: "OD \(String(format: "%.3f", size.od))\"").font(.caption.monospacedDigit()).foregroundStyle(Theme.sub)
+                    Text(verbatim: "\(String(localized: "OD", bundle: .l10n)) \(String(format: "%.3f", size.od))\"").font(.caption.monospacedDigit()).foregroundStyle(Theme.sub)
                     Spacer()
                     Image(systemName: "chevron.up.chevron.down").foregroundStyle(Theme.sub)
                 }

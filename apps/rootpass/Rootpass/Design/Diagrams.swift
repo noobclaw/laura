@@ -155,8 +155,8 @@ struct TemplatePreview: View {
             }
             var path = Path()
             for (i, pt) in curve.points.enumerated() {
-                // y measured down from the top edge: the cut line, tallest point at the top edge
-                let p = CGPoint(x: ox + pt.x * s, y: oy + CGFloat(curve.height - Double(pt.y)) * s)
+                // Same convention as the printout: pipe end at the top, scrap above the line.
+                let p = CGPoint(x: ox + pt.x * s, y: oy + pt.y * s)
                 if i == 0 { path.move(to: p) } else { path.addLine(to: p) }
             }
             ctx.stroke(path, with: .color(Theme.accent), style: StrokeStyle(lineWidth: 2.5, lineJoin: .round))

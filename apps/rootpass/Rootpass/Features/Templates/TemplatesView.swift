@@ -33,6 +33,7 @@ struct TemplatesView: View {
     @AppStorage("rootpass.tpl.angle") private var angle: Double = 90
     @AppStorage("rootpass.tpl.miterAngle") private var miterAngle: Double = 90
     @AppStorage("rootpass.tpl.joints") private var joints: Int = 1
+    @AppStorage("rootpass.tpl.setOn") private var setOn: Bool = true
 
     @State private var shareItem: ShareItem?
     @State private var pdfURL: URL?
@@ -44,14 +45,17 @@ struct TemplatesView: View {
 
     var curve: TemplateCurve? {
         switch kind {
-        case .cope, .lateral: return TemplateGeometry.branch(branchOD: branch.od, headerOD: header.od, angle: angle)
+        case .cope, .lateral:
+            // Set-on: the branch's inside wall sits on the header's outside; set-in: the branch OD goes through the hole.
+            return TemplateGeometry.branch(branchOD: branch.od, headerOD: header.od, angle: angle,
+                                           cutRadius: setOn ? branch.standardID / 2 : nil)
         case .miter: return TemplateGeometry.miter(outsideDiameter: branch.od, deflection: miterAngle, joints: joints)
         case .saddle: return nil
         }
     }
 
     var hole: [CGPoint]? {
-        kind == .saddle ? TemplateGeometry.saddleHole(branchOD: branch.od, headerOD: header.od, angle: angle) : nil
+        kind == .saddle ? TemplateGeometry.saddleHole(branchOD: setOn ? branch.standardID : branch.od, headerOD: header.od, angle: angle) : nil
     }
 
     var body: some View {
@@ -81,6 +85,12 @@ struct TemplatesView: View {
                                     SizePicker(title: "Header", size: bind($headerNPS), id: "tpl-header")
                                 }
                                 AnglePicker(title: "Angle between pipes", angle: $angle, options: kind == .lateral ? [30, 45, 60] : [45, 60, 90], id: "tpl-angle")
+                                Picker("Branch fit", selection: $setOn) {
+                                    Text("Set-on (sits on the header)").tag(true)
+                                    Text("Set-in (through the hole)").tag(false)
+                                }
+                                .pickerStyle(.segmented)
+                                .accessibilityIdentifier("tpl-fit")
                                 if branch.od > header.od + 1e-9 {
                                     Label("The branch can’t be larger than the header.", systemImage: "exclamationmark.triangle")
                                         .font(.footnote).foregroundStyle(Theme.warn)
@@ -121,6 +131,14 @@ struct TemplatesView: View {
                         HStack(spacing: Theme.s2) {
                             SecondaryButton(title: "Save PDF", systemImage: "doc.richtext", id: "tpl-pdf") { exportPDF() }
                             SecondaryButton(title: "Share", systemImage: "square.and.arrow.up", id: "tpl-share") { shareCard() }
+                        }
+                        if let drawing {
+                            let pages = TemplateRenderer.pageCount(drawing)
+                            Text(pages == 1 ? String(localized: "Prints on 1 sheet", bundle: .l10n)
+                                            : String(format: String(localized: "Prints on %lld sheets — overlap them on the ◆ lines", bundle: .l10n), pages))
+                                .font(.caption.weight(.semibold)).foregroundStyle(pages > 12 ? Theme.warn : Theme.sub)
+                                .frame(maxWidth: .infinity)
+                                .accessibilityIdentifier("tpl-pages")
                         }
                         if !model.store.isPro {
                             Text("Free: print 2\"–4\" pipe. Pro unlocks every size and PDF export.")
@@ -172,13 +190,15 @@ struct TemplatesView: View {
 
     var details: [String] {
         if kind == .miter {
-            return ["\(branch.nps)\" OD \(String(format: "%.3f", branch.od))\"",
+            return ["\(branch.nps)\" \(String(localized: "OD", bundle: .l10n)) \(String(format: "%.3f", branch.od))\"",
                     String(localized: "Total turn", bundle: .l10n) + " " + AnglePicker.label(miterAngle),
                     String(localized: "Welds in the turn", bundle: .l10n) + " \(joints)"]
         }
-        return [String(localized: "Branch", bundle: .l10n) + " \(branch.nps)\" (OD \(String(format: "%.3f", branch.od))\")",
-                String(localized: "Header", bundle: .l10n) + " \(header.nps)\" (OD \(String(format: "%.3f", header.od))\")",
-                AnglePicker.label(angle)]
+        let od = String(localized: "OD", bundle: .l10n)
+        return [String(localized: "Branch", bundle: .l10n) + " \(branch.nps)\" (\(od) \(String(format: "%.3f", branch.od))\")",
+                String(localized: "Header", bundle: .l10n) + " \(header.nps)\" (\(od) \(String(format: "%.3f", header.od))\")",
+                AnglePicker.label(angle),
+                setOn ? String(localized: "Set-on (sits on the header)", bundle: .l10n) : String(localized: "Set-in (through the hole)", bundle: .l10n)]
     }
 
     var drawing: TemplateDrawing? {

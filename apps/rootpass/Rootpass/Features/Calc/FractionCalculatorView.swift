@@ -148,7 +148,7 @@ struct FractionCalculatorView: View {
             default: calc.key(k)
             }
         } label: {
-            Text(verbatim: k == "␣" ? "space" : k)
+            Text(verbatim: k == "␣" ? String(localized: "space", bundle: .l10n) : k)
                 .font(k == "␣" ? .footnote.weight(.semibold) : Theme.number(24))
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .foregroundStyle(isOp ? Theme.onAccent : Theme.ink)

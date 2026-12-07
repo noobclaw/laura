@@ -70,7 +70,7 @@ struct SettingsView: View {
                     Text("Rootpass collects no data and works fully offline.")
                 }
                 Section("About the data") {
-                    Text("Pipe outside diameters and wall thicknesses are nominal values from ASME B36.10M and B36.19M. Elbow take-outs use the standard long-radius (1.5 × NPS) and short-radius (1 × NPS) centerline radii. Results are a layout aid — always measure and verify before cutting.")
+                    Text("Pipe outside diameters and wall thicknesses are nominal carbon-steel values from ASME B36.10M. Elbow take-outs use the standard long-radius (1.5 × NPS) and short-radius (1 × NPS) centerline radii. Results are a layout aid — always measure and verify before cutting.")
                         .font(.footnote).foregroundStyle(Theme.sub)
                     LabeledContent("Version") { Text(verbatim: AppInfo.version).monospacedDigit() }
                 }
