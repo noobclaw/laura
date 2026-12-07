@@ -86,11 +86,13 @@ struct TemplatesView: View {
                                 }
                                 AnglePicker(title: "Angle between pipes", angle: $angle, options: kind == .lateral ? [30, 45, 60] : [45, 60, 90], id: "tpl-angle")
                                 Picker("Branch fit", selection: $setOn) {
-                                    Text("Set-on (sits on the header)").tag(true)
-                                    Text("Set-in (through the hole)").tag(false)
+                                    Text("Set-on").tag(true)
+                                    Text("Set-in").tag(false)
                                 }
                                 .pickerStyle(.segmented)
                                 .accessibilityIdentifier("tpl-fit")
+                                Text(setOn ? "Set-on (sits on the header)" : "Set-in (through the hole)")
+                                    .font(.caption).foregroundStyle(Theme.sub)
                                 if branch.od > header.od + 1e-9 {
                                     Label("The branch can’t be larger than the header.", systemImage: "exclamationmark.triangle")
                                         .font(.footnote).foregroundStyle(Theme.warn)

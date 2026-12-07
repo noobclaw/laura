@@ -111,4 +111,6 @@ T = {
 "Set-in (through the hole)": ["插入式（穿進開孔）", "插入式（穿进开孔）", "セットイン（穴に差し込む）", "세트인 (구멍에 삽입)", "Eingesetzt", "Pénétrant (dans le trou)", "Insertado (en el agujero)", "Inserido (no furo)", "Inserito (nel foro)"],
 "space": ["空格", "空格", "スペース", "공백", "Leer", "espace", "espacio", "espaço", "spazio"],
 "Butt-weld elbows of this radius aren’t made in this size (ASME B16.9).": ["這個管徑沒有此半徑的對焊彎頭（ASME B16.9）。", "这个管径没有此半径的对焊弯头（ASME B16.9）。", "このサイズではこの半径の突合せ溶接エルボはありません（ASME B16.9）。", "이 규격에는 해당 반경의 맞대기 용접 엘보가 없습니다 (ASME B16.9).", "In dieser Größe gibt es keinen Vorschweißbogen mit diesem Radius (ASME B16.9).", "Ce rayon de coude à souder n’existe pas dans cette taille (ASME B16.9).", "No se fabrican codos para soldar de este radio en este diámetro (ASME B16.9).", "Não há cotovelos de solda com este raio nesta bitola (ASME B16.9).", "Curve a saldare con questo raggio non esistono in questa misura (ASME B16.9)."],
+"Set-on": ["騎座式", "骑座式", "セットオン", "세트온", "Aufgesetzt", "Posé", "Montado", "Sobreposto", "Appoggiato"],
+"Set-in": ["插入式", "插入式", "セットイン", "세트인", "Eingesetzt", "Pénétrant", "Insertado", "Inserido", "Inserito"],
 }
