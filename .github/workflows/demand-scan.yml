@@ -1,0 +1,37 @@
+name: Demand scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: discover = Reddit + autocomplete; market = App Store top 20 + reviews
+        type: choice
+        options: [discover, market, reviews]
+        default: discover
+      keywords:
+        description: "market: keywords separated by |; reviews: App Store ids separated by |"
+        required: false
+      country:
+        description: "market only: App Store country"
+        default: us
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan
+        env:
+          OUT: ${{ runner.temp }}/out
+        run: python3 scripts/demand/scan.py "${{ inputs.mode }}" "${{ inputs.keywords }}" "${{ inputs.country }}"
+      - name: Publish to the demand branch
+        run: |
+          cd "$RUNNER_TEMP/out"
+          git init -q && git checkout -q -b "demand-${{ inputs.mode }}"
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          echo "${{ inputs.mode }} ${{ inputs.keywords }} ${{ inputs.country }} $(date -u +%FT%TZ)" > run.txt
+          git add -A && git commit -qm "demand scan ${{ inputs.mode }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "demand-${{ inputs.mode }}"

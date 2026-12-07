@@ -1,10 +1,12 @@
 import { resolvePose } from '../src/poses.js';
 import {frameFor,viewTransform} from '../src/view.js';
-export async function loadPictures(payload) {
+export async function loadPictures(payload, onProgress) {
   const paths = new Set([...Object.values(payload.scene.sprites), payload.scene.background,...(payload.scene.decorations??[]).map(x=>x.path)]);
+  let done = 0;
   return new Map(await Promise.all([...paths].map(src => new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => resolve([src, image]);
+    // decode() now, so the first frame of the round does not stall decoding dozens of pictures.
+    image.onload = () => Promise.resolve(image.decode?.()).catch(() => {}).then(() => { onProgress?.(++done, paths.size); resolve([src, image]); });
     image.onerror = () => reject(new Error('Image unavailable'));
     image.src = src;
   }))));

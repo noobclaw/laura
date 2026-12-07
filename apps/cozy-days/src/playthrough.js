@@ -227,6 +227,14 @@ export class Playthrough {
   adStatus(placement) {
     return this.#context.journal.adStatus(this.#today(), placement);
   }
+  adPackStatus(productId) {
+    return { ...this.#context.journal.adPackStatus(productId), left: this.#context.journal.adStatus(this.#today(), 'shop').left };
+  }
+  adPackStep(productId, watchId) {
+    const product = SHOP_PRODUCTS.find(item => item.id === productId);
+    if (!product) return Promise.resolve('invalid');
+    return this.#change(context => context.journal.grantAdPackStep(this.#today(), product.id, product.contents, Boolean(product.once), watchId));
+  }
   adReward(placement, kind, watchId) {
     return this.#change(context => context.journal.grantAdReward(this.#today(), placement, kind, watchId));
   }

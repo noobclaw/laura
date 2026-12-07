@@ -25,7 +25,10 @@ cmd = esb + [os.path.join(T, 'src', 'main.js'), '--bundle', '--format=iife', '--
 r = subprocess.run(cmd, cwd=D, capture_output=True, text=True)
 if r.returncode: print(r.stderr); sys.exit(1)
 rt = 'const I18N = ' + json.dumps(I18N, ensure_ascii=False, separators=(',', ':')) + ';\n' + open(os.path.join(D, 'tools', 'i18n_runtime.js'), encoding='utf-8').read()
-legacy = rt + '\n' + '\n'.join(open(os.path.join(T, f), encoding='utf-8').read() for f in LEGACY) + '\ntranslateDom();\n'
+_src = '\n'.join(open(os.path.join(T, f), encoding='utf-8').read() for f in LEGACY)
+import re as _re
+_tabs = sorted(set(_re.findall(r'(?m)^(?:const|let|var) ([A-Za-z_$][\w$]*) = [\[{]', _src)))  # v2.38: data tables re-translated on an in-run language switch
+legacy = rt + '\nconst __I18N_TABLES = ' + json.dumps(_tabs) + ';\n' + _src + '\ntranslateDom();\n'
 bundle = open(os.path.join(D, 'build', 'bundle.js'), encoding='utf-8').read()
 shell = open(os.path.join(D, 'src', 'shell.html'), encoding='utf-8').read()
 with open(os.path.join(D, 'src', 'spin-mower-logo.svg'), 'rb') as logo:

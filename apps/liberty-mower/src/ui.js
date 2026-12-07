@@ -99,14 +99,14 @@ function renderGarage() {
   { const gc = $('#gCard'); if (gc) gc.textContent = cardN(); } show('#dDot', dailyState().can); show('#btnPack', !!IAPP[PID + 'starter'] && !STORE.starter); if (IAPP[PID + 'starter']) $('#packP').textContent = IAPP[PID + 'starter']; if (homeView < 0 || homeView >= HERO.length || homeHid !== hero().id) homeView = HERO.indexOf(hero()); if (heroOpen(homeView) && HERO[homeView].id !== hero().id && G.state === 'title') { STORE.heroId = HERO[homeView].id; saveStore(); } homeHid = hero().id; { const hs = heroStats(homeView); $('#gPow').textContent = heroPower(homeView); $('#gHp').textContent = hs.hp; $('#gDmg').textContent = hs.dmg; $('#gAr').textContent = hs.armor; }
   $('#parts').innerHTML = PART_N.map((n, i) => `<div class="pt" style="${m.pq[i] >= 0 ? '--q:' + QUAL_C[m.pq[i]] : ''}"><span>${n}</span><b>${m.parts[i] ? '+' + m.parts[i] : '—'}</b></div>`).join('');
   { const H = HERO[homeView], open = heroOpen(homeView), pid = PID + 'hero.' + H.id, lockN = HERO.filter((h, i) => !heroOpen(i)).length;
-    $('#homeHero').src = PORTRAIT[H.id]; $('#homeHeroN').innerHTML = H.n + (open ? ` <small class="hlvt">Lv ${1 + mowRaw('h_' + H.id)}</small>` : ''); $('#hcard').classList.toggle('locked', !open); $('#homeLock').innerHTML = LOCK_SVG;
+    $('#homeHero').src = PORTRAIT[H.id]; $('#homeHeroN').innerHTML = H.n + (open ? ` <small class="hlvt">Lv ${1 + mowRaw('h_' + H.id)}</small><small class="hcap">${ICON.disc || ''}${'刀片上限'} <b>${bladeCapOf(1 + mowRaw('h_' + H.id))}</b>${mowRaw('h_' + H.id) < 29 ? ` · ${'升級英雄 +15'}` : ''}</small>` : ''); $('#hcard').classList.toggle('locked', !open); $('#homeLock').innerHTML = LOCK_SVG;
     $('#homeTag').innerHTML = open ? H.d.split('。')[0] : `還沒解鎖 · <b>${H.price}</b> 金幣${H.stage ? `，或單局打過第 <b>${H.stage}</b> 關免費解鎖` : ''}`;
     $('#homeDots').innerHTML = HERO.map((h, i) => `<i class="${i === homeView ? 'on' : ''}${heroOpen(i) ? '' : ' lk'}"></i>`).join('');
-    const R = STORE.run; show('#btnStart', open); show('#btnNew', open && !!R); show('#homeBuy', !open); show('#homePay', !open && !!IAPP[pid]); show('#homePayAll', !open && lockN >= 2 && !!IAPP[PID + 'hero.all']);
+    const R = STORE.run; show('#btnStart', open); show('#btnNew', false); show('#homeBuy', !open); show('#homePay', !open && !!IAPP[pid]); show('#homePayAll', !open && lockN >= 2 && !!IAPP[PID + 'hero.all']);
     if (!open) { const no = (STORE.coins || 0) < H.price; $('#homeBuy').innerHTML = `<span>${ICON.coin}${H.price} 解鎖</span><small>${no ? `還差 ${H.price - (STORE.coins || 0)} 金幣` : `你有 ${STORE.coins || 0} 金幣`}</small>`; $('#homeBuy').classList.toggle('blue', no); $('#homeBuy').classList.toggle('cta', !no); if (IAPP[pid]) { $('#homePay').innerHTML = `<span>直接解鎖 ${IAPP[pid]}</span><small>馬上可以出戰</small>`; $('#homePay').dataset.p = pid; } if (IAPP[PID + 'hero.all']) { $('#homePayAll').innerHTML = `<span>三個英雄 ${IAPP[PID + 'hero.all']}</span><small>寶寶、厄爾爺爺、聖誕老人</small>`; $('#homePayAll').dataset.p = PID + 'hero.all'; } } }
   $('#gCoin').textContent = STORE.coins || 0; { const n = QUEST.filter(Q => qs(Q.k).n >= questNeed(Q)).length; $('#qDot').textContent = n; show('#qDot', n > 0); } { const bo = STORE.boost || {}, on = SHOP.filter(i => i.boost && bo[i.boost]).map(i => i.n); $('#gBoost').textContent = on.length ? '下一局：' + on.join('、') : ''; }
-  { const ss = $('#startSub'), R = STORE.run, sp = $('#btnStart span'); if (ss) ss.textContent = R ? `第 ${R.seg + 1} 關 · LV ${R.lv} · 倍率 ×${R.mult}` : '第 1 關 · ' + STAGE[0].n; if (sp) sp.textContent = R ? '繼續上一局' : '開始割草'; }
-  $('#btnParts').disabled = m.opens <= 0; $('#pDot').textContent = m.opens; show('#pDot', m.opens > 0);
+  { const ss = $('#startSub'), n = saveList().length, sp = $('#btnStart span'); if (ss) ss.textContent = n ? `${n} ${'個存檔'}` : '第 1 關 · ' + STAGE[0].n; if (sp) sp.textContent = n ? '繼續 / 新的一局' : '開始割草'; }
+  show('#btnParts', false); /* v2.38：拿掉零件箱（已裝上的零件加成保留） */
 }
 let heroView = -1, heroSeg = 0, homeView = -1, homeHid = '';
 const LOCK_SVG = '<svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5" fill="#fff"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="12" cy="15.5" r="1.8" fill="#34429c"/></svg>';
@@ -128,13 +128,13 @@ function renderHeroes() {
   const sel = `<div class="hsel">${HERO.map((x, i) => `<button class="${i === heroView ? 'on' : ''}${heroOpen(i) ? '' : ' lock'}" data-i="${i}" style="background-image:url(${PORTRAIT[x.id]})" aria-label="${x.n}"></button>`).join('')}</div>`;
   const hk = 'h_' + h.id, hl = mowRaw(hk), hmx = hl >= mowMax(hk), nx = hmx ? HS : heroStats(heroView, 1, hk), need = upNeed(hk);
   const hbtn = !open ? `<button class="ubtn" id="heroUse"><span>${ICON.coin}${h.price} 解鎖</span><small>${h.stage ? `或單局打過第 ${h.stage} 關免費（最佳 ${STORE.best || 0} 關）` : `你有 ${STORE.coins || 0} 金幣`}</small></button>${IAPP[PID + 'hero.' + h.id] ? `<button class="ubtn bk" id="heroPay" data-p="${PID}hero.${h.id}">直接解鎖 ${IAPP[PID + 'hero.' + h.id]}</button>` : ''}`
-    : hmx ? `<button class="ubtn mx" disabled>英雄等級已滿 Lv 30</button>` : `<button class="ubtn${upOk(hk) ? '' : ' no'}" id="heroLvUp" data-k="${hk}"><span>升級　經驗書 ${need.xbooks} 本</span><small>生命 ${HS.hp}→${nx.hp} · 傷害 ${HS.dmg}→${nx.dmg} · 技能 +4%</small></button>`;
+    : hmx ? `<button class="ubtn mx" disabled>英雄等級已滿 Lv 30</button>` : `<button class="ubtn${upOk(hk) ? '' : ' no'}" id="heroLvUp" data-k="${hk}"><span>升級　經驗書 ${need.xbooks} 本</span><small>生命 ${HS.hp}→${nx.hp} · 傷害 ${HS.dmg}→${nx.dmg} · ${'刀片上限'} ${bladeCapOf(hl + 1)}→${bladeCapOf(hl + 2)} · 技能 +4%</small></button>`;
   const use = open && heroView !== cur ? `<button class="ubtn use" id="heroSet">出戰這個英雄</button>` : '';
-  const card = `<div class="hcd"><img src="${PORTRAIT[h.id]}" alt=""><h3>${h.n}</h3><div class="pw">戰力 ${heroPower(heroView)}${heroView === cur ? ' · 出戰中' : ''}</div><div class="lvr"><span>Lv ${hl + 1}</span><small>/ 30</small></div><div class="pb"><i style="width:${(hl + 1) / 30 * 100}%"></i></div><div class="nx">生命 ${HS.hp} · 傷害 ${HS.dmg}<br>${h.d.split('。')[0]}</div>${hbtn}${use}</div>`;
+  const card = `<div class="hcd"><img src="${PORTRAIT[h.id]}" alt=""><h3>${h.n}</h3><div class="pw">戰力 ${heroPower(heroView)}${heroView === cur ? ' · 出戰中' : ''}</div><div class="lvr"><span>Lv ${hl + 1}</span><small>/ 30</small></div><div class="pb"><i style="width:${(hl + 1) / 30 * 100}%"></i></div><div class="nx">生命 ${HS.hp} · 傷害 ${HS.dmg} · ${'刀片上限'} ${bladeCapOf(hl + 1)}<br>${h.d.split('。')[0]}</div>${hbtn}${use}</div>`;
   const cols = ['#ffd84a', '#7dff9a', '#ff5a6a', '#7ec8ff'];
-  const tiles = SK_ORDER.map(i => { const I = skInfo(h, i), k = skKey(i, h), l = mowRaw(k), mx = l >= SK_MAX, n = upNeed(k), br = 1 + Math.floor(l / 10), nb = Math.min(30, (Math.floor((l + 1) / 5) + 1) * 5), cd = +skCdOf(i, h).toFixed(1), band = ((l + 1) % 5) / 5 * 100;
+  const tiles = SK_ORDER.map(i => { const I = skInfo(h, i), k = skKey(i, h), l = mowRaw(k), mx = l >= SK_MAX, n = upNeed(k), br = 1 + skBrk(l), nb = Math.min(30, (Math.floor((l + 1) / 5) + 1) * 5), cd = +skCdOf(i, h).toFixed(1), band = ((l + 1) % 5) / 5 * 100;
     const btn = !open ? '' : mx ? `<button class="ubtn mx" disabled>已滿 Lv 30</button>` : n.books ? `<button class="ubtn bk${upOk(k) ? '' : ' no'}" data-k="${k}" data-n="${I.n}"><span>突破 Lv ${l + 2}　技能書 ${n.books}</span><small>${ICON.coin}${n.coins}</small></button>` : `<button class="ubtn${upOk(k) ? '' : ' no'}" data-k="${k}" data-n="${I.n}"><span>${ICON.coin}${n.coins}</span><small>Lv ${l + 1} → ${l + 2}</small></button>`;
-    return `<div class="skt${I.ult ? ' ult' : ''}"><button class="skh" data-d="${I.n}：${I.d.replace(/"/g, '')}（冷卻 ${cd} 秒）"><i style="background:${cols[i]}33;color:${cols[i]}">${I.n.slice(0, 1)}</i>${I.n}${I.ult ? '<u>大招</u>' : ''}<em>Lv ${l + 1}</em></button><div class="pb"><i style="width:${mx ? 100 : band}%;background:${cols[i]}"></i></div><div class="skd">傷害 +${l * 8}% · 冷卻 ${cd} 秒 · 破盾 <b>${br}</b> 片／下${mx ? '' : `<br>◆ Lv ${nb} 突破`}</div>${btn}</div>`; }).join('');
+    return `<div class="skt${I.ult ? ' ult' : ''}"><button class="skh" data-d="${I.n}：${I.d.replace(/"/g, '')}（冷卻 ${cd} 秒）"><i style="background:${cols[i]}33;color:${cols[i]}">${I.n.slice(0, 1)}</i>${I.n}${I.ult ? '<u>大招</u>' : ''}<em>Lv ${l + 1}</em></button><div class="pb"><i style="width:${mx ? 100 : band}%;background:${cols[i]}"></i></div><div class="skd">傷害 +${Math.round((skXOf(l) - 1) * 100)}% · 冷卻 ${cd} 秒 · 破盾 <b>${br}</b> 片／下${mx ? '' : `<br>◆ Lv ${nb} 突破`}</div>${btn}</div>`; }).join('');
   $('#heroList').innerHTML = bk + sel + `<div class="ug">${card}<div class="skg">${tiles}</div></div>`;
   $('#heroList').querySelectorAll('.hsel button').forEach(b => b.onclick = () => { heroView = +b.dataset.i; AU.S.streak(0); $('#heroMsg').textContent = ''; renderHeroes(); });
   $('#heroList').querySelectorAll('.skh').forEach(b => b.onclick = () => { $('#heroMsg').textContent = b.dataset.d; });
@@ -156,9 +156,10 @@ function renderCars() {
   $('#mowList').querySelectorAll('.ubtn[data-k]').forEach(b => b.onclick = () => { const ok = mowBuy(b.dataset.k); ok ? AU.S.level() : AU.S.hurt(); $('#heroMsg').textContent = ok ? '升級了' : `金幣不夠，還差 ${mowCost(b.dataset.k) - (STORE.coins || 0)}`; renderHeroes(); });
 }
 function renderBlade() {
-  const f = mowRaw('forge'), mx = f >= mowMax('forge'), n = upNeed('forge'), t0 = Math.min(BLADE_TIER.length - 1, Math.floor(f / 3)), T = BLADE_TIER[t0];
+  const f = mowRaw('forge'), mx = f >= mowMax('forge'), n = upNeed('forge'), hl = 1 + mowRaw('h_' + hero().id), t0 = Math.max(Math.min(BT_FREE, tierOfLv(hl)), btOwned()), T = BLADE_TIER[t0], nt = t0 + 1, np = BT_PRICE[nt], nfree = nt <= BT_FREE;
   const row = (k, nm, eff) => { const l = mowRaw(k), m = l >= mowMax(k), c = mowCost(k); return `<div class="blc"><h4>${nm}<em style="color:#7ee3ff">Lv ${l}/${mowMax(k)}</em></h4><div class="skd">${eff}</div>${m ? '<button class="ubtn mx" disabled>已滿級</button>' : `<button class="ubtn${upOk(k) ? '' : ' no'}" data-k="${k}"><span>${ICON.coin}${c}</span></button>`}</div>`; };
-  $('#bladeList').innerHTML = `<div class="blc"><h4>刀片鍛造<em style="color:${T[2]}">Lv ${f}/18</em></h4><div class="tiers">${BLADE_TIER.map((x, i) => `<i class="${i <= t0 ? 'on' : ''}" style="${i <= t0 ? `background:${x[2]};color:${x[2]}` : ''}"></i>`).join('')}</div><div class="skd">開局刀型：<b>${T[0]}</b>${t0 < BLADE_TIER.length - 1 ? ` · 再鍛 ${3 - f % 3} 級升到「${BLADE_TIER[t0 + 1][0]}」` : ''}<br>每級刀片傷害 +6%（現在 +${f * 6}%）· 每 3 級開局刀型升一階 · 每 6 級刀型上限 +1 階<br>局內過關時還能再鍛造一次（只在那一局有效）</div>${mx ? '<button class="ubtn mx" disabled>已鍛到最高</button>' : `<button class="ubtn${upOk('forge') ? '' : ' no'}" data-k="forge"><span>鍛造　${ICON.coin}${n.coins}</span><small>刀片傷害 +${f * 6}% → +${(f + 1) * 6}%</small></button>`}</div>` + row('edge', '磨刀石', '刀片傷害 +10%／級') + row('rack', '刀架', '開局多帶 6 片刀／級');
+  $('#bladeList').innerHTML = `<div class="blc"><h4>刀片鍛造<em style="color:${T[2]}">Lv ${f}/18</em></h4><div class="tiers">${BLADE_TIER.map((x, i) => `<i class="${i <= t0 ? 'on' : ''}" style="${i <= t0 ? `background:${x[2]};color:${x[2]}` : ''}"></i>`).join('')}</div><div class="skd">${'現在的刀'}：<b>${T[0]}</b>${nt < BLADE_TIER.length ? `<br>${'下一階'}：<b style="color:${BLADE_TIER[nt][2]}">${BLADE_TIER[nt][0]}</b> · ${nfree ? `${'英雄升到'} Lv ${nt * 4 + 1} ${'免費換'}，${'或花金幣提早換'}` : `${'只能用金幣升級'}`}` : ''}<br>${'鍛造'}：${'每級刀片傷害 +6%'}（+${f * 6}%）</div>${nt < BLADE_TIER.length ? `<button class="ubtn bk${(STORE.coins || 0) >= np ? '' : ' no'}" data-bt="1"><span>${'升到'} ${BLADE_TIER[nt][0]}　${ICON.coin}${np.toLocaleString('en-US')}</span><small>${'金幣不夠可以到商店買金幣'}</small></button>` : '<button class="ubtn mx" disabled>MAX</button>'}<div class="skd"></div>${mx ? '<button class="ubtn mx" disabled>已鍛到最高</button>' : `<button class="ubtn${upOk('forge') ? '' : ' no'}" data-k="forge"><span>鍛造　${ICON.coin}${n.coins}</span><small>刀片傷害 +${f * 6}% → +${(f + 1) * 6}%</small></button>`}</div>` + row('edge', '磨刀石', '刀片傷害 +10%／級') + row('rack', '刀架', '開局多帶 6 片刀／級');
+  $('#bladeList').querySelectorAll('.ubtn[data-bt]').forEach(b => b.onclick = () => { const ok = btBuyNext(); ok ? AU.S.evolve() : AU.S.hurt(); $('#heroMsg').textContent = ok ? '升級了' : '金幣不夠，可以到商店的「金幣」頁買'; renderHeroes(); });
   $('#bladeList').querySelectorAll('.ubtn[data-k]').forEach(b => b.onclick = () => { const ok = mowBuy(b.dataset.k); ok ? AU.S.level() : AU.S.hurt(); $('#heroMsg').textContent = ok ? '升級了' : `金幣不夠，還差 ${mowCost(b.dataset.k) - (STORE.coins || 0)}`; renderHeroes(); });
 }
 $('#heroSeg').querySelectorAll('button').forEach((b, i) => b.onclick = () => { AU.S.streak(0); setSeg(i); });
@@ -168,7 +169,9 @@ $('#btnUp').onclick = () => openHero(QUEST.some(Q => qs(Q.k).n >= questNeed(Q)) 
 $('#btnSet').onclick = () => { refreshSet(); show('#setSheet', true); }; $('#btnPSet').onclick = () => { refreshSet(); show('#setSheet', true); }; $('#setClose').onclick = () => show('#setSheet', false);
 $('#btnDaily').onclick = () => openDaily(); $('#dailyClose').onclick = () => { show('#dailySheet', false); refreshTitle(); }; $('#dailyGet').onclick = () => { const R = dailyClaim(); if (R) { AU.S.chest(); $('#dailyMsg').textContent = '拿到 ' + rewardText(R); } renderDaily(); renderGarage(); };
 $('#btnPack').onclick = () => { AU.init(); shopRun = false; setShTab(0); renderShop(); show('#shopov', true); };
-function renderLang() { $('#langRow').innerHTML = LANGS.map(([k, n]) => `<button class="chip${LANG === k ? ' on' : ''}" data-l="${k}">${n}</button>`).join(''); $('#langRow').querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.l === LANG) return; setLang(b.dataset.l); if (G.state === 'title') { location.reload(); return; } window.__langReload = true; renderLang(); toast('回到首頁就會換成新語言'); }); }
+function renderLang() { $('#langRow').innerHTML = LANGS.map(([k, n]) => `<button class="chip${LANG === k ? ' on' : ''}" data-l="${k}">${n}</button>`).join(''); $('#langRow').querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.l === LANG) return; setLang(b.dataset.l); if (G.state === 'title') { location.reload(); return; } relang(); }); }
+// v2.38：局內換語言立即整個介面換掉：靜態文字從原文重翻、所有快取的 HUD 文字作廢重畫、開著的面板重新產生
+function relang() { translateDom(); uiHero = null; uiTeam = ''; uiItems = ''; uiVsH = ''; lastHud = ''; uiGoal = ''; uiSkLv = ''; hudCoin = -1; uiCov = -1; uiStage = 0; uiSay = 0; uiPerk = 0; slotsDirty = true; renderLang(); try { if (!$('#shopov').classList.contains('hidden')) renderShop(); } catch (e) { } try { if (!$('#rshopov').classList.contains('hidden')) renderPause(); } catch (e) { } try { if (!$('#heroov').classList.contains('hidden')) renderHeroes(); } catch (e) { } try { hud(); } catch (e) { } translateDom(); }
 renderLang(); show('#optRate', !!NAT); $('#optRate').onclick = () => nat('rate');
 $('#optHow').onclick = () => { show('#setSheet', false); show('#howSheet', true); }; $('#howClose').onclick = () => show('#howSheet', false);
 
@@ -182,7 +185,7 @@ let trainHero = null;
 // 過關第三步「整備」：三個入口（技能訓練、刀片鍛造、商店），各開一個小視窗；不想弄就直接出發
 function pathPrep() { if (pathSel < 0) return; $('#pathSteps').querySelectorAll('i')[1].textContent = `2 ${PATH[pathSel].n}路線 ✓`; $('#prepCoin').textContent = STORE.coins || 0;
   $('#hubTrainI').style.backgroundImage = `url(${PORTRAIT[V2.hero.id]})`; $('#hubForgeI').innerHTML = ICON.disc || ''; $('#hubShopI').innerHTML = ICON.leg || '';
-  $('#hubTrainS').innerHTML = skHalf() ? '<em>第一次升級半價</em>' : bookN() ? `有 ${bookN()} 本技能書` : '花金幣升技能等級'; $('#hubForgeS').textContent = W.knife ? `${BLADE_TIER[baseTier()][0]} ${baseTier() + 1}/7 階 · ${bladeTotal()} 片刀` : '還沒有刀片';
+  $('#hubTrainS').innerHTML = skHalf() ? '<em>第一次升級半價</em>' : bookN() ? `有 ${bookN()} 本技能書` : '花金幣升技能等級'; $('#hubForgeS').textContent = W.knife ? `${BLADE_TIER[baseTier()][0]} ${baseTier() + 1}/${BLADE_TIER.length} 階 · ${bladeTotal()} 片刀` : '還沒有刀片';
   if (!$('#trainSheet').classList.contains('hidden')) renderTrain(); if (!$('#forgeSheet').classList.contains('hidden')) renderForge(); }
 function costBtn(c, attr, half) { const no = (STORE.coins || 0) < c; return no ? `<button class="tb no" ${attr}>還差 ${c - (STORE.coins || 0)} 金幣</button>` : `<button class="tb" ${attr}><span>${ICON.coin}${c}${half ? `<s>${c * 2}</s>` : ''}</span></button>`; }
 function renderTrain() { const T = (V2.team || []).map(t => t.H); if (!trainHero || !T.includes(trainHero)) trainHero = V2.hero; const h = trainHero, bk = bookN(), half = skHalf(), CL = ['k1', 'k2', 'k3', 'k5'];
@@ -197,17 +200,17 @@ function renderTrain() { const T = (V2.team || []).map(t => t.H); if (!trainHero
   $('#trainList').querySelectorAll('button.tb').forEach(b => b.onclick = () => { const k = b.dataset.k, nd = upNeed(k), ok = skBuy(k); if (!ok) toast((STORE.coins || 0) < nd.coins ? `金幣不夠，還差 ${nd.coins - (STORE.coins || 0)}` : `技能書不夠，突破要 ${nd.books} 本`); ok ? AU.S.level() : AU.S.hurt(); if (ok) toast(`「${b.dataset.n}」升到 Lv ${mowRaw(k) + 1}，威力 +${mowRaw(k) * 8}%`); pathPrep(); });
   $('#trainPay').querySelectorAll('.pay').forEach(b => b.onclick = () => iapBuy(b.dataset.p)); }
 function renderForge() { const t = bladeTier(), tp = V2.temper % 3, fc = forgeCost(), rc = refillCost();
-  const bt = baseTier(); $('#forgeInfo').innerHTML = `${ICON.coin}<b>${STORE.coins || 0}</b>${W.knife ? `${BLADE_TIER[bt][0]} ${bt + 1}/7 階 · 進度 ${tp}/3 · 刀片傷害 +${V2.temper * 10}% · ${bladeTotal()} 片刀` : ''}`;
+  const bt = baseTier(); $('#forgeInfo').innerHTML = `${ICON.coin}<b>${STORE.coins || 0}</b>${W.knife ? `${BLADE_TIER[bt][0]} ${bt + 1}/${BLADE_TIER.length} 階 · 進度 ${tp}/3 · 刀片傷害 +${V2.temper * 10}% · ${bladeTotal()} 片刀` : ''}`;
   const rows = [];
-  if (W.knife) { rows.push(`<div class="trow k5"><b>鍛造</b><p><strong>刀階進度 +1 格</strong>刀片傷害 +10%，滿 3 格升一階${tierCap() <= baseTier() ? `（本關最高 ${tierCap() + 1} 階）` : ''} · 每關 1 次</p>${forgeOk() ? costBtn(fc, 'data-a="forge"') : `<span class="tb max">${V2.forgeAt === V2.seg ? '本關已鍛造' : '已鍛到頂'}</span>`}</div>`);
+  if (W.knife) { rows.push(`<div class="trow k5"><b>鍛造</b><p><strong>刀片傷害 +10%</strong>每關 1 次</p>${forgeOk() ? costBtn(fc, 'data-a="forge"') : `<span class="tb max">${V2.forgeAt === V2.seg ? '本關已鍛造' : '已鍛到頂'}</span>`}</div>`);
     rows.push(`<div class="trow k2"><b>補刀</b><p><strong>+12 片刀</strong>現在 ${bladeTotal()} 片 · 每關 1 次</p>${refillOk() ? costBtn(rc, 'data-a="refill"') : '<span class="tb max">本關已補刀</span>'}</div>`); }
   for (const [k, n, d] of [['edge', '磨刀石', '刀片傷害 +10%'], ['rack', '刀架', '開場多帶 6 片刀']]) { const l = mowRaw(k), mx = l >= mowMax(k); rows.push(`<div class="trow"><b>${n}</b><p><strong>Lv ${l}${mx ? '' : ' → ' + (l + 1)}</strong>${d} · 永久</p>${mx ? '<span class="tb max">滿級</span>' : costBtn(mowCost(k), `data-a="mow" data-k="${k}"`)}</div>`); }
   $('#forgeList').innerHTML = rows.join('');
-  $('#forgeList').querySelectorAll('button.tb').forEach(b => b.onclick = () => { const a = b.dataset.a, ok = a === 'forge' ? forge() : a === 'refill' ? refill() : mowBuy(b.dataset.k); ok ? AU.S.level() : AU.S.hurt(); if (ok) { if (a === 'mow') rebase(); slotsDirty = true; toast(a === 'forge' ? `鍛造完成：刀片傷害 +${V2.temper * 10}%，現在 ${BLADE_TIER[baseTier()][0]} ${baseTier() + 1}/7 階` : a === 'refill' ? `補了 12 片刀，現在 ${bladeTotal()} 片` : '升級了'); } pathPrep(); }); }
+  $('#forgeList').querySelectorAll('button.tb').forEach(b => b.onclick = () => { const a = b.dataset.a, ok = a === 'forge' ? forge() : a === 'refill' ? refill() : mowBuy(b.dataset.k); ok ? AU.S.level() : AU.S.hurt(); if (ok) { if (a === 'mow') rebase(); slotsDirty = true; toast(a === 'forge' ? `鍛造完成：刀片傷害 +${V2.temper * 10}%，現在 ${BLADE_TIER[baseTier()][0]} ${baseTier() + 1}/${BLADE_TIER.length} 階` : a === 'refill' ? `補了 12 片刀，現在 ${bladeTotal()} 片` : '升級了'); } pathPrep(); }); }
 $('#hubTrain').onclick = () => { AU.S.streak(0); renderTrain(); show('#trainSheet', true); }; $('#trainClose').onclick = () => show('#trainSheet', false);
 $('#hubForge').onclick = () => { AU.S.streak(0); renderForge(); show('#forgeSheet', true); }; $('#forgeClose').onclick = () => show('#forgeSheet', false);
 function openPathNext() { const nb = bossOf(stageNo()), ty = BTY[nb.ty || 0], T = V2.team || [], j = T.findIndex(t => HVS[t.H.id] === (nb.ty || 0) && !t.dead), li = HERO.findIndex((h, i) => HVS[h.id] === (nb.ty || 0) && !heroOpen(i)), lp = li >= 0 ? PID + 'hero.' + HERO[li].id : '';
-  const need = stagePower(V2.seg || 0), mine = myPower(), low = mine < need; $('#pathNext').innerHTML = `下一關首領「${bossName(stageNo())}」是<b>${ty.n}</b>，帶 <b>${bossTotal(V2.seg)}</b> 片刀（你現在 ${bladeTotal()} 片）<br>${ty.d}<br><span class="pwline ${low ? 'warn' : 'ok'}">推薦戰力 <b>${need}</b> · 你的戰力 <b>${mine}</b>${low ? '　戰力不足，下一步記得升級技能、鍛造刀片' : ''}</span>` + (j >= 0 ? `<br>隊伍裡的「${T[j].H.n}」剋制牠（傷害 +30%）${j === V2.cur ? '' : '，可以換他上場'}` : li >= 0 && IAPP[lp] && T.length < TEAM_MAX ? `<br>「${HERO[li].n}」剋制牠（傷害 +30%）<button class="chip pay" id="pathHeroPay" data-p="${lp}">解鎖並馬上加入隊伍　${IAPP[lp]}</button>` : '');
+  const need = stagePower(V2.seg || 0), mine = myPower(), low = mine < need; $('#pathNext').innerHTML = `下一關首領「${bossName(stageNo())}」是<b>${ty.n}</b>，帶 <b>${bossTotal(V2.seg)}</b> 片刀（你現在 ${bladeTotal()} 片）<br>${'刀的系別'}：<b style="color:${BFAM[bossOf(stageNo()).fam || 0].c}">${BFAM[bossOf(stageNo()).fam || 0].n}</b> · ${'克制牠的是'} <b style="color:${BFAM[((bossOf(stageNo()).fam || 0) + 4) % 5].c}">${BFAM[((bossOf(stageNo()).fam || 0) + 4) % 5].n}</b>${'：打首領時地上會出現這一系的附魔道具'}<br>${ty.d}<br><span class="pwline ${low ? 'warn' : 'ok'}">推薦戰力 <b>${need}</b> · 你的戰力 <b>${mine}</b>${low ? '　戰力不足，下一步記得升級技能、鍛造刀片' : ''}</span>` + (j >= 0 ? `<br>隊伍裡的「${T[j].H.n}」剋制牠（傷害 +30%）${j === V2.cur ? '' : '，可以換他上場'}` : li >= 0 && IAPP[lp] && T.length < TEAM_MAX ? `<br>「${HERO[li].n}」剋制牠（傷害 +30%）<button class="chip pay" id="pathHeroPay" data-p="${lp}">解鎖並馬上加入隊伍　${IAPP[lp]}</button>` : '');
   const hb = $('#pathHeroPay'); if (hb) hb.onclick = () => iapBuy(hb.dataset.p); }
 function openPath() { if (V2.revAsk) { V2.revAsk = false; setTimeout(() => nat('review'), 1800); } /* 過關成就時刻：叫系統評分（在殼裡才有，網頁版沒有） */ const nb = bossOf(stageNo()); pathSel = -1; trainHero = null; $('#pathSteps').querySelectorAll('i')[1].textContent = '2 選路線'; $('#pathov .say').textContent = `第 ${V2.seg} 關 過關！` + (V2.chapCoin ? `第 ${V2.chapN} 章完成` : ''); pathStep(0); pathCount();
   openPathNext();
@@ -230,9 +233,13 @@ function renderShop() {
   { const cur = carId(), own = STORE.cars || [], CP = (typeof CARPIC !== 'undefined' && CARPIC) || {}; /* v2.37：商店「車型」頁：警車、校車、消防車…（只換外觀） */
     $('#shCars').innerHTML = `<div class="cars">${CARS.map(c => { const o = c.id === 'mower' || own.includes(c.id); return `<button class="car${cur === c.id ? ' on' : ''}${o ? '' : ' lk'}" data-c="${c.id}">${CP[c.id] ? `<img src="${CP[c.id]}" alt="">` : ''}<span>${c.n}</span><small>${cur === c.id ? '使用中' : o ? '點一下換上' : `${c.price} 金幣`}</small></button>`; }).join('')}</div>`;
     $('#shCars').querySelectorAll('.car').forEach(b => b.onclick = () => { const id = b.dataset.c, C0 = CARS.find(x => x.id === id), had = id === 'mower' || (STORE.cars || []).includes(id), ok = carBuy(id); ok ? (had ? AU.S.level() : AU.S.evolve()) : AU.S.hurt(); $('#shMsg').textContent = ok ? `換上「${C0.n}」` : `金幣不夠，還差 ${C0.price - (STORE.coins || 0)}`; renderShop(); try { renderGarage(); } catch (e) { } }); }
+  { const sb = $('#shBlade'), t0 = Math.min(BT_MAX, permTier()), T = BLADE_TIER[t0], nt = t0 + 1, N = BLADE_TIER[nt]; /* v2.38：商店放一張「升級寶刀」卡，點了直接去升級頁的刀片鍛造（局內商店不顯示） */
+    if (sb) { show('#shBlade', !shopRun); sb.innerHTML = `<button class="shi" id="shBladeGo" style="border-color:${(N || T)[2]}">${ICON.disc || ''}<div><b>${'升級寶刀'}</b><p>${'現在的刀'}：<b style="color:${T[2]}">${T[0]}</b>${N ? ` → ${'下一階'}：<b style="color:${N[2]}">${N[0]}</b>` : ` · ${'已經是最強的刀'}`}</p></div><span>${N ? ICON.coin + BT_PRICE[nt] : 'MAX'}</span></button>`;
+      $('#shBladeGo').onclick = () => { show('#shopov', false); openHero(1); }; } }
   if (shopRun && P) { $('#shCoin').textContent = P.coins; $('#shItemsT').textContent = '用這一局撿到的金幣買，馬上生效'; show('#shListT', false); show('#shList', false);
-    $('#shItems').innerHTML = MENU.map((it, i) => `<button class="shi${P.coins < it.price ? ' no' : ''}" data-i="${i}">${ICON[it.ic] || ''}<div><b>${it.n}</b><p>${it.d}</p></div><span>${ICON.coin}${it.price}</span></button>`).join('');
-    $('#shItems').querySelectorAll('.shi').forEach(b => b.onclick = () => { const ok = menuBuy(+b.dataset.i); ok ? AU.S.chest() : AU.S.hurt(); slotsDirty = true; hudCoin = -1; renderShop(); }); }
+    const dd = teamDead(), rvRow = dd.length ? `<button class="shi rvt${cardN() > 0 && reviveLeft() > 0 ? '' : ' no'}" data-rv="1">${ICON.heart || ''}<div><b>${'救回倒下的隊友'}</b><p>${dd.map(x => x.H.n).join('、')} · ${'用 1 張復活卡，回到半血'}</p></div><span>${'復活卡'} ${cardN()}</span></button>` : '';
+    $('#shItems').innerHTML = rvRow + MENU.map((it, i) => `<button class="shi${P.coins < it.price ? ' no' : ''}" data-i="${i}">${ICON[it.ic] || ''}<div><b>${it.n}</b><p>${it.d}</p></div><span>${ICON.coin}${it.price}</span></button>`).join('');
+    $('#shItems').querySelectorAll('.shi').forEach(b => b.onclick = () => { if (b.dataset.rv) { const ok = reviveTeammate(); ok ? AU.S.level() : AU.S.hurt(); $('#shMsg').textContent = ok ? '隊友回來了' : (cardN() <= 0 ? '復活卡用完了，可以在「特惠」買' : '這一局的復活次數用完了'); uiTeam = ''; renderShop(); return; } const ok = menuBuy(+b.dataset.i); ok ? AU.S.chest() : AU.S.hurt(); slotsDirty = true; hudCoin = -1; renderShop(); }); }
   else { $('#shItemsT').textContent = '道具（放進物品格，局內點一下就用）'; show('#shListT', true); show('#shList', true); }
   $('#shPaint').querySelectorAll('.shp').forEach(b => b.onclick = () => { const ok = paintBuy(+b.dataset.p); ok ? AU.S.level() : AU.S.hurt(); renderShop(); $('#shMsg').textContent = ok ? `換上「${PAINT[+b.dataset.p][0]}」` : `金幣不夠，還差 ${PAINT[+b.dataset.p][2] - (STORE.coins || 0)}`; });
 }
@@ -266,15 +273,23 @@ $('#optSnd').onclick = () => { AU.on = !AU.on; refreshSet(); if (AU.on) AU.S.cli
 $('#optMus').onclick = () => { AU.mus = !AU.mus; refreshSet(); };
 $('#optFx').onclick = () => { STORE.fx = STORE.fx === 'lite' ? 'full' : 'lite'; saveStore(); doResize(); refreshSet(); };
 $('#optQ').onclick = () => { STORE.q = STORE.q === 'eco' ? 'std' : STORE.q === 'std' ? 'hd' : 'eco'; saveStore(); doResize(); refreshSet(); };
-$('#btnStart').onclick = () => startRun(!!STORE.run);
-$('#btnNew').onclick = () => { runClear(); startRun(false); };
-$('#btnSaveQuit').onclick = () => { show('#pause', false); toast(`已存檔：下次從第 ${(STORE.run ? STORE.run.seg : 0) + 1} 關開頭繼續`); toTitle(); };
+$('#btnStart').onclick = () => { AU.init(); if (saveList().length) openSaves(); else startRun(false); };
+$('#btnNew').onclick = () => startRun(false);
+function openSaves() { let ov = $('#saveov'); if (!ov) { ov = document.createElement('div'); ov.id = 'saveov'; ov.className = 'ov hidden'; document.body.appendChild(ov); }
+  const L = saveList(), d = ms => { try { const x = new Date(ms); return (x.getMonth() + 1) + '/' + x.getDate() + ' ' + String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); } catch (e) { return ''; } };
+  ov.innerHTML = `<div class="svbox"><div class="svh"><b>${'選擇存檔'}</b><button class="svx" aria-label="close">✕</button></div><div class="svl">${L.map(R => { const H = HERO.find(h => h.id === R.hero) || HERO[0]; return `<div class="svi"><img src="${PORTRAIT[H.id]}" alt=""><div class="svt"><b>${H.n}</b><small>${'第'} ${R.seg + 1} ${'關'} · ${'擊殺'} ${R.kills || 0} · ${d(R.when)}</small></div><button class="svgo" data-id="${R.id}">${'讀取'}</button><button class="svdel" data-id="${R.id}" aria-label="delete">🗑</button></div>`; }).join('')}</div><button class="big gold svnew">${'新的一局'}<small>${'存檔會留著'}${L.length >= SAVE_MAX ? ' · ' + '存檔滿了，最舊的會被取代' : ''}</small></button></div>`;
+  ov.querySelector('.svx').onclick = () => show('#saveov', false);
+  ov.querySelectorAll('.svgo').forEach(b => b.onclick = () => { if (saveUse(+b.dataset.id || b.dataset.id)) { show('#saveov', false); startRun(true); } });
+  ov.querySelectorAll('.svdel').forEach(b => b.onclick = () => { saveDelete(+b.dataset.id || b.dataset.id); AU.S.hurt(); if (saveList().length) openSaves(); else { show('#saveov', false); refreshTitle(); } });
+  ov.querySelector('.svnew').onclick = () => { show('#saveov', false); startRun(false); };
+  translateDom(); show('#saveov', true); }
+$('#btnSaveQuit').onclick = () => { show('#pause', false); try { bankRunCoins(); runSave(); } catch (e) { } toast(`${'已存檔'}：${'下次從第'} ${(STORE.run ? STORE.run.seg : 0) + 1} ${'關開頭繼續'}${V2.bankedNow ? ` · +${V2.bankedNow} ${'金幣'}` : ''}`); V2.bankedNow = 0; toTitle(); };
 $('#btnAgain').onclick = () => startRun();
 $('#btnMenu').onclick = () => toTitle();
 function toTitle() { if (window.__langReload) { location.reload(); return; } G.state = 'title'; ['#items', '#team', '#setSheet', '#blink', '#sk2', '#sk3', '#sk4', '#rshopov', '#guideov', '#trainSheet', '#forgeSheet', '#shopBtn', '#hud', '#horn', '#sos', '#heroov', '#flee', '#bosswarn', '#bossbar', '#shopov', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov', '#pathov'].forEach(s => show(s, false)); show('#title', true); hideStreak(); refreshTitle(); AU.music(false); }
 function hideStreak() { const se = $('#streak'); if (se) { se.style.opacity = 0; } uiSt = 0; }
 function startRun(resume) {
-  AU.init(); AU.music(true); if (resume && STORE.run) STORE.heroId = STORE.run.hero; else runClear(); V2.runSaved = false;
+  AU.init(); AU.music(true); if (resume && STORE.run) STORE.heroId = STORE.run.hero; else runDetach(); V2.runSaved = false;
   ['#title', '#retreatov', '#result', '#pause', '#levelup', '#boxov', '#reviveov'].forEach(s => show(s, false)); show('#hud', true); show('#horn', true); show('#blink', true); show('#shopBtn', true); show('#sk2', true); show('#sk3', true); show('#sk4', true); show('#items', true); show('#team', true); uiItems = ''; uiTeam = ''; uiDown = 0; uiGift = 0; uiBook = 0; uiSkLv = ''; uiGoal = ''; uiCard = 0; uiTier = 0; uiCov = -1; uiTemper = 0; uiBT = -1; uiPN = 0; uiWarn = false; uiBoss = false; uiBK = 0; uiUlt = 0; uiSosN = 0; uiPerk = 0; uiStage = 0; uiShopHint = false; uiLoot = 0; uiSay = 0; uiSU = 0; show('#flee', false); show('#bosswarn', false); show('#bossbar', false);
   $('#covS2').style.left = '50%'; $('#covS3').style.left = '99%';
   resetVisual();
@@ -284,7 +299,7 @@ function startRun(resume) {
   const t = [1, 1, 1, 1, 1, 1], o = t.length;
   for (let n = 0; n < o; n++) { const i = r100(400, 500), a = n * (360 / o) * r100(80, 120) * .01 * Math.PI / 180; dropItem(P.x + i * Math.cos(a), P.y + i * Math.sin(a), t[n]); }
 }
-function pauseGame() { if (G.state !== 'play') return; G.state = 'pause'; show('#btnSaveQuit', !!STORE.run && (V2.seg || 0) >= 1); show('#pause', true); AU.music(false); }
+function pauseGame() { if (G.state !== 'play') return; G.state = 'pause'; show('#btnSaveQuit', true); show('#btnQuit', false); show('#pause', true); AU.music(false); }
 function resumeGame() { if (G.state !== 'pause') return; G.state = 'play'; rshopFromPlay = false; show('#pause', false); show('#rshopov', false); show('#shopov', false); shopRun = false; show('#guideov', false); AU.music(true); }
 // 局內商店、指南各自一個畫面；暫停只留選單
 let rshopFromPlay = false;
@@ -300,7 +315,7 @@ function renderPause() {
   $('#pMenu').innerHTML = MENU.map((it, i) => `<button class="shi${P.coins < it.price ? ' no' : ''}" data-i="${i}">${ICON[it.ic] || ''}<div><b>${it.n}</b><p>${it.d}</p></div><span>${ICON.coin}${it.price}</span></button>`).join('');
   $('#pMenu').querySelectorAll('.shi').forEach(b => b.onclick = () => { const ok = menuBuy(+b.dataset.i); ok ? AU.S.chest() : AU.S.hurt(); slotsDirty = true; hudCoin = -1; renderPause(); });
   { iapEnsure(); let pp = $('#pPay'); if (!pp) { pp = document.createElement('div'); pp.id = 'pPay'; pp.style.marginBottom = '10px'; $('#pMenu').parentNode.insertBefore(pp, $('#pMenu').previousElementSibling && $('#pMenu').previousElementSibling.classList.contains('sect') ? $('#pMenu').previousElementSibling : $('#pMenu')); } pp.innerHTML = payBlock([PID + 'starter', PID + 'revive5', PID + 'xbooks5', PID + 'books3', PID + 'revive20', PID + 'xbooks20', PID + 'books10']); payWire(pp); } // v2.37：局內商店也有真金購買
-  $('#pGuide').innerHTML = `<h4>英雄：${V2.hero.n}（局內 LV ${P.lv}）</h4><p>${V2.hero.d}</p>` + V2.hero.perks.map(p => `<p class="${P.lv >= p[0] ? 'ok' : 'nx'}">${P.lv >= p[0] ? '✔' : '🔒'} ${p[0]} 級：${p[1]}</p>`).join('') + `<h4>刀片：${g.name}</h4><p>耐久：每片刀要被精英的刀砍中 <b>${g.dur}</b> 次才碎 · 外圈齒輪 <b>${g.gear}</b> 個</p>` + (g.ult ? `<p>大招「${g.ult[0]}」：${g.ult[1]}（命中時 ${Math.round(g.ult[2] * 100)}% 機率，冷卻 ${ULT_CD} 秒）</p>` : '') + `<p>磨刀：刀片每打倒 ${KILLS_PER_PICK} 株算撿到 1 把刀（現在 ${g.kills}/${KILLS_PER_PICK}）；精英倒下 25% 掉 1 把</p>` + (g.has.length ? `<p>已有能力：${g.has.join('；')}</p>` : '<p>還沒有特殊能力。</p>') + (g.next ? `<p class="nx">下一階「${g.next[0]}」：${g.next[3]}；耐久 ${g.nx.dur} 次、齒輪 ${g.nx.gear} 個、大招「${g.nx.ult[0]}」<br>怎麼升：${g.nextBy}</p>` : '<p class="nx">已經是最高階。</p>')
+  $('#pGuide').innerHTML = `<h4>英雄：${V2.hero.n}（LV ${curLv()}）</h4><p>${V2.hero.d}</p>` + V2.hero.perks.map(p => `<p class="${P.lv >= p[0] ? 'ok' : 'nx'}">${P.lv >= p[0] ? '✔' : '🔒'} ${p[0]} 級：${p[1]}</p>`).join('') + `<h4>刀片：${g.name}</h4><p>耐久：每片刀要被精英的刀砍中 <b>${g.dur}</b> 次才碎 · 外圈齒輪 <b>${g.gear}</b> 個</p>` + (g.ult ? `<p>大招「${g.ult[0]}」：${g.ult[1]}（命中時 ${Math.round(g.ult[2] * 100)}% 機率，冷卻 ${ULT_CD} 秒）</p>` : '') + `<p>磨刀：刀片每打倒 ${KILLS_PER_PICK} 株算撿到 1 把刀（現在 ${g.kills}/${KILLS_PER_PICK}）；精英倒下 25% 掉 1 把</p>` + (g.has.length ? `<p>已有能力：${g.has.join('；')}</p>` : '<p>還沒有特殊能力。</p>') + (g.next ? `<p class="nx">下一階「${g.next[0]}」：${g.next[3]}；耐久 ${g.nx.dur} 次、齒輪 ${g.nx.gear} 個、大招「${g.nx.ult[0]}」<br>怎麼升：${g.nextBy}</p>` : '<p class="nx">已經是最高階。</p>')
     + '<h4>武器進化（武器 5 級 + 配對被動 → 掉金色禮盒）</h4>' + g.evo.map(e => `<div class="ev${e.done ? ' done' : ''}"><b>${e.n}</b>${e.done ? ' ✔ 已進化' : ''}<br><span class="${e.hasW ? 'ok' : ''}">${e.w} ${e.hasW ? e.lv + '/5' : '未取得'}</span> ＋ <span class="${e.hasP ? 'ok' : ''}">${e.p}${e.hasP ? ' ✔' : ' 未取得'}</span><br><i>${e.d}</i></div>`).join('');
 }
 $('#pauseBtn').onclick = pauseGame;
@@ -312,7 +327,7 @@ $('#flee').addEventListener('pointerdown', e => { e.preventDefault(); e.stopProp
 let slotsDirty = true, uiBladeN = -1, uiGoal = '', uiSkLv = '', uiBook = 0;
 function renderSlots(el, full) {
   let h = ''; if (full) for (const id of P.weps) h += `<div class="slot w nm${P.evo.has(id) ? ' evo' : ''}">${ICON[OSK[id].ic]}<b>${P.evo.has(id) ? '★' : skillLv(id)}</b><u>${OSK[id].n}</u></div>`;
-  if (P.sk.has(201)) { h += `<div class="btier" style="--c:${BLADE_TIER[bladeTier()][2]}"><b class="bladeN">${bladeTotal()}</b>片刀 · ${BLADE_TIER[bladeTier()][0]} ${bladeTier() + 1}/7 階${bladeTier() < 6 ? ' ' + '▮'.repeat(V2.temper % 3) + '▯'.repeat(3 - V2.temper % 3) : ''}</div>`; }
+  if (P.sk.has(201)) { h += `<div class="btier" style="--c:${BLADE_TIER[bladeTier()][2]}"><b class="bladeN">${bladeTotal()}</b>片刀 · ${BLADE_TIER[bladeTier()][0]} ${bladeTier() + 1}/${BLADE_TIER.length} 階${bladeTier() < 6 ? ' ' + '▮'.repeat(V2.temper % 3) + '▯'.repeat(3 - V2.temper % 3) : ''}</div>`; }
   if (full) for (const id of P.pas) h += `<div class="slot nm">${ICON[OSK[id].ic]}<b>${skillLv(id)}</b><u>${OSK[id].n}</u></div>`; el.innerHTML = h;
 }
 let uiShopHint = false, uiTemp = 0, uiZero = false, uiHero = '', uiLoot = 0, uiBl = '', uiSlow = false; let lastHud = '', hudLv = 0, hudCoin = -1, uiCov = -1, uiSt = 0, uiTier = 0, hornReady = true, uiTemper = 0, uiBT = -1, uiPN = 0, uiWarn = false, uiBoss = false, uiBK = 0, uiSos = false, uiSosC = false, uiUlt = 0, uiSosN = 0, uiPerk = 0, uiStage = 0, uiSay = 0, uiSU = 0;
@@ -330,9 +345,9 @@ function vsHud() {
   const H = V2.hero; if (!H || !P) return;
   if (H.id !== uiVsH) { uiVsH = H.id; $('#vsImg').src = PORTRAIT[H.id]; $('#heroName').textContent = H.n; }
   $('#heroName').classList.toggle('sw', (V2.team || []).length > 1);
-  const lv = 'LV ' + heroLv(); if ($('#vsLv').textContent !== lv) $('#vsLv').textContent = lv;
-  $('#vsXp').style.transform = `scaleX(${clamp(P.exp / P.need, 0, 1)})`; $('#vsHp').style.transform = `scaleX(${clamp(P.hp / P.maxHp, 0, 1)})`;
-  const sh = String(bladeTotal()); if ($('#vsSh').textContent !== sh) $('#vsSh').textContent = sh; const bl = BLADE_TIER[bladeTier()][0]; if ($('#vsBl').textContent !== bl) $('#vsBl').textContent = bl;
+  const lv = 'LV ' + curLv(); if ($('#vsLv').textContent !== lv) { $('#vsLv').textContent = lv; } /* v2.38：頭像上的等級改顯示局內等級，和下面的經驗條一致；英雄永久等級看首頁 */
+  { const hl = heroLv(), cap = heroLvCap(); $('#vsXp').style.transform = `scaleX(${hl >= 30 ? 1 : clamp(heroXp() / hxNeed(hl), 0, 1)})`; $('#vsXp').style.background = hl >= cap && hl < 30 ? '#ffb347' : ''; } $('#vsHp').style.transform = `scaleX(${clamp(P.hp / P.maxHp, 0, 1)})`;
+  const sh = bladeTotal() + '/' + bladeCap() + (bladeFull() ? ' MAX' : ''); if ($('#vsSh').textContent !== sh) $('#vsSh').textContent = sh; const bl = BLADE_TIER[bladeTier()][0]; if ($('#vsBl').textContent !== bl) $('#vsBl').textContent = bl;
   const T = pickFoe(); uiFoe = T; $('#vs').classList.toggle('solo', !T); $('#vsFoe').classList.toggle('hidden', !T);
   if (T) { const cur = T.kn.length + (T.kres || 0); T.knMax = Math.max(T.knMax || 0, cur, T.sh0 || 0); const face = T.boss ? '首領' : T.mini ? '小首領' : T.capt ? '隊長' : '精英', nm = T.boss ? T.BD.n : T.mini ? miniOf().n : T.capt ? '帶刀隊長' : (T.et && T.et.n) || '精英', k = face + '|' + nm + '|' + foeLv(T) + '|' + cur + '|' + T.knMax;
     if (k !== uiFoeK) { uiFoeK = k; $('#fFace').textContent = face; $('#fFace').classList.toggle('boss', !!(T.boss || T.mini)); $('#fName').textContent = nm; $('#fLv').textContent = 'LV ' + foeLvOf(T); $('#fSh').innerHTML = cur > 0 ? `<small>${(EBLADE[T.kb] || {}).n || ''}</small><b>${cur}/${T.knMax}</b>${SHD}` : '<span class="brk">破防！</span>'; }
@@ -343,7 +358,7 @@ function vsHud() {
   if (!$('#heroDrop').classList.contains('hidden')) { if (G.state !== 'play') show('#heroDrop', false); else if (G.t - uiDropT > .5) { uiDropT = G.t; renderDrop(); } }
   if (!STICK.on && G.state === 'play' && stickEl.style.display !== 'block') stickIdle();
 }
-function hud() { vsHud();
+function hud() { vsHud(); if (V2.toastQ) { toast(V2.toastQ); V2.toastQ = null; }
   if (!P) return;
   const k = `${Math.floor(G.t)}|${P.coins}|${P.pellets}|${P.lv}|${Math.round(P.exp / P.need * 200)}`;
   if (k !== lastHud) {
@@ -351,7 +366,7 @@ function hud() { vsHud();
     $('#cStar').innerHTML = ICON.star + P.pellets; $('#cCoin').innerHTML = ICON.coin + P.coins;
     if (hudLv !== P.lv) { if (hudLv) animate('#lvl', { scale: [{ to: 1.6, duration: 140 }, { to: 1, duration: 520, ease: 'outElastic(1,.4)' }] }); hudLv = P.lv; }
     if (hudCoin !== P.coins) { if (hudCoin >= 0) animate('#cCoin', { scale: [{ to: 1.25, duration: 80 }, { to: 1, duration: 300, ease: 'outBack(2)' }] }); hudCoin = P.coins; }
-    $('#lvl').textContent = 'LV ' + P.lv; $('#xpFill').style.transform = `scaleX(${clamp(P.exp / P.need, 0, 1)})`;
+    $('#lvl').textContent = 'LV ' + curLv(); $('#xpFill').style.transform = `scaleX(${clamp(P.exp / P.need, 0, 1)})`;
   }
   if (slotsDirty) { slotsDirty = false; renderSlots($('#slots')); uiBladeN = -1; }
   { const bn = W.knife ? bladeTotal() : 0; if (bn !== uiBladeN) { uiBladeN = bn; const el = $('#slots').querySelector('.bladeN'); if (el) el.textContent = bn; }
@@ -368,13 +383,13 @@ function hud() { vsHud();
   if (cp !== uiCov) { uiCov = cp; $('#covFill').style.width = Math.min(100, cv / STAGE_COV * 100) + '%'; $('#covPct').textContent = Math.min(100, Math.round(cv / STAGE_COV * 100)) + '%'; const a = cv >= STAR_COV[0], b = cv >= STAR_COV[1]; if (a !== $('#covS2').classList.contains('on')) { $('#covS2').classList.toggle('on', a); if (a) { callout('小首領來了', 2, `「${miniOf().n}」· 看牠頭上的數字，刀比牠多再硬碰`); AU.S.warn(); } } if (b !== $('#covS3').classList.contains('on')) { $('#covS3').classList.toggle('on', b); if (b) { callout('首領現身', 4, `「${bossName(stageNo())}」· 看小地圖的金色菱形`); AU.S.warn(); } } }
   const hk = clamp(1 - P.hornCd / ((P.hornMax || HORN_CD) * skCdK(0)), 0, 1), hb = $('#horn'); hb.classList.toggle('cd', hk < 1); $('#hornRing').style.background = hk < 1 ? `conic-gradient(#ffe14d ${hk * 360}deg, rgba(0,0,0,.55) 0)` : 'none'; $('#hornRing').style.webkitMask = $('#hornRing').style.mask = 'radial-gradient(circle, transparent 62%, #000 64%)';
   if (hk >= 1 && !hornReady) { hornReady = true; animate(hb, { scale: [{ to: 1.25, duration: 140 }, { to: 1, duration: 420, ease: 'outElastic(1,.4)' }] }); } else if (hk < 1) hornReady = false;
-  const se = $('#streak'); if (V2.streak >= 5 && !/title|result|revive|path/.test(G.state)) { if (V2.streak !== uiSt) { if (uiSt < 5) animate(se, { opacity: 1, duration: 120 }); uiSt = V2.streak; $('#stN').textContent = V2.streak; se.style.transform = `scale(${1 + Math.min(.25, V2.streak / 1600)})`; animate('#stN', { scale: [{ to: 1.35, duration: 50 }, { to: 1, duration: 160, ease: 'outBack(3)' }] }); } $('#stBar').style.transform = `scaleX(${clamp(V2.streakT / 1, 0, 1)})`; } else if (uiSt >= 5) { uiSt = 0; animate(se, { opacity: 0, duration: 250 }); }
-  if (V2.temper !== uiTemper) { if (V2.temper > uiTemper && bladeTier() === uiBT) { callout(`刀階進度 ${V2.temper % 3 || 3}/3`, 1, '刀片傷害 +10%，滿 3 格升一階'); AU.S.level(); } uiTemper = V2.temper; slotsDirty = true; }
+  const se = $('#streak'); if (V2.streak >= 5 && !/title|result|revive|herodown|btpick|herolv|path/.test(G.state)) { if (V2.streak !== uiSt) { if (uiSt < 5) animate(se, { opacity: 1, duration: 120 }); uiSt = V2.streak; $('#stN').textContent = V2.streak; se.style.transform = `scale(${1 + Math.min(.25, V2.streak / 1600)})`; animate('#stN', { scale: [{ to: 1.35, duration: 50 }, { to: 1, duration: 160, ease: 'outBack(3)' }] }); } $('#stBar').style.transform = `scaleX(${clamp(V2.streakT / 1, 0, 1)})`; } else if (uiSt >= 5) { uiSt = 0; animate(se, { opacity: 0, duration: 250 }); }
+  if (V2.temper !== uiTemper) { if (V2.temper > uiTemper && bladeTier() === uiBT) { callout('刀片傷害 +10%', 1, '刀階跟英雄等級走：每 4 級換新刀'); AU.S.level(); } uiTemper = V2.temper; slotsDirty = true; }
   if (V2.pickN !== uiPN) { uiPN = V2.pickN; slotsDirty = true; }
   if (bladeTier() !== uiBT) { if (uiBT >= 0 && bladeTier() > uiBT) { const B = BLADE_TIER[bladeTier()], X = BLADE_X[bladeTier()]; callout(B[0] + '！', 5, `${B[3]} · 耐久 ${X.dur} · 齒輪 ${X.gear} · 大招「${X.ult[0]}」`); FXQ.push({ k: 'tierup' }); AU.S.evolve(); } uiBT = bladeTier(); slotsDirty = true; }
   { const low = P.hp / P.maxHp < .4 && G.state === 'play', can = P.coins >= MENU[0].price; if (low !== uiSos || can !== uiSosC) { uiSos = low; uiSosC = can; show('#sos', low); $('#sos').classList.toggle('no', !can); } if (low) { const t = can ? '150 金幣' : `還差 ${MENU[0].price - P.coins} 金幣`; if ($('#sosT').textContent !== t) $('#sosT').textContent = t; } }
   if ((V2.sosN || 0) !== uiSosN) { if (V2.sosN > uiSosN) { callout('快掛了！', 3, '按左下角買烤火雞，回 50% 生命'); AU.S.warn(); } uiSosN = V2.sosN || 0; }
-  if ((V2.perkN2 || 0) !== uiPerk) { if (V2.perkN2 > uiPerk) callout(V2.hero.n + ' 升級！', 4, V2.perkTxt); uiPerk = V2.perkN2 || 0; }
+  if ((V2.perkN2 || 0) !== uiPerk) { if (V2.perkN2 > uiPerk) callout(V2.hero.n + ' ' + '強化！', 4, V2.perkTxt); uiPerk = V2.perkN2 || 0; }
   if (V2.ultN !== uiUlt) { if (V2.ultN > uiUlt) { const X = BLADE_X[V2.ultT].ult; callout(X[0] + '！', 3, X[1]); } uiUlt = V2.ultN; }
   if ((V2.stageUp || 0) !== uiSU) { if (V2.stageUp > uiSU) { const nb = bossOf(stageNo()); callout(stageTitle(), 4, stageDef().s + (stageDef().mod ? `【${MODN[stageDef().mod]}】` : '')); AU.S.streak(2); } uiSU = V2.stageUp || 0; }
   if (V2.hero && V2.hero.id !== uiHero) { uiHero = V2.hero.id; $('#hudHero').src = PORTRAIT[uiHero]; const K = HSK[uiHero]; $('#hornTxt').textContent = K.s1; SKID.forEach((id, i) => { const b = $(id).querySelector('b'); b.textContent = K.sk[i].n; const nm = K.sk[i].n; b.className = /[\u3040-\u9fff\uac00-\ud7af]/.test(nm) ? (nm.length >= 4 ? 'w2' : '') : nm.length > 16 ? 'wl3' : nm.length > 9 ? 'wl2' : 'wl1'; /* v2.34：外文技能名按長度縮字，不溢出圓鈕 */ }); }
@@ -401,7 +416,7 @@ function cardFor(id) {
   return { t: 't3', ic: ICON.star, n: '星星徽章', d: '獲得1個星星徽章', st: 0 };
 }
 function openLevelUp() {
-  const box = $('#cards'); box.innerHTML = ''; $('#lvsub').textContent = `LV ${P.lv} → ${P.lv + 1} · 三選一`;
+  const box = $('#cards'); box.innerHTML = ''; $('#lvsub').textContent = `${'強化'} · 三選一`;
   for (const id of G.choices) {
     const c = cardFor(id), b = document.createElement('button'); b.className = 'card ' + c.t;
     b.innerHTML = `${c.nw ? '<span class="new">NEW</span>' : ''}<div class="ic">${c.ic}</div><h3>${c.n}</h3><p>${c.d}</p>${c.st ? stars(c.st) : ''}`;
@@ -465,7 +480,13 @@ function showReward() {
 $('#rwOk').onclick = () => { show('#boxov', false); BOX.shown = false; G.state = 'play'; };
 // ---------- revive / result ----------
 $('#btnRevive').onclick = async () => { if (cardN() <= 0 && IAPP[PID + 'revive5']) { if (!(await iapBuy(PID + 'revive5')) || cardN() <= 0) { setRevive(); return; } } if (!reviveAccept()) { AU.S.hurt(); return; } show('#reviveov', false); AU.S.level(); hudCoin = -1; };
-$('#btnGiveup').onclick = () => { show('#reviveov', false); reviveDecline(); showResult(); };
+function openHeroLv() { const H = V2.hero, C = V2.hlvCap || [bladeCap(), bladeCap()]; AU.S.level(); $('#hlvT').textContent = 'LV ' + heroLv() + '！';
+  $('#hlvCap').innerHTML = `${'可攜帶刀片'} <b>${C[0]} → ${C[1]}</b>（<b style="color:#7dff7a">+${C[1] - C[0]}</b>）${V2.hlvTier ? `<br>${'換新刀'}：<b style="color:${BLADE_TIER[V2.hlvTier][2]}">${BLADE_TIER[V2.hlvTier][0]}</b>` : ''}<br>${'選一個英雄技能升 1 級'}`;
+  $('#hlvList').innerHTML = SK_ORDER.map(i => { const I = skInfo(H, i), k = skKey(i, H), l = mowRaw(k), mx = l >= SK_MAX; return `<button class="${I.ult ? 'ult' : ''}${mx ? ' mx' : ''}" data-i="${i}">${I.n}<small>Lv ${l + 1}${mx ? ' MAX' : ' → ' + (l + 2)} · ${'傷害'} +${Math.round((skXOf(l + (mx ? 0 : 1)) - 1) * 100)}%</small></button>`; }).join('');
+  $('#hlvList').querySelectorAll('button').forEach(b => b.onclick = () => { if (heroLvPick(+b.dataset.i)) { AU.S.evolve(); show('#hlvov', false); slotsDirty = true; uiSkLv = ''; } });
+  show('#hlvov', true); animate('#hlvov .rv', { scale: { from: .3, to: 1 }, duration: 600, ease: 'outElastic(1,.45)' }); }
+$('#btYes').onclick = () => { show('#btov', false); btPick(true); AU.S.level(); }; $('#btNo').onclick = () => { show('#btov', false); btPick(false); };
+$('#btnGiveup').onclick = () => { show('#reviveov', false); if (G.state === 'herodown') { heroDownSwap(V2.downJ); uiTeam = ''; return; } saveExit(); toast(`${'已存檔'}：${'下次從第'} ${(V2.seg || 0) + 1} ${'關開頭繼續'}${V2.bankedNow ? ` · +${V2.bankedNow} ${'金幣'}` : ''}`); V2.bankedNow = 0; toTitle(); };
 function showResult() {
   runClear(); // 這一局結束（倒下或收工結算），存檔作廢
   AU.music(false); show('#hud', false); hideStreak();
@@ -479,9 +500,10 @@ function showResult() {
   $('#resMult').textContent = `通過 ${R.stage} 關 · 獎勵倍率 ×${R.mult} · 零件箱 +${sm} · 金幣 +${cm + (V2.banked || 0)}（含草坪加成 ${R.covCoin}）`;
   const fun = [`割掉 ${P.kills} 株外星雜草，夠鋪 ${Math.max(1, Math.round(P.kills / 40))} 個後院草坪`, `老爸的割草機跑了 ${mmss(G.t)}，鄰居還在睡`, `撿了 ${P.coins} 枚金幣，夠買 ${Math.max(1, Math.floor(P.coins / 8))} 份熱狗`];
   { const f = R.fun.slice().sort(() => Math.random() - .5).slice(0, 3); $('#resFun').textContent = f.join('\n'); const need = stagePower(V2.seg || 0), mine = myPower(); $('#resPow').innerHTML = !G.won && mine < need ? `第 ${(V2.seg || 0) + 1} 關推薦戰力 <b>${need}</b>，你的戰力 <b>${mine}</b>。回首頁升級英雄、技能和裝備再來` : ''; }
-  $('#resStats').innerHTML = [['存活', mmss(G.t)], ['草坪', Math.floor(R.cov * 100) + '%'], ['擊殺', P.kills], ['最長連割', V2.maxStreak], ['等級', 'LV ' + P.lv], ['星星徽章', '×' + s]].map(([a, b]) => `<div class="st"><small>${a}</small><b>${b}</b></div>`).join('');
+  $('#resStats').innerHTML = [['存活', mmss(G.t)], ['草坪', Math.floor(R.cov * 100) + '%'], ['擊殺', P.kills], ['最長連割', V2.maxStreak], ['等級', 'LV ' + curLv()], ['星星徽章', '×' + s]].map(([a, b]) => `<div class="st"><small>${a}</small><b>${b}</b></div>`).join('');
   const tot = Object.values(P.dmgBy).reduce((a, b) => a + b, 0) || 1, nm = { 201: '割草刀片', 202: '捕蚊燈閃電', 203: '煙火光束', 204: '飛天球桿', 205: '白頭鷹', fk: '彈飛的荊棘' }, col = { 201: '#d9e2f2', 202: '#ffe14d', 203: '#ff3b4e', 204: '#7ee3ff', 205: '#c79a6a', fk: '#c78bff' };
   $('#resDmg').innerHTML = Object.entries(P.dmgBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="dl" style="--c:${col[k]}"><span>${nm[k]}</span><i style="width:${Math.max(2, v / tot * 100)}%"></i><span>${Math.round(v / tot * 100)}%</span></div>`).join('');
+  { let tip = $('#resTip'); if (!tip) { tip = document.createElement('div'); tip.id = 'resTip'; $('#resStats').after(tip); } const hl = heroLv(); tip.innerHTML = hl < 30 ? `${V2.capHit ? `<b>${'這局刀片滿了'}</b> · ` : ''}${'升級英雄可以帶更多刀片'}：${bladeCapOf(hl)} → <b>${bladeCapOf(hl + 1)}</b>` : ''; show('#resTip', hl < 30); }
   show('#result', true);
   animate('#resStar i.on', { scale: [{ from: 0, to: 1.5, duration: 220, ease: 'outBack(3)' }, { to: 1, duration: 300, ease: 'outElastic(1,.5)' }], rotate: { from: -180, to: 0, duration: 420 }, delay: stagger(260, { start: 500 }), onBegin: () => AU.S.level() });
   animate('#resT', { scale: { from: 3, to: 1 }, opacity: { from: 0, to: 1 }, duration: 600, ease: 'outBack(2)' });
@@ -494,14 +516,14 @@ function openRetreat() {
   AU.S.pizza(); const nx = V2.mult + .5, nb = bossOf(stageNo());
   $('#rtSay').textContent = `第 ${V2.seg} 關通過！` + pick(['披薩到了，要回家吃，還是打下一關？', '外送！現在回家還是熱的。', '先生，你的披薩。下一關的首領看起來不太好惹。']);
   $('#rtLoot').innerHTML = `目前：星星徽章 ×${P.pellets} · 金幣 ${P.coins} · 草坪 ${Math.floor(coverage() * 100)}%`;
-  $('#rtHomeS').textContent = `帶走全部，倍率 ×${V2.mult}`; $('#rtStayS').textContent = `下一關首領「${nb.n}」（${nb.sk.map(k => SKN[k]).join('、')}）· 倍率 ×${nx}，倒下只拿一半`;
+  $('#rtHomeS').textContent = '不結算，下次可以讀這個存檔繼續'; $('#rtStayS').textContent = `下一關首領「${nb.n}」（${nb.sk.map(k => SKN[k]).join('、')}）· 倍率 ×${nx}，倒下只拿一半`;
   show('#retreatov', true);
   animate('#retreatov .pz', { y: { from: -260, to: 0 }, rotate: { from: -540, to: 0 }, duration: 700, ease: 'outBounce' });
   animate('#retreatov .say', { scale: { from: 0, to: 1 }, delay: 350, duration: 420, ease: 'outBack(2)' });
   animate('#retreatov .big', { y: { from: 50, to: 0 }, opacity: { from: 0, to: 1 }, delay: stagger(90, { start: 600 }), duration: 380, ease: 'outBack(1.5)' });
 }
 $('#btnStay').onclick = () => { show('#retreatov', false); retreatChoose(false); callout(`第 ${stageNo()} 關`, 4, '雜草變強了。先割草撿東西，準備好再去找首領'); AU.S.streak(1); };
-$('#btnHome').onclick = () => { show('#retreatov', false); retreatChoose(true); showResult(); };
+$('#btnHome').onclick = () => { show('#retreatov', false); retreatChoose(true); saveExit(); toast(`${'已存檔'}：${'下次從第'} ${(V2.seg || 0) + 1} ${'關開頭繼續'}${V2.bankedNow ? ` · +${V2.bankedNow} ${'金幣'}` : ''}`); V2.bankedNow = 0; toTitle(); };
 // ---------- 分享 ----------
 $('#btnShare').onclick = () => shareShot();
 function shareShot() {
@@ -511,7 +533,7 @@ function shareShot() {
     x.drawImage(src, (W2 - sw * k) / 2, 0, sw * k, sh * k);
     const g = x.createLinearGradient(0, 700, 0, H2); g.addColorStop(0, 'rgba(4,5,12,0)'); g.addColorStop(.35, 'rgba(4,5,12,.92)'); x.fillStyle = g; x.fillRect(0, 700, W2, H2 - 700);
     x.textAlign = 'center'; x.fillStyle = '#ffd24a'; x.font = '900 64px Anton, Impact, sans-serif'; x.fillText(G.won ? '撐到天亮！' : `撐了 ${mmss(G.t)}`, W2 / 2, 990);
-    x.fillStyle = '#fff'; x.font = '700 40px "Noto Sans TC", sans-serif'; x.fillText(`LV ${P.lv} · 割掉 ${P.kills} 株外星雜草 · ${W.knife ? W.knife.arr.length : 0} 片刀`, W2 / 2, 1070);
+    x.fillStyle = '#fff'; x.font = '700 40px "Noto Sans TC", sans-serif'; x.fillText(`LV ${curLv()} · 割掉 ${P.kills} 株外星雜草 · ${W.knife ? W.knife.arr.length : 0} 片刀`, W2 / 2, 1070);
     x.fillStyle = '#9fb4ff'; x.font = '700 34px "Noto Sans TC", sans-serif'; x.fillText($('#resFun').textContent, W2 / 2, 1140);
     x.fillStyle = '#ff3b4e'; x.font = '900 54px Anton, Impact, sans-serif'; x.fillText('SPIN MOWER 我的刀盾', W2 / 2, 1260);
     c.toBlob(async b => {
@@ -525,15 +547,20 @@ function shareShot() {
 // ---------- loop ----------
 addEventListener('resize', doResize);
 let lastNow = 0, frameT = 0;
+let uiPrevSt = '';
 function frameStep(dt) {
   readInput();
-  const prev = G.state;
+  const prev = uiPrevSt; /* v2.38：記住上一幀看到的狀態，狀態在別處改（例如英雄倒下）也接得到 */
   update(dt);
   updVisual(dt);
-  if (G.state !== prev) {
+  if (G.state !== prev) { uiPrevSt = G.state;
     if (G.state === 'level') openLevelUp();
     if (G.state === 'box') openBox();
-    if (G.state === 'revive') { $('#rvMsg').textContent = ''; setRevive(); show('#reviveov', true); animate('#reviveov .rv', { scale: { from: .3, to: 1 }, rotate: { from: -12, to: 0 }, duration: 700, ease: 'outElastic(1,.45)' }); }
+    if (G.state === 'revive' || G.state === 'herodown') { const hd = G.state === 'herodown'; $('#reviveov .rv').textContent = hd ? V2.hero.n + ' ' + '倒下了！' : '倒下了！'; $('#reviveov .tag').textContent = hd ? '用 1 張復活卡原地復活、回滿生命；或換下一個英雄上場' : '用 1 張復活卡：回滿生命，無敵 3 秒。復活卡在首頁商店買，章末首領也會掉。'; $('#btnGiveup').textContent = hd ? '換 ' + heroDownNext() + ' 上場' : '存檔離開'; $('#rvMsg').textContent = ''; setRevive(); show('#reviveov', true); animate('#reviveov .rv', { scale: { from: .3, to: 1 }, rotate: { from: -12, to: 0 }, duration: 700, ease: 'outElastic(1,.45)' }); }
+    if (G.state === 'btpick' && V2.btAsk) { const B = V2.btAsk, M = myBt(), F = BFAM[B.f]; $('#btT').textContent = '撿到新刀' + '：' + btName(B.f, B.g); $('#btT').style.color = F.c;
+      $('#btInfo').innerHTML = `<b style="color:${F.c}">${F.n} ${B.g}${' 級'}</b> · ${F.d}<br>${'克制'} <b>${BFAM[(B.f + 1) % 5].n}</b> · ${'被克制'} <b>${BFAM[(B.f + 4) % 5].n}</b><br><small>${'整組 24 片一起換；這一關的怪會跟著你換的刀調整'}</small>`;
+      $('#btYes').textContent = '換成' + ' ' + btName(B.f, B.g); $('#btNo').textContent = '保留' + ' ' + btName(M.f, M.g); show('#btov', true); }
+    if (G.state === 'herolv' || G.state === 'herolv2') { if (G.state === 'herolv2') { G.state = 'herolv'; uiPrevSt = 'herolv'; } openHeroLv(); }
     if (G.state === 'result') showResult();
     if (G.state === 'retreat') openRetreat();
     if (G.state === 'path') openPath();

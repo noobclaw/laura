@@ -128,15 +128,18 @@ for (const k in WB) MBS[k] = WB[k];
 for (const k in MODELS) MBS['m_' + k] = MODELS[k];
 const MD = {};
 function im(key, cap, o) { const f = MBS[key]; MD[key] = new IM(f(), cap, o); return MD[key]; }
-im('m_dad', 2, { outline: .9 }); for (const k of ['dad', 'santa', 'baby', 'earl', 'barb']) im('m_r_' + k, 2, { outline: .9 }); for (const k of CAR_IDS) im('m_car_' + k, 2, { outline: .9 }); im('m_santa', 2, { outline: .9 }); im('m_baby', 2, { outline: .9 }); im('m_earl', 2, { outline: .9 }); im('m_barb', 2, { outline: .9 }); im('crown', 2, { outline: .5 }); for (let i = 0; i < 8; i++) im('b' + i, 2, { outline: .9 });
+im('m_dad', 2, { outline: .9 }); for (const k of ['dad', 'santa', 'baby', 'earl', 'barb']) im('m_r_' + k, 2, { outline: .9 }); for (const k of CAR_IDS) im('m_car_' + k, 2, { outline: .9 }); im('m_santa', 2, { outline: .9 }); im('m_baby', 2, { outline: .9 }); im('m_earl', 2, { outline: .9 }); im('m_barb', 2, { outline: .9 }); im('crown', 2, { outline: .5 }); for (let i = 0; i < 20; i++) im('b' + i, 2, { outline: .9 });
 for (const k of ['m_weed', 'm_puff', 'm_gnome', 'm_trap', 'thorn', 'spitter']) im(k, 460, { outline: .75 });
-im('blade', 32, { outline: .4 }); for (let i = 0; i < 7; i++) im('blade' + i, 400, { outline: i === 6 ? .25 : .4 }); im('gear', 10, { outline: .4 }); im('eblade', 300, { outline: .35 }); for (let i = 0; i < 6; i++) im('eb' + i, 220, { outline: .4 }); im('club', 12, { outline: .45 }); im('eagle', 6, { outline: .5 });
+for (let c = 1; c <= 4; c++) for (const k of ['weed', 'puff', 'gnome', 'brute', 'thorn', 'spitter']) im('c' + c + '_' + k, 460, { outline: .75 }); // v2.38：第 2～5 章的新雜兵
+for (let c = 0; c <= 4; c++) im('el' + c, 120, { outline: .75 }); // v2.38：每章的精英模型
+im('blade', 32, { outline: .4 }); for (let i = 0; i < 20; i++) im('blade' + i, 400, { outline: i === 19 ? .25 : .4 }); for (let f = 0; f < 4; f++) for (let g = 1; g <= 4; g++) im('bf' + f + g, 400, { outline: .35 }); im('gear', 10, { outline: .4 }); im('eblade', 300, { outline: .35 }); for (let i = 0; i < 6; i++) im('eb' + i, 220, { outline: .4 }); im('club', 12, { outline: .45 }); im('eagle', 6, { outline: .5 });
 for (const k of ['gemB', 'gemG', 'gemR', 'star', 'magnet', 'nuke', 'turkey', 'bladeDrop', 'coin']) im(k, k.startsWith('gem') ? 700 : 80, { outline: .35, shadow: false });
 im('chest', 8, { outline: .6 }); im('trash', 8, { outline: .55 });
 im('m_lamp', 40, { outline: .5 }); im('m_bush', 260, { outline: .5, receive: true }); im('m_mailbox', 40, { outline: .45 }); im('flagpole', 40, { outline: .4 }); im('m_grill', 30, { outline: .45 }); im('m_fence', 520, { outline: .4, receive: true });
 const CHUNK = new IM((() => { const m = new MB(); m.mat([1, 1, 1], .4).rbox(3, 3, 3, 1.2, 2); return m; })(), 240, { outline: .3 });
 // 敵人換皮：原版 prefab → 我們的模型
 const SKIN = { weed: 'm_weed', puff: 'm_puff', gnome: 'm_gnome', brute: 'm_trap', thorn: 'thorn', spitter: 'spitter' };
+for (let c = 1; c <= 4; c++) for (const k of ['weed', 'puff', 'gnome', 'brute', 'thorn', 'spitter']) SKIN['c' + c + '_' + k] = 'c' + c + '_' + k; for (let c = 0; c <= 4; c++) SKIN['el' + c] = 'el' + c;
 
 // ---------- 地面：程式生成草地 + 割草紀錄貼圖 ----------
 const MOWN = 512, MOWS = 6144; // v2：512×512 格覆蓋 4608 畫面單位（= 一塊草坪 12288 原版單位），四方循環，和覆蓋率同一塊地
@@ -387,7 +390,7 @@ const RINGS = [];
 export function resetVisual() { RINGS.length = 0; FWL.length = 0; for (const d of DEB) { d.on = false; d.b.setEnabled(false); } clearMow(); }
 
 // ---------- 畫各種東西 ----------
-function skinOf(e) { return OSKIN[e.D.prefab] || OSKIN[1]; }
+function skinOf(e) { return e.sk || OSKIN[e.D.prefab] || OSKIN[1]; }
 function skinCol(e) { const s = skinOf(e), b = { weed: [.35, .85, .3], puff: [.95, .92, .6], gnome: [.3, .5, .95], thorn: [.75, .4, .25], spitter: [.7, .35, .9], brute: [.4, .85, .3] }[s[0]] || [.5, .9, .5]; const t = s[1] || [1, 1, 1]; return [Math.min(1, b[0] * t[0]), Math.min(1, b[1] * t[1]), Math.min(1, b[2] * t[2])]; }
 function drawWorld(t) {
   const TH = theme(), KB = TH.look.blk, BI = TH.biome, TILE = 1536 * U, m = 160, cx = G.cam[0] * U, cy = G.cam[1] * U, vx = G.view[0] * U + m, vy = G.view[1] * U + m * 2;
@@ -409,7 +412,7 @@ function drawWorld(t) {
   }
 }
 function drawEnemy(e, t, dying) {
-  const s = skinOf(e), mesh = e.boss && MD[e.bmesh] || MD[SKIN[s[0]]]; if (!mesh) return;
+  const s = skinOf(e), mesh = e.boss && (MD[e.bmesh] || (e.BD && MD[e.BD.alt])) || MD[SKIN[s[0]]]; if (!mesh) return;
   const x = e.x * U, y = e.y * U, rr = e.r * U;
   let sc = e.boss ? e.vs * (1 + (e.ch === 1 ? Math.sin(t * 60) * .05 : 0)) : rr * 1.15 / mesh.r * (e.elite ? 1.9 : 1);
   const sq = 1 + (e.sq > 0 ? e.sq * .25 : 0), bob = Math.abs(Math.sin(e.t * 9 + e.uid)) * 3;
@@ -417,7 +420,7 @@ function drawEnemy(e, t, dying) {
   if (gold) tint = [1.6, 1.25, .45];
   if (e.trait) tint = e.trait === 'pois' ? [.5, 1.9, .4] : e.trait === 'boom' ? [2.2, .5, .3] : [2, 1.8, .4];
   if (e.mini || e.capt) tint = e.et.c; else if (e.rank === 2) tint = [1.5, 1.15, .75];
-  if (e.boss) { MD.crown.add(x, e.vs * ({ b0: 92, b1: 68, b2: 70, b3: 114, b4: 92, b5: 94, b6: 80, b7: 92 }[e.bmesh] || 90) + 10 + Math.sin(t * 3) * 4, -y, t * 1.5, e.vs * .55); tint = e.ch === 1 || e.ch === 3 ? [2.2, .5, .4] : e.btint; { const R2 = e.koff2 ? (e.koff2 + e.klen2 / 2) * U : e.r * U * 2, pu = 1 + Math.sin(t * 4) * .06; HALO.flat(x, 2, -y, R2 * 2.3 * pu, t, .16, .02, .02); RINGG.flat(x, 3, -y, R2 * 2.05, t * .6, .7, .1, .08); RINGG.flat(x, 3.5, -y, R2 * 1.2, -t * .9, .5, .18, .06); if (e.ph2) RINGG.flat(x, 4, -y, R2 * 2.3 * pu, t * 1.4, .8, .3, .1); LT(x, y, 90, 700, 0xff4030, 1.2); if (e.beamT > 0) { const warn = e.beamT >= 3; for (let i = 1; i <= 22; i++) { const bx = x + Math.cos(e.beamA) * i * 68 * U, by = y + Math.sin(e.beamA) * i * 68 * U; if (warn) HALO.flat(bx, 6, -by, 30, 0, .5, .1, .1); else { HALO.flat(bx, 8, -by, 60, 0, .8, .15, .1); STARG.flat(bx, 9, -by, 44, t * 9 + i, 1, .45, .2); } } } } }
+  if (e.boss) { MD.crown.add(x, e.vs * ({ b0: 92, b1: 68, b2: 70, b3: 114, b4: 92, b5: 94, b6: 80, b7: 92, b8: 104, b9: 88, b10: 104, b11: 86, b12: 96, b13: 72, b14: 70, b15: 90, b16: 70, b17: 50, b18: 92, b19: 64 }[MD[e.bmesh] ? e.bmesh : e.BD && e.BD.alt] || 90) + 10 + Math.sin(t * 3) * 4, -y, t * 1.5, e.vs * .55); tint = e.ch === 1 || e.ch === 3 ? [2.2, .5, .4] : e.btint || (!MD[e.bmesh] && e.BD && e.BD.alt ? e.BD.tint : null); { const R2 = e.koff2 ? (e.koff2 + e.klen2 / 2) * U : e.r * U * 2, pu = 1 + Math.sin(t * 4) * .06; HALO.flat(x, 2, -y, R2 * 2.3 * pu, t, .16, .02, .02); RINGG.flat(x, 3, -y, R2 * 2.05, t * .6, .7, .1, .08); RINGG.flat(x, 3.5, -y, R2 * 1.2, -t * .9, .5, .18, .06); if (e.ph2) RINGG.flat(x, 4, -y, R2 * 2.3 * pu, t * 1.4, .8, .3, .1); LT(x, y, 90, 700, 0xff4030, 1.2); if (e.beamT > 0) { const warn = e.beamT >= 3; for (let i = 1; i <= 22; i++) { const bx = x + Math.cos(e.beamA) * i * 68 * U, by = y + Math.sin(e.beamA) * i * 68 * U; if (warn) HALO.flat(bx, 6, -by, 30, 0, .5, .1, .1); else { HALO.flat(bx, 8, -by, 60, 0, .8, .15, .1); STARG.flat(bx, 9, -by, 44, t * 9 + i, 1, .45, .2); } } } } }
   if (e.burn > 0 && !dying) { tint = [2.2, .7, .15]; burst(PSY.rise, x + rnd(-8, 8), 16, -y, 1, Math.random() < .5 ? [1, .4, .05] : [1, .8, .2]); if (Math.random() < .1) burst(PSY.smoke, x, 34, -y, 1, [.2, .18, .18]); HALO.flat(x, 2, -y, rr * 4.5, t * 4, .7, .25, .03); }
   if (e.frz > 0) { e.frz -= .016; tint = [.5, 1.2, 1.9]; } else if (e.stun > 0) { const b = tint || [1, 1, 1]; tint = [b[0] * .6 + .7, b[1] * .6 + .6, b[2] * .6 + .15]; }
   let fl = e.flash > 0 ? e.flash : 0;
@@ -431,7 +434,7 @@ function drawEnemy(e, t, dying) {
   if (gold && !e.boss) { HALO.flat(x, 1.5, -y, rr * 4, t, .9, .7, .25); LT(x, y, 40, 260, 0xffc84a, 1.6); }
   if (e.elite || e.mini) HALO.flat(x, 1.5, -y, rr * 5.5, t, ...(e.mini ? [.9, .5, .1] : e.kn.length ? [.6, .25, .8] : [.9, .2, .1]));
   if (e.kn.length) { const B = EBLADE[e.kb] || EBLADE.thorn, spin = e.spinT > 0, off = (e.koff || OCOL.eknife.off) * (spin && !e.elite ? 1.6 : 1), len = e.klen || OCOL.eknife.len, hero = B.m !== 'eblade', r0 = hero ? 0 : (off - len / 2) * U, ks = hero ? (off + len / 2) * U / 170 : len / OCOL.eknife.len;
-    for (const q of e.kn) { const a = (q.ring ? q.a - e.ka * .7 : q.a + e.ka) * Math.PI / 180, kq = q.ring ? (e.koff2 + e.klen2 / 2) * U / 170 : ks; if (e.boss) { const RR = (q.ring ? e.koff2 + e.klen2 / 2 : (e.koff || 0) + (e.klen || 0) / 2) * U, gx = x + Math.cos(a) * RR, gy = y + Math.sin(a) * RR; STARG.flat(gx, 34, -gy, q.ring ? 70 : 52, t * 3, 1.5, .4, .2); HALO.flat(gx, 6, -gy, q.ring ? 60 : 44, t * 2, .8, .12, .08); } MD[e.kbm || B.m].add(x + Math.cos(a) * r0, e.boss ? (q.ring ? 30 : 46) : 22, -(y + Math.sin(a) * r0), a, kq * (spin ? 1.2 : 1), spin ? .3 : e.kcd > .1 ? .2 : 0, 1, hero ? 1.5 : 1, 1, 0, 0, B.m === 'eblade' && e.et ? e.et.c : e.boss ? [1, .82, .78] : null); if (q.ring && e.boss) SWOOSH.flat(x, 28, -y, (e.koff2 + e.klen2 / 2) * U * 2.05, -a - .55, .5, .12, .1); }
+    for (const q of e.kn) { const a = (q.ring ? q.a - e.ka * .7 : q.a + e.ka) * Math.PI / 180, kq = q.ring ? (e.koff2 + e.klen2 / 2) * U / 170 : ks; if (e.boss) { const RR = (q.ring ? e.koff2 + e.klen2 / 2 : (e.koff || 0) + (e.klen || 0) / 2) * U, gx = x + Math.cos(a) * RR, gy = y + Math.sin(a) * RR; STARG.flat(gx, 34, -gy, q.ring ? 70 : 52, t * 3, 1.5, .4, .2); HALO.flat(gx, 6, -gy, q.ring ? 60 : 44, t * 2, .8, .12, .08); } MD[B.m] /* v2.38：怪的刀模型一律跟名字（刀階）走，系別不換模型 */.add(x + Math.cos(a) * r0, e.boss ? (q.ring ? 30 : 46) : 22, -(y + Math.sin(a) * r0), a, kq * (spin ? 1.2 : 1), spin ? .3 : e.kcd > .1 ? .2 : 0, 1, hero ? 1.5 : 1, 1, 0, 0, e.bel && BFAM[e.bel.f].t && !hero ? BFAM[e.bel.f].t : B.m === 'eblade' && e.et ? e.et.c : e.boss ? [1, .82, .78] : null); if (q.ring && e.boss) SWOOSH.flat(x, 28, -y, (e.koff2 + e.klen2 / 2) * U * 2.05, -a - .55, .5, .12, .1); }
     if (e.elite) LT(x, y, 50, 260, 0xb05cff, 1.2); }
 }
 function drawEnemies(t) {
@@ -464,9 +467,9 @@ function drawWeapons0(t, DIMT) {
   const px = P.x * U, py = P.y * U, K = W.knife;
   if (K) for (const k of K.arr) {
     const a = k.a * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
-    const TR = bladeTier(), EL = k.el ? BLADE_EL[k.el][2] : null, bt = EL || BLADE_TIER[TR][1], BLn = TR === 6 ? 172 : TR === 0 ? 108 : 146;
+    const TR = bladeTier(), BTm = myBt(), EL = null, bt = BLADE_TIER[TR][1], BLn = TR === 19 ? 172 : TR === 0 ? 108 : 146;
     if (k.flash > 0) k.flash -= .016;
-    MD['blade' + TR].add(px, 15, -py, a, 1.12, k.flash > 0 ? .3 : k.el ? .1 : 0, 1, 1.5, 1, 0, 0, EL || DIMT);
+    MD['blade' + TR].add(px, 15, -py, a, 1.12, k.flash > 0 ? .3 : 0, 1, 1.5, 1, 0, 0, DIMT); /* v2.38：附魔不改刀的樣子，只在頭上顯示附魔和秒數 */ if (BTm.f < 4 && Math.random() < .16 + .04 * BTm.g) { const f = BTm.f; if (f === 0) burst(PSY.rise, px, 18, -py, 2, [2, .7, .15]); else if (f === 1) burst(PSY.spark, px, 18, -py, 2, [.6, 1.6, 2.2]); else if (f === 2) burst(PSY.zap, px, 18, -py, 2, [2, 1.8, .4]); else burst(PSY.goo, px, 18, -py, 2, [.5, 1.9, .4]); } /* v2.38：附魔只加特效：火焰火星、冰霜晶光、雷電電花、毒液泡泡 */
     if (bt) { const mx = Math.max(bt[0], bt[1], bt[2]), sk = Math.min(1, 5 / K.arr.length) * (TR >= 3 ? 1.1 : .75); SWOOSH.flat(px, 17, -py, BLn * 2.25, a + SWA, (bt[0] / mx) ** 2.4 * sk, (bt[1] / mx) ** 2.4 * sk, (bt[2] / mx) ** 2.4 * sk); }
     if (!LITE()) { const rr = 50 + Math.random() * (BLn - 50), bx = px + ca * rr, bz = -(py + sa * rr), tx = px + ca * BLn, tz = -(py + sa * BLn);
       if (TR === 1) burst(PSY.trail, tx, 17, tz, 1, [.3, .6, 1]);
@@ -474,13 +477,13 @@ function drawWeapons0(t, DIMT) {
       if (TR === 3) { burst(PSY.rise, bx, 14, bz, 2, Math.random() < .5 ? [1, .4, .05] : [1, .8, .2]); burst(PSY.goo, tx, 16, tz, 1, [1, .5, .1]); if (Math.random() < .35) burst(PSY.smoke, bx, 26, bz, 1, [.22, .18, .18]); HALO.flat(px + ca * 90, 16, -(py + sa * 90), 130, t * 3, .8, .28, .04); }
       if (TR === 4) { burst(PSY.coin, bx, 20, bz, 1, [1, .85, .3]); STARG.flat(tx, 24, tz, 30 + 26 * Math.abs(Math.sin(t * 7 + k.uid)), t * 2, 1.2, .95, .35); }
       if (TR === 5) { burst(PSY.trail, bx, 17, bz, 1, [[1, .2, .25], [1, 1, 1], [.25, .45, 1]][(k.uid + (t * 8 | 0)) % 3]); STARG.flat(tx - ca * 16, 24, tz + sa * 16, 70, -a, 1.3, 1.3, 1.5); }
-      if (TR === 6) { HALO.flat(px + ca * 100, 17, -(py + sa * 100), 150, 0, .3, .6, .85); burst(PSY.trail, bx, 17, bz, 2, [.75, .95, 1]); } }
+      if (TR === 19) { HALO.flat(px + ca * 100, 17, -(py + sa * 100), 150, 0, .3, .6, .85); burst(PSY.trail, bx, 17, bz, 2, [.75, .95, 1]); } }
     for (const f of [.4, .7, .97]) mowStamp(px + ca * 140 * f, -(py + sa * 140 * f), 13);
     if (!LITE()) { if (Math.random() < .35) burst(PSY.clip, px + ca * 120, 5, -(py + sa * 120), 2, Math.random() < .5 ? [.3, .7, .15] : [.5, .9, .25]); }
   }
   if (V2.ring && K) for (const k of V2.ring.arr) { const a = k.a * Math.PI / 180; MD.blade.add(px, 21, -py, a, .64, .35); burst(PSY.trail, px + Math.cos(a) * 86, 22, -(py + Math.sin(a) * 86), 1, [1, .8, .3]); }
   if (V2.ring && K) { RINGG.flat(px, 3, -py, 190, 0, .5, .36, .1); LT(px, py, 30, 240, 0xffc040, 1.4); }
-  if (K && bladeTier() >= 6 && K.arr.length > 1) { const pts = K.arr.map(k => { const a = k.a * Math.PI / 180; return [P.x + Math.cos(a) * 375 * 1.25, P.y + Math.sin(a) * 375 * 1.25]; }); pts.push(pts[0]); V2.arcDraw = { pts, t: .2 }; } else V2.arcDraw = null;
+  if (K && bladeTier() >= BT_MAX && K.arr.length > 1) { const pts = K.arr.map(k => { const a = k.a * Math.PI / 180; return [P.x + Math.cos(a) * 375 * 1.25, P.y + Math.sin(a) * 375 * 1.25]; }); pts.push(pts[0]); V2.arcDraw = { pts, t: .2 }; } else V2.arcDraw = null;
   // 外圈齒輪
   if (K && V2.gearN) { const R = gearR() * U, c = BLADE_TIER[bladeTier()][1] || [1, 1, 1], mx = Math.max(c[0], c[1], c[2]); for (let i = 0; i < V2.gearN; i++) { const a = (V2.gearA + i * 360 / V2.gearN) * Math.PI / 180, gx = px + Math.cos(a) * R, gy = py + Math.sin(a) * R; MD.gear.add(gx, 15, -gy, -t * 16 + i, 1.15, 0, 1, 1.4, 1, 0, 0, [c[0] / mx * 1.5 + .2, c[1] / mx * 1.5 + .2, c[2] / mx * 1.5 + .2]); mowStamp(gx, -gy, 26); HALO.flat(gx, 3, -gy, 70, t * 6, c[0] / mx * .3, c[1] / mx * .3, c[2] / mx * .3); if (!LITE()) { burst(PSY.trail, gx, 16, -gy, 1, [Math.min(1, c[0] / mx), Math.min(1, c[1] / mx), Math.min(1, c[2] / mx)]); if (Math.random() < .5) burst(PSY.clip, gx, 5, -gy, 2, [.4, .8, .2]); } } RINGG.flat(px, 2.2, -py, R * 2.1, 0, .05, .07, .1); }
   // 大招
@@ -491,7 +494,7 @@ function drawWeapons0(t, DIMT) {
   for (const f of V2.fires) { const x = f.x * U, y = f.y * U, k = Math.min(1, f.t / .6); HALO.flat(x, 2, -y, 95 * k, t * 2 + f.x, .9 * k, .3 * k, .04 * k); if (Math.random() < .5) burst(PSY.rise, x + rnd(-14, 14), 4, -y + rnd(-14, 14), 1, Math.random() < .5 ? [1, .35, .05] : [1, .75, .15]); if (Math.random() < .06) burst(PSY.smoke, x, 20, -y, 1, [.2, .17, .17]); }
   if (V2.fires.length) { const f = V2.fires[V2.fires.length - 1]; LT(f.x * U, f.y * U, 30, 380, 0xff6a1a, 2.6); }
   for (const c of (V2.arcDraw ? V2.chains.concat([V2.arcDraw]) : V2.chains)) { const al = c.t / .28; for (let i = 0; i + 1 < c.pts.length; i++) { const A = c.pts[i], B = c.pts[i + 1]; let ax = A[0] * U, az = -A[1] * U; const bx = B[0] * U, bz = -B[1] * U; for (let s = 1; s <= 4; s++) { const k = s / 4, nx = ax0(A, B, k, 0) , nz = ax0(A, B, k, 1); _v.set(nx - ax, 0, nz - az); const L = _v.length() || 1; _q.setFromUnitVectors(_up, _v.normalize()); _m.compose(_p3.set((ax + nx) / 2, 24, (az + nz) / 2), _q, _s3.set(5 * al + 1, L, 5 * al + 1)); BOLT.set(_m, 2.4 * al, 2.6 * al, 3 * al); ax = nx; az = nz; } } }
-  if (K && K.arr.length) { const TR = bladeTier(); if (TR === 3) LT(px, py, 36, 420, 0xff7a1a, 3.2); if (TR === 4) LT(px, py, 36, 380, 0xffd24a, 2.2); if (TR === 6) LT(px, py, 40, 520, 0xcfefff, 4); if (TR === 2) LT(px, py, 36, 360, 0xb77bff, 2); }
+  if (K && K.arr.length) { const TR = bladeTier(); if (TR === 3) LT(px, py, 36, 420, 0xff7a1a, 3.2); if (TR === 4) LT(px, py, 36, 380, 0xffd24a, 2.2); if (TR === 19) LT(px, py, 40, 520, 0xcfefff, 4); if (TR === 2) LT(px, py, 36, 360, 0xb77bff, 2); }
   { const cx = G.cam[0], cy = G.cam[1], vx = G.view[0] + 300, vy = G.view[1] + 500, E = HB + 60; // 地圖邊界的圍籬
     for (const sx of [-1, 1]) if (Math.abs(sx * E - cx) < vx) for (let y = Math.max(-E, Math.floor((cy - vy) / 110) * 110); y <= Math.min(E, cy + vy); y += 110) MD.m_fence.add(sx * E * U, 0, -y * U, Math.PI / 2, 1.5, 0, 1, 1.6, 1, 0, 0, [1.3, 1.1, .9]);
     for (const sy of [-1, 1]) if (Math.abs(sy * E - cy) < vy) for (let x = Math.max(-E, Math.floor((cx - vx) / 110) * 110); x <= Math.min(E, cx + vx); x += 110) MD.m_fence.add(x * U, 0, -sy * E * U, 0, 1.5, 0, 1, 1.6, 1, 0, 0, [1.3, 1.1, .9]); }
@@ -551,11 +554,12 @@ function drawPickups(t) {
     if (Math.abs(p.x - G.cam[0]) > vx || Math.abs(p.y - G.cam[1]) > vy) continue;
     const x = p.x * U, y = p.y * U, k = Math.min(1, p.t / .5), hop = p.act ? 0 : Math.sin(k * Math.PI) * 34;
     const m = MD[DTM[p.k]]; const sc = p.k === 3 ? 1.4 : p.k === 2 ? 1.1 : p.k === 1 ? .8 : p.k === 6 ? .9 : 1.1;
+    if (p.ench) { const E = BFAM[p.ench.f], c = E.t, bob = Math.sin(t * 4 + p.x) * 5; MD['bf' + p.ench.f + p.ench.g].add(x, 26 + bob, -y, t * 2.5, .55, .25, 1, 1.5, 1, 0, 0, null); HALO.flat(x, 2, -y, 110, t * 2, c[0] * .45, c[1] * .45, c[2] * .45); RINGG.flat(x, 4, -y, 90, t * 3, c[0] * .8, c[1] * .8, c[2] * .8); STARG.flat(x, 40 + bob, -y, 40, t, c[0], c[1], c[2]); continue; } /* v2.38：附魔道具 */
     if (p.spd) { const bob = Math.sin(t * 4 + p.x) * 4; HALO.flat(x, 20 + bob, -y, 80, 0, .1, .5, .7); RINGG.flat(x, 22 + bob, -y, 64, t * 3, .3, 1.2, 1.8); STARG.flat(x, 24 + bob, -y, 44, t * 2, 1.6, 1.6, .5); continue; }
     if (p.tt) { const bob = Math.sin(t * 3 + p.x) * 5, c = BLADE_TIER[p.tt][1] || [1, 1, 1]; MD['blade' + p.tt].add(x, 26 + bob, -y, t * 2.2, .34, .15); HALO.flat(x, 22 + bob, -y, 150, 0, c[0] * .25, c[1] * .25, c[2] * .25); RINGG.flat(x, 24 + bob, -y, 112, t * 2, 1.1, .85, .25); RINGG.flat(x, 25 + bob, -y, 84, -t * 3, c[0] * .6, c[1] * .6, c[2] * .6); STARG.flat(x, 40 + bob, -y, 40, t * 4, 1.2, 1, .4); continue; }
     if (p.k === 8 && p.bub) { const B = EBLADE[p.eb] || EBLADE.thorn, bc = { rust: [1, .6, .3], bone: [1, 1, .85], thorn: [.8, .4, 1], ember: [1, .5, .15], ice: [.5, .9, 1], venom: [.5, 1, .35], obs: [.8, .4, 1] }[p.eb] || [.5, 1, .6], bob = Math.sin(t * 3 + p.x) * 4, R = 44 + Math.min(20, (p.bn || 1) * 3) + Math.sin(t * 5 + p.y) * 2;
       MD[B.m].add(x - 16, 18 + hop + bob, -y, t * 1.2 + p.x, .42, .1); HALO.flat(x, 24 + hop + bob, -y, R * 2.1, 0, bc[0] * .22, bc[1] * .22, bc[2] * .22); RINGG.flat(x, 26 + hop + bob, -y, R * 2, 0, bc[0] * .55 + .1, bc[1] * .55 + .1, bc[2] * .55 + .1); STARG.flat(x - R * .38, 30 + hop + bob, -y - R * .38, 12, .6, .7, .7, .7); continue; }
-    if (p.k === 8) { if (!p.el) p.el = 1 + Math.floor(Math.random() * 3); const E = BLADE_EL[p.el], c = E[2]; MD['blade' + [0, 3, 6, 2][p.el]].add(x, 12 + hop + Math.sin(t * 4 + p.x) * 3, -y, t * 3 + p.x, .5, .2, 1, 1.5, 1, 0, 0, p.el === 3 ? null : c); HALO.flat(x, 1.5, -y, 70, t * 2, c[0] * .35, c[1] * .35, c[2] * .35); STARG.flat(x, 30, -y, 26 + 10 * Math.sin(t * 6 + p.x), t, c[0] * .6, c[1] * .6, c[2] * .6); continue; }
+    if (p.k === 8) { const bq = p.bt || myBt(), c = BFAM[bq.f].t || [1.4, 1.5, 1.7]; MD[bq.f < 4 ? 'bf' + bq.f + bq.g : 'blade' + Math.min(6, bq.g)].add(x, 12 + hop + Math.sin(t * 4 + p.x) * 3, -y, t * 3 + p.x, .5, .2, 1, 1.5, 1, 0, 0, null); HALO.flat(x, 1.5, -y, 70, t * 2, c[0] * .35, c[1] * .35, c[2] * .35); STARG.flat(x, 30, -y, 26 + 10 * Math.sin(t * 6 + p.x), t, c[0] * .6, c[1] * .6, c[2] * .6); continue; }
     m.add(x, 6 + hop + Math.sin(t * 4 + p.x) * 2, -y, t * 2 + p.x, sc * (p.k === 11 ? 1.3 : p.k === 10 ? 1.15 : 1), p.k <= 3 ? .15 : 0);
     if (p.k <= 3) HALO.flat(x, 1.2, -y, 16 * sc, 0, ...GEMC[p.k].map(v => v * .5));
     else if (p.k === 5 || p.k === 6 || p.k === 7) { HALO.flat(x, 1.2, -y, 46, t, ...(p.k === 6 ? [1, .35, .25] : [1, .85, .4])); }
@@ -585,6 +589,7 @@ function miniMap(cw, ch) { const land = cw > ch, S = land ? Math.max(84, Math.mi
   const c01 = v => Math.max(0, Math.min(1, v)), mp = (x, y) => [x0 + c01((x + COVS / 2) / COVS) * S, y0 + (1 - c01((y + COVS / 2) / COVS)) * S];
   C2.save(); C2.imageSmoothingEnabled = false; C2.fillStyle = '#0a0f1e'; C2.beginPath(); C2.roundRect(x0 - 4, y0 - 4, S + 8, S + 8, 8); C2.fill(); C2.drawImage(MMC, x0, y0, S, S);
   let n = 0; for (const e of EN) { if (!e.alive) continue; const big = e.boss || e.mini || e.elite || e.capt; if (!big && (n++ % 3)) continue; const [mx, my] = mp(e.x, e.y), s = e.boss ? 8 : e.mini ? 6 : e.elite || e.capt ? 4 : 2; C2.fillStyle = e.boss ? '#ff1030' : e.mini ? '#ff9a1a' : e.elite ? '#c78bff' : e.capt ? '#ff5ac0' : '#e05050'; C2.fillRect(mx - s / 2, my - s / 2, s, s); }
+  C2.fillStyle = '#ff5af0'; for (const p of PK) if (p.ench) { const [mx, my] = mp(p.x, p.y); C2.fillRect(mx - 2, my - 2, 4, 4); }
   C2.fillStyle = '#ffe36a'; for (const p of PK) if (p.spd) { const [mx, my] = mp(p.x, p.y); C2.fillRect(mx - 1.5, my - 1.5, 3, 3); }
   for (const p of PK) if (p.k === 8) { const [mx, my] = mp(p.x, p.y); C2.fillStyle = p.tt ? '#ff9a1a' : '#6ff0ff'; const s = p.tt ? 5 : 3; C2.fillRect(mx - s / 2, my - s / 2, s, s); }
   if (V2.altar && !V2.boss) { const [mx, my] = mp(V2.altar.x, V2.altar.y), b = 5 + Math.sin(now * 8) * 2; C2.fillStyle = '#ffd24a'; C2.strokeStyle = '#ff2030'; C2.lineWidth = 2; C2.beginPath(); C2.moveTo(mx, my - b); C2.lineTo(mx + b, my); C2.lineTo(mx, my + b); C2.lineTo(mx - b, my); C2.closePath(); C2.fill(); C2.stroke(); }
@@ -607,8 +612,8 @@ function draw2D() {
   for (const e of EN) if (!e.boss && (e.elite || (e.D.drop[0] && e.D.drop[0].i === 1012))) { const [sx, sy] = projO(e.x, e.y, 80); if (sx < -50 || sx > cw + 50 || sy < -50 || sy > ch + 50) continue; bar(sx, sy, 56, 5, e.hp / e.maxhp, e.kn.length ? '#c78bff' : '#ff3b4e'); }
   const tag = (txt, sx, sy, col, sz) => { C2.font = `900 ${sz || 13}px "Noto Sans TC", sans-serif`; C2.lineWidth = 4; C2.strokeStyle = 'rgba(5,6,20,.92)'; C2.strokeText(txt, sx, sy); C2.fillStyle = col; C2.fillText(txt, sx, sy); };
   // 刀片數量：只顯示數字，純色底；增加變綠放大、減少變紅放大
-  const badge = (o, n, sx, sy, bg, sz) => { if (o._bn === undefined) { o._bn = n; o._bp = 0; o._bd = 0; } if (n !== o._bn) { o._bd = n - o._bn; o._bn = n; o._bp = 1; } const p = o._bp; o._bp = Math.max(0, p - .045);
-    C2.save(); C2.translate(sx, sy); C2.scale(1 + p * .22, 1 + p * .22); C2.font = `900 ${sz}px "Noto Sans TC", sans-serif`; C2.textAlign = 'center'; C2.textBaseline = 'middle'; const txt = '' + n, ic = sz * 1.05, w = C2.measureText(txt).width + sz * .9 + ic, h = sz * 1.4;
+  const badge = (o, n, sx, sy, bg, sz, lab) => { if (o._bn === undefined) { o._bn = n; o._bp = 0; o._bd = 0; } if (n !== o._bn) { o._bd = n - o._bn; o._bn = n; o._bp = 1; } const p = o._bp; o._bp = Math.max(0, p - .045);
+    C2.save(); C2.translate(sx, sy); C2.scale(1 + p * .22, 1 + p * .22); C2.font = `900 ${sz}px "Noto Sans TC", sans-serif`; C2.textAlign = 'center'; C2.textBaseline = 'middle'; const txt = '' + n + (lab || ''), ic = sz * 1.05, w = C2.measureText(txt).width + sz * .9 + ic, h = sz * 1.4;
     C2.fillStyle = p > 0 ? (o._bd > 0 ? '#12a840' : '#e0182a') : bg; C2.beginPath(); C2.roundRect(-w / 2, -h / 2, w, h, h / 2); C2.fill(); C2.lineWidth = 2.5; C2.strokeStyle = '#ffffff'; C2.stroke(); C2.fillStyle = '#ffffff'; C2.fillText(txt, ic / 2, 1);
     { const ix = -w / 2 + sz * .38 + ic / 2, R = ic * .5; C2.beginPath(); C2.moveTo(ix - R * .75, R * .95); C2.quadraticCurveTo(ix + R * .55, R * .45, ix + R * .8, -R * 1.05); C2.quadraticCurveTo(ix - R * .05, R * .05, ix - R * .95, R * .6); C2.closePath(); C2.fillRect(ix - R * 1.05, R * .42, R * .62, R * .2); C2.fillStyle = '#ffffff'; C2.fill(); C2.lineWidth = 1; C2.strokeStyle = 'rgba(5,6,20,.55)'; C2.stroke(); }
     if (p > 0) { C2.globalAlpha = Math.min(1, p * 1.6); C2.lineWidth = 3; C2.strokeStyle = 'rgba(5,6,20,.9)'; const d = (o._bd > 0 ? '+' : '') + o._bd; C2.strokeText(d, w / 2 + sz, -(1 - p) * 16); C2.fillStyle = o._bd > 0 ? '#7dff7a' : '#ff9a9a'; C2.fillText(d, w / 2 + sz, -(1 - p) * 16); }
@@ -619,7 +624,7 @@ function draw2D() {
     if (e.capt) tag('隊長', sx, sy - 52, '#ff8ad0', 11);
     if (e.ag === false) tag('守著 · 不追', sx, sy + 34, '#9fb6ff', 10);
     if (e.mini) tag(e.et.n, sx, sy - 88, '#ffb060', 12); }
-  if (W.knife) { const [sx, sy] = projO(P.x, P.y, 0); if (V2.tempT > 0) tag(`限時 ${BLADE_TIER[V2.tempTier][0]} ${Math.ceil(V2.tempT)}s`, sx, sy - 122, '#ffe36a', 13); badge(P, bladeTotal(), sx, sy - 92, '#1557ff', 21); }
+  if (W.knife) { const [sx, sy] = projO(P.x, P.y, 0); if (V2.tempT > 0) tag(`限時 ${BLADE_TIER[V2.tempTier][0]} ${Math.ceil(V2.tempT)}s`, sx, sy - 122, '#ffe36a', 13); if (V2.ench && V2.ench.t > 0) tag(`${BFAM[V2.ench.f].n} ${'附魔'} ${Math.ceil(V2.ench.t)}s`, sx, sy - (V2.tempT > 0 ? 146 : 122), BFAM[V2.ench.f].c, 13); /* v2.38：附魔顯示在人物頭上，跟限時寶刀一樣 */ badge(P, bladeTotal(), sx, sy - 92, '#1557ff', 21); /* v2.38：人物頭上只顯示刀數，不顯示上限 */ }
   miniMap(cw, ch);
   if (V2.altar && !V2.boss) { const [sx, sy] = projO(V2.altar.x, V2.altar.y, 40), on = sx > 30 && sx < cw - 30 && sy > 110 && sy < ch - 40; if (on) tag(`第 ${stageNo()} 關首領 · 走進來開打`, sx, sy - 40, '#ff6a5a', 14); else { const a = Math.atan2(sy - ch / 2, sx - cw / 2), ex = clamp(sx, 44, cw - 44), ey = clamp(sy, 130, ch - 60); C2.save(); C2.translate(ex, ey); C2.rotate(a); C2.fillStyle = '#ff4a3a'; C2.shadowColor = '#ff4a3a'; C2.shadowBlur = 14; C2.beginPath(); C2.moveTo(24, 0); C2.lineTo(-12, -15); C2.lineTo(-12, 15); C2.fill(); C2.restore(); tag('首領', ex, ey + (ey < ch / 2 ? 26 : -22), '#ff6a5a', 13); } }
   if (V2.boss && V2.boss.alive) { const b = V2.boss, [sx, sy] = projO(b.x, b.y, 40); if (!(sx > 30 && sx < cw - 30 && sy > 110 && sy < ch - 40)) { const a = Math.atan2(sy - ch / 2, sx - cw / 2), ex = clamp(sx, 44, cw - 44), ey = clamp(sy, 130, ch - 60); C2.save(); C2.translate(ex, ey); C2.rotate(a); C2.fillStyle = '#ff2050'; C2.shadowColor = '#ff2050'; C2.shadowBlur = 14; C2.beginPath(); C2.moveTo(24, 0); C2.lineTo(-12, -14); C2.lineTo(-12, 14); C2.fill(); C2.restore(); tag(b.rest ? '首領 · 休息中' : '首領', ex - Math.cos(a) * 30, ey - Math.sin(a) * 30, '#ff6a8a', 12); } else if (b.rest) tag('休息中 · 走近再開打', sx, sy - 60, '#ffb060', 13); } /* v2.34：首領一直標在畫面邊上 */

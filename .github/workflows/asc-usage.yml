@@ -1,0 +1,28 @@
+name: ASC usage and reviews
+on: workflow_dispatch
+jobs:
+  usage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read reviews and sales
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_VENDOR_NUMBER: ${{ secrets.ASC_VENDOR_NUMBER }}
+          OUT: ${{ runner.temp }}/out
+        run: |
+          pip install --quiet pyjwt cryptography
+          mkdir -p ~/asc && printf '%s' "$ASC_KEY_P8" > ~/asc/AuthKey.p8
+          ASC_KEY_PATH=~/asc/AuthKey.p8 python3 scripts/asc/review_usage.py
+      - name: Publish to the asc-usage branch
+        run: |
+          cd "$RUNNER_TEMP/out"
+          git init -q && git checkout -q -b asc-usage
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -qm "asc usage $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" asc-usage

@@ -1,3 +1,4 @@
+import '../src/compat.js'; // must stay first: fallbacks for older Android WebViews (TapTap)
 import {updateMusic,setMusicScene} from './music.js';
 import {languageOptions,supportedLocale,directionFor} from './locales/index.js';
 import { createGameCenterBridge,starScore } from '../src/game-center.js';
@@ -60,6 +61,19 @@ const SAVE_KEY = 'sorting-playthrough-v1';
 const platform = createPlatform();
 const saveStore = platform.storage;
 const ads = platform.ads;
+// TapTap's capsule covers the top-right corner: keep our top-right controls clear of it (examples/game.css).
+if (platform.kind === 'taptap') {
+  const app = byId('app');
+  app.dataset.host = 'taptap';
+  const fitCapsule = () => {
+    const rect = platform.menuButton?.(), box = app.getBoundingClientRect();
+    if (!rect) return;
+    app.style.setProperty('--capsule-gap', `${Math.max(0, Math.round(box.right - rect.left + 6))}px`);
+    app.style.setProperty('--capsule-bottom', `${Math.max(0, Math.round(rect.bottom - box.top + 4))}px`);
+  };
+  fitCapsule();
+  addEventListener('resize', fitCapsule);
+}
 // First launch follows the system language; unsupported languages fall back to English.
 const systemLocale=()=>supportedLocale(navigator.languages??[navigator.language]);
 let locale = saveStore.getItem('sorting-language') ?? systemLocale();
@@ -161,7 +175,19 @@ async function loadStage(number, {
 async function prepare(number, restart = false) {
   const active = game.inspect().player.attempt;
   const payload = !restart && active?.number === number ? game.payload : await loadStage(number);
-  assets.set(number, await loadPictures(payload));
+  performance.mark('round-stage');
+  // Reuse pictures warmed in the background for this same payload (same stage and edition).
+  if (assets.get(number)?.payload !== payload) {
+    // A tap that waits on pictures shows how far along they are next to the busy spinner.
+    const app = byId('app');
+    const pictures = await loadPictures(payload, (done, total) => {
+      if (app.getAttribute('aria-busy') === 'true') app.dataset.busyText = `${t('loadingRound')} ${Math.round(done / total * 100)}%`;
+    });
+    delete app.dataset.busyText;
+    pictures.payload = payload;
+    assets.set(number, pictures);
+  }
+  performance.mark('round-pictures');
 }
 
 function header() {
@@ -332,6 +358,7 @@ function openMap() {
 }
 
 function openRound(number, restart = false) {
+  performance.mark('round-tap');
   task(async () => {
     await prepare(number, restart);
     const status = await game.start(number, {
@@ -369,7 +396,7 @@ function pauseDialog() {
       view = 'home';
     })],
     [t('retry'), restartDialog],
-    ...(ads ? [] : [[t('shop'),()=>openShop()]]),
+    ...(ads && !ads.available() ? [] : [[t('shop'),()=>openShop()]]),
     [t('settings'),()=>byId('settings').click()]
   ]);
   modal.classList.add('pause-menu');
@@ -390,7 +417,9 @@ function makeGame() {
   pause.append(icon('pause'));
   pause.setAttribute('aria-label', t('pause'));
   const badge=el('h2','stage-badge');badge.setAttribute('aria-label',t('level',{n:run.number}));badge.append(el('small','',t('stageLabel')),el('strong','',String(run.number)));
-  heading.append(badge,pause);
+  // On TapTap the head row's right end sits under the host capsule, so pause moves to the board's top-left corner.
+  if (platform.kind === 'taptap') { pause.classList.add('board-pause'); heading.append(badge); }
+  else heading.append(badge,pause);
   const status = el('div', 'game-status');
   for (const id of ['play-phase', 'play-time', 'play-left']) {
     const item = el('span');
@@ -418,6 +447,7 @@ function makeGame() {
   const atmosphere=el('div','room-atmosphere');atmosphere.setAttribute('aria-hidden','true');
   atmosphere.append(el('i','sunbeam'),el('i','sun-dust'),el('i','sun-dust dust-two'));
   wrapper.append(canvas, atmosphere, zoom);
+  if (pause.classList.contains('board-pause')) wrapper.append(pause);
   const tray = el('section', 'tray');
   tray.id = 'play-tray';
   tray.setAttribute('aria-label', t('tray'));
@@ -438,9 +468,12 @@ function makeGame() {
   builtAttempt = run.attemptId;
   updateGame();
   updateFirstPickGuide();
+  performance.mark('round-view');
   loadScenes().then(({ attachThreeBoard }) => {
+  performance.mark('round-scenes');
   // The round may have been left while the 3D code was loading.
   if (!canvas.isConnected || view !== 'game' || board) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => performance.mark('round-frame')));
   board = attachThreeBoard(canvas, {
     payload: game.payload,
     pictures: assets.get(run.number),
@@ -470,9 +503,10 @@ function makeGame() {
       });
     }
   });
+  performance.mark('board-attached');
   updateGame();
   updateFirstPickGuide();
-  }).catch(error => { scenesModule = null; console.error('3D board failed to load', error); toast(t('loadFailureTitle')); });
+  }).catch(error => { scenesModule = null; console.error('3D board failed to load', error); window.dispatchEvent(new ErrorEvent('error', { message: `3D board: ${error?.message ?? error}` })); toast(t('loadFailureTitle')); });
 }
 
 
@@ -1024,6 +1058,29 @@ function openShop(kind) {
   const box = byId('modal-content');
   const cards = el('div', 'product-list');
   box.append(cards);
+  // TapTap edition: packs are earned with videos instead of money (AD_PACK_COST in src/ad-rewards.js).
+  let watching = false;
+  const redraw = () => { if (modal.open && modal.classList.contains('shop-dialog')) draw(); };
+  const watchForPack = async productId => {
+    if (watching) return;
+    watching = true;
+    redraw();
+    try {
+      await task(async () => {
+        const outcome = await ads.watch();
+        if (outcome === 'rewarded') {
+          const result = await game.adPackStep(productId, crypto.randomUUID());
+          if (result?.status === 'granted') { toast(t('adPackDone')); if (view === 'game') updateGame(); }
+          else if (result?.status === 'progress') toast(t('adPackStep', { n: result.progress, m: result.cost }));
+          else if (result === 'limit') toast(t('adShopNone'));
+        } else if (outcome === 'closed') toast(t('adClosed'));
+        else if (outcome === 'unavailable') toast(t('adUnavailable'));
+      });
+    } finally {
+      watching = false;
+      redraw();
+    }
+  };
   const draw = () => {
     cards.replaceChildren();
     for (const item of (products.length ? products : shopProducts(frontier, undefined, game.inspect().player.receipts ?? []))) {
@@ -1041,6 +1098,20 @@ function openShop(kind) {
         items.append(row);
       }
       card.append(items);
+      if (ads) {
+        const status = game.adPackStatus(item.id),
+          meter = el('div', 'ad-pack-meter'),
+          fill = el('i');
+        fill.style.width = `${Math.round(status.progress / status.cost * 100)}%`;
+        meter.append(fill);
+        card.append(meter);
+        const go = button(t('adPackWatch', { n: status.progress, m: status.cost }), () => watchForPack(item.id), 'primary');
+        go.dataset.product = item.id;
+        go.disabled = watching || !ads.available() || status.left < 1;
+        card.append(go);
+        cards.append(card);
+        continue;
+      }
       const buy = button(offer.displayPrice ?? t(native.available() ? 'priceLoading' : 'purchaseUnavailable'), async () => {
         if (buying) return;
         buying = true;
@@ -1061,13 +1132,14 @@ function openShop(kind) {
     }
   };
   draw();
-  box.append(el('p', 'settings-note', t(native.available() ? 'shopStore' : 'shopOffline')));
+  box.append(el('p', 'settings-note', ads ? t('shopAdInfo', { n: game.adPackStatus(SHOP_PRODUCTS[0].id).left }) : t(native.available() ? 'shopStore' : 'shopOffline')));
   if (native.available()) loadStorefront().then(() => { if (modal.open && modal.classList.contains('shop-dialog')) draw(); });
 }
 byId('shop').replaceChildren(icon('sweep'));
 byId('shop').onclick = () => openShop();
-// The TapTap mini-game edition has no in-app purchases (no ISBN), so the supply shop is hidden there.
-if (ads) byId('shop').hidden = true;
+// The TapTap mini-game edition has no in-app purchases (no ISBN): its shop trades videos for packs, and stays
+// hidden while no ad unit is configured.
+if (ads && !ads.available()) byId('shop').hidden = true;
 
 // Rewarded video (TapTap mini-game edition only; `ads` is null in the web preview and the native apps).
 // The player always chooses to watch; the reward is granted only after the video is watched to the end, and the
@@ -1099,12 +1171,28 @@ function energyVideoActions(number, restart) {
 function toolVideoDialog(kind, id) {
   const left = game.adStatus('tool').left;
   if (!ads.available() || !AD_TOOL_KINDS.includes(kind)) return dialog(videoTitle(kind), t('adUnavailable'));
-  if (left < 1) return dialog(videoTitle(kind), t('adNone'));
+  if (left < 1) return dialog(videoTitle(kind), t('adNone'), game.inspect().player.frontier >= 5 ? [[t('adShopLink'), () => openShop(kind)]] : []);
   dialog(videoTitle(kind), t('adToolInfo', { n: left }), [
-    [t('adWatch'), () => watchVideo('tool', kind, () => task(() => applyTool(kind, id))), 'primary']
+    [t('adWatch'), () => watchVideo('tool', kind, () => task(() => applyTool(kind, id))), 'primary'],
+    ...(game.inspect().player.frontier >= 5 ? [[t('adShopLink'), () => openShop(kind)]] : [])
   ]);
 }
 byId('settings').replaceChildren(icon('gear'));
+function loadReport() {
+  const nav = performance.getEntriesByType('navigation')[0];
+  const files = performance.getEntriesByType('resource');
+  const ready = performance.getEntriesByName('cozy-ready-mark')[0]?.startTime;
+  const slow = [...files].sort((a, b) => b.duration - a.duration).slice(0, 6);
+  const mark = name => Math.round(performance.getEntriesByName(name).at(-1)?.startTime ?? -1);
+  return [
+    `origin ${location.protocol}//${location.host}`,
+    `html ${Math.round(nav?.responseEnd ?? -1)}ms · dom ${Math.round(nav?.domContentLoadedEventEnd ?? -1)}ms · ready ${Math.round(ready ?? -1)}ms`,
+    `files ${files.length} · ${Math.round(files.reduce((n, f) => n + (f.transferSize || 0), 0) / 1024)}KB over network`,
+    ...slow.map(f => `${Math.round(f.duration)}ms ${f.name.split('/').slice(-2).join('/').slice(0, 48)}`),
+    `round tap→pictures ${mark('round-pictures') - mark('round-tap')}ms · →frame ${mark('round-frame') - mark('round-tap')}ms`,
+    `${navigator.userAgent.slice(0, 120)}`,
+  ].join('\n');
+}
 function openSettings() {
   dialog(t('settings'), t(IN_APP_SHELL ? 'localDevice' : 'local'));
   modal.dataset.kind = 'settings';
@@ -1151,7 +1239,14 @@ function openSettings() {
     box.append(row);
   }
   // The level sandbox (unlimited test tools) is a web preview aid only; app builds do not ship lab.html (C-17).
-  if (!IN_APP_SHELL) box.append(button(t('lab'), () => task(async () => {
+  if (window.COZY_VERSION) {
+    const version = el('p', 'settings-note settings-version', `${t('versionLabel')} ${window.COZY_VERSION}`);
+    let taps = 0;
+    // Five taps show where loading time goes (for phone screenshots during TapTap self-tests).
+    version.onclick = () => { if (++taps === 5) version.after(el('pre', 'settings-note load-report', loadReport())); };
+    box.append(version);
+  }
+  if (!IN_APP_SHELL && platform.kind !== 'taptap') box.append(button(t('lab'), () => task(async () => {
     await game.save();
     location.href = './lab.html';
   })));
@@ -1287,10 +1382,33 @@ try {
   if (native.available()) loadStorefront();
   // TapTap mini-game: preload the first rewarded video once the page is laid out.
   ads?.warm();
+  // Ready means everything the first tap needs is in memory: the home screen's pictures decoded, the 3D
+  // module parsed, and the round "Play"/"Continue" opens loaded with its pictures decoded. The loading screen
+  // stays up meanwhile (bounded so one bad file cannot hold it forever), so Play answers at once afterwards.
+  const firstRound = game.inspect().player.attempt?.number ?? Math.min(160, game.inspect().player.frontier);
+  await Promise.race([
+    Promise.all([
+      ...[...document.images].map(image => image.decode?.().catch(() => {})),
+      loadScenes().catch(() => {}),
+      prepare(firstRound).catch(() => {}),
+    ]),
+    new Promise(resolve => setTimeout(resolve, 25000)),
+  ]);
+  performance.mark('cozy-ready-mark');
   window.dispatchEvent(new Event('cozy-ready'));
-  setTimeout(loadScenes, 600);
+  // Warm the next round in the background so "Play" answers at once: the 3D module (the slow part to parse on
+  // a phone), then the next stage's data and pictures. Started after the home screen has settled, when idle.
+  const idle = window.requestIdleCallback ?? (fn => setTimeout(fn, 1));
+  setTimeout(() => idle(() => {
+    loadScenes().then(() => idle(() => {
+      // The round "Continue" resumes, else the next new one.
+      const next = game.inspect().player.attempt?.number ?? Math.min(160, game.inspect().player.frontier);
+      if (!assets.has(next)) prepare(next).catch(() => {});
+    })).catch(() => {});
+  }, { timeout: 2000 }), 1500);
 } catch (error) {
   // The save is untouched here; offer a reload instead of a dead end.
   content.replaceChildren(el('h1', '', t('loadFailureTitle')), el('p', '', t(loadFailureKey(error))), button(t('reload'), () => location.reload(), 'primary'));
   console.error('Preview initialization failed', error);
+  window.dispatchEvent(new ErrorEvent('error', { message: `init: ${error?.stack ?? error?.message ?? error}` }));
 }
