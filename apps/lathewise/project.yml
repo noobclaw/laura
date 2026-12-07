@@ -1,0 +1,96 @@
+name: Lathewise
+options:
+  bundleIdPrefix: com.laura
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_EMIT_LOC_STRINGS: "YES"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
+    ENABLE_PREVIEWS: "YES"
+    SWIFT_OPTIMIZATION_LEVEL: "-O"
+  configs:
+    Debug:
+      SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+targets:
+  Lathewise:
+    type: application
+    platform: iOS
+    sources:
+      - path: Lathewise
+        excludes:
+          - "**/*.storekit"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.laura.lathewise
+        PRODUCT_NAME: Lathewise
+        # Device family must be set on the target: XcodeGen's target default (1,2) overrides the project level.
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_FILE: Lathewise/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        SUPPORTS_MACCATALYST: "NO"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: "NO"
+  LathewiseTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: LathewiseTests
+    dependencies:
+      - target: Lathewise
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.laura.lathewise.tests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TARGETED_DEVICE_FAMILY: "1"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Lathewise.app/Lathewise"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  LathewiseUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: LathewiseUITests
+    dependencies:
+      - target: Lathewise
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.laura.lathewise.uitests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TARGETED_DEVICE_FAMILY: "1"
+        TEST_TARGET_NAME: Lathewise
+schemes:
+  LathewiseUITour:
+    build:
+      targets:
+        Lathewise: all
+        LathewiseUITests: [test]
+    run:
+      config: Debug
+      storeKitConfiguration: Lathewise/Store/Lathewise.storekit
+    test:
+      config: Debug
+      targets:
+        - LathewiseUITests
+  Lathewise:
+    build:
+      targets:
+        Lathewise: all
+        LathewiseTests: [test]
+    run:
+      config: Debug
+      storeKitConfiguration: Lathewise/Store/Lathewise.storekit
+    test:
+      config: Debug
+      targets:
+        - LathewiseTests
+    archive:
+      config: Release

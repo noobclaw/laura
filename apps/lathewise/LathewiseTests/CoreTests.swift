@@ -1,0 +1,374 @@
+import XCTest
+@testable import Lathewise
+
+/// Test IDs match TEST-CASES.md. Expected values are hand-checked (see the comments) or come from standards tables.
+final class CoreTests: XCTestCase {
+    let acc = 1e-3
+
+    private func solve(_ start: (Double, Double), _ els: [Element]) throws -> [Seg] {
+        try ProfileSolver.solve(Profile(startX: start.0, startZ: start.1, elements: els)).segments
+    }
+
+    private func assertPoint(_ v: Vec, x: Double, z: Double, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertEqual(v.x * 2, x, accuracy: acc, "X", file: file, line: line)
+        XCTAssertEqual(v.z, z, accuracy: acc, "Z", file: file, line: line)
+    }
+
+    // MARK: Profile geometry
+
+    /// Shoulder with inner R2 and outer C1: tangent distance of a 90° fillet equals R.
+    func test_TC_GEO_01_stepFilletAndChamfer() throws {
+        let s = try solve((0, 0), ProfileTemplate.stepFillet.profile.elements)
+        assertPoint(s[1].a, x: 18, z: 0)
+        assertPoint(s[1].b, x: 20, z: -1)
+        let fillet = s.first { $0.kind == .arc }!
+        assertPoint(fillet.a, x: 20, z: -18)
+        assertPoint(fillet.b, x: 24, z: -20)
+        XCTAssertTrue(fillet.cw, "inner shoulder fillet is G02")
+    }
+
+    /// SR12 ball meets Ø20: z = −12 + √(12² − 10²) = −5.3668.
+    func test_TC_GEO_02_ballMeetsDiameter() throws {
+        let s = try solve((0, 0), ProfileTemplate.ballEnd.profile.elements)
+        XCTAssertEqual(s[0].kind, .arc)
+        XCTAssertFalse(s[0].cw, "ball end is G03")
+        assertPoint(s[0].b, x: 20, z: -12 + (144.0 - 100).squareRoot())
+    }
+
+    /// Fillets on a 15° taper: tangent distance = R·tan(7.5°).
+    func test_TC_GEO_03_taperWithFillets() throws {
+        let s = try solve((0, 0), ProfileTemplate.taperToArc.profile.elements)
+        let arcs = s.filter { $0.kind == .arc }
+        XCTAssertEqual(arcs.count, 2)
+        assertPoint(arcs[0].a, x: 16, z: -10 + 2 * tan(7.5 * .pi / 180))
+        assertPoint(arcs[0].b, x: 16.136297, z: -10.254333)
+        let cornerZ = -10 - 7 / tan(15 * .pi / 180)
+        assertPoint(arcs[1].b, x: 30, z: cornerZ - 3 * tan(7.5 * .pi / 180))
+        XCTAssertTrue(arcs[0].cw)
+        XCTAssertFalse(arcs[1].cw)
+    }
+
+    /// Two tangent arcs (R15 convex, R10 concave): contact on the line of centres, 15/25 of the way.
+    func test_TC_GEO_04_tangentArcs() throws {
+        let s = try solve((0, 0), ProfileTemplate.twoArcs.profile.elements)
+        assertPoint(s[0].b, x: 18, z: -27)
+        assertPoint(s[1].b, x: 10, z: -35)
+    }
+
+    func test_TC_GEO_05_errors() {
+        XCTAssertThrowsError(try solve((0, 0), [.zLine(20, to: -10)])) { e in
+            XCTAssertEqual((e as? ProfileError)?.code, .startNotOnElement)
+        }
+        XCTAssertThrowsError(try solve((0, 0), [.angled(30)])) { e in
+            XCTAssertEqual((e as? ProfileError)?.code, .lastNeedsEnd)
+        }
+        XCTAssertThrowsError(try solve((20, 0), [Element.zLine(20, to: -5).with(corner: .round, 8), .xLine(-5, to: 30)])) { e in
+            XCTAssertEqual((e as? ProfileError)?.code, .cornerTooBig)
+        }
+        XCTAssertThrowsError(try solve((0, 0), [.arcTo(20, -2, r: 1, cw: false)])) { e in
+            XCTAssertEqual((e as? ProfileError)?.code, .radiusTooSmall)
+        }
+    }
+
+    /// "Use the other intersection" picks the far point of a line/circle crossing.
+    func test_TC_GEO_06_alternateIntersection() throws {
+        var e = Element.arcCenter(cx: 0, cz: -12, r: 12, cw: false)
+        e.alternate = true
+        let s = try solve((0, 0), [e, .zLine(20, to: -40)])
+        XCTAssertEqual(s[0].b.z, -12 - (144.0 - 100).squareRoot(), accuracy: acc)
+    }
+
+    // MARK: Nose radius compensation
+
+    /// Review complaint: D120 d100 R10, nose 1.5 — the tool must still reach Ø120 (another app showed 117).
+    func test_TC_NOSE_01_innerRingGrooveReaches120() throws {
+        let s = try solve((100, 0), ProfileTemplate.innerArcGroove.profile.elements)
+        let tip = try NoseComp.tipPath(s, r: 1.5, internal: true)
+        XCTAssertEqual(NoseComp.xRange(tip).upperBound * 2, 120, accuracy: acc)
+        XCTAssertEqual(NoseComp.xRange(s).upperBound * 2, 120, accuracy: acc)
+    }
+
+    /// On diameters and faces the imaginary tip runs on the drawing line itself.
+    func test_TC_NOSE_02_squareShoulderTipEqualsProfile() throws {
+        let s = try solve((0, 0), [.point(20, 0), .zLine(20, to: -20), .xLine(-20, to: 40), .zLine(40, to: -40)])
+        let tip = try NoseComp.tipPath(s, r: 0.8, internal: false)
+        let cyl = tip.first { $0.kind == .line && abs($0.a.x - 10) < 1e-6 && abs($0.b.x - 10) < 1e-6 }!
+        XCTAssertEqual(cyl.b.z, -20, accuracy: acc)
+        let face = tip.first { $0.kind == .line && abs($0.a.z + 20) < 1e-6 && abs($0.b.z + 20) < 1e-6 }!
+        XCTAssertEqual(face.a.x * 2, 20, accuracy: acc)
+    }
+
+    /// 30° taper, r = 0.8: tip line sits ΔX = 2·r(1 − tan15°)·tan30° below the drawing at the same Z.
+    func test_TC_NOSE_03_taperOffsetMatchesTextbook() throws {
+        let s = try solve((0, 0), [.point(20, 0), .angled(30, toX: 40), .zLine(40, to: -40)])
+        let tip = try NoseComp.tipPath(s, r: 0.8, internal: false)
+        let line = tip.first { $0.kind == .line && $0.a.x > 9 && $0.b.x < 20 && $0.b.x > 19 }!
+        let slope = (line.b.x - line.a.x) / (line.b.z - line.a.z)
+        let xAtZ0 = line.a.x + slope * (0 - line.a.z)
+        let expected = 10 - 0.8 * (1 - tan(15 * .pi / 180)) * tan(30 * .pi / 180)
+        XCTAssertEqual(xAtZ0, expected, accuracy: acc)
+    }
+
+    func test_TC_NOSE_04_grooveNarrowerThanToolIsRejected() {
+        XCTAssertThrowsError(try {
+            let s = try self.solve((40, 0), [.zLine(40, to: -10), .xLine(-10, to: 30), .zLine(30, to: -12), .xLine(-12, to: 40), .zLine(40, to: -30)])
+            return try NoseComp.tipPath(s, r: 1.6, internal: false)
+        }())
+        XCTAssertThrowsError(try {
+            let s = try self.solve((30, 0), [.zLine(30), .arcCenter(cx: 30, cz: -20, r: 1, cw: true), .zLine(30, to: -40)])
+            return try NoseComp.tipPath(s, r: 1.5, internal: false)
+        }()) { e in XCTAssertEqual((e as? ProfileError)?.code, .noseTooBigForArc) }
+    }
+
+    func test_TC_NOSE_05_tipNumbers() {
+        XCTAssertEqual(NoseComp.tipNumber(internal: false), 3)
+        XCTAssertEqual(NoseComp.tipNumber(internal: true), 2)
+    }
+
+    // MARK: Taper
+
+    /// Review complaint: "30 and 28, 30 and 26 give the same end point" — the end X must follow d.
+    func test_TC_TAP_01_endPointsFollowDiameters() throws {
+        var t = TaperInput(bigD: 30, smallD: 28, length: 20, noseRadius: 0, approach: 0, exit: 0)
+        let a = try TaperCalc.solve(t)
+        t.smallD = 26
+        let b = try TaperCalc.solve(t)
+        XCTAssertEqual(a.start.x * 2, 28, accuracy: acc)
+        XCTAssertEqual(b.start.x * 2, 26, accuracy: acc)
+        XCTAssertEqual(a.end.x * 2, 30, accuracy: acc)
+        XCTAssertEqual(a.oneTo, 10, accuracy: acc)
+    }
+
+    func test_TC_TAP_02_solveAnyThree() throws {
+        let r = try TaperCalc.solve(TaperInput(bigD: 40, smallD: nil, length: 20, angle: nil, ratio: 0.05))
+        XCTAssertEqual(r.smallD, 39, accuracy: acc)
+        let half = try TaperCalc.solve(TaperInput(bigD: nil, smallD: 20, length: 10, angle: 60, ratio: nil))
+        XCTAssertEqual(half.bigD, 20 + 2 * 10 * tan(30 * .pi / 180), accuracy: acc)
+        XCTAssertEqual(half.halfAngle, 30, accuracy: 1e-6)
+        XCTAssertThrowsError(try TaperCalc.solve(TaperInput(bigD: 40, smallD: 30, length: 20, angle: 10, ratio: nil)))
+        XCTAssertThrowsError(try TaperCalc.solve(TaperInput(bigD: 40, smallD: nil, length: nil, angle: nil, ratio: nil)))
+    }
+
+    func test_TC_TAP_03_textbookCorrections() throws {
+        // (40 − 20) / 2 = 10 over L = 10 / tan 30° → half angle 30°.
+        let r = try TaperCalc.solve(TaperInput(bigD: 40, smallD: 20, length: 10 / tan(30 * .pi / 180), noseRadius: 0.8))
+        XCTAssertEqual(r.halfAngle, 30, accuracy: 1e-6)
+        XCTAssertEqual(r.deltaZ, 0.8 * (1 - tan(r.halfAngle * .pi / 360)), accuracy: 1e-9)
+        XCTAssertEqual(r.deltaX, 2 * r.deltaZ * tan(r.halfAngle * .pi / 180), accuracy: 1e-9)
+    }
+
+    // MARK: Threads
+
+    func test_TC_THR_01_m20_6g() {
+        let l = MetricTolerance.limits(d: 20, p: 2.5, cls: .g6)!
+        XCTAssertEqual(l.majorMax!, 19.958, accuracy: 1e-9); XCTAssertEqual(l.majorMin!, 19.623, accuracy: 1e-9)
+        XCTAssertEqual(l.pitchMax, 18.334, accuracy: 1e-9); XCTAssertEqual(l.pitchMin, 18.164, accuracy: 1e-9)
+    }
+
+    func test_TC_THR_02_m10_6H() {
+        let l = MetricTolerance.limits(d: 10, p: 1.5, cls: .H6)!
+        XCTAssertEqual(l.minorMin!, 8.376, accuracy: 1e-9); XCTAssertEqual(l.minorMax!, 8.676, accuracy: 1e-9)
+        XCTAssertEqual(l.pitchMin, 9.026, accuracy: 1e-9); XCTAssertEqual(l.pitchMax, 9.206, accuracy: 1e-9)
+    }
+
+    /// 6h = 6g shifted by |es| = 0.032 for P 1.5; 6G = 6H shifted up by the same amount.
+    func test_TC_THR_03_derivedClasses() {
+        let h = MetricTolerance.limits(d: 10, p: 1.5, cls: .h6)!
+        XCTAssertEqual(h.majorMax!, 10.000, accuracy: 1e-9); XCTAssertEqual(h.majorMin!, 9.764, accuracy: 1e-9)
+        XCTAssertEqual(h.pitchMax, 9.026, accuracy: 1e-9); XCTAssertEqual(h.pitchMin, 8.894, accuracy: 1e-9)
+        let g = MetricTolerance.limits(d: 10, p: 1.5, cls: .G6)!
+        XCTAssertEqual(g.pitchMin, 9.058, accuracy: 1e-9); XCTAssertEqual(g.pitchMax, 9.238, accuracy: 1e-9)
+        XCTAssertEqual(g.minorMin!, 8.408, accuracy: 1e-9)
+    }
+
+    /// Review complaint: "internal minor diameter came out the same as the external one".
+    func test_TC_THR_04_internalAndExternalMinorDiffer() {
+        let s = ThreadSpec.metric(d: 10, p: 1.5)
+        XCTAssertEqual(s.minorInternal, 10 - 1.082532 * 1.5, accuracy: 1e-6)
+        XCTAssertEqual(s.minorExternal, 10 - 1.226869 * 1.5, accuracy: 1e-6)
+        XCTAssertGreaterThan(s.minorInternal - s.minorExternal, 0.2)
+    }
+
+    func test_TC_THR_05_untabulatedSizeSaysSo() {
+        XCTAssertNil(MetricTolerance.limits(d: 64, p: 6, cls: .g6))
+        XCTAssertNotNil(MetricTolerance.limits(d: 64, p: 6, cls: .H6))
+        XCTAssertNil(MetricTolerance.limits(d: 18, p: 2.5, cls: .H6))
+    }
+
+    /// Every tabulated 6H row starts at the basic sizes (D2 min = d − 0.6495P, D1 min = d − 1.0825P).
+    func test_TC_THR_06_tableIntegrity() {
+        for r in MetricTable.rows {
+            if let h = r.H6 {
+                XCTAssertEqual(h[2], r.d - 0.649519 * r.p, accuracy: 6e-4, "\(r.name)")
+                XCTAssertEqual(h[0], r.d - 1.082532 * r.p, accuracy: 6e-4, "\(r.name)")
+                XCTAssertLessThan(h[0], h[1]); XCTAssertLessThan(h[2], h[3])
+            }
+            if let g = r.g6 {
+                XCTAssertLessThan(g[0], r.d); XCTAssertLessThan(g[1], g[0]); XCTAssertLessThan(g[3], g[2])
+            }
+        }
+    }
+
+    func test_TC_THR_07_infeedPlan() {
+        let p = Infeed.plan(depth: 1.299, pitch: 2)
+        XCTAssertEqual(p.count, 5)
+        XCTAssertEqual(p.last!, 1.299, accuracy: 1e-9)
+        let inc = zip(p, [0] + p).map { $0 - $1 }
+        for i in 1..<inc.count { XCTAssertLessThanOrEqual(inc[i], inc[i - 1] + 1e-9) }
+        let capped = Infeed.plan(depth: 1.299, pitch: 2, firstMax: 0.3)
+        XCTAssertLessThanOrEqual(capped.first!, 0.3 + 1e-9)
+    }
+
+    func test_TC_THR_08_g92Program() {
+        var cut = ThreadCut()
+        cut.startZ = 0; cut.length = 30; cut.leadIn = 4; cut.runOut = 2; cut.springPass = true
+        let lines = ThreadProgram.build(spec: .metric(d: 20, p: 2.5), cut: cut, dialect: .fanuc, tool: 3, spindle: 500, retreatX: 100, retreatZ: 100)
+        XCTAssertTrue(lines.contains("G00 X23. Z4."))
+        let g92 = lines.first { $0.hasPrefix("G92") }!
+        XCTAssertTrue(g92.contains("Z-32.") && g92.contains("F2.5"), g92)
+        let lastX = lines.last { $0.hasPrefix("X") }!
+        XCTAssertEqual(lastX, "X" + NC.f(20 - 2 * 0.649519 * 2.5))
+    }
+
+    func test_TC_THR_09_g76Program() {
+        var cut = ThreadCut()
+        cut.useG76 = true; cut.length = 20; cut.leadIn = 3; cut.runOut = 1
+        let lines = ThreadProgram.build(spec: .metric(d: 16, p: 2), cut: cut, dialect: .gsk, tool: 3, spindle: 500, retreatX: 100, retreatZ: 100)
+        XCTAssertTrue(lines.contains { $0.hasPrefix("G76 P010060") })
+        XCTAssertTrue(lines.contains { $0.hasPrefix("G76 X13.402 Z-21. P1299") && $0.hasSuffix("F2.") })
+    }
+
+    func test_TC_THR_10_trapezoidal() {
+        let t = ThreadSpec.trapezoidal(d: 20, p: 4)
+        XCTAssertEqual(t.minorExternal, 15.5, accuracy: 1e-9)
+        XCTAssertEqual(t.extra["D4"]!, 20.5, accuracy: 1e-9)
+        XCTAssertEqual(t.extra["tipWidth"]!, 0.366 * 4 - 0.536 * 0.25, accuracy: 1e-9)
+        XCTAssertEqual(t.pitchDia, 18, accuracy: 1e-9)
+    }
+
+    func test_TC_THR_11_npt() {
+        let n = ThreadSpec.npt(PipeTable.npt.first { $0.name == "1/2" }!)
+        XCTAssertEqual(n.extra["E0"]!, (0.840 - (0.05 * 0.840 + 1.1) / 14) * 25.4, accuracy: 1e-6)
+        XCTAssertEqual(n.taperLength!, (0.8 * 0.840 + 6.8) / 14 * 25.4, accuracy: 1e-6)
+        XCTAssertFalse(ThreadProgram.supported(n, internal: true))
+    }
+
+    /// R 1/2: gauge plane 8.2 mm behind the pipe end → small-end major = 20.955 − 8.2/16.
+    func test_TC_THR_12_bspTaperSmallEnd() {
+        let r = ThreadSpec.bsp(PipeTable.bsp.first { $0.name == "1/2" }!, taper: true)
+        XCTAssertEqual(ThreadProgram.crest(r, z: 0, internal: false, startZ: 0), 20.955 - 8.2 / 16, accuracy: 1e-9)
+        XCTAssertEqual(ThreadProgram.crest(r, z: -8.2, internal: false, startZ: 0), 20.955, accuracy: 1e-9)
+    }
+
+    // MARK: Programs
+
+    func test_TC_PRG_01_g71Structure() throws {
+        let solved = try ProfileSolver.solve(ProfileTemplate.stepFillet.profile)
+        var c = CutSettings(); c.compensation = .none; c.stockX = 40
+        let out = try ProfileProgram.build(profile: solved, internal: false, settings: c)
+        XCTAssertEqual(out.cycle, .g71)
+        let i = out.lines.firstIndex { $0.hasPrefix("G71 U") }!
+        XCTAssertTrue(out.lines[i + 1].hasPrefix("G71 P10 Q"))
+        XCTAssertEqual(out.lines[i + 2], "N10 G00 X0.")
+        let q = out.lines[i + 1].split(separator: " ")[2].dropFirst()
+        XCTAssertTrue(out.lines.contains { $0.hasPrefix("N\(q) ") })
+        XCTAssertTrue(out.lines.contains("G70 P10 Q\(q)"))
+        XCTAssertTrue(out.lines.contains("G02 X24. Z-20. R2."))
+        XCTAssertEqual(out.lines.last, "%")
+    }
+
+    func test_TC_PRG_02_dippingContourUsesG73() throws {
+        let solved = try ProfileSolver.solve(ProfileTemplate.outerArcGroove.profile)
+        var c = CutSettings(); c.compensation = .none; c.stockX = 32
+        let out = try ProfileProgram.build(profile: solved, internal: false, settings: c)
+        XCTAssertEqual(out.cycle, .g73)
+        XCTAssertTrue(out.lines.contains { $0.hasPrefix("G73 U") })
+    }
+
+    func test_TC_PRG_03_g72ReversedFirstBlockIsZOnly() throws {
+        let solved = try ProfileSolver.solve(ProfileTemplate.stepFillet.profile)
+        var c = CutSettings(); c.compensation = .none; c.cycle = .g72
+        let out = try ProfileProgram.build(profile: solved, internal: false, settings: c)
+        XCTAssertTrue(out.lines.contains("N10 G00 Z-40."))
+    }
+
+    func test_TC_PRG_04_numberFormat() {
+        XCTAssertEqual(NC.f(20), "20.")
+        XCTAssertEqual(NC.f(0.1), "0.1")
+        XCTAssertEqual(NC.f(-0.0004), "0.")
+        XCTAssertEqual(NC.f(-12.3456), "-12.346")
+        XCTAssertEqual(NC.um(1.299), "1299")
+    }
+
+    func test_TC_PRG_05_longArcUsesIK() {
+        let s = Seg.arc(Vec(-20, 50), Vec(-40, 50), center: Vec(-30, 50), r: 10, cw: false)
+        XCTAssertTrue(NC.move(s).contains(" I") && NC.move(s).contains(" K"))
+    }
+
+    func test_TC_PRG_06_manualCompProgramUsesTipPath() throws {
+        let solved = try ProfileSolver.solve(ProfileTemplate.innerArcGroove.profile)
+        var c = CutSettings(); c.compensation = .manual; c.noseRadius = 1.5; c.stockX = 96
+        let out = try ProfileProgram.build(profile: solved, internal: true, settings: c)
+        XCTAssertEqual(NoseComp.xRange(out.path).upperBound * 2, 120, accuracy: acc)
+        XCTAssertEqual(out.cycle, .g73, "the ring groove dips, so G71 type I cannot cut it")
+        XCTAssertTrue(out.lines.contains { $0.hasPrefix("G73 P10") && $0.contains("U-0.4") })
+    }
+
+    func test_TC_GRV_01_outerGroove() throws {
+        let g = GrooveInput(kind: .outer, diameter: 40, bottom: 32, zRight: -10, width: 8, tool: 3, refLeft: true, peck: 1, stepOver: 0, feed: 0.08)
+        let lines = try GrooveProgram.build(g, dialect: .fanuc, toolNo: 2, spindle: 400, retreatX: 100, retreatZ: 100)
+        XCTAssertTrue(lines.contains("G00 X42. Z-13."))
+        XCTAssertTrue(lines.contains("G75 X32. Z-18. P1000 Q2400 F0.08"))
+        XCTAssertThrowsError(try GrooveProgram.build(GrooveInput(width: 2, tool: 3), dialect: .fanuc, toolNo: 2, spindle: 400, retreatX: 100, retreatZ: 100))
+    }
+
+    func test_TC_CRV_01_ellipse() {
+        let c = CurveInput(kind: .ellipse, a: 20, b: 10, centerX: 20, centerZ: -20, zFrom: 0, zTo: -20, convex: true, step: 0.5)
+        XCTAssertEqual(CurveProgram.x(c, z: -20)!, 40, accuracy: 1e-9)
+        XCTAssertEqual(CurveProgram.x(c, z: 0)!, 20, accuracy: 1e-9)
+        XCTAssertTrue(CurveProgram.build(c, dialect: .fanuc).contains { $0.hasPrefix("WHILE") })
+        XCTAssertFalse(CurveProgram.build(c, dialect: .gsk).contains { $0.hasPrefix("WHILE") })
+    }
+
+    // MARK: Shop math
+
+    func test_TC_SHOP_01() {
+        XCTAssertEqual(Shop.rpm(vc: 120, diameter: 50), 763.94, accuracy: 0.01)
+        XCTAssertEqual(Shop.acrossCorners(flats: 24, sides: 6), 27.7128, accuracy: 1e-4)
+        XCTAssertEqual(Shop.weight(.round, a: 50, b: 0, length: 100, material: .steel), 1.5413, accuracy: 1e-4)
+        XCTAssertEqual(Shop.theoreticalRa(feed: 0.15, nose: 0.8), 0.9028, accuracy: 1e-3)
+        let t = Shop.rightTriangle(a: 3, b: 4, c: nil, angleA: nil)!
+        XCTAssertEqual(t.c, 5, accuracy: 1e-9)
+        XCTAssertEqual(Shop.triangleSSS(3, 4, 5)!.C, 90, accuracy: 1e-9)
+    }
+
+    // MARK: Rules
+
+    func test_TC_PAY_02_freeLimits() {
+        XCTAssertTrue(ProLimits(isPro: false).canUse(elements: 4))
+        XCTAssertFalse(ProLimits(isPro: false).canUse(elements: 5))
+        XCTAssertFalse(ProLimits(isPro: false).canMakePrograms)
+        XCTAssertTrue(ProLimits(isPro: true).canUse(elements: 50))
+    }
+
+    func test_TC_REV_01_reviewGate() {
+        let now = Date()
+        var g = ReviewGate(installedAt: now.addingTimeInterval(-4 * 86_400), lastAskedAt: nil, programs: 3, calculations: 0)
+        XCTAssertTrue(g.shouldAsk(.init(now: now, paywallOpen: false)))
+        XCTAssertFalse(g.shouldAsk(.init(now: now, paywallOpen: true)))
+        g.lastAskedAt = now.addingTimeInterval(-10 * 86_400)
+        XCTAssertFalse(g.shouldAsk(.init(now: now, paywallOpen: false)))
+        g = ReviewGate(installedAt: now, lastAskedAt: nil, programs: 9, calculations: 99)
+        XCTAssertFalse(g.shouldAsk(.init(now: now, paywallOpen: false)))
+    }
+
+    func test_TC_TPL_01_allTemplatesSolve() throws {
+        for t in ProfileTemplate.allCases {
+            let s = try ProfileSolver.solve(t.profile)
+            XCTAssertFalse(s.segments.isEmpty, t.rawValue)
+            _ = try NoseComp.tipPath(s.segments, r: 0.4, internal: t.internal)
+            var c = CutSettings(); c.stockX = t.stock
+            _ = try ProfileProgram.build(profile: s, internal: t.internal, settings: c)
+        }
+    }
+}

@@ -1,0 +1,54 @@
+name: Lathewise App Store release
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "setup = bundle ID + IAP; meta = listing, screenshots, age rating, review details, build; submit = send to App Review; testers = internal group"
+        type: choice
+        options: [setup, check, meta, submit, testers]
+        default: setup
+      build:
+        description: Build number to attach (TestFlight run number)
+        required: false
+        default: "0"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: apps/lathewise
+    steps:
+      - uses: actions/checkout@v4
+      - name: App Store Connect release step
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          BUILD_NUMBER: ${{ inputs.build }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          pip install --quiet pyjwt cryptography
+          mkdir -p ~/asc ci-asc
+          umask 077
+          printf '%s' "$ASC_KEY_P8" > ~/asc/AuthKey.p8
+          set +e
+          ASC_KEY_PATH=~/asc/AuthKey.p8 python3 scripts/asc_release.py "$MODE" > ci-asc/asc.log 2>&1
+          echo $? > ci-asc/status.txt
+          cat ci-asc/asc.log
+          rm -f ~/asc/AuthKey.p8
+          exit 0
+      - name: Publish log
+        if: always()
+        run: |
+          cd ci-asc
+          echo "${{ github.sha }} ${{ inputs.mode }} build ${{ inputs.build }}" > commit.txt
+          git init -q && git checkout -q -b lathewise-asc
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -qm "asc ${{ inputs.mode }} for ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" lathewise-asc
+          test "$(cat status.txt)" = "0"

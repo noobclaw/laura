@@ -1,0 +1,120 @@
+name: Lathewise iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [app/lathewise]
+    paths:
+      - 'apps/lathewise/**'
+      - '.github/workflows/lathewise-ios.yml'
+
+jobs:
+  build:
+    if: "!contains(github.event.head_commit.message, '[asc-')"
+    runs-on: macos-15
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: apps/lathewise
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          LATEST=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$LATEST/Contents/Developer"
+          xcodebuild -version
+
+      - name: Generate project
+        run: |
+          brew install xcodegen >/dev/null
+          python3 scripts/build_strings.py
+          xcodegen generate
+
+      - name: Build and run unit tests
+        run: |
+          mkdir -p ci-out
+          SIM=$(xcrun simctl list devices available | grep -E 'iPhone 1[5-7]( Pro)? \(' | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          echo "SIM=$SIM" >> $GITHUB_ENV
+          set +e
+          xcodebuild -project Lathewise.xcodeproj -scheme Lathewise -destination "id=$SIM" \
+            -derivedDataPath dd CODE_SIGNING_ALLOWED=NO test > ci-out/build.log 2>&1
+          echo $? > ci-out/status.txt
+          grep -E 'error:|Test Case .*(passed|failed)|XCTAssert|\*\* (TEST|BUILD) ' ci-out/build.log | sort -u | head -400 > ci-out/summary.txt
+          tail -80 ci-out/build.log > ci-out/tail.txt
+          exit 0
+
+      - name: UI tests (functional + four-language tour)
+        timeout-minutes: 60
+        run: |
+          rm -rf ~/ui-shots
+          set +e
+          xcrun simctl boot "$SIM" 2>/dev/null
+          xcrun simctl status_bar "$SIM" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+          xcodebuild -project Lathewise.xcodeproj -scheme LathewiseUITour -destination "id=$SIM" \
+            -derivedDataPath dd-ui CODE_SIGNING_ALLOWED=NO test > ci-out/uitour.log 2>&1
+          echo $? > ci-out/uitour-status.txt
+          grep -E 'error:|Test Case .*(passed|failed)|XCTAssert|\*\* TEST' ci-out/uitour.log | tail -120 > ci-out/uitour-summary.txt
+          mkdir -p ci-out/ui-shots && cp -R ~/ui-shots/. ci-out/ui-shots/ 2>/dev/null
+          find ci-out/ui-shots -name '*.png' | wc -l
+          exit 0
+
+      - name: Review video (English tour, recorded on the simulator)
+        timeout-minutes: 12
+        run: |
+          set +e
+          xcrun simctl io "$SIM" recordVideo --codec=h264 --force ci-out/review-tour.mp4 &
+          REC=$!
+          sleep 3
+          xcodebuild -project Lathewise.xcodeproj -scheme LathewiseUITour -destination "id=$SIM" \
+            -derivedDataPath dd-ui CODE_SIGNING_ALLOWED=NO test-without-building \
+            -only-testing:LathewiseUITests/UITests/testTourEnglish > ci-out/video.log 2>&1
+          kill -INT $REC; wait $REC
+          ls -la ci-out/review-tour.mp4
+          exit 0
+
+      - name: Localization gate and static checks
+        run: |
+          set +e
+          xcodebuild -exportLocalizations -project Lathewise.xcodeproj -localizationPath ci-out/loc -exportLanguage en > ci-out/loc.log 2>&1
+          XLIFF=$(find ci-out/loc -name 'en.xliff' | head -1)
+          [ -n "$XLIFF" ] && cp "$XLIFF" ci-out/en.xliff
+          rm -rf ci-out/loc
+          python3 scripts/check_strings.py ci-out/en.xliff Lathewise/Resources > ci-out/l10n.txt 2>&1
+          echo $? > ci-out/l10n-status.txt
+          head -40 ci-out/l10n.txt
+          exit 0
+
+      - name: Launch screenshots (four languages)
+        run: |
+          APP=$(find dd/Build/Products -name 'Lathewise.app' -path '*iphonesimulator*' | head -1)
+          if [ -z "$APP" ]; then echo "no app"; exit 0; fi
+          xcrun simctl boot "$SIM" || true
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl install "$SIM" "$APP"
+          for L in zh-Hans en zh-Hant ja de; do
+            xcrun simctl terminate "$SIM" com.laura.lathewise || true
+            xcrun simctl launch "$SIM" com.laura.lathewise -AppleLanguages "($L)"
+            sleep 6
+            xcrun simctl io "$SIM" screenshot "ci-out/home-$L.png"
+          done
+          xcrun simctl spawn "$SIM" log show --last 2m --predicate 'process == "Lathewise"' --style compact | tail -80 > ci-out/runtime.log || true
+
+      - name: Publish results to the lathewise-ci branch
+        if: always()
+        run: |
+          cd ci-out
+          echo "${{ github.sha }}" > commit.txt
+          git init -q && git checkout -q -b lathewise-ci
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -qm "ci for ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" lathewise-ci
+
+      - name: Fail if the build, tests or localization gate failed
+        run: |
+          test "$(cat ci-out/status.txt)" = "0"
+          test "$(cat ci-out/l10n-status.txt)" = "0"
+          test "$(cat ci-out/uitour-status.txt)" = "0"
