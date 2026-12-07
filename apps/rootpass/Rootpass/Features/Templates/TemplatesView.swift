@@ -29,7 +29,7 @@ struct TemplatesView: View {
 
     @AppStorage("rootpass.tpl.kind") private var kindRaw: String = TemplateKind.cope.rawValue
     @AppStorage("rootpass.tpl.branch") private var branchNPS: String = "4"
-    @AppStorage("rootpass.tpl.header") private var headerNPS: String = "6"
+    @AppStorage("rootpass.tpl.header") private var headerNPS: String = "4"
     @AppStorage("rootpass.tpl.angle") private var angle: Double = 90
     @AppStorage("rootpass.tpl.miterAngle") private var miterAngle: Double = 90
     @AppStorage("rootpass.tpl.joints") private var joints: Int = 1

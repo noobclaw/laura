@@ -51,6 +51,9 @@ jobs:
         run: |
           rm -rf ~/ui-shots
           set +e
+          xcrun simctl boot "$SIM" 2>/dev/null
+          xcrun simctl status_bar "$SIM" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
           xcodebuild -project Rootpass.xcodeproj -scheme RootpassUITour -destination "id=$SIM" \
             -derivedDataPath dd-ui CODE_SIGNING_ALLOWED=NO test > ci-out/uitour.log 2>&1
           echo $? > ci-out/uitour-status.txt
