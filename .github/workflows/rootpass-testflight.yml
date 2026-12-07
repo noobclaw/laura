@@ -1,0 +1,113 @@
+name: Rootpass TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload the signed build to TestFlight
+        type: boolean
+        default: true
+
+jobs:
+  testflight:
+    runs-on: macos-15
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: apps/rootpass
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          LATEST=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$LATEST/Contents/Developer"
+          xcodebuild -version
+
+      - name: Generate project
+        run: |
+          brew install xcodegen >/dev/null
+          python3 scripts/build_strings.py
+          xcodegen generate
+
+      - name: Import signing credentials
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          P12_B64: ${{ secrets.IOS_DEV_CERT_P12 }}
+          P12_PASS: ${{ secrets.IOS_CERT_PASSWORD }}
+        run: |
+          test -n "$ASC_KEY_P8" && test -n "$P12_B64"
+          umask 077
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey.p8"
+          printf '%s' "$P12_B64" | base64 -d > "$RUNNER_TEMP/asc/dev.p12"
+          security create-keychain -p ci build.keychain
+          security set-keychain-settings -lut 21600 build.keychain
+          security unlock-keychain -p ci build.keychain
+          security import "$RUNNER_TEMP/asc/dev.p12" -k build.keychain -P "$P12_PASS" -A -f pkcs12
+          security list-keychains -d user -s build.keychain login.keychain
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci build.keychain >/dev/null
+
+      - name: Archive and export signed IPA
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          xcodebuild -project Rootpass.xcodeproj -scheme Rootpass -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/Rootpass.xcarchive archive \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -40
+          python3 - <<'PY'
+          import os,plistlib
+          with open('build/ExportOptions.plist','wb') as f:
+              plistlib.dump({'method':'app-store-connect','signingStyle':'automatic',
+                  'teamID':os.environ['TEAM_ID'],'uploadSymbols':True},f)
+          PY
+          xcodebuild -exportArchive -archivePath build/Rootpass.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist -exportPath build/ipa \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -20
+          ls -la build/ipa
+
+      - name: Check the package
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          IPA=$(ls build/ipa/*.ipa)
+          mkdir -p build/check && cd build/check && unzip -q "../../$IPA"
+          P=Payload/Rootpass.app/Info.plist
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' $P)" = com.laura.rootpass
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' $P)" = "$BUILD_NUMBER"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' $P)" = false
+          test -f Payload/Rootpass.app/PrivacyInfo.xcprivacy
+          for l in en zh-Hant zh-Hans ja ko de fr es pt-BR it; do test -d "Payload/Rootpass.app/$l.lproj" || { echo "missing $l.lproj"; exit 1; }; done
+          codesign -dvv Payload/Rootpass.app 2>&1 | grep -E 'Identifier|TeamIdentifier|Authority' | head -5
+          echo "package OK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rootpass-ios-${{ github.run_number }}
+          path: apps/rootpass/build/ipa/*.ipa
+          retention-days: 30
+
+      - name: Upload to TestFlight
+        if: inputs.upload
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          IOS_BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/asc-venv"
+          "$RUNNER_TEMP/asc-venv/bin/pip" -q install cryptography
+          "$RUNNER_TEMP/asc-venv/bin/python" tools/ios_testflight.py distribute
+
+      - name: Clean signing material
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/asc" "$HOME/.appstoreconnect/private_keys"
+          security delete-keychain build.keychain || true
