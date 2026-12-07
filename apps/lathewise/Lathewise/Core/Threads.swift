@@ -291,7 +291,7 @@ enum Infeed {
 }
 
 struct ThreadCut: Codable, Equatable {
-    var internal = false
+    var isInternal = false
     var startZ = 0.0          // thread starts here (front)
     var length = 20.0         // thread length toward the chuck
     var leadIn = 3.0          // δ1
@@ -308,15 +308,15 @@ struct ThreadCut: Codable, Equatable {
 
 enum ThreadProgram {
     /// Internal NPT needs the hand-tight length L1 per size, which is not in our sourced data.
-    static func supported(_ spec: ThreadSpec, internal: Bool) -> Bool { !(spec.family == .npt && internal) }
+    static func supported(_ spec: ThreadSpec, isInternal: Bool) -> Bool { !(spec.family == .npt && isInternal) }
 
     /// Crest diameter at Z: major for external threads, minor for internal. Taper threads change 1/16 on the
     /// diameter per unit length: external R/NPT grow toward the chuck; internal Rc shrinks going in.
-    static func crest(_ spec: ThreadSpec, z: Double, internal: Bool, startZ: Double) -> Double {
-        let base = internal ? spec.minorInternal : spec.major
+    static func crest(_ spec: ThreadSpec, z: Double, isInternal: Bool, startZ: Double) -> Double {
+        let base = isInternal ? spec.minorInternal : spec.major
         switch spec.family {
         case .bspTaper:
-            if internal { return base - (startZ - z) / 16 }              // gauge plane at the opening face
+            if isInternal { return base - (startZ - z) / 16 }              // gauge plane at the opening face
             let gaugeZ = startZ - (spec.taperLength ?? 0)                 // gauge plane behind the small end
             return base + (gaugeZ - z) / 16
         case .npt:
@@ -327,15 +327,15 @@ enum ThreadProgram {
     }
 
     static func build(spec: ThreadSpec, cut: ThreadCut, dialect: Dialect, tool: Int, spindle: Double, retreatX: Double, retreatZ: Double) -> [String] {
-        let depth = cut.depthOverride ?? (cut.internal ? spec.depthInternal : spec.depthExternal)
+        let depth = cut.depthOverride ?? (cut.isInternal ? spec.depthInternal : spec.depthExternal)
         let lead = spec.pitch * Double(max(cut.starts, 1))
         let z0 = cut.startZ + cut.leadIn
         let z1 = cut.startZ - cut.length - cut.runOut
-        let crest0 = crest(spec, z: z0, internal: cut.internal, startZ: cut.startZ)
-        let crest1 = crest(spec, z: z1, internal: cut.internal, startZ: cut.startZ)
-        let target1 = cut.internal ? crest1 + 2 * depth : crest1 - 2 * depth
+        let crest0 = crest(spec, z: z0, isInternal: cut.isInternal, startZ: cut.startZ)
+        let crest1 = crest(spec, z: z1, isInternal: cut.isInternal, startZ: cut.startZ)
+        let target1 = cut.isInternal ? crest1 + 2 * depth : crest1 - 2 * depth
         let taperR = spec.family.isTaper ? (crest0 - crest1) / 2 : 0
-        let clearX = cut.internal ? crest0 - 2 : crest0 + 3
+        let clearX = cut.isInternal ? crest0 - 2 : crest0 + 3
         var lines = NC.header(dialect, title: spec.name)
         lines.append(String(format: "T%02d%02d", tool, tool))
         lines.append("M03 S\(Int(spindle.rounded()))")
@@ -353,7 +353,7 @@ enum ThreadProgram {
                 let rWord = taperR != 0 ? " R\(NC.f(taperR))" : ""
                 for (i, c) in passes.enumerated() {
                     // G92 X is the diameter at the end of the cut (Z1); R carries the taper.
-                    let x = cut.internal ? crest1 + 2 * c : crest1 - 2 * c
+                    let x = cut.isInternal ? crest1 + 2 * c : crest1 - 2 * c
                     if i == 0 {
                         lines.append("G92 X\(NC.f(x)) Z\(NC.f(z1))\(rWord) F\(NC.f(lead, 4))")
                     } else {
@@ -361,7 +361,7 @@ enum ThreadProgram {
                     }
                 }
                 if cut.springPass, let lastPass = passes.last {
-                    let x = cut.internal ? crest1 + 2 * lastPass : crest1 - 2 * lastPass
+                    let x = cut.isInternal ? crest1 + 2 * lastPass : crest1 - 2 * lastPass
                     lines.append("X\(NC.f(x))")
                 }
             }

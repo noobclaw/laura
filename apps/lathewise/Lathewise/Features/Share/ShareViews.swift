@@ -4,7 +4,7 @@ import SwiftUI
 struct ProfileShareCard: View {
     let segments: [Seg]
     let tipPath: [Seg]
-    let internal: Bool
+    let isInternal: Bool
     let stockX: Double
     let program: [String]
     let decimals: Int
@@ -18,7 +18,7 @@ struct ProfileShareCard: View {
                     Text("Tangent points · nose compensation · programs").font(.system(size: 26)).foregroundStyle(Theme.chalkDim)
                 }
             }
-            ProfileDrawing(segments: segments, tipPath: tipPath, internal: internal, stockX: stockX)
+            ProfileDrawing(segments: segments, tipPath: tipPath, isInternal: isInternal, stockX: stockX)
                 .frame(height: 470)
             let nodes = [segments[0].a] + segments.map(\.b)
             VStack(alignment: .leading, spacing: 8) {
@@ -83,13 +83,13 @@ struct ProfileShareSheet: View {
     @MainActor private func render() {
         let job = model.profileJob
         guard let solved = try? ProfileSolver.solve(job.profile) else { return }
-        let tip = (model.store.isPro && job.cut.compensation == .manual) ? ((try? NoseComp.tipPath(solved.segments, r: job.cut.noseRadius, internal: job.internal)) ?? []) : []
+        let tip = (model.store.isPro && job.cut.compensation == .manual) ? ((try? NoseComp.tipPath(solved.segments, r: job.cut.noseRadius, isInternal: job.isInternal)) ?? []) : []
         var program: [String] = []
         if model.store.isPro {
             var c = job.cut; c.dialect = model.dialect
-            program = (try? ProfileProgram.build(profile: solved, internal: job.internal, settings: c).lines)?.dropFirst(5).map { $0 } ?? []
+            program = (try? ProfileProgram.build(profile: solved, isInternal: job.isInternal, settings: c).lines)?.dropFirst(5).map { $0 } ?? []
         }
-        let card = ProfileShareCard(segments: solved.segments, tipPath: tip, internal: job.internal, stockX: job.cut.stockX,
+        let card = ProfileShareCard(segments: solved.segments, tipPath: tip, isInternal: job.isInternal, stockX: job.cut.stockX,
                                     program: program, decimals: model.decimals)
             .environment(\.locale, model.language.locale)
         let r = ImageRenderer(content: card)

@@ -6,7 +6,7 @@ struct ProfileDrawing: View {
     var segments: [Seg]
     var tipPath: [Seg] = []
     var passes: [(Vec, Vec)] = []
-    var internal = false
+    var isInternal = false
     var stockX: Double
     var showNumbers = true
 
@@ -26,8 +26,8 @@ struct ProfileDrawing: View {
             // Material (upper half): OD = between the axis and the contour; ID = between the contour and the stock top.
             var solid = contour(map)
             let first = segments.first!.a, last = segments.last!.b
-            let top = max(stockX / 2, segments.flatMap { $0.samples(8) }.map(\.x).max() ?? 0) + (internal ? 6 : 0)
-            if internal {
+            let top = max(stockX / 2, segments.flatMap { $0.samples(8) }.map(\.x).max() ?? 0) + (isInternal ? 6 : 0)
+            if isInternal {
                 solid.addLine(to: map.pt(Vec(last.z, top)))
                 solid.addLine(to: map.pt(Vec(first.z, top)))
             } else {

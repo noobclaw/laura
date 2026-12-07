@@ -62,13 +62,13 @@ struct ThreadView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: Theme.s3) {
-                    ThreadDrawing(spec: spec, internal: job.cut.internal).frame(height: 150)
+                    ThreadDrawing(spec: spec, isInternal: job.cut.isInternal).frame(height: 150)
                     Plate {
                         VStack(alignment: .leading, spacing: Theme.s2) {
                             Chips(options: ThreadFamily.allCases, selection: Binding(get: { job.family }, set: { f in
                                 model.threadJob.family = f
                                 model.threadJob.sizeName = defaultSize(f)
-                                if f == .npt { model.threadJob.cut.internal = false }
+                                if f == .npt { model.threadJob.cut.isInternal = false }
                             }), label: { Text($0.title) }, id: "family")
                             if job.family == .custom60 {
                                 HStack(spacing: 8) {
@@ -82,7 +82,7 @@ struct ThreadView: View {
                                 .pickerStyle(.menu)
                                 .accessibilityIdentifier("size")
                             }
-                            Chips(options: [false, true], selection: $model.threadJob.cut.internal, label: { $0 ? Text("Internal") : Text("External") }, id: "int-ext")
+                            Chips(options: [false, true], selection: $model.threadJob.cut.isInternal, label: { $0 ? Text("Internal") : Text("External") }, id: "int-ext")
                                 .disabled(job.family == .npt)
                         }
                     }
@@ -93,7 +93,7 @@ struct ThreadView: View {
                         if model.requirePro(.program) { showProgram = true; model.noteProgram() }
                     }
                     if showProgram && model.store.isPro {
-                        if ThreadProgram.supported(spec, internal: job.cut.internal) {
+                        if ThreadProgram.supported(spec, isInternal: job.cut.isInternal) {
                             ProgramView(lines: ThreadProgram.build(spec: spec, cut: job.cut, dialect: model.dialect, tool: 3, spindle: 500,
                                                                    retreatX: 100, retreatZ: 100))
                         } else {
@@ -124,7 +124,7 @@ struct ThreadView: View {
         }
     }
 
-    private var depth: Double { job.cut.depthOverride ?? (job.cut.internal ? spec.depthInternal : spec.depthExternal) }
+    private var depth: Double { job.cut.depthOverride ?? (job.cut.isInternal ? spec.depthInternal : spec.depthExternal) }
 
     private var basics: some View {
         Plate {
@@ -133,12 +133,12 @@ struct ThreadView: View {
                 ValueRow(title: "Pitch", value: model.num(spec.pitch) + (spec.family == .unified || spec.family.isTaper || spec.family == .bspParallel ? "  (\(NC.plain(25.4 / spec.pitch)) TPI)" : ""))
                 ValueRow(title: "Major Ø", value: model.num(spec.major), id: "thread-major")
                 ValueRow(title: "Pitch Ø", value: model.num(spec.pitchDia), id: "thread-pitch")
-                ValueRow(title: job.cut.internal ? "Minor Ø (D1)" : "Minor Ø (d3)", value: model.num(job.cut.internal ? spec.minorInternal : spec.minorExternal), id: "thread-minor")
+                ValueRow(title: job.cut.isInternal ? "Minor Ø (D1)" : "Minor Ø (d3)", value: model.num(job.cut.isInternal ? spec.minorInternal : spec.minorExternal), id: "thread-minor")
                 ValueRow(title: "Thread depth (radius)", value: model.num(depth), id: "thread-depth")
-                ValueRow(title: job.cut.internal ? "Program to major Ø" : "Program to minor Ø",
-                         value: model.num(job.cut.internal ? spec.minorInternal + 2 * depth : spec.major - 2 * depth),
+                ValueRow(title: job.cut.isInternal ? "Program to major Ø" : "Program to minor Ø",
+                         value: model.num(job.cut.isInternal ? spec.minorInternal + 2 * depth : spec.major - 2 * depth),
                          emphasized: true, id: "thread-target")
-                if job.cut.internal {
+                if job.cut.isInternal {
                     ValueRow(title: "Drill / bore before threading", value: model.num(spec.minorInternal), id: "thread-hole")
                 } else {
                     ValueRow(title: "Turn OD before threading", value: model.num(spec.major - 0.1 * spec.pitch), id: "thread-od")
@@ -166,11 +166,11 @@ struct ThreadView: View {
                         Text("Tolerance limits").font(.headline).foregroundStyle(Theme.ink)
                         if !model.store.isPro { ProBadge() }
                     }
-                    Chips(options: job.cut.internal ? [ToleranceClass.H6, .G6] : [.g6, .h6], selection: Binding(get: {
-                        job.cut.internal == job.tolerance.isInternal ? job.tolerance : (job.cut.internal ? .H6 : .g6)
+                    Chips(options: job.cut.isInternal ? [ToleranceClass.H6, .G6] : [.g6, .h6], selection: Binding(get: {
+                        job.cut.isInternal == job.tolerance.isInternal ? job.tolerance : (job.cut.isInternal ? .H6 : .g6)
                     }, set: { model.threadJob.tolerance = $0 }), label: { Text(verbatim: $0.rawValue) }, id: "tolerance")
                     if model.store.isPro {
-                        let cls = job.cut.internal == job.tolerance.isInternal ? job.tolerance : (job.cut.internal ? .H6 : .g6)
+                        let cls = job.cut.isInternal == job.tolerance.isInternal ? job.tolerance : (job.cut.isInternal ? .H6 : .g6)
                         if let l = MetricTolerance.limits(d: spec.major, p: spec.pitch, cls: cls) {
                             limitsRow("Major Ø", l.majorMax, l.majorMin)
                             limitsRow("Pitch Ø", l.pitchMax, l.pitchMin)
@@ -220,7 +220,7 @@ struct ThreadView: View {
                 HStack(spacing: 8) {
                     ReqField(title: "Lead-in δ1", value: $model.threadJob.cut.leadIn, allowNegative: false, id: "th-in")
                     ReqField(title: "Run-out δ2", value: $model.threadJob.cut.runOut, allowNegative: false, id: "th-out")
-                    NumField(title: "Depth", value: $model.threadJob.cut.depthOverride, placeholder: NC.plain(job.cut.internal ? spec.depthInternal : spec.depthExternal), allowNegative: false, id: "th-depth")
+                    NumField(title: "Depth", value: $model.threadJob.cut.depthOverride, placeholder: NC.plain(job.cut.isInternal ? spec.depthInternal : spec.depthExternal), allowNegative: false, id: "th-depth")
                 }
                 Chips(options: [false, true], selection: $model.threadJob.cut.useG76, label: { $0 ? Text(verbatim: "G76") : Text(verbatim: "G92") }, id: "th-cycle")
                 if !job.cut.useG76 {
@@ -249,7 +249,7 @@ struct ThreadView: View {
 /// Profile sketch of one thread form with the depth marked.
 struct ThreadDrawing: View {
     let spec: ThreadSpec
-    let internal: Bool
+    let isInternal: Bool
 
     var body: some View {
         Canvas { ctx, size in

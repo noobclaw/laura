@@ -7,15 +7,15 @@ import Foundation
 /// the corner; concave corners are trimmed). The imaginary tip sits at a fixed offset from the nose centre:
 /// outer turning toward the chuck (tip number 3) → (−r in Z, −r in X radius); boring (tip number 2) → (−r, +r).
 enum NoseComp {
-    static func toolOnRight(_ segs: [Seg], internal: Bool) -> Bool {
+    static func toolOnRight(_ segs: [Seg], isInternal: Bool) -> Bool {
         let towardChuck = segs.last!.b.z < segs.first!.a.z - 1e-9
-        return (!internal) == towardChuck
+        return (!isInternal) == towardChuck
     }
 
-    static func tipVector(r: Double, internal: Bool) -> Vec { internal ? Vec(-r, r) : Vec(-r, -r) }
+    static func tipVector(r: Double, isInternal: Bool) -> Vec { isInternal ? Vec(-r, r) : Vec(-r, -r) }
 
     /// Fanuc imaginary tip number for the cases this app compensates by hand.
-    static func tipNumber(internal: Bool) -> Int { internal ? 2 : 3 }
+    static func tipNumber(isInternal: Bool) -> Int { isInternal ? 2 : 3 }
 
     private static func offset(_ s: Seg, r: Double, right: Bool) throws -> Seg {
         let k = right ? r : -r
@@ -32,10 +32,10 @@ enum NoseComp {
     }
 
     /// Nose-centre path.
-    static func centrePath(_ segs: [Seg], r: Double, internal: Bool) throws -> [Seg] {
+    static func centrePath(_ segs: [Seg], r: Double, isInternal: Bool) throws -> [Seg] {
         guard !segs.isEmpty else { return [] }
         guard r > 0 else { return segs }
-        let right = toolOnRight(segs, internal: internal)
+        let right = toolOnRight(segs, isInternal: isInternal)
         let offs = try segs.map { try offset($0, r: r, right: right) }
         var out: [Seg] = [offs[0]]
         var origin: [Int?] = [0]           // which source segment each output came from (nil = corner arc)
@@ -73,9 +73,9 @@ enum NoseComp {
     }
 
     /// Imaginary-tip path (what goes into the program).
-    static func tipPath(_ segs: [Seg], r: Double, internal: Bool) throws -> [Seg] {
-        let v = tipVector(r: r, internal: internal)
-        return try centrePath(segs, r: r, internal: internal).map { $0.translated(v) }
+    static func tipPath(_ segs: [Seg], r: Double, isInternal: Bool) throws -> [Seg] {
+        let v = tipVector(r: r, isInternal: isInternal)
+        return try centrePath(segs, r: r, isInternal: isInternal).map { $0.translated(v) }
     }
 
     /// Largest / smallest radius reached by a path (arcs included).

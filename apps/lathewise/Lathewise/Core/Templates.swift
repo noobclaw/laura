@@ -5,7 +5,7 @@ enum ProfileTemplate: String, CaseIterable, Identifiable, Codable {
     case stepFillet, ballEnd, taperToArc, outerArcGroove, innerArcGroove, blindBoreCorner, twoArcs
     var id: String { rawValue }
 
-    var internal: Bool { self == .innerArcGroove || self == .blindBoreCorner }
+    var isInternal: Bool { self == .innerArcGroove || self == .blindBoreCorner }
 
     var stock: Double {
         switch self {

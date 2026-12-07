@@ -86,20 +86,20 @@ struct CutSettings: Codable, Equatable {
 
 enum ProfileProgram {
     /// G71 type I needs the contour monotonic: OD diameters never shrink going toward the chuck (ID never grow).
-    static func isMonotonic(_ segs: [Seg], internal: Bool) -> Bool {
+    static func isMonotonic(_ segs: [Seg], isInternal: Bool) -> Bool {
         var pts: [Vec] = []
         for s in segs { pts.append(contentsOf: s.samples(36)) }
         for i in 1..<pts.count {
             let dz = pts[i].z - pts[i - 1].z, dx = pts[i].x - pts[i - 1].x
             if dz > 1e-7 { return false }
-            if internal ? dx > 1e-7 : dx < -1e-7 { return false }
+            if isInternal ? dx > 1e-7 : dx < -1e-7 { return false }
         }
         return true
     }
 
-    static func chosenCycle(_ s: CutSettings, path: [Seg], internal: Bool) -> RoughCycle {
+    static func chosenCycle(_ s: CutSettings, path: [Seg], isInternal: Bool) -> RoughCycle {
         if s.cycle != .auto { return s.cycle }
-        return isMonotonic(path, internal: internal) ? .g71 : .g73
+        return isMonotonic(path, isInternal: isInternal) ? .g71 : .g73
     }
 
     struct Output: Equatable {
@@ -109,14 +109,14 @@ enum ProfileProgram {
         var warnings: [String]   // keys
     }
 
-    static func build(profile: SolvedProfile, internal: Bool, settings s: CutSettings) throws -> Output {
+    static func build(profile: SolvedProfile, isInternal: Bool, settings s: CutSettings) throws -> Output {
         var path = profile.segments
         var warnings: [String] = []
         if s.compensation == .manual && s.noseRadius > 0 {
-            path = try NoseComp.tipPath(path, r: s.noseRadius, internal: internal)
+            path = try NoseComp.tipPath(path, r: s.noseRadius, isInternal: isInternal)
         }
-        let cycle = chosenCycle(s, path: path, internal: internal)
-        if cycle == .g71 && !isMonotonic(path, internal: internal) { warnings.append("warn.notMonotonic") }
+        let cycle = chosenCycle(s, path: path, isInternal: isInternal)
+        if cycle == .g71 && !isMonotonic(path, isInternal: isInternal) { warnings.append("warn.notMonotonic") }
         let reversed = cycle == .g72
         let body = reversed ? path.reversed().map { seg -> Seg in
             var r = seg; r.a = seg.b; r.b = seg.a; r.cw = !seg.cw; return r
@@ -126,9 +126,9 @@ enum ProfileProgram {
         var lines = NC.header(s.dialect, title: "LATHEWISE")
         lines.append(String(format: "T%02d%02d", s.tool, s.tool))
         lines.append("M03 S\(Int(s.spindle.rounded()))")
-        let startX = internal ? s.stockX - 1 : s.stockX + 2
+        let startX = isInternal ? s.stockX - 1 : s.stockX + 2
         lines.append("G00 X\(NC.f(startX)) Z\(NC.f(s.safeZ))")
-        let u = internal ? -s.allowanceX : s.allowanceX
+        let u = isInternal ? -s.allowanceX : s.allowanceX
         let ns = 10
         let nf = ns + body.count + 2
         switch cycle {
@@ -140,17 +140,17 @@ enum ProfileProgram {
             lines.append("G72 P\(ns) Q\(nf) U\(NC.f(u)) W\(NC.f(s.allowanceZ)) F\(NC.f(s.roughFeed))")
         case .g73:
             let range = NoseComp.xRange(path)
-            let material = internal ? (range.upperBound * 2 - s.stockX) / 2 : (s.stockX - range.lowerBound * 2) / 2
+            let material = isInternal ? (range.upperBound * 2 - s.stockX) / 2 : (s.stockX - range.lowerBound * 2) / 2
             let depth = max(material - s.allowanceX / 2, s.roughDepth)
             let passes = max(Int((depth / s.roughDepth).rounded(.up)), 1)
-            lines.append("G73 U\(NC.f(internal ? -depth : depth)) W0. R\(passes)")
+            lines.append("G73 U\(NC.f(isInternal ? -depth : depth)) W0. R\(passes)")
             lines.append("G73 P\(ns) Q\(nf) U\(NC.f(u)) W\(NC.f(s.allowanceZ)) F\(NC.f(s.roughFeed))")
         }
         // Finishing contour.
         var block: [String] = []
         let g4x: String? = {
             guard s.compensation == .g4x else { return nil }
-            let right = NoseComp.toolOnRight(body, internal: internal) != reversed
+            let right = NoseComp.toolOnRight(body, isInternal: isInternal) != reversed
             return right ? "G42" : "G41"
         }()
         if reversed {
@@ -164,12 +164,12 @@ enum ProfileProgram {
         // Close the contour out to the stock so the cycle ends clear of the part.
         let last = body.last!.b
         let lastX = last.x * 2
-        if !reversed && (internal ? lastX > s.stockX + 1e-6 : lastX < s.stockX - 1e-6) {
-            block.append("G01 X\(NC.f(internal ? s.stockX - 1 : s.stockX + 1))")
+        if !reversed && (isInternal ? lastX > s.stockX + 1e-6 : lastX < s.stockX - 1e-6) {
+            block.append("G01 X\(NC.f(isInternal ? s.stockX - 1 : s.stockX + 1))")
         } else if reversed {
             block.append("G01 Z\(NC.f(s.safeZ))")
         } else {
-            block.append("G01 X\(NC.f(lastX + (internal ? -1 : 1)))")
+            block.append("G01 X\(NC.f(lastX + (isInternal ? -1 : 1)))")
         }
         if g4x != nil { block.append("G40") }
         let lastNumber = "N\(nf) "
@@ -184,14 +184,14 @@ enum ProfileProgram {
     }
 
     /// Rough passes for the preview: horizontal cuts (G71 style) from the stock to the contour plus allowance.
-    static func roughPasses(path: [Seg], internal: Bool, settings s: CutSettings) -> [(Vec, Vec)] {
+    static func roughPasses(path: [Seg], isInternal: Bool, settings s: CutSettings) -> [(Vec, Vec)] {
         guard !path.isEmpty, s.roughDepth > 0 else { return [] }
         var pts: [Vec] = []
         for seg in path { pts.append(contentsOf: seg.samples(48)) }
         guard pts.count > 1 else { return [] }
         let stockR = s.stockX / 2
         let a = s.allowanceX / 2
-        let sign: Double = internal ? -1 : 1          // OD: material is above the contour; ID: below
+        let sign: Double = isInternal ? -1 : 1          // OD: material is above the contour; ID: below
         let frontLimit = pts[0].x + sign * a
         var passes: [(Vec, Vec)] = []
         var level = stockR - sign * s.roughDepth

@@ -10,7 +10,7 @@ struct TaperInput: Codable, Equatable {
     var angle: Double?
     var ratio: Double?          // C, e.g. 0.05 for 1:20
     var noseRadius = 0.4
-    var internal = false
+    var isInternal = false
     var startZ = 0.0            // small end at this Z (OD), large end (ID)
     var approach = 2.0          // extension before the taper (along it)
     var exit = 1.0              // extension past the taper
@@ -54,7 +54,7 @@ enum TaperCalc {
         let half = atan(C1 / 2)
         // OD: small end at startZ, large end toward the chuck. ID (bore): large end at the opening, small end inside.
         let a: Vec, b: Vec
-        if i.internal {
+        if i.isInternal {
             a = Vec(i.startZ, D1 / 2); b = Vec(i.startZ - L1, d1 / 2)
         } else {
             a = Vec(i.startZ, d1 / 2); b = Vec(i.startZ - L1, D1 / 2)
@@ -63,7 +63,7 @@ enum TaperCalc {
         let s = a - dir * i.approach
         let e = b + dir * i.exit
         let seg = Seg.line(s, e)
-        let tip = try NoseComp.tipPath([seg], r: i.noseRadius, internal: i.internal)
+        let tip = try NoseComp.tipPath([seg], r: i.noseRadius, isInternal: i.isInternal)
         let r = i.noseRadius
         let dz = r * (1 - tan(half / 2))
         let dx = 2 * dz * tan(half)

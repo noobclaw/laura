@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """App Store Connect release automation for Lathewise (same flow as Rootpass).
 
-  asc_release.py setup    -> register bundle ID; once the app record exists, create the $9.99 non-consumable
+  asc_release.py setup    -> register bundle ID; once the app record exists, create the $3.99 / ¥28 non-consumable
                               (Family Sharing on), its 10 localizations, price and availability.
   asc_release.py meta     -> listing (10 locales), categories, content rights, age rating (copied from an
                               existing app of this account), review contact (copied too), price (free),
@@ -271,16 +271,16 @@ def submit(app_id):
 
 
 IAP_NAMES = {  # (display name <= 30, description <= 45)
-    "en-US": ("Rootpass Pro", "Every pipe size to 48\" and PDF templates"),
-    "es-MX": ("Rootpass Pro", "Todos los diámetros hasta 48\" y PDF"),
-    "zh-Hant": ("Rootpass Pro", "解鎖到 48\" 全部管徑與 PDF 樣板"),
-    "zh-Hans": ("Rootpass Pro", "解锁到 48\" 全部管径与 PDF 样板"),
-    "ja": ("Rootpass Pro", "48\"までの全サイズとPDF型紙"),
-    "ko": ("Rootpass Pro", "48\"까지 모든 규격과 PDF 템플릿"),
-    "de-DE": ("Rootpass Pro", "Alle Größen bis 48\" und PDF-Schablonen"),
-    "fr-FR": ("Rootpass Pro", "Toutes les tailles jusqu’à 48\" et PDF"),
-    "pt-BR": ("Rootpass Pro", "Todas as bitolas até 48\" e PDF"),
-    "it": ("Rootpass Pro", "Tutti i diametri fino a 48\" e PDF"),
+    "en-US": ("Lathewise Pro", "Programs, nose comp and thread limits"),
+    "es-MX": ("Lathewise Pro", "Programas, compensación y tolerancias"),
+    "zh-Hant": ("車匠 Pro", "程式生成、刀尖補償、螺紋公差"),
+    "zh-Hans": ("车匠 Pro", "程序生成、刀尖补偿、螺纹公差"),
+    "ja": ("Lathewise Pro", "プログラム、ノーズR補正、ねじ公差"),
+    "ko": ("Lathewise Pro", "프로그램, 노즈 R 보정, 나사 공차"),
+    "de-DE": ("Lathewise Pro", "Programme, SRK und Gewindetoleranzen"),
+    "fr-FR": ("Lathewise Pro", "Programmes, compensation, tolérances"),
+    "pt-BR": ("Lathewise Pro", "Programas, compensação e tolerâncias"),
+    "it": ("Lathewise Pro", "Programmi, compensazione e tolleranze"),
 }
 
 
@@ -291,7 +291,7 @@ def ensure_bundle():
         print("bundle id exists", found[0]["id"])
         return
     b = call("POST", "/v1/bundleIds", {"data": {"type": "bundleIds", "attributes": {
-        "identifier": BUNDLE_ID, "name": "Rootpass", "platform": "IOS"}}})["data"]
+        "identifier": BUNDLE_ID, "name": "Lathewise", "platform": "IOS"}}})["data"]
     print("bundle id registered", b["id"])
 
 
@@ -306,7 +306,7 @@ def setup(app_id):
             print("family sharing on")
     else:
         iap = call("POST", "/v2/inAppPurchases", {"data": {"type": "inAppPurchases", "attributes": {
-            "name": "Rootpass Pro", "productId": PRODUCT_ID, "inAppPurchaseType": "NON_CONSUMABLE",
+            "name": "Lathewise Pro", "productId": PRODUCT_ID, "inAppPurchaseType": "NON_CONSUMABLE",
             "familySharable": True, "reviewNote": IAP_REVIEW_NOTE},
             "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})["data"]
         print("IAP created", iap["id"])
@@ -328,14 +328,22 @@ def setup(app_id):
         print("IAP price schedule exists")
     else:
         pts = all_pages(f"/v2/inAppPurchases/{iid}/pricePoints?filter[territory]=USA&limit=200")
-        pp = next(p["id"] for p in pts if abs(float(p["attributes"]["customerPrice"]) - 9.99) < 0.001)
+        pp = next(p["id"] for p in pts if abs(float(p["attributes"]["customerPrice"]) - 3.99) < 0.001)
+        manual = [("${p0}", pp)]
+        cn = all_pages(f"/v2/inAppPurchases/{iid}/pricePoints?filter[territory]=CHN&limit=200")
+        cnp = next((p["id"] for p in cn if abs(float(p["attributes"]["customerPrice"]) - 28) < 0.001), None)
+        if cnp:
+            manual.append(("${p1}", cnp))
+        else:
+            print("WARNING: no CNY 28 price point; China follows equalisation")
         call("POST", "/v1/inAppPurchasePriceSchedules", {"data": {"type": "inAppPurchasePriceSchedules", "relationships": {
             "inAppPurchase": {"data": {"type": "inAppPurchases", "id": iid}},
             "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
-            "manualPrices": {"data": [{"type": "inAppPurchasePrices", "id": "${p0}"}]}}},
-            "included": [{"type": "inAppPurchasePrices", "id": "${p0}", "attributes": {"startDate": None},
-                          "relationships": {"inAppPurchasePricePoint": {"data": {"type": "inAppPurchasePricePoints", "id": pp}}}}]})
-        print("IAP price: USD 9.99 (other territories follow Apple's equalisation)")
+            "manualPrices": {"data": [{"type": "inAppPurchasePrices", "id": k} for k, _ in manual]}}},
+            "included": [{"type": "inAppPurchasePrices", "id": k, "attributes": {"startDate": None},
+                          "relationships": {"inAppPurchasePricePoint": {"data": {"type": "inAppPurchasePricePoints", "id": v}}}}
+                         for k, v in manual]})
+        print("IAP price: USD 3.99" + (", CNY 28" if cnp else "") + " (others follow Apple's equalisation)")
     av = call("GET", f"/v2/inAppPurchases/{iid}/inAppPurchaseAvailability", ok404=True)
     if av and av.get("data"):
         print("IAP availability exists")

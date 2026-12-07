@@ -5,7 +5,7 @@ import SwiftUI
 /// Everything the profile screen edits; saved on every change so nothing is lost when the app is closed.
 struct ProfileJob: Codable, Equatable {
     var profile: Profile
-    var internal: Bool
+    var isInternal: Bool
     var cut: CutSettings
     var template: ProfileTemplate?
 
@@ -13,7 +13,7 @@ struct ProfileJob: Codable, Equatable {
         var cut = base
         cut.stockX = t.stock
         if t == .innerArcGroove { cut.noseRadius = 1.5 }
-        return ProfileJob(profile: t.profile, internal: t.internal, cut: cut, template: t)
+        return ProfileJob(profile: t.profile, isInternal: t.isInternal, cut: cut, template: t)
     }
 }
 

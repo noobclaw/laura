@@ -106,7 +106,7 @@ struct TaperView: View {
         ToolPage {
             Plate {
                 VStack(alignment: .leading, spacing: Theme.s2) {
-                    Chips(options: [false, true], selection: $model.taper.internal, label: { $0 ? Text("Bore (ID)") : Text("Outer (OD)") }, id: "taper-mode")
+                    Chips(options: [false, true], selection: $model.taper.isInternal, label: { $0 ? Text("Bore (ID)") : Text("Outer (OD)") }, id: "taper-mode")
                     Text("Enter any three; leave the rest empty.").font(.caption).foregroundStyle(Theme.sub)
                     HStack(spacing: 8) {
                         NumField(title: "D (large Ø)", value: $model.taper.bigD, allowNegative: false, id: "taper-D")

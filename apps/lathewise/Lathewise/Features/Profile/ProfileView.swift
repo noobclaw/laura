@@ -75,7 +75,7 @@ struct ProfileView: View {
 
     private var tip: Result<[Seg], ProfileError>? {
         guard compOn, case let .success(s) = solved else { return nil }
-        do { return .success(try NoseComp.tipPath(s.segments, r: job.cut.noseRadius, internal: job.internal)) }
+        do { return .success(try NoseComp.tipPath(s.segments, r: job.cut.noseRadius, isInternal: job.isInternal)) }
         catch let e as ProfileError { return .failure(e) } catch { return nil }
     }
 
@@ -133,15 +133,15 @@ struct ProfileView: View {
         let segs = (try? solved.get())?.segments ?? []
         let tipSegs = (try? tip?.get()) ?? []
         let passes = model.store.isPro && !segs.isEmpty
-            ? ProfileProgram.roughPasses(path: tipSegs.isEmpty ? segs : tipSegs, internal: job.internal, settings: job.cut) : []
-        return ProfileDrawing(segments: segs, tipPath: tipSegs, passes: passes, internal: job.internal, stockX: job.cut.stockX)
+            ? ProfileProgram.roughPasses(path: tipSegs.isEmpty ? segs : tipSegs, isInternal: job.isInternal, settings: job.cut) : []
+        return ProfileDrawing(segments: segs, tipPath: tipSegs, passes: passes, isInternal: job.isInternal, stockX: job.cut.stockX)
             .frame(height: 230)
             .overlay(alignment: .topLeading) {
                 HStack(spacing: 6) {
-                    Text(job.internal ? "ID" : "OD").font(.caption.weight(.heavy)).foregroundStyle(Theme.plate)
+                    Text(job.isInternal ? "ID" : "OD").font(.caption.weight(.heavy)).foregroundStyle(Theme.plate)
                         .padding(.horizontal, 6).padding(.vertical, 2).background(Theme.tealOnPlate, in: Capsule())
                     if compOn {
-                        Text(verbatim: "R\(NC.plain(job.cut.noseRadius)) · T\(NoseComp.tipNumber(internal: job.internal))")
+                        Text(verbatim: "R\(NC.plain(job.cut.noseRadius)) · T\(NoseComp.tipNumber(isInternal: job.isInternal))")
                             .font(.caption.weight(.bold).monospacedDigit()).foregroundStyle(Theme.tool)
                     }
                 }
@@ -153,7 +153,7 @@ struct ProfileView: View {
         @Bindable var model = model
         return Plate {
             VStack(alignment: .leading, spacing: Theme.s2) {
-                Chips(options: [false, true], selection: $model.profileJob.internal,
+                Chips(options: [false, true], selection: $model.profileJob.isInternal,
                       label: { Text($0 ? "Bore (ID)" : "Outer (OD)") }, id: "mode")
                 HStack(alignment: .bottom, spacing: Theme.s2) {
                     Toggle(isOn: Binding(get: { model.profileJob.cut.compensation == .manual }, set: { on in
@@ -228,7 +228,7 @@ struct ProfileView: View {
     @ViewBuilder private var programSection: some View {
         @Bindable var model = model
         if case let .success(s) = solved {
-            CutSettingsCard(cut: $model.profileJob.cut, internal: job.internal)
+            CutSettingsCard(cut: $model.profileJob.cut, isInternal: job.isInternal)
             HStack(spacing: Theme.s2) {
                 SecondaryButton(title: "Save job", systemImage: "tray.and.arrow.down", id: "save-job") { jobName = ""; saving = true }
                 PrimaryButton(title: "Generate program", systemImage: "chevron.left.forwardslash.chevron.right", id: "generate") {
@@ -236,7 +236,7 @@ struct ProfileView: View {
                 }
             }
             if showProgram && model.store.isPro {
-                switch Result(catching: { try ProfileProgram.build(profile: s, internal: job.internal, settings: settingsWithDialect) }) {
+                switch Result(catching: { try ProfileProgram.build(profile: s, isInternal: job.isInternal, settings: settingsWithDialect) }) {
                 case let .success(out):
                     if out.cycle == .g73 && job.cut.cycle == .auto {
                         Notice(text: String(localized: "The contour dips (not monotonic), so G73 pattern repeat is used instead of G71.", bundle: .l10n), warning: false)
@@ -532,7 +532,7 @@ struct ResultTable: View {
 struct CutSettingsCard: View {
     @Environment(AppModel.self) private var model
     @Binding var cut: CutSettings
-    let internal: Bool
+    let isInternal: Bool
     @State private var open = false
 
     var body: some View {
@@ -543,7 +543,7 @@ struct CutSettingsCard: View {
                         c == .auto ? Text("Auto") : Text(verbatim: c.rawValue.uppercased())
                     }, id: "cycle")
                     HStack(spacing: 8) {
-                        ReqField(title: internal ? "Hole Ø" : "Stock Ø", value: $cut.stockX, allowNegative: false, id: "stock")
+                        ReqField(title: isInternal ? "Hole Ø" : "Stock Ø", value: $cut.stockX, allowNegative: false, id: "stock")
                         ReqField(title: "Depth/pass", value: $cut.roughDepth, allowNegative: false, id: "depth")
                         ReqField(title: "Retract", value: $cut.retract, allowNegative: false, id: "retract")
                     }
