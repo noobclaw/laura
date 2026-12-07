@@ -23,6 +23,10 @@ final class CoreMathTests: XCTestCase {
         XCTAssertNil(Length.parse("999999999999999999"))
         XCTAssertNil(Length.parse("0x10"))
         XCTAssertEqual(Length.parse("0'")!, 0, accuracy: eps)
+        XCTAssertNil(Length.parse("in"))
+        XCTAssertNil(Length.parse("\""))
+        XCTAssertEqual(Length.parse("6\u{201D}")!, 6, accuracy: eps)
+        XCTAssertEqual(Length.parse("1.5m")!, 59.05511811, accuracy: 1e-6)
         XCTAssertEqual(Length.format(1e18), "—")
     }
 
@@ -104,6 +108,19 @@ final class CoreMathTests: XCTestCase {
         XCTAssertEqual(t.width, 14.137166941154069, accuracy: eps)
         XCTAssertEqual(t.height, 0.8814187076529096, accuracy: 1e-4)
         XCTAssertEqual(t.points.count, TemplateGeometry.samples + 1)
+    }
+
+    /// Re-audit: orientation. y grows away from the cut end, so the tongues of a square tee
+    /// (90°/270°, where the branch reaches closest to the header) are at y = 0 — the top of the paper.
+    func test_TC_TPL_08_teeTonguesAtNinetyDegrees() {
+        let t = TemplateGeometry.branch(branchOD: 4.5, headerOD: 6.625, angle: 90)!
+        XCTAssertEqual(Double(t.points[90].y), 0, accuracy: 1e-9)
+        XCTAssertEqual(Double(t.points[270].y), 0, accuracy: 1e-9)
+        XCTAssertEqual(Double(t.points[0].y), t.height, accuracy: 1e-9)
+        // Miter: 0° is the throat (most removed), 180° the heel (least removed)
+        let m = TemplateGeometry.miter(outsideDiameter: 4.5, deflection: 90)!
+        XCTAssertEqual(Double(m.points[0].y), m.height, accuracy: 1e-9)
+        XCTAssertEqual(Double(m.points[180].y), 0, accuracy: 1e-9)
     }
 
     func test_TC_TPL_02_equalTeeDepthIsRadius() {

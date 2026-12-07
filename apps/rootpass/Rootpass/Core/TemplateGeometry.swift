@@ -14,8 +14,8 @@ enum TemplateGeometry {
 
     /// Branch (fish-mouth / cope) template for a branch of `branchOD` meeting a header of `headerOD`
     /// at `angle` degrees between the two axes (90 = square tee, 45 = lateral).
-    /// `cutRadius` lets set-in branches use the inside radius for the intersection while the
-    /// paper still wraps the outside diameter.
+    /// `cutRadius` lets a set-on branch use its inside radius for the intersection (its bore sits on
+    /// the header's outside) while the paper still wraps the outside diameter.
     static func branch(branchOD: Double, headerOD: Double, angle: Double, cutRadius: Double? = nil) -> TemplateCurve? {
         let wrapR = branchOD / 2
         let r = cutRadius ?? wrapR

@@ -13,6 +13,8 @@ enum Length {
             .replacingOccurrences(of: "\u{201D}", with: "\"")
             .replacingOccurrences(of: "\u{2032}", with: "'")
             .replacingOccurrences(of: "\u{2033}", with: "\"")
+            .replacingOccurrences(of: "\u{201C}", with: "\"")
+            .replacingOccurrences(of: "\u{2018}", with: "'")
             .replacingOccurrences(of: ",", with: ".")
         // Plain field notation only: no exponents, hex or other letters slipping through Double().
         let allowed = Set("0123456789.'\" /-incm")
@@ -55,7 +57,7 @@ enum Length {
                 inches += v
             }
         }
-        if tokens.isEmpty && rest.trimmingCharacters(in: .whitespaces).isEmpty && !s.contains("'") { return nil }
+        if tokens.isEmpty && !s.contains("'") { return nil }   // "in" or "\"" alone is not a length
         let total = sign * (feet * 12 + inches)
         return abs(total) <= Length.maxInches ? total : nil
     }

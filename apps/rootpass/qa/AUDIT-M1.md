@@ -181,3 +181,152 @@ Scope: PLAN/TEARDOWN/VALIDATION, every file under Rootpass/, RootpassTests/, Roo
 
 ### Accessibility identifiers
 - Every identifier the UI tests use exists in the views.
+
+---
+
+## Re-audit (after fixes)
+
+Date: 2026-12-07 · HEAD 178a58e (fixes in 35191e0 + 178a58e, diffed against eecaccc) · Different auditor; read-only (no code changed). No Swift compiler here; CI reports 17 unit + 13 UI tests green on 178a58e. Findings come from reading the code and re-deriving the geometry.
+
+**Bottom line**: the two code P0s are fixed. The template orientation is now physically correct, and print and preview agree. The thread table, the B16.9 flags and the LengthField fixes are right. **P0-3 (store/ folder empty; privacy URL unverified) is still open and still blocks submission.** Three new or remaining P1s affect cut accuracy: (1) each ◆ seam line prints on only one of the two pages; (2) set-on always assumes STD wall, and nothing on the paper or screen says so; (3) a lateral template still doesn't say where 0° goes, so it can be wrapped 180° out.
+
+### Status of the original P0/P1 items
+
+| Item | Status | Note |
+|---|---|---|
+| P0-1 orientation | **Fixed** (core). P1 follow-up below | See derivation below. The 0° label part of the suggested fix was not done: see R-P1-3. No orientation unit test was added: see R-P2-8. |
+| P0-2 Int overflow crash | **Fixed** | `format` guards `\|x\| ≤ 6.3e8` (`Length.swift:65`). `parse` rejects letters other than `i n c m`, exponents and hex, and clamps to 633,600 in (`Length.swift:18-19, 28, 60`). Inf and NaN from 400-digit or `inf/inf` input fail the `abs(total) <= max` check, so they return nil. The only other `Int(Double)` is `AnglePicker.label` (`Components.swift:92`), and the stepper bounds that to 1–90. The Ft-in calc can chain to ±inf or NaN, but `format` shows "—" and doesn't crash. |
+| P0-3 store/privacy | **Not fixed** | `apps/rootpass/store/` is still empty, and `design-brief.md`, `TEST-CASES.md` and `store/glossary.md` are still missing. `privacy/rootpass/index.html` is still only on `origin/main`. I couldn't fetch `https://256btc.com/privacy/rootpass/` from this sandbox (proxy 403), so it is still unverified. |
+| P1-1 overlap marks | **Partly fixed**: see R-P1-1 | |
+| P1-2 wall thickness | **Partly fixed**: see R-P1-2 | A set-on/set-in toggle now exists and also drives the saddle hole (`TemplatesView.swift:51, 58`). |
+| P1-3 page count | **Partly fixed** | The page count shows, and turns warn-coloured above 12 (`TemplatesView.swift:137-144`). There is no confirmation step before printing 240 sheets. The count can also differ from the real print: see R-P2-2. |
+| P1-4 thread make-up | **Fixed** | 4" 1-1/8, 5" 1-1/4, 6" 1-5/16, 8" 1-7/16, 10" 1-5/8, 12" 1-3/4 match the common fitter chart (`PipeData.swift:91`). |
+| P1-5 B16.9 elbows | **Fixed** in the Data tab; **warning only** in ElbowTool | The flags are correct: LR from 1/2", SR from 1", 3R from 3/4" (`PipeData.swift:24-26`). PipeDetailView hides the rows. ElbowTool shows a warning (`CalcHomeView.swift:288`) but still prints the take-out and arcs, and "Make template" still works. That's acceptable, but PLAN §16 says "only show sizes that exist": align one with the other (R-P2-6). |
+| P1-6 B36.19M claim | **Fixed** in UI | The footer and "About the data" now say carbon steel, B36.10M. Stale doc comment at `PipeData.swift:3`. Custom water density (PLAN §4 T-DATA-02) is in neither M1 nor M2. |
+| P1-7 LengthField | **Fixed** | Negative or unparseable input now shows the warning caption. External changes sync while the field isn't focused. There is no loop: see R-P2-4. |
+| P1-8 missing M1 features | **Deferred to M2 (§16)**. Honest in the app, **not in the PLAN** | Nothing user-visible promises them: the paywall lists only templates, PDF, data to 48" and offline; Settings has no glove mode; store/ is empty. PLAN §4, §5, §6 and §8 still describe them as M1: see R-P2-7. |
+| P1-9 Rate button | **Not fixed** | `Rules.swift:56` `appStoreID = nil`, so `SettingsView.swift:61` falls back to `requestReview()`. Fill in the ID before you submit. |
+| P1-10 review trigger | **Mostly fixed** | Keystroke counting is gone. `noteCalculation()` now runs only on the calculator's "=" (`FractionCalculatorView.swift:147`). The 25-calculation trigger still exists (`Rules.swift:33`), which differs from PLAN §11 (3 templates or 5 saved jobs). The card now appears after a deliberate action, so this is P2. |
+| P1-11 language switch | **Not fixed / unverified** | `RootpassApp.swift:25` `.id(model.language.code)` is unchanged. Still needs a device check. |
+
+### Template orientation, re-derived
+
+From `TemplateGeometry.branch`: a branch generator at angle φ meets the header at axial distance `t(φ) = (√(R² − (r sinφ)²) + r cosφ cosβ)/sinβ` from the header axis. The pipe you keep is `s ≥ t(φ)`. `normalize` stores `y = t − t_min`.
+
+- **Print** (`TemplateRenderer.swift:22-33`): paper `y = 0.6 + (t − t_min)`, so paper y grows with s. The paper is a rigid strip, so a constant shift works for every φ.
+  - Top of the paper = small s = the end being cut (toward the header).
+  - Above the line = `s < t` = scrap.
+  - The bottom edge is at constant s, so it is a square line around the pipe body.
+  - "PIPE END ↑ — cut away everything above the line" and "Line this edge up with a square mark around the pipe" are both **correct**.
+- **Square tee**: t is smallest at φ = 90°/270°. Those points sit highest on the paper, which gives the long tongues that reach down the sides of the header. φ = 0°/180° sit lowest, which gives the saddle valleys. This is the correct fish-mouth.
+- **Wrapping direction**: wrapping the strip either way round only maps φ to −φ. Both `t` and the miter height are even in φ, so the direction doesn't matter.
+- **Preview** (`Diagrams.swift:157-165`): same `y = oy + pt.y·s`. The shaded region is bounded by the curve and the top corners, so it shades the area above the line as scrap. It **agrees with the print**. The share card uses the same view, so it agrees too.
+- **Miter**: `y = r tanα (1 + cosφ)` is a plane cut, and the strip is kept below the line. Correct. The largest y is at 0°, so 0° is the throat (inside of the turn).
+- **Lateral**: the largest t is at φ = 0°, so **0° is the toe/crotch (acute side)** and 180° is the heel. Nothing on the paper says this: see R-P1-3.
+- **Set-on cut radius**: using the branch ID for `t` while x still wraps the OD is correct. The fitter marks on the OD and cuts radially, so ID and OD share φ. The saddle hole uses the same ID. Correct.
+
+### P1
+
+**R-P1-1 Each ◆ seam line prints on only one page, so the footer instruction can't be followed, and the old corner crosses still lead to a 0.5" error.**
+- **Where**: `Render/TemplateRenderer.swift:140-153` (`px > a.minX`), `:156-162` (corner crosses), `:187` (footer text).
+- **What's wrong**:
+  - Seam k sits at template x = k·step. On page k−1 it lands at `a.maxX − 36`, so it is drawn.
+  - On page k it lands exactly at `a.minX`, the strict `>` test fails, and it is not drawn. The same happens for row seams.
+  - So there is never a pair of "matching ◆ lines" to lay on top of each other, as the footer and the "Prints on N sheets — overlap them on the ◆ lines" caption say. The comment "drawn on both pages" is wrong.
+  - The only mark on page k at the right position is the corner cross. The corner crosses at page k−1's right edge (template x = k·step + 36) are also still printed. A fitter who lines up the crosses, as in M1, still gets a strip **0.5" short per seam**. Every free 4" template has a seam.
+- **Failure scenario**: 4" on 6" set-on, 2 Letter pages. The fitter looks for ◆1 on page 2 and doesn't find it. They match the corner crosses instead, and the wrap comes up 1/2" short of closing.
+- **Fix**:
+  - Draw each seam at the middle of the overlap, `sx + overlap/2`. That lies 18 pt inside both pages: page k−1 at `maxX − 18`, page k at `minX + 18`. Label it ◆k on both pages.
+  - Delete the corner crosses, or keep them only as trim marks with no "align" meaning.
+  - Add a unit test: for every seam, the page-local x of the line on page k−1 and on page k map to the same template x and are both inside `area`.
+
+**R-P1-2 Set-on always uses the STD-wall ID. Heavy-wall and light-wall branches get a wrong cut, and nothing says what wall was assumed.**
+- **Where**: `Core/PipeData.swift:28` (`standardID`), `Features/Templates/TemplatesView.swift:51, 58`. The printed details at `:203` just say "Set-on (sits on the header)".
+- **What's wrong**: depth of the cut for a 4" branch on a 6" header:
+
+  | Branch wall | Correct depth | Template depth | Difference |
+  |---|---|---|---|
+  | STD | 0.682" | 0.682" | — |
+  | Sch 80/XS | 0.608" | 0.682" | 0.074" |
+  | Sch 160 | 0.481" | 0.682" | 0.20" |
+  | Sch 10 | 0.776" | 0.682" | 0.094" |
+
+  The saddle hole for set-on is also sized to the STD ID. The fitter can't see or change the assumption.
+  Set-on is the **default** (`@AppStorage … = true`).
+- **Failure scenario**: a fitter on a high-pressure job (sch 160 branch) prints a set-on cope. The ID lands 0.2" off the header at the crotch, and the root gap is unweldable.
+- **Fix**:
+  - Add a branch wall picker (10/STD/XS/80/160, from `walls`) shown when Set-on is selected.
+  - Or at minimum print and show "Set-on, STD wall (ID 4.026")" in `details` and on screen. Same for the hole.
+  - Fix the reversed doc comment at `TemplateGeometry.swift:17-18` ("set-in branches use the inside radius"; it is set-on).
+
+**R-P1-3 Lateral (and saddle-hole) templates still don't say where 0° goes, so a 180° misplacement cuts heel and toe reversed.**
+- **Where**: `Render/TemplateRenderer.swift:27`. The guides are only "0°/90°/180°/270°/360°", and the preview has no label either.
+- **What's wrong**:
+  - The orientation along the pipe is now fixed, but the orientation around it isn't stated.
+  - A square tee and a miter don't care which way round the strip goes, because they are symmetric under φ+180°. A lateral is not: under this phase convention, 0° = toe (acute side) and 180° = heel.
+  - The lateral saddle hole likewise has no "toward branch lean" arrow.
+- **Failure scenario**: a 45° lateral strip wrapped with 0° on top of the branch. The long heel tongue ends up on the crotch side, and the branch can't seat. M1 already suggested this label.
+- **Fix**:
+  - For `.lateral`, label the guides "0° TOE (acute side)" and "180° HEEL".
+  - For the miter, label "0° THROAT (inside of turn)", which matters when cutting both ends of a segment.
+  - Add a lean arrow and label to the lateral hole.
+  - Add a unit test that t(0) is the maximum for β < 90°.
+
+### P2
+
+- **R-P2-1 No confirmation before a huge print** (`TemplatesView.swift:141`). Only the caption colour changes. Add a confirm alert above about 12 sheets.
+- **R-P2-2 The page count shown can differ from the real print.**
+  - `pageCount` tiles the region's PDF paper with a 36 pt inset (`TemplateRenderer.swift:202-205`).
+  - `TemplatePrintRenderer` tiles `printableRect.insetBy(6)` on whatever paper the printer reports (`:236`). For example, an A4-region user printing on Letter.
+  - Say "about N sheets", or compute it from the print renderer once the printer is known.
+- **R-P2-3 Seam paths are built, then text is drawn, then `strokePath()` runs** (`TemplateRenderer.swift:140-154`).
+  - CoreText drawing normally leaves the current path alone, but if it doesn't on some iOS version, the seam lines vanish silently.
+  - Stroke first, then draw the labels.
+  - Row labels use `UnicodeScalar(65 + k)`, which gives `[`, `\`, … beyond 26 rows. That's reachable: a 48" lateral at 15° is about 29 rows.
+- **R-P2-4 The LengthField sync quantises the bound value to 1/64".**
+  - The sequence is: value changes externally, `text = text(for:)`, then `onChange(text)` writes back `parse(text)`, which is the 1/64-rounded value. The second `onChange(value)` sees `parse(text) == v` and stops, so there is **no loop**. Dyadic fractions are exact in Double, so the equality test is safe.
+  - Side effects: the stored value (e.g. a metric 250 mm = 9.8425") becomes 9 27/32" on the next appear or sync, and a metric user's text switches to inch fractions.
+  - This is harmless at 1/64", but use `Length.format` without write-back (or a `syncing` flag) if you want to keep it exact.
+- **R-P2-5 Length.parse edge cases.** Checked:
+  - Accepted correctly: `8' 6 3/8"`, `6-3/8`, `250 mm`, `12,5`, `1.5m`, `6in`, `0'` (= 0), `1 - 1/2`, `8’ 6”`, `8′ 6″`.
+  - Rejected with a visible warning, which is acceptable: `1e18`, `0x10`, `inf`, `nan/2`.
+  - New oddities:
+    - `in` alone and `"` alone parse as **0**. The nil guard at `Length.swift:58` only checks `rest`, and `rest` is non-empty for those inputs.
+    - `ft`, `inch` and `inches` are now flagged invalid. Before they were silently ignored; this is a behaviour change.
+    - Smart `“` (U+201C) and `‘` (U+2018) are still not normalised, so they are now rejected with the warning instead of being misparsed.
+    - `"1,250mm"` is still 1.25 mm.
+  - None of these crash.
+- **R-P2-6 ElbowTool for sizes that don't exist** (`CalcHomeView.swift:288-309`). It shows a warning but still shows the numbers and the "Make template" action. Either grey out the results or change PLAN §16's "only show sizes that exist" wording.
+- **R-P2-7 The PLAN still promises the deferred features as M1** (PLAN.md lines 20–42, §5 items 3/6, §6 lines 59–61, §8 line 70).
+  - §4 has no M2 tag on:
+    - T-CALC-01 tape copy
+    - T-CALC-02
+    - T-CALC-03
+    - T-OFF-03 unequal spacing
+    - T-OFF-04
+    - T-FIT-01 threaded
+    - T-FIT-04
+    - T-DATA-01 materials
+    - T-DATA-02 custom density
+    - T-UX-02
+  - Elsewhere:
+    - §5 innovation 6 (glove mode)
+    - §6 Tab 4 "Jobs" and glove mode in Settings
+    - §8 eccentric branch
+  - §11's trigger doesn't match the code.
+  - The app doesn't show these to users, so this is not a review risk. But store copy written from §4 would over-promise (2.3.1). Tag the rows "(M2)" before writing `store/`.
+- **R-P2-8 No orientation regression test.** Add `wrap(...)`-level tests:
+  - the outline y at φ = 90° is the minimum for a square tee;
+  - `referenceEdgeY` is greater than every outline y;
+  - the lateral's maximum t is at φ = 0.
+- **R-P2-9 The scrap note can overlap the "90°" guide label on small pipes and in long languages** (`TemplateRenderer.swift:121, 126-127`). The note is at x = 40–~260 pt, y ≈ 9–18 pt. The 90° label is at x = w/4. On 2"–4" pipe in German they collide. Move the note under the 0.6" margin's guide labels, or start it at the 180° guide.
+- **R-P2-10 Set-in definition.** OD-on-OD with the hole at the branch OD gives a branch whose outer surface is flush with the header OD at the hole edge; it doesn't actually pass "through the hole". The caption "Set-in (through the hole)" may lead someone to expect penetration to the bore. Either say "flush with header OD", or offer "to header bore" (R = header ID).
+- **R-P2-11 The preview has no "pipe end ↑" cue.** The shading is now right, but the screen and share card don't say which end is the pipe end. Add a small "PIPE END ↑" label in the shaded band.
+
+### New App Review risks
+- No new risks from the code changes: no new permissions, network or tracking, and no claims beyond what is implemented. The paywall copy is still accurate after the M2 deferral.
+- These items are still open and still block review:
+  - **P0-3**: store listing and review note are missing, and the privacy URL is unverified.
+  - **P1-9**: the Rate button may appear dead.
+  - **P1-11**: language switch while the Settings sheet is up.
+  - **"Shared with your family"** (`SettingsView.swift:178`) still needs Family Sharing switched on for the IAP in App Store Connect.

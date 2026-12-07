@@ -34,6 +34,7 @@ struct TemplatesView: View {
     @AppStorage("rootpass.tpl.miterAngle") private var miterAngle: Double = 90
     @AppStorage("rootpass.tpl.joints") private var joints: Int = 1
     @AppStorage("rootpass.tpl.setOn") private var setOn: Bool = true
+    @AppStorage("rootpass.tpl.wall") private var wallRaw: String = PipeSize.Schedule.std.rawValue
 
     @State private var shareItem: ShareItem?
     @State private var pdfURL: URL?
@@ -42,20 +43,26 @@ struct TemplatesView: View {
     var kind: TemplateKind { TemplateKind(rawValue: kindRaw) ?? .cope }
     var branch: PipeSize { PipeData.size(branchNPS) ?? PipeData.size("4")! }
     var header: PipeSize { PipeData.size(headerNPS) ?? PipeData.size("6")! }
+    /// Branch bore used for set-on cuts: the chosen schedule, or STD if that schedule isn't made in this size.
+    var wallSchedule: PipeSize.Schedule {
+        let s = PipeSize.Schedule(rawValue: wallRaw) ?? .std
+        return branch.walls[s] != nil ? s : .std
+    }
+    var branchBore: Double { branch.insideDiameter(wallSchedule) ?? branch.standardID }
 
     var curve: TemplateCurve? {
         switch kind {
         case .cope, .lateral:
             // Set-on: the branch's inside wall sits on the header's outside; set-in: the branch OD goes through the hole.
             return TemplateGeometry.branch(branchOD: branch.od, headerOD: header.od, angle: angle,
-                                           cutRadius: setOn ? branch.standardID / 2 : nil)
+                                           cutRadius: setOn ? branchBore / 2 : nil)
         case .miter: return TemplateGeometry.miter(outsideDiameter: branch.od, deflection: miterAngle, joints: joints)
         case .saddle: return nil
         }
     }
 
     var hole: [CGPoint]? {
-        kind == .saddle ? TemplateGeometry.saddleHole(branchOD: setOn ? branch.standardID : branch.od, headerOD: header.od, angle: angle) : nil
+        kind == .saddle ? TemplateGeometry.saddleHole(branchOD: setOn ? branchBore : branch.od, headerOD: header.od, angle: angle) : nil
     }
 
     var body: some View {
@@ -91,8 +98,16 @@ struct TemplatesView: View {
                                 }
                                 .pickerStyle(.segmented)
                                 .accessibilityIdentifier("tpl-fit")
-                                Text(setOn ? "Set-on (sits on the header)" : "Set-in (through the hole)")
+                                Text(setOn ? "Set-on (sits on the header)" : "Set-in (branch OD meets the header)")
                                     .font(.caption).foregroundStyle(Theme.sub)
+                                if setOn {
+                                    Picker("Branch wall", selection: $wallRaw) {
+                                        ForEach(PipeSize.Schedule.allCases.filter { branch.walls[$0] != nil }) { sch in
+                                            Text(verbatim: "\(sch.rawValue) · ID \(String(format: "%.3f", branch.insideDiameter(sch) ?? 0))\"").tag(sch.rawValue)
+                                        }
+                                    }
+                                    .accessibilityIdentifier("tpl-wall")
+                                }
                                 if branch.od > header.od + 1e-9 {
                                     Label("The branch can’t be larger than the header.", systemImage: "exclamationmark.triangle")
                                         .font(.footnote).foregroundStyle(Theme.warn)
@@ -200,11 +215,20 @@ struct TemplatesView: View {
         return [String(localized: "Branch", bundle: .l10n) + " \(branch.nps)\" (\(od) \(String(format: "%.3f", branch.od))\")",
                 String(localized: "Header", bundle: .l10n) + " \(header.nps)\" (\(od) \(String(format: "%.3f", header.od))\")",
                 AnglePicker.label(angle),
-                setOn ? String(localized: "Set-on (sits on the header)", bundle: .l10n) : String(localized: "Set-in (through the hole)", bundle: .l10n)]
+                setOn ? String(localized: "Set-on (sits on the header)", bundle: .l10n) + " · " + String(localized: "Branch wall", bundle: .l10n) + " \(wallSchedule.rawValue) (ID \(String(format: "%.3f", branchBore))\")"
+                      : String(localized: "Set-in (branch OD meets the header)", bundle: .l10n)]
     }
 
     var drawing: TemplateDrawing? {
-        if let curve { return .wrap(curve, title: titleText, details: details) }
+        if let curve {
+            switch kind {
+            case .lateral: return .wrap(curve, title: titleText, details: details,
+                                        zeroLabel: String(localized: "0° TOE", bundle: .l10n), halfLabel: String(localized: "180° HEEL", bundle: .l10n))
+            case .miter: return .wrap(curve, title: titleText, details: details,
+                                      zeroLabel: String(localized: "0° THROAT", bundle: .l10n), halfLabel: String(localized: "180° HEEL", bundle: .l10n))
+            default: return .wrap(curve, title: titleText, details: details)
+            }
+        }
         if let hole { return .hole(hole, title: titleText, details: details) }
         return nil
     }

@@ -19,12 +19,12 @@ struct TemplateDrawing {
     /// Convention (same as the on-screen preview): the pipe END is at the top of the paper and everything
     /// above the cut line is scrap; the straight bottom edge goes on a square line marked around the pipe body.
     /// `curve.y` grows away from the end being cut (towards the material that stays), so paper y = top + y.
-    static func wrap(_ curve: TemplateCurve, title: String, details: [String], below: Double = 1.5) -> TemplateDrawing {
+    static func wrap(_ curve: TemplateCurve, title: String, details: [String], zeroLabel: String = "0°", halfLabel: String = "180°", below: Double = 1.5) -> TemplateDrawing {
         let h = CGFloat(curve.height)
         let top: CGFloat = 0.6
         let outline = curve.points.map { CGPoint(x: $0.x, y: top + $0.y) }
         let w = CGFloat(curve.width)
-        let guides: [(x: CGFloat, label: String)] = [(0, "0°"), (w / 4, "90°"), (w / 2, "180°"), (3 * w / 4, "270°"), (w, "360°")]
+        let guides: [(x: CGFloat, label: String)] = [(0, zeroLabel), (w / 4, "90°"), (w / 2, halfLabel), (3 * w / 4, "270°"), (w, "360°")]
         return TemplateDrawing(title: title, details: details,
                                size: CGSize(width: w, height: top + h + CGFloat(below)),
                                outline: outline, closed: false, verticalGuides: guides,
@@ -123,43 +123,41 @@ struct TemplateTiler {
         }
         // instructions on the paper (only on pages that show that part of the strip)
         let note: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 8, weight: .semibold), .foregroundColor: UIColor.darkGray]
-        if let n = drawing.scrapNote, t.y < 0.5 * ppi {
-            (n as NSString).draw(at: CGPoint(x: a.minX + 40, y: a.minY - t.y + 0.12 * ppi), withAttributes: note)
+        if let n = drawing.scrapNote, t.y < 0.3 * ppi {
+            (n as NSString).draw(at: CGPoint(x: a.minX + 40, y: a.minY - t.y + 0.3 * ppi), withAttributes: note)
         }
         if let n = drawing.edgeNote, let ry = drawing.referenceEdgeY {
             let py = a.minY - t.y + ry * ppi - 14
             if py > a.minY && py < a.maxY { (n as NSString).draw(at: CGPoint(x: a.minX + 40, y: py), withAttributes: note) }
         }
-        // seam lines: where the next page starts, drawn on both pages so they can be overlapped exactly
+        // Seam lines sit in the middle of the overlap, so the same ◆ line prints on both neighbouring
+        // pages; laying one page over the other until the lines coincide keeps the strip exactly 1:1.
+        let half = TemplateTiler.overlap / 2
+        let seamColor = UIColor(red: 0.12, green: 0.44, blue: 0.66, alpha: 1)
+        var seamLabels: [(String, CGPoint)] = []
         ctx.saveGState()
         ctx.clip(to: a)
-        ctx.setStrokeColor(UIColor(red: 0.12, green: 0.44, blue: 0.66, alpha: 1).cgColor)
+        ctx.setStrokeColor(seamColor.cgColor)
         ctx.setLineWidth(0.6)
         ctx.setLineDash(phase: 0, lengths: [6, 3])
-        let seamAttrs: [NSAttributedString.Key: Any] = [.font: UIFont.boldSystemFont(ofSize: 8), .foregroundColor: UIColor(red: 0.12, green: 0.44, blue: 0.66, alpha: 1)]
         for (k, sx) in seamsX.enumerated() {
-            let px = a.minX - t.x + sx
+            let px = a.minX - t.x + sx + half
             if px > a.minX && px < a.maxX {
                 ctx.move(to: CGPoint(x: px, y: a.minY)); ctx.addLine(to: CGPoint(x: px, y: a.maxY))
-                ("◆\(k + 1)" as NSString).draw(at: CGPoint(x: px + 2, y: a.maxY - 12), withAttributes: seamAttrs)
+                seamLabels.append(("◆\(k + 1)", CGPoint(x: px + 2, y: a.maxY - 12)))
             }
         }
         for (k, sy) in seamsY.enumerated() {
-            let py = a.minY - t.y + sy
+            let py = a.minY - t.y + sy + half
             if py > a.minY && py < a.maxY {
                 ctx.move(to: CGPoint(x: a.minX, y: py)); ctx.addLine(to: CGPoint(x: a.maxX, y: py))
-                ("◆\(Character(UnicodeScalar(65 + k)!))" as NSString).draw(at: CGPoint(x: a.maxX - 16, y: py + 1), withAttributes: seamAttrs)
+                seamLabels.append(("◆R\(k + 1)", CGPoint(x: a.maxX - 22, y: py + 1)))
             }
         }
         ctx.strokePath()
         ctx.restoreGState()
-        // overlap marks
-        ctx.setStrokeColor(UIColor.gray.cgColor); ctx.setLineWidth(0.5)
-        for corner in [CGPoint(x: a.minX, y: a.minY), CGPoint(x: a.maxX, y: a.minY), CGPoint(x: a.minX, y: a.maxY), CGPoint(x: a.maxX, y: a.maxY)] {
-            ctx.move(to: CGPoint(x: corner.x - 8, y: corner.y)); ctx.addLine(to: CGPoint(x: corner.x + 8, y: corner.y))
-            ctx.move(to: CGPoint(x: corner.x, y: corner.y - 8)); ctx.addLine(to: CGPoint(x: corner.x, y: corner.y + 8))
-        }
-        ctx.strokePath()
+        let seamAttrs: [NSAttributedString.Key: Any] = [.font: UIFont.boldSystemFont(ofSize: 8), .foregroundColor: seamColor]
+        for (text, p) in seamLabels { (text as NSString).draw(at: p, withAttributes: seamAttrs) }
         drawFooter(index: index, in: ctx)
     }
 

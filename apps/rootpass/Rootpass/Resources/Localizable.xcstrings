@@ -65,6 +65,198 @@
         }
       }
     },
+    "0° THROAT": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° THROAT"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° 內弧（腹側）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° 内弧（腹侧）"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° 腹（内側）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° 스로트 (안쪽)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° BAUCH"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° VENTRE"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° GARGANTA"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° GARGANTA"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° GOLA"
+          }
+        }
+      }
+    },
+    "0° TOE": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° TOE"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° 趾端（銳角側）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° 趾端（锐角侧）"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° トウ（鋭角側）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° 토 (예각 쪽)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° SPITZE"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° POINTE"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° PUNTA"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° PONTA"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0° PUNTA"
+          }
+        }
+      }
+    },
+    "180° HEEL": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "180° HEEL"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "180° 跟端"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "180° 跟端"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "180° ヒール"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "180° 힐"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "180° FERSE"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "180° TALON"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "180° TALÓN"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "180° CALCANHAR"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "180° TALLONE"
+          }
+        }
+      }
+    },
     "1:1 templates for every pipe size, 1/8\" to 48\"": {
       "localizations": {
         "en": {
@@ -893,6 +1085,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tipo di innesto"
+          }
+        }
+      }
+    },
+    "Branch wall": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch wall"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支管壁厚"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支管壁厚"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "枝管の肉厚"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "분기관 두께"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abzweig-Wand"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paroi du piquage"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pared del ramal"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parede da derivação"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parete del derivato"
           }
         }
       }
@@ -7745,66 +8001,66 @@
         }
       }
     },
-    "Set-in (through the hole)": {
+    "Set-in (branch OD meets the header)": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set-in (through the hole)"
+            "value": "Set-in (branch OD meets the header)"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "插入式（穿進開孔）"
+            "value": "插入式（支管外徑貼合主管）"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "插入式（穿进开孔）"
+            "value": "插入式（支管外径贴合主管）"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "セットイン（穴に差し込む）"
+            "value": "セットイン（枝管外径で本管に合わせる）"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "세트인 (구멍에 삽입)"
+            "value": "세트인 (분기관 외경이 본관에 닿음)"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eingesetzt"
+            "value": "Eingesetzt (Abzweig-AD am Hauptrohr)"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pénétrant (dans le trou)"
+            "value": "Pénétrant (DE du piquage contre le collecteur)"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Insertado (en el agujero)"
+            "value": "Insertado (DE del ramal contra el cabezal)"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inserido (no furo)"
+            "value": "Inserido (DE da derivação no tubo principal)"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inserito (nel foro)"
+            "value": "Inserito (DE del derivato sul collettore)"
           }
         }
       }

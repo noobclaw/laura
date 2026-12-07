@@ -294,15 +294,16 @@ struct ElbowTool: View {
             Plate {
                 VStack(alignment: .leading, spacing: 2) {
                     let arcs = OffsetMath.elbowArcs(radius: radius, outsideDiameter: size.od, angle: angle)
-                    ResultRow(title: "Take-out (center to end)", inches: OffsetMath.elbowTakeout(radius: radius, angle: angle), emphasized: true, id: "elbow-takeout")
+                    let ok = elbowExists
+                    ResultRow(title: "Take-out (center to end)", inches: ok ? OffsetMath.elbowTakeout(radius: radius, angle: angle) : nil, emphasized: true, id: "elbow-takeout")
                     Divider()
-                    ResultRow(title: "Mark on the heel (outside)", inches: arcs.heel, id: "elbow-heel")
+                    ResultRow(title: "Mark on the heel (outside)", inches: ok ? arcs.heel : nil, id: "elbow-heel")
                     Divider()
-                    ResultRow(title: "Mark on the centerline", inches: arcs.centerline, id: "elbow-center")
+                    ResultRow(title: "Mark on the centerline", inches: ok ? arcs.centerline : nil, id: "elbow-center")
                     Divider()
-                    ResultRow(title: "Mark on the throat (inside)", inches: arcs.throat, id: "elbow-throat")
+                    ResultRow(title: "Mark on the throat (inside)", inches: ok ? arcs.throat : nil, id: "elbow-throat")
                     Divider()
-                    ResultRow(title: "Elbow radius", inches: radius, id: "elbow-radius-value")
+                    ResultRow(title: "Elbow radius", inches: ok ? radius : nil, id: "elbow-radius-value")
                 }
             }
             SecondaryButton(title: "Miter template instead", systemImage: "printer", id: "elbow-make-template") {
