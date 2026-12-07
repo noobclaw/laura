@@ -357,6 +357,11 @@ struct CutLengthTool: View {
 // MARK: - Slope
 
 struct SlopeTool: View {
+    struct Preset { let label: String; let percent: Double }
+    static let presets: [Preset] = [
+        Preset(label: "1%", percent: 1), Preset(label: "2%", percent: 2),
+        Preset(label: "1/8\"/ft", percent: 0.125 / 12 * 100), Preset(label: "1/4\"/ft", percent: 0.25 / 12 * 100),
+    ]
     @AppStorage("rootpass.slope.percent") private var percent: Double = 2
     @AppStorage("rootpass.slope.run") private var run: Double = 240
 
@@ -368,14 +373,14 @@ struct SlopeTool: View {
                         Text("Grade").font(Theme.label).foregroundStyle(Theme.sub).textCase(.uppercase)
                         HStack {
                             Stepper(value: $percent, in: 0...100, step: 0.25) {
-                                Text(String(format: "%.2f %%", percent)).font(Theme.number(22))
+                                Text(verbatim: String(format: "%.2f %%", percent)).font(Theme.number(22))
                             }
                             .accessibilityIdentifier("slope-percent")
                         }
                         HStack(spacing: 6) {
-                            ForEach([1.0, 2.0, 1.0 / 12 * 100 / 8, 1.0 / 12 * 100 / 4], id: \.self) { p in
-                                Button { percent = p } label: {
-                                    Text(p == 1 || p == 2 ? String(format: "%.0f%%", p) : (p < 1.1 ? "1/8\"/ft" : "1/4\"/ft"))
+                            ForEach(SlopeTool.presets, id: \.label) { preset in
+                                Button { percent = preset.percent } label: {
+                                    Text(verbatim: preset.label)
                                         .font(.caption.weight(.semibold)).padding(.horizontal, 10).frame(minHeight: 34)
                                         .background(Theme.raised, in: Capsule())
                                 }
