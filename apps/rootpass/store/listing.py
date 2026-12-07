@@ -175,7 +175,7 @@ LOCALES = {
                  "Rootpass è un aiuto alla tracciatura. Misura sempre prima di tagliare.")),
 }
 
-SHOT_DIRS = {"en-US": "en", "es-MX": "es", "zh-Hant": "zh-Hant", "ja": "ja", "de-DE": "de"}
+SHOT_DIRS = {"en-US": "en-US", "es-MX": "es-MX", "zh-Hant": "zh-Hant", "ja": "ja", "de-DE": "de-DE"}
 
 REVIEW_NOTES = ("No account, server or purchase is needed to test. The first screen is the offset calculator with a worked answer. "
                 "What makes Rootpass different from a plain calculator is the Templates tab: it draws 1:1 wrap-around cutting "
