@@ -320,7 +320,38 @@ class DictationController extends ChangeNotifier {
     }
     final path = await _whisperRecorder.stop() ?? _wavPath;
     _levels.fillRange(0, _levels.length, 0);
+    return _transcribeAt(path);
+  }
+
+  /// Recordings left in the temp folder by a transcription that never
+  /// finished — the app was killed in the background mid-way. Oldest first.
+  Future<List<File>> unfinishedRecordings() async {
+    if (_state != DictationState.idle) return const [];
+    try {
+      final tmp = await getTemporaryDirectory();
+      final found = <File>[
+        for (final e in tmp.listSync())
+          if (e is File && RegExp(r'echojot_rec_\d+\.wav$').hasMatch(e.path) && e.lengthSync() > 44) e,
+      ]..sort((a, b) => a.path.compareTo(b.path));
+      return found;
+    } catch (e) {
+      debugPrint('unfinished recordings scan skipped: $e');
+      return const [];
+    }
+  }
+
+  /// Transcribes a recording found by [unfinishedRecordings]; the file is
+  /// deleted afterwards, as after any transcription.
+  Future<String> transcribeRecovered(String path) {
+    if (_state != DictationState.idle) return Future.value('');
+    return _transcribeAt(path);
+  }
+
+  Future<String> _transcribeAt(String? path) async {
     final done = _transcribeDone = Completer<String>();
+    // Leaving the app mid-transcription: ask iOS for time to finish. If it
+    // still kills us, the WAV stays behind and is offered again next launch.
+    unawaited(_service.beginBackgroundWork());
     _state = DictationState.transcribing;
     _progress = 0;
     _chunk = 0;
@@ -377,6 +408,7 @@ class DictationController extends ChangeNotifier {
       _startedAt = null;
       _progress = 0;
       _transcribeDone = null;
+      unawaited(_service.endBackgroundWork());
       notifyListeners();
     }
     final out = finalizeTranscript(text);

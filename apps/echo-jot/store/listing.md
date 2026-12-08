@@ -28,7 +28,7 @@
 
 **关键词**:语音备忘,语音转文字,离线,不联网,语音笔记,速记,听写,隐私,买断
 
-## English (Play EN / App Store US later)
+## English (Google Play only — the App Store description must not mention Android or Android settings; see App Store Connect)
 
 **Title** (30 chars): EchoJot — Offline Voice Notes
 **Short description** (80 chars): Tap and talk; text appears as you speak. Fully offline, no recordings kept.
@@ -54,7 +54,7 @@ For meetings, ideas, spoken drafts, and anyone who cares about privacy.
 **Keywords**: voice notes, offline, on-device dictation, speech to text, voice memo, private, no subscription, no internet
 
 ## 定价
-- Play(后续 App Store)内购产品 `pro_unlock`:$4.99 / ¥28(一次性,非消耗型)
+- 内购产品 `com.noobclaw.echojot.pro_unlock`:$4.99 / ¥28(一次性,非消耗型)
 - 免费额度:30 条笔记(免费版单次导出最近 3 条)
 
 ## 分类与分级

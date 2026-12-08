@@ -178,6 +178,20 @@ class DictationService {
     }
   }
 
+  /// Asks the OS for time to finish work after the app is backgrounded
+  /// (iOS background task). Best effort: a no-op where unsupported.
+  Future<void> beginBackgroundWork() async {
+    try {
+      await _method.invokeMethod<void>('beginBackgroundWork');
+    } catch (_) {}
+  }
+
+  Future<void> endBackgroundWork() async {
+    try {
+      await _method.invokeMethod<void>('endBackgroundWork');
+    } catch (_) {}
+  }
+
   /// Start listening. [languageTag] defaults to the device locale; the native
   /// side only ever creates an on-device recognizer.
   ///

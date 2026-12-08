@@ -18,8 +18,8 @@ Future<bool> checkNoteQuota(BuildContext context, NoteStore store) async {
   if (store.pro || store.notes.length < freeNoteLimit) return true;
   await showPaywall(context,
       reason: tr(
-        zh: '免费版可保存 $freeNoteLimit 条笔记，你已经用满了。已有的笔记照常阅读、复制和导出。',
-        en: 'The free plan keeps $freeNoteLimit notes and yours are full. Existing notes can still be read, copied and exported.',
+        zh: '免费版可保存 $freeNoteLimit 条笔记，你已经用满了。已有的笔记照常阅读、复制,也可以逐条分享。',
+        en: 'The free plan keeps $freeNoteLimit notes and yours are full. Existing notes can still be read, copied and shared one by one.',
       ));
   return store.pro;
 }

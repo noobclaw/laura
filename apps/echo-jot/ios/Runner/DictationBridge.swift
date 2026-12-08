@@ -99,6 +99,14 @@ final class DictationBridge: NSObject, FlutterStreamHandler, SFSpeechRecognizerD
 
   // MARK: - Method calls
 
+  private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+
+  private func endBackgroundWork() {
+    guard backgroundTask != .invalid else { return }
+    UIApplication.shared.endBackgroundTask(backgroundTask)
+    backgroundTask = .invalid
+  }
+
   private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
     case "capabilities":
@@ -112,6 +120,18 @@ final class DictationBridge: NSObject, FlutterStreamHandler, SFSpeechRecognizerD
       start(result)
     case "stop":
       stop()
+      result(nil)
+    case "beginBackgroundWork":
+      // A Whisper transcription that is still running when the user leaves
+      // the app asks iOS for the usual grace period to finish and save.
+      if backgroundTask == .invalid {
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "transcribe") { [weak self] in
+          self?.endBackgroundWork()
+        }
+      }
+      result(nil)
+    case "endBackgroundWork":
+      endBackgroundWork()
       result(nil)
     case "openSpeechSettings":
       // iOS offers no public deep link to General > Keyboard > Enable

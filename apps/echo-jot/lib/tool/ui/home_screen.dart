@@ -67,6 +67,63 @@ class _EchoJotHomeState extends State<EchoJotHome> with WidgetsBindingObserver {
     // Probe the on-device recognizer up front so home can tell the truth
     // before the user taps Start.
     unawaited(_controller.probe());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _offerRecovery());
+  }
+
+  /// A Whisper note whose transcription was cut off (the app was killed in
+  /// the background) left its recording behind. Offer it back instead of
+  /// losing it silently.
+  Future<void> _offerRecovery() async {
+    final files = await _controller.unfinishedRecordings();
+    if (files.isEmpty || !mounted) return;
+    final n = files.length;
+    final go = await dsSheet<bool>(
+      context,
+      title: tr(zh: '有录音还没转成文字', en: 'A recording was not transcribed'),
+      builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(
+          tr(
+            zh: '上次转写还没完成，应用就被系统关掉了。$n 段录音还在这台手机上，现在转成笔记吗？',
+            en: 'The app was closed before the last transcription finished. $n ${n == 1 ? 'recording is' : 'recordings are'} still on this phone. Turn ${n == 1 ? 'it' : 'them'} into ${n == 1 ? 'a note' : 'notes'} now?',
+          ),
+          style: sys(15, FontWeight.w400, height: 22, color: DsColors.of(ctx).muted),
+        ),
+        const SizedBox(height: 20),
+        DsButton(label: tr(zh: '现在转写', en: 'Transcribe now'), onPressed: () => Navigator.pop(ctx, true)),
+        const SizedBox(height: 10),
+        DsButton(label: tr(zh: '删除录音', en: 'Delete recording'), secondary: true, onPressed: () => Navigator.pop(ctx, false)),
+      ]),
+    );
+    if (go == null || !mounted) return; // dismissed: ask again next launch
+    if (!go) {
+      for (final f in files) {
+        try {
+          await f.delete();
+        } catch (_) {}
+      }
+      return;
+    }
+    _finishing = true; // keeps the live-session watcher from "finishing" this
+    try {
+      for (final f in files) {
+        final at = f.statSync().modified;
+        final ms = ((f.lengthSync() - 44) / (2 * 16000) * 1000).round();
+        final text = (await _controller.transcribeRecovered(f.path)).trim();
+        if (text.isEmpty) continue;
+        await _store.add(Note(
+          id: DateTime.now().microsecondsSinceEpoch.toString(),
+          createdAt: at.subtract(Duration(milliseconds: ms)),
+          durationMs: ms,
+          text: text,
+          language: _controller.language,
+        ));
+      }
+      if (mounted) _snack(tr(zh: '已保存', en: 'Note saved'));
+      _showControllerMessage();
+    } finally {
+      _finishing = false;
+      _wasLive = false;
+    }
   }
 
   @override
