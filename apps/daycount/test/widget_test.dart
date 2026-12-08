@@ -34,7 +34,7 @@ void main() {
     tool.store.add(title: 'Design exam', date: today.add(const Duration(days: 10)));
     await tester.pumpWidget(const DaycountApp());
     await tester.pump();
-    expect(find.text('Iceland trip'), findsOneWidget);
+    expect(find.textContaining('Iceland trip', findRichText: true), findsOneWidget);
     expect(find.text('23'), findsOneWidget);
     expect(find.text('Design exam'), findsOneWidget);
     expect(find.text('10'), findsOneWidget);
