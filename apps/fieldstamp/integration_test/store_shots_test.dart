@@ -11,9 +11,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:fieldstamp/core/l10n.dart';
 import 'package:fieldstamp/main.dart' as app;
-import 'package:fieldstamp/tool/geo_format.dart';
 import 'package:fieldstamp/tool/models.dart';
 import 'package:fieldstamp/tool/watermark.dart';
+import 'package:fieldstamp/tool/ui/paywall_screen.dart';
+import 'package:fieldstamp/tool/ui/stamp_band.dart';
 
 const lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
 
@@ -58,10 +59,9 @@ void main() {
     for (var i = 0; i < 50 && !store.loaded; i++) {
       await settle(t, 200);
     }
-    store.unlockPro();
     final zh = lang == 'zh';
     final project = store.addProject(zh ? '河堤加固 · 三标段' : 'Levee repair · Reach 3');
-    final base = DateTime(2026, 11, 18, 9, 12);
+    final base = DateTime.now().subtract(const Duration(hours: 3));
     var n = 0;
     for (final name in await Future.wait(photos.map(fetch))) {
       if (name == null) continue;
@@ -70,32 +70,65 @@ void main() {
         longitude: -121.4369 - n * 0.0021,
         altitude: 9.4 + n,
         accuracy: 4,
-        heading: 212.0 + n * 37,
+        heading: 212.0 + n * 7,
         time: base.add(Duration(minutes: 17 * n)),
       );
       final stamped = await burnWatermark(
         name,
-        WatermarkContent(lines: [
-          formatLatLon(r.latitude, r.longitude, store.coordFormat),
-          'Alt ${formatAltitude(r.altitude, store.altUnit)}   Bearing ${formatHeading(r.heading)}   ±4m',
-          formatTimestamp(r.time),
-          project.name,
-        ]),
+        StampData.from(r, project: project.name, fmt: store.coordFormat, unit: store.altUnit, pro: false),
       );
       final p = await store.saveCapture(stamped, r, project.id);
       if (p != null && n == 0) {
-        store.updateNote(p, zh ? '防渗墙质量抽检 · 已通过' : 'Cutoff wall spot check · passed');
+        store.updateNote(p, zh ? '防渗墙质量抽检，未见裂缝。' : 'Cutoff wall spot check. No visible cracking.');
       }
       n++;
     }
     await settle(t, 1500);
+    final nav = t.state<NavigatorState>(find.byType(Navigator).first);
+    await binding.takeScreenshot('01-camera');
 
-    await t.tap(find.byIcon(Icons.photo_library_outlined).last);
+    // The newest photo (thumbnail beside the shutter) → the stamped photo.
+    await t.tap(find.bySemanticsLabel(RegExp(zh ? '查看刚拍的照片' : 'Open the latest photo')));
     await settle(t, 2500);
-    await binding.takeScreenshot('01-gallery');
+    await binding.takeScreenshot('02-photo-burned');
+    nav.pop();
+    await settle(t);
 
-    await t.tap(find.byType(Image).first, warnIfMissed: false);
+    await t.tap(find.textContaining(zh ? '相册' : 'Gallery'));
     await settle(t, 2500);
-    await binding.takeScreenshot('02-photo');
+    await binding.takeScreenshot('03-gallery');
+
+    await t.tap(find.text(zh ? '选择' : 'Select'));
+    await settle(t);
+    final tiles = find.byType(GestureDetector);
+    await t.tap(find.textContaining(':').at(0));
+    await t.tap(find.textContaining(':').at(1));
+    await settle(t);
+    await binding.takeScreenshot('04-select-export');
+    expect(tiles, findsWidgets);
+    await t.tap(find.text(zh ? '取消' : 'Cancel'));
+    await settle(t);
+
+    await t.tap(find.textContaining(':').first);
+    await settle(t, 2500);
+    await binding.takeScreenshot('05-photo');
+    nav.pop();
+    await settle(t);
+    nav.pop();
+    await settle(t);
+
+    await t.tap(find.byIcon(Icons.more_horiz));
+    await settle(t);
+    await binding.takeScreenshot('08-settings');
+
+    await t.tap(find.text(zh ? '项目' : 'Projects'));
+    await settle(t);
+    await binding.takeScreenshot('07-projects');
+    nav.pop();
+    await settle(t);
+
+    nav.push(MaterialPageRoute(builder: (_) => const PaywallScreen()));
+    await settle(t);
+    await binding.takeScreenshot('09-paywall');
   });
 }

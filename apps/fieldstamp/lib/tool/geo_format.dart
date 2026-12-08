@@ -67,3 +67,19 @@ String csvField(String s) {
   }
   return s;
 }
+
+/// One coordinate for the stamp band's "Latitude …" / "Longitude …" lines.
+String formatCoord(double? v, {required bool isLat, required CoordFormat fmt}) {
+  if (v == null) return '—';
+  return fmt == CoordFormat.dms ? _dms(v, isLat) : v.toStringAsFixed(6);
+}
+
+/// Altitude with one decimal in metres ("12.8 m"), whole feet ("42 ft").
+String formatAltitudeFine(double? altMeters, AltUnit unit) {
+  if (altMeters == null) return '—';
+  if (unit == AltUnit.feet) return '${(altMeters * 3.28084).toStringAsFixed(0)} ft';
+  return '${altMeters.toStringAsFixed(1)} m';
+}
+
+/// "±4 m", or null without an accuracy.
+String? formatAccuracy(double? acc) => acc == null ? null : '±${acc.toStringAsFixed(0)} m';

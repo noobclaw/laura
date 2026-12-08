@@ -45,7 +45,17 @@ Future<Uint8List> buildPdf(
   final doc = pw.Document(
     theme: pw.ThemeData.withFont(base: font, bold: font, italic: font, boldItalic: font),
   );
-  for (final p in photos) {
+  // Oldest first, numbered within the project, one photo and its record per
+  // page (the layout the in-app preview mirrors).
+  final ordered = [...photos]..sort((a, b) => a.capturedAt.compareTo(b.capturedAt));
+  final total = ordered.length;
+  const ink = PdfColor.fromInt(0xFF19241C);
+  const muted = PdfColor.fromInt(0xFF5C695E);
+  const line = PdfColor.fromInt(0xFFCCD5C9);
+  for (var i = 0; i < ordered.length; i++) {
+    final p = ordered[i];
+    final inProject = store.photosForProject(p.projectId);
+    final number = inProject.length - inProject.indexWhere((x) => x.id == p.id);
     Uint8List? thumb;
     try {
       final file = File(store.photoPath(p.fileName));
@@ -58,51 +68,47 @@ Future<Uint8List> buildPdf(
     doc.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(28),
+        margin: const pw.EdgeInsets.all(36),
         build: (ctx) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text(
-              store.projectName(p.projectId),
-              style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
-            ),
-            pw.SizedBox(height: 8),
+            pw.Row(children: [
+              pw.Expanded(
+                child: pw.Text('SiteStamp',
+                    style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold, color: ink)),
+              ),
+              pw.Text('${i + 1} / $total', style: const pw.TextStyle(fontSize: 9, color: muted)),
+            ]),
+            pw.SizedBox(height: 16),
+            pw.Text(store.projectName(p.projectId),
+                style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: ink)),
+            pw.SizedBox(height: 2),
+            pw.Text('Inspection record · ${formatDateHeader(p.capturedAt)}',
+                style: const pw.TextStyle(fontSize: 9, color: muted)),
+            pw.SizedBox(height: 12),
             if (thumb != null)
-              pw.Center(
-                child: pw.Image(pw.MemoryImage(thumb),
-                    height: 380, fit: pw.BoxFit.contain),
-              )
+              pw.Center(child: pw.Image(pw.MemoryImage(thumb), height: 400, fit: pw.BoxFit.contain))
             else
               pw.Container(
                 height: 200,
                 alignment: pw.Alignment.center,
-                child: pw.Text('(image unavailable)',
-                    style: const pw.TextStyle(color: PdfColors.grey)),
+                child: pw.Text('(image unavailable)', style: const pw.TextStyle(color: PdfColors.grey)),
               ),
-            pw.SizedBox(height: 12),
-            pw.Table(
-              border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
-              columnWidths: const {
-                0: pw.FixedColumnWidth(120),
-                1: pw.FlexColumnWidth(),
-              },
-              children: [
-                _row('Timestamp', formatTimestamp(p.capturedAt)),
-                _row('Coordinates',
-                    formatLatLon(p.latitude, p.longitude, store.coordFormat)),
-                _row('Altitude', formatAltitude(p.altitude, store.altUnit)),
-                _row('Bearing', formatHeading(p.heading)),
-                _row('GPS accuracy',
-                    p.accuracy != null ? '±${p.accuracy!.toStringAsFixed(0)} m' : '—'),
-                if (p.note.isNotEmpty) _row('Note', p.note),
-                _row('File', p.fileName),
-              ],
-            ),
+            pw.SizedBox(height: 14),
+            _row('Photo', number.toString().padLeft(3, '0'), line),
+            _row('Captured', formatTimestamp(p.capturedAt), line),
+            _row('Location', formatLatLon(p.latitude, p.longitude, store.coordFormat), line),
+            _row('Altitude / accuracy',
+                '${formatAltitudeFine(p.altitude, store.altUnit)} / ${formatAccuracy(p.accuracy) ?? '—'}', line),
+            _row('Bearing', formatHeading(p.heading), line),
+            _row('File', p.fileName, line),
+            if (p.note.isNotEmpty) ...[
+              pw.SizedBox(height: 10),
+              pw.Text('Note: ${p.note}', style: const pw.TextStyle(fontSize: 10, color: ink)),
+            ],
             pw.Spacer(),
-            pw.Text(
-              'Generated offline by SiteStamp - this data never left the device.',
-              style: pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
-            ),
+            pw.Text('Generated offline by SiteStamp. This data never left the device.',
+                style: const pw.TextStyle(fontSize: 8, color: muted)),
           ],
         ),
       ),
@@ -111,17 +117,14 @@ Future<Uint8List> buildPdf(
   return doc.save();
 }
 
-pw.TableRow _row(String k, String v) => pw.TableRow(children: [
-      pw.Padding(
-        padding: const pw.EdgeInsets.all(5),
-        child: pw.Text(k,
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
-      ),
-      pw.Padding(
-        padding: const pw.EdgeInsets.all(5),
-        child: pw.Text(v, style: const pw.TextStyle(fontSize: 10)),
-      ),
-    ]);
+pw.Widget _row(String k, String v, PdfColor line) => pw.Container(
+      padding: const pw.EdgeInsets.symmetric(vertical: 5),
+      decoration: pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: line, width: 0.5))),
+      child: pw.Row(children: [
+        pw.SizedBox(width: 130, child: pw.Text(k, style: const pw.TextStyle(fontSize: 9, color: PdfColor.fromInt(0xFF5C695E)))),
+        pw.Expanded(child: pw.Text(v, textAlign: pw.TextAlign.right, style: const pw.TextStyle(fontSize: 10))),
+      ]),
+    );
 
 /// Downscale a JPEG for embedding in the PDF so the report stays small.
 Uint8List _downscaleJpg(Uint8List bytes) {

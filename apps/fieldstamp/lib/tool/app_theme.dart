@@ -1,64 +1,72 @@
 import 'package:flutter/material.dart';
 
-import '../core/branding.dart';
+import 'ui/ds_tokens.dart';
 
-/// FieldStamp's theme: a confident field-green Material 3 scheme with flat,
-/// rounded cards, rounded filled buttons, and tabular figures on the
-/// number-heavy text styles. The whole product is coordinates, so digits must
-/// line up. Works in light and dark; the camera screen stays black regardless.
-ThemeData buildFieldStampTheme(Brightness brightness) {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: Branding.seedColor,
+/// Remcard theme built from the Soft Tactile tokens (ui/ds_tokens.dart).
+/// Material widgets that still appear (dialogs, sliders, date pickers,
+/// snackbars) pick up the same paper, ink and teal.
+ThemeData buildAppTheme(Brightness brightness) {
+  final c = brightness == Brightness.dark ? DsColors.dark : DsColors.light;
+  final scheme = ColorScheme(
     brightness: brightness,
+    primary: c.accent,
+    onPrimary: c.onAccent,
+    secondary: c.accent,
+    onSecondary: c.onAccent,
+    error: c.danger,
+    onError: c.paper,
+    surface: c.bg,
+    onSurface: c.ink,
+    surfaceContainerLowest: c.paper,
+    surfaceContainerLow: c.paper,
+    surfaceContainer: c.paper,
+    surfaceContainerHigh: c.paper,
+    surfaceContainerHighest: c.soft,
+    onSurfaceVariant: c.muted,
+    outline: c.line,
+    outlineVariant: c.line,
+    primaryContainer: c.soft,
+    onPrimaryContainer: c.ink,
   );
-
-  final theme = ThemeData(
-    colorScheme: scheme,
-    scaffoldBackgroundColor: scheme.surface,
+  final base = ThemeData(
     useMaterial3: true,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: c.bg,
+    splashFactory: NoSplash.splashFactory,
+    extensions: [c],
   );
-
-  const tab = <FontFeature>[FontFeature.tabularFigures()];
-  return theme.copyWith(
-    // Material 3 fade-forwards on every platform instead of the default hard
-    // cut; photo detail rides a Hero on top of it.
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: {
-        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.linux: ZoomPageTransitionsBuilder(),
-        TargetPlatform.windows: ZoomPageTransitionsBuilder(),
-        TargetPlatform.fuchsia: ZoomPageTransitionsBuilder(),
-      },
+  return base.copyWith(
+    textTheme: base.textTheme.apply(bodyColor: c.ink, displayColor: c.ink),
+    dialogTheme: DialogThemeData(
+      backgroundColor: c.paper,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DsRadius.card)),
+      titleTextStyle: DsText.item(c),
+      contentTextStyle: DsText.body(c),
     ),
-    cardTheme: CardThemeData(
-      elevation: 0,
-      color: scheme.surfaceContainerHigh,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: c.accent,
+      inactiveTrackColor: c.line,
+      thumbColor: c.accent,
+      trackHeight: 4,
+      overlayColor: c.accent.withValues(alpha: .12),
     ),
-    appBarTheme: AppBarTheme(
-      backgroundColor: scheme.surface,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0,
-      elevation: 0,
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStatePropertyAll(c.paper),
+      trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.accent : c.line),
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: c.accent),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        elevation: 1,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: c.accent,
+        foregroundColor: c.onAccent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DsRadius.control)),
       ),
     ),
-    textTheme: theme.textTheme.copyWith(
-      displaySmall: theme.textTheme.displaySmall
-          ?.copyWith(fontFeatures: tab, fontWeight: FontWeight.w700),
-      headlineMedium: theme.textTheme.headlineMedium
-          ?.copyWith(fontFeatures: tab, fontWeight: FontWeight.w700),
-      headlineSmall: theme.textTheme.headlineSmall
-          ?.copyWith(fontFeatures: tab, fontWeight: FontWeight.w700),
-      titleLarge: theme.textTheme.titleLarge
-          ?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.2),
-    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: c.accent, linearTrackColor: c.line),
+    dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
   );
 }

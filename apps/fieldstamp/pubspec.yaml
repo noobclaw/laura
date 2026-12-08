@@ -49,5 +49,15 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Archivo (SIL OFL 1.1, licence in fonts/) — display face of the 2026-12 redesign.
+  fonts:
+    - family: Archivo
+      fonts:
+        - asset: fonts/Archivo.ttf
+    # Archivo Narrow (SIL OFL 1.1): sensor data and the burned stamp band.
+    - family: Archivo Narrow
+      fonts:
+        - asset: fonts/ArchivoNarrow.ttf
   assets:
     - assets/fonts/NotoSansSC-Subset.ttf
