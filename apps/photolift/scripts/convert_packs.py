@@ -64,7 +64,7 @@ def real_image(paths, size, gray=False):
             if gray:
                 a = np.repeat(a.mean(axis=2, keepdims=True), 3, axis=2)
             print("check image", f)
-            return a.transpose(2, 0, 1)[None]
+            return np.ascontiguousarray(a.transpose(2, 0, 1)[None])
     return None
 
 
