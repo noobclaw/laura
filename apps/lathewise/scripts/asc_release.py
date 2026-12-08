@@ -417,7 +417,30 @@ def testers(app_id):
             print("!! add tester", i, e.code)
 
 
+def reviews():
+    """Read-only: every app on the account, its live state and all customer reviews (all territories)."""
+    out = []
+    for a in all_pages("/v1/apps?limit=200"):
+        at = a["attributes"]
+        vers = call("GET", f"/v1/apps/{a['id']}/appStoreVersions?limit=5")["data"]
+        states = [(v["attributes"]["versionString"], v["attributes"].get("appStoreState")) for v in vers]
+        revs = all_pages(f"/v1/apps/{a['id']}/customerReviews?sort=-createdDate&limit=200&include=response")
+        rows = [{"rating": r["attributes"]["rating"], "title": r["attributes"].get("title"),
+                 "body": r["attributes"].get("body"), "territory": r["attributes"].get("territory"),
+                 "date": r["attributes"].get("createdDate"), "nick": r["attributes"].get("reviewerNickname"),
+                 "replied": bool((r.get("relationships", {}).get("response", {}) or {}).get("data"))} for r in revs]
+        out.append({"id": a["id"], "name": at["name"], "bundle": at["bundleId"], "versions": states, "reviews": rows})
+        print(f"{a['id']} {at['name']} [{at['bundleId']}] versions={states} reviews={len(rows)}")
+        for r in rows:
+            print(f"   {r['date'][:10]} {r['territory']} ★{r['rating']} {'(replied) ' if r['replied'] else ''}{r['title']!r}: {(r['body'] or '')[:400]!r}")
+    with open("ci-asc/reviews.json", "w") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "reviews":
+        reviews()
+        raise SystemExit(0)
     if sys.argv[1] == "setup":
         ensure_bundle()
     apps = call("GET", f"/v1/apps?filter[bundleId]={BUNDLE_ID}")["data"]
