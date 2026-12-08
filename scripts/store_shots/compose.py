@@ -145,7 +145,7 @@ APPS = {
             "en": ("Restore old photos", "AI upscaling on your phone, nothing uploaded"),
             "zh": ("修复老照片", "AI 高清放大，在手机上完成，不上传"),
             "zht": ("修復老照片", "AI 高清放大，在手機上完成，不上傳"),
-            "ja": ("昔の写真をよみがえらせる", "スマホ内でAI高画質化、アップロードなし"),
+            "ja": ("昔の写真がよみがえる", "スマホ内でAI高画質化、アップロードなし"),
             "es": ("Restaura fotos antiguas", "Mejora con IA en tu móvil, sin subir nada"),
             "pt": ("Restaure fotos antigas", "IA no seu celular, sem enviar nada"),
             "de": ("Alte Fotos restaurieren", "KI-Hochskalierung auf dem Handy, ohne Upload"),
@@ -220,7 +220,12 @@ def wrap(d, text, f, maxw, cjk):
             else:
                 lines.append(cur)
                 cur = ch
-        return lines + [cur]
+        lines = lines + [cur]
+        if len(lines) > 1:
+            # Balance the lines so a title never ends on a stray character.
+            n = -(-len(text) // len(lines))
+            lines = [text[i:i + n] for i in range(0, len(text), n)]
+        return lines
     words, lines, cur = text.split(" "), [], ""
     for w in words:
         t = (cur + " " + w).strip()
