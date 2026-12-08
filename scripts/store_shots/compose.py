@@ -196,8 +196,6 @@ APPS = {
                        "zh": ("看清改了什么", "每张图的前后体积都列出来")}),
         ("06-compare", {"en": ("Check the quality", "Drag to compare before and after"),
                         "zh": ("画质看得见", "拖动分割线对比前后")}),
-        ("03-tool-exif", {"en": ("Remove hidden location", "See and strip GPS and camera data"),
-                          "zh": ("抹掉隐藏的定位", "查看并清除 GPS 和相机信息")}),
         ("04-tool-watermark", {"en": ("Sign your work", "Text watermarks, placed or tiled"),
                                "zh": ("给作品署名", "文字水印，定点或平铺")}),
     ]),
