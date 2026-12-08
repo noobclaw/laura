@@ -16,17 +16,19 @@ struct NumField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title).font(Theme.label).foregroundStyle(Theme.sub).lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.leading, 2)
             TextField(placeholder, text: $text)
-                .font(Theme.number(19))
+                .font(Theme.number(18))
                 .foregroundStyle(invalid ? Theme.warn : Theme.ink)
                 .keyboardType(allowNegative ? .numbersAndPunctuation : .decimalPad)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .focused($focused)
-                .padding(.horizontal, 10).padding(.vertical, 8)
-                .background(Theme.raised, in: RoundedRectangle(cornerRadius: Theme.rSmall, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Theme.rSmall, style: .continuous)
-                    .stroke(invalid ? Theme.warn : (focused ? Theme.accent : .clear), lineWidth: 1.5))
+                .padding(.horizontal, 12).padding(.vertical, 10)
+                .background(focused ? Theme.surface : Theme.field, in: RoundedRectangle(cornerRadius: Theme.rField, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Theme.rField, style: .continuous)
+                    .stroke(invalid ? Theme.warn : (focused ? Theme.accent : Theme.hairline), lineWidth: focused || invalid ? 1.5 : 1))
+                .animation(Theme.press, value: focused)
                 .accessibilityIdentifier(id)
                 .onChange(of: text) { _, new in
                     if new.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -92,9 +94,11 @@ struct Chips<T: Hashable>: View {
                     Button { Haptics.select(); selection = o } label: {
                         label(o)
                             .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 12).frame(minHeight: 36)
+                            .lineLimit(1).fixedSize()
+                            .padding(.horizontal, 14).frame(minHeight: 36)
                             .foregroundStyle(selection == o ? Theme.onAccent : Theme.ink)
-                            .background(selection == o ? Theme.accent : Theme.raised, in: Capsule())
+                            .background(selection == o ? Theme.accent : Theme.field, in: Capsule())
+                            .overlay(Capsule().stroke(selection == o ? Color.clear : Theme.hairline, lineWidth: 1))
                     }
                     .buttonStyle(PressStyle())
                     .accessibilityIdentifier("\(id)-\(String(describing: o))")
@@ -173,19 +177,40 @@ struct ProgramView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(Array(lines.enumerated()), id: \.offset) { _, l in
-                            Text(verbatim: l).font(.system(.callout, design: .monospaced)).foregroundStyle(Theme.ink)
+                            ProgramLine(text: l)
                         }
                     }
                     .textSelection(.enabled)
-                    .padding(Theme.s2)
+                    .padding(12)
                 }
-                .background(Theme.raised, in: RoundedRectangle(cornerRadius: Theme.rSmall, style: .continuous))
+                .background(Theme.plate, in: RoundedRectangle(cornerRadius: Theme.rField, style: .continuous))
                 .accessibilityIdentifier("program-text")
                 Text("Check every program on your control (dry run or single block) before cutting.")
                     .font(.caption).foregroundStyle(Theme.sub)
             }
         }
         .sheet(isPresented: $sharing) { ActivitySheet(items: [lines.joined(separator: "\n")]) }
+    }
+}
+
+/// One NC block, coloured like a control screen: sequence numbers teal, G/M words chalk, comments dim.
+struct ProgramLine: View {
+    let text: String
+    var body: some View {
+        Text(styled).font(.system(.callout, design: .monospaced))
+    }
+    private var styled: AttributedString {
+        var out = AttributedString()
+        for (i, word) in text.split(separator: " ", omittingEmptySubsequences: false).enumerated() {
+            var w = AttributedString((i > 0 ? " " : "") + word)
+            let c = word.first
+            if c == "N" { w.foregroundColor = Theme.tealOnPlate }
+            else if c == "(" || text.hasPrefix("(") || c == "%" { w.foregroundColor = Theme.chalkDim }
+            else if c == "G" || c == "M" || c == "T" { w.foregroundColor = Theme.chalk }
+            else { w.foregroundColor = Color(hex: 0xBFD0CC) }
+            out += w
+        }
+        return out
     }
 }
 

@@ -12,7 +12,8 @@ struct ProfileDrawing: View {
 
     var body: some View {
         Canvas { ctx, size in
-            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.plate))
+            ctx.fill(Path(CGRect(origin: .zero, size: size)),
+                     with: .linearGradient(Gradient(colors: [Theme.plateTop, Theme.plate]), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
             drawGrid(ctx, size)
             guard !segments.isEmpty else { return }
             let map = Mapper(segments: segments + tipPath, stockR: stockX / 2, size: size, cropAxis: isInternal)
@@ -65,6 +66,7 @@ struct ProfileDrawing: View {
                 let nodes = [segments[0].a] + segments.map(\.b)
                 for (i, n) in nodes.enumerated() {
                     let p = map.pt(n)
+                    ctx.fill(Path(ellipseIn: CGRect(x: p.x - 7, y: p.y - 7, width: 14, height: 14)), with: .color(Theme.tealOnPlate.opacity(0.18)))
                     ctx.fill(Path(ellipseIn: CGRect(x: p.x - 3.5, y: p.y - 3.5, width: 7, height: 7)), with: .color(Theme.tealOnPlate))
                     let label = ctx.resolve(Text(verbatim: "\(i + 1)").font(.system(size: 10, weight: .bold, design: .rounded)).foregroundStyle(Theme.chalk))
                     ctx.draw(label, at: CGPoint(x: p.x + 8, y: p.y - 9))

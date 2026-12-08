@@ -23,6 +23,12 @@ extension ProfileError.Code {
     }
 }
 
+struct LegendLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 5) { configuration.icon; configuration.title }
+    }
+}
+
 extension ElementKind {
     var title: LocalizedStringKey {
         switch self {
@@ -137,7 +143,21 @@ struct ProfileView: View {
         let passes = model.store.isPro && !segs.isEmpty
             ? ProfileProgram.roughPasses(path: tipSegs.isEmpty ? segs : tipSegs, isInternal: job.isInternal, settings: job.cut) : []
         return ProfileDrawing(segments: segs, tipPath: tipSegs, passes: passes, isInternal: job.isInternal, stockX: job.cut.stockX)
-            .frame(height: 230)
+            .frame(height: 240)
+            .overlay(alignment: .bottomLeading) {
+                HStack(spacing: 12) {
+                    Label { Text("Tangent point") } icon: { Circle().fill(Theme.tealOnPlate).frame(width: 7, height: 7) }
+                    if !tipSegs.isEmpty {
+                        Label { Text("Tool tip path") } icon: {
+                            Capsule().fill(Theme.tool).frame(width: 12, height: 2)
+                        }
+                    }
+                }
+                .labelStyle(LegendLabelStyle())
+                .font(.caption2.weight(.semibold)).foregroundStyle(Theme.chalkDim)
+                .padding(10)
+            }
+            .shadow(color: .black.opacity(0.12), radius: 12, x: 0, y: 6)
             .overlay(alignment: .topLeading) {
                 HStack(spacing: 6) {
                     Text(job.isInternal ? "ID" : "OD").font(.caption.weight(.heavy)).foregroundStyle(Theme.plate)
@@ -368,7 +388,7 @@ struct ElementCard: View {
                     if index > 0 {
                         Button(action: onMoveUp) { Image(systemName: "arrow.up") }.accessibilityLabel(Text("Move up"))
                     }
-                    Button(role: .destructive, action: onDelete) { Image(systemName: "trash") }
+                    Button(role: .destructive, action: onDelete) { Image(systemName: "trash").foregroundStyle(Theme.sub) }
                         .accessibilityLabel(Text("Delete"))
                         .accessibilityIdentifier("element-\(index)-delete")
                 }

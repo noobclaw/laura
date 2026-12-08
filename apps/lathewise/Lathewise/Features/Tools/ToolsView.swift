@@ -18,6 +18,21 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .tipNumbers: return "Tip numbers"
         }
     }
+    var subtitle: LocalizedStringKey {
+        switch self {
+        case .taper: return "Any three of D, d, L, angle"
+        case .groove: return "G75 / G74 peck programs"
+        case .curve: return "Macro or point list"
+        case .rightTriangle: return "Any two values"
+        case .triangle: return "SSS · SAS · ASA"
+        case .polygon: return "Square, hex, any polygon"
+        case .weight: return "Bar, tube, hex, plate"
+        case .speed: return "rpm, cutting speed, feed"
+        case .roughness: return "Ra from feed and nose R"
+        case .codes: return "Lathe G & M reference"
+        case .tipNumbers: return "Imaginary tip 0–9"
+        }
+    }
     var icon: String {
         switch self {
         case .taper: return "triangle.lefthalf.filled"
@@ -44,15 +59,21 @@ struct ToolsView: View {
                 LazyVGrid(columns: cols, spacing: 10) {
                     ForEach(ToolKind.allCases) { t in
                         NavigationLink(value: t) {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Image(systemName: t.icon).font(.title2).foregroundStyle(Theme.accent)
-                                Text(t.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                            VStack(alignment: .leading, spacing: 8) {
+                                Image(systemName: t.icon).font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.accent)
+                                    .frame(width: 38, height: 38)
+                                    .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                Spacer(minLength: 0)
+                                Text(t.title).font(.subheadline.weight(.bold)).foregroundStyle(Theme.ink)
+                                    .multilineTextAlignment(.leading).lineLimit(1).minimumScaleFactor(0.75)
+                                Text(t.subtitle).font(.caption).foregroundStyle(Theme.sub)
                                     .multilineTextAlignment(.leading).lineLimit(2).minimumScaleFactor(0.8)
                             }
-                            .frame(maxWidth: .infinity, minHeight: 88, alignment: .topLeading)
+                            .frame(maxWidth: .infinity, minHeight: 118, alignment: .topLeading)
                             .padding(14)
                             .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.rCard, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: Theme.rCard, style: .continuous).stroke(Theme.hairline, lineWidth: 1))
+                            .overlay(RoundedRectangle(cornerRadius: Theme.rCard, style: .continuous).stroke(Theme.hairline.opacity(0.7), lineWidth: 0.75))
+                            .shadow(color: .black.opacity(0.045), radius: 10, x: 0, y: 4)
                         }
                         .buttonStyle(PressStyle())
                         .accessibilityIdentifier("tool-\(t.rawValue)")
