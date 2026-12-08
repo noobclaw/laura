@@ -1,0 +1,38 @@
+name: Refresh Orbit TLE snapshot
+# Pulls CelesTrak's "visual" group (the bundled offline catalogue) and commits
+# it to apps/orbit/assets/tle/visual.txt on the chosen branch, so a release
+# never ships months-old orbital elements.
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to update'
+        default: 'main'
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+      - name: Download and check
+        run: |
+          set -e
+          curl -fsSL -A 'laura-orbit/1.0 (TLE snapshot for an offline app)' \
+            'https://celestrak.org/NORAD/elements/gp.php?GROUP=visual&FORMAT=tle' -o /tmp/visual.txt
+          lines=$(grep -c '' /tmp/visual.txt)
+          ones=$(grep -c '^1 ' /tmp/visual.txt)
+          twos=$(grep -c '^2 ' /tmp/visual.txt)
+          echo "lines=$lines line1=$ones line2=$twos"
+          test "$ones" -ge 50 && test "$ones" -eq "$twos"
+          tr -d '\r' < /tmp/visual.txt > apps/orbit/assets/tle/visual.txt
+          head -3 apps/orbit/assets/tle/visual.txt
+      - name: Commit
+        run: |
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add apps/orbit/assets/tle/visual.txt
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -qm "Orbit: refresh the bundled CelesTrak visual TLE snapshot ($(date -u +%F))"
+          git push -q origin HEAD:${{ inputs.branch }}
