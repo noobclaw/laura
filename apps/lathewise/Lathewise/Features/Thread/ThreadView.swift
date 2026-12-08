@@ -61,8 +61,7 @@ struct ThreadView: View {
         @Bindable var model = model
         NavigationStack {
             ScrollView {
-                VStack(spacing: Theme.s3) {
-                    ThreadDrawing(spec: spec, isInternal: job.cut.isInternal).frame(height: 150)
+                VStack(spacing: 12) {
                     Plate {
                         VStack(alignment: .leading, spacing: Theme.s2) {
                             Chips(options: ThreadFamily.allCases, selection: Binding(get: { job.family }, set: { f in
@@ -111,7 +110,7 @@ struct ThreadView: View {
             }
             .background(Theme.bg)
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(Text("Threads"))
+            .pageHeader("Threads")
             .toolbar { SettingsToolbar() }
         }
     }
@@ -128,14 +127,35 @@ struct ThreadView: View {
 
     private var depth: Double { job.cut.depthOverride ?? (job.cut.isInternal ? spec.depthInternal : spec.depthExternal) }
 
+    /// Limits for the readouts (metric, Pro).
+    private var shownLimits: Limits? {
+        guard job.family == .metric, model.store.isPro else { return nil }
+        let cls = job.cut.isInternal == job.tolerance.isInternal ? job.tolerance : (job.cut.isInternal ? .H6 : .g6)
+        return MetricTolerance.limits(d: spec.major, p: spec.pitch, cls: cls)
+    }
+
     private var basics: some View {
-        Plate {
+        let lim = shownLimits
+        return VStack(spacing: 0) {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: spec.name).font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.chalk)
+                        .accessibilityIdentifier("thread-name")
+                    Text(verbatim: "\(spec.family.flankAngle)° · P \(model.num(spec.pitch))" + (spec.family == .unified || spec.family.isTaper || spec.family == .bspParallel ? " · \(NC.plain(25.4 / spec.pitch)) TPI" : ""))
+                        .font(.system(size: 12, design: .monospaced)).foregroundStyle(Theme.chalkDim)
+                }
+                Spacer()
+                ThreadDrawing(spec: spec, isInternal: job.cut.isInternal, compact: true).frame(width: 130, height: 40)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .background(Theme.plate)
+            readout(LocalizedStringKey("Major Ø"), spec.major, lim?.majorMax, lim?.majorMin, id: "thread-major")
+            Divider().overlay(Theme.hairline).padding(.leading, 16)
+            readout(LocalizedStringKey("Pitch Ø"), spec.pitchDia, lim?.pitchMax, lim?.pitchMin, id: "thread-pitch")
+            Divider().overlay(Theme.hairline).padding(.leading, 16)
+            readout(job.cut.isInternal ? "Minor Ø (D1)" : "Minor Ø (d3)", job.cut.isInternal ? spec.minorInternal : spec.minorExternal,
+                    lim?.minorMax, lim?.minorMin, id: "thread-minor")
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: spec.name).font(.title3.weight(.bold)).foregroundStyle(Theme.ink).accessibilityIdentifier("thread-name")
-                ValueRow(title: "Pitch", value: model.num(spec.pitch) + (spec.family == .unified || spec.family.isTaper || spec.family == .bspParallel ? "  (\(NC.plain(25.4 / spec.pitch)) TPI)" : ""))
-                ValueRow(title: "Major Ø", value: model.num(spec.major), id: "thread-major")
-                ValueRow(title: "Pitch Ø", value: model.num(spec.pitchDia), id: "thread-pitch")
-                ValueRow(title: job.cut.isInternal ? "Minor Ø (D1)" : "Minor Ø (d3)", value: model.num(job.cut.isInternal ? spec.minorInternal : spec.minorExternal), id: "thread-minor")
                 ValueRow(title: "Thread depth (radius)", value: model.num(depth), id: "thread-depth")
                 ValueRow(title: job.cut.isInternal ? "Program to major Ø" : "Program to minor Ø",
                          value: model.num(job.cut.isInternal ? spec.minorInternal + 2 * depth : spec.major - 2 * depth),
@@ -154,9 +174,35 @@ struct ThreadView: View {
                     ValueRow(title: "Nut major Ø D4", value: model.num(spec.extra["D4"] ?? 0))
                     ValueRow(title: "Tool tip width", value: model.num(spec.extra["tipWidth"] ?? 0), emphasized: true)
                 }
-                Text(verbatim: "\(spec.family.flankAngle)°").font(.caption.weight(.bold)).foregroundStyle(Theme.sub)
             }
+            .padding(.horizontal, 16).padding(.vertical, 10)
+            .background(Theme.field)
         }
+        .background(Theme.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Theme.rCard, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Theme.rCard, style: .continuous).stroke(Theme.hairline, lineWidth: 1))
+    }
+
+    /// Big readout: basic size on the right, tolerance limits under the title when known.
+    private func readout(_ title: LocalizedStringKey, _ value: Double, _ hi: Double?, _ lo: Double?, id: String) -> some View {
+        HStack(alignment: .center) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)
+                if let hi, let lo {
+                    (Text("Upper") + Text(verbatim: " \(model.num(hi))   ") + Text("Lower") + Text(verbatim: " \(model.num(lo))"))
+                        .font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.sub)
+                        .accessibilityIdentifier("limits-row")
+                } else {
+                    Text("Basic size").font(.system(size: 11)).foregroundStyle(Theme.sub)
+                }
+            }
+            Spacer(minLength: 8)
+            Text(verbatim: model.num(value))
+                .font(.system(size: 29, weight: .semibold, design: .rounded).monospacedDigit())
+                .foregroundStyle(Theme.ink)
+                .accessibilityIdentifier(id)
+        }
+        .padding(.horizontal, 16).frame(minHeight: 64)
     }
 
     @ViewBuilder private var tolerance: some View {
@@ -172,11 +218,8 @@ struct ThreadView: View {
                         job.cut.isInternal == job.tolerance.isInternal ? job.tolerance : (job.cut.isInternal ? .H6 : .g6)
                     }, set: { model.threadJob.tolerance = $0 }), label: { Text(verbatim: $0.rawValue) }, id: "tolerance")
                     if model.store.isPro {
-                        let cls = job.cut.isInternal == job.tolerance.isInternal ? job.tolerance : (job.cut.isInternal ? .H6 : .g6)
-                        if let l = MetricTolerance.limits(d: spec.major, p: spec.pitch, cls: cls) {
-                            limitsRow("Major Ø", l.majorMax, l.majorMin)
-                            limitsRow("Pitch Ø", l.pitchMax, l.pitchMin)
-                            if l.minorMax != nil { limitsRow("Minor Ø", l.minorMax, l.minorMin) }
+                        if shownLimits != nil {
+                            Text("Limits are shown under each diameter above.").font(.caption).foregroundStyle(Theme.sub)
                             Text("ISO 965-2 / GB/T 197 values (ASME B1.13M table).").font(.caption2).foregroundStyle(Theme.sub)
                         } else {
                             Notice(text: String(localized: "Tolerance data for this size is not in the app yet. Basic sizes above are exact.", bundle: .l10n), warning: false)
@@ -254,19 +297,20 @@ struct ThreadView: View {
 struct ThreadDrawing: View {
     let spec: ThreadSpec
     let isInternal: Bool
+    var compact = false
 
     var body: some View {
         Canvas { ctx, size in
             ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.plate))
-            let teeth = 4
-            let w = Double(size.width) - 40
+            let teeth = compact ? 3 : 4
+            let w = Double(size.width) - (compact ? 0 : 40)
             let pitchW = w / Double(teeth)
             let h = Double(size.height) * 0.5
             let top = Double(size.height) * 0.25
             let half = Double(spec.family.flankAngle) / 2 * .pi / 180
             let flank = min(h * tan(half), pitchW * 0.45)
             var p = Path()
-            var x = 20.0
+            var x = compact ? 0.0 : 20.0
             p.move(to: CGPoint(x: x, y: top + h))
             for _ in 0..<teeth {
                 let flat = (pitchW - 2 * flank) / 2
@@ -277,7 +321,8 @@ struct ThreadDrawing: View {
                 p.addLine(to: CGPoint(x: x + pitchW, y: top + h))
                 x += pitchW
             }
-            ctx.stroke(p, with: .color(Theme.chalk), lineWidth: 2)
+            ctx.stroke(p, with: .color(Theme.chalk), lineWidth: compact ? 1.6 : 2)
+            if compact { return }
             var dim = Path()
             dim.move(to: CGPoint(x: 12, y: top)); dim.addLine(to: CGPoint(x: 12, y: top + h))
             ctx.stroke(dim, with: .color(Theme.tool), lineWidth: 1.2)

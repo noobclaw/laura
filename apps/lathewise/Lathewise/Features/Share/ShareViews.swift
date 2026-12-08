@@ -136,9 +136,9 @@ struct JobsView: View {
                 }
             }
             .background(Theme.bg)
-            .navigationTitle(Text("Jobs"))
+            .pageHeader("Jobs")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button { newProgram = true } label: { Label("New program", systemImage: "doc.badge.plus") }
                         .accessibilityIdentifier("jobs-new-program")
                 }

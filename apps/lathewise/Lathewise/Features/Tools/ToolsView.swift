@@ -45,6 +45,50 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .tipNumbers: return "Imaginary tip 0–9"
         }
     }
+    var titleText: String { String(localized: String.LocalizationValue(titleKey), bundle: .l10n) }
+    var subtitleText: String { String(localized: String.LocalizationValue(subtitleKey), bundle: .l10n) }
+    private var titleKey: String {
+        switch self {
+        case .taper: return "Taper"
+        case .groove: return "Grooving"
+        case .dovetail: return "Dovetail groove"
+        case .worm: return "Worm"
+        case .knurl: return "Knurling"
+        case .oilGroove: return "Figure-8 oil groove"
+        case .deepHole: return "Deep-hole drilling"
+        case .fits: return "Fits ISO 286"
+        case .curve: return "Ellipse & parabola"
+        case .rightTriangle: return "Right triangle"
+        case .triangle: return "Any triangle"
+        case .polygon: return "Across corners"
+        case .weight: return "Weight"
+        case .speed: return "Speed & feed"
+        case .roughness: return "Roughness"
+        case .codes: return "G & M codes"
+        case .tipNumbers: return "Tip numbers"
+        }
+    }
+    private var subtitleKey: String {
+        switch self {
+        case .taper: return "Any three of D, d, L, angle"
+        case .groove: return "G75 / G74 peck programs"
+        case .dovetail: return "Bottom width, corners, program"
+        case .worm: return "Module worm, left-right cutting"
+        case .knurl: return "Blank Ø for a clean pattern"
+        case .oilGroove: return "G32 in and out, bushings"
+        case .deepHole: return "Shrinking pecks, full retract"
+        case .fits: return "Hole/shaft limits, clearance"
+        case .curve: return "Macro or point list"
+        case .rightTriangle: return "Any two values"
+        case .triangle: return "SSS · SAS · ASA"
+        case .polygon: return "Square, hex, any polygon"
+        case .weight: return "Bar, tube, hex, plate"
+        case .speed: return "rpm, cutting speed, feed"
+        case .roughness: return "Ra from feed and nose R"
+        case .codes: return "Lathe G & M reference"
+        case .tipNumbers: return "Imaginary tip 0–9"
+        }
+    }
     var icon: String {
         switch self {
         case .taper: return "triangle.lefthalf.filled"
@@ -69,38 +113,72 @@ enum ToolKind: String, CaseIterable, Identifiable {
 }
 
 struct ToolsView: View {
-    private let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
+    private let cols = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
+    @State private var query = ""
+
+    private var shown: [ToolKind] {
+        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !q.isEmpty else { return ToolKind.allCases }
+        return ToolKind.allCases.filter { t in
+            [t.titleText, t.subtitleText, t.rawValue].contains { $0.lowercased().contains(q) }
+        }
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVGrid(columns: cols, spacing: 10) {
-                    ForEach(ToolKind.allCases) { t in
-                        NavigationLink(value: t) {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Image(systemName: t.icon).font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.accent)
-                                    .frame(width: 38, height: 38)
-                                    .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                Spacer(minLength: 0)
-                                Text(t.title).font(.subheadline.weight(.bold)).foregroundStyle(Theme.ink)
-                                    .multilineTextAlignment(.leading).lineLimit(1).minimumScaleFactor(0.75)
-                                Text(t.subtitle).font(.caption).foregroundStyle(Theme.sub)
-                                    .multilineTextAlignment(.leading).lineLimit(2).minimumScaleFactor(0.8)
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 118, alignment: .topLeading)
-                            .padding(14)
-                            .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.rCard, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: Theme.rCard, style: .continuous).stroke(Theme.hairline.opacity(0.7), lineWidth: 0.75))
-                            .shadow(color: .black.opacity(0.045), radius: 10, x: 0, y: 4)
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 10) {
+                        Image(systemName: "magnifyingglass").foregroundStyle(Theme.sub)
+                        TextField(String(localized: "Search tools", bundle: .l10n), text: $query)
+                            .autocorrectionDisabled()
+                            .accessibilityIdentifier("tools-search")
+                        if !query.isEmpty {
+                            Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.sub) }
+                                .accessibilityLabel(Text("Clear"))
                         }
-                        .buttonStyle(PressStyle())
-                        .accessibilityIdentifier("tool-\(t.rawValue)")
+                    }
+                    .font(.system(size: 16))
+                    .padding(.horizontal, 14).frame(minHeight: 46)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.rField, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Theme.rField, style: .continuous).stroke(Theme.hairline, lineWidth: 1))
+
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Shop tools").font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.ink)
+                        Spacer()
+                        Text(verbatim: "\(ToolKind.allCases.count) ").font(.system(size: 12)).foregroundStyle(Theme.sub)
+                            + Text("tools · all offline").font(.system(size: 12)).foregroundStyle(Theme.sub)
+                    }
+                    LazyVGrid(columns: cols, spacing: 8) {
+                        ForEach(shown) { t in
+                            NavigationLink(value: t) {
+                                HStack(spacing: 12) {
+                                    Image(systemName: t.icon).font(.system(size: 20, weight: .regular))
+                                        .foregroundStyle(Theme.accentInk).frame(width: 26)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(t.title).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
+                                            .lineLimit(1).minimumScaleFactor(0.75)
+                                        Text(t.subtitle).font(.system(size: 10.5)).foregroundStyle(Theme.sub)
+                                            .lineLimit(1).minimumScaleFactor(0.8)
+                                    }
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.horizontal, 12)
+                                .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
+                                .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.rField, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: Theme.rField, style: .continuous).stroke(Theme.hairline, lineWidth: 1))
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(PressStyle())
+                            .accessibilityIdentifier("tool-\(t.rawValue)")
+                        }
                     }
                 }
-                .padding(Theme.s3)
+                .padding(.horizontal, 20).padding(.vertical, 12)
             }
             .background(Theme.bg)
-            .navigationTitle(Text("Tools"))
+            .scrollDismissesKeyboard(.interactively)
+            .pageHeader("Tools")
             .toolbar { SettingsToolbar() }
             .navigationDestination(for: ToolKind.self) { t in
                 Group {

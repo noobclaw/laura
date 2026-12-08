@@ -137,22 +137,12 @@ struct LanguagePicker: View {
 /// Small mark used on the Pro card and paywall: a turned part with a teal tangent point.
 struct BrandMark: View {
     var body: some View {
-        Canvas { ctx, size in
-            let d = min(size.width, size.height)
-            let rect = CGRect(x: (size.width - d) / 2, y: (size.height - d) / 2, width: d, height: d)
-            ctx.fill(Path(roundedRect: rect, cornerRadius: d * 0.22), with: .color(Theme.plate))
-            var p = Path()
-            p.move(to: CGPoint(x: rect.minX + d * 0.14, y: rect.minY + d * 0.66))
-            p.addLine(to: CGPoint(x: rect.minX + d * 0.14, y: rect.minY + d * 0.46))
-            p.addQuadCurve(to: CGPoint(x: rect.minX + d * 0.46, y: rect.minY + d * 0.26), control: CGPoint(x: rect.minX + d * 0.14, y: rect.minY + d * 0.26))
-            p.addLine(to: CGPoint(x: rect.minX + d * 0.86, y: rect.minY + d * 0.26))
-            ctx.stroke(p, with: .color(Theme.chalk), style: StrokeStyle(lineWidth: d * 0.07, lineCap: .round, lineJoin: .round))
-            let t = CGPoint(x: rect.minX + d * 0.46, y: rect.minY + d * 0.26)
-            ctx.fill(Path(ellipseIn: CGRect(x: t.x - d * 0.08, y: t.y - d * 0.08, width: d * 0.16, height: d * 0.16)), with: .color(Theme.tealOnPlate))
-            var axis = Path()
-            axis.move(to: CGPoint(x: rect.minX + d * 0.08, y: rect.minY + d * 0.76))
-            axis.addLine(to: CGPoint(x: rect.maxX - d * 0.08, y: rect.minY + d * 0.76))
-            ctx.stroke(axis, with: .color(Theme.chalkDim), style: StrokeStyle(lineWidth: d * 0.03, dash: [d * 0.1, d * 0.05]))
+        GeometryReader { g in
+            let d = min(g.size.width, g.size.height)
+            Image("BrandIcon").resizable().scaledToFit()
+                .frame(width: d, height: d)
+                .clipShape(RoundedRectangle(cornerRadius: d * 0.225, style: .continuous))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .accessibilityHidden(true)
     }
@@ -168,56 +158,81 @@ struct PaywallView: View {
         let pro = model.store
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Theme.s4) {
-                    BrandMark().frame(width: 96, height: 96).frame(maxWidth: .infinity)
-                    Text(reason.headline)
-                        .font(.system(size: 30, weight: .bold))
-                        .foregroundStyle(Theme.ink)
-                        .accessibilityIdentifier("paywall-title")
-                    VStack(alignment: .leading, spacing: Theme.s3) {
+                VStack(alignment: .leading, spacing: 18) {
+                    VStack(spacing: 10) {
+                        Image("BrandIcon").resizable().scaledToFit().frame(width: 76, height: 76)
+                            .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+                            .accessibilityHidden(true)
+                        Text("Lathewise Pro").font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.ink)
+                        Text(reason.headline).font(.system(size: 14)).foregroundStyle(Theme.sub)
+                            .multilineTextAlignment(.center)
+                            .accessibilityIdentifier("paywall-title")
+                    }
+                    .frame(maxWidth: .infinity)
+                    HStack(alignment: .center) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("One payment, unlocked for good").font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.ink)
+                            Text("Everything · no subscription").font(.system(size: 13)).foregroundStyle(Theme.sub)
+                        }
+                        Spacer()
+                        if let price = pro.displayPrice {
+                            Text(verbatim: price).font(.system(size: 40, weight: .bold, design: .rounded)).foregroundStyle(Theme.ink)
+                                .minimumScaleFactor(0.6).lineLimit(1)
+                        }
+                    }
+                    .padding(18)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.rCard, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Theme.rCard, style: .continuous).stroke(Theme.hairline, lineWidth: 1))
+                    VStack(alignment: .leading, spacing: 14) {
                         feature("chevron.left.forwardslash.chevron.right", "G71/G72/G73/G70, G92/G76, G75/G74 and macro programs")
                         feature("scope", "Nose radius compensation for the whole profile")
                         feature("point.topleft.down.to.point.bottomright.curvepath", "Profiles of any length, with every roughing pass drawn")
                         feature("ruler", "Thread tolerance limits and infeed passes")
                         feature("wifi.slash", "Works offline — no account, no membership, nothing to renew")
                     }
-                    Text("One payment, yours for good. Not a subscription. Shared with your family.")
-                        .font(.subheadline).foregroundStyle(Theme.sub)
                     if pro.isPro {
-                        Label("Lathewise Pro is unlocked", systemImage: "checkmark.seal.fill").font(.headline).foregroundStyle(Theme.accent)
+                        Label("Lathewise Pro is unlocked", systemImage: "checkmark.seal.fill").font(.headline).foregroundStyle(Theme.accentInk)
                     } else {
                         Button { Task { await pro.purchase(); if pro.isPro { dismiss() } } } label: {
-                            HStack {
+                            HStack(spacing: 8) {
                                 if pro.isPurchasing { ProgressView().tint(Theme.onAccent) }
                                 if let price = pro.displayPrice {
                                     Text("Unlock Pro · \(price)")
                                 } else if pro.loadFailed {
                                     Text("Unlock Pro")
                                 } else {
-                                    Text("Unlock Pro"); ProgressView().tint(Theme.onAccent)
+                                    ProgressView().tint(Theme.onAccent); Text("Connecting to the App Store")
                                 }
                             }
-                            .font(.headline)
-                            .frame(maxWidth: .infinity, minHeight: 54)
+                            .font(.system(size: 19, weight: .bold))
+                            .frame(maxWidth: .infinity, minHeight: 52)
                             .foregroundStyle(Theme.onAccent)
-                            .background(Theme.accent, in: RoundedRectangle(cornerRadius: Theme.rCard, style: .continuous))
+                            .background(Theme.accent, in: RoundedRectangle(cornerRadius: Theme.rField, style: .continuous))
                         }
                         .buttonStyle(PressStyle())
                         .disabled(pro.isPurchasing)
                         .accessibilityIdentifier("paywall-buy")
+                        Text("One payment, yours for good. Not a subscription. Shared with your family.")
+                            .font(.caption).foregroundStyle(Theme.sub).frame(maxWidth: .infinity)
+                            .multilineTextAlignment(.center)
                         if pro.loadFailed {
-                            HStack {
+                            HStack(alignment: .firstTextBaseline) {
+                                Image(systemName: "info.circle").foregroundStyle(Theme.sub)
                                 Text("The App Store isn’t reachable right now. Check your connection and try again.")
-                                    .font(.caption).foregroundStyle(Theme.warn)
+                                    .font(.caption).foregroundStyle(Theme.ink)
+                                Spacer(minLength: 4)
                                 Button("Retry") { Task { await pro.load() } }.font(.caption.weight(.semibold))
                             }
+                            .padding(12)
+                            .background(Theme.field, in: RoundedRectangle(cornerRadius: Theme.rField, style: .continuous))
                         }
                         Button { Task { await pro.restore() } } label: {
                             HStack { Text("Restore Purchases"); if pro.isRestoring { ProgressView() } }
-                                .font(.subheadline.weight(.semibold))
-                                .frame(maxWidth: .infinity, minHeight: 46)
-                                .foregroundStyle(Theme.accent)
-                                .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: Theme.rCard, style: .continuous))
+                                .font(.system(size: 16, weight: .semibold))
+                                .frame(maxWidth: .infinity, minHeight: 52)
+                                .foregroundStyle(Theme.ink)
+                                .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.rField, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: Theme.rField, style: .continuous).stroke(Theme.hairline, lineWidth: 1))
                         }
                         .buttonStyle(PressStyle())
                         .accessibilityIdentifier("paywall-restore")
@@ -245,9 +260,9 @@ struct PaywallView: View {
     }
 
     private func feature(_ icon: String, _ text: LocalizedStringKey) -> some View {
-        HStack(spacing: Theme.s3) {
-            Image(systemName: icon).font(.title3).foregroundStyle(Theme.accent).frame(width: 30)
-            Text(text).foregroundStyle(Theme.ink)
+        HStack(spacing: 14) {
+            Image(systemName: icon).font(.system(size: 19)).foregroundStyle(Theme.accentInk).frame(width: 28)
+            Text(text).font(.system(size: 15)).foregroundStyle(Theme.ink)
         }
     }
 }

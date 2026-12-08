@@ -14,21 +14,15 @@ struct NumField: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(Theme.label).foregroundStyle(Theme.sub).lineLimit(1).minimumScaleFactor(0.7)
-                .padding(.leading, 2)
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title).font(.system(size: 11)).foregroundStyle(Theme.sub).lineLimit(1).minimumScaleFactor(0.7)
             TextField(placeholder, text: $text)
-                .font(Theme.number(18))
+                .font(.system(size: 21, weight: .medium, design: .monospaced))
                 .foregroundStyle(invalid ? Theme.warn : Theme.ink)
                 .keyboardType(allowNegative ? .numbersAndPunctuation : .decimalPad)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .focused($focused)
-                .padding(.horizontal, 12).padding(.vertical, 10)
-                .background(focused ? Theme.surface : Theme.field, in: RoundedRectangle(cornerRadius: Theme.rField, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Theme.rField, style: .continuous)
-                    .stroke(invalid ? Theme.warn : (focused ? Theme.accent : Theme.hairline), lineWidth: focused || invalid ? 1.5 : 1))
-                .animation(Theme.press, value: focused)
                 .accessibilityIdentifier(id)
                 .onChange(of: text) { _, new in
                     if new.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -42,6 +36,15 @@ struct NumField: View {
                     if !focused, NumField.parse(text) != v { text = NumField.text(v) }
                 }
         }
+        .padding(.horizontal, focused || invalid ? 11 : 12).padding(.vertical, 7)
+        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+        .background(focused ? Theme.surface : Theme.field, in: RoundedRectangle(cornerRadius: Theme.rField, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Theme.rField, style: .continuous)
+            .strokeBorder(invalid ? Theme.warn : (focused ? Theme.accent : Theme.hairline),
+                          style: StrokeStyle(lineWidth: focused || invalid ? 2 : 1, dash: invalid ? [5, 3] : [])))
+        .contentShape(Rectangle())
+        .onTapGesture { focused = true }
+        .animation(Theme.press, value: focused)
         .onAppear { if text.isEmpty { text = NumField.text(value) } }
     }
 
@@ -88,23 +91,50 @@ struct Chips<T: Hashable>: View {
     var id: String
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                ForEach(options, id: \.self) { o in
-                    Button { Haptics.select(); selection = o } label: {
-                        label(o)
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(1).fixedSize()
-                            .padding(.horizontal, 14).frame(minHeight: 36)
-                            .foregroundStyle(selection == o ? Theme.onAccent : Theme.ink)
-                            .background(selection == o ? Theme.accent : Theme.field, in: Capsule())
-                            .overlay(Capsule().stroke(selection == o ? Color.clear : Theme.hairline, lineWidth: 1))
+        Group {
+            if options.count <= 3 {
+                // Segmented: field base, selected segment on the surface (tokens: segment H44).
+                HStack(spacing: 4) {
+                    ForEach(options, id: \.self) { o in
+                        let on = selection == o
+                        Button { Haptics.select(); selection = o } label: {
+                            label(o)
+                                .font(.system(size: 15, weight: on ? .semibold : .medium))
+                                .lineLimit(1).minimumScaleFactor(0.75)
+                                .frame(maxWidth: .infinity, minHeight: 36)
+                                .foregroundStyle(on ? Theme.ink : Theme.sub)
+                                .background(on ? Theme.surface : Color.clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                .shadow(color: on ? Color.black.opacity(0.07) : .clear, radius: 1.5, y: 1)
+                        }
+                        .buttonStyle(PressStyle())
+                        .accessibilityIdentifier("\(id)-\(String(describing: o))")
+                        .accessibilityAddTraits(on ? .isSelected : [])
                     }
-                    .buttonStyle(PressStyle())
-                    .accessibilityIdentifier("\(id)-\(String(describing: o))")
+                }
+                .padding(4)
+                .background(Theme.field, in: RoundedRectangle(cornerRadius: Theme.rField, style: .continuous))
+            } else {
+                FlowLayout(spacing: 8) {
+                    ForEach(options, id: \.self) { o in
+                        let on = selection == o
+                        Button { Haptics.select(); selection = o } label: {
+                            label(o)
+                                .font(.system(size: 14, weight: .semibold))
+                                .lineLimit(1).fixedSize()
+                                .padding(.horizontal, 14).frame(minHeight: 40)
+                                .foregroundStyle(on ? Theme.accentInk : Theme.ink)
+                                .background(on ? Theme.accentSoft : Theme.surface, in: RoundedRectangle(cornerRadius: Theme.rField, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: Theme.rField, style: .continuous)
+                                    .strokeBorder(on ? Theme.accent : Theme.hairline, lineWidth: on ? 1.5 : 1))
+                        }
+                        .buttonStyle(PressStyle())
+                        .accessibilityIdentifier("\(id)-\(String(describing: o))")
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
                 }
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier(id)
     }
 }
@@ -181,8 +211,14 @@ struct ProgramView: View {
                 }
                 ScrollView(.horizontal, showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 2) {
-                        ForEach(Array(lines.enumerated()), id: \.offset) { _, l in
-                            ProgramLine(text: l)
+                        ForEach(Array(lines.enumerated()), id: \.offset) { i, l in
+                            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                                Text(verbatim: String(format: "%02d", i + 1))
+                                    .font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.chalkDim.opacity(0.7))
+                                    .frame(width: 22, alignment: .trailing)
+                                    .accessibilityHidden(true)
+                                ProgramLine(text: l)
+                            }
                         }
                     }
                     .textSelection(.enabled)
@@ -201,21 +237,20 @@ struct ProgramView: View {
     }
 }
 
-/// One NC block, coloured like a control screen: sequence numbers teal, G/M words chalk, comments dim.
+/// One NC block, coloured like a control screen: G/M/T words teal, values chalk, N numbers and comments dim.
 struct ProgramLine: View {
     let text: String
     var body: some View {
-        Text(styled).font(.system(.callout, design: .monospaced))
+        Text(styled).font(.system(size: 13.5, design: .monospaced))
     }
     private var styled: AttributedString {
         var out = AttributedString()
         for (i, word) in text.split(separator: " ", omittingEmptySubsequences: false).enumerated() {
             var w = AttributedString((i > 0 ? " " : "") + word)
             let c = word.first
-            if c == "N" { w.foregroundColor = Theme.tealOnPlate }
-            else if c == "(" || text.hasPrefix("(") || c == "%" { w.foregroundColor = Theme.chalkDim }
-            else if c == "G" || c == "M" || c == "T" { w.foregroundColor = Theme.chalk }
-            else { w.foregroundColor = Color(hex: 0xBFD0CC) }
+            if c == "(" || text.hasPrefix("(") || c == "%" || c == "N" { w.foregroundColor = Theme.chalkDim }
+            else if c == "G" || c == "M" || c == "T" { w.foregroundColor = Theme.tealOnPlate }
+            else { w.foregroundColor = Theme.chalk }
             out += w
         }
         return out

@@ -110,9 +110,9 @@ struct ProfileView: View {
             }
             .background(Theme.bg)
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(Text("Tangent points"))
+            .pageHeader("Tangent points", badge: true)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { templateMenu }
+                ToolbarItem(placement: .topBarTrailing) { templateMenu }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { sharing = true } label: { Image(systemName: "square.and.arrow.up") }
                         .accessibilityLabel(Text("Share"))
@@ -143,31 +143,36 @@ struct ProfileView: View {
         let passes = model.store.isPro && !segs.isEmpty
             ? ProfileProgram.roughPasses(path: tipSegs.isEmpty ? segs : tipSegs, isInternal: job.isInternal, settings: job.cut) : []
         return ProfileDrawing(segments: segs, tipPath: tipSegs, passes: passes, isInternal: job.isInternal, stockX: job.cut.stockX)
-            .frame(height: 240)
+            .frame(height: 230)
             .overlay(alignment: .bottomLeading) {
                 HStack(spacing: 12) {
-                    Label { Text("Tangent point") } icon: { Circle().fill(Theme.tealOnPlate).frame(width: 7, height: 7) }
+                    Label { Text("Tangent point") } icon: { Circle().fill(Theme.tealOnPlate).frame(width: 6, height: 6) }
                     if !tipSegs.isEmpty {
                         Label { Text("Tool tip path") } icon: {
                             Capsule().fill(Theme.tool).frame(width: 12, height: 2)
                         }
                     }
-                }
-                .labelStyle(LegendLabelStyle())
-                .font(.caption2.weight(.semibold)).foregroundStyle(Theme.chalkDim)
-                .padding(10)
-            }
-            .shadow(color: .black.opacity(0.12), radius: 12, x: 0, y: 6)
-            .overlay(alignment: .topLeading) {
-                HStack(spacing: 6) {
-                    Text(job.isInternal ? "ID" : "OD").font(.caption.weight(.heavy)).foregroundStyle(Theme.plate)
-                        .padding(.horizontal, 6).padding(.vertical, 2).background(Theme.tealOnPlate, in: Capsule())
-                    if compOn {
-                        Text(verbatim: "R\(NC.plain(job.cut.noseRadius)) · T\(NoseComp.tipNumber(isInternal: job.isInternal))")
-                            .font(.caption.weight(.bold).monospacedDigit()).foregroundStyle(Theme.tool)
+                    Spacer()
+                    if !segs.isEmpty {
+                        Text(job.isInternal ? "ID" : "OD") + Text(verbatim: " · \(segs.count + 1) ") + Text("nodes")
                     }
                 }
-                .padding(10)
+                .labelStyle(LegendLabelStyle())
+                .font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.chalkDim)
+                .padding(.horizontal, 12).padding(.bottom, 9)
+            }
+            .overlay(alignment: .top) {
+                HStack(spacing: 6) {
+                    Text("Profile preview").foregroundStyle(Theme.chalkDim)
+                    if compOn {
+                        Text(verbatim: "R\(NC.plain(job.cut.noseRadius)) · T\(NoseComp.tipNumber(isInternal: job.isInternal))")
+                            .monospacedDigit().foregroundStyle(Theme.tool)
+                    }
+                    Spacer()
+                    Text(verbatim: "mm").foregroundStyle(Theme.chalkDim)
+                }
+                .font(.system(size: 11, weight: .medium))
+                .padding(.horizontal, 12).padding(.top, 9)
             }
     }
 
@@ -370,17 +375,16 @@ struct ElementCard: View {
         Plate(padding: 12) {
             VStack(alignment: .leading, spacing: Theme.s2) {
                 HStack(spacing: Theme.s2) {
-                    Text(verbatim: "\(index + 1)")
-                        .font(.caption.weight(.heavy).monospacedDigit()).foregroundStyle(Theme.onAccent)
-                        .frame(width: 22, height: 22).background(Theme.accent, in: Circle())
+                    Text(verbatim: String(format: "%02d", index + 1))
+                        .font(.system(size: 14, weight: .medium, design: .monospaced)).foregroundStyle(Theme.sub)
                     Menu {
                         ForEach(ElementKind.allCases) { k in
                             Button { element.kind = k } label: { Label(k.title, systemImage: k.icon) }
                         }
                     } label: {
-                        HStack(spacing: 4) {
-                            Label(element.kind.title, systemImage: element.kind.icon).font(.subheadline.weight(.semibold))
-                            Image(systemName: "chevron.down").font(.caption2)
+                        HStack(spacing: 6) {
+                            Text(element.kind.title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.ink)
+                            Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.sub)
                         }
                     }
                     .accessibilityIdentifier("element-\(index)-kind")

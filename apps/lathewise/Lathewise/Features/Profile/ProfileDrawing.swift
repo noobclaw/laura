@@ -61,13 +61,35 @@ struct ProfileDrawing: View {
                 ctx.stroke(tp, with: .color(Theme.tool), style: StrokeStyle(lineWidth: 1.4, dash: [4, 3]))
             }
 
+            // Dimension labels: Ø on diameters, R on arcs (like a sketch on the drawing).
+            if showNumbers {
+                var used: [CGRect] = []
+                for s in segments {
+                    let label: String, at: Vec
+                    if s.kind == .line, abs(s.a.x - s.b.x) < 1e-9, abs(s.a.z - s.b.z) * map.scale > 34, s.a.x > 1e-6 {
+                        label = "Ø" + NC.plain(s.a.x * 2); at = Vec((s.a.z + s.b.z) / 2, s.a.x)
+                    } else if s.kind == .arc {
+                        label = "R" + NC.plain(s.r)
+                        let mid = s.samples(2)[1]; at = mid
+                    } else { continue }
+                    let p = map.pt(at)
+                    let pos = CGPoint(x: p.x, y: p.y - 11)
+                    let box = CGRect(x: pos.x - 22, y: pos.y - 7, width: 44, height: 14)
+                    if used.contains(where: { $0.intersects(box) }) { continue }
+                    used.append(box)
+                    let t = ctx.resolve(Text(verbatim: label).font(.system(size: 10, weight: .medium, design: .monospaced))
+                        .foregroundStyle(s.kind == .arc ? Theme.tealOnPlate : Theme.chalkDim))
+                    ctx.draw(t, at: pos)
+                }
+            }
+
             // Nodes
             if showNumbers {
                 let nodes = [segments[0].a] + segments.map(\.b)
                 for (i, n) in nodes.enumerated() {
                     let p = map.pt(n)
-                    ctx.fill(Path(ellipseIn: CGRect(x: p.x - 7, y: p.y - 7, width: 14, height: 14)), with: .color(Theme.tealOnPlate.opacity(0.18)))
-                    ctx.fill(Path(ellipseIn: CGRect(x: p.x - 3.5, y: p.y - 3.5, width: 7, height: 7)), with: .color(Theme.tealOnPlate))
+                    ctx.stroke(Path(ellipseIn: CGRect(x: p.x - 4.5, y: p.y - 4.5, width: 9, height: 9)), with: .color(Theme.tealOnPlate.opacity(0.55)), lineWidth: 1)
+                    ctx.fill(Path(ellipseIn: CGRect(x: p.x - 2.6, y: p.y - 2.6, width: 5.2, height: 5.2)), with: .color(Theme.tealOnPlate))
                     let label = ctx.resolve(Text(verbatim: "\(i + 1)").font(.system(size: 10, weight: .bold, design: .rounded)).foregroundStyle(Theme.chalk))
                     ctx.draw(label, at: CGPoint(x: p.x + 8, y: p.y - 9))
                 }
@@ -91,8 +113,8 @@ struct ProfileDrawing: View {
 
     private func drawGrid(_ ctx: GraphicsContext, _ size: CGSize) {
         var g = Path()
-        stride(from: 0, through: size.width, by: 16).forEach { x in g.move(to: CGPoint(x: x, y: 0)); g.addLine(to: CGPoint(x: x, y: size.height)) }
-        stride(from: 0, through: size.height, by: 16).forEach { y in g.move(to: CGPoint(x: 0, y: y)); g.addLine(to: CGPoint(x: size.width, y: y)) }
+        stride(from: 0, through: size.width, by: 18).forEach { x in g.move(to: CGPoint(x: x, y: 0)); g.addLine(to: CGPoint(x: x, y: size.height)) }
+        stride(from: 0, through: size.height, by: 18).forEach { y in g.move(to: CGPoint(x: 0, y: y)); g.addLine(to: CGPoint(x: size.width, y: y)) }
         ctx.stroke(g, with: .color(Theme.plateGrid), lineWidth: 0.5)
     }
 
@@ -111,13 +133,13 @@ struct ProfileDrawing: View {
             let lowest = min(pts.map(\.x).min() ?? 0, stockR)
             let band = max(xMax - lowest, 1)
             xLo = cropAxis ? max(0, lowest - band * 0.6) : 0
-            let pad: Double = 18
-            let w = Double(size.width) - 2 * pad, h = Double(size.height) - 2 * pad
-            let upper = h * 0.86
+            let padX: Double = 22, padTop: Double = 34, padBottom: Double = 30   // room for the caption and legend
+            let w = Double(size.width) - 2 * padX, h = Double(size.height) - padTop - padBottom
+            let upper = h * 0.92
             scale = min(w / max(zMax - zMin, 1), upper / max(xMax - xLo, 1))
             let used = (zMax - zMin) * scale
-            ox = pad + (w - used) / 2 - zMin * scale
-            oy = pad + upper + xLo * scale
+            ox = padX + (w - used) / 2 - zMin * scale
+            oy = padTop + upper + xLo * scale
         }
 
         func pt(_ v: Vec) -> CGPoint { CGPoint(x: ox + v.z * scale, y: oy - v.x * scale) }
