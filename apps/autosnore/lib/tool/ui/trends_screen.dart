@@ -127,21 +127,17 @@ class _TrendsScreenState extends State<TrendsScreen> {
                   style: sys(13, FontWeight.w400, color: c.muted),
                 ),
                 const SizedBox(height: 20),
-                Row(children: [
-                  for (final p in _Period.values) ...[
-                    if (p != _Period.thisWeek) const SizedBox(width: 10),
-                    Expanded(
-                      child: DsChip(
-                        label: switch (p) {
-                          _Period.thisWeek => tr(zh: '本周', en: 'This week'),
-                          _Period.lastWeek => tr(zh: '上周', en: 'Previous week'),
-                          _Period.month => tr(zh: '30 天', en: 'Month'),
-                        },
-                        selected: p == period,
-                        onTap: () => setState(() => period = p),
-                      ),
+                Wrap(spacing: 10, runSpacing: 10, children: [
+                  for (final p in _Period.values)
+                    DsChip(
+                      label: switch (p) {
+                        _Period.thisWeek => tr(zh: '本周', en: 'This week'),
+                        _Period.lastWeek => tr(zh: '上周', en: 'Previous week'),
+                        _Period.month => tr(zh: '30 天', en: 'Month'),
+                      },
+                      selected: p == period,
+                      onTap: () => setState(() => period = p),
                     ),
-                  ],
                 ]),
                 const SizedBox(height: 22),
                 if (nights.isEmpty)
