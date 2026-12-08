@@ -150,7 +150,7 @@ void main() {
     await t.tap(find.text(l('Calibration · optional', '校准 · 可选')));
     await settle(t);
     await binding.takeScreenshot('03-calibration');
-    await t.pageBack();
+    nav.pop();
     await settle(t);
 
     await t.tap(find.descendant(of: find.byType(FramesScreen), matching: find.byType(DsButton)).last);
