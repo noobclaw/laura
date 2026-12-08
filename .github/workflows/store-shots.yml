@@ -58,6 +58,12 @@ jobs:
         run: |
           set +e
           mkdir -p "$RUNNER_TEMP/out"
+          # Warm-up build. Some plugins (ffmpeg_kit in echo-jot) fail the very
+          # first simulator build and link fine on the second; building twice
+          # here keeps that flake out of the per-language runs.
+          for i in 1 2; do
+            flutter build ios --simulator --debug --target=integration_test/store_shots_test.dart > "$RUNNER_TEMP/out/warmup-$i.log" 2>&1 && break
+          done
           for L in $(echo "${{ inputs.langs }}" | tr ',' ' '); do
             # Fresh install per language so no state leaks between runs.
             xcrun simctl uninstall "$SIM" "$(grep PRODUCT_BUNDLE_IDENTIFIER ios/Runner.xcodeproj/project.pbxproj | grep -v RunnerTests | head -1 | sed -E 's/.*= ([^;]+);/\1/')" 2>/dev/null
