@@ -36,6 +36,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
 
   flutter_lints: ^6.0.0
   # Lets review_prompt_test.dart point the JSON store at a temp directory.
@@ -43,6 +45,12 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Syne (SIL OFL 1.1, licence in fonts/) — display face of the 2026-12 redesign.
+  fonts:
+    - family: Syne
+      fonts:
+        - asset: fonts/Syne.ttf
   assets:
     # Real-ESRGAN realesr-general-x4v3 (BSD-3, xinntao/Real-ESRGAN) converted
     # to ncnn with pnnx — see scripts/convert_model.py. dn0 = plain,

@@ -1,139 +1,171 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
+import '../core/branding.dart';
 import '../core/l10n.dart';
 import '../core/purchase.dart';
+import 'compare_slider.dart';
+import 'store.dart';
+import 'ui/ds_tokens.dart';
+import 'ui/ds_widgets.dart';
 
-/// The one-time Pro unlock sheet — every free-tier gate (4x, the daily cap,
-/// the corner tag, the settings row) opens this instead of jumping straight
-/// into the store sheet, so the user sees what Pro adds and the real store
-/// price before anything is charged. The Pro flag itself is flipped by
-/// [PurchaseService]'s `onUnlocked` (wired in main.dart), so a purchase made
-/// on another device restores through exactly the same path.
-Future<void> showProSheet(BuildContext context, {String? reason}) {
+/// Opens the full-screen paywall. The price is the store's own localized
+/// price ($6.99 only until it answers); PurchaseService.onUnlocked (main)
+/// flips Pro, so a restore arrives the same way.
+Future<void> showProSheet(BuildContext context, {String? reason, PhotoLiftStore? store}) {
   PurchaseService.instance.ensurePrice();
-  return showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (ctx) {
-      final cs = Theme.of(ctx).colorScheme;
-      final text = Theme.of(ctx).textTheme;
-      return SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 4, 24, 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(colors: [
-                          cs.primary.withValues(alpha: 0.35),
-                          cs.primary.withValues(alpha: 0.05),
-                        ]),
-                      ),
-                      child: Icon(Icons.workspace_premium,
-                          color: cs.primary, size: 22),
-                    ),
-                    const SizedBox(width: 12),
-                    Text('PixelLift Pro', style: text.titleLarge),
-                  ],
-                ),
-                if (reason != null) ...[
-                  const SizedBox(height: 10),
-                  Text(reason,
-                      style: text.bodyMedium?.copyWith(
-                          color: cs.onSurfaceVariant, height: 1.4)),
-                ],
-                const SizedBox(height: 18),
-                _Perk(tr(
-                  zh: '不限张数 —— 免费版每天 3 张',
-                  en: 'Unlimited photos — the free tier allows 3 a day', zht: '不限張數 —— 免費版每天 3 張', ja: '枚数無制限 —— 無料版は1日3枚まで', es: 'Fotos ilimitadas: la versión gratis permite 3 al día', pt: 'Fotos ilimitadas — a versão grátis permite 3 por dia', de: 'Unbegrenzt viele Fotos – gratis sind es 3 pro Tag', fr: 'Photos illimitées — la version gratuite en permet 3 par jour')),
-                _Perk(tr(
-                  zh: '4x 放大(免费版为 2x),老照片放到海报级尺寸',
-                  en: '4x upscaling (free is 2x) — poster-size results', zht: '4x 放大（免費版為 2x），老照片放到海報級尺寸', ja: '4x 拡大（無料版は 2x）—— ポスターサイズまで', es: 'Ampliación 4x (gratis es 2x): resultados tamaño póster', pt: 'Ampliação 4x (grátis é 2x) — resultados em tamanho pôster', de: '4x-Vergrößerung (gratis 2x) – Ergebnisse in Postergröße', fr: 'Agrandissement 4x (2x en gratuit) — résultats format affiche')),
-                _Perk(tr(
-                  zh: '去掉结果角落的 PixelLift 小标签',
-                  en: 'Removes the small PixelLift tag in the corner', zht: '去掉結果角落的 PixelLift 小標籤', ja: '結果の隅の PixelLift ロゴを消せます', es: 'Quita la pequeña marca PixelLift de la esquina', pt: 'Remove a pequena marca PixelLift do canto', de: 'Entfernt das kleine PixelLift-Zeichen in der Ecke', fr: 'Retire la petite marque PixelLift dans le coin')),
-                const SizedBox(height: 12),
-                Text(
-                  tr(
-                    zh: '一次性买断 —— 没有订阅、没有账号、没有广告,照片依然从不离开你的手机。',
-                    en: 'A one-time purchase — no subscription, no account, no ads, and your photos still never leave the phone.', zht: '一次性買斷 —— 沒有訂閱、沒有帳號、沒有廣告，照片依然從不離開你的手機。', ja: '買い切り —— サブスクなし・アカウント不要・広告なし。写真はこれからも端末から出ません。', es: 'Un pago único: sin suscripción, sin cuenta, sin anuncios, y tus fotos siguen sin salir del teléfono.', pt: 'Uma compra única — sem assinatura, sem conta, sem anúncios, e suas fotos continuam sem sair do celular.', de: 'Ein Einmalkauf – kein Abo, kein Konto, keine Werbung, und deine Fotos verlassen das Telefon weiterhin nie.', fr: 'Un achat unique — sans abonnement, sans compte, sans pub, et vos photos ne quittent toujours pas le téléphone.'),
-                  style: text.bodySmall
-                      ?.copyWith(color: cs.onSurfaceVariant, height: 1.45),
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () {
-                      Navigator.of(ctx).pop();
-                      // Hands off to the store sheet. The result arrives on
-                      // the purchase stream, not from this call.
-                      PurchaseService.instance.buyPro();
-                    },
-                    // The store's own localized price once it answers; the
-                    // written price only until then.
-                    child: ValueListenableBuilder<String?>(
-                      valueListenable: PurchaseService.instance.price,
-                      builder: (context, price, _) => Text(tr(
-                        zh: '解锁 —— ${price ?? '\$6.99'}',
-                        en: 'Unlock — ${price ?? '\$6.99'}', zht: '解鎖 —— ${price ?? '\$6.99'}', ja: '解除する —— ${price ?? '\$6.99'}', es: 'Desbloquear: ${price ?? '\$6.99'}', pt: 'Desbloquear — ${price ?? '\$6.99'}', de: 'Freischalten – ${price ?? '\$6.99'}', fr: 'Débloquer — ${price ?? '\$6.99'}')),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Center(
-                  child: TextButton(
-                    onPressed: () {
-                      Navigator.of(ctx).pop();
-                      PurchaseService.instance.restore();
-                    },
-                    child: Text(tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買', ja: '購入を復元', es: 'Restaurar compras', pt: 'Restaurar compras', de: 'Käufe wiederherstellen', fr: 'Restaurer les achats')),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
+  return Navigator.of(context).push(MaterialPageRoute(
+    fullscreenDialog: true,
+    builder: (_) => PaywallScreen(reason: reason, store: store),
+  ));
 }
 
-class _Perk extends StatelessWidget {
-  const _Perk(this.text);
-  final String text;
+class PaywallScreen extends StatelessWidget {
+  const PaywallScreen({super.key, this.reason, this.store});
+  final String? reason;
+  final PhotoLiftStore? store;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(Icons.check_circle,
-                size: 19, color: Theme.of(context).colorScheme.primary),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(text,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(height: 1.4)),
-          ),
-        ],
+    final c = DsColors.of(context);
+    Widget benefit(String t, String s) => Padding(
+          padding: const EdgeInsets.only(bottom: 18),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(padding: const EdgeInsets.only(top: 1), child: Icon(Icons.check, size: 20, color: c.ink)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t, style: sys(16, FontWeight.w500, height: 22, color: c.ink)),
+                const SizedBox(height: 6),
+                Text(s, style: sys(13, FontWeight.w400, height: 19, color: c.muted)),
+              ]),
+            ),
+          ]),
+        );
+    final s = store;
+    final last = s == null || s.history.isEmpty ? null : s.history.first;
+    final pro = s?.pro ?? false;
+    return Scaffold(
+      backgroundColor: c.bg,
+      appBar: DsTopBar(
+        trailing: IconButton(
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: Icon(Icons.close, color: c.ink),
+        ),
+      ),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          children: [
+            if (last != null && File(s!.outputPath(last)).existsSync()) ...[
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: CompareSlider(
+                  before: File(s.sourcePath(last)),
+                  after: File(s.outputPath(last)),
+                  aspectRatio: 2.0,
+                  afterLabel: tr(zh: '${last.scale}x 修复', en: '${last.scale}x restored', zht: '${last.scale}x 修復', ja: '${last.scale}x 復元', es: '${last.scale}x restaurada', pt: '${last.scale}x restaurada', de: '${last.scale}x restauriert', fr: '${last.scale}x restaurée'),
+                ),
+              ),
+              const SizedBox(height: 36),
+            ] else
+              const SizedBox(height: 24),
+            Text('PixelLift Pro', style: display(30, FontWeight.w600, color: c.ink)),
+            const SizedBox(height: 10),
+            Text(
+              reason ?? tr(zh: '值得细看的细节，都留下来。', en: 'Keep the details worth a closer look.', zht: '值得細看的細節，都留下來。', ja: 'じっくり見たい細部を残しましょう。', es: 'Conserva los detalles que merecen una mirada.', pt: 'Guarde os detalhes que merecem um olhar atento.', de: 'Behalte die Details, die einen zweiten Blick wert sind.', fr: 'Gardez les détails qui méritent un second regard.'),
+              style: sys(16, FontWeight.w400, height: 23, color: c.muted),
+            ),
+            const SizedBox(height: 28),
+            benefit(
+              tr(zh: '以 4 倍尺寸修复', en: 'Restore at 4× size', zht: '以 4 倍尺寸修復', ja: '4倍サイズで復元', es: 'Restaura a 4× de tamaño', pt: 'Restaure em 4× o tamanho', de: 'In 4-facher Größe restaurieren', fr: 'Restaurer en taille 4×'),
+              tr(zh: '更多像素，适合更大的冲印和裁切。', en: 'More pixels for larger prints and crops.', zht: '更多像素，適合更大的沖印和裁切。', ja: '大きなプリントやトリミングに使える画素数。', es: 'Más píxeles para impresiones y recortes grandes.', pt: 'Mais pixels para impressões e cortes maiores.', de: 'Mehr Pixel für größere Abzüge und Ausschnitte.', fr: 'Plus de pixels pour de grands tirages et recadrages.'),
+            ),
+            benefit(
+              tr(zh: '不再受每日限制', en: 'Leave the daily limit behind', zht: '不再受每日限制', ja: '1日の上限なし', es: 'Sin límite diario', pt: 'Sem limite diário', de: 'Kein Tageslimit mehr', fr: 'Plus de limite quotidienne'),
+              tr(zh: '每天修复超过 ${PhotoLiftStore.freeDailyLimit} 张。', en: 'Restore more than ${PhotoLiftStore.freeDailyLimit} photos a day.', zht: '每天修復超過 ${PhotoLiftStore.freeDailyLimit} 張。', ja: '1日 ${PhotoLiftStore.freeDailyLimit} 枚を超えて復元できます。', es: 'Restaura más de ${PhotoLiftStore.freeDailyLimit} fotos al día.', pt: 'Restaure mais de ${PhotoLiftStore.freeDailyLimit} fotos por dia.', de: 'Mehr als ${PhotoLiftStore.freeDailyLimit} Fotos pro Tag restaurieren.', fr: 'Restaurez plus de ${PhotoLiftStore.freeDailyLimit} photos par jour.'),
+            ),
+            benefit(
+              tr(zh: '画面保持干净', en: 'Keep the image clean', zht: '畫面保持乾淨', ja: '画像をきれいなままに', es: 'Imagen sin marca', pt: 'Imagem sem marca', de: 'Bild ohne Zeichen', fr: 'Image sans marque'),
+              tr(zh: '去掉 PixelLift 角标。', en: 'Remove the PixelLift corner tag.', zht: '去掉 PixelLift 角標。', ja: '隅の PixelLift ロゴを外します。', es: 'Quita la marca PixelLift de la esquina.', pt: 'Remove a marca PixelLift do canto.', de: 'Entfernt das PixelLift-Zeichen in der Ecke.', fr: 'Retire la marque PixelLift du coin.'),
+            ),
+            const SizedBox(height: 14),
+            Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(tr(zh: '一次买断', en: 'One-time purchase', zht: '一次買斷', ja: '買い切り', es: 'Pago único', pt: 'Compra única', de: 'Einmalkauf', fr: 'Achat unique'), style: sys(16, FontWeight.w400, color: c.ink)),
+                  const SizedBox(height: 4),
+                  Text(tr(zh: '不是订阅', en: 'No subscription', zht: '不是訂閱', ja: 'サブスクではありません', es: 'Sin suscripción', pt: 'Sem assinatura', de: 'Kein Abo', fr: 'Sans abonnement'), style: sys(13, FontWeight.w400, color: c.muted)),
+                ]),
+              ),
+              ProPriceText(fallback: r'$6.99', style: display(36, FontWeight.w700, color: c.ink, tabular: true)),
+            ]),
+            const SizedBox(height: 24),
+            DsButton(
+              label: pro
+                  ? tr(zh: 'Pro 已解锁', en: 'Pro is unlocked', zht: 'Pro 已解鎖', ja: 'Pro 解除済み', es: 'Pro desbloqueado', pt: 'Pro desbloqueado', de: 'Pro freigeschaltet', fr: 'Pro débloqué')
+                  : tr(zh: '解锁 Pro', en: 'Unlock Pro', zht: '解鎖 Pro', ja: 'Pro を解除', es: 'Desbloquear Pro', pt: 'Desbloquear Pro', de: 'Pro freischalten', fr: 'Débloquer Pro'),
+              onPressed: pro
+                  ? null
+                  : () {
+                      Navigator.of(context).pop();
+                      PurchaseService.instance.buyPro();
+                    },
+            ),
+            const SizedBox(height: 12),
+            Center(
+              child: DsLink(
+                label: tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買', ja: '購入を復元', es: 'Restaurar compras', pt: 'Restaurar compras', de: 'Käufe wiederherstellen', fr: 'Restaurer les achats'),
+                color: c.muted,
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  PurchaseService.instance.restore();
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(alignment: WrapAlignment.center, spacing: 16, children: [
+              DsLink(label: privacyTitle(), color: c.muted, onPressed: () => openTextPage(context, privacyTitle(), Branding.privacyPolicy)),
+              DsLink(label: termsTitle(), color: c.muted, onPressed: () => openTextPage(context, termsTitle(), termsText())),
+            ]),
+          ],
+        ),
       ),
     );
   }
+}
+
+String privacyTitle() => tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', es: 'Política de privacidad', pt: 'Política de privacidade', de: 'Datenschutz', fr: 'Confidentialité');
+String termsTitle() => tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', es: 'Condiciones de uso', pt: 'Termos de uso', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation');
+
+String termsText() => tr(
+      zh: '本 App 的使用受 Apple 标准最终用户许可协议（EULA）约束：\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro 为一次性购买，不是订阅；在同一 Apple 账号下可随时「恢复购买」。',
+      en: 'Use of this app is governed by Apple’s Standard End User License Agreement (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro is a one-time purchase, not a subscription. Use Restore purchases on the same Apple account at any time.',
+      zht: '本 App 的使用受 Apple 標準終端使用者授權合約（EULA）約束：\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro 為一次性購買，不是訂閱；在同一 Apple 帳號下可隨時「恢復購買」。',
+      ja: '本アプリの利用には Apple 標準使用許諾契約（EULA）が適用されます：\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro は買い切りで、サブスクリプションではありません。同じ Apple アカウントでいつでも「購入を復元」できます。',
+      es: 'El uso de esta app se rige por el Contrato de licencia estándar de Apple (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro es un pago único, no una suscripción. Usa Restaurar compras con la misma cuenta de Apple cuando quieras.',
+      pt: 'O uso deste app é regido pelo Contrato de Licença padrão da Apple (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nO Pro é uma compra única, não uma assinatura. Use Restaurar compras na mesma conta Apple a qualquer momento.',
+      de: 'Für die Nutzung dieser App gilt die Standard-Endbenutzer-Lizenzvereinbarung von Apple (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro ist ein Einmalkauf, kein Abo. Mit „Käufe wiederherstellen“ jederzeit auf derselben Apple-ID abrufbar.',
+      fr: 'L’utilisation de cette app est régie par le contrat de licence standard d’Apple (EULA) :\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro est un achat unique, pas un abonnement. Utilisez Restaurer les achats sur le même compte Apple à tout moment.',
+    );
+
+void openTextPage(BuildContext context, String title, String body) {
+  Navigator.of(context).push(MaterialPageRoute(builder: (ctx) {
+    final c = DsColors.of(ctx);
+    return Scaffold(
+      backgroundColor: c.bg,
+      appBar: DsTopBar(title: title),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+          child: SelectableText(body.trim(), style: DsText.body(c).copyWith(height: 1.55)),
+        ),
+      ),
+    );
+  }));
 }

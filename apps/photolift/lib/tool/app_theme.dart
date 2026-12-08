@@ -1,131 +1,205 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
-import '../core/branding.dart';
+import 'ui/ds_tokens.dart';
 
-/// Gold: the "lifted" accent — result badges, the resolved pixels in the
-/// hero, the light band on the progress ring. Never used for actions.
-const Color kLiftGold = Color(0xFFFFC857);
-
-/// Deep wine: the dark end of the hero gradient and the dark-mode ground.
-const Color kLiftWine = Color(0xFF3A0F22);
-
-/// PhotoLift's theme: a rose Material 3 scheme on a warm-white ground (light)
-/// or a wine-black ground (dark), flat rounded cards, pill buttons, tabular
-/// figures on the size / time read-outs and Material 3 page transitions.
-ThemeData buildPhotoLiftTheme(Brightness brightness) {
-  final dark = brightness == Brightness.dark;
-  final seeded = ColorScheme.fromSeed(
-    seedColor: Branding.seedColor,
+/// App theme built from the 2026-12 design tokens (ui/ds_tokens.dart). Every
+/// Material widget that still appears (app bars, cards, buttons, chips,
+/// fields, sheets, dialogs, sliders, snackbars) picks up the same paper, ink,
+/// accent, radii and type, so screens not rebuilt by hand still match.
+ThemeData buildAppTheme(Brightness brightness) {
+  final c = brightness == Brightness.dark ? DsColors.dark : DsColors.light;
+  final scheme = ColorScheme(
     brightness: brightness,
+    primary: c.accent,
+    onPrimary: c.onAccent,
+    primaryContainer: c.soft,
+    onPrimaryContainer: c.ink,
+    secondary: c.accent,
+    onSecondary: c.onAccent,
+    secondaryContainer: c.soft,
+    onSecondaryContainer: c.ink,
+    tertiary: c.accent,
+    onTertiary: c.onAccent,
+    tertiaryContainer: c.soft,
+    onTertiaryContainer: c.ink,
+    error: c.danger,
+    onError: c.paper,
+    errorContainer: c.soft,
+    onErrorContainer: c.danger,
+    surface: c.bg,
+    onSurface: c.ink,
+    surfaceContainerLowest: c.paper,
+    surfaceContainerLow: c.paper,
+    surfaceContainer: c.paper,
+    surfaceContainerHigh: c.paper,
+    surfaceContainerHighest: c.soft,
+    onSurfaceVariant: c.muted,
+    outline: c.line,
+    outlineVariant: c.line,
+    surfaceTint: Colors.transparent,
   );
-  // Warm-white / wine-black surface ramp instead of the neutral tonal one:
-  // the photos are sepia and the accent is rose, a grey ground fights both.
-  final scheme = dark
-      ? seeded.copyWith(
-          surface: const Color(0xFF1A0E13),
-          surfaceContainerLowest: const Color(0xFF12090D),
-          surfaceContainerLow: const Color(0xFF221419),
-          surfaceContainer: const Color(0xFF29181E),
-          surfaceContainerHigh: const Color(0xFF322026),
-          surfaceContainerHighest: const Color(0xFF3C2830),
-          onSurface: const Color(0xFFF6E8EC),
-          onSurfaceVariant: const Color(0xFFD3B9C2),
-          outlineVariant: const Color(0xFF5A3F48),
-          primary: const Color(0xFFFF8FB5),
-          onPrimary: const Color(0xFF4E0F2A),
-          primaryContainer: const Color(0xFF7A2148),
-          onPrimaryContainer: const Color(0xFFFFD9E4),
-        )
-      : seeded.copyWith(
-          surface: const Color(0xFFFFF8F7),
-          surfaceContainerLowest: Colors.white,
-          surfaceContainerLow: const Color(0xFFFBF1F2),
-          surfaceContainer: const Color(0xFFF7EAEC),
-          surfaceContainerHigh: const Color(0xFFF2E2E5),
-          surfaceContainerHighest: const Color(0xFFECD9DD),
-          onSurface: const Color(0xFF2A1219),
-          onSurfaceVariant: const Color(0xFF6E5059),
-          outlineVariant: const Color(0xFFE2C9D0),
-          primary: const Color(0xFFB8204F),
-          onPrimary: Colors.white,
-          primaryContainer: const Color(0xFFFFD9E3),
-          onPrimaryContainer: const Color(0xFF400016),
-        );
-  final theme = ThemeData(
-    colorScheme: scheme,
-    scaffoldBackgroundColor: scheme.surface,
+  final base = ThemeData(
     useMaterial3: true,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: c.bg,
+    splashFactory: NoSplash.splashFactory,
+    extensions: [c],
   );
-
-  const tab = <FontFeature>[FontFeature.tabularFigures()];
-  return theme.copyWith(
-    // Shared-axis-ish forward transition on Android, the platform default
-    // zoom elsewhere — nothing hard-cuts (PIPELINE 视觉设计标准 #10 ④).
-    pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-      TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-      TargetPlatform.windows: ZoomPageTransitionsBuilder(),
-      TargetPlatform.linux: ZoomPageTransitionsBuilder(),
-      TargetPlatform.fuchsia: ZoomPageTransitionsBuilder(),
-    }),
-    cardTheme: CardThemeData(
-      elevation: 0,
-      color: scheme.surfaceContainerHigh,
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-    ),
+  RoundedRectangleBorder shape(double r, [BorderSide side = BorderSide.none]) =>
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(r), side: side);
+  final t = base.textTheme;
+  final text = t.copyWith(
+    displayLarge: display(48, FontWeight.w700, color: c.ink),
+    displayMedium: display(40, FontWeight.w700, color: c.ink),
+    displaySmall: display(34, FontWeight.w700, color: c.ink),
+    headlineLarge: display(30, FontWeight.w700, color: c.ink),
+    headlineMedium: display(26, FontWeight.w700, color: c.ink),
+    headlineSmall: display(22, FontWeight.w700, color: c.ink),
+    titleLarge: display(20, FontWeight.w600, color: c.ink),
+    titleMedium: sys(16, FontWeight.w600, color: c.ink),
+    titleSmall: sys(14, FontWeight.w600, color: c.ink),
+    bodyLarge: sys(16, FontWeight.w400, color: c.ink),
+    bodyMedium: sys(14, FontWeight.w400, color: c.ink),
+    bodySmall: sys(12, FontWeight.w400, color: c.muted),
+    labelLarge: sys(15, FontWeight.w600, color: c.ink),
+    labelMedium: sys(12, FontWeight.w500, color: c.muted),
+    labelSmall: sys(11, FontWeight.w500, color: c.muted),
+  );
+  return base.copyWith(
+    textTheme: text,
     appBarTheme: AppBarTheme(
-      backgroundColor: scheme.surface,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0,
+      backgroundColor: c.bg,
+      foregroundColor: c.ink,
       elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+      centerTitle: true,
+      titleTextStyle: sys(17, FontWeight.w600, color: c.ink),
+      iconTheme: IconThemeData(color: c.ink),
+    ),
+    cardTheme: CardThemeData(
+      color: c.paper,
+      elevation: 0,
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      shape: shape(DsRadius.card, BorderSide(color: c.line)),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(0, 52),
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        backgroundColor: c.accent,
+        foregroundColor: c.onAccent,
+        disabledBackgroundColor: c.line,
+        minimumSize: const Size(64, 52),
+        textStyle: DsText.action(c.onAccent),
+        shape: shape(DsRadius.control),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, 48),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: c.paper,
+        foregroundColor: c.ink,
+        minimumSize: const Size(64, 52),
+        side: BorderSide(color: c.line),
+        textStyle: DsText.action(c.ink),
+        shape: shape(DsRadius.control),
       ),
     ),
-    segmentedButtonTheme: SegmentedButtonThemeData(
-      style: SegmentedButton.styleFrom(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: c.paper,
+        foregroundColor: c.ink,
+        elevation: 0,
+        minimumSize: const Size(64, 52),
+        side: BorderSide(color: c.line),
+        shape: shape(DsRadius.control),
       ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: c.accent, textStyle: sys(15, FontWeight.w600), minimumSize: const Size(44, 44)),
+    ),
+    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(foregroundColor: c.ink)),
+    chipTheme: ChipThemeData(
+      backgroundColor: c.paper,
+      selectedColor: c.soft,
+      side: BorderSide(color: c.line),
+      shape: shape(DsRadius.control),
+      labelStyle: sys(14, FontWeight.w500, color: c.ink),
+      secondaryLabelStyle: sys(14, FontWeight.w600, color: c.accent),
+      checkmarkColor: c.accent,
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.soft : c.paper),
+        foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.accent : c.ink),
+        side: WidgetStateProperty.resolveWith(
+            (s) => BorderSide(color: s.contains(WidgetState.selected) ? c.accent : c.line)),
+        shape: WidgetStatePropertyAll(shape(DsRadius.control)),
+      ),
+    ),
+    listTileTheme: ListTileThemeData(
+      iconColor: c.ink,
+      textColor: c.ink,
+      titleTextStyle: sys(16, FontWeight.w600, color: c.ink),
+      subtitleTextStyle: sys(13, FontWeight.w400, color: c.muted),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: c.paper,
+      labelStyle: sys(13, FontWeight.w500, color: c.muted),
+      hintStyle: sys(15, FontWeight.w400, color: c.muted),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(DsRadius.control), borderSide: BorderSide(color: c.line)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(DsRadius.control), borderSide: BorderSide(color: c.accent, width: 2)),
+      errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(DsRadius.control), borderSide: BorderSide(color: c.danger, width: 2)),
+      focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(DsRadius.control), borderSide: BorderSide(color: c.danger, width: 2)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(DsRadius.control)),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: c.bg,
+      indicatorColor: c.soft,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      labelTextStyle: WidgetStatePropertyAll(sys(12, FontWeight.w500, color: c.ink)),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: c.paper,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(DsRadius.sheet))),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: c.paper,
+      surfaceTintColor: Colors.transparent,
+      shape: shape(DsRadius.card),
+      titleTextStyle: sys(18, FontWeight.w600, color: c.ink),
+      contentTextStyle: DsText.body(c),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      backgroundColor: brightness == Brightness.dark ? c.soft : c.ink,
+      contentTextStyle: sys(14, FontWeight.w500, color: Colors.white),
+      actionTextColor: brightness == Brightness.dark ? c.accent : c.soft,
+      shape: shape(DsRadius.control),
     ),
-    textTheme: theme.textTheme.copyWith(
-      displaySmall: theme.textTheme.displaySmall
-          ?.copyWith(fontFeatures: tab, fontWeight: FontWeight.w700),
-      headlineMedium: theme.textTheme.headlineMedium
-          ?.copyWith(fontFeatures: tab, fontWeight: FontWeight.w700),
-      headlineSmall: theme.textTheme.headlineSmall
-          ?.copyWith(fontFeatures: tab, fontWeight: FontWeight.w700),
-      titleLarge: theme.textTheme.titleLarge
-          ?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.2),
-      labelLarge: theme.textTheme.labelLarge?.copyWith(fontFeatures: tab),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: c.accent,
+      inactiveTrackColor: c.line,
+      thumbColor: c.accent,
+      trackHeight: 4,
+      overlayColor: c.accent.withValues(alpha: .12),
     ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStatePropertyAll(c.paper),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.accent : c.line),
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.accent : Colors.transparent),
+      side: BorderSide(color: c.muted, width: 1.5),
+      shape: shape(DsRadius.control / 2 + 1),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: c.accent, linearTrackColor: c.line, circularTrackColor: c.line),
+    dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
   );
 }
 
-/// The hero gradient: rose into deep wine, top-left to bottom-right. Fixed
-/// (not scheme-derived) so the hero reads the same in light and dark and
-/// white / gold type always sits on it.
-LinearGradient heroGradient(ColorScheme cs) => const LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFFE0407A), Color(0xFF8E1F4C), kLiftWine],
-      stops: [0.0, 0.55, 1.0],
-    );
+/// Legacy brand marks still used by the pixel mosaic art.
+const Color kLiftGold = Color(0xFFFFC857);
+const Color kLiftWine = Color(0xFF3A0F22);

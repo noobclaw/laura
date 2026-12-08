@@ -5,7 +5,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/branding.dart';
 import 'core/l10n.dart';
 import 'core/purchase.dart';
-import 'core/settings_page.dart';
 import 'tool/app_theme.dart';
 import 'tool/photolift_tool.dart';
 
@@ -58,8 +57,8 @@ class ShellApp extends StatelessWidget {
           Locale('de'),
           Locale('fr'),
         ],
-        theme: buildPhotoLiftTheme(Brightness.light),
-        darkTheme: buildPhotoLiftTheme(Brightness.dark),
+        theme: buildAppTheme(Brightness.light),
+        darkTheme: buildAppTheme(Brightness.dark),
         // Purchase results surface as snackbars on whatever screen is open —
         // a paywall that swallows "payment failed" is a support ticket.
         builder: (_, child) => PurchaseNotices(child: child),
@@ -73,23 +72,7 @@ class _HomeScaffold extends StatelessWidget {
   const _HomeScaffold();
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(Branding.appName),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            tooltip: tr(zh: '设置', en: 'Settings', zht: '設定', ja: '設定', es: 'Ajustes', pt: 'Ajustes', de: 'Einstellungen', fr: 'Réglages'),
-            onPressed: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => SettingsPage(tool: tool))),
-          ),
-        ],
-      ),
-      body: SafeArea(child: tool.buildHome(context)),
-    );
-  }
+  Widget build(BuildContext context) => tool.buildHome(context);
 }
 
 const String _bsd3Body = '''
