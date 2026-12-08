@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:daycount/main.dart';
 import 'package:daycount/tool/ui/home_screen.dart';
@@ -22,6 +24,10 @@ void main() {
   });
 
   testWidgets('a pinned day fills the calendar block and rows show counts', (tester) async {
+    // A phone-sized screen (440 × 956 pt), so the list below the block builds.
+    tester.view.physicalSize = const Size(1320, 2868);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     tool.store.loaded = true;
     final today = DateTime.now();
     tool.store.add(title: 'Iceland trip', date: today.add(const Duration(days: 23)), pinned: true);
