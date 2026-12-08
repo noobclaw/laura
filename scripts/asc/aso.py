@@ -88,13 +88,17 @@ def dump():
                "ver": {l["attributes"]["locale"]: {"keywords": l["attributes"].get("keywords"),
                                                     "promo": l["attributes"].get("promotionalText"),
                                                     "descLen": len(l["attributes"].get("description") or ""),
-                                                    "desc": (l["attributes"].get("description") or "")[:600]} for l in vlocs}}
+                                                    "desc": (l["attributes"].get("description") or ""),
+                                                    "whatsNew": l["attributes"].get("whatsNew"),
+                                                    "supportUrl": l["attributes"].get("supportUrl"),
+                                                    "shots": {ss["attributes"]["screenshotDisplayType"]: len(call("GET", f"/v1/appScreenshotSets/{ss['id']}/appScreenshots")["data"])
+                                                              for ss in call("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets")["data"]}} for l in vlocs}}
         res.append(row)
         print(f"\n## {at['name']} [{at['bundleId']}] id={a['id']} primary={row['primaryLocale']} "
               f"ver={row['version']} {row['versionState']} infoState={row['appInfoState']}")
         for loc, d in sorted(row["info"].items()):
             k = row["ver"].get(loc, {})
-            print(f"  {loc:7} name={d['name']!r} sub={d['subtitle']!r}\n          kw={k.get('keywords')!r}")
+            print(f"  {loc:7} name={d['name']!r} sub={d['subtitle']!r} shots={k.get('shots')}\n          kw={k.get('keywords')!r}")
     json.dump(res, open(os.path.join(OUT, "aso-dump.json"), "w"), ensure_ascii=False, indent=1)
 
 
