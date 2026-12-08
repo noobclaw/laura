@@ -127,8 +127,11 @@ class _AlignScreenState extends State<AlignScreen> with WidgetsBindingObserver {
             final azOff = heading == null ? null : bearingDelta(heading, targetAz);
             final elOff = pitch == null ? null : targetEl - pitch;
             final onTarget = !finished && azOff != null && elOff != null && azOff.abs() <= _tolerance && elOff.abs() <= _tolerance;
+            final noSat = inProgress && _sat == null;
             final headline = finished
                 ? tr(zh: '这次过境已经结束', en: 'This pass is over')
+                : noSat
+                    ? tr(zh: '这颗卫星已不在目录里', en: 'This satellite is no longer in the catalogue')
                 : azOff == null || elOff == null
                     ? tr(zh: '面向 ${targetAz.round()}°，抬高 ${targetEl.round()}°', en: 'Face ${targetAz.round()}°, ${targetEl.round()}° up')
                     : onTarget
@@ -136,7 +139,9 @@ class _AlignScreenState extends State<AlignScreen> with WidgetsBindingObserver {
                         : _instruction(azOff, elOff);
             final mode = finished
                 ? tr(zh: '已结束', en: 'Finished')
-                : inProgress
+                : noSat
+                    ? tr(zh: '无法实时引导:更新轨道数据后再试', en: 'No live guidance: update the orbital data and try again')
+                    : inProgress
                     ? tr(zh: '实时引导', en: 'Live guidance')
                     : tr(zh: '预览：升起点 ${formatClock(pass.start)}', en: 'Preview: rise point at ${formatClock(pass.start)}');
             return Column(children: [

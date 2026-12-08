@@ -75,8 +75,13 @@ class _ImportScreenState extends State<ImportScreen> {
         );
       } else {
         _error = false;
+        // Line pairs that failed the checksum or format are dropped by the
+        // parser; say how many instead of hiding them.
+        final candidates = RegExp(r'^1 ', multiLine: true).allMatches(_text.text).length;
+        final failed = (candidates - r.parsed).clamp(0, candidates);
         _result = [
           tr(zh: '${r.updated + r.added} 个已更新', en: '${r.updated + r.added} updated'),
+          if (failed > 0) tr(zh: '$failed 组校验失败', en: '$failed failed the check'),
           if (r.added > 0) tr(zh: '其中新增 ${r.added}', en: '${r.added} new'),
           if (r.rejected > 0) tr(zh: '跳过 ${r.rejected} 个高轨目标', en: '${r.rejected} deep-space skipped'),
           if (r.needPro > 0) tr(zh: '${r.needPro} 个需要 Pro 才进入预报（已保存）', en: '${r.needPro} need Pro to enter the forecast (kept)'),
@@ -197,6 +202,19 @@ class _ImportScreenState extends State<ImportScreen> {
                       icon: Icons.restart_alt,
                       color: c.muted,
                       onPressed: () async {
+                        final ok = await dsSheet<bool>(
+                          context,
+                          title: tr(zh: '清除导入的数据?', en: 'Clear imported data?'),
+                          builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                            Text(tr(zh: '粘贴导入的轨道根数会被删除,预报改回使用内置快照。', en: 'Pasted orbital elements are removed and forecasts use the bundled snapshot again.'),
+                                style: sys(15, FontWeight.w400, height: 21, color: c.muted)),
+                            const SizedBox(height: 20),
+                            DsButton(label: tr(zh: '清除', en: 'Clear'), danger: true, secondary: true, onPressed: () => Navigator.pop(ctx, true)),
+                            const SizedBox(height: 10),
+                            DsButton(label: tr(zh: '保留', en: 'Keep'), onPressed: () => Navigator.pop(ctx, false)),
+                          ]),
+                        );
+                        if (ok != true || !mounted) return;
                         await widget.store.clearImportedTle();
                         if (!mounted) return;
                         setState(() {

@@ -72,7 +72,7 @@ When the space station flies over, which way to look, and how to point at it.
 The Space Station rises in the northwest at 20:14 tonight, culminates 62° up at 20:19, and vanishes into the Earth's shadow low in the southeast at 20:23. Orbit answers that one question, and gives you the three numbers you actually need: when, which bearing, how high.
 
 **■ Point the phone, find the satellite**
-Turn until the marker meets the pointer on the compass dial, then raise the phone until the tilt bar lines up. The screen tells you "turn right 34°", "raise 12° higher", and lights up when you are on target. No AR, no camera required.
+Hold the phone up and follow the aim circle: the screen tells you "34° right · 12° up" and says when you are on target. No AR, no camera required.
 
 **■ Real orbital mechanics, not a lookup table**
 A full SGP4 propagator runs on your phone — the same model the published element sets are designed to be used with. Rise, culmination and set are computed to the second, along with the moment the satellite crosses into the Earth's shadow and disappears.
@@ -89,8 +89,8 @@ Element sets drift out of date, and most apps say nothing about it. Orbit labels
 **Free**
 · 8 headline targets: ISS, Tiangong, Hubble, Terra, Aqua, Envisat, Ajisai, AST BlueBird
 · Every visible pass in the next 48 hours
-· Sky-dome track chart with point-by-point bearing, elevation and range
-· Live compass and tilt alignment
+· Sky-dome track chart with point-by-point bearing and elevation
+· Live pointing guidance
 · Paste-in orbital data updates
 
 **Orbit Pro (one-time purchase, no subscription)**

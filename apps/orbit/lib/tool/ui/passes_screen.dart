@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/l10n.dart';
+import '../../core/review_prompt.dart';
 import '../models.dart';
 import '../sensors.dart';
 import '../store.dart';
@@ -100,7 +101,11 @@ class _PassesScreenState extends State<PassesScreen> with WidgetsBindingObserver
   }
 
   void _push(Widget w) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
-  void _openPass(SatPass p) => _push(PassScreen(pass: p, store: store, sensors: widget.sensors));
+  void _openPass(SatPass p) {
+    // Core action for the store-rating prompt: a pass looked up.
+    unawaited(ReviewPrompt.noteCoreAction());
+    _push(PassScreen(pass: p, store: store, sensors: widget.sensors));
+  }
 
   Future<void> _share(SatPass? p) async {
     final site = store.site;
@@ -124,7 +129,9 @@ class _PassesScreenState extends State<PassesScreen> with WidgetsBindingObserver
       builder: (context, _) {
         if (!store.loaded) return Scaffold(backgroundColor: c.bg);
         final next = store.nextPass;
-        final rest = store.passes.where((p) => p != next).toList();
+        final now = DateTime.now();
+        // Finished passes leave the list even before the next refresh.
+        final rest = store.passes.where((p) => p != next && p.end.isAfter(now)).toList();
         return Scaffold(
           backgroundColor: c.bg,
           body: SafeArea(
@@ -161,7 +168,9 @@ class _PassesScreenState extends State<PassesScreen> with WidgetsBindingObserver
                         padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                         child: DsNote(
                           icon: Icons.update,
-                          text: tr(zh: '轨道数据已超过 30 天，过境时刻可能偏差几分钟。到「目标」里粘贴新的 TLE 即可更新。', en: 'Orbital data is over 30 days old, so times may drift by minutes. Paste fresh TLEs under Targets.'),
+                          text: store.catalogAgeDays > 60
+                              ? tr(zh: '轨道数据已经 ${store.catalogAgeDays.round()} 天,低轨卫星(如空间站)的过境时刻和路径可能明显偏离。请到「目标」里粘贴新的 TLE 更新。', en: 'Orbital data is ${store.catalogAgeDays.round()} days old. For low orbits such as the ISS, times and tracks can be far off. Paste fresh TLEs under Targets.')
+                              : tr(zh: '轨道数据已超过 30 天，过境时刻可能偏差几分钟。到「目标」里粘贴新的 TLE 即可更新。', en: 'Orbital data is over 30 days old, so times may drift by minutes. Paste fresh TLEs under Targets.'),
                         ),
                       ),
                     if (next != null) _hero(c, next) else _quiet(c),
@@ -218,7 +227,12 @@ class _PassesScreenState extends State<PassesScreen> with WidgetsBindingObserver
               ),
             ),
           ),
-          IconButton(tooltip: tr(zh: '分享', en: 'Share'), onPressed: () => _share(next), icon: Icon(Icons.ios_share, color: c.ink, size: 22)),
+          IconButton(
+            tooltip: tr(zh: '分享', en: 'Share'),
+            // Nothing true to share until passes for a site are computed.
+            onPressed: store.hasSite && !store.searching ? () => _share(next) : null,
+            icon: Icon(Icons.ios_share, color: c.ink, size: 22),
+          ),
           IconButton(
             tooltip: tr(zh: '设置', en: 'Settings'),
             onPressed: () => _push(SettingsScreen(store: store)),
@@ -237,7 +251,7 @@ class _PassesScreenState extends State<PassesScreen> with WidgetsBindingObserver
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
-            child: Text(running ? tr(zh: '正在过境', en: 'Passing now') : tr(zh: '下一次可见过境', en: 'Next visible pass'),
+            child: Text(running ? tr(zh: '正在过境', en: 'Passing now') : p.visible ? tr(zh: '下一次可见过境', en: 'Next visible pass') : tr(zh: '下一次过境', en: 'Next pass'),
                 style: display(28, FontWeight.w700, color: c.ink)),
           ),
           Tag(tr(zh: '轨道 ${epochAge(store.catalogAgeDays)}', en: 'Epoch ${epochAge(store.catalogAgeDays)}')),
