@@ -29,6 +29,8 @@ environment:
 # versions available, run `flutter pub outdated`.
 dependencies:
   in_app_review: ^2.0.9
+  # System share sheet for a pass summary (text only).
+  share_plus: ^11.0.0
   flutter:
     sdk: flutter
   # Locale-aware Material/Cupertino widgets (date pickers etc.); our own
@@ -76,6 +78,12 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Exo 2 (SIL OFL 1.1, licence in fonts/) — display face of the 2026-12 redesign.
+  fonts:
+    - family: Exo 2
+      fonts:
+        - asset: fonts/Exo2.ttf
 
   # Bundled orbital element snapshot (CelesTrak "visual" group, epoch
   # 2026-08-02). Read once at startup; never refreshed over the network.

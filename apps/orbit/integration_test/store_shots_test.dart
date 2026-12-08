@@ -7,6 +7,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:orbit/core/l10n.dart';
 import 'package:orbit/main.dart' as app;
 import 'package:orbit/tool/models.dart';
+import 'package:orbit/tool/ui/paywall_screen.dart';
 
 const lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
 
@@ -27,7 +28,6 @@ void main() {
     for (var i = 0; i < 50 && !store.loaded; i++) {
       await settle(t, 200);
     }
-    await store.unlockPro();
     final zh = lang == 'zh';
     await store.setSite(ObserverSite(
       latitude: 38.7223,
@@ -42,17 +42,43 @@ void main() {
     await settle(t, 2000);
     await binding.takeScreenshot('01-passes');
 
-    final cards = find.byType(InkWell);
-    if (cards.evaluate().isNotEmpty) {
-      await t.tap(find.descendant(of: find.byType(Card), matching: find.byType(InkWell)).first);
+    final nav = t.state<NavigatorState>(find.byType(Navigator).first);
+    final open = find.text(zh ? '打开过境与指向' : 'Open pass & pointing');
+    if (open.evaluate().isNotEmpty) {
+      await t.tap(open);
       await settle(t, 2500);
       await binding.takeScreenshot('02-pass');
-      await t.pageBack();
+      await t.tap(find.text(zh ? '带我对准它' : 'Point me to the pass'));
+      await settle(t, 2000);
+      await binding.takeScreenshot('03-align');
+      nav.pop();
+      await settle(t);
+      nav.pop();
       await settle(t);
     }
 
-    await t.tap(find.byIcon(Icons.satellite_alt_outlined).last);
+    await t.tap(find.text(zh ? '目标' : 'Targets').first);
     await settle(t, 2000);
-    await binding.takeScreenshot('03-targets');
+    await binding.takeScreenshot('04-targets');
+    await t.tap(find.text(zh ? '更新数据' : 'Update data'));
+    await settle(t);
+    await binding.takeScreenshot('05-update-data');
+    nav.pop();
+    await settle(t);
+    nav.pop();
+    await settle(t);
+
+    await t.tap(find.byIcon(Icons.keyboard_arrow_down).first);
+    await settle(t);
+    await binding.takeScreenshot('06-site');
+    nav.pop();
+    await settle(t);
+
+    await t.tap(find.byIcon(Icons.more_horiz).first);
+    await settle(t);
+    await binding.takeScreenshot('07-settings');
+    nav.push(MaterialPageRoute(builder: (_) => PaywallScreen(store: store)));
+    await settle(t, 1500);
+    await binding.takeScreenshot('08-paywall');
   });
 }

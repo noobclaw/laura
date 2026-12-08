@@ -4,11 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbit/main.dart';
-import 'package:orbit/tool/align_screen.dart';
+import 'package:orbit/tool/ui/align_screen.dart';
 import 'package:orbit/tool/app_theme.dart';
 import 'package:orbit/tool/catalog.dart';
 import 'package:orbit/tool/models.dart';
-import 'package:orbit/tool/pass_detail_screen.dart';
+import 'package:orbit/tool/ui/pass_screen.dart';
+import 'package:orbit/tool/ui/passes_screen.dart';
 import 'package:orbit/tool/passes.dart';
 import 'package:orbit/tool/sensors.dart';
 import 'package:orbit/tool/store.dart';
@@ -69,14 +70,13 @@ void main() {
 
   testWidgets('both brightnesses produce a usable theme', (tester) async {
     for (final brightness in Brightness.values) {
-      final theme = buildOrbitTheme(brightness);
+      final theme = buildAppTheme(brightness);
       expect(theme.colorScheme.brightness, brightness);
-      expect(theme.cardTheme.elevation, 0);
     }
     // Dark mode must be its own palette, not the light one dimmed.
     expect(
-      buildOrbitTheme(Brightness.dark).colorScheme.surface,
-      isNot(buildOrbitTheme(Brightness.light).colorScheme.surface),
+      buildAppTheme(Brightness.dark).colorScheme.surface,
+      isNot(buildAppTheme(Brightness.light).colorScheme.surface),
     );
   });
 
@@ -89,7 +89,7 @@ void main() {
     expect(store.passes, isNotEmpty);
 
     await tester.pumpWidget(MaterialApp(
-      theme: buildOrbitTheme(Brightness.dark),
+      theme: buildAppTheme(Brightness.dark),
       home: AlignScreen(
         pass: store.passes.first,
         store: store,
@@ -107,11 +107,11 @@ void main() {
   testWidgets('pass detail renders its dome and tables', (tester) async {
     final store = _storeWithPasses();
     await tester.pumpWidget(MaterialApp(
-      theme: buildOrbitTheme(Brightness.light),
-      home: PassDetailScreen(
+      theme: buildAppTheme(Brightness.light),
+      home: PassScreen(
         pass: store.passes.first,
         store: store,
-        onAlign: (_) {},
+        sensors: SensorHub(),
       ),
     ));
     await tester.pump();
@@ -119,6 +119,21 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(CustomPaint), findsWidgets);
 
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('home shows the next pass and the coming-up list', (tester) async {
+    tester.view.physicalSize = const Size(1320, 2868);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final store = _storeWithPasses();
+    await tester.pumpWidget(MaterialApp(
+      theme: buildAppTheme(Brightness.light),
+      home: PassesScreen(store: store, sensors: SensorHub()),
+    ));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Coming up'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }
