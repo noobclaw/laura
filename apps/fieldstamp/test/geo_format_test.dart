@@ -109,6 +109,19 @@ void main() {
       expect(back.hasFix, isTrue);
     });
 
+    test('keeps the time zone the photo was taken in', () {
+      final p = StampPhoto(
+        id: 'img-3',
+        fileName: 'img-3.jpg',
+        projectId: 'default',
+        capturedAt: DateTime.utc(2026, 3, 1, 15, 32, 18),
+        utcOffsetMinutes: -300,
+      );
+      expect(p.stampTime, '2026-03-01 10:32:18 -05:00');
+      // Survives a save and a later export in another zone.
+      expect(StampPhoto.fromJson(p.toJson()).stampTime, '2026-03-01 10:32:18 -05:00');
+    });
+
     test('missing coordinates leave hasFix false', () {
       final p = StampPhoto(
         id: 'img-2',

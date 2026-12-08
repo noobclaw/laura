@@ -81,7 +81,7 @@ class StampPhoto {
         id: j['id'] as String,
         fileName: j['fileName'] as String,
         projectId: j['projectId'] as String? ?? 'default',
-        capturedAt: DateTime.tryParse(j['capturedAt'] as String? ?? '') ??
+        capturedAt: DateTime.tryParse(j['capturedAt'] as String? ?? '')?.toLocal() ??
             DateTime.fromMillisecondsSinceEpoch(0),
         latitude: (j['lat'] as num?)?.toDouble(),
         longitude: (j['lon'] as num?)?.toDouble(),
