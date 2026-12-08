@@ -908,7 +908,7 @@ class _FrameRow extends StatelessWidget {
                 value: included,
                 activeColor: status.aligned,
                 checkColor: Theme.of(context).brightness == Brightness.dark
-                    ? AstroInk.deep
+                    ? const Color(0xFF0E1116)
                     : Colors.white,
                 onChanged: broken ? null : (_) => onToggle(),
               ),
