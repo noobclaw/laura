@@ -405,7 +405,7 @@ void dsToast(BuildContext context, String message, {String? action, VoidCallback
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: const Color(0xFF322E2B),
+      backgroundColor: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF514A43) : const Color(0xFF322E2B),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DsRadius.control)),
       content: Row(children: [
         const Icon(Icons.check, color: Colors.white, size: 18),

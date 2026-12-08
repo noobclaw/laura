@@ -88,6 +88,35 @@ class _EditScreenState extends State<EditScreen> {
       // Core action for the store-rating prompt: a day saved.
       unawaited(ReviewPrompt.noteCoreAction());
     } else {
+      // Snapshot for Undo: every edit can be taken back from the toast.
+      final before = (e.title, e.date, e.emoji, e.colorValue, e.pinned, e.yearlyRepeat, e.note);
+      final messenger = ScaffoldMessenger.of(context);
+      final c = DsColors.of(context);
+      final dark = Theme.of(context).brightness == Brightness.dark;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: dark ? const Color(0xFF514A43) : const Color(0xFF322E2B),
+            content: Text(tr(zh: '已保存修改', en: 'Changes saved'), style: sys(14, FontWeight.w500, color: Colors.white)),
+            action: SnackBarAction(
+              label: tr(zh: '撤销', en: 'Undo'),
+              textColor: c.soft,
+              onPressed: () {
+                e
+                  ..title = before.$1
+                  ..date = before.$2
+                  ..emoji = before.$3
+                  ..colorValue = before.$4
+                  ..pinned = before.$5
+                  ..yearlyRepeat = before.$6
+                  ..note = before.$7;
+                store.update(e);
+              },
+            ),
+          ));
+      });
       e
         ..title = _title.text
         ..date = _date

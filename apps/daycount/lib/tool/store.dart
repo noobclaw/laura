@@ -145,9 +145,14 @@ class EventStore extends ChangeNotifier {
   }
 
   /// Put a deleted day back where it was (the Undo on the delete toast).
-  void restore(CountdownEvent e, int index) {
+  /// Undo of a delete. Free plan: not past the limit (a new day added since
+  /// the delete would otherwise make it six).
+  bool restore(CountdownEvent e, int index) {
+    if (events.contains(e)) return true;
+    if (atLimit) return false;
     events.insert(index.clamp(0, events.length), e);
     _save();
+    return true;
   }
 
   void togglePin(CountdownEvent e) {

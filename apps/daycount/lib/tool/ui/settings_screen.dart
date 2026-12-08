@@ -68,7 +68,7 @@ class SettingsScreen extends StatelessWidget {
               ),
               DsRow(
                 title: tr(zh: '刷新小组件', en: 'Refresh widget'),
-                subtitle: tr(zh: '把置顶的日子同步到桌面', en: 'Sync your pinned day to the home screen'),
+                subtitle: tr(zh: '把置顶或最近的日子同步到桌面', en: 'Sync your pinned or nearest day to the home screen'),
                 trailing: icon(Icons.chevron_right),
                 onTap: () => refreshWidget(context, store),
               ),

@@ -60,7 +60,7 @@ class DetailScreen extends StatelessWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: const Color(0xFF322E2B),
+        backgroundColor: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF514A43) : const Color(0xFF322E2B),
         content: Text(tr(zh: '已删除「$title」', en: 'Deleted “$title”'),
             style: sys(14, FontWeight.w500, color: Colors.white)),
         action: SnackBarAction(

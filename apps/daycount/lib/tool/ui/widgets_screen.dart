@@ -39,7 +39,7 @@ class WidgetsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
           children: [
-            Text(tr(zh: '置顶的日子，放在手机桌面上。', en: 'Your pinned days, on your home screen.'),
+            Text(tr(zh: '置顶的日子（没有置顶时是最近的那天），放在手机桌面上。', en: 'Your pinned days (or the nearest one), on your home screen.'),
                 style: sys(19, FontWeight.w400, height: 26, color: c.muted)),
             const SizedBox(height: 26),
             Row(children: [

@@ -184,10 +184,16 @@ class DayRow extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(displayTitle(event),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: display(19, FontWeight.w400, height: 26, color: c.ink)),
+                  Row(children: [
+                    Text(event.emoji, style: emojiStyle(17)),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(displayTitle(event),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: display(19, FontWeight.w400, height: 26, color: c.ink)),
+                    ),
+                  ]),
                   const SizedBox(height: 4),
                   Text(rowDate(event, s, today), style: sys(14, FontWeight.w400, height: 20, color: c.muted)),
                 ]),
