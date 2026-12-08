@@ -12,10 +12,12 @@ import 'format.dart';
 /// the floor — they are drawn as quiet, never invented. The loudest event is
 /// pinned with a dashed drop line and a label.
 class NightRidge extends StatelessWidget {
-  const NightRidge({super.key, required this.session, this.height = 96, this.showAxis = true, this.labelSize = 11});
+  const NightRidge({super.key, required this.session, this.height = 96, this.showAxis = true, this.showLoudest = true, this.labelSize = 11});
   final SleepSession session;
   final double height;
   final bool showAxis;
+  /// The "Loudest HH:MM" pin (a time of night); hidden on privacy-first shares.
+  final bool showLoudest;
   final double labelSize;
 
   @override
@@ -32,7 +34,7 @@ class NightRidge extends StatelessWidget {
           SizedBox(
             height: height,
             child: CustomPaint(
-              painter: _RidgePainter(session: session, ink: c.accent, fill: c.soft, line: c.line, label: c.muted, labelSize: labelSize),
+              painter: _RidgePainter(session: session, ink: c.accent, fill: c.soft, line: c.line, label: c.muted, labelSize: labelSize, showLoudest: showLoudest),
             ),
           ),
           if (showAxis) ...[
@@ -52,10 +54,11 @@ class NightRidge extends StatelessWidget {
 }
 
 class _RidgePainter extends CustomPainter {
-  _RidgePainter({required this.session, required this.ink, required this.fill, required this.line, required this.label, required this.labelSize});
+  _RidgePainter({required this.session, required this.ink, required this.fill, required this.line, required this.label, required this.labelSize, required this.showLoudest});
   final SleepSession session;
   final Color ink, fill, line, label;
   final double labelSize;
+  final bool showLoudest;
 
   static double norm(double db) => ((db + 60) / 50).clamp(0.0, 1.0);
 
@@ -94,7 +97,7 @@ class _RidgePainter extends CustomPainter {
     canvas.drawLine(Offset(0, base), Offset(size.width, base), Paint()..color = line);
 
     final loud = session.loudest;
-    if (loud == null) return;
+    if (loud == null || !showLoudest) return;
     final x = ((loud.startMs - session.startMs) / dur).clamp(0.0, 1.0) * size.width;
     final y = base - h * math.max(floor, norm(loud.peakDb));
     final dash = Paint()

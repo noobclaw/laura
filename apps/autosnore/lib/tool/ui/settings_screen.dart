@@ -131,6 +131,11 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => PurchaseService.instance.restore(),
               ),
               DsRow(
+                title: tr(zh: '开源许可', en: 'Open-source licences'),
+                trailing: icon(Icons.chevron_right),
+                onTap: () => showLicensePage(context: context, applicationName: Branding.appName, applicationVersion: Branding.version),
+              ),
+              DsRow(
                 title: tr(zh: '关于', en: 'About'),
                 subtitle: tr(zh: '${Branding.appName} · 版本 ${Branding.version}', en: '${Branding.appName} · Version ${Branding.version}'),
                 trailing: icon(Icons.info_outline),

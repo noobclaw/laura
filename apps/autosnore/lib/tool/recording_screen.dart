@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/l10n.dart';
 import '../core/review_prompt.dart';
@@ -36,6 +37,7 @@ class _RecordingScreenState extends State<RecordingScreen>
   _Phase _phase = _Phase.requesting;
   bool _saved = false;
   SleepSession? _pending;
+  BuildContext? _themed;
 
   /// Checkpoints the night to disk once a minute (see store.inProgress).
   Timer? _checkpoint;
@@ -76,7 +78,8 @@ class _RecordingScreenState extends State<RecordingScreen>
     final hours = controller.elapsedMs / 3600000;
     final short = hours < 4;
     final ok = await dsSheet<bool>(
-      context,
+      // Inside the forced-dark Theme: the sheet stays dim at night.
+      _themed ?? context,
       title: tr(zh: '结束今晚的记录?', en: 'End tonight’s recording?'),
       builder: (ctx) {
         final c = DsColors.of(ctx);
@@ -171,7 +174,11 @@ class _RecordingScreenState extends State<RecordingScreen>
       child: Theme(
         // The dim recording screen is always the warm-grey dark palette.
         data: buildAppTheme(Brightness.dark),
-        child: Builder(builder: (context) => Scaffold(
+        child: Builder(builder: (context) {
+          _themed = context;
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.light,
+            child: Scaffold(
         backgroundColor: DsColors.of(context).bg,
         body: SafeArea(
           // Phases (permission -> recording -> error) cross-fade instead of
@@ -183,7 +190,8 @@ class _RecordingScreenState extends State<RecordingScreen>
             child: KeyedSubtree(key: ValueKey(_phase), child: _body()),
           ),
         ),
-      )),
+      ));
+        }),
       ),
     );
   }

@@ -54,6 +54,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
     final today = widget.now ?? DateTime.now();
     final (a, b) = _range(period, today);
     final nights = _in(a, b);
+    final last = b.subtract(const Duration(days: 1));
     final span = b.difference(a).inDays;
     final (pa, pb) = (a.subtract(Duration(days: span)), a);
     final prev = _in(pa, pb);
@@ -121,8 +122,8 @@ class _TrendsScreenState extends State<TrendsScreen> {
                 const SizedBox(height: 10),
                 Text(
                   tr(
-                    zh: '${a.month}月${a.day}日–${b.subtract(const Duration(days: 1)).month}月${b.subtract(const Duration(days: 1)).day}日 · 每小时鼾声事件',
-                    en: '${a.day}–${b.subtract(const Duration(days: 1)).day} ${monthLine(b.subtract(const Duration(days: 1)).millisecondsSinceEpoch).split(' ').first} · snore events per hour',
+                    zh: '${a.month}月${a.day}日–${last.month}月${last.day}日 · 每小时鼾声事件',
+                    en: '${a.month == last.month ? '${a.day}' : '${a.day} ${monthLine(a.millisecondsSinceEpoch).split(' ').first}'}–${last.day} ${monthLine(last.millisecondsSinceEpoch).split(' ').first} · snore events per hour',
                   ),
                   style: sys(13, FontWeight.w400, color: c.muted),
                 ),

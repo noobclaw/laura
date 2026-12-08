@@ -74,6 +74,10 @@ class SleepSession {
   int get durationMs => math.max(0, endMs - startMs);
   double get durationHours => durationMs / 3600000.0;
 
+  /// Hours the microphone was actually listening: rates are per listened
+  /// hour, so a gap neither dilutes nor inflates them.
+  double get listenedHours => listenedMs / 3600000.0;
+
   int get snoreCount => events.length;
 
   int get totalSnoreMs {
@@ -86,15 +90,15 @@ class SleepSession {
 
   /// Events per hour of sleep. 0 when the session has no measurable duration.
   double get snoreIndexPerHour {
-    final h = durationHours;
+    final h = listenedHours;
     if (h <= 0) return 0;
     return snoreCount / h;
   }
 
   /// Share of the night spent making noise, as a percentage (0..100).
   double get snorePercent {
-    if (durationMs <= 0) return 0;
-    return (totalSnoreMs / durationMs * 100).clamp(0, 100).toDouble();
+    if (listenedMs <= 0) return 0;
+    return (totalSnoreMs / listenedMs * 100).clamp(0, 100).toDouble();
   }
 
   SnoreEvent? get loudest {
@@ -132,7 +136,7 @@ class SleepSession {
   /// 0–100 "snore score": mostly how much of the night was noisy, nudged by how
   /// often. Deterministic and monotonic in both inputs.
   int get score {
-    if (durationMs <= 0) return 0;
+    if (listenedMs <= 0) return 0;
     final double raw = snorePercent * 2.0 + math.min(snoreIndexPerHour, 60) * 0.5;
     return raw.clamp(0, 100).round();
   }

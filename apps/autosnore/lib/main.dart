@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/branding.dart';
@@ -12,6 +13,10 @@ final AutoSnoreTool tool = AutoSnoreTool();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The bundled Lexend face is SIL OFL 1.1: list it with the other licences.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(['Lexend (font)'], await rootBundle.loadString('fonts/OFL.txt'));
+  });
   // Recording / report screens are fixed portrait columns with Spacers;
   // landscape overflows them.
   await SystemChrome.setPreferredOrientations(const [

@@ -95,6 +95,9 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - fonts/OFL.txt
+
   # Lexend (SIL OFL 1.1, licence in fonts/) — display face of the 2026-12 redesign.
   fonts:
     - family: Lexend

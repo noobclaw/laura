@@ -59,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final c = DsColors.of(context);
     dsSheet<void>(
       context,
-      title: store.sessions.isEmpty ? tr(zh: '更多', en: 'More') : tr(zh: '更多', en: 'More'),
+      title: tr(zh: '更多', en: 'More'),
       builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
         DsRow(
           title: tr(zh: '全部夜晚', en: 'Your nights'),
@@ -156,6 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 4),
                       for (final s in recent) NightRow(session: s, onTap: () => openReport(context, store, s)),
                       const SizedBox(height: 16),
+                      if (!store.pro)
                       Text(
                         tr(
                           zh: '免费版显示最近 ${AutoSnoreStore.freeSessionLimit} 晚。不保存任何音频。',

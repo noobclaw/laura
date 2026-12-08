@@ -109,8 +109,8 @@ class ReportScreen extends StatelessWidget {
                   DsNote(
                     icon: Icons.mic_off_outlined,
                     text: tr(
-                      zh: '有 ${hm(s.interruptedMs)} 麦克风没有收到声音(来电或系统打断),这段时间没有计入,也不算作安静。',
-                      en: 'The microphone heard nothing for ${hm(s.interruptedMs)} (a call or the system interrupted it). That gap is not counted, and not shown as quiet.',
+                      zh: '有 ${hm(s.interruptedMs)} 麦克风没有收到声音(来电或系统打断)。次数、占比和评分只按实际收音的时间计算;中断发生在哪一段没有记录,图上无法标出。',
+                      en: 'The microphone heard nothing for ${hm(s.interruptedMs)} (a call or the system interrupted it). Counts, share and score use listened time only; when the gap happened is not recorded, so the chart cannot mark it.',
                     ),
                   ),
                 ],
@@ -390,7 +390,7 @@ class ShareCard extends StatelessWidget {
           Text(showDate ? windowLine(s) : tr(zh: '一夜的样子', en: 'One night’s pattern'),
               style: display(22, FontWeight.w600, color: c.ink)),
           const Spacer(),
-          NightRidge(session: s, height: 110, showAxis: showDate, labelSize: 9),
+          NightRidge(session: s, height: 110, showAxis: showDate, showLoudest: showDate, labelSize: 9),
           const Spacer(),
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             if (showScore) ...[
