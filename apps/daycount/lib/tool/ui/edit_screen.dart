@@ -126,18 +126,18 @@ class _EditScreenState extends State<EditScreen> {
   Widget build(BuildContext context) {
     final c = DsColors.of(context);
     Widget sectionHead(String title, String hint) => Padding(
-          padding: const EdgeInsets.only(top: 22, bottom: 14),
+          padding: const EdgeInsets.only(top: 18, bottom: 12),
           child: Row(children: [
-            Expanded(child: Text(title, style: sys(22, FontWeight.w700, color: c.ink))),
-            Text(hint, style: sys(16, FontWeight.w400, color: c.muted)),
+            Expanded(child: Text(title, style: sys(18, FontWeight.w700, color: c.ink))),
+            Text(hint, style: sys(14, FontWeight.w400, color: c.muted)),
           ]),
         );
     Widget toggle(String label, bool value, ValueChanged<bool> onChanged) => MergeSemantics(
           child: Container(
-            constraints: const BoxConstraints(minHeight: 62),
+            constraints: const BoxConstraints(minHeight: 56),
             decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
             child: Row(children: [
-              Expanded(child: Text(label, style: sys(18, FontWeight.w400, color: c.ink))),
+              Expanded(child: Text(label, style: sys(16, FontWeight.w400, color: c.ink))),
               CupertinoSwitch(
                 value: value,
                 onChanged: onChanged,
@@ -179,11 +179,11 @@ class _EditScreenState extends State<EditScreen> {
             toggle(tr(zh: '置顶到首页和小组件', en: 'Pin to home & widget'), _pinned, (v) => setState(() => _pinned = v)),
             sectionHead(tr(zh: '标记', en: 'Symbol'), tr(zh: '这一天的记号', en: 'Your day’s mark')),
             SizedBox(
-              height: 64,
+              height: 46,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: kEventEmojis.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, i) {
                   final e = kEventEmojis[i];
                   final sel = e == _emoji;
@@ -194,14 +194,14 @@ class _EditScreenState extends State<EditScreen> {
                       onTap: () => setState(() => _emoji = e),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
-                        width: 70,
+                        width: 50,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: sel ? c.soft : c.bg,
                           borderRadius: BorderRadius.circular(DsRadius.control),
                           border: Border.all(color: sel ? c.accent : c.line, width: sel ? 1.5 : 1),
                         ),
-                        child: Text(e, style: const TextStyle(fontSize: 28)),
+                        child: Text(e, style: emojiStyle(22)),
                       ),
                     ),
                   );
@@ -259,7 +259,7 @@ class _DateField extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(tr(zh: '日期', en: 'Date'), style: DsText.small(c, w: FontWeight.w600)),
+                Text(tr(zh: '日期', en: 'Date'), style: DsText.small(c, w: FontWeight.w500)),
                 const SizedBox(height: 4),
                 Text(
                   tr(zh: '${date.year}年${date.month}月${date.day}日', en: '${date.day} ${monthName(date.month)} ${date.year}'),
@@ -350,12 +350,12 @@ class _MonthCalendarState extends State<MonthCalendar> {
     final today = dateOnly(DateTime.now());
     final cells = <Widget>[
       for (final w in weekdayInitials())
-        Center(child: Text(w, style: sys(16, FontWeight.w400, color: c.ink))),
+        Center(child: Text(w, style: sys(14, FontWeight.w400, color: c.ink))),
       for (var i = 0; i < lead; i++) const SizedBox(),
       for (var d = 1; d <= days; d++) _day(c, DateTime(first.year, first.month, d), today),
     ];
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
       decoration: BoxDecoration(
         color: c.paper,
         borderRadius: BorderRadius.circular(DsRadius.sheet),
@@ -369,7 +369,7 @@ class _MonthCalendarState extends State<MonthCalendar> {
               onTap: widget.onTitleTap,
               child: Text(
                 tr(zh: '${first.year}年${first.month}月', en: '${monthName(first.month)} ${first.year}'),
-                style: sys(17, FontWeight.w500, color: c.muted),
+                style: sys(14, FontWeight.w500, color: c.muted),
               ),
             ),
           ),
@@ -389,7 +389,7 @@ class _MonthCalendarState extends State<MonthCalendar> {
           crossAxisCount: 7,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          childAspectRatio: 1.1,
+          childAspectRatio: 1.32,
           mainAxisSpacing: 0,
           children: cells,
         ),
@@ -412,7 +412,7 @@ class _MonthCalendarState extends State<MonthCalendar> {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             width: 46,
-            height: 40,
+            height: 36,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: sel ? c.accent : null,
@@ -420,7 +420,7 @@ class _MonthCalendarState extends State<MonthCalendar> {
               border: !sel && isToday ? Border.all(color: c.line) : null,
             ),
             child: Text('${d.day}',
-                style: sys(17, FontWeight.w400, color: sel ? c.onAccent : c.ink, tabular: true)),
+                style: sys(15, FontWeight.w400, color: sel ? c.onAccent : c.ink, tabular: true)),
           ),
         ),
       ),

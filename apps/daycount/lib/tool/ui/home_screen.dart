@@ -79,10 +79,10 @@ class HomeScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+                    padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
                     children: [
                       Row(children: [
-                        Expanded(child: Text(Branding.appName, style: display(34, FontWeight.w400, height: 42, color: c.ink))),
+                        Expanded(child: Text(Branding.appName, style: display(28, FontWeight.w400, height: 36, color: c.ink))),
                         IconButton(
                           tooltip: tr(zh: '设置', en: 'Settings'),
                           onPressed: () => Navigator.of(context)
@@ -90,9 +90,9 @@ class HomeScreen extends StatelessWidget {
                           icon: Icon(Icons.more_horiz, color: c.ink),
                         ),
                       ]),
-                      const SizedBox(height: 36),
-                      Text(todayLine(today), style: sys(16, FontWeight.w400, color: c.muted)),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 26),
+                      Text(todayLine(today), style: sys(14, FontWeight.w400, color: c.muted)),
+                      const SizedBox(height: 18),
                       if (!store.loaded)
                         const SizedBox(height: 300)
                       else if (featured == null)
@@ -100,11 +100,11 @@ class HomeScreen extends StatelessWidget {
                       else
                         CalendarBlock(event: featured, today: today, onTap: () => openDetail(context, store, featured)),
                       if (rest.isNotEmpty) ...[
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 26),
                         Row(children: [
                           Expanded(
                             child: Text(tr(zh: '其他重要日子', en: 'More days to keep'),
-                                style: display(28, FontWeight.w400, height: 34, color: c.ink)),
+                                style: display(23, FontWeight.w400, height: 30, color: c.ink)),
                           ),
                           InkWell(
                             onTap: () => _pickSort(context),
@@ -112,14 +112,14 @@ class HomeScreen extends StatelessWidget {
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(minHeight: 44),
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                Text(tr(zh: '排序', en: 'Sort'), style: sys(17, FontWeight.w500, color: c.accent)),
+                                Text(tr(zh: '排序', en: 'Sort'), style: sys(15, FontWeight.w500, color: c.accent)),
                                 const SizedBox(width: 6),
                                 Icon(Icons.keyboard_arrow_down, size: 20, color: c.accent),
                               ]),
                             ),
                           ),
                         ]),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 4),
                         for (final e in rest) DayRow(event: e, today: today, onTap: () => openDetail(context, store, e)),
                       ],
                     ],
@@ -170,8 +170,8 @@ class DayRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 84),
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          constraints: const BoxConstraints(minHeight: 76),
+          padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -187,9 +187,9 @@ class DayRow extends StatelessWidget {
                   Text(displayTitle(event),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: display(21, FontWeight.w400, height: 28, color: c.ink)),
+                      style: display(19, FontWeight.w400, height: 26, color: c.ink)),
                   const SizedBox(height: 4),
-                  Text(rowDate(event, s, today), style: sys(15, FontWeight.w400, height: 20, color: c.muted)),
+                  Text(rowDate(event, s, today), style: sys(14, FontWeight.w400, height: 20, color: c.muted)),
                 ]),
               ),
               const SizedBox(width: 12),
@@ -197,8 +197,8 @@ class DayRow extends StatelessWidget {
                 if (s.isToday)
                   Text(tr(zh: '今天', en: 'Today'), style: display(24, FontWeight.w400, height: 34, color: c.accent))
                 else
-                  Text('${s.absDays}', style: mono(30, height: 34, color: c.ink)),
-                if (!s.isToday) Text(countWord(s), style: sys(13, FontWeight.w400, color: c.muted)),
+                  Text('${s.absDays}', style: mono(28, height: 32, color: c.ink)),
+                if (!s.isToday) Text(countWord(s), style: sys(12, FontWeight.w400, color: c.muted)),
               ]),
             ],
           ),

@@ -138,6 +138,7 @@ class _ProCard extends StatelessWidget {
             offset: const Offset(-6, 0),
             child: DsLink(
               label: tr(zh: '了解 Pro', en: 'Explore Pro'),
+              trailingIcon: Icons.chevron_right,
               onPressed: () => showPaywall(context, store),
             ),
           ),

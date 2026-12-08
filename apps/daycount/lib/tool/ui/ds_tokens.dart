@@ -82,8 +82,21 @@ TextStyle sys(double size, FontWeight weight, {double? height, Color? color, boo
       height: height == null ? null : height / size,
       fontWeight: weight,
       fontFeatures: tabular ? kTabular : null,
+      letterSpacing: sfTracking(size),
       color: color,
     );
+
+/// Apple's SF Pro Text tracking table (points). UIKit applies it to the
+/// system font on its own; Flutter's text engine does not, so without it
+/// body text sets visibly looser than the design.
+double sfTracking(double size) {
+  if (size >= 20) return 0;
+  const table = {
+    10: .12, 11: .07, 12: 0.0, 13: -.08, 14: -.15, 15: -.24,
+    16: -.31, 17: -.43, 18: -.44, 19: -.45,
+  };
+  return table[size.round()] ?? 0;
+}
 
 /// Monospaced, tabular day numerals (SF Mono's stand-in Menlo on iOS,
 /// the platform monospace elsewhere) — the list and widget counts.
@@ -95,6 +108,14 @@ TextStyle mono(double size, {FontWeight weight = FontWeight.w400, double? height
       fontWeight: weight,
       fontFeatures: kTabular,
       color: color,
+    );
+
+/// Emoji are user content: always the colour emoji face, never the text
+/// glyph a Latin font may carry (✈ renders monochrome otherwise).
+TextStyle emojiStyle(double size) => TextStyle(
+      fontSize: size,
+      fontFamily: 'Apple Color Emoji',
+      fontFamilyFallback: const ['Noto Color Emoji'],
     );
 
 /// Type scale from tokens.md.

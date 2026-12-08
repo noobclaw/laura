@@ -83,10 +83,10 @@ class DetailScreen extends StatelessWidget {
         final s = statusOf(e, today);
         final title = displayTitle(e);
         Widget infoRow(String label, Widget trailing) => Container(
-              constraints: const BoxConstraints(minHeight: 62),
+              constraints: const BoxConstraints(minHeight: 56),
               decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
               child: Row(children: [
-                Expanded(child: Text(label, style: sys(18, FontWeight.w600, color: c.ink))),
+                Expanded(child: Text(label, style: sys(16, FontWeight.w600, color: c.ink))),
                 trailing,
               ]),
             );
@@ -107,20 +107,20 @@ class DetailScreen extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
                   children: [
-                    Text(moodLine(s), style: sys(16, FontWeight.w400, color: c.muted)),
-                    const SizedBox(height: 22),
+                    Text(moodLine(s), style: sys(14, FontWeight.w400, color: c.muted)),
+                    const SizedBox(height: 16),
                     Semantics(
                       label: '${countPhrase(e, s)}, ${fullDate(s.target)}',
                       excludeSemantics: true,
                       child: Container(
                         margin: const EdgeInsets.only(bottom: 8),
                         decoration: paperSheet(c),
-                        padding: const EdgeInsets.fromLTRB(24, 30, 24, 34),
+                        padding: const EdgeInsets.fromLTRB(24, 24, 24, 26),
                         child: Column(children: [
                           Text(fullDate(s.target),
-                              textAlign: TextAlign.center, style: sys(16, FontWeight.w400, color: c.accent)),
-                          const SizedBox(height: 22),
-                          FittedBox(fit: BoxFit.scaleDown, child: BigCount(status: s, size: 150)),
+                              textAlign: TextAlign.center, style: sys(14, FontWeight.w400, color: c.accent)),
+                          const SizedBox(height: 12),
+                          FittedBox(fit: BoxFit.scaleDown, child: BigCount(status: s, size: 136)),
                           const SizedBox(height: 10),
                           Text(
                             s.isToday
@@ -129,32 +129,32 @@ class DetailScreen extends StatelessWidget {
                             textAlign: TextAlign.center,
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
-                            style: display(28, FontWeight.w400, height: 36, color: c.ink),
+                            style: display(23, FontWeight.w400, height: 30, color: c.ink),
                           ),
                         ]),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 12),
                     infoRow(
                       e.pinned ? tr(zh: '已置顶到首页和小组件', en: 'Pinned to home & widget') : tr(zh: '未置顶', en: 'Not pinned'),
-                      Icon(e.pinned ? Icons.push_pin : Icons.push_pin_outlined, color: c.ink, size: 22),
+                      Icon(Icons.push_pin_outlined, color: e.pinned ? c.ink : c.muted, size: 22),
                     ),
                     infoRow(
                       tr(zh: '每年重复', en: 'Repeats yearly'),
                       Text(e.yearlyRepeat ? tr(zh: '开', en: 'On') : tr(zh: '关', en: 'Off'),
-                          style: sys(18, FontWeight.w400, color: c.ink)),
+                          style: sys(16, FontWeight.w400, color: c.ink)),
                     ),
                     if (e.note.isNotEmpty)
                       Container(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(tr(zh: '备注', en: 'Note'), style: sys(18, FontWeight.w600, color: c.ink)),
+                          Text(tr(zh: '备注', en: 'Note'), style: sys(16, FontWeight.w600, color: c.ink)),
                           const SizedBox(height: 4),
-                          Text(e.note, style: sys(16, FontWeight.w400, height: 22, color: c.muted)),
+                          Text(e.note, style: sys(14, FontWeight.w400, height: 20, color: c.muted)),
                         ]),
                       ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
                     Row(children: [
                       Expanded(
                         child: DsButton(
@@ -175,7 +175,7 @@ class DetailScreen extends StatelessWidget {
                         ),
                       ),
                     ]),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 6),
                     Align(
                       alignment: Alignment.centerLeft,
                       child: DsLink(

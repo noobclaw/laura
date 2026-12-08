@@ -94,10 +94,11 @@ class _DsButtonState extends State<DsButton> {
 
 /// Text-only action (accent), at least 44 pt tall.
 class DsLink extends StatelessWidget {
-  const DsLink({super.key, required this.label, this.icon, this.onPressed, this.color});
+  const DsLink({super.key, required this.label, this.icon, this.onPressed, this.color, this.trailingIcon});
 
   final String label;
   final IconData? icon;
+  final IconData? trailingIcon;
   final VoidCallback? onPressed;
   final Color? color;
 
@@ -116,7 +117,8 @@ class DsLink extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[Icon(icon, size: 17, color: fg), const SizedBox(width: 6)],
-              Text(label, style: sys(14, FontWeight.w600, color: fg)),
+              Text(label, style: sys(15, FontWeight.w600, color: fg)),
+              if (trailingIcon != null) ...[const SizedBox(width: 4), Icon(trailingIcon, size: 18, color: fg)],
             ],
           ),
         ),
@@ -125,10 +127,11 @@ class DsLink extends StatelessWidget {
   }
 }
 
-/// Labelled input: label inside the field, min height 64, radius 10.
-/// Idle = line border, focus = 2 pt accent, error = dashed-looking danger
-/// border plus the repair text underneath (never colour alone).
-class DsField extends StatelessWidget {
+/// Labelled input: the label sits inside the box above the text (never on
+/// the border), min height 64. Idle = line border, focus = 2 pt accent,
+/// error = 2 pt danger border plus the repair text underneath (never colour
+/// alone).
+class DsField extends StatefulWidget {
   const DsField({
     super.key,
     required this.label,
@@ -155,38 +158,79 @@ class DsField extends StatelessWidget {
   final TextInputAction? textInputAction;
 
   @override
+  State<DsField> createState() => _DsFieldState();
+}
+
+class _DsFieldState extends State<DsField> {
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = DsColors.of(context);
-    OutlineInputBorder b(Color col, double w) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(DsRadius.control),
-          borderSide: BorderSide(color: col, width: w),
-        );
-    return TextField(
-      controller: controller,
-      autofocus: autofocus,
-      maxLines: maxLines,
-      minLines: minLines,
-      keyboardType: keyboardType,
-      textInputAction: textInputAction,
-      onSubmitted: onSubmitted,
-      textCapitalization: TextCapitalization.sentences,
-      style: big ? display(22, FontWeight.w600, color: c.ink) : DsText.body(c).copyWith(fontSize: 17),
-      cursorColor: c.accent,
-      decoration: InputDecoration(
-        labelText: label,
-        floatingLabelBehavior: FloatingLabelBehavior.always,
-        labelStyle: DsText.small(c, w: FontWeight.w600),
-        floatingLabelStyle: DsText.small(c, w: FontWeight.w600),
-        filled: true,
-        fillColor: c.paper,
-        contentPadding: const EdgeInsets.fromLTRB(16, 22, 16, 16),
-        enabledBorder: b(error != null ? c.danger : c.line, error != null ? 2 : 1),
-        focusedBorder: b(error != null ? c.danger : c.accent, 2),
-        errorText: error,
-        errorStyle: sys(13, FontWeight.w500, color: c.danger),
-        errorBorder: b(c.danger, 2),
-        focusedErrorBorder: b(c.danger, 2),
-      ),
+    final err = widget.error != null;
+    final focused = _focus.hasFocus;
+    final borderColor = err ? c.danger : (focused ? c.accent : c.line);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GestureDetector(
+          onTap: _focus.requestFocus,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            constraints: const BoxConstraints(minHeight: 64),
+            padding: EdgeInsets.fromLTRB(err || focused ? 15 : 16, err || focused ? 9 : 10,
+                err || focused ? 15 : 16, err || focused ? 9 : 10),
+            decoration: BoxDecoration(
+              color: c.paper,
+              borderRadius: BorderRadius.circular(DsRadius.control),
+              border: Border.all(color: borderColor, width: err || focused ? 2 : 1),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(widget.label, style: DsText.small(c, w: FontWeight.w500).copyWith(color: err ? c.danger : c.muted)),
+                const SizedBox(height: 2),
+                TextField(
+                  controller: widget.controller,
+                  focusNode: _focus,
+                  autofocus: widget.autofocus,
+                  maxLines: widget.maxLines,
+                  minLines: widget.minLines,
+                  keyboardType: widget.keyboardType,
+                  textInputAction: widget.textInputAction,
+                  onSubmitted: widget.onSubmitted,
+                  textCapitalization: TextCapitalization.sentences,
+                  style: widget.big ? display(22, FontWeight.w600, color: c.ink) : sys(17, FontWeight.w400, height: 24, color: c.ink),
+                  cursorColor: c.accent,
+                  decoration: const InputDecoration.collapsed(hintText: null),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (err) ...[
+          const SizedBox(height: 6),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(Icons.error_outline, size: 16, color: c.danger),
+            const SizedBox(width: 6),
+            Expanded(child: Text(widget.error!, style: sys(13, FontWeight.w500, color: c.danger))),
+          ]),
+        ],
+      ],
     );
   }
 }

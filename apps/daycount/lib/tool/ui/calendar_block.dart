@@ -81,7 +81,7 @@ class BigCount extends StatelessWidget {
     return Text(
       '${status.absDays}',
       maxLines: 1,
-      style: sys(size, FontWeight.w400, height: size * 1.12, color: col, tabular: true)
+      style: sys(size, FontWeight.w400, height: size * 1.04, color: col, tabular: true)
           .copyWith(letterSpacing: -size * .03),
     );
   }
@@ -109,7 +109,7 @@ class CalendarBlock extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.only(bottom: 8),
           decoration: paperSheet(c),
-          padding: const EdgeInsets.fromLTRB(30, 20, 30, 34),
+          padding: const EdgeInsets.fromLTRB(28, 16, 28, 26),
           child: Column(
             children: [
               SizedBox(
@@ -119,29 +119,29 @@ class CalendarBlock extends StatelessWidget {
                     child: Text(blockDate(s.target, today),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: sys(16, FontWeight.w400, color: c.muted)),
+                        style: sys(14, FontWeight.w400, color: c.muted)),
                   ),
                   if (event.pinned) ...[
-                    Icon(Icons.push_pin_outlined, size: 17, color: c.accent),
+                    Icon(Icons.push_pin_outlined, size: 16, color: c.accent),
                     const SizedBox(width: 8),
-                    Text(tr(zh: '已置顶', en: 'Pinned'), style: sys(16, FontWeight.w500, color: c.accent)),
+                    Text(tr(zh: '已置顶', en: 'Pinned'), style: sys(14, FontWeight.w500, color: c.accent)),
                   ],
                 ]),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               DashedRule(color: c.line),
-              const SizedBox(height: 26),
+              const SizedBox(height: 18),
               FittedBox(fit: BoxFit.scaleDown, child: BigCount(status: s)),
               if (!s.isToday) ...[
                 const SizedBox(height: 4),
-                Text(countWord(s), style: sys(16, FontWeight.w400, color: c.muted)),
+                Text(countWord(s), style: sys(14, FontWeight.w400, color: c.muted)),
               ],
               const SizedBox(height: 4),
               Text(displayTitle(event),
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: display(34, FontWeight.w400, height: 42, color: c.ink)),
+                  style: display(28, FontWeight.w400, height: 36, color: c.ink)),
             ],
           ),
         ),
