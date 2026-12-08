@@ -54,7 +54,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(MaterialApp(theme: buildAppTheme(Brightness.light), home: const PaywallScreen()));
     await tester.pump();
-    expect(find.text('Unlock Pro'), findsOneWidget);
+    expect(find.text('Unlock Pro', skipOffstage: false), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
