@@ -311,7 +311,7 @@ class DsTopBar extends StatelessWidget implements PreferredSizeWidget {
         child: Row(
           children: [
             const SizedBox(width: 6),
-            if (!close) back else const SizedBox(width: 48),
+            SizedBox(width: 64, child: Align(alignment: Alignment.centerLeft, child: close ? null : back)),
             Expanded(
               child: Text(title ?? '',
                   textAlign: TextAlign.center,
@@ -319,7 +319,7 @@ class DsTopBar extends StatelessWidget implements PreferredSizeWidget {
                   overflow: TextOverflow.ellipsis,
                   style: sys(17, FontWeight.w600, color: c.ink)),
             ),
-            SizedBox(width: 48, child: close ? back : trailing),
+            SizedBox(width: 64, child: Align(alignment: Alignment.centerRight, child: close ? back : trailing)),
             const SizedBox(width: 6),
           ],
         ),
