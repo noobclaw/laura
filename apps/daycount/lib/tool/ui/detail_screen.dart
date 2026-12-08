@@ -54,19 +54,33 @@ class DetailScreen extends StatelessWidget {
     if (ok != true || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     final index = store.events.indexOf(e);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     Navigator.of(context).pop();
+    // Delete once the page has slid away; deleting first rebuilt it as an
+    // empty page for the length of the pop animation.
+    await Future<void>.delayed(const Duration(milliseconds: 320));
     store.delete(e);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF514A43) : const Color(0xFF322E2B),
+        backgroundColor: dark ? const Color(0xFF514A43) : const Color(0xFF322E2B),
         content: Text(tr(zh: '已删除「$title」', en: 'Deleted “$title”'),
             style: sys(14, FontWeight.w500, color: Colors.white)),
         action: SnackBarAction(
           label: tr(zh: '撤销', en: 'Undo'),
           textColor: c.soft,
-          onPressed: () => store.restore(e, index),
+          onPressed: () {
+            if (!store.restore(e, index)) {
+              messenger.showSnackBar(SnackBar(
+                behavior: SnackBarBehavior.floating,
+                content: Text(tr(
+                  zh: '免费版最多 ${EventStore.freeLimit} 个日子,已经满了,没能撤销。',
+                  en: 'The free plan holds ${EventStore.freeLimit} days and is full, so this could not be undone.',
+                )),
+              ));
+            }
+          },
         ),
       ));
   }
