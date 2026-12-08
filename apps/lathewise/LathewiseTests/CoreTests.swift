@@ -453,8 +453,15 @@ final class CoreTests: XCTestCase {
         var w = WormInput(module: 2, starts: 1, pitchDiameter: 22.4)
         let plain = try WormCalc.program(w, dialect: .gsk)
         XCTAssertTrue(plain.contains { $0.hasPrefix("G92 X\(NC.f(22.4 + 4 - 4.4))") }, "last pass reaches the root Ø")
-        let shift = (try WormCalc.solve(w).rootSpace - w.toolTip) / 2
+        let r = try WormCalc.solve(w)
+        let shift = (r.rootSpace - w.toolTip) / 2
         XCTAssertTrue(plain.contains("G00 Z\(NC.f(6 + shift))"), "last pass shifted onto both flanks")
+        XCTAssertTrue(plain.contains("G00 Z\(NC.f(6 + r.lead - shift))"), "the other flank starts one lead further out")
+        // Audit M2: every start point is at or beyond the lead-in, every G92 ends at the thread end.
+        for l in plain where l.hasPrefix("G00 Z") { XCTAssertGreaterThanOrEqual(Double(l.dropFirst(5))!, 6 - 1e-9, l) }
+        for l in plain where l.hasPrefix("G92") { XCTAssertTrue(l.contains("Z-43."), l) }
+        var two = w; two.starts = 2
+        for l in try WormCalc.program(two, dialect: .gsk) where l.hasPrefix("G92") { XCTAssertTrue(l.contains("Z-43."), "multi-start ends at the same Z: \(l)") }
         let macro = try WormCalc.program(w, dialect: .fanuc)
         XCTAssertTrue(macro.contains { $0.contains("TAN[20.]") } && macro.contains("END1"))
         w.toolTip = 2
@@ -481,6 +488,13 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(r.blankLow, 30 - 0.48, accuracy: 1e-9)
         XCTAssertEqual(r.blankHigh, 30 - 0.24, accuracy: 1e-9)
         XCTAssertEqual(r.suggestedTeeth, 99)
+        // Audit M2: the suggestion always lies inside the range shown.
+        for d in stride(from: 5.0, through: 80, by: 0.035) {
+            for m in KnurlCalc.modules {
+                let q = try XCTUnwrap(KnurlCalc.solve(KnurlInput(module: m, diameter: d)))
+                XCTAssertGreaterThanOrEqual(q.suggestedBlank, q.blankLow - 1e-9); XCTAssertLessThanOrEqual(q.suggestedBlank, q.blankHigh + 1e-9)
+            }
+        }
         XCTAssertEqual(r.suggestedBlank, 29.7, accuracy: 1e-9)
         XCTAssertGreaterThanOrEqual(r.suggestedBlank, r.blankLow); XCTAssertLessThanOrEqual(r.suggestedBlank, r.blankHigh)
     }
@@ -491,7 +505,8 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(OilGrooveCalc.passes(o).last!, 1, accuracy: 1e-9)
         let lines = try OilGrooveCalc.program(o, dialect: .fanuc)
         let i = try XCTUnwrap(lines.firstIndex(of: "G32 Z-40. F60."))
-        XCTAssertEqual(lines[i + 1], "G32 Z3. F60.", "back out at the same lead")
+        XCTAssertEqual(lines[i + 1], "G32 Z10. F60.", "back out at the same lead to the lead-in point")
+        XCTAssertThrowsError(try OilGrooveCalc.program(OilGrooveInput(passDepth: 0.000001), dialect: .fanuc))
         XCTAssertTrue(lines.contains("G00 X42."))
     }
 
@@ -504,6 +519,7 @@ final class CoreTests: XCTestCase {
         for i in 1..<steps.count - 1 { XCTAssertLessThanOrEqual(steps[i], steps[i - 1] + 1e-9) }
         XCTAssertTrue(try DrillCalc.g74(d, dialect: .fanuc).contains("G74 Z\(NC.f(r.zEnd)) Q5000 F0.08"))
         XCTAssertTrue(try DrillCalc.deep(d, dialect: .gsk).filter { $0.hasPrefix("G01 Z") }.count == r.pecks.count)
+        XCTAssertThrowsError(try DrillCalc.solve(DrillInput(diameter: 1, depth: 300, peck: 0.05, minPeck: 0.05)), "too many pecks is an error, never a short hole")
     }
 
     /// ISO 286-2 values (also checked for 207 values by data/iso286_gen.py).
@@ -539,6 +555,13 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(out.contains("G71 P10 Q20 U0.4"), out)
         XCTAssertTrue(out.contains("N10 G00 X10.") && out.contains("N20 X20.") && out.contains("G70 P10 Q20"), out)
         XCTAssertTrue(ProgramEdit.renumber(text, everyBlock: true).contains("N30 G01 Z-5."))
+        // Unspaced blocks (audit M2)
+        let tight = "G71P5Q7U0.4W0.1F0.2\nN5G00X10.\nN7X20.\nG70P5Q7\nM30"
+        let t2 = ProgramEdit.renumber(tight)
+        XCTAssertTrue(t2.contains("G71 P10 Q20 U0.4 W0.1 F0.2") && t2.contains("G70 P10 Q20") && t2.contains("N10 G00X10."), t2)
+        XCTAssertTrue(ProgramEdit.check("G71P5Q7U0.4W0.1F0.2\nG01X20Z-5.\nM30").map(\.kind).contains(.missingTarget))
+        XCTAssertTrue(ProgramEdit.check("G01X20Z-5.\nM30").map(\.kind).contains(.noDecimal))
+        XCTAssertTrue(ProgramEdit.renumber("N5 #1=1\nN6 GOTO 5\nM30").contains("GOTO 10"))
     }
 
     func test_TC_ED_02_checkFindsProblems() {
@@ -562,6 +585,11 @@ final class CoreTests: XCTestCase {
         all.append(try OilGrooveCalc.program(OilGrooveInput(), dialect: .fanuc))
         all.append(try DrillCalc.g74(DrillInput(), dialect: .fanuc))
         all.append(KnurlCalc.program(KnurlInput(), blank: 29.7, dialect: .fanuc))
+        all.append(try WormCalc.program(WormInput(), dialect: .fanuc))
+        all.append(try DrillCalc.deep(DrillInput(), dialect: .fanuc))
+        all.append(try DrillCalc.deep(DrillInput(), dialect: .gsk))
+        all.append(CurveProgram.build(CurveInput(), dialect: .fanuc))
+        all.append(CurveProgram.build(CurveInput(), dialect: .gsk))
         for lines in all {
             let issues = ProgramEdit.check(lines.joined(separator: "\n"))
             XCTAssertTrue(issues.isEmpty, "\(lines.prefix(3)) → \(issues)")

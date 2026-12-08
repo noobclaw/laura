@@ -8,7 +8,7 @@ struct FitInput: Codable, Equatable {
     var shaft = "g6"
 }
 
-struct Limits: Equatable {
+struct FitLimits: Equatable {
     var upper: Double   // µm
     var lower: Double
     var max: Double     // mm
@@ -17,8 +17,8 @@ struct Limits: Equatable {
 
 struct FitResult: Equatable {
     enum Kind: Equatable { case clearance, transition, interference }
-    var hole: Limits
-    var shaft: Limits
+    var hole: FitLimits
+    var shaft: FitLimits
     var maxClearance: Double    // mm, hole max − shaft min (negative = interference)
     var minClearance: Double    // hole min − shaft max
     var kind: Kind
@@ -51,9 +51,9 @@ enum Fits {
         return row[k]
     }
 
-    static func limits(_ cls: String, size: Double) -> Limits? {
+    static func limits(_ cls: String, size: Double) -> FitLimits? {
         guard let d = deviations(cls, size: size) else { return nil }
-        return Limits(upper: d.upper, lower: d.lower, max: size + d.upper / 1000, min: size + d.lower / 1000)
+        return FitLimits(upper: d.upper, lower: d.lower, max: size + d.upper / 1000, min: size + d.lower / 1000)
     }
 
     static func fit(_ f: FitInput) -> FitResult? {

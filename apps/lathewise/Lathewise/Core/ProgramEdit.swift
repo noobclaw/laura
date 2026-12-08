@@ -26,6 +26,37 @@ enum ProgramEdit {
         return out
     }
 
+    /// Comment parts "( … )" of a block, in order.
+    static func comments(_ line: String) -> String {
+        var out = "", depth = 0
+        for c in line {
+            if c == "(" { depth += 1 }
+            if depth > 0 { out.append(c) }
+            if c == ")" { depth = max(depth - 1, 0) }
+        }
+        return out
+    }
+
+    /// Address words of a plain block, with or without spaces: "G71P5Q7" → ["G71", "P5", "Q7"].
+    /// Macro blocks (#, [ or keywords) are split on spaces only.
+    static func words(_ code: String) -> [String] {
+        let u = code.uppercased()
+        if u.contains("#") || u.contains("[") || u.contains("GOTO") || u.contains("WHILE") || u.contains("IF") {
+            return u.split(separator: " ").map(String.init)
+        }
+        var out: [String] = [], cur = ""
+        for c in u where c != " " && c != "\t" {
+            if c.isLetter {
+                if !cur.isEmpty { out.append(cur) }
+                cur = String(c)
+            } else {
+                cur.append(c)
+            }
+        }
+        if !cur.isEmpty { out.append(cur) }
+        return out
+    }
+
     private static func nNumber(_ line: String) -> Int? {
         let t = line.trimmingCharacters(in: .whitespaces)
         guard t.first == "N" || t.first == "n" else { return nil }
@@ -52,16 +83,29 @@ enum ProgramEdit {
                 next += step
             }
         }
-        // Rewrite P/Q targets of the multiple repetitive cycles.
+        // Rewrite P/Q targets of the multiple repetitive cycles (spaced or not) and GOTO targets of macros.
         for (i, l) in lines.enumerated() {
-            let c = code(l).uppercased()
-            guard ["G70", "G71", "G72", "G73"].contains(where: { c.contains($0) }), c.contains("P"), c.contains("Q") else { continue }
-            var words = l.components(separatedBy: " ")
-            for (j, w) in words.enumerated() {
-                guard let head = w.first, head == "P" || head == "Q", let n = Int(w.dropFirst()), let m = map[n] else { continue }
-                words[j] = "\(head)\(m)"
+            let c = code(l)
+            let ws = words(c)
+            if ws.contains(where: { ["G70", "G71", "G72", "G73"].contains($0) }), ws.contains(where: { $0.hasPrefix("P") }) {
+                let mapped = ws.map { w -> String in
+                    guard let head = w.first, head == "P" || head == "Q", let n = Int(w.dropFirst()), let m = map[n] else { return w }
+                    return "\(head)\(m)"
+                }
+                let com = comments(l)
+                lines[i] = mapped.joined(separator: " ") + (com.isEmpty ? "" : " " + com)
+            } else if c.uppercased().contains("GOTO") {
+                var parts = l.components(separatedBy: "GOTO")
+                for k in 1..<parts.count {
+                    let rest = parts[k]
+                    let digits = rest.drop { $0 == " " }.prefix { $0.isNumber }
+                    if let n = Int(digits), let m = map[n] {
+                        let lead = rest.prefix { $0 == " " }
+                        parts[k] = String(lead) + "\(m)" + String(rest.drop { $0 == " " }.dropFirst(digits.count))
+                    }
+                }
+                lines[i] = parts.joined(separator: "GOTO")
             }
-            lines[i] = words.joined(separator: " ")
         }
         return lines.joined(separator: "\n")
     }
@@ -85,6 +129,7 @@ enum ProgramEdit {
                 issues.append(Issue(line: no, kind: .lowercase, detail: l))
             }
             let upper = c.uppercased()
+            let ws = words(c)
             if let bad = upper.first(where: { !allowed.contains($0) }) {
                 issues.append(Issue(line: no, kind: .unknownLetter, detail: String(bad)))
             }
@@ -92,20 +137,20 @@ enum ProgramEdit {
                 if let first = seenN[n] { issues.append(Issue(line: no, kind: .duplicateN, detail: "N\(n) / \(first)")) } else { seenN[n] = no }
             }
             // P/Q of G70–G73 must exist as N numbers.
-            if ["G70", "G71", "G72", "G73"].contains(where: { upper.contains($0) }), upper.contains(" P"), upper.contains(" Q") {
-                for w in upper.split(separator: " ") where (w.first == "P" || w.first == "Q") {
+            if ws.contains(where: { ["G70", "G71", "G72", "G73"].contains($0) }), ws.contains(where: { $0.hasPrefix("P") }) {
+                for w in ws where (w.first == "P" || w.first == "Q") {
                     if let n = Int(w.dropFirst()), !allN.contains(n) {
                         issues.append(Issue(line: no, kind: .missingTarget, detail: String(w)))
                     }
                 }
             }
             // Coordinates without a decimal point read as µm on many controls (X20 = 0.020 mm).
-            let isCycleCount = ["G74", "G75", "G76"].contains(where: { upper.contains($0) })
+            let isCycleCount = ws.contains(where: { ["G74", "G75", "G76"].contains($0) })
             if !upper.contains("#"), !upper.contains("[") {
-                for w in upper.split(separator: " ") {
+                for w in ws {
                     guard let h = w.first, "XZUWIKR".contains(h) else { continue }
                     if isCycleCount && h == "R" { continue }
-                    if upper.contains("G73") && h == "R" { continue }         // G73 R = number of passes
+                    if ws.contains("G73") && h == "R" { continue }         // G73 R = number of passes
                     let v = w.dropFirst()
                     if !v.isEmpty, !v.contains("."), Int(v) != nil, Int(v) != 0 {
                         issues.append(Issue(line: no, kind: .noDecimal, detail: String(w)))
@@ -113,8 +158,10 @@ enum ProgramEdit {
                 }
             }
         }
+        // Only whole programs (with % or an O number) need an end; snippets such as a macro block do not.
+        let isProgram = lines.contains { let t = $0.trimmingCharacters(in: .whitespaces); return t.hasPrefix("%") || t.hasPrefix("O") }
         let tail = lines.map { code($0).uppercased() }.joined(separator: " ")
-        if !(tail.contains("M30") || tail.contains("M02") || tail.contains("M99")) {
+        if isProgram && !(tail.contains("M30") || tail.contains("M02") || tail.contains("M99")) {
             issues.append(Issue(line: lines.count, kind: .noEnd, detail: ""))
         }
         return issues

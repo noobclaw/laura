@@ -17,8 +17,7 @@ struct WormInput: Codable, Equatable {
     var leadIn = 6.0
     var runOut = 3.0
     var toolTip = 1.2           // tip width of the 40° tool, must not exceed the root space width
-    var firstMax = 0.3          // first pass (radius) for the decreasing plan
-    var macroStep = 0.15        // constant radial step for the macro version
+    var macroStep = 0.15        // radial step per pass (both versions)
     var flankAllowance = 0.05   // left on each flank until the last pass
 }
 
@@ -58,12 +57,13 @@ enum WormCalc {
     }
 
     /// Left-right (staggered) cutting with G92: each pass is cut in the middle, then shifted along Z both ways so
-    /// the narrow tool reaches both flanks. Shifting the start point shifts the helix.
+    /// the narrow tool reaches both flanks. Shifting the start point shifts the helix; the "−s" pass starts one lead
+    /// further out (same helix) so no start point ever moves toward the part. Constant radial step per pass.
     static func program(_ w: WormInput, dialect: Dialect, tool: Int = 3, spindle: Double = 100,
                         retreatX: Double = 100, retreatZ: Double = 100) throws -> [String] {
         let r = try solve(w)
         guard w.toolTip > 0, w.toolTip <= r.rootSpace + 1e-9 else { throw Failure.toolTooWide }
-        guard w.length > 0, w.firstMax > 0, w.macroStep > 0 else { throw Failure.invalid }
+        guard w.length > 0, w.macroStep >= 0.02, w.leadIn >= 0, w.runOut >= 0, r.depth / w.macroStep <= 400 else { throw Failure.invalid }
         let z0 = w.startZ + w.leadIn, z1 = w.startZ - w.length - w.runOut
         let clear = r.tipDiameter + 4
         var lines = NC.header(dialect, title: "WORM M\(NC.plain(w.module))")
@@ -83,16 +83,17 @@ enum WormCalc {
                 lines.append("G00 X\(NC.f(clear)) Z\(NC.f(zs))")
                 lines.append("G92 X[\(NC.f(r.tipDiameter))-2*#1] Z\(NC.f(z1)) F\(NC.f(r.lead, 4))")
                 lines.append("G00 Z[\(NC.f(zs))+#3]")
-                lines.append("G92 X[\(NC.f(r.tipDiameter))-2*#1] Z[\(NC.f(z1))+#3] F\(NC.f(r.lead, 4))")
-                lines.append("G00 Z[\(NC.f(zs))-#3]")
-                lines.append("G92 X[\(NC.f(r.tipDiameter))-2*#1] Z[\(NC.f(z1))-#3] F\(NC.f(r.lead, 4))")
+                lines.append("G92 X[\(NC.f(r.tipDiameter))-2*#1] Z\(NC.f(z1)) F\(NC.f(r.lead, 4))")
+                lines.append("G00 Z[\(NC.f(zs + r.lead))-#3]")      // one lead further out: same helix, never inside the part
+                lines.append("G92 X[\(NC.f(r.tipDiameter))-2*#1] Z\(NC.f(z1)) F\(NC.f(r.lead, 4))")
                 lines.append("END1")
             }
         } else {
-            let plan = Infeed.plan(depth: r.depth, pitch: r.axialPitch, firstMax: w.firstMax, minPass: 0.02)
+            let n = Int((r.depth / w.macroStep).rounded(.up))
+            let plan = (1...n).map { min(Double($0) * w.macroStep, r.depth) }
             for k in 0..<w.starts {
                 let zs = z0 + Double(k) * r.axialPitch
-                let ze = z1 + Double(k) * r.axialPitch
+                let ze = z1
                 for (i, t) in plan.enumerated() {
                     let last = i == plan.count - 1
                     let room = (space(r, alpha: w.pressureAngle, depth: t) - w.toolTip) / 2
@@ -101,10 +102,11 @@ enum WormCalc {
                     lines.append("G00 X\(NC.f(clear)) Z\(NC.f(zs))")
                     lines.append("G92 X\(NC.f(x)) Z\(NC.f(ze)) F\(NC.f(r.lead, 4))")
                     if s > 0.0005 {
+                        // Shifting the start point shifts the helix; the end Z stays where the thread ends.
                         lines.append("G00 Z\(NC.f(zs + s))")
-                        lines.append("G92 X\(NC.f(x)) Z\(NC.f(ze + s)) F\(NC.f(r.lead, 4))")
-                        lines.append("G00 Z\(NC.f(zs - s))")
-                        lines.append("G92 X\(NC.f(x)) Z\(NC.f(ze - s)) F\(NC.f(r.lead, 4))")
+                        lines.append("G92 X\(NC.f(x)) Z\(NC.f(ze)) F\(NC.f(r.lead, 4))")
+                        lines.append("G00 Z\(NC.f(zs + r.lead - s))")
+                        lines.append("G92 X\(NC.f(x)) Z\(NC.f(ze)) F\(NC.f(r.lead, 4))")
                     }
                 }
             }
@@ -187,7 +189,7 @@ struct KnurlResult: Equatable {
     var blankLow: Double, blankHigh: Double      // turn the blank this much smaller first (0.8m … 1.6m on Ø)
     var teeth: Double                            // πD / P for the finished diameter
     var suggestedBlank: Double                   // a blank in the range whose circumference holds a whole number of teeth
-    var suggestedTeeth: Int
+    var suggestedTeeth: Int?                     // nil: no whole number fits the range (then the middle of the range)
 }
 
 enum KnurlCalc {
@@ -207,13 +209,16 @@ enum KnurlCalc {
         guard let h = height(k.module), k.diameter > 2 else { return nil }
         let p = Double.pi * k.module
         let lo = k.diameter - 1.6 * k.module, hi = k.diameter - 0.8 * k.module
-        // whole number of teeth on the blank circumference: D0 = z·m
+        // whole number of teeth on the blank circumference: D0 = z·m, z between ⌈lo/m⌉ and ⌊hi/m⌋
         let mid = (lo + hi) / 2
-        var z = Int((mid / k.module).rounded())
-        if Double(z) * k.module < lo - 1e-9 { z += 1 }
-        if Double(z) * k.module > hi + 1e-9 { z -= 1 }
+        let zLo = Int((lo / k.module - 1e-9).rounded(.up)), zHi = Int((hi / k.module + 1e-9).rounded(.down))
+        if zLo <= zHi {
+            let z = min(max(Int((mid / k.module).rounded()), zLo), zHi)
+            return KnurlResult(pitch: p, height: h, blankLow: lo, blankHigh: hi, teeth: k.diameter / k.module,
+                               suggestedBlank: Double(z) * k.module, suggestedTeeth: z)
+        }
         return KnurlResult(pitch: p, height: h, blankLow: lo, blankHigh: hi, teeth: k.diameter / k.module,
-                           suggestedBlank: Double(z) * k.module, suggestedTeeth: z)
+                           suggestedBlank: mid, suggestedTeeth: nil)
     }
 
     static func program(_ k: KnurlInput, blank: Double, dialect: Dialect, toolNo: Int = 5,
@@ -221,9 +226,14 @@ enum KnurlCalc {
         var lines = NC.header(dialect, title: "KNURL M\(NC.plain(k.module))")
         lines.append(String(format: "T%02d%02d", toolNo, toolNo))
         lines.append("M03 S\(Int(k.spindle.rounded()))")
-        lines.append("(PRESS TO THE ROOT DIAMETER, CHECK THE PATTERN AFTER 2-3 MM)")
-        lines.append("G00 X\(NC.f(blank + 4)) Z\(NC.f(k.startZ + 2))")
-        lines.append("G01 X\(NC.f(k.diameter - 2 * (height(k.module) ?? 0))) F\(NC.f(0.05))")
+        let root = k.diameter - 2 * (height(k.module) ?? 0)
+        let first = min(3, k.length)
+        lines.append("G00 X\(NC.f(blank + 4)) Z\(NC.f(k.startZ - 1))")
+        lines.append("G01 X\(NC.f(root)) F\(NC.f(0.05))")
+        lines.append("G01 Z\(NC.f(k.startZ - first)) F\(NC.f(k.feed))")
+        lines.append("M05")
+        lines.append("M00 (CHECK THE PATTERN, ADJUST X IF NEEDED)")
+        lines.append("M03 S\(Int(k.spindle.rounded()))")
         lines.append("G01 Z\(NC.f(k.startZ - k.length)) F\(NC.f(k.feed))")
         lines.append("G01 Z\(NC.f(k.startZ + 2))")
         lines.append("G00 X\(NC.f(blank + 4))")
@@ -242,24 +252,25 @@ struct OilGrooveInput: Codable, Equatable {
     var lead = 60.0             // helix lead (F of G32)
     var passDepth = 0.2         // radial per pass
     var spindle = 60.0
+    var leadIn = 10.0           // G32 needs room to get up to speed before the bore
 }
 
 enum OilGrooveCalc {
     enum Failure: Error, Equatable { case invalid }
 
     static func passes(_ o: OilGrooveInput) -> [Double] {
-        guard o.depth > 0, o.passDepth > 0 else { return [] }
+        guard o.depth > 0, o.passDepth > 0, o.depth / o.passDepth <= 200 else { return [] }
         let n = Int((o.depth / o.passDepth).rounded(.up))
         return (1...n).map { min(Double($0) * o.passDepth, o.depth) }
     }
 
     static func program(_ o: OilGrooveInput, dialect: Dialect, toolNo: Int = 6,
                         retreatX: Double = 100, retreatZ: Double = 100) throws -> [String] {
-        guard o.boreD > 2, o.length > 0, o.lead > 0, o.spindle > 0 else { throw Failure.invalid }
+        guard o.boreD > 2, o.length > 0, o.lead > 0, o.spindle > 0, o.leadIn >= 1 else { throw Failure.invalid }
         let ps = passes(o)
         guard !ps.isEmpty else { throw Failure.invalid }
         let inside = o.boreD - 2
-        let zs = o.startZ + 3, ze = o.startZ - o.length
+        let zs = o.startZ + o.leadIn, ze = o.startZ - o.length
         var lines = NC.header(dialect, title: "OIL GROOVE")
         lines.append(String(format: "T%02d%02d", toolNo, toolNo))
         lines.append("M03 S\(Int(o.spindle.rounded()))")
@@ -306,10 +317,11 @@ enum DrillCalc {
         let zEnd = -(d.depth + tip)
         var pecks: [Double] = []
         var z = 0.0, p = d.peck
-        while z > zEnd + 1e-9 && pecks.count < 500 {
+        while z > zEnd + 1e-9 {
             z = max(z - p, zEnd)
             pecks.append(z)
             p = max(p * d.shrink, d.minPeck)
+            if pecks.count > 2000 { throw Failure.invalid }      // never show a program that stops short
         }
         return DrillResult(tipLength: tip, zEnd: zEnd, pecks: pecks)
     }

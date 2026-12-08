@@ -13633,6 +13633,70 @@
         }
       }
     },
+    "No whole number of teeth fits this range: the middle of the range is shown. Try the next module.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No whole number of teeth fits this range: the middle of the range is shown. Try the next module."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個範圍內湊不出整數齒，先顯示範圍中間值；可以換相鄰的模數試試。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个范围内凑不出整数齿，先显示范围中间值；可以换相邻的模数试试。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この範囲に整数の歯数が入りません。範囲の中央を表示しています。隣のモジュールも試してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 범위에 정수 이 수가 없습니다. 범위 중간값을 보여 줍니다. 다른 모듈도 시도해 보세요."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine ganze Zähnezahl passt in diesen Bereich: Mitte des Bereichs angezeigt. Nächstes Modul probieren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun nombre entier de dents dans cette plage : milieu affiché. Essayez le module voisin."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún número entero de dientes cabe en este rango: se muestra el centro. Prueba el módulo vecino."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum número inteiro de dentes cabe nesta faixa: mostrado o meio. Tente o módulo vizinho."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun numero intero di denti rientra: è mostrato il centro. Prova il modulo vicino."
+          }
+        }
+      }
+    },
     "Nominal size (mm)": {
       "localizations": {
         "en": {
@@ -29501,6 +29565,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "f mm/giro"
+          }
+        }
+      }
+    },
+    "js/JS are ±IT/2 exactly (for example ±12.5 µm); some printed tables round down to the even µm.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "js/JS are ±IT/2 exactly (for example ±12.5 µm); some printed tables round down to the even µm."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "js/JS 取 ±IT/2 原值（例如 ±12.5 µm）；有些印刷表會向下取到偶數 µm。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "js/JS 取 ±IT/2 原值（例如 ±12.5 µm）；有些印刷表会向下取到偶数 µm。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "js/JS は ±IT/2 そのまま（例 ±12.5 µm）。偶数 µm に切り下げた表もあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "js/JS는 ±IT/2 그대로(예: ±12.5 µm)이며, 짝수 µm로 내림한 표도 있습니다."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "js/JS genau ±IT/2 (z. B. ±12,5 µm); manche Tabellen runden auf gerade µm ab."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "js/JS valent exactement ±IT/2 (ex. ±12,5 µm) ; certaines tables arrondissent au µm pair inférieur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "js/JS son exactamente ±IT/2 (p. ej. ±12,5 µm); algunas tablas redondean al µm par inferior."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "js/JS são exatamente ±IT/2 (ex.: ±12,5 µm); algumas tabelas arredondam para o µm par abaixo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "js/JS valgono esattamente ±IT/2 (es. ±12,5 µm); alcune tabelle arrotondano al µm pari inferiore."
           }
         }
       }

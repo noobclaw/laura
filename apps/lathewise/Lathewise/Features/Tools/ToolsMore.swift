@@ -37,6 +37,11 @@ struct WormView: View {
                         ReqField(title: "Length", value: $model.worm.length, allowNegative: false, id: "worm-len")
                         ReqField(title: "Tool tip width", value: $model.worm.toolTip, allowNegative: false, id: "worm-tool")
                     }
+                    HStack(spacing: 8) {
+                        ReqField(title: "Lead-in δ1", value: $model.worm.leadIn, allowNegative: false, id: "worm-in")
+                        ReqField(title: "Run-out δ2", value: $model.worm.runOut, allowNegative: false, id: "worm-out")
+                        ReqField(title: "Depth per pass", value: $model.worm.macroStep, allowNegative: false, id: "worm-step")
+                    }
                 }
             }
             switch Result(catching: { try WormCalc.solve(w) }) {
@@ -162,8 +167,11 @@ struct KnurlView: View {
                         ValueRow(title: "Pattern depth h", value: model.num(r.height), id: "kn-h")
                         ValueRow(title: "Blank Ø (turn first)", value: model.num(r.blankLow) + " – " + model.num(r.blankHigh), id: "kn-range")
                         ValueRow(title: "Suggested blank Ø", value: model.num(r.suggestedBlank), emphasized: true, id: "kn-blank")
-                        ValueRow(title: "Teeth around", value: "\(r.suggestedTeeth)", id: "kn-z")
+                        ValueRow(title: "Teeth around", value: r.suggestedTeeth.map { "\($0)" } ?? "—", id: "kn-z")
                     }
+                }
+                if r.suggestedTeeth == nil {
+                    Plate { Notice(text: String(localized: "No whole number of teeth fits this range: the middle of the range is shown. Try the next module.", bundle: .l10n)) }
                 }
                 Text("A blank that holds a whole number of teeth stops the pattern from double-tracking. Knurling raises the surface: the blank is turned 0.8m–1.6m under size (shop practice); confirm with a trial.")
                     .font(.caption).foregroundStyle(Theme.sub).frame(maxWidth: .infinity, alignment: .leading)
@@ -198,6 +206,10 @@ struct OilGrooveView: View {
                         ReqField(title: "Groove length", value: $model.oilGroove.length, allowNegative: false, id: "oil-len")
                         ReqField(title: "Lead", value: $model.oilGroove.lead, allowNegative: false, id: "oil-lead")
                         ReqField(title: "Start Z", value: $model.oilGroove.startZ, id: "oil-z")
+                    }
+                    HStack(spacing: 8) {
+                        ReqField(title: "Lead-in δ1", value: $model.oilGroove.leadIn, allowNegative: false, id: "oil-in")
+                        ReqField(title: "S", value: $model.oilGroove.spindle, allowNegative: false, id: "oil-s")
                     }
                     Text("G32 runs in and straight back out at the same lead; on the way back the helix turns the other way, so the two grooves cross in an 8.")
                         .font(.caption).foregroundStyle(Theme.sub)
@@ -337,6 +349,8 @@ struct FitsView: View {
                     }
                 }
                 Text("ISO 286-2 / GB/T 1800.2 limit deviations, sizes up to 500 mm.").font(.caption).foregroundStyle(Theme.sub)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text("js/JS are ±IT/2 exactly (for example ±12.5 µm); some printed tables round down to the even µm.").font(.caption).foregroundStyle(Theme.sub)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 Plate { Notice(text: String(localized: "Sizes from just above 0 up to 500 mm.", bundle: .l10n)) }
