@@ -405,8 +405,13 @@ class _ZoomView extends StatelessWidget {
           child: InteractiveViewer(
             minScale: 1,
             maxScale: 6,
-            // Full-resolution decode: the whole point of this view.
-            child: Image.file(file, fit: BoxFit.contain, filterQuality: FilterQuality.high),
+            // Up to 4096 px on the long side: enough for 6x zoom on a phone
+            // without holding a 24 MP bitmap (~96 MB) in memory.
+            child: Image(
+              image: ResizeImage(FileImage(file), width: 4096, height: 4096, policy: ResizeImagePolicy.fit, allowUpscaling: false),
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+            ),
           ),
         ),
       ),

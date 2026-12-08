@@ -147,18 +147,27 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
       if (!mounted) return;
       _ticker?.cancel();
       setState(() => _setPhase(_Phase.configure));
-      await showDialog<void>(
+      final retry = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
           title: Text(tr(zh: '处理失败', en: 'Processing failed', zht: '處理失敗', ja: '処理に失敗しました', es: 'Falló el procesamiento', pt: 'Falha no processamento', de: 'Verarbeitung fehlgeschlagen', fr: 'Échec du traitement')),
           content: Text(describeUpscaleError(e)),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx),
+                onPressed: () => Navigator.pop(ctx, false),
                 child: Text(tr(zh: '好', en: 'OK', zht: '好', ja: 'OK', es: 'OK', pt: 'OK', de: 'OK', fr: 'OK'))),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(tr(zh: '重试', en: 'Retry', zht: '重試', ja: '再試行', es: 'Reintentar', pt: 'Tentar de novo', de: 'Erneut versuchen', fr: 'Réessayer'))),
           ],
         ),
       );
+      // Nothing was charged against the daily quota; the original is intact.
+      if (retry == true && mounted) {
+        _ticker?.cancel();
+        unawaited(_start());
+        return;
+      }
     } finally {
       _ticker?.cancel();
     }

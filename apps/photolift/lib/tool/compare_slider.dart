@@ -186,6 +186,8 @@ class _CompareSliderState extends State<CompareSlider>
 
 /// 100% loupe: one image pixel per device pixel, original on the left half
 /// and the restored result on the right, centred where the divider is.
+const double kLoupeMaxDecode = 2048;
+
 class _Loupe extends StatelessWidget {
   const _Loupe({required this.before, required this.after, required this.full, required this.u, required this.v, required this.dpr});
   final File before, after;
@@ -198,7 +200,9 @@ class _Loupe extends StatelessWidget {
   Widget build(BuildContext context) {
     final sw = full.width / dpr, sh = full.height / dpr;
     final left = w / 2 - u * sw, top = h / 2 - v * sh;
-    final decodeW = math.min(full.width, 4096).round();
+    // Two full layers at 4096 px held ~100 MB on Home alone; 2048 keeps a
+    // true 100% view for typical results and halves that for the rest.
+    final decodeW = math.min(full.width, kLoupeMaxDecode).round();
     Widget layer(File f) => Positioned(
           left: left,
           top: top,
@@ -231,7 +235,7 @@ class _Loupe extends StatelessWidget {
         Expanded(
           child: Center(
             child: Text(
-              full.width > 4096
+              full.width > kLoupeMaxDecode
                   ? tr(zh: '原图 / 修复', en: 'Original / Restored', zht: '原圖 / 修復', ja: '元 / 復元', es: 'Original / Restaurada', pt: 'Original / Restaurada', de: 'Original / Restauriert', fr: 'Original / Restauré')
                   : tr(zh: '100% · 原图 / 修复', en: '100% · Original / Restored', zht: '100% · 原圖 / 修復', ja: '100% · 元 / 復元', es: '100% · Original / Restaurada', pt: '100% · Original / Restaurada', de: '100% · Original / Restauriert', fr: '100% · Original / Restauré'),
               maxLines: 1,

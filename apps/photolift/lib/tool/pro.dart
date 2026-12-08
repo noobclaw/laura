@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -72,8 +73,16 @@ class PaywallScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 36),
-            ] else
-              const SizedBox(height: 24),
+            ] else ...[
+              // No result of their own yet: a drawn before/after so the page
+              // still shows what the app does (labelled, not a fake photo).
+              const SizedBox(height: 12),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 32),
+                child: _BeforeAfterIllustration(),
+              ),
+              const SizedBox(height: 36),
+            ],
             Text('PixelLift Pro', style: display(30, FontWeight.w600, color: c.ink)),
             const SizedBox(height: 10),
             Text(
@@ -166,4 +175,76 @@ void openTextPage(BuildContext context, String title, String body) {
       ),
     );
   }));
+}
+
+
+class _BeforeAfterIllustration extends StatelessWidget {
+  const _BeforeAfterIllustration();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DsColors.of(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(DsRadius.card),
+      child: AspectRatio(
+        aspectRatio: 2.0,
+        child: Stack(fit: StackFit.expand, children: [
+          const CustomPaint(painter: _BeforeAfterPainter()),
+          Positioned(
+            right: 8,
+            top: 8,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(color: c.paper.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(DsRadius.control)),
+              child: Text(
+                tr(zh: '示意图', en: 'Illustration', zht: '示意圖', ja: 'イメージ', es: 'Ilustración', pt: 'Ilustração', de: 'Illustration', fr: 'Illustration'),
+                style: sys(10, FontWeight.w500, color: c.muted),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Left half: a coarse mosaic (the low-resolution original). Right half: the
+/// same scene smooth. A thin white divider sits between them.
+class _BeforeAfterPainter extends CustomPainter {
+  const _BeforeAfterPainter();
+
+  static Color _scene(double x, double y) {
+    // Warm sky over a darker hill line, like an old print.
+    final hill = 0.62 + 0.10 * math.sin(x * 5.0) * math.cos(x * 2.3);
+    if (y > hill) {
+      return Color.lerp(const Color(0xFF5B4A3E), const Color(0xFF2F2722), (y - hill) / (1 - hill))!;
+    }
+    final sun = math.exp(-((x - 0.68) * (x - 0.68) + (y - 0.35) * (y - 0.35)) / 0.01);
+    final sky = Color.lerp(const Color(0xFFE9C9A1), const Color(0xFF9DB3C2), y / hill)!;
+    return Color.lerp(sky, const Color(0xFFFFF1D6), sun.clamp(0.0, 1.0))!;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final half = size.width / 2;
+    const cell = 12.0;
+    final p = Paint();
+    for (var x = 0.0; x < half; x += cell) {
+      for (var y = 0.0; y < size.height; y += cell) {
+        p.color = _scene((x + cell / 2) / size.width, (y + cell / 2) / size.height);
+        canvas.drawRect(Rect.fromLTWH(x, y, math.min(cell, half - x), cell), p);
+      }
+    }
+    const step = 2.0;
+    for (var x = half; x < size.width; x += step) {
+      for (var y = 0.0; y < size.height; y += step) {
+        p.color = _scene(x / size.width, y / size.height);
+        canvas.drawRect(Rect.fromLTWH(x, y, step, step), p);
+      }
+    }
+    canvas.drawRect(Rect.fromLTWH(half - 0.75, 0, 1.5, size.height), Paint()..color = Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

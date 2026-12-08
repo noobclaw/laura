@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
+
 /// photolift design tokens (design/ui/tokens.md, Codex redesign 2026-12-08).
 /// Print-lab darkroom
 @immutable
@@ -73,9 +75,16 @@ TextStyle display(double size, FontWeight weight, {double? height, Color? color,
       fontVariations: [FontVariation('wght', weight.value.toDouble())],
       fontFeatures: tabular ? kTabular : null,
       color: color,
-      // Chinese falls back to the system face (PingFang / Noto).
-      fontFamilyFallback: const ['PingFang SC', 'Noto Sans CJK SC'],
+      // CJK falls back to the system face, picked for the UI language so
+      // Japanese and Traditional Chinese do not get Simplified glyph shapes.
+      fontFamilyFallback: _cjkFallback(),
     );
+
+List<String> _cjkFallback() => switch (AppLanguage.effectiveCode) {
+      'ja' => const ['Hiragino Sans', 'Noto Sans CJK JP'],
+      'zht' => const ['PingFang TC', 'Noto Sans CJK TC'],
+      _ => const ['PingFang SC', 'Noto Sans CJK SC'],
+    };
 
 TextStyle sys(double size, FontWeight weight, {double? height, Color? color, bool tabular = false}) =>
     TextStyle(
