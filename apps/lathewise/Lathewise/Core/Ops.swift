@@ -37,13 +37,15 @@ enum TaperCalc {
 
     static func solve(_ i: TaperInput) throws -> TaperResult {
         var D = i.bigD, d = i.smallD, L = i.length
-        var C = i.ratio ?? i.angle.map { 2 * tan($0 * .pi / 360) }
+        let fromAngle = i.angle.map { 2 * tan($0 * .pi / 360) }
+        if let r0 = i.ratio, let a0 = fromAngle, abs(r0 - a0) > 1e-4 * max(r0, 1e-3) { throw Failure.inconsistent }
+        var C = i.ratio ?? fromAngle
         let known = [D, d, L, C].compactMap { $0 }.count
         guard known >= 3 else { throw Failure.needThree }
         if let D0 = D, let d0 = d, let L0 = L {
             guard L0 > 0, D0 > d0 else { throw Failure.invalid }
             let c = (D0 - d0) / L0
-            if let C0 = C, abs(C0 - c) > 1e-6 { throw Failure.inconsistent }
+            if let C0 = C, abs(C0 - c) > 1e-4 * max(c, 1e-3) { throw Failure.inconsistent }
             C = c
         } else if let C0 = C, C0 > 0 {
             if D == nil, let d0 = d, let L0 = L { D = d0 + C0 * L0 }
@@ -64,11 +66,19 @@ enum TaperCalc {
         let e = b + dir * i.exit
         let seg = Seg.line(s, e)
         let tip = try NoseComp.tipPath([seg], r: i.noseRadius, isInternal: i.isInternal)
+        // The offset line keeps its slope; its points are taken where it crosses the same Z as the uncompensated
+        // start and end, so the program's Z words do not move (textbook practice: only X changes by ΔX).
+        let tl = tip.first { $0.kind == .line && abs(($0.b - $0.a).z) > 1e-9 } ?? tip[0]
+        func onTip(_ z: Double) -> Vec {
+            let d = tl.b - tl.a
+            guard abs(d.z) > 1e-12 else { return Vec(z, tl.a.x) }
+            return Vec(z, tl.a.x + d.x * (z - tl.a.z) / d.z)
+        }
         let r = i.noseRadius
         let dz = r * (1 - tan(half / 2))
         let dx = 2 * dz * tan(half)
         return TaperResult(bigD: D1, smallD: d1, length: L1, angle: 2 * half * 180 / .pi, halfAngle: half * 180 / .pi,
-                           ratio: C1, oneTo: 1 / C1, start: s, end: e, compStart: tip.first!.a, compEnd: tip.last!.b,
+                           ratio: C1, oneTo: 1 / C1, start: s, end: e, compStart: onTip(s.z), compEnd: onTip(e.z),
                            deltaZ: dz, deltaX: dx)
     }
 }
@@ -83,7 +93,7 @@ struct GrooveInput: Codable, Equatable {
     var zRight = -10.0          // outer/inner: groove's right wall; face: face Z
     var width = 8.0             // outer/inner: groove width; face: depth (Z)
     var tool = 3.0              // insert width
-    var refLeft = true          // tool reference point at the left corner
+    var refLeft = true          // tool reference point at the left corner (face groove: the inner, smaller-Ø corner)
     var peck = 1.0              // Δi
     var stepOver = 0.0          // Δk (0 = 80 % of the tool)
     var feed = 0.08
@@ -115,9 +125,10 @@ enum GrooveProgram {
             lines.append("G75 X\(NC.f(g.bottom))\(zWord) P\(NC.um(g.peck))\(qWord) F\(NC.f(g.feed))")
         case .face:
             guard g.bottom < g.diameter else { throw Failure.invalid }
-            // Face groove: X between the inner and outer diameters, depth = width along −Z. Reference = outer corner.
-            let xFirst = g.diameter - 2 * g.tool
-            let xLast = g.bottom
+            // Face groove: X between the inner and outer diameters, depth = width along −Z. First plunge at the outer
+            // wall. Reference corner: `refLeft` = the inner (smaller-Ø) corner, otherwise the outer corner.
+            let xFirst = g.refLeft ? g.diameter - 2 * g.tool : g.diameter
+            let xLast = g.refLeft ? g.bottom : g.bottom + 2 * g.tool
             guard xFirst >= xLast - 1e-9 else { throw Failure.toolWiderThanGroove }
             lines.append("G00 X\(NC.f(xFirst)) Z\(NC.f(g.zRight + 2))")
             lines.append("G74 R\(NC.f(g.retract))")
@@ -162,7 +173,8 @@ enum CurveProgram {
     }
 
     static func points(_ c: CurveInput) -> [Vec] {
-        guard c.step > 0 else { return [] }
+        // Both ends must lie on the curve; otherwise the macro would take the root of a negative number.
+        guard c.step > 0, x(c, z: c.zFrom) != nil, x(c, z: c.zTo) != nil else { return [] }
         let n = max(Int((abs(c.zTo - c.zFrom) / c.step).rounded(.up)), 1)
         return (0...n).compactMap { i in
             let z = c.zFrom + (c.zTo - c.zFrom) * Double(i) / Double(n)
@@ -177,15 +189,16 @@ enum CurveProgram {
         if dialect.supportsMacroB {
             let dir = c.zTo < c.zFrom ? "-" : "+"
             let cmp = c.zTo < c.zFrom ? "GE" : "LE"
+            let zExpr = abs(c.centerZ) < 5e-4 ? "#1" : (c.centerZ < 0 ? "[#1-\(NC.f(-c.centerZ))]" : "[#1+\(NC.f(c.centerZ))]")
             lines.append("#1=\(NC.f(c.zFrom - c.centerZ))")
             lines.append("WHILE [#1 \(cmp) \(NC.f(c.zTo - c.centerZ))] DO1")
             switch c.kind {
             case .ellipse:
                 lines.append("#2=\(NC.f(c.b))*SQRT[1-#1*#1/[\(NC.f(c.a))*\(NC.f(c.a))]]")
-                lines.append("G01 X[\(NC.f(c.centerX))\(c.convex ? "+" : "-")2*#2] Z[#1+\(NC.f(c.centerZ))]")
+                lines.append("G01 X[\(NC.f(c.centerX))\(c.convex ? "+" : "-")2*#2] Z\(zExpr)")
             case .parabola:
                 lines.append("#2=SQRT[-2*\(NC.f(c.p))*#1]")
-                lines.append("G01 X[\(NC.f(c.centerX))+2*#2] Z[#1+\(NC.f(c.centerZ))]")
+                lines.append("G01 X[\(NC.f(c.centerX))+2*#2] Z\(zExpr)")
             }
             lines.append("#1=#1\(dir)\(NC.f(c.step))")
             lines.append("END1")

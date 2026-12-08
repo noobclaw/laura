@@ -63,7 +63,7 @@ struct ProfileError: Error, Equatable {
     enum Code: String {
         case empty, missingValue, zeroLength, radiusTooSmall, needsKnownStart, lastNeedsEnd
         case nextMustBeIndependent, noIntersection, startNotOnElement, chamferNeedsLines, cornerTooBig
-        case noseTooBigForArc, noseTooBig, tooManyElements
+        case noseTooBigForArc, noseTooBig, tooManyElements, badSettings, stockTooSmall
     }
     var code: Code
     var index: Int?
@@ -126,7 +126,7 @@ enum ProfileSolver {
                 let v = prev.b
                 let t1 = v - prev.tanEnd * c
                 let t2 = v + next.tanStart * c
-                if (t1 - prev.a).dot(prev.tanEnd) <= 1e-9 || (next.b - t2).dot(next.tanStart) <= 1e-9 {
+                if (t1 - prev.a).dot(prev.tanEnd) < -1e-9 || (next.b - t2).dot(next.tanStart) < -1e-9 {   // using up a whole segment is fine
                     throw ProfileError(code: .cornerTooBig, index: i)
                 }
                 prev.b = t1; next.a = t2
@@ -137,7 +137,6 @@ enum ProfileSolver {
                 guard r > 0 else { throw ProfileError(code: .missingValue, index: i) }
                 guard let (t1, t2, c) = fillet(prev, next, r: r) else { throw ProfileError(code: .cornerTooBig, index: i) }
                 prev.b = t1; next.a = t2
-                if prev.length < 1e-9 || next.length < 1e-9 { throw ProfileError(code: .cornerTooBig, index: i) }
                 let cw = (t1 - c).cross(t2 - c) < 0
                 out.append(prev); out.append(.arc(t1, t2, center: c, r: r, cw: cw)); out.append(next)
             }

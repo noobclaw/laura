@@ -270,15 +270,20 @@ struct ThreadSpec: Equatable {
 
 /// Infeed passes (cumulative depth on the radius).
 enum Infeed {
-    /// Decreasing passes: 2P+1 passes for metric pitches (1 mm → 3, 2 mm → 5 …), cumulative depth ∝ √k
-    /// (equal chip area), first pass capped by `firstMax` when given.
+    /// Default first-pass cap (radius) from common shop tables: about 0.7 mm on Ø at P1, 1.0 at P2.5, 1.5 at P5.
+    static func defaultFirstMax(pitch: Double) -> Double { ((0.25 + 0.1 * pitch) * 1000).rounded() / 1000 }
+
+    /// Decreasing passes: 2P+1 passes for metric pitches (1 mm → 3, 2 mm → 5 …), roughly equal chip area, more
+    /// passes added until the first one is under `firstMax` (or the default cap for the pitch).
     static func plan(depth: Double, pitch: Double, firstMax: Double? = nil, minPass: Double = 0.02) -> [Double] {
-        guard depth > 0 else { return [] }
+        guard depth > 0, pitch > 0 else { return [] }
         var n = max(Int((2 * pitch + 1).rounded()), 3)
-        if let firstMax, firstMax > 0 {
-            while depth / Double(n).squareRoot() > firstMax + 1e-12 { n += 1 }
+        let cap = (firstMax ?? 0) > 0 ? firstMax! : defaultFirstMax(pitch: pitch)
+        while depth * (0.3 / Double(n - 1)).squareRoot() > cap + 1e-12 && n < 200 { n += 1 }
+        // Modified constant chip area (insert makers' formula): pass 1 at √(0.3/(n−1)), pass x at √((x−1)/(n−1)).
+        var cum: [Double] = (1...n).map { x in
+            depth * (x == 1 ? 0.3 / Double(n - 1) : Double(x - 1) / Double(n - 1)).squareRoot()
         }
-        var cum: [Double] = (1...n).map { depth * (Double($0) / Double(n)).squareRoot() }
         // drop passes thinner than minPass (merge into the next)
         var out: [Double] = []
         var last = 0.0

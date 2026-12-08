@@ -7,9 +7,52 @@ import Foundation
 /// the corner; concave corners are trimmed). The imaginary tip sits at a fixed offset from the nose centre:
 /// outer turning toward the chuck (tip number 3) → (−r in Z, −r in X radius); boring (tip number 2) → (−r, +r).
 enum NoseComp {
+    /// Which side of the travel direction the tool is on. Decided from where the material is, not from the net Z
+    /// travel, so profiles that end at the Z they started at (faces, a part drawn out and back) are handled too.
+    /// The material region is the profile closed toward the chuck: down to the axis for OD work, out to a large
+    /// radius for ID work. A point just right of the longest segment that is not in the material is on the tool side.
     static func toolOnRight(_ segs: [Seg], isInternal: Bool) -> Bool {
-        let towardChuck = segs.last!.b.z < segs.first!.a.z - 1e-9
-        return (!isInternal) == towardChuck
+        guard let first = segs.first, let last = segs.last else { return !isInternal }
+        var pts: [Vec] = []
+        for s in segs { pts.append(contentsOf: s.kind == .line ? [s.a, s.b] : s.samples(24)) }
+        // Canonical order: from the free end toward the chuck (−Z).
+        let dz = last.b.z - first.a.z
+        let flip = abs(dz) > 1e-6 ? dz > 0 : (isInternal ? last.b.x > first.a.x : last.b.x < first.a.x)
+        if flip { pts.reverse() }
+        let start = pts[0], end = pts[pts.count - 1]
+        let big = 1e6
+        let farZ = min(start.z, end.z) - big
+        if isInternal {
+            pts += [Vec(farZ, end.x), Vec(farZ, big), Vec(start.z, big)]
+        } else {
+            pts += [Vec(farZ, end.x), Vec(farZ, 0), Vec(start.z, 0)]
+        }
+        guard let seg = segs.max(by: { $0.length < $1.length }), seg.length > 1e-9 else { return !isInternal }
+        let mid: Vec, tangent: Vec
+        if seg.kind == .line {
+            mid = (seg.a + seg.b) * 0.5; tangent = seg.tanStart
+        } else {
+            mid = seg.samples(2)[1]
+            let u = (mid - seg.c).unit
+            tangent = seg.cw ? u.rightNormal : u.leftNormal
+        }
+        let probe = mid + tangent.rightNormal * 1e-3
+        return !contains(pts, probe)
+    }
+
+    /// Even-odd point-in-polygon test (z horizontal, x vertical).
+    static func contains(_ poly: [Vec], _ p: Vec) -> Bool {
+        var inside = false
+        var j = poly.count - 1
+        for i in 0..<poly.count {
+            let a = poly[i], b = poly[j]
+            if (a.x > p.x) != (b.x > p.x) {
+                let zCross = a.z + (p.x - a.x) * (b.z - a.z) / (b.x - a.x)
+                if p.z < zCross { inside.toggle() }
+            }
+            j = i
+        }
+        return inside
     }
 
     static func tipVector(r: Double, isInternal: Bool) -> Vec { isInternal ? Vec(-r, r) : Vec(-r, -r) }
@@ -25,8 +68,11 @@ enum NoseComp {
         }
         // Travelling clockwise the centre is on the right.
         let towardCentre = (right == s.cw)
-        let r2 = towardCentre ? s.r - r : s.r + r
-        guard r2 > 1e-9 else { throw ProfileError(code: .noseTooBigForArc) }
+        let r2raw = towardCentre ? s.r - r : s.r + r
+        guard r2raw > -1e-7 else { throw ProfileError(code: .noseTooBigForArc) }
+        // Nose radius equal to the fillet radius: the centre stays (almost) put; the tiny arc keeps tangents
+        // defined and is dropped from the output below.
+        let r2 = max(r2raw, 1e-7)
         let ua = (s.a - s.c).unit, ub = (s.b - s.c).unit
         return .arc(s.c + ua * r2, s.c + ub * r2, center: s.c, r: r2, cw: s.cw)
     }
@@ -66,10 +112,10 @@ enum NoseComp {
         for (k, s) in out.enumerated() {
             guard let src = origin[k] else { continue }
             let o = segs[src]
-            if s.kind == .line && (s.b - s.a).dot(o.b - o.a) <= 1e-12 { throw ProfileError(code: .noseTooBig, index: src) }
-            if s.kind == .arc && s.sweep > o.sweep + 1e-6 { throw ProfileError(code: .noseTooBig, index: src) }
+            if s.kind == .line && (s.b - s.a).dot((o.b - o.a).unit) < -1e-7 { throw ProfileError(code: .noseTooBig, index: src) }   // exact fit (length 0) is allowed
+            if s.kind == .arc && s.r > 1e-5 && s.sweep > o.sweep + 1e-6 { throw ProfileError(code: .noseTooBig, index: src) }
         }
-        return out.filter { $0.length > 1e-9 }
+        return out.filter { $0.length > 1e-9 && !($0.kind == .arc && $0.r < 1e-5) }
     }
 
     /// Imaginary-tip path (what goes into the program).

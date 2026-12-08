@@ -52,12 +52,20 @@ enum NC {
     }
 
     static func header(_ d: Dialect, number: Int = 1, title: String) -> [String] {
-        var out = ["%", String(format: "O%04d (%@)", number, title)]
+        var out = ["%", "O" + String(format: "%04d", number) + " (" + ascii(title) + ")"]
         switch d {
         case .fanuc, .syntec, .knd: out.append("G21 G40 G97 G99")
         case .gsk: out.append("G40 G97 G99")
         }
         return out
+    }
+
+    /// Program comments must be plain ISO/EIA characters: "M20×1.5" → "M20X1.5", "Ø" → "D".
+    static func ascii(_ t: String) -> String {
+        var s = t.replacingOccurrences(of: "×", with: "X").replacingOccurrences(of: "Ø", with: "D")
+            .replacingOccurrences(of: "°", with: "DEG").replacingOccurrences(of: "″", with: "IN").replacingOccurrences(of: "\"", with: "IN")
+        s = String(s.unicodeScalars.filter { $0.isASCII && $0 != "(" && $0 != ")" }.map(Character.init))
+        return s.uppercased()
     }
 
     static func footer(retreatX: Double, retreatZ: Double) -> [String] {
@@ -110,13 +118,23 @@ enum ProfileProgram {
     }
 
     static func build(profile: SolvedProfile, isInternal: Bool, settings s: CutSettings) throws -> Output {
+        guard s.roughDepth > 0, s.roughFeed > 0, s.finishFeed > 0, s.spindle > 0, s.retract >= 0 else {
+            throw ProfileError(code: .badSettings)
+        }
         var path = profile.segments
         var warnings: [String] = []
         if s.compensation == .manual && s.noseRadius > 0 {
             path = try NoseComp.tipPath(path, r: s.noseRadius, isInternal: isInternal)
         }
+        // The cycle start sits just outside the stock; a part that reaches past the stock would put the contour on
+        // the wrong side of the start point (FANUC alarms, or the tool cuts air then plunges).
+        let span = NoseComp.xRange(path)
+        if isInternal ? span.lowerBound * 2 < s.stockX - 1e-6 : span.upperBound * 2 > s.stockX + 1e-6 {
+            throw ProfileError(code: .stockTooSmall)
+        }
         let cycle = chosenCycle(s, path: path, isInternal: isInternal)
         if cycle == .g71 && !isMonotonic(path, isInternal: isInternal) { warnings.append("warn.notMonotonic") }
+        if cycle == .g72 && !isMonotonic(path, isInternal: isInternal) { warnings.append("warn.notMonotonic") }
         let reversed = cycle == .g72
         let body = reversed ? path.reversed().map { seg -> Seg in
             var r = seg; r.a = seg.b; r.b = seg.a; r.cw = !seg.cw; return r
@@ -150,7 +168,7 @@ enum ProfileProgram {
         var block: [String] = []
         let g4x: String? = {
             guard s.compensation == .g4x else { return nil }
-            let right = NoseComp.toolOnRight(body, isInternal: isInternal) != reversed
+            let right = NoseComp.toolOnRight(body, isInternal: isInternal)
             return right ? "G42" : "G41"
         }()
         if reversed {

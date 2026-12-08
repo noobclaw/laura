@@ -56,7 +56,7 @@ enum ProfileTemplate: String, CaseIterable, Identifiable, Codable {
         case .blindBoreCorner:
             return Profile(startX: 40, startZ: 0, elements: [
                 Element.zLine(40, to: -30).with(corner: .round, 3),
-                Element.xLine(-30, to: 0),
+                Element.xLine(-30, to: 20),
             ])
         case .twoArcs:
             return Profile(startX: 0, startZ: 0, elements: [

@@ -198,6 +198,8 @@ struct GrooveView: View {
                     }
                     if g.kind != .face {
                         Chips(options: [true, false], selection: $model.groove.refLeft, label: { $0 ? Text("Reference: left corner") : Text("Reference: right corner") }, id: "g-ref")
+                    } else {
+                        Chips(options: [true, false], selection: $model.groove.refLeft, label: { $0 ? Text("Reference: inner corner") : Text("Reference: outer corner") }, id: "g-ref")
                     }
                 }
             }

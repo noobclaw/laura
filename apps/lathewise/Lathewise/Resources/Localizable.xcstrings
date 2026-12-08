@@ -65,6 +65,70 @@
         }
       }
     },
+    "1st pass max (radius)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1st pass max (radius)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首刀上限（半徑）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首刀上限（半径）"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1回目の上限（半径）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첫 절입 상한 (반지름)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Zustellung max. (Radius)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1re passe max. (rayon)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1.ª pasada máx. (radio)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1º passe máx. (raio)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1ª passata max (raggio)"
+          }
+        }
+      }
+    },
     "A": {
       "localizations": {
         "en": {
@@ -4029,6 +4093,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profondità"
+          }
+        }
+      }
+    },
+    "Depth per pass, feeds and spindle speed must be greater than 0.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depth per pass, feeds and spindle speed must be greater than 0."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吃刀量、進給和轉速必須大於 0。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吃刀量、进给和转速必须大于 0。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切込み、送り、回転数は 0 より大きくしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "절입량, 이송, 회전수는 0보다 커야 합니다."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zustellung, Vorschübe und Drehzahl müssen größer als 0 sein."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prise de passe, les avances et la vitesse doivent être supérieures à 0."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La profundidad por pasada, los avances y la velocidad deben ser mayores que 0."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A profundidade por passe, os avanços e a rotação devem ser maiores que 0."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profondità di passata, avanzamenti e giri devono essere maggiori di 0."
           }
         }
       }
@@ -11713,6 +11841,70 @@
         }
       }
     },
+    "Reference: inner corner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reference: inner corner"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刀位點：內側刀尖"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刀位点：内侧刀尖"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基準：内側の刃先"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기준: 안쪽 인선"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezug: innere Ecke"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Référence : coin intérieur"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Referencia: esquina interior"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Referência: canto interno"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riferimento: angolo interno"
+          }
+        }
+      }
+    },
     "Reference: left corner": {
       "localizations": {
         "en": {
@@ -11773,6 +11965,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Riferimento: angolo sinistro"
+          }
+        }
+      }
+    },
+    "Reference: outer corner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reference: outer corner"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刀位點：外側刀尖"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刀位点：外侧刀尖"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基準：外側の刃先"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기준: 바깥쪽 인선"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezug: äußere Ecke"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Référence : coin extérieur"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Referencia: esquina exterior"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Referência: canto externo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riferimento: angolo esterno"
           }
         }
       }
@@ -15745,6 +16001,70 @@
         }
       }
     },
+    "The part goes past the stock: make the stock Ø bigger (OD) or the drilled hole smaller (ID).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The part goes past the stock: make the stock Ø bigger (OD) or the drilled hole smaller (ID)."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "零件超出了毛坯：外圓請加大毛坯直徑，內孔請減小底孔直徑。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "零件超出了毛坯：外圆请加大毛坯直径，内孔请减小底孔直径。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部品が素材からはみ出しています。外径は素材径を大きく、内径は下穴を小さくしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "부품이 소재를 넘어갑니다. 외경은 소재 지름을 키우고, 내경은 기초 구멍을 줄이세요."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Teil ragt über das Rohteil: Rohteil-Ø vergrößern (außen) oder Bohrung verkleinern (innen)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pièce dépasse le brut : augmentez le Ø du brut (ext.) ou réduisez l’avant-trou (int.)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pieza sobrepasa el material: aumenta el Ø del material (ext.) o reduce el agujero previo (int.)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A peça passa do material: aumente o Ø do material (ext.) ou diminua o furo prévio (int.)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il pezzo supera il grezzo: aumenta il Ø del grezzo (est.) o riduci il preforo (int.)."
+          }
+        }
+      }
+    },
     "The previous element has no end point, so this one must be fixed on its own (diameter, face, centre, or angle through a point).": {
       "localizations": {
         "en": {
@@ -16573,6 +16893,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profondità (raggio)"
+          }
+        }
+      }
+    },
+    "Thread depth and length must be greater than 0.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thread depth and length must be greater than 0."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牙深和長度必須大於 0。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牙深和长度必须大于 0。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ねじ深さと長さは 0 より大きくしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나사 깊이와 길이는 0보다 커야 합니다."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewindetiefe und Länge müssen größer als 0 sein."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La profondeur et la longueur doivent être supérieures à 0."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La profundidad y la longitud deben ser mayores que 0."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A profundidade e o comprimento devem ser maiores que 0."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profondità e lunghezza devono essere maggiori di 0."
           }
         }
       }

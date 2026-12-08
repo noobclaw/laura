@@ -17,6 +17,8 @@ extension ProfileError.Code {
         case .noseTooBigForArc: return String(localized: "The nose radius is bigger than a concave arc — this tool cannot cut it.", bundle: .l10n)
         case .noseTooBig: return String(localized: "The nose radius is too big for this shape — a groove or step is narrower than the tool.", bundle: .l10n)
         case .tooManyElements: return String(localized: "Too many elements.", bundle: .l10n)
+        case .badSettings: return String(localized: "Depth per pass, feeds and spindle speed must be greater than 0.", bundle: .l10n)
+        case .stockTooSmall: return String(localized: "The part goes past the stock: make the stock Ø bigger (OD) or the drilled hole smaller (ID).", bundle: .l10n)
         }
     }
 }

@@ -93,7 +93,9 @@ struct ThreadView: View {
                         if model.requirePro(.program) { showProgram = true; model.noteProgram() }
                     }
                     if showProgram && model.store.isPro {
-                        if ThreadProgram.supported(spec, isInternal: job.cut.isInternal) {
+                        if depth <= 0 || job.cut.length <= 0 {
+                            Notice(text: String(localized: "Thread depth and length must be greater than 0.", bundle: .l10n))
+                        } else if ThreadProgram.supported(spec, isInternal: job.cut.isInternal) {
                             ProgramView(lines: ThreadProgram.build(spec: spec, cut: job.cut, dialect: model.dialect, tool: 3, spindle: 500,
                                                                    retreatX: 100, retreatZ: 100))
                         } else {
@@ -227,6 +229,8 @@ struct ThreadView: View {
                     Toggle(isOn: $model.threadJob.cut.springPass) { Text("Spring pass").font(.subheadline) }
                 }
                 if model.store.isPro {
+                    NumField(title: "1st pass max (radius)", value: $model.threadJob.cut.firstMax,
+                             placeholder: NC.plain(Infeed.defaultFirstMax(pitch: spec.pitch)), allowNegative: false, id: "th-first")
                     Text("Infeed (radius, cumulative)").font(.caption.weight(.bold)).foregroundStyle(Theme.sub)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {

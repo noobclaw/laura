@@ -120,6 +120,27 @@ final class CoreTests: XCTestCase {
         }()) { e in XCTAssertEqual((e as? ProfileError)?.code, .noseTooBigForArc) }
     }
 
+    /// Audit R2: a face drawn from the centre outward (no net Z travel) is compensated on the free side.
+    func test_TC_NOSE_06_faceOnlyProfile() throws {
+        let s = try solve((0, 0), [.point(40, 0)])
+        let tip = try NoseComp.tipPath(s, r: 0.8, isInternal: false)
+        XCTAssertEqual(tip.first!.a.z, 0, accuracy: 1e-9)
+        XCTAssertEqual(tip.last!.b.z, 0, accuracy: 1e-9)
+        let back = try solve((0, 0), [.point(40, 0), .zLine(40, to: -5), .xLine(-5, to: 60), .zLine(60, to: 0)])
+        let centre = try NoseComp.centrePath(back, r: 0.8, isInternal: false)
+        XCTAssertEqual(centre.first!.a.z, 0.8, accuracy: 1e-9, "nose centre in front of the face, not inside the part")
+    }
+
+    /// Audit Y3/Y4: exact fits are cut, not rejected.
+    func test_TC_NOSE_07_exactFits() throws {
+        // R10 corner that uses the whole 10 mm (radius) step.
+        let s = try solve((100, 0), [Element.zLine(100, to: -30).with(corner: .round, 10), .xLine(-30, to: 120), .zLine(120, to: -60)])
+        XCTAssertEqual(s.count, 3)
+        // Fillet R0.8 cut with a 0.8 insert.
+        let f = try solve((40, 0), [Element.zLine(40, to: -20).with(corner: .round, 0.8), .xLine(-20, to: 60), .zLine(60, to: -40)])
+        XCTAssertNoThrow(try NoseComp.tipPath(f, r: 0.8, isInternal: false))
+    }
+
     func test_TC_NOSE_05_tipNumbers() {
         XCTAssertEqual(NoseComp.tipNumber(isInternal: false), 3)
         XCTAssertEqual(NoseComp.tipNumber(isInternal: true), 2)
@@ -147,6 +168,17 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(half.halfAngle, 30, accuracy: 1e-6)
         XCTAssertThrowsError(try TaperCalc.solve(TaperInput(bigD: 40, smallD: 30, length: 20, angle: 10, ratio: nil)))
         XCTAssertThrowsError(try TaperCalc.solve(TaperInput(bigD: 40, smallD: nil, length: nil, angle: nil, ratio: nil)))
+    }
+
+    /// Audit Y5: compensated points sit on the same Z planes as the plain ones; X moves by ΔX.
+    func test_TC_TAP_04_compPointsKeepZ() throws {
+        let r = try TaperCalc.solve(TaperInput(bigD: 30, smallD: 28, length: 20, noseRadius: 0.8, approach: 0, exit: 0))
+        XCTAssertEqual(r.compStart.z, 0, accuracy: 1e-9)
+        XCTAssertEqual(r.compEnd.z, -20, accuracy: 1e-9)
+        XCTAssertEqual(r.compStart.x * 2, 28 - r.deltaX, accuracy: 1e-6)
+        XCTAssertEqual(r.compEnd.x * 2, 30 - r.deltaX, accuracy: 1e-6)
+        // Audit Y6: angle and ratio that disagree are reported.
+        XCTAssertThrowsError(try TaperCalc.solve(TaperInput(bigD: 40, smallD: nil, length: 20, angle: 60, ratio: 0.05)))
     }
 
     func test_TC_TAP_03_textbookCorrections() throws {
@@ -290,6 +322,36 @@ final class CoreTests: XCTestCase {
         var c = CutSettings(); c.compensation = .none; c.cycle = .g72
         let out = try ProfileProgram.build(profile: solved, isInternal: false, settings: c)
         XCTAssertTrue(out.lines.contains("N10 G00 Z-40."))
+    }
+
+    /// Audit R1: G72 runs the contour the other way, so G41/G42 must follow the reversed direction.
+    func test_TC_PRG_08_g72CompensationSide() throws {
+        var c = CutSettings(); c.compensation = .g4x; c.cycle = .g72
+        let od = try ProfileProgram.build(profile: try ProfileSolver.solve(ProfileTemplate.stepFillet.profile), isInternal: false, settings: c)
+        XCTAssertTrue(od.lines.contains { $0.contains("G41") }, od.lines.joined(separator: "\n"))
+        c.stockX = 18
+        let id = try ProfileProgram.build(profile: try ProfileSolver.solve(ProfileTemplate.blindBoreCorner.profile), isInternal: true, settings: c)
+        XCTAssertTrue(id.lines.contains { $0.contains("G42") }, id.lines.joined(separator: "\n"))
+        c.cycle = .g71
+        let od71 = try ProfileProgram.build(profile: try ProfileSolver.solve(ProfileTemplate.stepFillet.profile), isInternal: false, settings: CutSettings(compensation: .g4x))
+        XCTAssertTrue(od71.lines.contains { $0.contains("G42") })
+    }
+
+    /// Audit R3 / Y1: bad settings and a part bigger than the stock are errors, not crashes or alarms.
+    func test_TC_PRG_09_settingsValidated() throws {
+        let solved = try ProfileSolver.solve(ProfileTemplate.outerArcGroove.profile)
+        var c = CutSettings(); c.stockX = 32; c.roughDepth = 0
+        XCTAssertThrowsError(try ProfileProgram.build(profile: solved, isInternal: false, settings: c)) { e in
+            XCTAssertEqual((e as? ProfileError)?.code, .badSettings) }
+        c.roughDepth = 1; c.stockX = 20
+        XCTAssertThrowsError(try ProfileProgram.build(profile: solved, isInternal: false, settings: c)) { e in
+            XCTAssertEqual((e as? ProfileError)?.code, .stockTooSmall) }
+    }
+
+    /// Audit Y9: program comments stay ASCII.
+    func test_TC_PRG_10_asciiTitle() {
+        let lines = ThreadProgram.build(spec: .metric(d: 20, p: 1.5), cut: ThreadCut(), dialect: .fanuc, tool: 3, spindle: 500, retreatX: 100, retreatZ: 100)
+        XCTAssertTrue(lines[1].unicodeScalars.allSatisfy(\.isASCII), lines[1])
     }
 
     func test_TC_PRG_04_numberFormat() {
