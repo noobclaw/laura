@@ -94,6 +94,21 @@ if "faces" in WHICH:
 
 # ---------------------------------------------------------------------- color
 if "color" in WHICH:
+    # nn.MultiheadAttention traces an int() over a one-element shape tensor;
+    # coremltools' cast only accepts 0-d constants, so unwrap those first.
+    from coremltools.converters.mil import Builder as mb
+    from coremltools.converters.mil.frontend.torch import ops as _ops
+    _orig_cast = _ops._cast
+
+    def _cast(context, node, dtype, dtype_name):
+        x = _ops._get_inputs(context, node, expected=1)[0]
+        if x.val is not None and np.ndim(x.val) > 0 and np.size(x.val) == 1:
+            context.add(mb.const(val=dtype(np.asarray(x.val).reshape(()).item()), name=node.name))
+            return
+        return _orig_cast(context, node, dtype, dtype_name)
+
+    _ops._cast = _cast
+
     sys.path.insert(0, os.path.abspath("DDColor"))
     from basicsr.archs.ddcolor_arch import DDColor
 
