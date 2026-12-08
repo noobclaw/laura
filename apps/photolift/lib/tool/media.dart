@@ -98,6 +98,14 @@ class MediaBridge {
     }
   }
 
+  /// Shares the Pro state with the Photos and share extensions (App Group).
+  /// Best effort: no-op where there is no native side (tests, Android).
+  static Future<void> syncShared({required bool pro}) async {
+    try {
+      await _channel.invokeMethod<void>('syncShared', {'pro': pro});
+    } catch (_) {}
+  }
+
   /// Deep link to this app's page in system Settings (permission recovery).
   static Future<void> openSettings() async {
     try {

@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../core/json_file_store.dart';
 import 'eta.dart';
+import 'media.dart';
 import 'models.dart';
 import 'quota.dart';
 
@@ -83,6 +84,8 @@ class PhotoLiftStore extends ChangeNotifier {
       debugPrint('photolift load skipped: $e');
     } finally {
       loaded = true;
+      // The Photos and share extensions read Pro from the shared App Group.
+      MediaBridge.syncShared(pro: pro);
       // An unlock that arrived before the file was read was only applied in
       // memory (writes are refused until load completes) - persist it now.
       if (pro && !proOnDisk) {
@@ -150,6 +153,7 @@ class PhotoLiftStore extends ChangeNotifier {
   void unlockPro() {
     if (pro) return;
     pro = true;
+    MediaBridge.syncShared(pro: true);
     _save(); // no-op before load(); load()'s finally persists it then
   }
 
