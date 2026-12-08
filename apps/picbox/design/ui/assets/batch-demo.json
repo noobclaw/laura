@@ -1,0 +1,25 @@
+{
+  "beforeMB": [
+    8.4,
+    9.2,
+    8
+  ],
+  "afterMB": [
+    1.98,
+    1.95,
+    1.97
+  ],
+  "originalTotalMB": 25.6,
+  "resultTotalMB": 5.9,
+  "savedMB": 19.7,
+  "savedPercent": 77,
+  "sourcePixels": [
+    4000,
+    3000
+  ],
+  "resultPixels": [
+    3200,
+    2400
+  ],
+  "targetMB": 2
+}
