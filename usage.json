@@ -1,0 +1,400 @@
+{
+ "generated": "2026-12-08T07:27:30.440982Z",
+ "apps": [
+  {
+   "id": "6844311104",
+   "name": "Lathewise: CNC Lathe Calc",
+   "bundle": "com.laura.lathewise",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "WAITING_FOR_REVIEW",
+     "platform": "IOS",
+     "created": "2026-12-07T17:03:42-08:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6844064791",
+   "name": "Rootpass: Pipe Fitter Calc",
+   "bundle": "com.laura.rootpass",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-12-07T05:46:29-08:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6841904131",
+   "name": "Spin Mower: Blade Clash",
+   "bundle": "com.laura.spinmower",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-12-02T02:14:55-08:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6840567995",
+   "name": "Lantern Bay: Solitaire",
+   "bundle": "com.laura.lanternbay",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-11-29T01:51:25-08:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6840793076",
+   "name": "Spindle: NAS Music Player",
+   "bundle": "com.laura.spindle",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-11-29T15:58:11-08:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6840346021",
+   "name": "Cozy Days: Sort & Tidy Up",
+   "bundle": "com.laura.cozydays",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "WAITING_FOR_REVIEW",
+     "platform": "IOS",
+     "created": "2026-11-28T06:05:34-08:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6839641978",
+   "name": "Accord: Perfume Formula Lab",
+   "bundle": "com.noobclaw.accord",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-11-26T06:42:27-08:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6839494647",
+   "name": "Groovelens: Drum Sheet & Tabs",
+   "bundle": "com.noobclaw.groovelens",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-11-25T22:38:21-08:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6838357903",
+   "name": "Souq Tycoon",
+   "bundle": "com.noobclaw.souq",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-11-23T07:19:59-08:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6838187929",
+   "name": "Shiba & Lantern Garden",
+   "bundle": "com.noobclaw.lantern",
+   "versions": [
+    {
+     "v": "1.1.0",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-11-24T19:42:59-08:00"
+    },
+    {
+     "v": "1.0",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-11-22T22:00:10-08:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6811098971",
+   "name": "PixelLift: AI Photo Upscaler",
+   "bundle": "com.noobclaw.photolift",
+   "versions": [
+    {
+     "v": "1.1",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-11-22T17:45:12-08:00"
+    },
+    {
+     "v": "1.0",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-09-11T08:38:05-07:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6815948872",
+   "name": "Circuit Simulator: OhmBench",
+   "bundle": "com.noobclaw.ohmbench",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "REJECTED",
+     "platform": "IOS",
+     "created": "2026-09-24T21:47:29-07:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "1092958413",
+   "name": "熊猫医生社区",
+   "bundle": "com.pandaDoctor.pandaDoctor",
+   "versions": [
+    {
+     "v": "1.04",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2016-03-13T06:54:54-07:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6816055498",
+   "name": "Draftbook: Novel Writing",
+   "bundle": "com.noobclaw.draftbook",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "REJECTED",
+     "platform": "IOS",
+     "created": "2026-09-25T04:29:34-07:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6808051854",
+   "name": "DayCount",
+   "bundle": "com.noobclaw.daycount",
+   "versions": [
+    {
+     "v": "1.1.4",
+     "state": "PREPARE_FOR_SUBMISSION",
+     "platform": "IOS",
+     "created": "2026-09-29T07:23:53-07:00"
+    },
+    {
+     "v": "1.1.3",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-09-02T18:04:30-07:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6811097582",
+   "name": "AstroPile: Astro Image Stacker",
+   "bundle": "com.noobclaw.astropile",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-09-11T08:32:31-07:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6811098134",
+   "name": "TuneBench: Tuner & Metronome",
+   "bundle": "com.noobclaw.tunekit",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "REJECTED",
+     "platform": "IOS",
+     "created": "2026-09-11T08:34:02-07:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6811098421",
+   "name": "PicWorks: Image Compressor",
+   "bundle": "com.noobclaw.picbox",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-09-11T08:36:00-07:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6806894495",
+   "name": "AutoSnore: Snore Recorder",
+   "bundle": "com.noobclaw.autosnore",
+   "versions": [
+    {
+     "v": "1.1.2",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-08-30T18:48:45-07:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6806894894",
+   "name": "FieldStamp 定位水印相机",
+   "bundle": "com.noobclaw.fieldstamp",
+   "versions": [
+    {
+     "v": "1.1.2",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-08-30T18:50:22-07:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6806894265",
+   "name": "回声笔记 EchoJot 语音笔记",
+   "bundle": "com.noobclaw.echojot",
+   "versions": [
+    {
+     "v": "1.2.0",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-08-30T18:43:58-07:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6806790101",
+   "name": "记得 Remcard 记忆卡",
+   "bundle": "com.noobclaw.remcard",
+   "versions": [
+    {
+     "v": "1.2.1",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-09-11T20:20:46-07:00"
+    },
+    {
+     "v": "1.2.0",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-08-30T06:41:24-07:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6806894625",
+   "name": "GoldenScout 天光规划器",
+   "bundle": "com.noobclaw.goldenscout",
+   "versions": [
+    {
+     "v": "1.1.1",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-08-30T18:46:47-07:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "6806894318",
+   "name": "Orbit 卫星过境预报",
+   "bundle": "com.noobclaw.orbit",
+   "versions": [
+    {
+     "v": "1.1.2",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-09-08T23:52:08-07:00"
+    },
+    {
+     "v": "1.1.1",
+     "state": "READY_FOR_SALE",
+     "platform": "IOS",
+     "created": "2026-08-30T18:45:58-07:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "949878815",
+   "name": "熊猫医生 - Name Changed Due to Legal Dispute",
+   "bundle": "com.unicorn.pandaDoctor",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "REJECTED",
+     "platform": "IOS",
+     "created": "2014-12-09T05:31:40-08:00"
+    }
+   ],
+   "reviews": []
+  },
+  {
+   "id": "1092858257",
+   "name": "熊猫医生 - Name Changed Due to Legal Dispute",
+   "bundle": "com.test.wentao",
+   "versions": [
+    {
+     "v": "1.0",
+     "state": "PREPARE_FOR_SUBMISSION",
+     "platform": "IOS",
+     "created": "2016-03-12T03:20:05-08:00"
+    }
+   ],
+   "reviews": []
+  }
+ ],
+ "sales": "NOT READ: ASC_VENDOR_NUMBER secret not set"
+}
