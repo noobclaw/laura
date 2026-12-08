@@ -1,0 +1,195 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild -project Lathewise.xcodeproj -scheme LathewiseUITour -destination id=47076EB9-5427-4D3A-85CA-454592ACB077 -derivedDataPath dd-ui CODE_SIGNING_ALLOWED=NO test-without-building "-only-testing:LathewiseUITests/UITests/testTourEnglish"
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:47076EB9-5427-4D3A-85CA-454592ACB077, OS:18.5, name:iPhone 16 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:47076EB9-5427-4D3A-85CA-454592ACB077, OS:18.5, name:iPhone 16 Pro }
+2026-12-08 07:15:49.004584+0000 LathewiseUITests-Runner[40917:113299] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-08 07:15:50.370.
+Test Suite 'LathewiseUITests.xctest' started at 2026-12-08 07:15:50.372.
+Test Suite 'UITests' started at 2026-12-08 07:15:50.373.
+Test Case '-[LathewiseUITests.UITests testTourEnglish]' started.
+    t =     0.00s Start Test at 2026-12-08 07:15:50.374
+    t =     0.05s Set Up
+    t =     0.06s Open com.laura.lathewise
+    t =     0.06s     Launch com.laura.lathewise
+    t =     3.56s         Setting up automation session
+    t =     5.14s         Wait for com.laura.lathewise to idle
+    t =     8.28s Waiting 10.0s for "profile-drawing" Other to exist
+    t =     9.37s     Checking `Expect predicate `existsNoRetry == 1` for object "profile-drawing" Other`
+    t =     9.37s         Checking existence of `"profile-drawing" Other`
+    t =    10.98s Added attachment named 'en-01-profile'
+    t =    10.98s Swipe up Target Application 'com.laura.lathewise'
+    t =    10.99s     Wait for com.laura.lathewise to idle
+    t =    10.99s     Find the Target Application 'com.laura.lathewise'
+    t =    11.10s     Check for interrupting elements affecting "Lathewise" Application
+    t =    11.21s     Synthesize event
+    t =    11.66s     Wait for com.laura.lathewise to idle
+    t =    13.80s Swipe up Target Application 'com.laura.lathewise'
+    t =    13.80s     Wait for com.laura.lathewise to idle
+    t =    13.80s     Find the Target Application 'com.laura.lathewise'
+    t =    13.89s     Check for interrupting elements affecting "Lathewise" Application
+    t =    14.05s     Synthesize event
+    t =    14.49s     Wait for com.laura.lathewise to idle
+    t =    17.78s Added attachment named 'en-02-points'
+    t =    17.78s Checking existence of `"generate" Button`
+    t =    17.94s Find the "generate" Button
+    t =    18.19s Swipe up Target Application 'com.laura.lathewise'
+    t =    18.19s     Wait for com.laura.lathewise to idle
+    t =    18.19s     Find the Target Application 'com.laura.lathewise'
+    t =    18.30s     Check for interrupting elements affecting "Lathewise" Application
+    t =    18.41s     Synthesize event
+    t =    18.83s     Wait for com.laura.lathewise to idle
+    t =    19.36s Checking existence of `"generate" Button`
+    t =    19.58s Find the "generate" Button
+    t =    19.85s Tap "generate" Button
+    t =    19.85s     Wait for com.laura.lathewise to idle
+    t =    19.85s     Find the "generate" Button
+    t =    20.04s     Check for interrupting elements affecting "generate" Button
+    t =    20.18s     Synthesize event
+    t =    20.55s     Wait for com.laura.lathewise to idle
+    t =    21.63s Checking existence of `"program-copy" Button`
+    t =    21.80s Find the "program-copy" Button
+    t =    21.97s Swipe up Target Application 'com.laura.lathewise'
+    t =    21.97s     Wait for com.laura.lathewise to idle
+    t =    21.97s     Find the Target Application 'com.laura.lathewise'
+    t =    22.04s     Check for interrupting elements affecting "Lathewise" Application
+    t =    22.12s     Synthesize event
+    t =    22.56s     Wait for com.laura.lathewise to idle
+    t =    25.16s Added attachment named 'en-03-program'
+    t =    25.17s Terminate com.laura.lathewise:41296
+    t =    26.17s Open com.laura.lathewise
+    t =    26.17s     Launch com.laura.lathewise
+    t =    27.19s         Setting up automation session
+    t =    28.86s         Wait for com.laura.lathewise to idle
+    t =    33.74s Added attachment named 'en-04-ring-groove'
+    t =    33.74s Waiting 5.0s for Button (Element at index 1) to exist
+    t =    34.79s     Checking `Expect predicate `existsNoRetry == 1` for object Button (Element at index 1)`
+    t =    34.79s         Checking existence of `Button (Element at index 1)`
+    t =    35.10s Tap Button (Element at index 1)
+    t =    35.10s     Wait for com.laura.lathewise to idle
+    t =    35.11s     Find the Button (Element at index 1)
+    t =    35.20s     Check for interrupting elements affecting "Threads" Button
+    t =    35.30s     Synthesize event
+    t =    35.65s     Wait for com.laura.lathewise to idle
+    t =    37.51s Added attachment named 'en-05-thread'
+    t =    37.52s Checking existence of `"thread-generate" Button`
+    t =    37.71s Find the "thread-generate" Button
+    t =    37.82s Swipe up Target Application 'com.laura.lathewise'
+    t =    37.82s     Wait for com.laura.lathewise to idle
+    t =    37.83s     Find the Target Application 'com.laura.lathewise'
+    t =    37.92s     Check for interrupting elements affecting "Lathewise" Application
+    t =    37.98s     Synthesize event
+    t =    38.43s     Wait for com.laura.lathewise to idle
+    t =    40.53s Checking existence of `"thread-generate" Button`
+    t =    40.75s Find the "thread-generate" Button
+    t =    40.93s Tap "thread-generate" Button
+    t =    40.93s     Wait for com.laura.lathewise to idle
+    t =    40.93s     Find the "thread-generate" Button
+    t =    41.05s     Check for interrupting elements affecting "thread-generate" Button
+    t =    41.16s     Synthesize event
+    t =    41.50s     Wait for com.laura.lathewise to idle
+    t =    42.52s Swipe up Target Application 'com.laura.lathewise'
+    t =    42.52s     Wait for com.laura.lathewise to idle
+    t =    42.55s     Find the Target Application 'com.laura.lathewise'
+    t =    42.63s     Check for interrupting elements affecting "Lathewise" Application
+    t =    42.69s     Synthesize event
+    t =    43.11s     Wait for com.laura.lathewise to idle
+    t =    45.17s Added attachment named 'en-06-thread-program'
+    t =    45.17s Waiting 5.0s for Button (Element at index 2) to exist
+    t =    46.24s     Checking `Expect predicate `existsNoRetry == 1` for object Button (Element at index 2)`
+    t =    46.24s         Checking existence of `Button (Element at index 2)`
+    t =    46.41s Tap Button (Element at index 2)
+    t =    46.41s     Wait for com.laura.lathewise to idle
+    t =    46.42s     Find the Button (Element at index 2)
+    t =    46.58s     Check for interrupting elements affecting "Tools" Button
+    t =    46.72s     Synthesize event
+    t =    47.07s     Wait for com.laura.lathewise to idle
+    t =    48.44s Added attachment named 'en-07-tools'
+    t =    48.45s Tap "tool-taper" Button
+    t =    48.45s     Wait for com.laura.lathewise to idle
+    t =    48.45s     Find the "tool-taper" Button
+    t =    48.64s     Check for interrupting elements affecting "tool-taper" Button
+    t =    48.75s     Synthesize event
+    t =    49.07s     Wait for com.laura.lathewise to idle
+    t =    50.34s Added attachment named 'en-08-taper'
+    t =    50.35s Tap Button (Element at index 0)
+    t =    50.35s     Wait for com.laura.lathewise to idle
+    t =    50.35s     Find the Button (Element at index 0)
+    t =    50.45s     Check for interrupting elements affecting "Tools" Button
+    t =    50.54s     Synthesize event
+    t =    50.85s     Wait for com.laura.lathewise to idle
+    t =    52.26s Checking existence of `"tool-fits" Button`
+    t =    52.35s Find the "tool-fits" Button
+    t =    52.58s Tap "tool-fits" Button
+    t =    52.58s     Wait for com.laura.lathewise to idle
+    t =    52.59s     Find the "tool-fits" Button
+    t =    52.75s     Check for interrupting elements affecting "tool-fits" Button
+    t =    52.80s     Synthesize event
+    t =    53.12s     Wait for com.laura.lathewise to idle
+    t =    54.80s Added attachment named 'en-11-fits'
+    t =    54.80s Tap Button (Element at index 0)
+    t =    54.80s     Wait for com.laura.lathewise to idle
+    t =    54.80s     Find the Button (Element at index 0)
+    t =    54.95s     Check for interrupting elements affecting "Tools" Button
+    t =    55.02s     Synthesize event
+    t =    55.33s     Wait for com.laura.lathewise to idle
+    t =    56.73s Checking existence of `"tool-worm" Button`
+    t =    56.84s Find the "tool-worm" Button
+    t =    56.96s Tap "tool-worm" Button
+    t =    56.96s     Wait for com.laura.lathewise to idle
+    t =    56.96s     Find the "tool-worm" Button
+    t =    57.07s     Check for interrupting elements affecting "tool-worm" Button
+    t =    57.13s     Synthesize event
+    t =    57.44s     Wait for com.laura.lathewise to idle
+    t =    58.52s Swipe up Target Application 'com.laura.lathewise'
+    t =    58.52s     Wait for com.laura.lathewise to idle
+    t =    58.53s     Find the Target Application 'com.laura.lathewise'
+    t =    58.58s     Check for interrupting elements affecting "Lathewise" Application
+    t =    58.66s     Synthesize event
+    t =    59.09s     Wait for com.laura.lathewise to idle
+    t =    61.31s Added attachment named 'en-12-worm'
+    t =    61.31s Terminate com.laura.lathewise:41897
+    t =    62.37s Open com.laura.lathewise
+    t =    62.38s     Launch com.laura.lathewise
+    t =    62.90s         Setting up automation session
+    t =    64.66s         Wait for com.laura.lathewise to idle
+    t =    66.99s Tap "open-settings" Button
+    t =    66.99s     Wait for com.laura.lathewise to idle
+    t =    66.99s     Find the "open-settings" Button
+    t =    67.23s     Check for interrupting elements affecting "open-settings" Button
+    t =    67.46s     Synthesize event
+    t =    67.78s     Wait for com.laura.lathewise to idle
+    t =    69.54s Added attachment named 'en-09-settings'
+    t =    69.54s Waiting 3.0s for "settings-pro" Button to exist
+    t =    70.59s     Checking `Expect predicate `existsNoRetry == 1` for object "settings-pro" Button`
+    t =    70.59s         Checking existence of `"settings-pro" Button`
+    t =    70.83s Tap "settings-pro" Button
+    t =    70.83s     Wait for com.laura.lathewise to idle
+    t =    70.83s     Find the "settings-pro" Button
+    t =    71.01s     Check for interrupting elements affecting "settings-pro" Button
+    t =    71.10s     Synthesize event
+    t =    71.41s     Wait for com.laura.lathewise to idle
+    t =    73.66s Added attachment named 'en-10-paywall'
+    t =    73.67s Tear Down
+Test Case '-[LathewiseUITests.UITests testTourEnglish]' passed (73.923 seconds).
+Test Suite 'UITests' passed at 2026-12-08 07:17:04.297.
+	 Executed 1 test, with 0 failures (0 unexpected) in 73.923 (73.925) seconds
+Test Suite 'LathewiseUITests.xctest' passed at 2026-12-08 07:17:04.298.
+	 Executed 1 test, with 0 failures (0 unexpected) in 73.923 (73.925) seconds
+Test Suite 'Selected tests' passed at 2026-12-08 07:17:04.299.
+	 Executed 1 test, with 0 failures (0 unexpected) in 73.923 (73.928) seconds
+2026-12-08 07:17:05.277 xcodebuild[40265:111534] [MT] IDETestOperationsObserverDebug: 84.428 elapsed -- Testing started completed.
+2026-12-08 07:17:05.277 xcodebuild[40265:111534] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-08 07:17:05.277 xcodebuild[40265:111534] [MT] IDETestOperationsObserverDebug: 84.428 sec, +84.428 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/laura/laura/apps/lathewise/dd-ui/Logs/Test/Test-LathewiseUITour-2026.12.08_07-15-36-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

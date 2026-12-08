@@ -1,0 +1,18 @@
+Test Case '-[LathewiseUITests.UITests testTC_ED_04_editorChecksProgram]' passed (32.319 seconds).
+Test Case '-[LathewiseUITests.UITests testTC_FIT_04_fitsTool]' passed (13.642 seconds).
+Test Case '-[LathewiseUITests.UITests testTC_L10N_02_inAppLanguageSwitch]' passed (14.265 seconds).
+Test Case '-[LathewiseUITests.UITests testTC_PAY_01_programOpensPaywall]' passed (14.362 seconds).
+Test Case '-[LathewiseUITests.UITests testTC_PRF_02_editUpdatesResult]' passed (17.345 seconds).
+Test Case '-[LathewiseUITests.UITests testTC_PRG_07_programAppears]' passed (18.711 seconds).
+Test Case '-[LathewiseUITests.UITests testTC_SET_04_privacyUnderLanguage]' passed (11.955 seconds).
+Test Case '-[LathewiseUITests.UITests testTC_SHARE_01_shareCard]' passed (9.696 seconds).
+Test Case '-[LathewiseUITests.UITests testTC_THR_13_threadBasics]' passed (13.343 seconds).
+Test Case '-[LathewiseUITests.UITests testTC_UX_01_firstScreenShowsAnswer]' passed (15.907 seconds).
+/Users/runner/work/laura/laura/apps/lathewise/LathewiseUITests/UITests.swift:50: error: -[LathewiseUITests.UITests testTC_UX_02_inputsSurviveRelaunch] : Failed to synthesize event: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: TextField, {{294.0, 354.0}, {68.0, 27.0}}, identifier: 'el1-corner-size', value: 2
+Test Case '-[LathewiseUITests.UITests testTC_UX_02_inputsSurviveRelaunch]' failed (18.797 seconds).
+Test Case '-[LathewiseUITests.UITests testTourEnglish]' passed (70.816 seconds).
+Test Case '-[LathewiseUITests.UITests testTourGerman]' passed (69.474 seconds).
+Test Case '-[LathewiseUITests.UITests testTourJapanese]' passed (74.089 seconds).
+Test Case '-[LathewiseUITests.UITests testTourSimplifiedChinese]' passed (71.364 seconds).
+Test Case '-[LathewiseUITests.UITests testTourTraditionalChinese]' passed (69.103 seconds).
+** TEST FAILED **

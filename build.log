@@ -1,0 +1,958 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild -project Lathewise.xcodeproj -scheme Lathewise -destination id=47076EB9-5427-4D3A-85CA-454592ACB077 -derivedDataPath dd CODE_SIGNING_ALLOWED=NO test
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:47076EB9-5427-4D3A-85CA-454592ACB077, OS:18.5, name:iPhone 16 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:47076EB9-5427-4D3A-85CA-454592ACB077, OS:18.5, name:iPhone 16 Pro }
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'LathewiseTests' in project 'Lathewise'
+        ➜ Explicit dependency on target 'Lathewise' in project 'Lathewise'
+    Target 'Lathewise' in project 'Lathewise' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcstringstool compile --dry-run --output-directory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Resources/InfoPlist.xcstrings
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcstringstool compile --dry-run --output-directory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Resources/Localizable.xcstrings
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+Build description signature: 9ac53b5501510f745868e1ebe6894b82
+Build description path: /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/XCBuildData/9ac53b5501510f745868e1ebe6894b82.xcbuilddata
+ClangStatCache /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk /Users/runner/work/laura/laura/apps/lathewise/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache
+    cd /Users/runner/work/laura/laura/apps/lathewise/Lathewise.xcodeproj
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -o /Users/runner/work/laura/laura/apps/lathewise/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products
+    cd /Users/runner/work/laura/laura/apps/lathewise/Lathewise.xcodeproj
+    builtin-create-build-directory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products
+
+CreateBuildDirectory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex
+    cd /Users/runner/work/laura/laura/apps/lathewise/Lathewise.xcodeproj
+    builtin-create-build-directory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise-df43ef645f9b88639421f03b2ce94227-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/laura/laura/apps/lathewise/Lathewise.xcodeproj
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise-df43ef645f9b88639421f03b2ce94227-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/laura/laura/apps/lathewise/Lathewise.xcodeproj
+    builtin-create-build-directory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/laura/laura/apps/lathewise/Lathewise.xcodeproj
+    builtin-create-build-directory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/runner/work/laura/laura/apps/lathewise/Lathewise.xcodeproj
+    builtin-create-build-directory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/laura/laura/apps/lathewise/Lathewise.xcodeproj
+    builtin-create-build-directory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/empty-LathewiseTests.plist (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/empty-LathewiseTests.plist
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests_const_extract_protocols.json (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.SwiftFileList (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.SwiftConstValuesFileList (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.LinkFileList (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests-OutputFileMap.json (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests.hmap (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests.hmap
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests.DependencyStaticMetadataFileList (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests.DependencyMetadataFileList (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-project-headers.hmap (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-own-target-headers.hmap (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-generated-files.hmap (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-all-target-headers.hmap (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-all-non-framework-target-headers.hmap (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise_const_extract_protocols.json (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.SwiftFileList (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.SwiftConstValuesFileList (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.LinkFileList (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise-OutputFileMap.json (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise.hmap (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise.hmap
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise.DependencyStaticMetadataFileList (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise.DependencyMetadataFileList (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-project-headers.hmap (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-own-target-headers.hmap (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-generated-files.hmap (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-all-target-headers.hmap (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-all-non-framework-target-headers.hmap (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-DebugDylibPath-normal-arm64.txt (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-DebugDylibInstallName-normal-arm64.txt (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    write-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-DebugDylibInstallName-normal-arm64.txt
+
+MkDir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /bin/mkdir -p /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest
+
+MkDir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /bin/mkdir -p /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns
+
+MkDir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /bin/mkdir -p /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks
+
+MkDir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /bin/mkdir -p /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app
+
+Ld /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/__preview.dylib normal (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -O0 -L/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -F/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -install_name @rpath/Lathewise.debug.dylib -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise_dependency_info.dat -o /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/__preview.dylib
+
+MkDir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_output/unthinned (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /bin/mkdir -p /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_output/unthinned
+
+MkDir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_output/thinned (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /bin/mkdir -p /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_output/thinned
+
+GenerateAssetSymbols /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Assets.xcassets (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/actool /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Assets.xcassets --compile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_generated_info.plist --app-icon AppIcon --accent-color AccentColor --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --minimum-deployment-target 17.0 --platform iphonesimulator --bundle-identifier com.laura.lathewise --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CpResource /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PrivacyInfo.xcprivacy /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Resources/PrivacyInfo.xcprivacy (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Resources/PrivacyInfo.xcprivacy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks/libXCTestBundleInject.dylib /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks/XCUnit.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks/XCTestSupport.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks/XCTestCore.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks/XCTest.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks/Testing.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks
+
+CompileXCStrings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/ /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Resources/Localizable.xcstrings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcstringstool compile --output-directory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Resources/Localizable.xcstrings
+
+CompileXCStrings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/ /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Resources/InfoPlist.xcstrings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcstringstool compile --output-directory /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Resources/InfoPlist.xcstrings
+
+CompileAssetCatalogVariant thinned /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Assets.xcassets (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/actool /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Assets.xcassets --compile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --accent-color AccentColor --compress-pngs --enable-on-demand-resources YES --filter-for-thinning-device-configuration iPhone17,1 --filter-for-device-os-version 18.5 --development-region en --target-device iphone --minimum-deployment-target 17.0 --platform iphonesimulator
+/* com.apple.actool.compilation-results */
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_output/thinned/Assets.car
+
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/zh-Hant.lproj/InfoPlist.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/zh-Hant.lproj/InfoPlist.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename InfoPlist.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/zh-Hant.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/zh-Hant.lproj/InfoPlist.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/zh-Hant.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/zh-Hant.lproj/Localizable.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/zh-Hant.lproj/Localizable.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/zh-Hant.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/zh-Hant.lproj/Localizable.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/zh-Hant.lproj/Localizable.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/zh-Hans.lproj/Localizable.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/zh-Hans.lproj/Localizable.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/zh-Hans.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/zh-Hans.lproj/Localizable.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/zh-Hans.lproj/Localizable.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/zh-Hans.lproj/InfoPlist.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/zh-Hans.lproj/InfoPlist.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename InfoPlist.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/zh-Hans.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/zh-Hans.lproj/InfoPlist.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/zh-Hans.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/pt-BR.lproj/Localizable.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/pt-BR.lproj/Localizable.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/pt-BR.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/pt-BR.lproj/Localizable.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/pt-BR.lproj/Localizable.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/pt-BR.lproj/InfoPlist.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/pt-BR.lproj/InfoPlist.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename InfoPlist.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/pt-BR.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/pt-BR.lproj/InfoPlist.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/pt-BR.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/ko.lproj/Localizable.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/ko.lproj/Localizable.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/ko.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/ko.lproj/Localizable.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/ko.lproj/Localizable.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/ko.lproj/InfoPlist.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/ko.lproj/InfoPlist.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename InfoPlist.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/ko.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/ko.lproj/InfoPlist.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/ko.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/ja.lproj/Localizable.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/ja.lproj/Localizable.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/ja.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/ja.lproj/Localizable.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/ja.lproj/Localizable.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/ja.lproj/InfoPlist.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/ja.lproj/InfoPlist.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename InfoPlist.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/ja.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/ja.lproj/InfoPlist.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/ja.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/it.lproj/Localizable.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/it.lproj/Localizable.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/it.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/it.lproj/Localizable.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/it.lproj/Localizable.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/it.lproj/InfoPlist.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/it.lproj/InfoPlist.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename InfoPlist.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/it.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/it.lproj/InfoPlist.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/it.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/fr.lproj/Localizable.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/fr.lproj/Localizable.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/fr.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/fr.lproj/Localizable.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/fr.lproj/Localizable.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/fr.lproj/InfoPlist.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/fr.lproj/InfoPlist.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename InfoPlist.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/fr.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/fr.lproj/InfoPlist.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/fr.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/es.lproj/Localizable.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/es.lproj/Localizable.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/es.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/es.lproj/Localizable.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/es.lproj/Localizable.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/es.lproj/InfoPlist.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/es.lproj/InfoPlist.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename InfoPlist.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/es.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/es.lproj/InfoPlist.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/es.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/en.lproj/Localizable.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/en.lproj/Localizable.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/en.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/en.lproj/Localizable.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/en.lproj/Localizable.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/en.lproj/InfoPlist.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/en.lproj/InfoPlist.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename InfoPlist.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/en.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/en.lproj/InfoPlist.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/en.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/de.lproj/Localizable.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/de.lproj/Localizable.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/de.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/de.lproj/Localizable.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/de.lproj/Localizable.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+CopyStringsFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/de.lproj/InfoPlist.strings /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/de.lproj/InfoPlist.strings (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copyStrings --validate --outputencoding binary --outfilename InfoPlist.strings --outdir /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/de.lproj -- /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/de.lproj/InfoPlist.strings
+/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/de.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Lathewise' from project 'Lathewise')
+
+SwiftDriver Lathewise normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-SwiftDriver -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Lathewise -Onone -enforce-exclusivity\=checked @/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/laura/laura/apps/lathewise/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -emit-localized-strings -emit-localized-strings-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64 -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-generated-files.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-own-target-headers.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-project-headers.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise-Swift.h -working-directory /Users/runner/work/laura/laura/apps/lathewise -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/ptrauth-6H0VRHLIE3J4LXR1PHLBYTL49.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_StoreKit_SwiftUI-77J3GYVXNRS0UC5FWW17IWXHQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_Builtin_float-BSDQX5P79MKGZF232P0K4AUQ3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/ptrcheck-6PU915BP5GI5SE302VPY72PL7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_SwiftConcurrencyShims-63AWJZXO9KPA8H87TFBCSCWO4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/SwiftShims-5A3Y0REGW7MMY5K99UUPBZAJE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_AvailabilityInternal-7YPRBKX962MXF02HQOZBUUOJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_Builtin_stdarg-98FSN4UPLZLX9IQAIOWL4ZAOF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_Builtin_stddef-CN1ZN26LOSY0H3FTLDNCT2JPS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_Builtin_stdbool-1SO6FQPKF8ELG2MNF1UTWQZY7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_DarwinFoundation1-1YBOV73SDDCFX8M7FU84YK13I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/DeveloperToolsSupport-CUC4XZ5WMIBWARYHIBWHWL4KO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_DarwinFoundation2-653AUCTK7DNXF8FUXICB27UFA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/ExtensionFoundation-A47TFBVNYGJ79Q117KN5FJ746.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_Builtin_limits-2ISJ3F2N4JE5ZYB9MPKYPLJ2P.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/sys_types-72Z3CVG0XDIKJU9SPBCNDA8YS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_Builtin_stdint-3OIBLEWYZ3IZ46XQSKECO8JN6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_Builtin_tgmath-6GYP1300VTBXS0JA72Q43T1LB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_Builtin_intrinsics-EV8ITNW7VS5VVGA5T7ZHHTZ9O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_DarwinFoundation3-8MH6QM9PJOCB4GX350CYW8SKU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_Builtin_stdatomic-18C1I9ZRWLPBSZMNXN8IH5WUG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/_Builtin_inttypes-7MTDOOT0BKRGUNMDRGEVJOLUF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/simd-6FI2LPIS7JUWLIATOQH4SIW4Q.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/Darwin-5TP6P0HXPFUJ4PP9PQMIF9G80.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/ObjectiveC-8DKDOXK3SIQRH74PSS3AFKJRU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/MachO-4T5TLYLOWG9MD9HD7A1VHOX1B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/os_object-6VSCINLPMAZXX5Q1Y5ELQ7IXR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/Spatial-9M5W9J8X44XQPFX9ROVBW5MD6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/os_workgroup-9LZ5Q98C135WTGJ8HONHPX5G5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/Dispatch-9QF7GAKEE9YY1ATSPXAHZ949C.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/XPC-6ZLMLTK9LBSADZZOB24QZ2VJN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/dnssd-LBCNJJKWVL29C9041PCHHCNZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/CoreFoundation-1DQEQUX3DED95V08T3602T131.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/os-EVIWJ6TAXOJM3Z4KUBU4FDCL6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/CoreGraphics-710CEMXTO7YVZPJMXHX7C3WEU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/CFNetwork-AVX7AQY5L2DPUCIF7G3K0LXTG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/Security-573K7OJHWWVA3G2I65GG2JRJX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/ImageIO-5DPRAPV0B78U0BV7KWIHIWEL0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/CoreText-CTCZ5UHYFRD0D9TV69QSV4DVX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/Foundation-CH4Q2BY6H5CPHL9O5MDEW3HO8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/OSLog-EAUCABM5QT2P0J3PYLBU18CEB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/UniformTypeIdentifiers-9QN9WAC6PS2YQ714XE121BBAP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/Network-81LB17T28RHPQGAJKST60Q56L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/UIUtilities-AY3U0Y61F6CGD143B2N14GNEE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/DataDetection-2Z3QPOU2ZGXKRIMHC7ORJXB1D.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/FileProvider-8CYGJH7B9F4CN9EJ4RLYLEI75.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/CoreData-3KX2DLH89VJ5EZYTGDXCZZC0N.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/LocalAuthentication-5SKBLYY4ACGH26YO7LFH523T8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/IOSurface-DW19GJLOY3NAXUB75THGWSHYS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/BackgroundAssets-40B5RA8EUOAUQREV6TT8TB4L9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/Symbols-L8MNYLBRZ2KNAYGSRL4M56GH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/Metal-87KSHYCEISSMRHQMJRVIEID9M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/UserNotifications-EIESH8CDPJ4RI2IE1UY5SUFYM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/Accessibility-2RNWR0RTLAFCCZFGQEQ2PY9WN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/OpenGLES-9HUWCP78U0ZLSD5HIEZ84IVIH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/CoreTransferable-HUXS1UHT6VZ5192J8GFUJAJI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/CoreVideo-3YY6FYFWW5IM1M3ULTAW2LOLT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/CoreImage-6NCWAQSFWXRQYPGXURR26WKID.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/QuartzCore-ADOGWD7P5XX4TEIGANXJOF1C0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/SwiftUICore-B8D7G3EYYPJ818R8EZEBZVW9E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/UIKit-EZXS2MH41WV2A5YUJEFJD4Y1M.pcm
+
+LinkAssetCatalog /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Assets.xcassets (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-linkAssetCatalog --thinned /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app --plist-output /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Assets.car (in target 'Lathewise' from project 'Lathewise')
+note: Emplaced /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/AppIcon76x76@2x~ipad.png (in target 'Lathewise' from project 'Lathewise')
+note: Emplaced /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/AppIcon60x60@2x.png (in target 'Lathewise' from project 'Lathewise')
+
+ProcessInfoPlistFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Info.plist /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Info.plist (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-infoPlistUtility /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/assetcatalog_generated_info.plist -o /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Info.plist
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/SwiftUI-CRP7H5PONG9A5QPY6ZQ6Z8Y45.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/AuthenticationServices-4YO3JJB55D5712X16FFIF5KT0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/StoreKit-5XQTWG690VYR44ZGKJYOIUEKO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/SafariServices-1RG078KSB4TV73VL3G0T661HR.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Lathewise (in target 'Lathewise' from project 'Lathewise')
+
+EmitSwiftModule normal arm64 (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 Compiling\ SettingsView.swift,\ ShareViews.swift,\ Templates.swift,\ Theme.swift,\ ThreadView.swift,\ Threads.swift,\ ToolsMore.swift,\ ToolsView.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Settings/SettingsView.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Share/ShareViews.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/Templates.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Design/Theme.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Thread/ThreadView.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/Threads.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Tools/ToolsMore.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Tools/ToolsView.swift /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Lathewise' from project 'Lathewise')
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Settings/SettingsView.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Share/ShareViews.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/Templates.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Design/Theme.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Thread/ThreadView.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/Threads.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Tools/ToolsMore.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Tools/ToolsView.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 Compiling\ AppLanguage.swift,\ AppModel.swift,\ Components.swift,\ Fits.swift,\ FitsData.swift,\ GCode.swift,\ Geo.swift,\ LathewiseApp.swift,\ NoseComp.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/App/AppLanguage.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/App/AppModel.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Design/Components.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/Fits.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/FitsData.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/GCode.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/Geo.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/App/LathewiseApp.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/NoseComp.swift (in target 'Lathewise' from project 'Lathewise')
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/App/AppLanguage.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/App/AppModel.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Design/Components.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/Fits.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/FitsData.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/GCode.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/Geo.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/App/LathewiseApp.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/NoseComp.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 Compiling\ Ops.swift,\ OpsMore.swift,\ ProStore.swift,\ Profile.swift,\ ProfileDrawing.swift,\ ProfileView.swift,\ ProgramEdit.swift,\ ProgramEditorView.swift,\ Rules.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/Ops.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/OpsMore.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Store/ProStore.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/Profile.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Profile/ProfileDrawing.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Profile/ProfileView.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/ProgramEdit.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Programs/ProgramEditorView.swift /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Growth/Rules.swift (in target 'Lathewise' from project 'Lathewise')
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/Ops.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/OpsMore.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Store/ProStore.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/Profile.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Profile/ProfileDrawing.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Profile/ProfileView.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Core/ProgramEdit.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Features/Programs/ProgramEditorView.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/Lathewise/Growth/Rules.swift (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Lathewise (in target 'Lathewise' from project 'Lathewise')
+
+SwiftDriver\ Compilation\ Requirements Lathewise normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Lathewise -Onone -enforce-exclusivity\=checked @/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/laura/laura/apps/lathewise/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -emit-localized-strings -emit-localized-strings-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64 -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-generated-files.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-own-target-headers.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-project-headers.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise-Swift.h -working-directory /Users/runner/work/laura/laura/apps/lathewise -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling Ops.swift, OpsMore.swift, ProStore.swift, Profile.swift, ProfileDrawing.swift, ProfileView.swift, ProgramEdit.swift, ProgramEditorView.swift, Rules.swift (in target 'Lathewise' from project 'Lathewise')
+
+SwiftMergeGeneratedHeaders /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources/Lathewise-Swift.h /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise-Swift.h (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise-Swift.h -o /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources/Lathewise-Swift.h
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.swiftmodule (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.swiftmodule /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.swiftdoc (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.swiftdoc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.abi.json (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.abi.json /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.swiftsourceinfo (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.swiftsourceinfo /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriver LathewiseTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-SwiftDriver -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name LathewiseTests -Onone -enforce-exclusivity\=checked @/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/laura/laura/apps/lathewise/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk/Developer/Library/Frameworks -parse-as-library -emit-localized-strings -emit-localized-strings-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64 -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-generated-files.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-own-target-headers.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-project-headers.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests-Swift.h -working-directory /Users/runner/work/laura/laura/apps/lathewise -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling AppLanguage.swift, AppModel.swift, Components.swift, Fits.swift, FitsData.swift, GCode.swift, Geo.swift, LathewiseApp.swift, NoseComp.swift (in target 'Lathewise' from project 'Lathewise')
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-D2POYJZF3JGTYPIN2S3L4946B.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-3NPDIGJ9EDEHN.swiftmodule
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-89S9PGG610FGPF50BUK82B7ND.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-QLHQUJHFSDA5.swiftmodule
+
+SwiftDriverJobDiscovery normal arm64 Compiling SettingsView.swift, ShareViews.swift, Templates.swift, Theme.swift, ThreadView.swift, Threads.swift, ToolsMore.swift, ToolsView.swift, GeneratedAssetSymbols.swift (in target 'Lathewise' from project 'Lathewise')
+
+SwiftCompile normal arm64 Compiling\ CoreTests.swift /Users/runner/work/laura/laura/apps/lathewise/LathewiseTests/CoreTests.swift (in target 'LathewiseTests' from project 'Lathewise')
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/LathewiseTests/CoreTests.swift (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ LathewiseTests (in target 'LathewiseTests' from project 'Lathewise')
+
+SwiftCompile normal arm64 /Users/runner/work/laura/laura/apps/lathewise/LathewiseTests/CoreTests.swift (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    
+
+SwiftDriver\ Compilation Lathewise normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-Swift-Compilation -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Lathewise -Onone -enforce-exclusivity\=checked @/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/laura/laura/apps/lathewise/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -emit-localized-strings -emit-localized-strings-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64 -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-generated-files.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-own-target-headers.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-project-headers.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise-Swift.h -working-directory /Users/runner/work/laura/laura/apps/lathewise -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Lathewise.debug.dylib normal (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -O0 -L/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -F/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -filelist /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.LinkFileList -install_name @rpath/Lathewise.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.swiftmodule @/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise-linker-args.resp -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -o /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Lathewise.debug.dylib
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for LathewiseTests (in target 'LathewiseTests' from project 'Lathewise')
+
+SwiftDriver\ Compilation\ Requirements LathewiseTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name LathewiseTests -Onone -enforce-exclusivity\=checked @/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/laura/laura/apps/lathewise/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk/Developer/Library/Frameworks -parse-as-library -emit-localized-strings -emit-localized-strings-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64 -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-generated-files.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-own-target-headers.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-project-headers.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests-Swift.h -working-directory /Users/runner/work/laura/laura/apps/lathewise -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/DerivedSources/LathewiseTests-Swift.h /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests-Swift.h (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests-Swift.h -o /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/DerivedSources/LathewiseTests-Swift.h
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/LathewiseTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.swiftmodule (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.swiftmodule /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/LathewiseTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/LathewiseTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.swiftdoc (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.swiftdoc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/LathewiseTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/LathewiseTests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.abi.json (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.abi.json /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/LathewiseTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/LathewiseTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.swiftsourceinfo (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.swiftsourceinfo /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/LathewiseTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+ConstructStubExecutorLinkFileList /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-ExecutorLinkFileList-normal-arm64.txt (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    construct-stub-executor-link-file-list /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Lathewise.debug.dylib /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Lathewise' from project 'Lathewise')
+
+Ld /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Lathewise normal (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -O0 -L/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -F/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise-ExecutorLinkFileList-normal-arm64.txt /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Lathewise.debug.dylib -o /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Lathewise
+
+CopySwiftLibs /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Lathewise.debug.dylib --scan-folder /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks --scan-folder /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns --scan-folder /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/SystemExtensions --scan-folder /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.3.7003.10.LUlD38/Metal.xctoolchain --toolchain /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.3.7003.10.LUlD38/Metal.xctoolchain --module-name Lathewise --sdk-root /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk --xcode-version 17C529 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.laura.lathewise --output /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Lathewise --dependency-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise_dependency_info.dat --stringsdata-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.SwiftFileList --metadata-file-list /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Objects-normal/arm64/Lathewise.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-08 06:56:28.816 appintentsmetadataprocessor[2411:10695] Starting appintentsmetadataprocessor export
+2026-12-08 06:56:28.826 appintentsmetadataprocessor[2411:10695] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+AppIntentsSSUTraining (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Info.plist --temp-dir-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/ssu --bundle-id com.laura.lathewise --product-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app --extracted-metadata-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Metadata.appintents --metadata-file-list /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/Lathewise.build/Lathewise.DependencyMetadataFileList --archive-ssu-assets
+2026-12-08 06:56:28.884 appintentsnltrainingprocessor[2415:10703] Parsing options for appintentsnltrainingprocessor
+2026-12-08 06:56:28.886 appintentsnltrainingprocessor[2415:10703] No AppShortcuts found - Skipping.
+
+ProcessInfoPlistFile /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest/Info.plist /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/empty-LathewiseTests.plist (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-infoPlistUtility /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/empty-LathewiseTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest/Info.plist
+
+SwiftDriverJobDiscovery normal arm64 Compiling CoreTests.swift (in target 'LathewiseTests' from project 'Lathewise')
+
+SwiftDriver\ Compilation LathewiseTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-Swift-Compilation -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name LathewiseTests -Onone -enforce-exclusivity\=checked @/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/laura/laura/apps/lathewise/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk/Developer/Library/Frameworks -parse-as-library -emit-localized-strings -emit-localized-strings-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64 -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/laura/laura/apps/lathewise/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-generated-files.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-own-target-headers.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests-project-headers.hmap -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests-Swift.h -working-directory /Users/runner/work/laura/laura/apps/lathewise -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest/LathewiseTests normal (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -O0 -L/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -bundle_loader /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Lathewise -Xlinker -object_path_lto -Xlinker /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.swiftmodule @/Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests-linker-args.resp -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/Lathewise.debug.dylib -o /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest/LathewiseTests
+
+ExtractAppIntentsMetadata (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.3.7003.10.LUlD38/Metal.xctoolchain --module-name LathewiseTests --sdk-root /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk --xcode-version 17C529 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.laura.lathewise.tests --output /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest/LathewiseTests --dependency-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests_dependency_info.dat --stringsdata-file /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.SwiftFileList --metadata-file-list /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/Objects-normal/arm64/LathewiseTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-08 06:56:30.749 appintentsmetadataprocessor[2422:10752] Starting appintentsmetadataprocessor export
+2026-12-08 06:56:30.754 appintentsmetadataprocessor[2422:10752] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest/LathewiseTests --scan-folder /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest/Frameworks --scan-folder /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest/PlugIns --scan-folder /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest/SystemExtensions --scan-folder /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.3.7003.10.LUlD38/Metal.xctoolchain --toolchain /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
+
+AppIntentsSSUTraining (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest/Info.plist --temp-dir-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/ssu --bundle-id com.laura.lathewise.tests --product-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest --extracted-metadata-path /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Intermediates.noindex/Lathewise.build/Debug-iphonesimulator/LathewiseTests.build/LathewiseTests.DependencyMetadataFileList --archive-ssu-assets
+2026-12-08 06:56:30.787 appintentsnltrainingprocessor[2423:10753] Parsing options for appintentsnltrainingprocessor
+2026-12-08 06:56:30.789 appintentsnltrainingprocessor[2423:10753] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-RegisterExecutionPolicyException /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest
+
+Touch /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest (in target 'LathewiseTests' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /usr/bin/touch -c /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app/PlugIns/LathewiseTests.xctest
+
+RegisterExecutionPolicyException /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-RegisterExecutionPolicyException /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app
+
+Validate /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    builtin-validationUtility /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app (in target 'Lathewise' from project 'Lathewise')
+    cd /Users/runner/work/laura/laura/apps/lathewise
+    /usr/bin/touch -c /Users/runner/work/laura/laura/apps/lathewise/dd/Build/Products/Debug-iphonesimulator/Lathewise.app
+
+2026-12-08 06:58:21.177938+0000 Lathewise[3620:15605] [library] load_eligibility_plist: Failed to open /Users/runner/Library/Developer/CoreSimulator/Devices/47076EB9-5427-4D3A-85CA-454592ACB077/data/Containers/Data/Application/7CCD18C9-EF84-4123-8958-EBA1AE7A4A5F/private/var/db/eligibilityd/eligibility.plist: No such file or directory(2)
+2026-12-08 06:58:22.820757+0000 Lathewise[3620:15605] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-08 06:58:22.821092+0000 Lathewise[3620:15605] Errors found! Invalidating cache...
+2026-12-08 06:58:23.327322+0000 Lathewise[3620:15605] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-08 06:58:23.327958+0000 Lathewise[3620:15605] Errors found! Invalidating cache...
+2026-12-08 06:58:23.761915+0000 Lathewise[3620:15605] [library] load_eligibility_plist: Failed to open /Users/runner/Library/Developer/CoreSimulator/Devices/47076EB9-5427-4D3A-85CA-454592ACB077/data/Containers/Data/Application/7CCD18C9-EF84-4123-8958-EBA1AE7A4A5F/private/var/db/eligibilityd/eligibility.plist: No such file or directory(2)
+Test Suite 'All tests' started at 2026-12-08 06:58:30.154.
+Test Suite 'LathewiseTests.xctest' started at 2026-12-08 06:58:30.157.
+Test Suite 'CoreTests' started at 2026-12-08 06:58:30.157.
+Test Case '-[LathewiseTests.CoreTests test_TC_CRV_01_ellipse]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_CRV_01_ellipse]' passed (0.007 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_DR_01_drill]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_DR_01_drill]' passed (0.005 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_DT_01_dovetail]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_DT_01_dovetail]' passed (0.002 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_ED_01_renumberKeepsCycleTargets]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_ED_01_renumberKeepsCycleTargets]' passed (0.002 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_ED_02_checkFindsProblems]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_ED_02_checkFindsProblems]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_ED_03_generatedProgramsAreClean]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_ED_03_generatedProgramsAreClean]' passed (0.024 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_FIT_01_limits]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_FIT_01_limits]' passed (0.008 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_FIT_02_fitKinds]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_FIT_02_fitKinds]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_FIT_03_everyClassEverySize]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_FIT_03_everyClassEverySize]' passed (0.041 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_GEO_01_stepFilletAndChamfer]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_GEO_01_stepFilletAndChamfer]' passed (0.004 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_GEO_02_ballMeetsDiameter]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_GEO_02_ballMeetsDiameter]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_GEO_03_taperWithFillets]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_GEO_03_taperWithFillets]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_GEO_04_tangentArcs]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_GEO_04_tangentArcs]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_GEO_05_errors]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_GEO_05_errors]' passed (0.302 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_GEO_06_alternateIntersection]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_GEO_06_alternateIntersection]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_GRV_01_outerGroove]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_GRV_01_outerGroove]' passed (0.006 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_KN_01_knurl]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_KN_01_knurl]' passed (0.020 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_NOSE_01_innerRingGrooveReaches120]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_NOSE_01_innerRingGrooveReaches120]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_NOSE_02_squareShoulderTipEqualsProfile]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_NOSE_02_squareShoulderTipEqualsProfile]' passed (0.566 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_NOSE_03_taperOffsetMatchesTextbook]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_NOSE_03_taperOffsetMatchesTextbook]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_NOSE_04_grooveNarrowerThanToolIsRejected]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_NOSE_04_grooveNarrowerThanToolIsRejected]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_NOSE_05_tipNumbers]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_NOSE_05_tipNumbers]' passed (0.000 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_NOSE_06_faceOnlyProfile]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_NOSE_06_faceOnlyProfile]' passed (0.000 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_NOSE_07_exactFits]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_NOSE_07_exactFits]' passed (0.002 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_OIL_01_figureEight]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_OIL_01_figureEight]' passed (0.002 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_PAY_02_freeLimits]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_PAY_02_freeLimits]' passed (0.000 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_01_g71Structure]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_01_g71Structure]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_02_dippingContourUsesG73]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_02_dippingContourUsesG73]' passed (0.001 seconds).
+2026-12-08 06:58:35.904617+0000 Lathewise[3620:15843] [Client] XPC connection interrupted
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_03_g72ReversedFirstBlockIsZOnly]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_03_g72ReversedFirstBlockIsZOnly]' passed (0.003 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_04_numberFormat]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_04_numberFormat]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_05_longArcUsesIK]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_05_longArcUsesIK]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_06_manualCompProgramUsesTipPath]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_06_manualCompProgramUsesTipPath]' passed (0.002 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_08_g72CompensationSide]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_08_g72CompensationSide]' passed (0.003 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_09_settingsValidated]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_09_settingsValidated]' passed (0.003 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_10_asciiTitle]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_PRG_10_asciiTitle]' passed (0.002 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_REV_01_reviewGate]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_REV_01_reviewGate]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_SHOP_01]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_SHOP_01]' passed (0.002 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_TAP_01_endPointsFollowDiameters]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_TAP_01_endPointsFollowDiameters]' passed (0.002 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_TAP_02_solveAnyThree]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_TAP_02_solveAnyThree]' passed (0.002 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_TAP_03_textbookCorrections]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_TAP_03_textbookCorrections]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_TAP_04_compPointsKeepZ]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_TAP_04_compPointsKeepZ]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_01_m20_6g]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_01_m20_6g]' passed (0.002 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_02_m10_6H]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_02_m10_6H]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_03_derivedClasses]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_03_derivedClasses]' passed (0.000 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_04_internalAndExternalMinorDiffer]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_04_internalAndExternalMinorDiffer]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_05_untabulatedSizeSaysSo]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_05_untabulatedSizeSaysSo]' passed (0.005 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_06_tableIntegrity]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_06_tableIntegrity]' passed (0.026 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_07_infeedPlan]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_07_infeedPlan]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_08_g92Program]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_08_g92Program]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_09_g76Program]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_09_g76Program]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_10_trapezoidal]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_10_trapezoidal]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_11_npt]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_11_npt]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_12_bspTaperSmallEnd]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_THR_12_bspTaperSmallEnd]' passed (0.000 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_TPL_01_allTemplatesSolve]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_TPL_01_allTemplatesSolve]' passed (0.003 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_WORM_01_dimensions]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_WORM_01_dimensions]' passed (0.001 seconds).
+Test Case '-[LathewiseTests.CoreTests test_TC_WORM_02_program]' started.
+Test Case '-[LathewiseTests.CoreTests test_TC_WORM_02_program]' passed (0.004 seconds).
+Test Suite 'CoreTests' passed at 2026-12-08 06:58:41.628.
+	 Executed 56 tests, with 0 failures (0 unexpected) in 1.068 (11.471) seconds
+Test Suite 'LathewiseTests.xctest' passed at 2026-12-08 06:58:41.629.
+	 Executed 56 tests, with 0 failures (0 unexpected) in 1.068 (11.472) seconds
+Test Suite 'All tests' passed at 2026-12-08 06:58:41.629.
+	 Executed 56 tests, with 0 failures (0 unexpected) in 1.068 (11.474) seconds
+2026-12-08 06:58:47.857 xcodebuild[1756:8592] [MT] IDETestOperationsObserverDebug: 136.833 elapsed -- Testing started completed.
+2026-12-08 06:58:47.857 xcodebuild[1756:8592] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-08 06:58:47.857 xcodebuild[1756:8592] [MT] IDETestOperationsObserverDebug: 136.833 sec, +136.833 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/laura/laura/apps/lathewise/dd/Logs/Test/Test-Lathewise-2026.12.08_06-55-44-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
