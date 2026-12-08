@@ -4,7 +4,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/branding.dart';
 import 'core/l10n.dart';
 import 'core/purchase.dart';
-import 'core/settings_page.dart';
 import 'tool/app_theme.dart';
 import 'tool/picbox_tool.dart';
 
@@ -43,8 +42,8 @@ class PicboxApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         supportedLocales: const [Locale('en'), Locale('zh')],
-        theme: buildPicboxTheme(Brightness.light),
-        darkTheme: buildPicboxTheme(Brightness.dark),
+        theme: buildAppTheme(Brightness.light),
+        darkTheme: buildAppTheme(Brightness.dark),
         // Purchase results surface as snackbars on whatever screen is open.
         builder: (_, child) => PurchaseNotices(child: child),
         home: const _HomeScaffold(),
@@ -57,21 +56,5 @@ class _HomeScaffold extends StatelessWidget {
   const _HomeScaffold();
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(Branding.appName),
-        actions: [
-          IconButton(
-            tooltip: tr(zh: '设置', en: 'Settings'),
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => SettingsPage(tool: tool))),
-          ),
-        ],
-      ),
-      body: SafeArea(child: tool.buildHome(context)),
-    );
-  }
+  Widget build(BuildContext context) => tool.buildHome(context);
 }

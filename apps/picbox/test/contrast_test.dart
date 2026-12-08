@@ -18,7 +18,7 @@ double _contrast(Color a, Color b) {
 Color _over(Color top, Color under) => Color.alphaBlend(top, under);
 
 void main() {
-  final light = buildPicboxTheme(Brightness.light);
+  final light = buildAppTheme(Brightness.light);
   final cs = light.colorScheme;
   final accents = [for (final k in ToolKind.values) ToolMeta.of(k).color];
 
@@ -48,13 +48,10 @@ void main() {
   test('result row "−N%" uses scheme primary on the light card', () {
     final card = light.cardTheme.color ?? cs.surface;
     expect(_contrast(cs.primary, card), greaterThanOrEqualTo(4.5), reason: 'primary $card');
-    // Sanity: the raw lime it replaced really was below AA here.
-    expect(_contrast(ToolColors.compress, card), lessThan(4.5));
   });
 
   test('PRO badge uses the scheme primary / onPrimary pair', () {
     expect(_contrast(cs.onPrimary, cs.primary), greaterThanOrEqualTo(4.5));
-    expect(_contrast(Colors.white, ToolColors.compress), lessThan(4.5));
   });
 
   test('contrastRatio helper agrees with the independent formula', () {

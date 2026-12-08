@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+import 'dart:io';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -13,8 +15,8 @@ import '../models.dart';
 import '../pro.dart';
 import '../store.dart';
 import 'result_screen.dart';
-import 'tool_glyph.dart';
 import 'widgets.dart';
+import 'ds_tokens.dart';
 
 /// Per-run facts handed to every [RunOne] call.
 class RunContext {
@@ -83,6 +85,7 @@ class _ToolScaffoldState extends State<ToolScaffold> {
   bool _importing = false;
   bool _running = false;
   bool _pressed = false;
+  List<SourceImage> _excluded = const [];
 
   ToolMeta get meta => ToolMeta.of(widget.kind);
 
@@ -93,6 +96,14 @@ class _ToolScaffoldState extends State<ToolScaffold> {
   void initState() {
     super.initState();
     widget.store.addListener(_onStoreChanged);
+    // Photos picked first on the home screen arrive here.
+    final pending = widget.store.takePendingImages();
+    if (pending.isNotEmpty) {
+      _images.addAll(pending);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onImagesChanged?.call(List.unmodifiable(_images));
+      });
+    }
   }
 
   @override
@@ -188,20 +199,14 @@ class _ToolScaffoldState extends State<ToolScaffold> {
   }
 
   Future<void> _runBatch() async {
-    if (_images.length > kFreeBatchLimit && !widget.store.pro) {
-      await showProSheet(
-        context,
-        reason: tr(
-          zh: '免费版每次最多处理 $kFreeBatchLimit 张,你选了 ${_images.length} 张。解锁 Pro 后不限张数。',
-          en: 'The free version handles up to $kFreeBatchLimit images per run; you picked ${_images.length}. Pro removes the cap.',
-        ),
-      );
-      return;
-    }
     widget.onBeforeRun?.call();
     final dir = await WorkDirs.fresh('out');
     final ctx = RunContext(outDir: dir.path, meta: meta);
-    final batch = List<SourceImage>.from(_images);
+    // Free: the first $kFreeBatchLimit are processed; the rest are listed in
+    // the result as not processed (never silently dropped).
+    final over = !widget.store.pro && _images.length > kFreeBatchLimit;
+    final batch = List<SourceImage>.from(over ? _images.take(kFreeBatchLimit) : _images);
+    _excluded = over ? _images.skip(kFreeBatchLimit).toList() : const [];
     final progress = ValueNotifier<_Progress>(
       _Progress(0, batch.length, batch.first.name),
     );
@@ -255,12 +260,22 @@ class _ToolScaffoldState extends State<ToolScaffold> {
       }
       results.add(r);
     }
+    for (final x in _excluded) {
+      results.add(JobResult(
+        source: x,
+        error: tr(
+          zh: '免费版每次处理 $kFreeBatchLimit 张。更改选择或解锁 Pro。',
+          en: 'the free batch limit is $kFreeBatchLimit. Change selection or unlock Pro.',
+        ),
+      ));
+    }
     progress.value = _Progress(batch.length, batch.length, '');
     if (!mounted) return;
     Navigator.of(context).pop(); // progress sheet
     if (results.isEmpty) return;
     final okCount = results.where((r) => r.ok).length;
     widget.store.addProcessed(okCount);
+    widget.store.setLastBatch(widget.kind, results);
     // G8b-7: a batch with at least one finished image is the core action.
     if (okCount > 0) unawaited(ReviewPrompt.noteCoreAction());
     await Navigator.of(context).push(
@@ -286,8 +301,8 @@ class _ToolScaffoldState extends State<ToolScaffold> {
         !_running;
     // Hero button: accent background with an AA foreground — lime / orange /
     // amber take charcoal ink, the darker accents keep white.
-    final fill = toolFillColor(meta.color);
-    final onFill = onToolColor(fill);
+    final fill = DsColors.of(context).accent;
+    final onFill = DsColors.of(context).onAccent;
     return Scaffold(
       appBar: AppBar(
         title: Text(meta.title),
@@ -305,10 +320,8 @@ class _ToolScaffoldState extends State<ToolScaffold> {
         children: [
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
               children: [
-                _Header(meta: meta),
-                const SizedBox(height: 16),
                 AnimatedSwitcher(
                   duration: Motion.of(context, Motion.normal),
                   switchInCurve: Curves.easeOutCubic,
@@ -337,18 +350,18 @@ class _ToolScaffoldState extends State<ToolScaffold> {
                         ),
                 ),
                 if (_images.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Text(
-                      tr(
-                        zh: '${_images.length} 张 · 共 ${formatBytes(total)}',
-                        en: '${_images.length} image${_images.length == 1 ? '' : 's'} · ${formatBytes(total)} total',
-                      ),
-                      style: text.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
+                  const SizedBox(height: 8),
+                  Text(
+                    !widget.store.pro && _images.length > kFreeBatchLimit
+                        ? tr(
+                            zh: '包含 $kFreeBatchLimit 张 · 其余需要 Pro · 点缩略图可移除',
+                            en: '$kFreeBatchLimit included · the rest need Pro · tap × to change selection',
+                          )
+                        : tr(
+                            zh: '${_images.length} 张 · 共 ${formatBytes(total)}',
+                            en: '${_images.length} photo${_images.length == 1 ? '' : 's'} · ${formatBytes(total)} total',
+                          ),
+                    style: sys(11, FontWeight.w400, color: DsColors.of(context).muted),
                   ),
                 ],
                 if (widget.preview != null && _images.isNotEmpty) ...[
@@ -384,7 +397,7 @@ class _ToolScaffoldState extends State<ToolScaffold> {
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
               // Hero button: squashes under the finger, and its face
               // cross-fades between "pick first" / "process N" / "working".
               child: Listener(
@@ -431,13 +444,14 @@ class _ToolScaffoldState extends State<ToolScaffold> {
                               children: [
                                 Icon(meta.icon, size: 20),
                                 const SizedBox(width: 8),
-                                Text(
-                                  _images.isEmpty
-                                      ? tr(zh: '先选择图片', en: 'Pick images first')
-                                      : tr(
-                                          zh: '开始处理 ${_images.length} 张',
-                                          en: 'Process ${_images.length}',
-                                        ),
+                                Flexible(
+                                  child: Text(
+                                    _images.isEmpty
+                                        ? tr(zh: '先选择图片', en: 'Pick photos first')
+                                        : meta.action(widget.store.pro ? _images.length : math.min(_images.length, kFreeBatchLimit)),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                               ],
                             ),
@@ -449,44 +463,6 @@ class _ToolScaffoldState extends State<ToolScaffold> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.meta});
-  final ToolMeta meta;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Row(
-      children: [
-        // Same Hero tag as the board tile on the home screen: the glyph
-        // flies from the tile into this header.
-        Hero(
-          tag: toolHeroTag(meta.kind),
-          child: Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              color: meta.color.withValues(alpha: dark ? 0.22 : 0.14),
-            ),
-            alignment: Alignment.center,
-            child: ToolGlyph(kind: meta.kind, color: meta.color, size: 26),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            meta.subtitle,
-            style: text.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -511,26 +487,19 @@ class _EmptyPicker extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 20),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: cs.surfaceContainerHigh,
-        border: Border.all(
-          color: meta.color.withValues(alpha: 0.35),
-          width: 1.5,
-        ),
+        color: DsColors.of(context).paper,
+        border: Border.all(color: DsColors.of(context).line),
       ),
       child: Column(
         children: [
           Container(
             width: 72,
             height: 72,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: meta.color.withValues(alpha: 0.12),
-            ),
+            decoration: BoxDecoration(color: DsColors.of(context).soft),
             child: Icon(
               Icons.add_photo_alternate_outlined,
-              size: 34,
-              color: meta.color,
+              size: 32,
+              color: DsColors.of(context).accent,
             ),
           ),
           const SizedBox(height: 14),
@@ -603,7 +572,7 @@ class _ImageStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 96,
+      height: 70,
       child: AnimatedList(
         key: listKey,
         scrollDirection: Axis.horizontal,
@@ -677,14 +646,13 @@ class _StripTile extends StatelessWidget {
               children: [
                 Tooltip(
                   message: '${s.name}\n${describeImage(s)}',
-                  child: ImageThumb(path: s.path, size: 84, radius: 14),
+                  child: _FormatThumb(image: s),
                 ),
                 if (locked)
                   Positioned.fill(
                     child: Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: Colors.black.withValues(alpha: 0.45),
+                        color: Colors.black.withValues(alpha: 0.55),
                       ),
                       child: const Icon(
                         Icons.lock_outline,
@@ -732,14 +700,13 @@ class _AddTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Material(
-      color: cs.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(14),
+      color: DsColors.of(context).paper,
+      shape: Border.all(color: DsColors.of(context).line),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: SizedBox(
-          width: 84,
-          height: 84,
+          width: 76,
+          height: 64,
           child: busy
               ? const Center(
                   child: SizedBox(
@@ -836,6 +803,41 @@ class _ProgressSheet extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Strip thumbnail with its source format tag.
+class _FormatThumb extends StatelessWidget {
+  const _FormatThumb({required this.image});
+  final SourceImage image;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DsColors.of(context);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return SizedBox(
+      width: 76,
+      height: 64,
+      child: Stack(fit: StackFit.expand, children: [
+        ColoredBox(color: c.line),
+        Image.file(
+          File(image.path),
+          fit: BoxFit.cover,
+          cacheWidth: (76 * dpr).round(),
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => Icon(Icons.broken_image_outlined, color: c.muted),
+        ),
+        Positioned(
+          left: 4,
+          bottom: 4,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+            color: c.soft,
+            child: Text(image.shownFormat.label, style: sys(8, FontWeight.w700, color: c.accent)),
+          ),
+        ),
+      ]),
     );
   }
 }

@@ -2,94 +2,59 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:picbox/core/l10n.dart';
 import 'package:picbox/tool/app_theme.dart';
-import 'package:picbox/tool/models.dart';
 import 'package:picbox/tool/picbox_tool.dart';
+import 'package:picbox/tool/pro.dart';
+import 'package:picbox/tool/store.dart';
 import 'package:picbox/tool/ui/compress_screen.dart';
-import 'package:picbox/tool/ui/tool_board.dart';
-import 'package:picbox/tool/ui/tool_glyph.dart';
 
 void main() {
-  testWidgets('home shows the hero board and all six tools', (tester) async {
-    AppLanguage.override.value = 'zh';
-    final tool = PicboxTool();
-    await tester.pumpWidget(MaterialApp(
-      theme: buildPicboxTheme(Brightness.light),
-      home: Scaffold(body: Builder(builder: tool.buildHome)),
-    ));
-    // The board tiles flip in over ~0.8 s; settle before asserting.
-    await tester.pumpAndSettle();
-    expect(find.byType(ToolBoard), findsOneWidget);
-    expect(find.byType(ToolGlyph), findsNWidgets(6));
-    expect(find.byType(Hero), findsNWidgets(6));
-    expect(find.text('压缩'), findsOneWidget);
-    expect(find.text('缩放'), findsOneWidget);
-    expect(find.text('格式转换'), findsOneWidget);
-    expect(find.text('裁剪与旋转'), findsOneWidget);
-    expect(find.text('去元数据'), findsOneWidget);
-    expect(find.text('水印'), findsOneWidget);
-    expect(find.text('工具'), findsOneWidget);
-    // All six tiles are fully flipped in (opaque) once settled.
-    for (final o in tester.widgetList<Opacity>(find.descendant(
-      of: find.byType(ToolBoard),
-      matching: find.byType(Opacity),
-    ))) {
-      expect(o.opacity, 1.0);
-    }
-  });
+  setUp(() => AppLanguage.override.value = 'en');
+  tearDown(() => AppLanguage.override.value = null);
 
-  testWidgets('home respects reduced motion (no flip, no hop timer)', (tester) async {
-    AppLanguage.override.value = 'en';
+  for (final b in Brightness.values) {
+    testWidgets('home shows the six-tool grid ($b)', (tester) async {
+      tester.view.physicalSize = const Size(1320, 2868);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final tool = PicboxTool();
+      tool.store.loaded = true;
+      await tester.pumpWidget(MaterialApp(theme: buildAppTheme(b), home: Builder(builder: tool.buildHome)));
+      await tester.pump();
+      expect(find.text('What do these photos need?'), findsOneWidget);
+      for (final t in ['Compress to size', 'Resize & convert', 'HEIC to JPG', 'Crop & rotate', 'Remove EXIF / GPS', 'Watermark']) {
+        expect(find.text(t), findsOneWidget, reason: t);
+      }
+      expect(find.text('Pick photos'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('home shows the last batch from real sizes', (tester) async {
+    tester.view.physicalSize = const Size(1320, 2868);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     final tool = PicboxTool();
-    await tester.pumpWidget(MaterialApp(
-      theme: buildPicboxTheme(Brightness.dark),
-      home: MediaQuery(
-        data: const MediaQueryData(disableAnimations: true),
-        child: Scaffold(body: Builder(builder: tool.buildHome)),
-      ),
-    ));
+    tool.store
+      ..loaded = true
+      ..lastBatch.addAll([(8000000, 2000000), (9000000, 2000000)]);
+    await tester.pumpWidget(MaterialApp(theme: buildAppTheme(Brightness.light), home: Builder(builder: tool.buildHome)));
     await tester.pump();
-    for (final o in tester.widgetList<Opacity>(find.descendant(
-      of: find.byType(ToolBoard),
-      matching: find.byType(Opacity),
-    ))) {
-      expect(o.opacity, 1.0);
-    }
-    expect(find.text('Compress'), findsOneWidget);
+    expect(find.text('Last batch'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tapping a board tile opens the tool with the same hero', (tester) async {
-    AppLanguage.override.value = 'en';
-    final tool = PicboxTool();
-    await tester.pumpWidget(MaterialApp(
-      theme: buildPicboxTheme(Brightness.light),
-      home: Scaffold(body: Builder(builder: tool.buildHome)),
-    ));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Compress'));
-    await tester.pumpAndSettle();
-    expect(find.byType(CompressScreen), findsOneWidget);
-    // The tool header carries the same Hero tag as the board tile it came from.
-    expect(
-      find.descendant(
-        of: find.byType(CompressScreen),
-        matching: find.byWidgetPredicate((w) => w is Hero && w.tag == toolHeroTag(ToolKind.compress)),
-      ),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('a tool screen renders its empty state and disabled start', (tester) async {
-    AppLanguage.override.value = 'en';
-    final tool = PicboxTool();
-    await tester.pumpWidget(MaterialApp(
-      theme: buildPicboxTheme(Brightness.dark),
-      home: CompressScreen(store: tool.store),
-    ));
-    await tester.pumpAndSettle();
-    expect(find.text('Pick some pictures to begin'), findsOneWidget);
-    expect(find.text('Pick images first'), findsOneWidget);
-    final btn = tester.widget<FilledButton>(find.byType(FilledButton).last);
-    expect(btn.onPressed, isNull);
-    expect(find.text('By quality'), findsOneWidget);
+  testWidgets('a tool screen and the paywall build at 360 px', (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = PicboxStore()..loaded = true;
+    await tester.pumpWidget(MaterialApp(theme: buildAppTheme(Brightness.light), home: CompressScreen(store: store)));
+    await tester.pump();
+    expect(find.text('Compress to size'), findsWidgets);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(MaterialApp(theme: buildAppTheme(Brightness.light), home: const PaywallScreen()));
+    await tester.pump();
+    expect(find.text('Unlock Pro'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

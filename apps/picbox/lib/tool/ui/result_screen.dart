@@ -3,10 +3,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n.dart';
-import '../app_theme.dart';
 import '../engine/output.dart';
 import '../engine/resize_math.dart';
 import '../models.dart';
+import 'ds_tokens.dart';
+import 'ds_widgets.dart';
 import 'widgets.dart';
 
 /// Results of one run: per-image before/after rows, a save-to-Photos hero
@@ -62,44 +63,81 @@ class _ResultScreenState extends State<ResultScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    final before = widget.results.fold<int>(0, (a, r) => a + r.source.bytes);
-    final after = widget.results.fold<int>(0, (a, r) => a + (r.outputBytes ?? r.source.bytes));
-    final failed = widget.results.length - _okCount;
+    final c = DsColors.of(context);
+    final ok = widget.results.where((r) => r.ok).toList();
+    final failed = widget.results.where((r) => !r.ok).toList();
+    final before = ok.fold<int>(0, (a, r) => a + r.source.bytes);
+    final after = ok.fold<int>(0, (a, r) => a + (r.outputBytes ?? r.source.bytes));
+    final saved = before - after;
+    final pct = before == 0 ? 0 : (saved / before * 100).round();
     return Scaffold(
-      appBar: AppBar(title: Text(tr(zh: '处理结果', en: 'Results'))),
+      backgroundColor: c.bg,
+      appBar: AppBar(
+        title: Text(tr(zh: '批处理结果', en: 'Batch result')),
+        actions: [
+          Builder(
+            builder: (btnCtx) => IconButton(
+              tooltip: tr(zh: '分享', en: 'Share'),
+              icon: const Icon(Icons.ios_share),
+              onPressed: _okCount == 0 || _sharing ? null : () => _share(btnCtx),
+            ),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
               children: [
-                _Summary(
-                  meta: widget.meta,
-                  ok: _okCount,
-                  failed: failed,
-                  before: before,
-                  after: after,
-                  cancelled: widget.cancelled,
-                ),
-                const SizedBox(height: 16),
-                for (final (i, r) in widget.results.indexed) ...[
-                  _Enter(
-                    // Stagger the first eight rows; the rest (below the
-                    // fold) appear at once rather than queueing timers.
-                    delay: i >= 8 ? Duration.zero : Duration(milliseconds: 60 * i),
-                    child: _ResultRow(result: r, meta: widget.meta),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Text(
+                      ok.isEmpty
+                          ? tr(zh: '没有完成的图片。', en: 'Nothing finished.')
+                          : saved > 0
+                              ? tr(zh: '省下 ${formatBytes(saved)}。', en: '${formatBytes(saved)} saved.')
+                              : tr(zh: '完成 ${ok.length} 张。', en: '${ok.length} done.'),
+                      style: display(30, FontWeight.w700, height: 34, color: c.ink, tabular: true),
+                    ),
                   ),
-                  const SizedBox(height: 10),
-                ],
-                const SizedBox(height: 4),
+                  if (saved > 0)
+                    Container(
+                      margin: const EdgeInsets.only(top: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      color: c.soft,
+                      child: Text('−$pct%', style: sys(11, FontWeight.w600, color: c.accent, tabular: true)),
+                    ),
+                ]),
+                const SizedBox(height: 8),
                 Text(
                   tr(
-                    zh: '结果先放在应用的临时目录里;保存到相册或分享后才会离开应用。',
-                    en: 'Results sit in the app\'s temporary folder until you save or share them.',
+                    zh: '完成 ${ok.length} 张 · ${formatBytes(before)} → ${formatBytes(after)}${widget.cancelled ? ' · 已取消' : ''}',
+                    en: '${ok.length} done · ${formatBytes(before)} → ${formatBytes(after)}${widget.cancelled ? ' · cancelled' : ''}',
                   ),
-                  style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  style: sys(13, FontWeight.w400, color: c.muted, tabular: true),
+                ),
+                if (ok.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  ByteBars(pairs: [for (final r in ok.take(5)) (r.source.bytes, r.outputBytes ?? r.source.bytes)]),
+                ],
+                const SizedBox(height: 10),
+                for (final r in widget.results) _ResultRow(result: r, meta: widget.meta),
+                if (failed.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  DsNote(
+                    text: failed.length == 1
+                        ? tr(zh: '${failed.first.source.name} 没有处理:${failed.first.error}', en: '${failed.first.source.name} was not processed: ${failed.first.error}')
+                        : tr(zh: '${failed.length} 张没有处理,原因见上面每一行。', en: '${failed.length} files were not processed; each row says why.'),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                Text(
+                  tr(
+                    zh: '结果先放在临时目录,保存或分享后才会离开应用。原图不会被改动。',
+                    en: 'Results sit in temporary storage until saved or shared. Originals remain unchanged.',
+                  ),
+                  style: sys(12, FontWeight.w400, height: 18, color: c.muted),
                 ),
               ],
             ),
@@ -107,169 +145,42 @@ class _ResultScreenState extends State<ResultScreen> {
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: FilledButton(
-                      // Once saved the button stays put as confirmation; leaving
-                      // it live wrote a second copy of every picture to Photos.
-                      onPressed: _okCount == 0 || _saving || _saved ? null : _save,
-                      child: AnimatedSwitcher(
-                        duration: Motion.of(context, Motion.normal),
-                        switchInCurve: Curves.easeOutCubic,
-                        transitionBuilder: (child, anim) => FadeTransition(
-                          opacity: anim,
-                          child: ScaleTransition(scale: Tween(begin: 0.9, end: 1.0).animate(anim), child: child),
-                        ),
-                        child: Row(
-                          key: ValueKey(_saving ? 'saving' : (_saved ? 'saved' : 'save')),
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (_saving)
-                              const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                            else
-                              Icon(_saved ? Icons.check_rounded : Icons.save_alt_rounded, size: 20),
-                            const SizedBox(width: 8),
-                            Text(_saved
-                                ? tr(zh: '已保存', en: 'Saved')
-                                : tr(zh: '保存到相册 ($_okCount)', en: 'Save to Photos ($_okCount)')),
-                          ],
-                        ),
-                      ),
-                    ),
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+              child: Row(children: [
+                Expanded(
+                  child: DsButton(
+                    // Once saved the button stays put as confirmation; leaving
+                    // it live wrote a second copy of every picture to Photos.
+                    label: _saving
+                        ? tr(zh: '保存中…', en: 'Saving…')
+                        : _saved
+                            ? tr(zh: '已保存', en: 'Saved')
+                            : tr(zh: '保存到相册 ($_okCount)', en: 'Save to Photos ($_okCount)'),
+                    icon: _saved ? Icons.check : null,
+                    onPressed: _okCount == 0 || _saving || _saved ? null : _save,
                   ),
-                  const SizedBox(width: 10),
-                  Builder(
-                    builder: (btnCtx) => OutlinedButton.icon(
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Builder(
+                    builder: (btnCtx) => DsButton(
+                      label: tr(zh: '分享 $_okCount', en: 'Share $_okCount'),
+                      icon: Icons.ios_share,
+                      secondary: true,
                       onPressed: _okCount == 0 || _sharing ? null : () => _share(btnCtx),
-                      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
-                      icon: const Icon(Icons.ios_share_rounded),
-                      label: Text(tr(zh: '分享', en: 'Share')),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ]),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Summary extends StatelessWidget {
-  const _Summary({
-    required this.meta,
-    required this.ok,
-    required this.failed,
-    required this.before,
-    required this.after,
-    required this.cancelled,
-  });
-  final ToolMeta meta;
-  final int ok;
-  final int failed;
-  final int before;
-  final int after;
-  final bool cancelled;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final pct = before == 0 ? 0 : ((1 - after / before) * 100).round();
-    final dur = Motion.of(context, Motion.count);
-    final showSize = meta.kind == ToolKind.compress ||
-        meta.kind == ToolKind.resize ||
-        meta.kind == ToolKind.convert ||
-        meta.kind == ToolKind.metadata;
-    // Deep, opaque accent gradient so the foreground reaches AA on every
-    // tool colour (the old raw lime / amber / orange sat at ~2.5:1 in light).
-    final top = toolDeepColor(meta.color);
-    final bottom = Color.lerp(top, Colors.black, 0.2)!;
-    final fg = onToolColor(top);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [top, bottom],
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(failed == 0 && !cancelled ? Icons.check_circle_rounded : Icons.info_rounded,
-                  color: fg),
-              const SizedBox(width: 8),
-              Expanded(
-                // "N done" counts up from 0 (PIPELINE #10 ③).
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: ok.toDouble()),
-                  duration: dur,
-                  curve: Curves.easeOutCubic,
-                  builder: (context, v, _) {
-                    final n = v.round();
-                    return Text(
-                      cancelled
-                          ? tr(zh: '已停止 · 完成 $n 张', en: 'Stopped · $n done')
-                          : failed == 0
-                              ? tr(zh: '完成 $n 张', en: '$n done')
-                              : tr(zh: '完成 $n 张,$failed 张失败', en: '$n done, $failed failed'),
-                      style: text.titleMedium?.copyWith(color: fg, fontWeight: FontWeight.w700),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-          if (showSize) ...[
-            const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(formatBytes(before),
-                    style: text.titleLarge?.copyWith(color: fg.withValues(alpha: 0.85))),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Icon(Icons.arrow_forward_rounded, color: fg.withValues(alpha: 0.9), size: 20),
-                ),
-                // The "after" size shrinks from the "before" size, and the
-                // saved-percent pill counts up alongside it.
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: before.toDouble(), end: after.toDouble()),
-                  duration: dur,
-                  curve: Curves.easeOutCubic,
-                  builder: (context, v, _) => Text(formatBytes(v.round()),
-                      style: text.headlineSmall?.copyWith(color: fg)),
-                ),
-                const Spacer(),
-                if (pct > 0)
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: pct.toDouble()),
-                    duration: dur,
-                    curve: Curves.easeOutCubic,
-                    builder: (context, v, _) => Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        // Darker pill, not lighter: keeps the figure AA.
-                        color: Colors.black.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text('−${v.round()}%',
-                          style: text.labelLarge?.copyWith(
-                              color: fg,
-                              fontWeight: FontWeight.w700,
-                              fontFeatures: const [FontFeature.tabularFigures()])),
-                    ),
-                  ),
-              ],
+          SafeArea(
+            top: false,
+            child: DsLink(
+              label: tr(zh: '更改选择', en: 'Change selection'),
+              onPressed: () => Navigator.of(context).pop(),
             ),
-          ],
+          ),
         ],
       ),
     );
@@ -283,74 +194,44 @@ class _ResultRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
+    final c = DsColors.of(context);
     final r = result;
     final s = r.source;
     final ok = r.ok;
-    final sizeLine = ok
-        ? '${formatBytes(s.bytes)} → ${formatBytes(r.outputBytes ?? 0)}'
-        : formatBytes(s.bytes);
-    final dimLine = ok && r.outputWidth != null
-        ? (r.outputWidth == s.width && r.outputHeight == s.height
-            ? '${s.width}×${s.height}'
-            : '${s.width}×${s.height} → ${r.outputWidth}×${r.outputHeight}')
-        : '${s.width}×${s.height}';
-    final fmtLine = ok && r.outputFormat != null && r.outputFormat != s.shownFormat
-        ? '${s.shownFormat.label} → ${r.outputFormat!.label}'
-        : s.shownFormat.label;
-    final pct = ok && r.outputBytes != null && s.bytes > 0
-        ? ((1 - r.outputBytes! / s.bytes) * 100).round()
-        : null;
-    // Raw lime is only ~2.1:1 on the light card; the scheme primary is the
-    // AA-tuned tone of the same hue. Dark cards keep the brand lime.
-    final saved = Theme.of(context).brightness == Brightness.dark ? ToolColors.compress : cs.primary;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: InkWell(
-        onTap: ok
-            ? () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => CompareScreen(result: r),
-                ))
-            : null,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              ImageThumb(path: ok ? r.outputPath! : s.path, size: 64),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleSmall),
-                    const SizedBox(height: 2),
-                    Text(ok ? '$sizeLine · $fmtLine' : r.error!,
-                        maxLines: 2,
-                        style: text.bodySmall?.copyWith(color: ok ? cs.onSurfaceVariant : cs.error)),
-                    if (ok)
-                      Text(r.note != null ? '$dimLine · ${r.note}' : dimLine,
-                          maxLines: 2, style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (pct != null && pct != 0)
-                Text(pct > 0 ? '−$pct%' : '+${-pct}%',
-                    style: text.labelLarge?.copyWith(
-                        color: pct > 0 ? saved : cs.onSurfaceVariant,
-                        fontFeatures: const [FontFeature.tabularFigures()]))
-              else if (ok)
-                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-            ],
+    final outFmt = r.outputFormat ?? s.shownFormat;
+    final small = sys(11, FontWeight.w400, height: 16, color: c.muted, tabular: true);
+    return InkWell(
+      onTap: ok ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CompareScreen(result: r))) : null,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+        child: Row(children: [
+          ImageThumb(path: ok ? r.outputPath! : s.path, size: 56),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: sys(14, FontWeight.w600, color: c.ink)),
+              const SizedBox(height: 6),
+              Text('${formatBytes(s.bytes)} · ${s.width} × ${s.height}', style: small),
+              if (ok)
+                Text(
+                  '${formatBytes(r.outputBytes ?? 0)} · ${r.outputWidth ?? s.width} × ${r.outputHeight ?? s.height} · ${outFmt.label}${r.note != null ? ' · ${r.note}' : ''}',
+                  maxLines: 2,
+                  style: small.copyWith(color: c.ink),
+                )
+              else
+                Text(r.error ?? '', maxLines: 2, style: small.copyWith(color: c.danger)),
+            ]),
           ),
-        ),
+          if (ok) Icon(Icons.chevron_right, color: c.ink),
+        ]),
       ),
     );
   }
 }
 
-/// Full-screen before/after: drag the divider to reveal either side.
+/// Before/after for one image: swipe split or side by side, pinch to
+/// inspect, with the size / pixels / format rows underneath.
 class CompareScreen extends StatefulWidget {
   const CompareScreen({super.key, required this.result});
   final JobResult result;
@@ -362,141 +243,102 @@ class CompareScreen extends StatefulWidget {
 class _CompareScreenState extends State<CompareScreen> {
   double _split = 0.5;
   bool _sideBySide = false;
-  bool _dragging = false;
 
   @override
   Widget build(BuildContext context) {
+    final c = DsColors.of(context);
     final r = widget.result;
-    final cs = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
+    final cw = _compareCacheWidth(context);
+    Widget img(String path) => InteractiveViewer(
+          maxScale: 6,
+          child: Image.file(File(path), fit: BoxFit.cover, cacheWidth: cw),
+        );
+    Widget row(String k, String v) => Container(
+          constraints: const BoxConstraints(minHeight: 46),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          child: Row(children: [
+            Expanded(child: Text(k, style: sys(14, FontWeight.w600, color: c.ink))),
+            Text(v, style: sys(13, FontWeight.w400, color: c.ink, tabular: true)),
+          ]),
+        );
+    final aspect = r.source.width > 0 ? (r.source.width / r.source.height).clamp(0.6, 1.6) : 1.0;
     return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: Text(r.source.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: [
-          IconButton(
-            tooltip: tr(zh: '切换对比方式', en: 'Toggle layout'),
-            icon: Icon(_sideBySide ? Icons.compare_rounded : Icons.view_column_rounded),
-            onPressed: () => setState(() => _sideBySide = !_sideBySide),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: _sideBySide
-                ? Row(
-                    children: [
-                      Expanded(child: _Labelled(label: tr(zh: '原图', en: 'Before'), child: Image.file(File(r.source.path), fit: BoxFit.contain, cacheWidth: _compareCacheWidth(context)))),
-                      const SizedBox(width: 2),
-                      Expanded(child: _Labelled(label: tr(zh: '处理后', en: 'After'), child: Image.file(File(r.outputPath!), fit: BoxFit.contain, cacheWidth: _compareCacheWidth(context)))),
-                    ],
-                  )
-                : LayoutBuilder(
-                    builder: (context, c) => GestureDetector(
-                      onHorizontalDragStart: (_) => setState(() => _dragging = true),
-                      onHorizontalDragEnd: (_) => setState(() => _dragging = false),
-                      onHorizontalDragCancel: () => setState(() => _dragging = false),
-                      onHorizontalDragUpdate: (d) =>
-                          setState(() => _split = (_split + d.delta.dx / c.maxWidth).clamp(0.02, 0.98)),
-                      onTapDown: (d) => setState(() => _split = (d.localPosition.dx / c.maxWidth).clamp(0.02, 0.98)),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.file(File(r.outputPath!), fit: BoxFit.contain, cacheWidth: _compareCacheWidth(context)),
-                          ClipRect(
-                            clipper: _LeftClipper(_split),
-                            child: Image.file(File(r.source.path), fit: BoxFit.contain, cacheWidth: _compareCacheWidth(context)),
-                          ),
-                          // Divider: lights up lime while the finger is on it.
-                          Positioned(
-                            left: c.maxWidth * _split - 1,
-                            top: 0,
-                            bottom: 0,
-                            child: AnimatedContainer(
-                              duration: Motion.of(context, Motion.fast),
-                              width: 2,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: ToolColors.compress.withValues(alpha: _dragging ? 0.9 : 0),
-                                    blurRadius: _dragging ? 14 : 0,
-                                    spreadRadius: _dragging ? 2 : 0,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            left: c.maxWidth * _split - 18,
-                            top: c.maxHeight / 2 - 18,
-                            child: AnimatedScale(
-                              scale: _dragging ? 1.18 : 1,
-                              duration: Motion.of(context, Motion.fast),
-                              curve: Curves.easeOut,
-                              child: AnimatedContainer(
-                                duration: Motion.of(context, Motion.fast),
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: _dragging ? ToolColors.compress : Colors.white,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 6),
-                                    if (_dragging)
-                                      BoxShadow(color: ToolColors.compress.withValues(alpha: 0.6), blurRadius: 18, spreadRadius: 2),
-                                  ],
+      backgroundColor: c.bg,
+      appBar: AppBar(title: Text(tr(zh: '对比 · ${r.source.stem}', en: 'Compare · ${r.source.stem}'), maxLines: 1, overflow: TextOverflow.ellipsis)),
+      body: Column(children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+            children: [
+              Row(children: [
+                Expanded(child: Text(tr(zh: '原图 / 结果', en: 'Original / result'), style: display(19, FontWeight.w700, color: c.ink))),
+                DsLink(
+                  label: tr(zh: '切换布局', en: 'Toggle layout'),
+                  onPressed: () => setState(() => _sideBySide = !_sideBySide),
+                ),
+              ]),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(DsRadius.card),
+                child: AspectRatio(
+                  aspectRatio: aspect.toDouble(),
+                  child: _sideBySide
+                      ? Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          Expanded(child: Stack(fit: StackFit.expand, children: [img(r.source.path), Positioned(left: 8, top: 8, child: _Tag(tr(zh: '原图', en: 'Before')))])),
+                          Container(width: 2, color: c.bg),
+                          Expanded(child: Stack(fit: StackFit.expand, children: [img(r.outputPath!), Positioned(right: 8, top: 8, child: _Tag(tr(zh: '处理后', en: 'After')))])),
+                        ])
+                      : LayoutBuilder(
+                          builder: (context, box) => GestureDetector(
+                            onHorizontalDragUpdate: (d) => setState(() => _split = (_split + d.delta.dx / box.maxWidth).clamp(0.02, 0.98)),
+                            onTapDown: (d) => setState(() => _split = (d.localPosition.dx / box.maxWidth).clamp(0.02, 0.98)),
+                            child: Stack(fit: StackFit.expand, children: [
+                              Image.file(File(r.outputPath!), fit: BoxFit.cover, cacheWidth: cw),
+                              ClipRect(clipper: _LeftClipper(_split), child: Image.file(File(r.source.path), fit: BoxFit.cover, cacheWidth: cw)),
+                              Positioned(left: box.maxWidth * _split - 1, top: 0, bottom: 0, child: Container(width: 2, color: Colors.white)),
+                              Positioned(
+                                left: box.maxWidth * _split - 18,
+                                top: box.maxHeight / 2 - 18,
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  color: Colors.white,
+                                  child: Icon(Icons.tune, color: c.ink, size: 20),
                                 ),
-                                child: Icon(Icons.unfold_more_rounded,
-                                    color: _dragging ? Colors.white : Colors.black87),
                               ),
-                            ),
+                              Positioned(left: 8, top: 8, child: _Tag(tr(zh: '原图', en: 'Before'))),
+                              Positioned(right: 8, top: 8, child: _Tag(tr(zh: '处理后', en: 'After'))),
+                            ]),
                           ),
-                          Positioned(left: 12, top: 12, child: _Tag(tr(zh: '原图', en: 'Before'))),
-                          Positioned(right: 12, top: 12, child: _Tag(tr(zh: '处理后', en: 'After'))),
-                        ],
-                      ),
-                    ),
-                  ),
-          ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _Stat(
-                      label: tr(zh: '原图', en: 'Before'),
-                      value: '${formatBytes(r.source.bytes)}\n${r.source.width}×${r.source.height}',
-                    ),
-                  ),
-                  Icon(Icons.arrow_forward_rounded, color: cs.onSurfaceVariant),
-                  Expanded(
-                    child: _Stat(
-                      label: tr(zh: '处理后', en: 'After'),
-                      value: '${formatBytes(r.outputBytes ?? 0)}\n${r.outputWidth ?? '?'}×${r.outputHeight ?? '?'}',
-                      style: text.titleMedium?.copyWith(color: Colors.white),
-                    ),
-                  ),
-                ],
+                        ),
+                ),
               ),
-            ),
+              const SizedBox(height: 18),
+              row(tr(zh: '大小', en: 'Size'), '${formatBytes(r.source.bytes)} → ${formatBytes(r.outputBytes ?? 0)}'),
+              row(tr(zh: '像素', en: 'Pixels'), '${r.source.width}×${r.source.height} → ${r.outputWidth ?? '?'}×${r.outputHeight ?? '?'}'),
+              row(tr(zh: '格式', en: 'Format'), '${r.source.shownFormat.label} → ${(r.outputFormat ?? r.source.shownFormat).label}'),
+              const SizedBox(height: 16),
+              Text(
+                tr(zh: '拖动分界线或切换并排;双指缩放查看细节。分享的图片不会附上文件名。', en: 'Swipe the divider or toggle side-by-side. Pinch to inspect; filenames are not added to shared images.'),
+                style: sys(12, FontWeight.w400, height: 18, color: c.muted),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
+            child: DsButton(label: tr(zh: '返回批处理结果', en: 'Back to batch results'), secondary: true, onPressed: () => Navigator.of(context).pop()),
+          ),
+        ),
+      ]),
     );
   }
 }
 
-/// Decode the two compare images at screen width, not at full resolution.
-/// The compare page holds the original AND the result at once; a pair of 48 MP
-/// iPhone originals decoded raw is ~190 MB each, which is a jetsam kill with
-/// no crash dialog. Every other Image.file in this app already passes
-/// cacheWidth — these four were the only ones that did not.
+/// Decode the two compare images at screen width, not at full resolution
+/// (a pair of 48 MP originals decoded raw is a jetsam kill).
 int _compareCacheWidth(BuildContext context) =>
     (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round();
 
@@ -514,87 +356,8 @@ class _Tag extends StatelessWidget {
   final String label;
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)),
-        child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 12)),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        color: DsColors.of(context).soft,
+        child: Text(label, style: sys(10, FontWeight.w600, color: DsColors.of(context).accent)),
       );
-}
-
-class _Labelled extends StatelessWidget {
-  const _Labelled({required this.label, required this.child});
-  final String label;
-  final Widget child;
-  @override
-  Widget build(BuildContext context) => Stack(
-        fit: StackFit.expand,
-        children: [child, Positioned(left: 8, top: 8, child: _Tag(label))],
-      );
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, this.style});
-  final String label;
-  final String value;
-  final TextStyle? style;
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Column(
-      children: [
-        Text(label, style: text.labelSmall?.copyWith(color: Colors.white60)),
-        const SizedBox(height: 2),
-        Text(value,
-            textAlign: TextAlign.center,
-            style: style ??
-                text.titleMedium?.copyWith(color: Colors.white70, fontFeatures: const [FontFeature.tabularFigures()])),
-      ],
-    );
-  }
-}
-
-/// Slide-and-fade a child in after [delay]; used to stagger the result rows.
-class _Enter extends StatefulWidget {
-  const _Enter({required this.delay, required this.child});
-  final Duration delay;
-  final Widget child;
-
-  @override
-  State<_Enter> createState() => _EnterState();
-}
-
-class _EnterState extends State<_Enter> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: Motion.slow);
-  late final Animation<double> _a = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
-  bool _kicked = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_kicked) return;
-    _kicked = true;
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _c.value = 1;
-    } else {
-      Future<void>.delayed(widget.delay, () {
-        if (mounted) _c.forward();
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _a,
-      child: SlideTransition(
-        position: Tween(begin: const Offset(0, 0.12), end: Offset.zero).animate(_a),
-        child: widget.child,
-      ),
-    );
-  }
 }

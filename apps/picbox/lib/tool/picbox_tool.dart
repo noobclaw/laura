@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../core/l10n.dart';
-import '../core/purchase.dart';
-import 'app_theme.dart';
+import '../core/branding.dart';
+import 'engine/picker.dart';
 import 'engine/output.dart';
 import 'models.dart';
-import 'pro.dart';
 import 'store.dart';
 import 'tool_module.dart';
+import 'ui/ds_tokens.dart';
+import 'ui/ds_widgets.dart';
+import 'ui/result_screen.dart';
+import 'ui/settings_screen.dart';
 import 'ui/compress_screen.dart';
 import 'ui/convert_screen.dart';
 import 'ui/crop_screen.dart';
 import 'ui/metadata_screen.dart';
 import 'ui/resize_screen.dart';
-import 'ui/tool_board.dart';
 import 'ui/watermark_screen.dart';
 import 'ui/widgets.dart';
 
@@ -28,47 +30,6 @@ class PicboxTool extends ToolModule {
   @override
   Widget buildHome(BuildContext context) => _Home(store: store);
 
-  @override
-  List<Widget> buildSettingsItems(BuildContext context) => [
-        ListenableBuilder(
-          listenable: store,
-          builder: (context, _) => ListTile(
-            leading: Icon(Icons.workspace_premium, color: Theme.of(context).colorScheme.primary),
-            title: Text(store.pro
-                ? tr(zh: 'Pro 已解锁', en: 'Pro unlocked')
-                : tr(zh: '解锁 Pro', en: 'Unlock Pro')),
-            subtitle: store.pro
-                ? Text(tr(zh: '不限张数 · WebP · 预设 · 记住设置', en: 'Unlimited batch · WebP · presets · saved settings'))
-                : Text(tr(zh: '一次买断,无订阅', en: 'One-time purchase'),
-                    maxLines: 1, overflow: TextOverflow.ellipsis),
-            trailing: store.pro
-                ? null
-                // The app theme forces filled buttons to full width
-                // (Size.fromHeight); inside ListTile.trailing that makes the
-                // tile abort layout, so this one button opts back out.
-                : FilledButton.tonal(
-                    style: FilledButton.styleFrom(
-                        minimumSize: const Size(64, 40)),
-                    onPressed: () => showProSheet(context),
-                    child: const ProPriceText(fallback: kProFallbackPrice),
-                  ),
-            onTap: store.pro ? null : () => showProSheet(context),
-          ),
-        ),
-        ListenableBuilder(
-          listenable: store,
-          builder: (context, _) => RestorePurchasesTile(pro: store.pro),
-        ),
-        ListTile(
-          leading: const Icon(Icons.cleaning_services_outlined),
-          title: Text(tr(zh: '清理临时文件', en: 'Clear temporary files')),
-          subtitle: Text(tr(zh: '删除处理过程中产生的缓存', en: 'Remove caches from previous runs')),
-          onTap: () async {
-            await WorkDirs.clearAll();
-            if (context.mounted) showNotice(context, tr(zh: '已清理', en: 'Cleared'));
-          },
-        ),
-      ];
 }
 
 class _Home extends StatefulWidget {
@@ -80,6 +41,9 @@ class _Home extends StatefulWidget {
 }
 
 class _HomeState extends State<_Home> {
+  final ImageImporter _importer = ImageImporter();
+  bool _picking = false;
+
   @override
   void initState() {
     super.initState();
@@ -87,8 +51,10 @@ class _HomeState extends State<_Home> {
     WorkDirs.clearAll();
   }
 
+  PicboxStore get store => widget.store;
+
   void _open(ToolKind k) {
-    final s = widget.store;
+    final s = store;
     final Widget page = switch (k) {
       ToolKind.compress => CompressScreen(store: s),
       ToolKind.resize => ResizeScreen(store: s),
@@ -100,160 +66,190 @@ class _HomeState extends State<_Home> {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
   }
 
+  /// Photos first: pick, then choose what they need.
+  Future<void> _pickFirst() async {
+    if (_picking) return;
+    setState(() => _picking = true);
+    final r = await _importer.pickFromLibrary();
+    if (!mounted) return;
+    setState(() => _picking = false);
+    if (r.error != null) showNotice(context, r.error!);
+    if (r.images.isEmpty) return;
+    final c = DsColors.of(context);
+    final k = await dsSheet<ToolKind>(
+      context,
+      title: tr(zh: '这 ${r.images.length} 张需要什么?', en: 'What do these ${r.images.length} photos need?'),
+      builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
+        for (final t in _tiles)
+          DsRow(
+            title: t.$2(),
+            leading: Icon(t.$3, color: c.ink, size: 20),
+            trailing: Icon(Icons.chevron_right, color: c.muted),
+            onTap: () => Navigator.pop(ctx, t.$1),
+          ),
+      ]),
+    );
+    if (k == null || !mounted) return;
+    store.setPendingImages(r.images);
+    _open(k);
+  }
+
+  static final List<(ToolKind, String Function(), IconData)> _tiles = [
+    (ToolKind.compress, () => tr(zh: '压缩到指定大小', en: 'Compress to size'), Icons.close_fullscreen),
+    (ToolKind.resize, () => tr(zh: '缩放与转换', en: 'Resize & convert'), Icons.photo_size_select_large),
+    (ToolKind.convert, () => tr(zh: 'HEIC 转 JPG', en: 'HEIC to JPG'), Icons.drive_file_move_outline),
+    (ToolKind.crop, () => tr(zh: '裁剪与旋转', en: 'Crop & rotate'), Icons.crop),
+    (ToolKind.metadata, () => tr(zh: '去除 EXIF / GPS', en: 'Remove EXIF / GPS'), Icons.shield_outlined),
+    (ToolKind.watermark, () => tr(zh: '水印', en: 'Watermark'), Icons.approval_outlined),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    return ListenableBuilder(
-      listenable: widget.store,
-      builder: (context, _) => ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-        children: [
-          _Masthead(pro: widget.store.pro),
-          const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 10),
-            child: Row(
-              children: [
-                Text(tr(zh: '工具', en: 'Tools'),
-                    style: text.titleMedium?.copyWith(color: cs.onSurfaceVariant)),
-                const Spacer(),
-                Text(
-                  tr(zh: '点一格开始', en: 'Tap a tile to start'),
-                  style: text.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+    final c = DsColors.of(context);
+    return Scaffold(
+      backgroundColor: c.bg,
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: store,
+          builder: (context, _) => Column(children: [
+            SizedBox(
+              height: 56,
+              child: Row(children: [
+                const SizedBox(width: 24),
+                Expanded(child: Text(Branding.appName, style: display(20, FontWeight.w600, color: c.ink))),
+                IconButton(
+                  tooltip: tr(zh: '设置', en: 'Settings'),
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SettingsScreen(store: store))),
+                  icon: Icon(Icons.more_horiz, color: c.muted),
                 ),
-              ],
+                const SizedBox(width: 8),
+              ]),
             ),
-          ),
-          ToolBoard(onOpen: _open),
-          const SizedBox(height: 16),
-          _Stats(count: widget.store.processedCount),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Icon(Icons.lock_outline, size: 16, color: cs.onSurfaceVariant),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  tr(
-                    zh: '无网络权限,图片只在这台手机上处理。',
-                    en: 'No network permission — pictures are processed on this phone only.',
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
+                children: [
+                  Text(tr(zh: '这些照片需要什么?', en: 'What do these photos need?'), style: display(30, FontWeight.w700, height: 34, color: c.ink)),
+                  const SizedBox(height: 10),
+                  Text(tr(zh: '先选照片,或先选工具。', en: 'Pick photos first, or start with a tool.'), style: sys(13, FontWeight.w400, color: c.muted)),
+                  const SizedBox(height: 18),
+                  _Grid(tiles: _tiles, onOpen: _open),
+                  if (store.lastBatch.isNotEmpty) ...[
+                    const SizedBox(height: 26),
+                    _LastBatch(store: store, onOpen: () {
+                      final res = store.lastResults;
+                      final k = store.lastKind;
+                      if (res == null || k == null) return;
+                      Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => ResultScreen(meta: ToolMeta.of(k), results: res, cancelled: false),
+                      ));
+                    }),
+                  ],
+                  const SizedBox(height: 14),
+                  Text(
+                    tr(zh: '完全离线 · 结果在保存前只是临时文件', en: 'Fully offline · results stay temporary until saved'),
+                    style: sys(11, FontWeight.w400, color: c.muted),
                   ),
-                  style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
+                ],
               ),
-            ],
-          ),
-        ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 6, 24, 10),
+              child: DsButton(
+                label: _picking ? tr(zh: '正在打开相册…', en: 'Opening Photos…') : tr(zh: '选择照片', en: 'Pick photos'),
+                icon: Icons.photo_outlined,
+                onPressed: _picking ? null : _pickFirst,
+              ),
+            ),
+          ]),
+        ),
       ),
     );
   }
 }
 
-/// Title block above the board: name, one line of promise, the plan badge.
-class _Masthead extends StatelessWidget {
-  const _Masthead({required this.pro});
-  final bool pro;
+class _Grid extends StatelessWidget {
+  const _Grid({required this.tiles, required this.onOpen});
+  final List<(ToolKind, String Function(), IconData)> tiles;
+  final ValueChanged<ToolKind> onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tr(zh: '六件图片小工具\n一次批量搞定', en: 'Six image tools,\none batch at a time'),
-                  style: text.headlineSmall?.copyWith(height: 1.15, letterSpacing: -0.3),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  tr(zh: '压缩 · 缩放 · 转格式 · 裁剪 · 去元数据 · 水印',
-                      en: 'Compress · Resize · Convert · Crop · Clean · Watermark'),
-                  style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              // Scheme primary/onPrimary is the AA pair; raw lime + white
-              // was only ~2.5:1 in light mode.
-              color: pro ? cs.primary : cs.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              pro ? 'PRO' : tr(zh: '离线 · 免费', en: 'OFFLINE · FREE'),
-              style: text.labelSmall?.copyWith(
-                color: pro ? cs.onPrimary : cs.onSurfaceVariant,
-                letterSpacing: 1,
-                fontWeight: FontWeight.w700,
+    final c = DsColors.of(context);
+    Widget tile((ToolKind, String Function(), IconData) t) => Expanded(
+          child: Semantics(
+            button: true,
+            child: InkWell(
+              onTap: () => onOpen(t.$1),
+              child: Container(
+                height: 92,
+                padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(t.$3, size: 20, color: c.ink),
+                  const Spacer(),
+                  Text(t.$2(), maxLines: 2, overflow: TextOverflow.ellipsis, style: sys(14, FontWeight.w600, color: c.ink)),
+                ]),
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// "N pictures processed" — the number rolls up rather than jumping.
-class _Stats extends StatelessWidget {
-  const _Stats({required this.count});
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    final lime = ToolColors.compress;
+        );
+    Widget rule() => Container(height: 1.5, color: c.ink);
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        color: cs.surfaceContainerLow,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: lime.withValues(alpha: 0.16),
-            ),
-            child: Icon(Icons.auto_awesome_rounded, size: 18, color: lime),
-          ),
-          const SizedBox(width: 12),
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: count.toDouble()),
-            duration: Motion.of(context, Motion.count),
-            curve: Curves.easeOutCubic,
-            builder: (context, v, _) => Text(
-              '${v.round()}',
-              style: text.headlineSmall?.copyWith(color: cs.onSurface),
-            ),
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              count == 0
-                  ? tr(zh: '张已处理 · 从上面挑一件工具开始', en: 'processed · pick a tool above to start')
-                  : tr(zh: '张已处理', en: 'pictures processed'),
-              style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-            ),
+      decoration: BoxDecoration(border: Border.all(color: c.ink, width: 1.5)),
+      child: Column(children: [
+        for (var i = 0; i < tiles.length; i += 2) ...[
+          if (i > 0) rule(),
+          IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              tile(tiles[i]),
+              Container(width: 1.5, color: c.ink),
+              tile(tiles[i + 1]),
+            ]),
           ),
         ],
-      ),
+      ]),
     );
+  }
+}
+
+class _LastBatch extends StatelessWidget {
+  const _LastBatch({required this.store, required this.onOpen});
+  final PicboxStore store;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DsColors.of(context);
+    final before = store.lastBatch.fold<int>(0, (a, e) => a + e.$1);
+    final after = store.lastBatch.fold<int>(0, (a, e) => a + e.$2);
+    final saved = before - after;
+    final pct = before == 0 ? 0 : (saved / before * 100).round();
+    final n = store.lastBatch.length;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(child: Text(tr(zh: '上一批', en: 'Last batch'), style: display(20, FontWeight.w700, color: c.ink))),
+        if (store.lastResults != null)
+          DsLink(label: tr(zh: '打开结果', en: 'Open results'), onPressed: onOpen),
+      ]),
+      const SizedBox(height: 6),
+      Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Expanded(
+          child: Text(
+            saved >= 0 ? '−${formatBytes(saved)}' : '+${formatBytes(-saved)}',
+            style: display(26, FontWeight.w700, color: c.ink, tabular: true),
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+          color: c.soft,
+          child: Text(
+            tr(zh: '${pct >= 0 ? '−' : '+'}${pct.abs()}% · $n 张', en: '${pct >= 0 ? '−' : '+'}${pct.abs()}% · $n ${n == 1 ? 'photo' : 'photos'}'),
+            style: sys(11, FontWeight.w600, color: c.accent, tabular: true),
+          ),
+        ),
+      ]),
+      const SizedBox(height: 12),
+      ByteBars(pairs: store.lastBatch.take(5).toList()),
+    ]);
   }
 }

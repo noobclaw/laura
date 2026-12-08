@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/json_file_store.dart';
 import 'engine/watermark_math.dart';
+import 'models.dart';
 
 /// Free tier: every tool works fully on up to this many images per run.
 const int kFreeBatchLimit = 3;
@@ -10,7 +11,12 @@ const int kFreeBatchLimit = 3;
 /// watermark presets (Pro). One JSON document, atomic writes, never
 /// destroyed on a bad read (see core/json_file_store.dart).
 class PicboxStore extends ChangeNotifier {
-  PicboxStore();
+  PicboxStore() {
+    current = this;
+  }
+
+  /// The app's store (one per process), for the paywall's batch preview.
+  static PicboxStore? current;
 
   final JsonFileStore _file = JsonFileStore('picbox.json');
 
@@ -19,6 +25,15 @@ class PicboxStore extends ChangeNotifier {
 
   /// Lifetime counter shown on the home hero ("已处理 N 张").
   int processedCount = 0;
+
+  /// Bytes before/after for each image of the last finished batch (the
+  /// home "Last batch" bars). Persisted; only sizes, never names or paths.
+  final List<(int, int)> lastBatch = [];
+
+  /// The last batch's results, this session only (outputs are temporary
+  /// until saved), so the home can reopen them.
+  List<JobResult>? lastResults;
+  ToolKind? lastKind;
 
   /// Remembered tool settings, keyed by tool name. Only written for Pro;
   /// the free tier starts every tool from defaults.
@@ -37,6 +52,14 @@ class PicboxStore extends ChangeNotifier {
       if (j != null) {
         pro = earlyPro || j['pro'] == true;
         processedCount = (j['processedCount'] as num?)?.toInt() ?? 0;
+        final lb = j['lastBatch'];
+        if (lb is List) {
+          for (final e in lb) {
+            if (e is List && e.length == 2 && e[0] is num && e[1] is num) {
+              lastBatch.add(((e[0] as num).toInt(), (e[1] as num).toInt()));
+            }
+          }
+        }
         final s = j['settings'];
         if (s is Map) {
           s.forEach((k, v) {
@@ -68,6 +91,7 @@ class PicboxStore extends ChangeNotifier {
       'version': 1,
       'pro': pro,
       'processedCount': processedCount,
+      'lastBatch': [for (final (a, b) in lastBatch) [a, b]],
       'settings': settings,
       'presets': presets.map((p) => p.toJson()).toList(),
     });
@@ -88,6 +112,28 @@ class PicboxStore extends ChangeNotifier {
   }
 
   /// Remember [json] for [tool]. No-op on the free tier.
+  /// Photos picked on the home screen before a tool was chosen; the next
+  /// tool screen takes them.
+  List<SourceImage> _pending = const [];
+  void setPendingImages(List<SourceImage> images) => _pending = List.of(images);
+  List<SourceImage> takePendingImages() {
+    final p = _pending;
+    _pending = const [];
+    return p;
+  }
+
+  void setLastBatch(ToolKind kind, List<JobResult> results) {
+    final ok = results.where((r) => r.ok && r.outputBytes != null).toList();
+    if (ok.isEmpty) return;
+    lastBatch
+      ..clear()
+      ..addAll([for (final r in ok) (r.source.bytes, r.outputBytes!)]);
+    lastResults = results;
+    lastKind = kind;
+    _save();
+    notifyListeners();
+  }
+
   void rememberSettings(String tool, Map<String, dynamic> json) {
     if (!pro) return;
     settings[tool] = json;
