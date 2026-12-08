@@ -1,12 +1,18 @@
 import SwiftUI
 
 enum ToolKind: String, CaseIterable, Identifiable {
-    case taper, groove, curve, rightTriangle, triangle, polygon, weight, speed, roughness, codes, tipNumbers
+    case taper, groove, dovetail, worm, curve, knurl, oilGroove, deepHole, fits, rightTriangle, triangle, polygon, weight, speed, roughness, codes, tipNumbers
     var id: String { rawValue }
     var title: LocalizedStringKey {
         switch self {
         case .taper: return "Taper"
         case .groove: return "Grooving"
+        case .dovetail: return "Dovetail groove"
+        case .worm: return "Worm"
+        case .knurl: return "Knurling"
+        case .oilGroove: return "Figure-8 oil groove"
+        case .deepHole: return "Deep-hole drilling"
+        case .fits: return "Fits ISO 286"
         case .curve: return "Ellipse & parabola"
         case .rightTriangle: return "Right triangle"
         case .triangle: return "Any triangle"
@@ -22,6 +28,12 @@ enum ToolKind: String, CaseIterable, Identifiable {
         switch self {
         case .taper: return "Any three of D, d, L, angle"
         case .groove: return "G75 / G74 peck programs"
+        case .dovetail: return "Bottom width, corners, program"
+        case .worm: return "Module worm, left-right cutting"
+        case .knurl: return "Blank Ø for a clean pattern"
+        case .oilGroove: return "G32 in and out, bushings"
+        case .deepHole: return "Shrinking pecks, full retract"
+        case .fits: return "Hole/shaft limits, clearance"
         case .curve: return "Macro or point list"
         case .rightTriangle: return "Any two values"
         case .triangle: return "SSS · SAS · ASA"
@@ -37,6 +49,12 @@ enum ToolKind: String, CaseIterable, Identifiable {
         switch self {
         case .taper: return "triangle.lefthalf.filled"
         case .groove: return "rectangle.split.3x1"
+        case .dovetail: return "trapezoid.and.line.vertical"
+        case .worm: return "tornado"
+        case .knurl: return "grid"
+        case .oilGroove: return "infinity"
+        case .deepHole: return "arrow.down.to.line"
+        case .fits: return "circle.circle"
         case .curve: return "oval"
         case .rightTriangle: return "triangle"
         case .triangle: return "triangle.fill"
@@ -89,6 +107,12 @@ struct ToolsView: View {
                     switch t {
                     case .taper: TaperView()
                     case .groove: GrooveView()
+                    case .dovetail: DovetailView()
+                    case .worm: WormView()
+                    case .knurl: KnurlView()
+                    case .oilGroove: OilGrooveView()
+                    case .deepHole: DrillView()
+                    case .fits: FitsView()
                     case .curve: CurveView()
                     case .rightTriangle: RightTriangleView()
                     case .triangle: TriangleView()

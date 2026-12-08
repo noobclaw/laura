@@ -25,11 +25,18 @@ ZH_DESC = """车匠是给数控车工的计算与编程工具：图纸上的切�
 • 大径、中径、小径，内外螺纹分别计算；公制 6g/6h/6H/6G 上下限（ISO 965-2 / GB/T 197）。
 • 分层进刀表（递减），G92 或 G76 程序，多头螺纹。
 
-【工具】
+【工具（17 个）】
 • 锥度：大小头、长度、锥角、锥度比任三求余，含刀尖补偿与进退刀延长。
-• 切槽：外圆/内孔 G75、端面 G74。
+• 切槽：外圆/内孔 G75、端面 G74；燕尾槽：槽底宽、角点坐标与程序。
+• 蜗杆：模数蜗杆全部尺寸（齿顶宽 0.843m、齿根槽宽 0.697m、法向齿厚），左右切削程序与宏程序，多头。
+• 滚花（GB/T 6403.3）：滚花前直径，自动选整数齿避免乱纹。
+• 八字油槽、深孔钻（递减啄深、全退排屑）宏程序。
+• 孔轴配合 ISO 286 / GB/T 1800：78 个公差带，上下偏差、极限尺寸、间隙/过盈。
 • 椭圆、抛物线：宏程序或直线逼近点。
 • 三角函数、解三角形、对角（四方/六方）、重量、转速与进给、粗糙度、G/M 代码速查、刀尖方位号。
+
+【程序编辑】
+• 生成的程序可直接在手机上改：重新编号（G71/G70 的 P、Q 跟着改）、检查（缺小数点、中文字符、括号不配对、P/Q 指向不存在的段号、缺 M30），保存到作业。
 
 【不登录、一次买断】
 • 免费：全部工具、全部模板与切点（4 段以内）、螺纹基本尺寸、作业保存。
@@ -61,11 +68,18 @@ THREADS
 • Major, pitch and minor diameters for internal and external threads; metric 6g/6h/6H/6G limits (ISO 965-2).
 • Decreasing infeed table, G92 or G76 programs, multi-start threads.
 
-TOOLS
+17 TOOLS
 • Taper: any three of large Ø, small Ø, length, angle or ratio, with nose compensation and lead-in/run-out.
-• Grooving: OD/ID G75, face G74.
+• Grooving: OD/ID G75, face G74; dovetail grooves with bottom width, corner points and program.
+• Worm: every module-worm dimension (0.843m top land, 0.697m root space, normal thickness), left-right cutting program or macro, multi-start.
+• Knurling (GB/T 6403.3): blank diameter with a whole number of teeth.
+• Figure-8 oil groove and deep-hole drilling (shrinking pecks, full retract).
+• Fits ISO 286: 78 tolerance classes, limits, clearance or interference.
 • Ellipse and parabola: macro or point list.
 • Trig, triangle solver, across corners, weight, speed and feed, roughness, G/M code reference, tip numbers.
+
+PROGRAM EDITOR
+• Edit any program on the phone: renumber (G71/G70 P and Q follow), check for missing decimal points, non-ASCII characters, unmatched brackets, missing targets and M30, save to Jobs.
 
 NO ACCOUNT, ONE PAYMENT
 • Free: every tool, all templates and tangent points (up to 4 elements), thread basic sizes, saved jobs.

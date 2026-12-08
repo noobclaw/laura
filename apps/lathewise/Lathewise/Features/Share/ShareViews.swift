@@ -104,6 +104,8 @@ struct JobsView: View {
     @Environment(AppModel.self) private var model
     var openProfile: () -> Void
     var openThread: () -> Void
+    @State private var editing: SavedJob?
+    @State private var newProgram = false
 
     var body: some View {
         NavigationStack {
@@ -119,7 +121,7 @@ struct JobsView: View {
                         ForEach(model.jobs) { j in
                             Button { open(j) } label: {
                                 HStack(spacing: Theme.s3) {
-                                    Image(systemName: j.kind == .profile ? "point.topleft.down.to.point.bottomright.curvepath" : "line.3.horizontal.decrease")
+                                    Image(systemName: icon(j.kind))
                                         .foregroundStyle(Theme.accent).frame(width: 28)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(verbatim: j.name).font(.headline).foregroundStyle(Theme.ink)
@@ -135,7 +137,27 @@ struct JobsView: View {
             }
             .background(Theme.bg)
             .navigationTitle(Text("Jobs"))
-            .toolbar { SettingsToolbar() }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { newProgram = true } label: { Label("New program", systemImage: "doc.badge.plus") }
+                        .accessibilityIdentifier("jobs-new-program")
+                }
+                SettingsToolbar()
+            }
+            .fullScreenCover(item: $editing) { j in
+                ProgramEditorView(text: j.program?.text ?? "", name: j.name, jobID: j.id)
+            }
+            .fullScreenCover(isPresented: $newProgram) {
+                ProgramEditorView(text: "%\nO0001 (NEW)\nG21 G40 G97 G99\nT0101\nM03 S800\n\nG00 X100. Z100.\nM05\nM30\n%", name: "")
+            }
+        }
+    }
+
+    private func icon(_ k: SavedJob.Kind) -> String {
+        switch k {
+        case .profile: return "point.topleft.down.to.point.bottomright.curvepath"
+        case .thread: return "line.3.horizontal.decrease"
+        case .program: return "doc.text"
         }
     }
 
@@ -145,6 +167,8 @@ struct JobsView: View {
             if let p = j.profile { model.profileJob = p; openProfile() }
         case .thread:
             if let t = j.thread { model.threadJob = t; openThread() }
+        case .program:
+            editing = j
         }
         Haptics.light()
     }

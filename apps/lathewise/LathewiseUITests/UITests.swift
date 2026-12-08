@@ -182,6 +182,17 @@ final class UITests: XCTestCase {
         shot(app, "07-tools", lang)
         app.buttons["tool-taper"].tap(); sleep(1)
         shot(app, "08-taper", lang)
+        app.navigationBars.buttons.element(boundBy: 0).tap(); sleep(1)
+        let fits = app.buttons["tool-fits"]
+        reveal(app, fits)
+        fits.tap(); sleep(1)
+        shot(app, "11-fits", lang)
+        app.navigationBars.buttons.element(boundBy: 0).tap(); sleep(1)
+        let worm = app.buttons["tool-worm"]
+        reveal(app, worm, up: false)
+        worm.tap(); sleep(1)
+        app.swipeUp(); sleep(1)
+        shot(app, "12-worm", lang)
         app.terminate()
 
         app = launch(lang)
@@ -191,6 +202,32 @@ final class UITests: XCTestCase {
             app.buttons["settings-pro"].tap(); sleep(2)
             shot(app, "10-paywall", lang)
         }
+    }
+
+    /// TC-ED-04: a generated program opens in the editor and passes its check.
+    func testTC_ED_04_editorChecksProgram() {
+        let app = launch(pro: true)
+        let g = app.buttons["generate"]
+        reveal(app, g)
+        g.tap(); sleep(1)
+        let edit = app.buttons["program-edit"]
+        reveal(app, edit)
+        edit.tap()
+        XCTAssertTrue(app.textViews["editor-text"].waitForExistence(timeout: 5))
+        app.buttons["editor-check"].tap()
+        XCTAssertTrue(app.staticTexts["editor-ok"].waitForExistence(timeout: 3) || app.otherElements["editor-ok"].exists)
+        app.buttons["editor-save"].tap()
+    }
+
+    /// TC-FIT-04: H7/g6 at 40 shows the ISO limits.
+    func testTC_FIT_04_fitsTool() {
+        let app = launch()
+        tab(app, 2)
+        let fits = app.buttons["tool-fits"]
+        reveal(app, fits)
+        fits.tap()
+        XCTAssertEqual(text(app, "fit-hole-max"), "40.025")
+        XCTAssertEqual(text(app, "fit-shaft-min"), "39.975")
     }
 
     func testTourSimplifiedChinese() { tour("zh-Hans") }

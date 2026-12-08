@@ -27,13 +27,14 @@ struct ThreadJob: Codable, Equatable {
 }
 
 struct SavedJob: Codable, Identifiable, Equatable {
-    enum Kind: String, Codable { case profile, thread }
+    enum Kind: String, Codable { case profile, thread, program }
     var id = UUID()
     var name: String
     var date: Date
     var kind: Kind
     var profile: ProfileJob?
     var thread: ThreadJob?
+    var program: SavedProgram?
 }
 
 /// Small Codable value stored as JSON under one UserDefaults key.
@@ -63,6 +64,12 @@ final class AppModel {
     var taper: TaperInput { didSet { Persist.save("lathewise.taper", taper) } }
     var groove: GrooveInput { didSet { Persist.save("lathewise.groove", groove) } }
     var curve: CurveInput { didSet { Persist.save("lathewise.curve", curve) } }
+    var worm: WormInput { didSet { Persist.save("lathewise.worm", worm) } }
+    var dovetail: DovetailInput { didSet { Persist.save("lathewise.dovetail", dovetail) } }
+    var knurl: KnurlInput { didSet { Persist.save("lathewise.knurl", knurl) } }
+    var oilGroove: OilGrooveInput { didSet { Persist.save("lathewise.oil", oilGroove) } }
+    var drill: DrillInput { didSet { Persist.save("lathewise.drill", drill) } }
+    var fits: FitInput { didSet { Persist.save("lathewise.fits", fits) } }
     var jobs: [SavedJob] { didSet { Persist.save("lathewise.jobs", jobs) } }
 
     /// Control family for generated programs.
@@ -82,6 +89,12 @@ final class AppModel {
         taper = Persist.load("lathewise.taper", default: TaperInput())
         groove = Persist.load("lathewise.groove", default: GrooveInput())
         curve = Persist.load("lathewise.curve", default: CurveInput())
+        worm = Persist.load("lathewise.worm", default: WormInput())
+        dovetail = Persist.load("lathewise.dovetail", default: DovetailInput())
+        knurl = Persist.load("lathewise.knurl", default: KnurlInput())
+        oilGroove = Persist.load("lathewise.oil", default: OilGrooveInput())
+        drill = Persist.load("lathewise.drill", default: DrillInput())
+        fits = Persist.load("lathewise.fits", default: FitInput())
         jobs = Persist.load("lathewise.jobs", default: [])
     }
 
@@ -105,6 +118,18 @@ final class AppModel {
 
     func saveThreadJob(named name: String) {
         jobs.insert(SavedJob(name: name, date: Date(), kind: .thread, thread: threadJob), at: 0)
+    }
+
+    /// Saves a program; with `id` of an existing program job, updates it in place.
+    @discardableResult
+    func saveProgram(named name: String, text: String, id: UUID? = nil) -> UUID {
+        if let id, let i = jobs.firstIndex(where: { $0.id == id }) {
+            jobs[i].name = name; jobs[i].date = Date(); jobs[i].program = SavedProgram(text: text)
+            return id
+        }
+        let job = SavedJob(name: name, date: Date(), kind: .program, program: SavedProgram(text: text))
+        jobs.insert(job, at: 0)
+        return job.id
     }
 
     // MARK: Review (two-step, PLAN §11)

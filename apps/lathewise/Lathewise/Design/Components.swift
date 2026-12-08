@@ -155,8 +155,10 @@ struct Notice: View {
 struct ProgramView: View {
     let lines: [String]
     var title: LocalizedStringKey = "Program"
+    var name: String = ""
     @State private var copied = false
     @State private var sharing = false
+    @State private var editing = false
 
     var body: some View {
         Plate {
@@ -170,6 +172,9 @@ struct ProgramView: View {
                     } label: { Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc") }
                         .font(.subheadline.weight(.semibold))
                         .accessibilityIdentifier("program-copy")
+                    Button { editing = true } label: { Image(systemName: "square.and.pencil") }
+                        .accessibilityLabel(Text("Edit"))
+                        .accessibilityIdentifier("program-edit")
                     Button { sharing = true } label: { Image(systemName: "square.and.arrow.up") }
                         .accessibilityLabel(Text("Share"))
                         .accessibilityIdentifier("program-share")
@@ -190,6 +195,9 @@ struct ProgramView: View {
             }
         }
         .sheet(isPresented: $sharing) { ActivitySheet(items: [lines.joined(separator: "\n")]) }
+        .fullScreenCover(isPresented: $editing) {
+            ProgramEditorView(text: lines.joined(separator: "\n"), name: name)
+        }
     }
 }
 

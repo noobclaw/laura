@@ -433,4 +433,138 @@ final class CoreTests: XCTestCase {
             _ = try ProfileProgram.build(profile: s, isInternal: t.isInternal, settings: c)
         }
     }
+
+    // MARK: M2 tools (sources in EVIDENCE.md)
+
+    /// Worm m4, two starts: textbook values 0.843m top land, 0.697m root space, 2.2m depth (cantaicloud, fx361).
+    func test_TC_WORM_01_dimensions() throws {
+        let r = try WormCalc.solve(WormInput(module: 4, starts: 2, pitchDiameter: 40))
+        XCTAssertEqual(r.axialPitch, Double.pi * 4, accuracy: 1e-9)
+        XCTAssertEqual(r.lead, 2 * Double.pi * 4, accuracy: 1e-9)
+        XCTAssertEqual(r.depth, 8.8, accuracy: 1e-9)
+        XCTAssertEqual(r.tipDiameter, 48, accuracy: 1e-9)
+        XCTAssertEqual(r.rootDiameter, 30.4, accuracy: 1e-9)
+        XCTAssertEqual(r.topLand, 0.843 * 4, accuracy: 0.002)
+        XCTAssertEqual(r.rootSpace, 0.697 * 4, accuracy: 0.002)
+        XCTAssertEqual(r.normalThickness, Double.pi * 2 * cos(atan(8.0 / 40)), accuracy: 1e-9)
+    }
+
+    func test_TC_WORM_02_program() throws {
+        var w = WormInput(module: 2, starts: 1, pitchDiameter: 22.4)
+        let plain = try WormCalc.program(w, dialect: .gsk)
+        XCTAssertTrue(plain.contains { $0.hasPrefix("G92 X\(NC.f(22.4 + 4 - 4.4))") }, "last pass reaches the root Ø")
+        let shift = (try WormCalc.solve(w).rootSpace - w.toolTip) / 2
+        XCTAssertTrue(plain.contains("G00 Z\(NC.f(6 + shift))"), "last pass shifted onto both flanks")
+        let macro = try WormCalc.program(w, dialect: .fanuc)
+        XCTAssertTrue(macro.contains { $0.contains("TAN[20.]") } && macro.contains("END1"))
+        w.toolTip = 2
+        XCTAssertThrowsError(try WormCalc.program(w, dialect: .fanuc))
+    }
+
+    func test_TC_DT_01_dovetail() throws {
+        let d = DovetailInput(surfaceD: 60, depth: 4, topWidth: 10, angle: 60, zRight: -10, tool: 8)
+        let r = try DovetailCalc.solve(d)
+        XCTAssertEqual(r.undercut, 4 / tan(60 * Double.pi / 180), accuracy: 1e-9)
+        XCTAssertEqual(r.bottomWidth, 10 + 2 * r.undercut, accuracy: 1e-9)
+        XCTAssertEqual(r.bottomD, 52, accuracy: 1e-9)
+        let lines = try DovetailCalc.program(d, dialect: .fanuc)
+        XCTAssertTrue(lines.contains("G01 X52. F0.05"))
+        XCTAssertTrue(lines.contains("G01 Z\(NC.f(-20 - r.undercut))"))
+        XCTAssertThrowsError(try DovetailCalc.program(DovetailInput(topWidth: 10, tool: 11), dialect: .fanuc))
+    }
+
+    /// GB/T 6403.3-2008 Table 1 and §6.2.
+    func test_TC_KN_01_knurl() throws {
+        XCTAssertEqual(KnurlCalc.height(0.2), 0.132); XCTAssertEqual(KnurlCalc.height(0.5), 0.326)
+        let r = try XCTUnwrap(KnurlCalc.solve(KnurlInput(module: 0.3, diameter: 30)))
+        XCTAssertEqual(r.pitch, 0.942, accuracy: 0.001)
+        XCTAssertEqual(r.blankLow, 30 - 0.48, accuracy: 1e-9)
+        XCTAssertEqual(r.blankHigh, 30 - 0.24, accuracy: 1e-9)
+        XCTAssertEqual(r.suggestedTeeth, 99)
+        XCTAssertEqual(r.suggestedBlank, 29.7, accuracy: 1e-9)
+        XCTAssertGreaterThanOrEqual(r.suggestedBlank, r.blankLow); XCTAssertLessThanOrEqual(r.suggestedBlank, r.blankHigh)
+    }
+
+    func test_TC_OIL_01_figureEight() throws {
+        let o = OilGrooveInput(boreD: 40, depth: 1, length: 40, startZ: 0, lead: 60, passDepth: 0.2)
+        XCTAssertEqual(OilGrooveCalc.passes(o).count, 5)
+        XCTAssertEqual(OilGrooveCalc.passes(o).last!, 1, accuracy: 1e-9)
+        let lines = try OilGrooveCalc.program(o, dialect: .fanuc)
+        let i = try XCTUnwrap(lines.firstIndex(of: "G32 Z-40. F60."))
+        XCTAssertEqual(lines[i + 1], "G32 Z3. F60.", "back out at the same lead")
+        XCTAssertTrue(lines.contains("G00 X42."))
+    }
+
+    func test_TC_DR_01_drill() throws {
+        let d = DrillInput(diameter: 10, depth: 60)
+        let r = try DrillCalc.solve(d)
+        XCTAssertEqual(r.tipLength, 5 / tan(59 * Double.pi / 180), accuracy: 1e-9)
+        XCTAssertEqual(r.pecks.last!, r.zEnd, accuracy: 1e-9)
+        let steps = zip([0] + r.pecks, r.pecks).map { $0 - $1 }
+        for i in 1..<steps.count - 1 { XCTAssertLessThanOrEqual(steps[i], steps[i - 1] + 1e-9) }
+        XCTAssertTrue(try DrillCalc.g74(d, dialect: .fanuc).contains("G74 Z\(NC.f(r.zEnd)) Q5000 F0.08"))
+        XCTAssertTrue(try DrillCalc.deep(d, dialect: .gsk).filter { $0.hasPrefix("G01 Z") }.count == r.pecks.count)
+    }
+
+    /// ISO 286-2 values (also checked for 207 values by data/iso286_gen.py).
+    func test_TC_FIT_01_limits() throws {
+        let h7 = try XCTUnwrap(Fits.deviations("H7", size: 40)); XCTAssertEqual(h7.upper, 25); XCTAssertEqual(h7.lower, 0)
+        let g6 = try XCTUnwrap(Fits.deviations("g6", size: 40)); XCTAssertEqual(g6.upper, -9); XCTAssertEqual(g6.lower, -25)
+        let g6b = try XCTUnwrap(Fits.deviations("g6", size: 30)); XCTAssertEqual(g6b.upper, -7, "30 belongs to 18–30")
+        let js6 = try XCTUnwrap(Fits.deviations("js6", size: 20)); XCTAssertEqual(js6.upper, 6.5)
+        let m6 = try XCTUnwrap(Fits.deviations("M6", size: 300)); XCTAssertEqual(m6.upper, -9)
+        XCTAssertNil(Fits.deviations("H7", size: 0)); XCTAssertNil(Fits.deviations("H7", size: 501))
+        XCTAssertEqual(FitsData.table.split(separator: "\n").count, FitsData.shafts.count + FitsData.holes.count)
+    }
+
+    func test_TC_FIT_02_fitKinds() throws {
+        let c = try XCTUnwrap(Fits.fit(FitInput(size: 40, hole: "H7", shaft: "g6")))
+        XCTAssertEqual(c.kind, .clearance); XCTAssertEqual(c.maxClearance, 0.050, accuracy: 1e-9); XCTAssertEqual(c.minClearance, 0.009, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(Fits.fit(FitInput(size: 40, hole: "H7", shaft: "k6"))).kind, .transition)
+        XCTAssertEqual(try XCTUnwrap(Fits.fit(FitInput(size: 40, hole: "H7", shaft: "p6"))).kind, .interference)
+    }
+
+    func test_TC_FIT_03_everyClassEverySize() {
+        for cls in FitsData.shafts + FitsData.holes {
+            for size in stride(from: 1.0, through: 500, by: 7) {
+                guard let d = Fits.deviations(cls, size: size) else { return XCTFail("\(cls) \(size)") }
+                XCTAssertGreaterThan(d.upper, d.lower, "\(cls) \(size)")
+            }
+        }
+    }
+
+    func test_TC_ED_01_renumberKeepsCycleTargets() {
+        let text = "G71 U1.5 R0.5\nG71 P5 Q7 U0.4 W0.1 F0.2\nN5 G00 X10.\nG01 Z-5.\nN7 X20.\nG70 P5 Q7\nM30"
+        let out = ProgramEdit.renumber(text)
+        XCTAssertTrue(out.contains("G71 P10 Q20 U0.4"), out)
+        XCTAssertTrue(out.contains("N10 G00 X10.") && out.contains("N20 X20.") && out.contains("G70 P10 Q20"), out)
+        XCTAssertTrue(ProgramEdit.renumber(text, everyBlock: true).contains("N30 G01 Z-5."))
+    }
+
+    func test_TC_ED_02_checkFindsProblems() {
+        let issues = ProgramEdit.check("O0001 (Ø20)\nG01 X20 Z-5.\nG71 P10 Q20 U0.4 W0.1 F0.2\n(open")
+        let kinds = Set(issues.map(\.kind))
+        XCTAssertTrue(kinds.isSuperset(of: [.nonASCII, .noDecimal, .missingTarget, .parentheses, .noEnd]), "\(kinds)")
+    }
+
+    /// Everything the app generates passes its own checker.
+    func test_TC_ED_03_generatedProgramsAreClean() throws {
+        var all: [[String]] = []
+        var c = CutSettings(); c.stockX = 40
+        all.append(try ProfileProgram.build(profile: try ProfileSolver.solve(ProfileTemplate.stepFillet.profile), isInternal: false, settings: c).lines)
+        c.stockX = 32
+        all.append(try ProfileProgram.build(profile: try ProfileSolver.solve(ProfileTemplate.outerArcGroove.profile), isInternal: false, settings: c).lines)
+        var cut = ThreadCut(); all.append(ThreadProgram.build(spec: .metric(d: 20, p: 1.5), cut: cut, dialect: .fanuc, tool: 3, spindle: 500, retreatX: 100, retreatZ: 100))
+        cut.useG76 = true; all.append(ThreadProgram.build(spec: .metric(d: 20, p: 2.5), cut: cut, dialect: .fanuc, tool: 3, spindle: 500, retreatX: 100, retreatZ: 100))
+        all.append(try GrooveProgram.build(GrooveInput(), dialect: .fanuc, toolNo: 2, spindle: 400, retreatX: 100, retreatZ: 100))
+        all.append(try WormCalc.program(WormInput(), dialect: .gsk))
+        all.append(try DovetailCalc.program(DovetailInput(), dialect: .fanuc))
+        all.append(try OilGrooveCalc.program(OilGrooveInput(), dialect: .fanuc))
+        all.append(try DrillCalc.g74(DrillInput(), dialect: .fanuc))
+        all.append(KnurlCalc.program(KnurlInput(), blank: 29.7, dialect: .fanuc))
+        for lines in all {
+            let issues = ProgramEdit.check(lines.joined(separator: "\n"))
+            XCTAssertTrue(issues.isEmpty, "\(lines.prefix(3)) → \(issues)")
+        }
+    }
 }
