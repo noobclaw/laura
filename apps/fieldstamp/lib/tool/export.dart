@@ -83,7 +83,7 @@ Future<Uint8List> buildPdf(
             pw.Text(store.projectName(p.projectId),
                 style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: ink)),
             pw.SizedBox(height: 2),
-            pw.Text('Inspection record · ${formatDateHeader(p.capturedAt)}',
+            pw.Text('Inspection record · ${formatDateHeader(p.stampWallClock)}',
                 style: const pw.TextStyle(fontSize: 9, color: muted)),
             pw.SizedBox(height: 12),
             if (thumb != null)

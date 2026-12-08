@@ -94,7 +94,7 @@ class _ReportScreenState extends State<ReportScreen> {
                     const SizedBox(height: 14),
                     Text(store.projectName(first.projectId), style: s(14, w: FontWeight.w700)),
                     const SizedBox(height: 2),
-                    Text('Inspection record · ${formatDateHeader(first.capturedAt)}', style: s(9, color: muted)),
+                    Text('Inspection record · ${formatDateHeader(first.stampWallClock)}', style: s(9, color: muted)),
                     const SizedBox(height: 10),
                     if (file.existsSync())
                       Image(image: thumbProviderFor(file), fit: BoxFit.contain, excludeFromSemantics: true)

@@ -52,6 +52,10 @@ class StampPhoto {
   /// the phone is in when the report is exported.
   final int utcOffsetMinutes;
 
+  /// Wall-clock capture time in the zone the photo was taken in (as a
+  /// plain DateTime whose fields read like that clock did).
+  DateTime get stampWallClock => capturedAt.toUtc().add(Duration(minutes: utcOffsetMinutes));
+
   /// Capture time as it was stamped, with its original offset.
   String get stampTime => formatTimestampAt(capturedAt, utcOffsetMinutes);
   final double? latitude;
