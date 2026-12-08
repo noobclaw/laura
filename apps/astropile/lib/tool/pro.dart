@@ -1,145 +1,174 @@
 import 'package:flutter/material.dart';
 
+import '../core/branding.dart';
 import '../core/l10n.dart';
 import '../core/purchase.dart';
 import 'store.dart';
+import 'ui/ds_tokens.dart';
+import 'ui/ds_widgets.dart';
 
-/// The one place the store's payment sheet may be opened from.
-///
-/// Every free-tier gate calls this first: it names the gate that was hit,
-/// lists what Pro adds, shows the store's own localised price and offers
-/// Restore. Nothing else in the app calls `PurchaseService.buyPro()`.
+/// The one-time Pro paywall, full screen. Every free-tier gate (frame cap,
+/// median / kappa-sigma, calibration, settings) opens this with a reason;
+/// the store's own localized price shows once it answers. The Pro flag is
+/// flipped by PurchaseService's onUnlocked (main.dart).
 Future<void> showProSheet(BuildContext context, {String? reason}) {
   PurchaseService.instance.ensurePrice();
-  return showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    builder: (ctx) {
-      final cs = Theme.of(ctx).colorScheme;
-      final text = Theme.of(ctx).textTheme;
-      return SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 4, 24, 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(colors: [
-                          cs.primary.withValues(alpha: 0.35),
-                          cs.primary.withValues(alpha: 0.05),
-                        ]),
-                      ),
-                      child: Icon(Icons.workspace_premium, color: cs.primary, size: 22),
-                    ),
-                    const SizedBox(width: 12),
-                    Text('AstroPile Pro', style: text.titleLarge),
-                  ],
-                ),
-                if (reason != null) ...[
-                  const SizedBox(height: 10),
-                  Text(reason,
-                      style: text.bodyMedium
-                          ?.copyWith(color: cs.onSurfaceVariant, height: 1.4)),
-                ],
-                const SizedBox(height: 18),
-                _Perk(tr(
-                  zh: '一次最多叠 $kProFrameLimit 张(免费版 $kFreeFrameLimit 张)——帧数越多,噪点越少',
-                  en: 'Stack up to $kProFrameLimit frames at a time (free: $kFreeFrameLimit) — more frames, less noise',
-                )),
-                _Perk(tr(
-                  zh: '中值叠加:自动去掉飞机、卫星拖线和热噪点',
-                  en: 'Median stacking: aircraft, satellite trails and hot pixels drop out on their own',
-                )),
-                _Perk(tr(
-                  zh: 'κ-σ 剪切叠加:按每个像素自己的统计量剔除异常值,比中值多留住降噪',
-                  en: 'Kappa-sigma stacking: rejects outliers by each pixel\'s own statistics, keeping more noise reduction than median',
-                )),
-                _Perk(tr(
-                  zh: '暗场 / 平场校准:扣掉传感器热噪与坏点,抹平暗角和镜头灰尘印',
-                  en: 'Dark and flat calibration: subtracts sensor noise and hot pixels, evens out vignetting and dust shadows',
-                )),
-                _Perk(tr(
-                  zh: '记住你的叠加方式与工作分辨率',
-                  en: 'Remembers your stacking mode and working resolution',
-                )),
-                const SizedBox(height: 12),
-                Text(
-                  tr(
-                    zh: '一次性买断 —— 没有订阅、没有账号、没有广告,照片依然只在你的手机里处理。逐帧对齐报告和星轨模式在免费版一样可用。',
-                    en: 'A one-time purchase — no subscription, no account, no ads, and photos are still processed only on your phone. The per-frame alignment report and star trail mode stay available on the free tier.',
-                  ),
-                  style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.45),
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () {
-                      Navigator.of(ctx).pop();
-                      // Hands off to the store sheet. The result arrives on
-                      // the purchase stream, not from this call.
-                      PurchaseService.instance.buyPro();
-                    },
-                    child: ValueListenableBuilder<String?>(
-                      valueListenable: PurchaseService.instance.price,
-                      builder: (context, price, _) => Text(tr(
-                        zh: '解锁 —— ${price ?? kProFallbackPrice}',
-                        en: 'Unlock — ${price ?? kProFallbackPrice}',
-                      )),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Center(
-                  child: TextButton(
-                    onPressed: () {
-                      Navigator.of(ctx).pop();
-                      PurchaseService.instance.restore();
-                    },
-                    child: Text(tr(zh: '恢复购买', en: 'Restore purchases')),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
+  return Navigator.of(context).push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => PaywallScreen(reason: reason)));
 }
 
-class _Perk extends StatelessWidget {
-  const _Perk(this.text);
-  final String text;
+/// Residual bars per frame: aligned (teal), dropped (grey, crossed). Real
+/// data on the report; an illustration on the paywall.
+class FrameBars extends StatelessWidget {
+  const FrameBars({super.key, required this.values, required this.dropped, this.height = 56});
+  final List<double> values;
+  final Set<int> dropped;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(Icons.check_circle,
-                size: 19, color: Theme.of(context).colorScheme.primary),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(text,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.4)),
-          ),
-        ],
+    final c = DsColors.of(context);
+    final max = values.fold<double>(0.0001, (a, b) => b > a ? b : a);
+    return Column(children: [
+      SizedBox(
+        height: height,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          for (var i = 0; i < values.length; i++)
+            Expanded(
+              child: Center(
+                child: Container(
+                  width: 18,
+                  height: (values[i] / max * (height - 6)).clamp(3.0, height),
+                  color: dropped.contains(i) ? c.muted : c.accent,
+                ),
+              ),
+            ),
+        ]),
+      ),
+      Container(height: 1, color: c.line),
+      const SizedBox(height: 4),
+      Row(children: [
+        for (var i = 0; i < values.length; i++)
+          Expanded(child: Center(child: Text((i + 1).toString().padLeft(2, '0'), style: sys(9, FontWeight.w400, color: c.muted, tabular: true)))),
+      ]),
+    ]);
+  }
+}
+
+class PaywallScreen extends StatelessWidget {
+  const PaywallScreen({super.key, this.reason});
+  final String? reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DsColors.of(context);
+    Widget benefit(String t, String s) => Padding(
+          padding: const EdgeInsets.only(bottom: 20),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(padding: const EdgeInsets.only(top: 2), child: Icon(Icons.check, size: 22, color: c.ink)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t, style: sys(16, FontWeight.w600, height: 22, color: c.ink)),
+                const SizedBox(height: 4),
+                Text(s, style: sys(13, FontWeight.w400, height: 19, color: c.muted)),
+              ]),
+            ),
+          ]),
+        );
+    return Scaffold(
+      backgroundColor: c.bg,
+      appBar: const DsTopBar(close: true),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 30),
+              child: Column(children: [
+                const FrameBars(values: [0.2, 0.6, 0.7, 0.62, 0.8, 0.55], dropped: {3}),
+                const SizedBox(height: 6),
+                Row(children: [
+                  Expanded(child: Text(tr(zh: '对齐 5 张 · 丢弃 1 张', en: '5 aligned · 1 dropped'), style: sys(10, FontWeight.w400, color: c.muted))),
+                  Text(tr(zh: 'RMS 残差 · 像素', en: 'RMS residual · px'), style: sys(10, FontWeight.w400, color: c.muted)),
+                ]),
+              ]),
+            ),
+            const SizedBox(height: 34),
+            Text('AstroPile Pro', style: display(44, FontWeight.w600, color: c.ink)),
+            const SizedBox(height: 6),
+            Text(reason ?? tr(zh: '从你已经拍下的照片里，取出更多信号。', en: 'More signal from the photos you already took.'),
+                style: sys(16, FontWeight.w400, height: 23, color: c.muted)),
+            const SizedBox(height: 26),
+            benefit(tr(zh: '最多叠加 $kProFrameLimit 张', en: 'Stack up to $kProFrameLimit frames'),
+                tr(zh: '免费版一次叠 $kFreeFrameLimit 张。', en: 'The free tier stacks $kFreeFrameLimit at a time.')),
+            benefit(tr(zh: '剔除一闪而过的像素', en: 'Reject transient pixels'), tr(zh: '中值和 κ-σ 叠加，飞机、卫星的轨迹会被去掉。', en: 'Median and kappa-sigma stacking.')),
+            benefit(tr(zh: '校准传感器', en: 'Calibrate the sensor'), tr(zh: '可选暗场和平场。星轨模式一直免费。', en: 'Optional dark and flat frames. Star trails remain free.')),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(tr(zh: '一次买断', en: 'One-time purchase'), style: sys(16, FontWeight.w400, color: c.ink)),
+                  const SizedBox(height: 2),
+                  Text(tr(zh: '不是订阅', en: 'No subscription'), style: sys(13, FontWeight.w400, color: c.muted)),
+                ]),
+              ),
+              ProPriceText(fallback: kProFallbackPrice, style: display(44, FontWeight.w600, color: c.ink, tabular: true)),
+            ]),
+            const SizedBox(height: 22),
+            DsButton(
+              label: tr(zh: '解锁 Pro', en: 'Unlock Pro'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                PurchaseService.instance.buyPro();
+              },
+            ),
+            const SizedBox(height: 10),
+            Center(
+              child: DsLink(
+                label: tr(zh: '恢复购买', en: 'Restore purchases'),
+                color: c.muted,
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  PurchaseService.instance.restore();
+                },
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              DsLink(label: tr(zh: '隐私政策', en: 'Privacy policy'), color: c.muted, onPressed: () => openTextPage(context, tr(zh: '隐私政策', en: 'Privacy policy'), Branding.privacyPolicy)),
+              const SizedBox(width: 16),
+              DsLink(label: tr(zh: '使用条款', en: 'Terms of use'), color: c.muted, onPressed: () => openTextPage(context, tr(zh: '使用条款', en: 'Terms of use'), termsText())),
+            ]),
+          ],
+        ),
       ),
     );
   }
+}
+
+String termsText() => tr(
+      zh: '本 App 的使用受 Apple 标准最终用户许可协议（EULA）约束：\n'
+          'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\n'
+          'Pro 为一次性购买，不是订阅；在同一 Apple 账号下可随时「恢复购买」。',
+      en: 'Use of this app is governed by Apple’s Standard End User License Agreement (EULA):\n'
+          'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\n'
+          'Pro is a one-time purchase, not a subscription. Use Restore purchases on the same Apple account at any time.',
+    );
+
+void openTextPage(BuildContext context, String title, String body) {
+  Navigator.of(context).push(MaterialPageRoute(builder: (ctx) {
+    final c = DsColors.of(ctx);
+    return Scaffold(
+      backgroundColor: c.bg,
+      appBar: DsTopBar(title: title),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+          child: SelectableText(body.trim(), style: DsText.body(c).copyWith(height: 1.55)),
+        ),
+      ),
+    );
+  }));
 }

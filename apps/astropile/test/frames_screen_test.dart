@@ -38,7 +38,7 @@ Future<void> pump(WidgetTester tester, AstroStore store, List<SourceFrame> frame
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
-    theme: buildAstroTheme(Brightness.light),
+    theme: buildAppTheme(Brightness.light),
     home: FramesScreen(store: store, frames: frames),
   ));
   await tester.pump();

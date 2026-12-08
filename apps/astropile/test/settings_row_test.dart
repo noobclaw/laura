@@ -1,26 +1,23 @@
 import 'package:astropile/core/l10n.dart';
 import 'package:astropile/tool/app_theme.dart';
-import 'package:astropile/tool/astropile_tool.dart';
+import 'package:astropile/tool/store.dart';
+import 'package:astropile/tool/ui/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('settings Pro row lays out (no full-width trailing) at 360w', (tester) async {
+  testWidgets('settings lays out at 360w in Chinese', (tester) async {
     AppLanguage.override.value = 'zh';
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
-    final tool = AstropileTool();
     await tester.pumpWidget(MaterialApp(
-      theme: buildAstroTheme(Brightness.light),
-      home: Builder(builder: (c) => Scaffold(
-        body: ListView(children: tool.buildSettingsItems(c)),
-      )),
+      theme: buildAppTheme(Brightness.light),
+      home: SettingsScreen(store: AstroStore()..loaded = true),
     ));
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(tester.takeException(), isNull);
-    final title = find.text('解锁 Pro');
-    expect(title, findsOneWidget);
-    expect(tester.getSize(title).height, lessThan(48));
+    expect(find.text('AstroPile Pro'), findsOneWidget);
+    AppLanguage.override.value = null;
   });
 }

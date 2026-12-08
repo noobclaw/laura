@@ -710,7 +710,7 @@ class _Summary extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(8),
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -822,7 +822,7 @@ class _FrameRow extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
           color: included ? cs.surfaceContainerHigh : cs.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: border, width: isReference ? 1.6 : 1),
         ),
         child: Padding(
@@ -833,7 +833,7 @@ class _FrameRow extends StatelessWidget {
                 button: true,
                 label: tr(zh: '设为参考帧', en: 'Use as the reference frame'),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(8),
                   onTap: broken ? null : onMakeReference,
                   child: AnimatedOpacity(
                     opacity: included ? 1 : 0.4,

@@ -18,7 +18,7 @@ Future<void> pump(WidgetTester tester, AstroStore store) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
-    theme: buildAstroTheme(Brightness.light),
+    theme: buildAppTheme(Brightness.light),
     home: CaptureScreen(store: store),
   ));
   await settle(tester);

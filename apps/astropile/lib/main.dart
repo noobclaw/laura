@@ -43,8 +43,8 @@ class AstroPileApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         supportedLocales: const [Locale('en'), Locale('zh')],
-        theme: buildAstroTheme(Brightness.light),
-        darkTheme: buildAstroTheme(Brightness.dark),
+        theme: buildAppTheme(Brightness.light),
+        darkTheme: buildAppTheme(Brightness.dark),
         // Purchase results surface as snackbars on whatever screen is open.
         builder: (_, child) => PurchaseNotices(child: child),
         home: const _HomeScaffold(),

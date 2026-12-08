@@ -204,7 +204,7 @@ class _ResultScreenState extends State<ResultScreen> {
     final o = widget.outcome;
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr(zh: '叠加结果', en: 'Result')),
+        title: Text(tr(zh: '叠加结果', en: 'Stack result')),
         actions: [
           IconButton(
             tooltip: tr(zh: '逐帧报告', en: 'Per-frame report'),
@@ -222,7 +222,7 @@ class _ResultScreenState extends State<ResultScreen> {
             AspectRatio(
               aspectRatio: o.height == 0 ? 1 : o.width / o.height,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(8),
                 child: Container(
                   color: const Color(0xFF05070F),
                   alignment: Alignment.center,
@@ -358,7 +358,7 @@ class _SummaryStrip extends StatelessWidget {
     // unless it can drop to a second row.
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(8),
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,

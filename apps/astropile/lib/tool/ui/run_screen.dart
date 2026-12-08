@@ -162,7 +162,7 @@ class _RunScreenState extends State<RunScreen> {
           },
           child: Scaffold(
             appBar: AppBar(
-              title: Text(tr(zh: '叠加中', en: 'Stacking')),
+              title: Text(tr(zh: '正在本机叠加', en: 'Stacking on this device')),
               automaticallyImplyLeading: !running,
             ),
             body: SafeArea(
@@ -301,7 +301,7 @@ class _ProgressHero extends StatelessWidget {
             : AstroColors.aligned;
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(8),
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,

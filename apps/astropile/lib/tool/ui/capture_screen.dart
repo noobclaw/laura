@@ -341,7 +341,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(tr(zh: '连拍', en: 'Burst')),
+          title: Text(tr(zh: '连拍一组', en: 'Capture a burst')),
           automaticallyImplyLeading: !_shooting,
         ),
         body: SafeArea(
@@ -351,7 +351,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(8),
                     child: _preview(c),
                   ),
                 ),

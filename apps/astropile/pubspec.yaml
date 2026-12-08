@@ -89,6 +89,12 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Big Shoulders Display (SIL OFL 1.1, licence in fonts/) — display face of the 2026-12 redesign.
+  fonts:
+    - family: Big Shoulders Display
+      fonts:
+        - asset: fonts/BigShouldersDisplay.ttf
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

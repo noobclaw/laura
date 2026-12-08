@@ -30,7 +30,7 @@ Future<void> pumpNarrowEnglish(WidgetTester tester, Widget home) async {
     ),
     child: MaterialApp(
       locale: const Locale('en'),
-      theme: buildAstroTheme(Brightness.light),
+      theme: buildAppTheme(Brightness.light),
       home: home,
     ),
   ));
@@ -61,8 +61,8 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    expect(find.textContaining('night sky'), findsOneWidget);
-    expect(find.text('stacks made'), findsOneWidget);
+    expect(find.text('One sky. Less noise.'), findsOneWidget);
+    expect(find.textContaining('12 stacks made'), findsOneWidget);
   });
 
   testWidgets('result summary strip survives 360 px + 130% text + English',
