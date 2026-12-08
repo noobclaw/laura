@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -23,6 +25,45 @@ class MediaException implements Exception {
 class MediaBridge {
   MediaBridge._();
   static const MethodChannel _channel = MethodChannel('photolift/media');
+
+  static final StreamController<PickedPhoto> _incoming = StreamController<PickedPhoto>.broadcast();
+  static bool _listening = false;
+
+  static PickedPhoto? _fromMap(Map<dynamic, dynamic>? map) {
+    final path = map?['path'] as String?;
+    if (path == null) return null;
+    return PickedPhoto(
+      path: path,
+      width: (map!['width'] as num?)?.toInt() ?? 0,
+      height: (map['height'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  /// Photos handed to the app from outside (the Shortcuts action, the share
+  /// sheet) while it is running.
+  static Stream<PickedPhoto> get incoming {
+    if (!_listening) {
+      _listening = true;
+      _channel.setMethodCallHandler((call) async {
+        if (call.method == 'incoming') {
+          final p = _fromMap(call.arguments as Map<dynamic, dynamic>?);
+          if (p != null) _incoming.add(p);
+        }
+        return null;
+      });
+    }
+    return _incoming.stream;
+  }
+
+  /// A photo that arrived before the app was ready for it (cold start).
+  static Future<PickedPhoto?> takeIncoming() async {
+    try {
+      return _fromMap(await _channel.invokeMapMethod<String, dynamic>('takeIncoming'));
+    } catch (e) {
+      debugPrint('takeIncoming failed: $e');
+      return null;
+    }
+  }
 
   /// Opens the system picker. Null when the user backs out.
   static Future<PickedPhoto?> pick() async {

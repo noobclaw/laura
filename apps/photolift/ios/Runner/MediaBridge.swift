@@ -1,3 +1,4 @@
+import AppIntents
 import Flutter
 import Foundation
 import ImageIO
@@ -18,8 +19,18 @@ import UniformTypeIdentifiers
 ///       Add-only Photos access (NSPhotoLibraryAddUsageDescription).
 ///       errors: permission_denied | save_failed
 ///  - `openSettings` -> nil  (deep link to this app's page in Settings)
+///  - `takeIncoming` -> {path, width, height} | nil
+///       A photo handed to the app from outside (the Shortcuts action, the
+///       share sheet) that Dart has not taken yet. New arrivals are also
+///       pushed to Dart as an `incoming` call with the same map.
 final class MediaBridge: NSObject, PHPickerViewControllerDelegate {
   private static let channelName = "photolift/media"
+
+  /// The live bridge, so the Shortcuts intent (which runs in this process)
+  /// can hand a photo to the Flutter side.
+  static weak var shared: MediaBridge?
+  /// A photo that arrived before Dart asked for it (cold start).
+  private static var incoming: [String: Any]?
 
   private let channel: FlutterMethodChannel
   private var pending: FlutterResult?
@@ -30,11 +41,22 @@ final class MediaBridge: NSObject, PHPickerViewControllerDelegate {
     channel.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result: result)
     }
+    Self.shared = self
   }
 
   func dispose() {
     channel.setMethodCallHandler(nil)
     pending = nil
+  }
+
+  /// Copies an image file from outside the app into the app's caches and
+  /// hands it to Dart (now if it is listening, otherwise on `takeIncoming`).
+  static func receive(fileAt url: URL) throws {
+    let map = try copyIntoCache(url, folder: "incoming")
+    DispatchQueue.main.async {
+      incoming = map
+      shared?.channel.invokeMethod("incoming", arguments: map)
+    }
   }
 
   private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -52,6 +74,9 @@ final class MediaBridge: NSObject, PHPickerViewControllerDelegate {
         UIApplication.shared.open(url)
       }
       result(nil)
+    case "takeIncoming":
+      result(Self.incoming)
+      Self.incoming = nil
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -117,9 +142,9 @@ final class MediaBridge: NSObject, PHPickerViewControllerDelegate {
     }
   }
 
-  private static func copyIntoCache(_ src: URL) throws -> [String: Any] {
+  private static func copyIntoCache(_ src: URL, folder: String = "picked") throws -> [String: Any] {
     let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-    let dir = caches.appendingPathComponent("picked", isDirectory: true)
+    let dir = caches.appendingPathComponent(folder, isDirectory: true)
     try? FileManager.default.removeItem(at: dir)
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     let ext = src.pathExtension.isEmpty ? "jpg" : src.pathExtension.lowercased()
@@ -163,5 +188,52 @@ final class MediaBridge: NSObject, PHPickerViewControllerDelegate {
         }
       }
     }
+  }
+}
+
+
+// MARK: - Shortcuts
+
+/// "Restore a photo with PixelLift": takes an image from Shortcuts (or from
+/// the share sheet through Shortcuts) and opens the app on the restore setup
+/// screen with it. The run itself happens in the app, so the daily free
+/// allowance and the Pro options work exactly as when picking in the app.
+@available(iOS 16.0, *)
+struct RestorePhotoIntent: AppIntent {
+  static var title: LocalizedStringResource = "Restore Photo"
+  static var description = IntentDescription("Open a photo in PixelLift, ready to restore on this device.")
+  static var openAppWhenRun: Bool = true
+
+  @Parameter(title: "Photo", supportedTypeIdentifiers: ["public.image"])
+  var photo: IntentFile
+
+  @MainActor
+  func perform() async throws -> some IntentResult {
+    let name = photo.filename.isEmpty ? "shortcut.jpg" : photo.filename
+    let tmp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "-" + name)
+    if let url = photo.fileURL {
+      let scoped = url.startAccessingSecurityScopedResource()
+      defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+      try FileManager.default.copyItem(at: url, to: tmp)
+    } else {
+      try photo.data.write(to: tmp)
+    }
+    defer { try? FileManager.default.removeItem(at: tmp) }
+    try MediaBridge.receive(fileAt: tmp)
+    return .result()
+  }
+}
+
+@available(iOS 16.0, *)
+struct PixelLiftShortcuts: AppShortcutsProvider {
+  static var appShortcuts: [AppShortcut] {
+    AppShortcut(
+      intent: RestorePhotoIntent(),
+      phrases: [
+        "Restore a photo with \(.applicationName)",
+        "Enhance a photo with \(.applicationName)",
+        "Upscale a photo with \(.applicationName)",
+      ]
+    )
   }
 }

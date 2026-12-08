@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -34,6 +36,34 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _picking = false;
 
   PhotoLiftStore get store => widget.store;
+
+  StreamSubscription<PickedPhoto>? _incomingSub;
+
+  @override
+  void initState() {
+    super.initState();
+    // A photo sent from Shortcuts or the share sheet opens straight on the
+    // restore setup, exactly as if it had been picked here.
+    _incomingSub = MediaBridge.incoming.listen(_openIncoming);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final p = await MediaBridge.takeIncoming();
+      if (p != null) _openIncoming(p);
+    });
+  }
+
+  @override
+  void dispose() {
+    _incomingSub?.cancel();
+    super.dispose();
+  }
+
+  void _openIncoming(PickedPhoto photo) {
+    if (!mounted) return;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => LiftScreen(photo: photo, store: store, runner: widget.runner),
+    ));
+  }
 
   Future<void> _pick() async {
     if (_picking) return;
