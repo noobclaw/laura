@@ -479,7 +479,7 @@ class _Dock extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Flexible(
                   child: Text(label,
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: sys(16, FontWeight.w600, color: c.accent)),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: sys(15, FontWeight.w600, color: c.accent)),
                 ),
                 const SizedBox(width: 4),
                 Icon(Icons.keyboard_arrow_down, size: 20, color: c.accent),
@@ -494,10 +494,14 @@ class _Dock extends StatelessWidget {
         ListenableBuilder(
           listenable: DictationLanguage.override,
           builder: (context, _) => Row(children: [
-            Flexible(child: pick(engineShort(controller.engine), tr(zh: '转写引擎', en: 'Transcription engine'))),
-            const Spacer(),
-            Flexible(
-              flex: 2,
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: pick(engineShort(controller.engine), tr(zh: '转写引擎', en: 'Transcription engine')),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
               child: Align(
                 alignment: Alignment.centerRight,
                 child: pick(DictationLanguage.label(DictationLanguage.effectiveTag), tr(zh: '听写语言', en: 'Dictation language')),
