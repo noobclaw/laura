@@ -128,9 +128,24 @@ def upsert(kind, parent_type, parent_rel, parent_id, existing, loc, attrs):
         call("PATCH", f"/v1/{kind}/{existing[loc]}", {"data": {"type": kind, "id": existing[loc], "attributes": attrs}})
         print(f"    {kind} {loc} updated: {sorted(attrs)}")
     else:
-        call("POST", f"/v1/{kind}", {"data": {"type": kind, "attributes": {"locale": loc, **attrs},
-             "relationships": {parent_rel: {"data": {"type": parent_type, "id": parent_id}}}}})
-        print(f"    {kind} {loc} created: {sorted(attrs)}")
+        try:
+            call("POST", f"/v1/{kind}", {"data": {"type": kind, "attributes": {"locale": loc, **attrs},
+                 "relationships": {parent_rel: {"data": {"type": parent_type, "id": parent_id}}}}}, quiet=True)
+            print(f"    {kind} {loc} created: {sorted(attrs)}")
+        except urllib.error.HTTPError as e:
+            # Adding an app-info locale makes App Store Connect create the
+            # matching version locale on its own, so the POST can collide
+            # with one that did not exist a moment ago: update that instead.
+            if e.code != 409:
+                print(f"!! POST /v1/{kind} {loc} -> HTTP {e.code}")
+                FAILED.append(f"POST {kind} {loc} {e.code}")
+                raise
+            now = {l["attributes"]["locale"]: l["id"] for l in pages(f"/v1/{parent_type}/{parent_id}/{kind}?limit=50")}
+            if loc not in now:
+                raise
+            existing[loc] = now[loc]
+            call("PATCH", f"/v1/{kind}/{now[loc]}", {"data": {"type": kind, "id": now[loc], "attributes": attrs}})
+            print(f"    {kind} {loc} existed, updated: {sorted(attrs)}")
 
 
 def apply(spec):
