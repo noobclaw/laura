@@ -40,10 +40,10 @@ final class CoreTests: XCTestCase {
         let s = try solve((0, 0), ProfileTemplate.taperToArc.profile.elements)
         let arcs = s.filter { $0.kind == .arc }
         XCTAssertEqual(arcs.count, 2)
-        assertPoint(arcs[0].a, x: 16, z: -10 + 2 * tan(7.5 * .pi / 180))
+        assertPoint(arcs[0].a, x: 16, z: -10 + 2 * tan(7.5 * Double.pi / 180))
         assertPoint(arcs[0].b, x: 16.136297, z: -10.254333)
-        let cornerZ = -10 - 7 / tan(15 * .pi / 180)
-        assertPoint(arcs[1].b, x: 30, z: cornerZ - 3 * tan(7.5 * .pi / 180))
+        let cornerZ = -10 - 7 / tan(15 * Double.pi / 180)
+        assertPoint(arcs[1].b, x: 30, z: cornerZ - 3 * tan(7.5 * Double.pi / 180))
         XCTAssertTrue(arcs[0].cw)
         XCTAssertFalse(arcs[1].cw)
     }
@@ -105,7 +105,7 @@ final class CoreTests: XCTestCase {
         let line = tip.first { $0.kind == .line && $0.a.x > 9 && $0.b.x < 20 && $0.b.x > 19 }!
         let slope = (line.b.x - line.a.x) / (line.b.z - line.a.z)
         let xAtZ0 = line.a.x + slope * (0 - line.a.z)
-        let expected = 10 - 0.8 * (1 - tan(15 * .pi / 180)) * tan(30 * .pi / 180)
+        let expected = 10 - 0.8 * (1 - tan(15 * Double.pi / 180)) * tan(30 * Double.pi / 180)
         XCTAssertEqual(xAtZ0, expected, accuracy: acc)
     }
 
@@ -164,7 +164,7 @@ final class CoreTests: XCTestCase {
         let r = try TaperCalc.solve(TaperInput(bigD: 40, smallD: nil, length: 20, angle: nil, ratio: 0.05))
         XCTAssertEqual(r.smallD, 39, accuracy: acc)
         let half = try TaperCalc.solve(TaperInput(bigD: nil, smallD: 20, length: 10, angle: 60, ratio: nil))
-        XCTAssertEqual(half.bigD, 20 + 2 * 10 * tan(30 * .pi / 180), accuracy: acc)
+        XCTAssertEqual(half.bigD, 20 + 2 * 10 * tan(30 * Double.pi / 180), accuracy: acc)
         XCTAssertEqual(half.halfAngle, 30, accuracy: 1e-6)
         XCTAssertThrowsError(try TaperCalc.solve(TaperInput(bigD: 40, smallD: 30, length: 20, angle: 10, ratio: nil)))
         XCTAssertThrowsError(try TaperCalc.solve(TaperInput(bigD: 40, smallD: nil, length: nil, angle: nil, ratio: nil)))
@@ -183,10 +183,10 @@ final class CoreTests: XCTestCase {
 
     func test_TC_TAP_03_textbookCorrections() throws {
         // (40 − 20) / 2 = 10 over L = 10 / tan 30° → half angle 30°.
-        let r = try TaperCalc.solve(TaperInput(bigD: 40, smallD: 20, length: 10 / tan(30 * .pi / 180), noseRadius: 0.8))
+        let r = try TaperCalc.solve(TaperInput(bigD: 40, smallD: 20, length: 10 / tan(30 * Double.pi / 180), noseRadius: 0.8))
         XCTAssertEqual(r.halfAngle, 30, accuracy: 1e-6)
-        XCTAssertEqual(r.deltaZ, 0.8 * (1 - tan(r.halfAngle * .pi / 360)), accuracy: 1e-9)
-        XCTAssertEqual(r.deltaX, 2 * r.deltaZ * tan(r.halfAngle * .pi / 180), accuracy: 1e-9)
+        XCTAssertEqual(r.deltaZ, 0.8 * (1 - tan(r.halfAngle * Double.pi / 360)), accuracy: 1e-9)
+        XCTAssertEqual(r.deltaX, 2 * r.deltaZ * tan(r.halfAngle * Double.pi / 180), accuracy: 1e-9)
     }
 
     // MARK: Threads
