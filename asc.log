@@ -1,0 +1,18 @@
+app 6844311104 Lathewise: CNC Lathe Calc
+new draft 9fd9321f-474a-4eb6-bb3b-240e55d93084
+draft items: 0 []
+version added
+!! POST /v1/reviewSubmissionItems -> HTTP 409
+{
+  "errors" : [ {
+    "id" : "185ed6c8-9555-4cd2-8dbd-6f363484041d",
+    "status" : "409",
+    "code" : "ENTITY_ERROR.RELATIONSHIP.UNKNOWN",
+    "title" : "The provided entity includes an unknown relationship",
+    "detail" : "'inAppPurchaseV2' is not a relationship on the resource 'reviewSubmissionItems'",
+    "source" : {
+      "pointer" : "/data/relationships/inAppPurchaseV2"
+    }
+  } ]
+}
+!! IAP could not be added to the draft. Press 'Add for Review' on the in-app purchase in App Store Connect (it creates a draft with the IAP), then run submit again.
