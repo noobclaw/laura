@@ -1,0 +1,221 @@
+{
+  "start": "2026-12-07T23:08:00",
+  "end": "2026-12-08T06:32:00",
+  "durationSeconds": 26640,
+  "events": [
+    {
+      "at": 400,
+      "seconds": 49,
+      "dbfs": -40
+    },
+    {
+      "at": 1020,
+      "seconds": 49,
+      "dbfs": -37.8
+    },
+    {
+      "at": 1640,
+      "seconds": 49,
+      "dbfs": -35.6
+    },
+    {
+      "at": 2260,
+      "seconds": 49,
+      "dbfs": -33.4
+    },
+    {
+      "at": 2880,
+      "seconds": 49,
+      "dbfs": -31.2
+    },
+    {
+      "at": 3500,
+      "seconds": 49,
+      "dbfs": -29
+    },
+    {
+      "at": 4120,
+      "seconds": 49,
+      "dbfs": -26.8
+    },
+    {
+      "at": 4740,
+      "seconds": 49,
+      "dbfs": -40
+    },
+    {
+      "at": 5360,
+      "seconds": 49,
+      "dbfs": -37.8
+    },
+    {
+      "at": 5980,
+      "seconds": 49,
+      "dbfs": -35.6
+    },
+    {
+      "at": 6600,
+      "seconds": 49,
+      "dbfs": -33.4
+    },
+    {
+      "at": 7220,
+      "seconds": 49,
+      "dbfs": -31.2
+    },
+    {
+      "at": 7840,
+      "seconds": 49,
+      "dbfs": -29
+    },
+    {
+      "at": 8460,
+      "seconds": 49,
+      "dbfs": -26.8
+    },
+    {
+      "at": 9080,
+      "seconds": 49,
+      "dbfs": -40
+    },
+    {
+      "at": 9700,
+      "seconds": 49,
+      "dbfs": -37.8
+    },
+    {
+      "at": 10320,
+      "seconds": 49,
+      "dbfs": -35.6
+    },
+    {
+      "at": 10940,
+      "seconds": 49,
+      "dbfs": -33.4
+    },
+    {
+      "at": 11560,
+      "seconds": 48,
+      "dbfs": -31.2
+    },
+    {
+      "at": 12180,
+      "seconds": 48,
+      "dbfs": -29
+    },
+    {
+      "at": 12800,
+      "seconds": 48,
+      "dbfs": -26.8
+    },
+    {
+      "at": 13420,
+      "seconds": 48,
+      "dbfs": -40
+    },
+    {
+      "at": 14040,
+      "seconds": 39,
+      "dbfs": -28.4
+    },
+    {
+      "at": 14660,
+      "seconds": 48,
+      "dbfs": -35.6
+    },
+    {
+      "at": 15280,
+      "seconds": 48,
+      "dbfs": -33.4
+    },
+    {
+      "at": 15900,
+      "seconds": 48,
+      "dbfs": -31.2
+    },
+    {
+      "at": 16520,
+      "seconds": 48,
+      "dbfs": -29
+    },
+    {
+      "at": 17140,
+      "seconds": 48,
+      "dbfs": -26.8
+    },
+    {
+      "at": 17760,
+      "seconds": 48,
+      "dbfs": -40
+    },
+    {
+      "at": 18380,
+      "seconds": 48,
+      "dbfs": -37.8
+    },
+    {
+      "at": 19000,
+      "seconds": 48,
+      "dbfs": -35.6
+    },
+    {
+      "at": 19800,
+      "seconds": 43,
+      "dbfs": -25.8
+    },
+    {
+      "at": 20240,
+      "seconds": 48,
+      "dbfs": -31.2
+    },
+    {
+      "at": 20860,
+      "seconds": 48,
+      "dbfs": -29
+    },
+    {
+      "at": 21480,
+      "seconds": 48,
+      "dbfs": -26.8
+    },
+    {
+      "at": 21840,
+      "seconds": 68,
+      "dbfs": -18.2
+    },
+    {
+      "at": 22720,
+      "seconds": 48,
+      "dbfs": -37.8
+    },
+    {
+      "at": 23340,
+      "seconds": 48,
+      "dbfs": -35.6
+    },
+    {
+      "at": 23960,
+      "seconds": 48,
+      "dbfs": -33.4
+    },
+    {
+      "at": 24580,
+      "seconds": 48,
+      "dbfs": -31.2
+    },
+    {
+      "at": 25200,
+      "seconds": 48,
+      "dbfs": -29
+    },
+    {
+      "at": 25820,
+      "seconds": 48,
+      "dbfs": -26.8
+    }
+  ],
+  "totalSnoreSeconds": 2040,
+  "snoreIndex": 5.675675675675675,
+  "score": 18,
+  "formula": "round(snorePercent*2 + min(eventsPerHour,60)*0.5)"
+}
