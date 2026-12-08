@@ -11,6 +11,8 @@ import '../models.dart';
 import '../pro.dart';
 import '../store.dart';
 import 'run_screen.dart';
+import 'ds_tokens.dart';
+import 'ds_widgets.dart';
 import 'widgets.dart';
 
 /// The frames the user picked, what is wrong with any of them, and the two
@@ -44,6 +46,9 @@ class _FramesScreenState extends State<FramesScreen> {
   // still deciding the majority exposure, so these must be readable before
   // they are final. An empty majority simply means "no exposure opinion yet".
   int _refWidth = 0;
+  /// Bumped whenever the calibration sets change, so the pushed
+  /// calibration page rebuilds with them.
+  final ValueNotifier<int> _calibRev = ValueNotifier<int>(0);
   int _refHeight = 0;
   String _majorityExposure = '';
 
@@ -156,11 +161,13 @@ class _FramesScreenState extends State<FramesScreen> {
       }
     } finally {
       if (mounted) setState(() => _pickingCalibration = false);
+      _calibRev.value++;
     }
   }
 
   void _clearCalibration(CalibrationSlot slot) {
     setState(() => (slot == CalibrationSlot.dark ? _darks : _flats).clear());
+    _calibRev.value++;
   }
 
   /// Buying Pro from this screen must put the frames the free limit unticked
@@ -359,117 +366,127 @@ class _FramesScreenState extends State<FramesScreen> {
   }
 
   @override
+  void _openCalibration() {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ValueListenableBuilder<int>(
+        valueListenable: _calibRev,
+        builder: (context, _, _) => _CalibrationPage(
+          store: widget.store,
+          darks: _darks,
+          flats: _flats,
+          width: _refWidth,
+          height: _refHeight,
+          onPick: _pickCalibration,
+          onClear: _clearCalibration,
+        ),
+      ),
+    ));
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
+    final c = DsColors.of(context);
     return ListenableBuilder(
       listenable: widget.store,
       builder: (context, _) {
         final included = _included;
+        final store = widget.store;
+        final calibCount = _darks.length + _flats.length;
         return Scaffold(
-          appBar: AppBar(title: Text(tr(zh: '这一叠照片', en: 'This stack'))),
+          backgroundColor: c.bg,
+          appBar: DsTopBar(title: tr(zh: '这一叠照片', en: 'This stack')),
           body: SafeArea(
+            top: false,
             child: Column(
               children: [
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
                     children: [
-                      _Summary(
-                        selected: included.length,
-                        total: _frames.length,
-                        width: _refWidth,
-                        height: _refHeight,
-                        scratchBytes: _scratchBytes,
-                      ),
-                      const SizedBox(height: 14),
-                      SectionCard(
-                        title: tr(zh: '叠加方式', en: 'Combine'),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                for (final m in StackMode.values)
-                                  ChoiceChip(
-                                    label: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(stackModeLabel(m)),
-                                        if (m.needsPro && !widget.store.pro) ...[
-                                          const SizedBox(width: 4),
-                                          Icon(Icons.lock_outline,
-                                              size: 14, color: cs.onSurfaceVariant),
-                                        ],
-                                      ],
-                                    ),
-                                    selected: widget.store.settings.mode == m,
-                                    showCheckmark: false,
-                                    onSelected: (_) {
-                                      if (m.needsPro && !widget.store.pro) {
-                                        showProSheet(context, reason: _modeGateReason(m));
-                                        return;
-                                      }
-                                      widget.store.setMode(m);
-                                    },
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              stackModeBlurb(widget.store.settings.mode),
-                              style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
-                            ),
-                          ],
+                      Row(children: [
+                        Expanded(
+                          child: Text(tr(zh: '${included.length} 张', en: '${included.length} frames'),
+                              style: display(40, FontWeight.w600, color: c.ink, tabular: true)),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      _CalibrationCard(
-                        store: widget.store,
-                        darks: _darks,
-                        flats: _flats,
-                        onPick: _pickCalibration,
-                        onClear: _clearCalibration,
-                      ),
-                      const SizedBox(height: 12),
-                      SectionCard(
-                        title: tr(zh: '工作分辨率', en: 'Working resolution'),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Wrap(
-                              spacing: 8,
-                              children: [
-                                for (final s in WorkScale.values)
-                                  ChoiceChip(
-                                    label: Text(workScaleLabel(s)),
-                                    selected: widget.store.scale == s,
-                                    showCheckmark: false,
-                                    onSelected: (_) => widget.store.setScale(s),
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              tr(
-                                zh: '半分辨率大约快 4 倍、临时占用也只有 1/4,适合先试一叠看看效果。',
-                                en: 'Half resolution runs about 4× faster and uses a quarter of the scratch space — good for a first look.',
-                              ),
-                              style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
-                            ),
-                          ],
+                        DsTag(store.pro
+                            ? tr(zh: 'Pro · 最多 $kProFrameLimit', en: 'Pro · up to $kProFrameLimit')
+                            : tr(zh: '免费上限 $kFreeFrameLimit', en: 'Free limit $kFreeFrameLimit')),
+                      ]),
+                      const SizedBox(height: 4),
+                      Text(
+                        tr(
+                          zh: '$_refWidth × $_refHeight · 预计临时占用 ${formatBytes(_scratchBytes)}',
+                          en: '$_refWidth × $_refHeight · estimated scratch ${formatBytes(_scratchBytes)}',
                         ),
+                        style: sys(12, FontWeight.w400, color: c.muted, tabular: true),
                       ),
                       const SizedBox(height: 18),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4, bottom: 8),
-                        child: Text(
-                          tr(zh: '照片(点缩略图设为参考帧)', en: 'Frames (tap a thumbnail to make it the reference)'),
-                          style: text.titleSmall?.copyWith(color: cs.onSurfaceVariant),
+                      SectionCard(
+                        title: tr(zh: '叠加方式', en: 'Combine'),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          LayoutBuilder(
+                            builder: (context, box) {
+                              final w = (box.maxWidth - 10) / 2;
+                              return Wrap(spacing: 10, runSpacing: 10, children: [
+                                for (final m in StackMode.values)
+                                  SizedBox(
+                                    width: w,
+                                    child: DsChip(
+                                      label: m.needsPro && !store.pro ? '${stackModeLabel(m)} · Pro' : stackModeLabel(m),
+                                      selected: store.settings.mode == m,
+                                      onTap: () {
+                                        if (m.needsPro && !store.pro) {
+                                          showProSheet(context, reason: _modeGateReason(m));
+                                          return;
+                                        }
+                                        store.setMode(m);
+                                      },
+                                    ),
+                                  ),
+                              ]);
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          Text(stackModeBlurb(store.settings.mode), style: sys(12, FontWeight.w400, height: 18, color: c.muted)),
+                        ]),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        constraints: const BoxConstraints(minHeight: 52),
+                        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+                        child: Row(children: [
+                          Expanded(child: Text(tr(zh: '工作分辨率', en: 'Working resolution'), style: sys(13, FontWeight.w400, color: c.ink))),
+                          for (final s in WorkScale.values) ...[
+                            const SizedBox(width: 8),
+                            DsChip(label: workScaleLabel(s), selected: store.scale == s, onTap: () => store.setScale(s)),
+                          ],
+                        ]),
+                      ),
+                      InkWell(
+                        onTap: _openCalibration,
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 52),
+                          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+                          child: Row(children: [
+                            Expanded(
+                              child: Text(
+                                calibCount == 0
+                                    ? tr(zh: '校准 · 可选', en: 'Calibration · optional')
+                                    : tr(zh: '校准 · 暗场 ${_darks.length} · 平场 ${_flats.length}', en: 'Calibration · ${_darks.length} dark · ${_flats.length} flat'),
+                                style: sys(13, FontWeight.w400, color: c.ink),
+                              ),
+                            ),
+                            Text(tr(zh: '暗场 / 平场', en: 'Dark / flat frames'), style: sys(13, FontWeight.w600, color: c.accent)),
+                            Icon(Icons.chevron_right, size: 18, color: c.accent),
+                          ]),
                         ),
                       ),
+                      const SizedBox(height: 24),
+                      Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                        Expanded(child: Text(tr(zh: '已选照片', en: 'Selected photos'), style: display(24, FontWeight.w600, color: c.ink))),
+                        Text(tr(zh: '点缩略图设为参考帧', en: 'Tap a thumbnail to set reference'), style: sys(11, FontWeight.w400, color: c.muted)),
+                      ]),
+                      const SizedBox(height: 6),
                       for (final (i, f) in _frames.indexed)
                         _FrameRow(
                           key: ValueKey(f.id),
@@ -491,46 +508,13 @@ class _FramesScreenState extends State<FramesScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  child: PressScale(
-                    enabled: included.length >= kMinStackFramesUi && !_starting,
-                    child: FilledButton(
-                      onPressed:
-                          included.length >= kMinStackFramesUi && !_starting ? _start : null,
-                      // Idle → starting: the icon gives way to a spinner and
-                      // the label to "starting", cross-faded rather than
-                      // swapped, so the press reads as a state change.
-                      child: AnimatedSwitcher(
-                        duration: animMs(context, 220),
-                        switchInCurve: Curves.easeOutCubic,
-                        switchOutCurve: Curves.easeInCubic,
-                        transitionBuilder: (child, anim) => FadeTransition(
-                          opacity: anim,
-                          child: SizeTransition(
-                              sizeFactor: anim, axis: Axis.horizontal, child: child),
-                        ),
-                        child: Row(
-                          key: ValueKey(_starting),
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (_starting)
-                              const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2))
-                            else
-                              const Icon(Icons.auto_awesome),
-                            const SizedBox(width: 10),
-                            Text(_starting
-                                ? tr(zh: '正在启动…', en: 'Starting…')
-                                : tr(
-                                    zh: '开始叠加 ${included.length} 张',
-                                    en: 'Stack ${included.length} frames',
-                                  )),
-                          ],
-                        ),
-                      ),
-                    ),
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+                  child: DsButton(
+                    label: _starting
+                        ? tr(zh: '正在启动…', en: 'Starting…')
+                        : tr(zh: '叠加 ${included.length} 张', en: 'Stack ${included.length} photos'),
+                    icon: Icons.arrow_forward,
+                    onPressed: included.length >= kMinStackFramesUi && !_starting ? _start : null,
                   ),
                 ),
               ],
@@ -552,14 +536,15 @@ const int kMaxCalibrationFrames = 12;
 
 enum CalibrationSlot { dark, flat }
 
-/// The optional dark/flat pair. Collapsed to two rows when empty, because
-/// most stacks will never use it — but visible, because a user who owns
-/// darks would never think to look for it in a menu.
-class _CalibrationCard extends StatelessWidget {
-  const _CalibrationCard({
+/// Optional calibration (design 09): dark and flat sets, picked or cleared
+/// here; lights and calibration stay separate lists.
+class _CalibrationPage extends StatelessWidget {
+  const _CalibrationPage({
     required this.store,
     required this.darks,
     required this.flats,
+    required this.width,
+    required this.height,
     required this.onPick,
     required this.onClear,
   });
@@ -567,214 +552,90 @@ class _CalibrationCard extends StatelessWidget {
   final AstroStore store;
   final List<SourceFrame> darks;
   final List<SourceFrame> flats;
+  final int width;
+  final int height;
   final void Function(CalibrationSlot) onPick;
   final void Function(CalibrationSlot) onClear;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    return SectionCard(
-      title: tr(zh: '校准帧(可选)', en: 'Calibration (optional)'),
-      trailing: store.pro
-          ? null
-          : StatusPill(
-              label: 'PRO',
-              color: cs.primary,
-              icon: Icons.workspace_premium,
-            ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _CalibrationRow(
-            icon: Icons.dark_mode_outlined,
-            title: tr(zh: '暗场', en: 'Dark frames'),
-            hint: tr(
-              zh: '盖上镜头盖、用同样的 ISO 和快门拍几张 —— 扣掉传感器的热噪和坏点。',
-              en: 'A few shots with the lens cap on at the same ISO and shutter — subtracts thermal noise and hot pixels.',
-            ),
-            frames: darks,
-            onPick: () => onPick(CalibrationSlot.dark),
-            onClear: () => onClear(CalibrationSlot.dark),
-          ),
-          const SizedBox(height: 12),
-          _CalibrationRow(
-            icon: Icons.wb_sunny_outlined,
-            title: tr(zh: '平场', en: 'Flat frames'),
-            hint: tr(
-              zh: '对着均匀的亮面(晨昏天空、白墙)不改焦距拍几张 —— 抹平暗角和镜头上的灰尘印。',
-              en: 'A few shots of an evenly lit surface (twilight sky, a white wall) without refocusing — evens out vignetting and dust shadows.',
-            ),
-            frames: flats,
-            onPick: () => onPick(CalibrationSlot.flat),
-            onClear: () => onClear(CalibrationSlot.flat),
-          ),
-          if (darks.isEmpty && flats.isEmpty) ...[
+    final c = DsColors.of(context);
+    Widget set(String title, String hint, List<SourceFrame> frames, CalibrationSlot slot) => Container(
+          margin: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          decoration: BoxDecoration(color: c.paper, borderRadius: BorderRadius.circular(DsRadius.card), border: Border.all(color: c.line)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(child: Text(title, style: display(22, FontWeight.w600, color: c.ink))),
+              DsLink(
+                label: frames.isEmpty ? tr(zh: '选择', en: 'Pick') : tr(zh: '清除', en: 'Clear'),
+                onPressed: () => frames.isEmpty ? onPick(slot) : onClear(slot),
+              ),
+            ]),
+            const SizedBox(height: 6),
+            Text(hint, style: sys(12, FontWeight.w400, height: 18, color: c.muted)),
             const SizedBox(height: 10),
             Text(
-              tr(
-                zh: '不选也能叠 —— 校准帧是给「同一台手机、同一晚、噪点特别脏」这种情况准备的。',
-                en: 'Optional: stacks work fine without them. Calibration is for the nights when one phone\'s sensor noise is the thing holding the picture back.',
-              ),
-              style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
+              frames.isEmpty
+                  ? tr(zh: '未选择', en: 'None selected')
+                  : tr(zh: '已选 ${frames.length} 张 · ${frames.first.width} × ${frames.first.height}', en: '${frames.length} selected · ${frames.first.width} × ${frames.first.height}'),
+              style: sys(12, FontWeight.w400, color: c.ink, tabular: true),
             ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _CalibrationRow extends StatelessWidget {
-  const _CalibrationRow({
-    required this.icon,
-    required this.title,
-    required this.hint,
-    required this.frames,
-    required this.onPick,
-    required this.onClear,
-  });
-
-  final IconData icon;
-  final String title;
-  final String hint;
-  final List<SourceFrame> frames;
-  final VoidCallback onPick;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final chosen = frames.isNotEmpty;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Icon(icon, size: 20, color: chosen ? cs.primary : cs.onSurfaceVariant),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: text.titleSmall),
-              const SizedBox(height: 3),
-              Text(
-                chosen
-                    ? tr(zh: '已选 ${frames.length} 张', en: '${frames.length} selected')
-                    : hint,
-                style: text.bodySmall?.copyWith(
-                    color: chosen ? cs.primary : cs.onSurfaceVariant, height: 1.35),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        // The theme stretches filled buttons to the full width; these two sit
-        // in a row, so they opt back out with an explicit minimum size.
-        chosen
-            ? IconButton(
-                tooltip: tr(zh: '清除', en: 'Clear'),
-                onPressed: onClear,
-                icon: const Icon(Icons.close),
-              )
-            : TextButton(
-                style: TextButton.styleFrom(minimumSize: const Size(56, 40)),
-                onPressed: onPick,
-                child: Text(tr(zh: '选择', en: 'Pick')),
-              ),
-      ],
-    );
-  }
-}
-
-class _Summary extends StatelessWidget {
-  const _Summary({
-    required this.selected,
-    required this.total,
-    required this.width,
-    required this.height,
-    required this.scratchBytes,
-  });
-  final int selected;
-  final int total;
-  final int width;
-  final int height;
-  final int scratchBytes;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: kSkyGradient,
-        ),
-      ),
-      // Both columns flex: at a large text scale the English captions are
-      // wider than half the strip, and a rigid Row would paint past the edge.
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          ]),
+        );
+    return Scaffold(
+      backgroundColor: c.bg,
+      appBar: DsTopBar(title: tr(zh: '校准帧', en: 'Calibration frames')),
+      body: SafeArea(
+        top: false,
+        child: Column(children: [
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    CountUpText(selected,
-                        ms: 400, style: text.displaySmall?.copyWith(color: AstroColors.star)),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6, left: 4),
-                      child: Text('/$total',
-                          style: text.titleMedium
-                              ?.copyWith(color: Colors.white.withValues(alpha: 0.7))),
-                    ),
-                  ],
-                ),
-                Text(tr(zh: '张参与叠加', en: 'frames in the stack'),
-                    softWrap: true,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall
-                        ?.copyWith(color: Colors.white.withValues(alpha: 0.8))),
-              ],
-            ),
-          ),
-          const SizedBox(width: 16),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text('$width×$height',
-                    softWrap: true,
-                    maxLines: 2,
-                    textAlign: TextAlign.end,
-                    style: text.titleSmall?.copyWith(color: Colors.white)),
-                const SizedBox(height: 4),
+                Row(children: [
+                  Expanded(child: Text(tr(zh: '可选的校准', en: 'Optional calibration'), style: display(36, FontWeight.w600, color: c.ink))),
+                  if (!store.pro) const DsTag('Pro'),
+                ]),
+                const SizedBox(height: 8),
                 Text(
                   tr(
-                    zh: '临时占用约 ${formatBytes(scratchBytes)}',
-                    en: 'about ${formatBytes(scratchBytes)} of scratch space',
+                    zh: '不选也能叠。校准帧用来去掉热噪、坏点、暗角和灰尘印。',
+                    en: 'Stacks work without it. Calibration helps with thermal noise, hot pixels, vignetting and dust.',
                   ),
-                  softWrap: true,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style:
-                      text.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.75)),
+                  style: sys(13, FontWeight.w400, height: 19, color: c.muted),
                 ),
+                const SizedBox(height: 20),
+                set(
+                  tr(zh: '暗场', en: 'Dark frames'),
+                  tr(zh: '盖上镜头,用和主帧相同的 ISO 与快门拍几张。', en: 'Lens covered. Use the same ISO and shutter as the light frames.'),
+                  darks,
+                  CalibrationSlot.dark,
+                ),
+                set(
+                  tr(zh: '平场', en: 'Flat frames'),
+                  tr(zh: '对着均匀的亮面拍,不要重新对焦。', en: 'Evenly lit surface. Do not refocus.'),
+                  flats,
+                  CalibrationSlot.flat,
+                ),
+                DsNote(
+                  text: tr(
+                    zh: '尺寸不对的校准帧不能用于这一叠。读不出来或超出 $kMaxCalibrationFrames 张的会先计数并说明原因,再开始。',
+                    en: 'Wrong-size frames cannot calibrate this stack. Unreadable or excess files (over $kMaxCalibrationFrames) are counted and explained before starting.',
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(tr(zh: '当前这一叠:$width × $height', en: 'Current stack: $width × $height'), style: sys(12, FontWeight.w400, color: c.muted, tabular: true)),
+                const SizedBox(height: 4),
+                Text(tr(zh: '校准帧与主帧分开保存。', en: 'Calibration selections are separate from your light frames.'), style: sys(12, FontWeight.w400, color: c.muted)),
               ],
             ),
           ),
-        ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+            child: DsButton(label: tr(zh: '使用这些校准帧', en: 'Use these calibration frames'), onPressed: () => Navigator.of(context).pop()),
+          ),
+        ]),
       ),
     );
   }
@@ -802,120 +663,61 @@ class _FrameRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
+    final c = DsColors.of(context);
     final broken = precheck == FramePrecheck.sizeMismatch;
-    // Ticking a frame in or out, or promoting it to reference, moves the
-    // card's outline and dims the row — animated, so the eye follows the
-    // change instead of hunting for it.
     final status = AstroColors.of(context);
-    final border = isReference
-        ? status.aligned
-        : included
-            ? cs.outlineVariant.withValues(alpha: 0.35)
-            : Colors.transparent;
-    return RiseIn(
-      index: index,
-      child: AnimatedContainer(
-        duration: animMs(context, 220),
-        curve: Curves.easeOutCubic,
-        margin: const EdgeInsets.only(bottom: 10),
-        decoration: BoxDecoration(
-          color: included ? cs.surfaceContainerHigh : cs.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: border, width: isReference ? 1.6 : 1),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
-          child: Row(
-            children: [
-              Semantics(
-                button: true,
-                label: tr(zh: '设为参考帧', en: 'Use as the reference frame'),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: broken ? null : onMakeReference,
-                  child: AnimatedOpacity(
-                    opacity: included ? 1 : 0.4,
-                    duration: animMs(context, 220),
-                    child: FrameThumb(path: frame.path),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(frame.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodyMedium),
-                        ),
-                        AnimatedSwitcher(
-                          duration: animMs(context, 200),
-                          transitionBuilder: (child, anim) => FadeTransition(
-                            opacity: anim,
-                            child: ScaleTransition(scale: anim, child: child),
-                          ),
-                          child: isReference
-                              ? Padding(
-                                  key: const ValueKey('ref'),
-                                  padding: const EdgeInsets.only(left: 6),
-                                  child: StatusPill(
-                                    label: tr(zh: '参考帧', en: 'REFERENCE'),
-                                    color: status.reference,
-                                    icon: Icons.center_focus_strong,
-                                  ),
-                                )
-                              : const SizedBox.shrink(key: ValueKey('none')),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      frame.exposureSummary.isEmpty
-                          ? '${frame.width}×${frame.height} · ${formatBytes(frame.bytes)}'
-                          : '${frame.exposureSummary} · ${formatBytes(frame.bytes)}',
-                      style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                    ),
-                    if (broken) ...[
-                      const SizedBox(height: 5),
-                      Text(
-                        tr(
-                          zh: '画幅 ${frame.width}×${frame.height} 与其余不一致,不能参与叠加',
-                          en: '${frame.width}×${frame.height} does not match the rest — cannot be stacked',
-                        ),
-                        style: text.bodySmall?.copyWith(color: status.bad),
-                      ),
-                    ] else if (precheck == FramePrecheck.exposureOutlier) ...[
-                      const SizedBox(height: 5),
-                      Text(
-                        tr(
-                          zh: '曝光设置与多数帧不同,会拉偏平均值',
-                          en: 'Shot with different exposure settings than most frames',
-                        ),
-                        style: text.bodySmall?.copyWith(color: status.warn),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Checkbox(
-                value: included,
-                activeColor: status.aligned,
-                checkColor: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFF0E1116)
-                    : Colors.white,
-                onChanged: broken ? null : (_) => onToggle(),
-              ),
-            ],
+    final (String tag, Color? tagColor) = broken
+        ? (tr(zh: '尺寸不符', en: 'Size differs'), status.bad)
+        : isReference
+            ? (tr(zh: '参考帧', en: 'Reference'), null)
+            : !included
+                ? (tr(zh: '已排除', en: 'Excluded'), c.muted)
+                : precheck == FramePrecheck.exposureOutlier
+                    ? (tr(zh: '曝光不同', en: 'Exposure differs'), status.warn)
+                    : (tr(zh: '已纳入', en: 'Included'), null);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 68),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+      child: Row(children: [
+        Semantics(
+          button: true,
+          label: tr(zh: '设为参考帧', en: 'Use as the reference frame'),
+          child: InkWell(
+            onTap: broken ? null : onMakeReference,
+            child: AnimatedOpacity(
+              opacity: included ? 1 : 0.4,
+              duration: animMs(context, 180),
+              child: FrameThumb(path: frame.path, size: 52),
+            ),
           ),
         ),
-      ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(frame.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: sys(14, FontWeight.w600, color: c.ink)),
+            const SizedBox(height: 3),
+            Text(
+              broken
+                  ? tr(zh: '画幅 ${frame.width}×${frame.height} 与其余不一致,不能叠加', en: '${frame.width}×${frame.height} does not match the rest; cannot be stacked')
+                  : frame.exposureSummary.isEmpty
+                      ? '${frame.width}×${frame.height} · ${formatBytes(frame.bytes)}'
+                      : frame.exposureSummary,
+              style: sys(11, FontWeight.w400, color: broken ? status.bad : c.muted),
+            ),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        DsTag(tag, color: tagColor),
+        Semantics(
+          checked: included,
+          label: tr(zh: '纳入这一张', en: 'Include this frame'),
+          child: IconButton(
+            onPressed: broken ? null : onToggle,
+            icon: Icon(included ? Icons.check : Icons.add, size: 20, color: included ? c.ink : c.muted),
+          ),
+        ),
+      ]),
     );
   }
 }

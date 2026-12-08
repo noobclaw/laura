@@ -1,16 +1,17 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 
 import '../../core/l10n.dart';
 import '../../core/review_prompt.dart';
-import '../app_theme.dart';
 import '../engine/pipeline.dart';
 import '../engine/stack.dart';
 import '../models.dart';
 import '../store.dart';
 import 'result_screen.dart';
-import 'star_field.dart';
+import 'ds_tokens.dart';
+import 'ds_widgets.dart';
 import 'widgets.dart';
 
 /// Runs the stack and shows it happening.
@@ -147,333 +148,153 @@ class _RunScreenState extends State<RunScreen> {
     }
   }
 
+  int get _stage => switch (_runner.phase) {
+        RunPhase.idle || RunPhase.preparing || RunPhase.calibrating => 1,
+        RunPhase.aligning => widget.settings.mode.isTrails ? 1 : 2,
+        _ => 3,
+      };
+
+  String get _stageTag => switch (_runner.phase) {
+        RunPhase.idle || RunPhase.preparing => tr(zh: '准备中', en: 'Preparing'),
+        RunPhase.calibrating => tr(zh: '校准中', en: 'Calibrating'),
+        RunPhase.aligning => widget.settings.mode.isTrails ? tr(zh: '读取中', en: 'Reading') : tr(zh: '对齐中', en: 'Aligning'),
+        RunPhase.stacking || RunPhase.finishing => tr(zh: '合成中', en: 'Combining'),
+        RunPhase.cancelled => tr(zh: '已停止', en: 'Stopped'),
+        RunPhase.failed => tr(zh: '未完成', en: 'Not finished'),
+        RunPhase.done => tr(zh: '完成', en: 'Done'),
+      };
+
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
+    final c = DsColors.of(context);
     return ListenableBuilder(
       listenable: _runner,
       builder: (context, _) {
         final running = _runner.isRunning;
+        final n = widget.frames.length;
+        final reports = _runner.reports;
+        final dropped = reports.where((r) => !r.ok).toList();
+        final aligning = _runner.phase == RunPhase.aligning;
+        final current = aligning ? _runner.current.clamp(1, n) : reports.length.clamp(0, n);
+        final shownFrame = widget.frames[(current - 1).clamp(0, n - 1)];
+        final ref = widget.frames[widget.referenceIndex.clamp(0, n - 1)];
+        final f = _runner.overallFraction.clamp(0.0, 1.0);
         return PopScope(
           canPop: !running,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop && running) _runner.cancel();
           },
           child: Scaffold(
-            appBar: AppBar(
-              title: Text(tr(zh: '正在本机叠加', en: 'Stacking on this device')),
-              automaticallyImplyLeading: !running,
+            backgroundColor: c.bg,
+            appBar: DsTopBar(
+              title: tr(zh: '正在本机叠加', en: 'Stacking on this device'),
+              onBack: running ? _runner.cancel : null,
             ),
             body: SafeArea(
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                    child: _ProgressHero(
-                      fraction: _runner.overallFraction,
-                      label: _phaseLabel,
-                      running: running,
-                      stopping: _runner.isStopping,
-                      phase: _runner.phase,
-                    ),
-                  ),
-                  if (_runner.phase == RunPhase.failed && _runner.failure != null)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: Card(
-                        color: AstroColors.of(context).bad.withValues(alpha: 0.14),
-                        margin: EdgeInsets.zero,
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(Icons.error_outline, color: AstroColors.of(context).bad),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  runFailureText(_runner.failure!, _runner.failureDetail),
-                                  style: text.bodyMedium?.copyWith(height: 1.4),
-                                ),
-                              ),
-                            ],
+              top: false,
+              child: Column(children: [
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                    children: [
+                      Row(children: [
+                        DsTag(_stageTag),
+                        const Spacer(),
+                        Text(tr(zh: '第 $_stage / 3 步', en: 'Stage $_stage of 3'), style: sys(12, FontWeight.w400, color: c.muted)),
+                      ]),
+                      const SizedBox(height: 14),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          aligning ? tr(zh: '第 $current / $n 张', en: 'Frame $current of $n') : _phaseLabel,
+                          style: display(36, FontWeight.w600, color: c.ink, tabular: true),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        aligning && !widget.settings.mode.isTrails
+                            ? tr(zh: '用参考帧 ${ref.name} 匹配星点', en: 'Matching stars against reference ${ref.name}')
+                            : _phaseLabel,
+                        style: sys(13, FontWeight.w400, color: c.muted),
+                      ),
+                      const SizedBox(height: 16),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(DsRadius.card),
+                        child: AspectRatio(
+                          aspectRatio: 4 / 3,
+                          child: ColoredBox(
+                            color: const Color(0xFF1B2023),
+                            child: Image.file(
+                              File(shownFrame.path),
+                              fit: BoxFit.cover,
+                              cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round(),
+                              gaplessPlayback: true,
+                              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  Expanded(
-                    child: Stack(
-                      children: [
-                        AnimatedList(
-                          key: _listKey,
-                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-                          initialItemCount: _shown,
-                          itemBuilder: (context, i, anim) {
-                            if (i >= _runner.reports.length) return const SizedBox.shrink();
-                            final curved =
-                                CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
-                            return SizeTransition(
-                              sizeFactor: curved,
-                              alignment: Alignment.topCenter,
-                              child: FadeTransition(
-                                opacity: curved,
-                                child: _ReportRow(report: _runner.reports[i]),
-                              ),
-                            );
-                          },
+                      const SizedBox(height: 18),
+                      TweenAnimationBuilder<double>(
+                        tween: Tween(end: f),
+                        duration: animMs(context, 280),
+                        builder: (context, v, _) => ClipRRect(
+                          borderRadius: BorderRadius.circular(2),
+                          child: LinearProgressIndicator(value: v, minHeight: 4, color: c.accent, backgroundColor: c.line),
                         ),
-                        IgnorePointer(
-                          child: AnimatedOpacity(
-                            opacity: _runner.reports.isEmpty ? 1 : 0,
-                            duration: animMs(context, 250),
-                            child: Center(
-                              child: Text(
-                                tr(zh: '逐帧结果会在这里出现', en: 'Per-frame results appear here'),
-                                style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                              ),
-                            ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(children: [
+                        Expanded(
+                          child: Text(
+                            tr(zh: '已处理 ${reports.length} · 丢弃 ${dropped.length}', en: '${reports.length} processed · ${dropped.length} rejected'),
+                            style: sys(12, FontWeight.w400, color: c.muted, tabular: true),
+                          ),
+                        ),
+                        Text('${(f * 100).round()}%', style: sys(12, FontWeight.w400, color: c.muted, tabular: true)),
+                      ]),
+                      const SizedBox(height: 20),
+                      ResidualBars(reports: reports, total: n),
+                      if (dropped.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        DsNote(
+                          text: tr(
+                            zh: '${dropped.first.name}:${alignFailureText(dropped.first.failure!)}。其余帧继续处理;报告会解释每一张的结果。',
+                            en: '${dropped.first.name}: ${alignFailureText(dropped.first.failure!)}. The other frames continue; the report explains each result.',
                           ),
                         ),
                       ],
-                    ),
+                      if (_runner.phase == RunPhase.failed && _runner.failure != null) ...[
+                        const SizedBox(height: 16),
+                        DsNote(icon: Icons.error_outline, text: runFailureText(_runner.failure!, _runner.failureDetail)),
+                      ],
+                      const SizedBox(height: 16),
+                      Text(
+                        tr(
+                          zh: '接下来:合成已对齐的像素,然后导出。\n处理期间请保持本页在前台。原图不会被改动。',
+                          en: 'Next: combine aligned pixels, then export.\nKeep the app open. Original photos are unchanged.',
+                        ),
+                        style: sys(11, FontWeight.w400, height: 17, color: c.muted),
+                      ),
+                    ],
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                    // Stop → Back crossfades when the run settles, instead of
-                    // one button being swapped for another under the thumb.
-                    child: AnimatedSwitcher(
-                      duration: animMs(context, 260),
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      child: running
-                          ? OutlinedButton.icon(
-                              key: const ValueKey('stop'),
-                              onPressed: _runner.isStopping ? null : _runner.cancel,
-                              icon: const Icon(Icons.stop_circle_outlined),
-                              label: Text(_runner.isStopping
-                                  ? tr(zh: '正在停止…', en: 'Stopping…')
-                                  : tr(zh: '停止', en: 'Stop')),
-                              style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(52)),
-                            )
-                          : PressScale(
-                              key: const ValueKey('back'),
-                              child: FilledButton(
-                                onPressed: () => Navigator.of(context).pop(),
-                                child: Text(tr(zh: '返回', en: 'Back')),
-                              ),
-                            ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+                  child: running
+                      ? DsButton(
+                          label: _runner.isStopping ? tr(zh: '正在停止…', en: 'Stopping…') : tr(zh: '停止叠加', en: 'Stop stacking'),
+                          icon: Icons.stop_outlined,
+                          secondary: true,
+                          onPressed: _runner.isStopping ? null : _runner.cancel,
+                        )
+                      : DsButton(label: tr(zh: '返回', en: 'Back'), onPressed: () => Navigator.of(context).pop()),
+                ),
+              ]),
             ),
           ),
         );
       },
-    );
-  }
-}
-
-class _ProgressHero extends StatelessWidget {
-  const _ProgressHero({
-    required this.fraction,
-    required this.label,
-    required this.running,
-    required this.stopping,
-    required this.phase,
-  });
-  final double fraction;
-  final String label;
-  final bool running;
-  final bool stopping;
-  final RunPhase phase;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final settled = !running;
-    final ringColor = phase == RunPhase.failed
-        ? AstroColors.bad
-        : phase == RunPhase.cancelled || stopping
-            ? AstroColors.warn
-            : AstroColors.aligned;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: kSkyGradient,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      // The ring is a TweenAnimationBuilder over the runner's fraction, so a
-      // frame finishing moves the arc rather than teleporting it — and the
-      // same eased value drives the star trails behind it, which pull in to
-      // a single point as the stack lines up.
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(end: fraction),
-        duration: animMs(context, 420),
-        curve: Curves.easeOutCubic,
-        builder: (context, f, _) => Stack(
-          children: [
-            Positioned.fill(child: StarField(seed: 11, density: 0.9, converge: f)),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 26),
-              child: Column(
-                children: [
-                  SizedBox(
-                    width: 128,
-                    height: 128,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        SizedBox.expand(
-                          child: CircularProgressIndicator(
-                            value: running && f <= 0.001 ? null : f,
-                            strokeWidth: 8,
-                            strokeCap: StrokeCap.round,
-                            backgroundColor: Colors.white.withValues(alpha: 0.10),
-                            valueColor: AlwaysStoppedAnimation(ringColor),
-                          ),
-                        ),
-                        AnimatedSwitcher(
-                          duration: animMs(context, 300),
-                          switchInCurve: Curves.easeOutBack,
-                          transitionBuilder: (child, anim) =>
-                              ScaleTransition(scale: anim, child: child),
-                          child: settled && phase != RunPhase.done
-                              ? Icon(
-                                  key: ValueKey(phase),
-                                  phase == RunPhase.failed
-                                      ? Icons.error_outline
-                                      : Icons.stop_circle_outlined,
-                                  size: 44,
-                                  color: ringColor,
-                                )
-                              : Column(
-                                  key: const ValueKey('pct'),
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text('${(f * 100).round()}',
-                                        style: text.displaySmall
-                                            ?.copyWith(color: AstroColors.star)),
-                                    Text('%',
-                                        style: text.labelSmall?.copyWith(
-                                            color: AstroColors.silver.withValues(alpha: 0.7))),
-                                  ],
-                                ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: AnimatedSwitcher(
-                      duration: animMs(context, 220),
-                      child: Text(
-                        label,
-                        key: ValueKey(label),
-                        textAlign: TextAlign.center,
-                        style: text.titleMedium?.copyWith(color: AstroColors.silver),
-                      ),
-                    ),
-                  ),
-                  AnimatedSize(
-                    duration: animMs(context, 220),
-                    curve: Curves.easeOutCubic,
-                    child: running
-                        ? Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: Text(
-                              tr(
-                                zh: '请让本页保持在前台',
-                                en: 'Keep this screen in the foreground',
-                              ),
-                              style: text.bodySmall
-                                  ?.copyWith(color: AstroColors.silver.withValues(alpha: 0.6)),
-                            ),
-                          )
-                        : const SizedBox(width: double.infinity),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ReportRow extends StatelessWidget {
-  const _ReportRow({required this.report});
-  final FrameReport report;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final failed = !report.ok;
-    final status = AstroColors.of(context);
-    final color = report.isReference
-        ? status.reference
-        : failed
-            ? status.bad
-            : scoreColor(context, report.score);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(
-              report.isReference
-                  ? Icons.center_focus_strong
-                  : failed
-                      ? Icons.cancel_outlined
-                      : Icons.check_circle_outline,
-              size: 20,
-              color: color,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(report.name,
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodyMedium),
-                const SizedBox(height: 2),
-                Text(
-                  failed
-                      ? alignFailureText(report.failure!)
-                      : report.unaligned
-                          ? tr(
-                              zh: '按原样合成(星轨)· 检出 ${report.starsDetected} 颗星',
-                              en: 'Combined as shot (trails) · ${report.starsDetected} stars found')
-                          : report.isReference
-                              ? tr(
-                                  zh: '参考帧 · 检出 ${report.starsDetected} 颗星',
-                                  en: 'Reference · ${report.starsDetected} stars found')
-                              : tr(
-                                  zh: '匹配 ${report.matchedStars}/${report.starsDetected} 颗 · 残差 ${report.rmsPixels.toStringAsFixed(2)} px',
-                                  en: '${report.matchedStars}/${report.starsDetected} stars matched · ${report.rmsPixels.toStringAsFixed(2)} px residual',
-                                ),
-                  style: text.bodySmall?.copyWith(
-                      color: failed ? status.bad : cs.onSurfaceVariant),
-                ),
-              ],
-            ),
-          ),
-          if (!report.isReference && !failed && !report.unaligned)
-            CountUpText(report.score, style: text.titleMedium?.copyWith(color: color)),
-        ],
-      ),
     );
   }
 }

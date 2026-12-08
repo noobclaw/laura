@@ -13,7 +13,8 @@ import '../engine/stretch.dart';
 import '../models.dart';
 import '../store.dart';
 import 'report_screen.dart';
-import 'star_field.dart';
+import 'ds_tokens.dart';
+import 'ds_widgets.dart';
 import 'widgets.dart';
 
 /// The finished stack: a live preview, three tone controls, the report, and
@@ -197,236 +198,165 @@ class _ResultScreenState extends State<ResultScreen> {
     }
   }
 
+  void _fullScreen() {
+    final img = _image;
+    if (img == null) return;
+    Navigator.of(context).push(MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (ctx) => Scaffold(
+        backgroundColor: Colors.black,
+        appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white),
+        body: InteractiveViewer(maxScale: 8, child: Center(child: RawImage(image: img, fit: BoxFit.contain))),
+      ),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
+    final c = DsColors.of(context);
     final o = widget.outcome;
+    final failed = o.failedFrames;
+    void report() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ReportScreen(outcome: o)));
+    final firstDropped = o.reports.where((r) => !r.ok).firstOrNull;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(tr(zh: '叠加结果', en: 'Stack result')),
-        actions: [
-          IconButton(
-            tooltip: tr(zh: '逐帧报告', en: 'Per-frame report'),
-            icon: const Icon(Icons.fact_check_outlined),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => ReportScreen(outcome: o),
-            )),
-          ),
-        ],
+      backgroundColor: c.bg,
+      appBar: DsTopBar(
+        title: tr(zh: '叠加结果', en: 'Stack result'),
+        trailing: IconButton(
+          tooltip: tr(zh: '分享', en: 'Share'),
+          onPressed: _preview == null || _busy ? null : _share,
+          icon: Icon(Icons.ios_share, color: c.ink, size: 22),
+        ),
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            AspectRatio(
-              aspectRatio: o.height == 0 ? 1 : o.width / o.height,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  color: const Color(0xFF05070F),
-                  alignment: Alignment.center,
-                  // The picture fades up out of the black the first time it
-                  // arrives; slider re-renders swap in place (same key).
-                  child: AnimatedSwitcher(
-                    duration: animMs(context, 350),
-                    child: _loadError != null
-                        ? Padding(
-                            key: const ValueKey('err'),
-                            padding: const EdgeInsets.all(20),
-                            child: Text(_loadError!,
-                                textAlign: TextAlign.center,
-                                style: text.bodySmall?.copyWith(color: AstroColors.bad)),
-                          )
-                        : _image == null
-                            ? const CircularProgressIndicator(
-                                key: ValueKey('wait'), color: AstroColors.aligned)
-                            : RawImage(
-                                key: const ValueKey('img'), image: _image, fit: BoxFit.contain),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            _SummaryStrip(outcome: o),
-            const SizedBox(height: 14),
-            SectionCard(
-              title: tr(zh: '影调', en: 'Tone'),
-              child: Column(
-                children: [
-                  _Slider(
-                    label: tr(zh: '黑点', en: 'Black point'),
-                    value: _params.black,
-                    min: 0,
-                    max: 0.9,
-                    display: '${(_params.black * 100).toStringAsFixed(1)}%',
-                    onChanged: (v) => _onParams(_params.copyWith(black: v)),
-                  ),
-                  _Slider(
-                    label: tr(zh: '亮度', en: 'Brightness'),
-                    value: _params.midtone,
-                    min: 0.03,
-                    max: 0.6,
-                    display: '${(_params.midtone * 100).toStringAsFixed(0)}%',
-                    onChanged: (v) => _onParams(_params.copyWith(midtone: v)),
-                  ),
-                  _Slider(
-                    label: tr(zh: '饱和度', en: 'Saturation'),
-                    value: _params.saturation,
-                    min: 0,
-                    max: 2,
-                    display: '${(_params.saturation * 100).round()}%',
-                    onChanged: (v) => _onParams(_params.copyWith(saturation: v)),
-                  ),
-                  const SizedBox(height: 4),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: _preview == null
-                          ? null
-                          : () => _onParams(autoStretch(_preview!.stats)),
-                      icon: const Icon(Icons.auto_fix_high, size: 18),
-                      label: Text(tr(zh: '恢复自动值', en: 'Reset to auto')),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            PressScale(
-              enabled: _preview != null && !_busy,
-              child: FilledButton.icon(
-                onPressed: _preview == null || _busy ? null : _save,
-                icon: _busy
-                    ? const SizedBox(
-                        width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.photo_library_outlined),
-                label: Text(_busy
-                    ? tr(zh: '正在导出全分辨率…', en: 'Exporting full resolution…')
-                    : tr(zh: '保存到相册', en: 'Save to Photos')),
-              ),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: _preview == null || _busy ? null : _share,
-              icon: const Icon(Icons.ios_share),
-              label: Text(tr(zh: '分享', en: 'Share')),
-              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-            ),
-            const SizedBox(height: 10),
-            // Back to the frame list with the selection intact, which is
-            // where "untick the bad frame and stack again" happens.
-            TextButton.icon(
-              onPressed: _busy ? null : () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.tune, size: 18),
-              label: Text(tr(zh: '调整选片,重新叠加', en: 'Change the frames and stack again')),
-            ),
-            const SizedBox(height: 10),
-            Row(
+        top: false,
+        child: Column(children: [
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               children: [
-                Icon(Icons.info_outline, size: 15, color: cs.onSurfaceVariant),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    tr(
-                      zh: '预览是缩略图,保存和分享导出的都是 ${o.width}×${o.height} 全分辨率。',
-                      en: 'The preview is a thumbnail; Save and Share both export at ${o.width}×${o.height}.',
-                    ),
-                    style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SummaryStrip extends StatelessWidget {
-  const _SummaryStrip({required this.outcome});
-  final StackOutcome outcome;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final failed = outcome.failedFrames;
-    final dim = AstroColors.silver.withValues(alpha: 0.75);
-    // Padding sets the height: a fixed 84 px clipped the captions at a large
-    // text scale, and the mode pill has nowhere to go on a narrow phone
-    // unless it can drop to a second row.
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: kSkyGradient,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          // Fully converged: the trails have become the one aligned point.
-          const Positioned.fill(child: StarField(seed: 23, density: 0.6, converge: 1)),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 16,
-              runSpacing: 10,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CountUpText(outcome.usedFrames,
-                              ms: 800,
-                              style: text.headlineMedium?.copyWith(color: AstroColors.star)),
-                          Text(tr(zh: '张已叠加', en: 'frames stacked'),
-                              softWrap: true,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodySmall?.copyWith(color: dim)),
-                        ],
+                GestureDetector(
+                  onTap: _fullScreen,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(DsRadius.card),
+                    child: AspectRatio(
+                      aspectRatio: o.height == 0 ? 1 : (o.width / o.height).clamp(0.75, 1.6),
+                      child: Container(
+                        color: const Color(0xFF1B2023),
+                        alignment: Alignment.center,
+                        child: Stack(fit: StackFit.expand, children: [
+                          if (_loadError != null)
+                            Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(20),
+                                child: Text(_loadError!, textAlign: TextAlign.center, style: sys(13, FontWeight.w400, color: AstroColors.bad)),
+                              ),
+                            )
+                          else if (_image == null)
+                            const Center(child: CircularProgressIndicator(color: AstroColors.aligned))
+                          else
+                            RawImage(image: _image, fit: BoxFit.cover),
+                          if (_image != null)
+                            Positioned(
+                              right: 8,
+                              top: 8,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                                decoration: BoxDecoration(color: c.soft, borderRadius: BorderRadius.circular(DsRadius.control)),
+                                child: Text(tr(zh: '点击全屏', en: 'Tap for full screen'), style: sys(10, FontWeight.w600, color: c.accent)),
+                              ),
+                            ),
+                        ]),
                       ),
                     ),
-                    const SizedBox(width: 22),
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CountUpText(failed,
-                              ms: 800,
-                              style: text.headlineMedium?.copyWith(
-                                  color: failed == 0 ? AstroColors.star : AstroColors.warn)),
-                          Text(tr(zh: '张被排除', en: 'excluded'),
-                              softWrap: true,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodySmall?.copyWith(color: dim)),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-                StatusPill(
-                  label: stackModeLabel(outcome.mode),
-                  color: AstroColors.aligned,
-                  icon: Icons.layers_outlined,
+                const SizedBox(height: 18),
+                Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                  Expanded(
+                    child: Text(
+                      tr(zh: '叠加 ${o.usedFrames} 张 · 丢弃 $failed 张', en: '${o.usedFrames} stacked · $failed dropped'),
+                      style: display(26, FontWeight.w600, color: c.ink, tabular: true),
+                    ),
+                  ),
+                  DsLink(label: tr(zh: '查看报告', en: 'View report'), onPressed: report),
+                ]),
+                const SizedBox(height: 4),
+                Text('${stackModeLabel(o.mode)} · ${o.width} × ${o.height}', style: sys(12, FontWeight.w400, color: c.muted, tabular: true)),
+                const SizedBox(height: 18),
+                _Slider(
+                  label: tr(zh: '黑点', en: 'Black point'),
+                  value: _params.black,
+                  min: 0,
+                  max: 0.9,
+                  display: '${(_params.black * 100).toStringAsFixed(1)}%',
+                  onChanged: (v) => _onParams(_params.copyWith(black: v)),
+                ),
+                _Slider(
+                  label: tr(zh: '亮度', en: 'Brightness'),
+                  value: _params.midtone,
+                  min: 0.03,
+                  max: 0.6,
+                  display: '${(_params.midtone * 100).toStringAsFixed(0)}%',
+                  onChanged: (v) => _onParams(_params.copyWith(midtone: v)),
+                ),
+                _Slider(
+                  label: tr(zh: '饱和度', en: 'Saturation'),
+                  value: _params.saturation,
+                  min: 0,
+                  max: 2,
+                  display: '${(_params.saturation * 100).round()}%',
+                  onChanged: (v) => _onParams(_params.copyWith(saturation: v)),
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: DsLink(
+                    label: tr(zh: '恢复自动值', en: 'Reset to auto'),
+                    onPressed: _preview == null ? null : () => _onParams(autoStretch(_preview!.stats)),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                DsNote(
+                  text: firstDropped != null
+                      ? tr(
+                          zh: '${firstDropped.name} 已排除:${alignFailureText(firstDropped.failure!)}。保存的图片使用 ${o.width}×${o.height} 全分辨率输出,不是这张预览。',
+                          en: '${firstDropped.name} excluded: ${alignFailureText(firstDropped.failure!)}. Your saved image uses the full ${o.width}×${o.height} output, not this preview.',
+                        )
+                      : tr(
+                          zh: '预览是缩略图,保存和分享导出的都是 ${o.width}×${o.height} 全分辨率。',
+                          en: 'The preview is a thumbnail; Save and Share both export at ${o.width}×${o.height}.',
+                        ),
                 ),
               ],
             ),
           ),
-        ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            child: Row(children: [
+              Expanded(
+                child: DsButton(
+                  label: _busy ? tr(zh: '正在导出…', en: 'Exporting…') : tr(zh: '保存到相册', en: 'Save to Photos'),
+                  onPressed: _preview == null || _busy ? null : _save,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: DsButton(
+                  label: tr(zh: '分享结果', en: 'Share result'),
+                  icon: Icons.ios_share,
+                  secondary: true,
+                  onPressed: _preview == null || _busy ? null : _share,
+                ),
+              ),
+            ]),
+          ),
+          // Back to the frame list with the selection intact, which is
+          // where "untick the bad frame and stack again" happens.
+          DsLink(
+            label: tr(zh: '调整选片,重新叠加', en: 'Change frames & stack again'),
+            onPressed: _busy ? null : () => Navigator.of(context).pop(),
+          ),
+        ]),
       ),
     );
   }
@@ -450,26 +380,26 @@ class _Slider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(child: Text(label, style: text.bodyMedium)),
-            Text(display,
-                style: text.titleMedium?.copyWith(
-                    fontFeatures: const [ui.FontFeature.tabularFigures()])),
-          ],
+    final c = DsColors.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(child: Text(label, style: sys(13, FontWeight.w400, color: c.ink))),
+        Text(display, style: sys(13, FontWeight.w400, color: c.ink, tabular: true)),
+      ]),
+      SliderTheme(
+        data: SliderTheme.of(context).copyWith(
+          trackHeight: 3,
+          activeTrackColor: c.accent,
+          inactiveTrackColor: c.line,
+          thumbColor: c.accent,
+          overlayShape: SliderComponentShape.noOverlay,
+          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
         ),
-        Slider(
-          value: value.clamp(min, max),
-          min: min,
-          max: max,
-          label: display,
-          onChanged: onChanged,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Slider(value: value.clamp(min, max), min: min, max: max, label: display, onChanged: onChanged),
         ),
-      ],
-    );
+      ),
+    ]);
   }
 }

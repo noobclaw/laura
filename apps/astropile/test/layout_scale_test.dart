@@ -89,8 +89,8 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    expect(find.text('frames stacked'), findsOneWidget);
-    expect(find.text('excluded'), findsOneWidget);
+    expect(find.text('2 stacked · 1 dropped'), findsOneWidget);
+    expect(find.text('View report'), findsOneWidget);
 
     // Pop the screen so its dispose runs before the temp dir check.
     await tester.pumpWidget(const SizedBox());

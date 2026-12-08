@@ -4,244 +4,208 @@ import '../../core/l10n.dart';
 import '../app_theme.dart';
 import '../engine/stack.dart';
 import '../models.dart';
+import 'ds_tokens.dart';
+import 'ds_widgets.dart';
 import 'widgets.dart';
 
-/// The per-frame alignment report — the thing the competitors do not show.
-///
-/// Every frame gets the same four numbers, and every rejected frame gets a
-/// reason plus what to do about it. It stays available on the free tier: it
-/// is the reason to choose this app, not an upsell.
-class ReportScreen extends StatelessWidget {
+/// Per-frame report: residual bars, one table row per frame, and the full
+/// numbers for one chosen frame. Star trails show "not aligned" rather than
+/// zeros that would read as perfect alignment.
+class ReportScreen extends StatefulWidget {
   const ReportScreen({super.key, required this.outcome});
   final StackOutcome outcome;
 
   @override
+  State<ReportScreen> createState() => _ReportScreenState();
+}
+
+class _ReportScreenState extends State<ReportScreen> {
+  late int _sel = () {
+    final r = widget.outcome.reports;
+    final i = r.indexWhere((x) => !x.ok);
+    return i >= 0 ? i : 0;
+  }();
+
+  String _no(int i) => (i + 1).toString().padLeft(2, '0');
+
+  Future<void> _pick() async {
+    final c = DsColors.of(context);
+    final r = widget.outcome.reports;
+    final i = await dsSheet<int>(
+      context,
+      title: tr(zh: '选择帧', en: 'Choose a frame'),
+      builder: (ctx) => Flexible(
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            for (var k = 0; k < r.length; k++)
+              DsRow(
+                title: '${_no(k)} · ${r[k].name}',
+                trailing: k == _sel ? Icon(Icons.check, color: c.accent) : null,
+                onTap: () => Navigator.pop(ctx, k),
+              ),
+          ]),
+        ),
+      ),
+    );
+    if (i != null) setState(() => _sel = i);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final failed = outcome.reports.where((r) => !r.ok).toList();
-    final trails = outcome.mode.isTrails;
+    final c = DsColors.of(context);
+    final o = widget.outcome;
+    final reports = o.reports;
+    final trails = o.mode.isTrails;
+    final failed = reports.where((r) => !r.ok).toList();
+    final status = AstroColors.of(context);
+    final head = sys(11, FontWeight.w400, color: c.muted);
+    final cell = sys(13, FontWeight.w400, color: c.ink, tabular: true);
+    String result(FrameReport r) => r.isReference
+        ? tr(zh: '参考', en: 'Ref.')
+        : !r.ok
+            ? tr(zh: '已丢弃', en: 'Dropped')
+            : r.unaligned
+                ? tr(zh: '未对齐', en: 'Not aligned')
+                : tr(zh: '已用', en: 'Used');
+    Widget row(List<Widget> cells, {bool header = false}) => Container(
+          constraints: BoxConstraints(minHeight: header ? 36 : 44),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          child: Row(children: [
+            SizedBox(width: 52, child: cells[0]),
+            Expanded(child: Align(alignment: Alignment.center, child: cells[1])),
+            Expanded(child: Align(alignment: Alignment.center, child: cells[2])),
+            SizedBox(width: 84, child: Align(alignment: Alignment.centerRight, child: cells[3])),
+          ]),
+        );
+    final sel = reports.isEmpty ? null : reports[_sel.clamp(0, reports.length - 1)];
+    Widget metric(String k, String v) => Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(children: [
+            Text('$k ', style: sys(13, FontWeight.w400, color: c.muted)),
+            Text(v, style: sys(13, FontWeight.w600, color: c.ink, tabular: true)),
+          ]),
+        );
     return Scaffold(
-      appBar: AppBar(title: Text(tr(zh: '逐帧报告', en: 'Per-frame report'))),
+      backgroundColor: c.bg,
+      appBar: DsTopBar(title: tr(zh: '逐帧报告', en: 'Per-frame report')),
       body: SafeArea(
+        top: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           children: [
-            Text(
-              trails
-                  ? tr(
-                      zh: '星轨模式不做星点对齐,${outcome.reports.length} 张按原样合成。下面的星点数可以看出中途有没有起云。',
-                      en: 'Star trail mode does not align on stars: all ${outcome.reports.length} frames went in exactly as shot. The star counts below are where cloud creeping in shows up.',
-                    )
-                  : failed.isEmpty
-                      ? tr(
-                          zh: '全部 ${outcome.reports.length} 张都对上了。',
-                          en: 'All ${outcome.reports.length} frames lined up.',
-                        )
-                      : tr(
-                          zh: '${outcome.reports.length} 张里有 ${failed.length} 张没能对齐,下面写明了原因。',
-                          en: '${failed.length} of ${outcome.reports.length} frames could not be aligned. The reasons are below.',
-                        ),
-              style: text.bodyMedium?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
-            ),
-            if (outcome.calibrated) ...[
-              const SizedBox(height: 10),
+            Text(tr(zh: '每一帧,都有交代。', en: 'Every frame, explained.'), style: display(36, FontWeight.w600, color: c.ink)),
+            const SizedBox(height: 18),
+            if (!trails) ResidualBars(reports: reports, total: reports.length),
+            if (o.calibrated) ...[
+              const SizedBox(height: 12),
               Text(
                 tr(
-                  zh: '本次已做校准:暗场 ${outcome.darkFrames} 张、平场 ${outcome.flatFrames} 张,已在对齐前从每一帧里扣除/校正。',
-                  en: 'Calibrated with ${outcome.darkFrames} dark and ${outcome.flatFrames} flat frames, applied to every frame before alignment.',
+                  zh: '本次已做校准:暗场 ${o.darkFrames} 张、平场 ${o.flatFrames} 张,已在对齐前应用到每一帧。',
+                  en: 'Calibrated with ${o.darkFrames} dark and ${o.flatFrames} flat frames, applied to every frame before alignment.',
                 ),
-                style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
+                style: sys(12, FontWeight.w400, height: 18, color: c.muted),
               ),
             ],
-            if (outcome.skippedCalibrationFrames > 0) ...[
+            if (o.skippedCalibrationFrames > 0) ...[
               const SizedBox(height: 6),
               Text(
                 tr(
-                  zh: '另有 ${outcome.skippedCalibrationFrames} 张校准帧读不出来,没有参与合成 —— 主帧是用剩下的那些算的。',
-                  en: '${outcome.skippedCalibrationFrames} calibration frame(s) could not be read and were left out — the masters were built from the rest.',
+                  zh: '另有 ${o.skippedCalibrationFrames} 张校准帧读不出来,没有参与 —— 主帧用剩下的那些计算。',
+                  en: '${o.skippedCalibrationFrames} calibration frame(s) could not be read and were left out; the masters were built from the rest.',
                 ),
-                style: text.bodySmall
-                    ?.copyWith(color: AstroColors.of(context).warn, height: 1.4),
+                style: sys(12, FontWeight.w400, height: 18, color: status.warn),
               ),
             ],
             const SizedBox(height: 16),
-            for (final (i, r) in outcome.reports.indexed)
-              RiseIn(index: i, child: _ReportCard(report: r)),
-            const SizedBox(height: 8),
-            Text(
-              trails
-                  ? tr(
-                      zh: '星轨模式没有残差可报 —— 每一帧都按原样参与合成,取每个像素最亮的一次。',
-                      en: 'There is no residual to report in star trail mode: every frame goes in as shot, and each pixel keeps the brightest value it ever had.',
-                    )
-                  : tr(
-                      zh: '残差 = 匹配上的星点在对齐之后与参考帧的平均偏差,单位像素。低于 1 px 已经很好。',
-                      en: 'Residual = the average distance, in pixels, between matched stars and where the reference frame puts them after alignment. Under 1 px is good.',
-                    ),
-              style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ReportCard extends StatelessWidget {
-  const _ReportCard({required this.report});
-  final FrameReport report;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final failed = !report.ok;
-    final status = AstroColors.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(report.name,
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleSmall),
-                ),
-                if (report.isReference)
-                  StatusPill(
-                    label: tr(zh: '参考帧', en: 'REFERENCE'),
-                    color: status.reference,
-                    icon: Icons.center_focus_strong,
-                  )
-                else if (failed)
-                  StatusPill(
-                    label: tr(zh: '已排除', en: 'EXCLUDED'),
-                    color: status.bad,
-                    icon: Icons.cancel_outlined,
-                  )
-                else
-                  StatusPill(
-                    color: scoreColor(context, report.score),
-                    icon: Icons.check_circle_outline,
-                    child: CountUpText(report.score, prefix: tr(zh: '质量 ', en: 'SCORE ')),
+            row([
+              Text(tr(zh: '帧', en: 'Frame'), style: head),
+              Text(tr(zh: '星点 / 匹配', en: 'Stars / fit'), style: head),
+              Text(tr(zh: 'RMS 像素', en: 'RMS px'), style: head),
+              Text(tr(zh: '结果', en: 'Result'), style: head),
+            ], header: true),
+            for (var i = 0; i < reports.length; i++)
+              InkWell(
+                onTap: () => setState(() => _sel = i),
+                child: row([
+                  Text(_no(i), style: cell),
+                  Text(
+                    reports[i].unaligned || reports[i].isReference
+                        ? '${reports[i].starsDetected}'
+                        : '${reports[i].starsDetected} / ${reports[i].matchedStars}',
+                    style: cell,
                   ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            if (report.unaligned && !failed)
-              // No transform was fitted, so matched / residual / shift /
-              // rotation would all be a printed zero pretending to be a
-              // measurement.
-              _Metrics(items: [
-                _Metric(tr(zh: '检出星点', en: 'Stars found'), value: report.starsDetected),
-                if (report.fwhmPixels > 0)
-                  _Metric(tr(zh: '星点宽度', en: 'Star FWHM'),
-                      value: report.fwhmPixels, decimals: 1, unit: ' px'),
-                _Metric(tr(zh: '对齐', en: 'Alignment'),
-                    text: tr(zh: '未对齐', en: 'None')),
-              ])
-            else if (report.isReference)
-              _Metrics(items: [
-                _Metric(tr(zh: '检出星点', en: 'Stars found'), value: report.starsDetected),
-                if (report.fwhmPixels > 0)
-                  _Metric(tr(zh: '星点宽度', en: 'Star FWHM'),
-                      value: report.fwhmPixels, decimals: 1, unit: ' px'),
-                _Metric(tr(zh: '角色', en: 'Role'), text: tr(zh: '基准', en: 'Baseline')),
-              ])
-            else if (failed)
-              _Metrics(items: [
-                _Metric(tr(zh: '检出星点', en: 'Stars found'), value: report.starsDetected),
-                _Metric(tr(zh: '匹配', en: 'Matched'), value: report.matchedStars),
-                if (report.fwhmPixels > 0)
-                  _Metric(tr(zh: '星点宽度', en: 'Star FWHM'),
-                      value: report.fwhmPixels, decimals: 1, unit: ' px'),
-              ])
-            else
-              _Metrics(items: [
-                _Metric(tr(zh: '检出星点', en: 'Stars found'), value: report.starsDetected),
-                _Metric(tr(zh: '匹配', en: 'Matched'), value: report.matchedStars),
-                _Metric(tr(zh: '残差', en: 'Residual'),
-                    value: report.rmsPixels, decimals: 2, unit: ' px'),
-                _Metric(tr(zh: '位移', en: 'Shift'),
-                    value: report.shiftPixels, decimals: 1, unit: ' px'),
-                _Metric(tr(zh: '旋转', en: 'Rotation'),
-                    value: report.rotationDegrees, decimals: 2, unit: '°'),
-                if (report.fwhmPixels > 0)
-                  _Metric(tr(zh: '星点宽度', en: 'Star FWHM'),
-                      value: report.fwhmPixels, decimals: 1, unit: ' px'),
-                if (report.fwhmPixels > 0)
-                  _Metric(tr(zh: '拉长', en: 'Elongation'),
-                      value: report.ovalityPixels, decimals: 1, unit: ' px'),
-              ]),
-            if (failed) ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: status.bad.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(alignFailureText(report.failure!),
-                        style: text.bodyMedium?.copyWith(color: cs.onSurface, height: 1.35)),
-                    const SizedBox(height: 4),
-                    Text(alignFailureHint(report.failure!),
-                        style: text.bodySmall
-                            ?.copyWith(color: cs.onSurfaceVariant, height: 1.35)),
-                  ],
+                  Text(
+                    reports[i].isReference
+                        ? '0.00'
+                        : !reports[i].ok || reports[i].unaligned
+                            ? '—'
+                            : reports[i].rmsPixels.toStringAsFixed(2),
+                    style: cell,
+                  ),
+                  Text(result(reports[i]),
+                      style: sys(13, FontWeight.w500, color: !reports[i].ok ? c.muted : c.accent)),
+                ]),
+              ),
+            if (failed.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              DsNote(
+                text: tr(
+                  zh: '${_no(reports.indexOf(failed.first))}:${alignFailureText(failed.first.failure!)}。它的像素没有参与合成。${alignFailureHint(failed.first.failure!)}',
+                  en: 'Frame ${_no(reports.indexOf(failed.first))}: ${alignFailureText(failed.first.failure!)}. Its pixels were not combined. ${alignFailureHint(failed.first.failure!)}',
                 ),
               ),
             ],
+            if (sel != null) ...[
+              const SizedBox(height: 26),
+              Row(children: [
+                Expanded(
+                  child: Text(tr(zh: '第 ${_no(_sel)} 帧详情', en: 'Frame ${_no(_sel)} details'), style: display(24, FontWeight.w600, color: c.ink)),
+                ),
+                DsLink(label: tr(zh: '换一帧', en: 'Change frame'), trailingIcon: Icons.keyboard_arrow_down, onPressed: _pick),
+              ]),
+              const SizedBox(height: 12),
+              if (sel.unaligned)
+                metric(tr(zh: '对齐', en: 'Alignment'), tr(zh: '未对齐(星轨)', en: 'Not aligned (trails)'))
+              else if (sel.ok && !sel.isReference)
+                Row(children: [
+                  Expanded(child: metric(tr(zh: '位移', en: 'Shift'), '${sel.shiftPixels.toStringAsFixed(2)} px')),
+                  Expanded(child: metric(tr(zh: '旋转', en: 'Rotation'), '${sel.rotationDegrees.toStringAsFixed(2)}°')),
+                ]),
+              if (sel.fwhmPixels > 0)
+                Row(children: [
+                  Expanded(child: metric('FWHM', '${sel.fwhmPixels.toStringAsFixed(1)} px')),
+                  Expanded(child: metric(tr(zh: '拉长', en: 'Ovality'), '${sel.ovalityPixels.toStringAsFixed(1)} px')),
+                ]),
+              Text(
+                sel.isReference
+                    ? tr(zh: '参考帧 · 检出 ${sel.starsDetected} 颗星', en: 'Reference · ${sel.starsDetected} stars found')
+                    : !sel.ok
+                        ? '${alignFailureText(sel.failure!)} · ${tr(zh: '检出 ${sel.starsDetected} 颗星', en: '${sel.starsDetected} stars found')}'
+                        : sel.unaligned
+                            ? tr(zh: '检出 ${sel.starsDetected} 颗星', en: '${sel.starsDetected} stars found')
+                            : tr(
+                                zh: '质量分 ${sel.score} · 检出 ${sel.starsDetected} 颗星\n与参考帧匹配 ${sel.matchedStars} 颗',
+                                en: 'Quality score ${sel.score} · ${sel.starsDetected} stars found\n${sel.matchedStars} matched to the reference',
+                              ),
+                style: sys(12, FontWeight.w400, height: 18, color: c.muted),
+              ),
+            ],
+            const SizedBox(height: 18),
+            Text(
+              trails
+                  ? tr(
+                      zh: '星轨模式不做对齐,所以残差和匹配星点显示为「未对齐」,而不是 0。',
+                      en: 'Star trails mode skips alignment. In that mode, residual and matched-star fields read "Not aligned", not zero.',
+                    )
+                  : tr(
+                      zh: '残差 = 对齐后匹配星点与参考帧位置的平均偏差,单位像素。低于 1 px 已经很好。',
+                      en: 'Residual = the average distance in pixels between matched stars and the reference after alignment. Under 1 px is good.',
+                    ),
+              style: sys(12, FontWeight.w400, height: 18, color: c.muted),
+            ),
           ],
         ),
       ),
-    );
-  }
-}
-
-/// One metric: a label, and either a number that rolls into place ([value]
-/// with [decimals] and a [unit]) or a fixed string ([text]).
-class _Metric {
-  const _Metric(this.label, {this.value, this.decimals = 0, this.unit = '', this.text});
-  final String label;
-  final num? value;
-  final int decimals;
-  final String unit;
-  final String? text;
-}
-
-class _Metrics extends StatelessWidget {
-  const _Metrics({required this.items});
-  final List<_Metric> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    return Wrap(
-      spacing: 22,
-      runSpacing: 12,
-      children: [
-        for (final m in items)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (m.value != null)
-                CountUpText(m.value!,
-                    decimals: m.decimals, suffix: m.unit, ms: 700, style: text.titleMedium)
-              else
-                Text(m.text ?? '', style: text.titleMedium),
-              Text(m.label, style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-            ],
-          ),
-      ],
     );
   }
 }

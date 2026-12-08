@@ -137,6 +137,15 @@ class _HomeScreenState extends State<HomeScreen> {
                         const DecoratedBox(decoration: BoxDecoration(color: Color(0xFF1B2023))),
                         const StarField(seed: 7, density: 1.1),
                         Positioned(
+                          right: 10,
+                          top: 10,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(color: const Color(0x99232729), borderRadius: BorderRadius.circular(DsRadius.control)),
+                            child: Text(tr(zh: '示意图', en: 'Illustration'), style: sys(10, FontWeight.w500, color: const Color(0xFFB4C0C3))),
+                          ),
+                        ),
+                        Positioned(
                           left: 0,
                           right: 0,
                           bottom: 0,
@@ -187,7 +196,12 @@ class _HomeScreenState extends State<HomeScreen> {
             DsLink(
               label: tr(zh: '用相机连拍一组', en: 'Shoot a camera burst'),
               icon: Icons.photo_camera_outlined,
-              onPressed: _picking ? null : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CaptureScreen(store: store))),
+              onPressed: _picking
+                  ? null
+                  : () async {
+                      final r = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => CaptureScreen(store: store)));
+                      if (r == 'pick' && mounted) _pick();
+                    },
             ),
             const SizedBox(height: 6),
           ]),
@@ -258,7 +272,7 @@ class SettingsScreen extends StatelessWidget {
                 title: tr(zh: '开源致谢', en: 'Open-source credits'),
                 subtitle: tr(zh: '对齐与叠加参考的项目', en: 'Alignment and stacking references'),
                 trailing: icon(Icons.chevron_right),
-                onTap: () => openTextPage(context, tr(zh: '关于与致谢', en: 'About & credits'), Branding.aboutText),
+                onTap: () => showLicensePage(context: context, applicationName: 'AstroPile', applicationVersion: Branding.version),
               ),
               DsRow(
                 title: tr(zh: '给我们评分', en: 'Rate this app'),

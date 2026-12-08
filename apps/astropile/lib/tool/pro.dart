@@ -89,7 +89,7 @@ class PaywallScreen extends StatelessWidget {
                 const FrameBars(values: [0.2, 0.6, 0.7, 0.62, 0.8, 0.55], dropped: {3}),
                 const SizedBox(height: 6),
                 Row(children: [
-                  Expanded(child: Text(tr(zh: '对齐 5 张 · 丢弃 1 张', en: '5 aligned · 1 dropped'), style: sys(10, FontWeight.w400, color: c.muted))),
+                  Expanded(child: Text(tr(zh: '示例 · 对齐 5 张 · 丢弃 1 张', en: 'Example · 5 aligned · 1 dropped'), style: sys(10, FontWeight.w400, color: c.muted))),
                   Text(tr(zh: 'RMS 残差 · 像素', en: 'RMS residual · px'), style: sys(10, FontWeight.w400, color: c.muted)),
                 ]),
               ]),

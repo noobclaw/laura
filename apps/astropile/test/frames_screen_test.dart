@@ -2,6 +2,7 @@ import 'package:astropile/tool/app_theme.dart';
 import 'package:astropile/tool/engine/stack.dart';
 import 'package:astropile/tool/models.dart';
 import 'package:astropile/tool/store.dart';
+import 'package:astropile/tool/ui/ds_widgets.dart';
 import 'package:astropile/tool/ui/frames_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,12 +52,10 @@ void main() {
     await pump(tester, store, [frame('a'), frame('b'), frame('c')]);
 
     expect(tester.takeException(), isNull);
-    expect(find.textContaining('Stack 3 frames'), findsOneWidget);
-    // Every checkbox ticked, and the first frame is the reference.
-    for (final cb in tester.widgetList<Checkbox>(find.byType(Checkbox))) {
-      expect(cb.value, isTrue);
-    }
-    expect(find.text('REFERENCE'), findsOneWidget);
+    expect(find.textContaining('Stack 3 photos'), findsOneWidget);
+    // Every frame included, and the first frame is the reference.
+    expect(find.byIcon(Icons.check), findsNWidgets(3));
+    expect(find.text('Reference'), findsOneWidget);
   });
 
   testWidgets('a frame of a different size is disabled and says why',
@@ -69,12 +68,12 @@ void main() {
     ]);
 
     expect(tester.takeException(), isNull);
-    // The odd one out is unticked and cannot be re-ticked.
-    final boxes = tester.widgetList<Checkbox>(find.byType(Checkbox)).toList();
-    expect(boxes.where((b) => b.value == false).length, 1);
-    expect(boxes.where((b) => b.onChanged == null).length, 1);
+    // The odd one out is out and cannot be put back.
+    expect(find.text('Size differs'), findsOneWidget);
+    final toggles = tester.widgetList<IconButton>(find.descendant(of: find.byType(ListView), matching: find.byType(IconButton))).toList();
+    expect(toggles.where((b) => b.onPressed == null).length, 1);
     expect(find.textContaining('does not match the rest'), findsOneWidget);
-    expect(find.textContaining('Stack 2 frames'), findsOneWidget);
+    expect(find.textContaining('Stack 2 photos'), findsOneWidget);
   });
 
   testWidgets('a frame shot at a different exposure is flagged but usable',
@@ -87,9 +86,9 @@ void main() {
     ]);
 
     expect(tester.takeException(), isNull);
-    expect(find.textContaining('different exposure settings'), findsOneWidget);
+    expect(find.text('Exposure differs'), findsOneWidget);
     // Flagged, not excluded.
-    expect(find.textContaining('Stack 3 frames'), findsOneWidget);
+    expect(find.textContaining('Stack 3 photos'), findsOneWidget);
   });
 
   testWidgets('the free tier keeps the first six and unticks the rest',
@@ -98,9 +97,8 @@ void main() {
     await pump(tester, store, [for (var i = 0; i < 9; i++) frame('f$i')]);
 
     expect(tester.takeException(), isNull);
-    expect(find.textContaining('Stack $kFreeFrameLimit frames'), findsOneWidget);
-    final boxes = tester.widgetList<Checkbox>(find.byType(Checkbox)).toList();
-    expect(boxes.where((b) => b.value == true).length, kFreeFrameLimit);
+    expect(find.textContaining('Stack $kFreeFrameLimit photos'), findsOneWidget);
+    expect(find.byIcon(Icons.check), findsNWidgets(kFreeFrameLimit));
   });
 
   testWidgets('Pro raises the cap without any other change', (tester) async {
@@ -110,20 +108,20 @@ void main() {
     await pump(tester, store, [for (var i = 0; i < 9; i++) frame('f$i')]);
 
     expect(tester.takeException(), isNull);
-    expect(find.textContaining('Stack 9 frames'), findsOneWidget);
+    expect(find.textContaining('Stack 9 photos'), findsOneWidget);
   });
 
   testWidgets('two frames is the floor for the stack button', (tester) async {
     final store = AstroStore()..loaded = true;
     await pump(tester, store, [frame('a'), frame('b')]);
 
-    final button = tester.widget<FilledButton>(find.byType(FilledButton).last);
+    final button = tester.widget<DsButton>(find.byType(DsButton).last);
     expect(button.onPressed, isNotNull);
 
-    // Untick one: one frame is not a stack.
-    await tester.tap(find.byType(Checkbox).first);
+    // Take one out: one frame is not a stack.
+    await tester.tap(find.byIcon(Icons.check).first);
     await tester.pump();
-    final after = tester.widget<FilledButton>(find.byType(FilledButton).last);
+    final after = tester.widget<DsButton>(find.byType(DsButton).last);
     expect(after.onPressed, isNull);
   });
 
@@ -136,7 +134,7 @@ void main() {
     ]);
 
     expect(tester.takeException(), isNull);
-    expect(find.textContaining('different exposure settings'), findsNothing);
+    expect(find.text('Exposure differs'), findsNothing);
   });
 
   // ---- M2: the two new modes and the calibration card. ----

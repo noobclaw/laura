@@ -11,6 +11,8 @@ import '../engine/picker.dart';
 import '../pro.dart';
 import '../store.dart';
 import 'frames_screen.dart';
+import 'ds_tokens.dart';
+import 'ds_widgets.dart';
 import 'widgets.dart';
 
 /// Shoot the burst inside the app instead of switching to the camera app and
@@ -35,7 +37,7 @@ class CaptureScreen extends StatefulWidget {
 /// user's tier limit carry a lock and open the unlock sheet, the same way the
 /// stacking modes do. Hiding them instead left a free user looking at a lone
 /// "4" with no way to find out the others exist.
-const List<int> kBurstCounts = [4, 8, 16, 32];
+const List<int> kBurstCounts = [2, 4, 6, 16, 32];
 
 /// Gap between shots. Long enough that the sensor is not still reading out
 /// the previous frame, short enough that a 32-frame burst is under a minute.
@@ -49,7 +51,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
   String? _error;
   bool _permanentlyDenied = false;
 
-  int _count = 8;
+  int _count = 6;
   bool _shooting = false;
   bool _stopRequested = false;
   int _shot = 0;
@@ -73,7 +75,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _count = widget.store.frameLimit >= 8 ? 8 : 4;
+    _count = widget.store.frameLimit >= 16 ? 16 : 6;
     _open();
   }
 
@@ -330,8 +332,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
+    final ds = DsColors.of(context);
     final c = _controller;
     final limit = widget.store.frameLimit;
     return PopScope(
@@ -340,134 +341,116 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
         if (!didPop && _shooting) setState(() => _stopRequested = true);
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(tr(zh: '连拍一组', en: 'Capture a burst')),
-          automaticallyImplyLeading: !_shooting,
+        backgroundColor: ds.bg,
+        appBar: DsTopBar(
+          title: tr(zh: '连拍一组', en: 'Capture a burst'),
+          onBack: _shooting ? () => setState(() => _stopRequested = true) : null,
         ),
         body: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: _preview(c),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(tr(zh: '拍几张', en: 'How many frames'),
-                        style: text.labelLarge?.copyWith(color: cs.onSurfaceVariant)),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        // Counts above the tier limit stay on screen with a
-                        // lock, rather than vanishing: a free user seeing a
-                        // lone "4" chip has no way to learn that 8/16/32
-                        // exist, and every other gate in the app explains
-                        // itself through showProSheet.
-                        for (final n in kBurstCounts)
-                          ChoiceChip(
-                            label: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text('$n'),
-                                if (n > limit) ...[
-                                  const SizedBox(width: 4),
-                                  Icon(Icons.lock_outline,
-                                      size: 14, color: cs.onSurfaceVariant),
-                                ],
-                              ],
+          top: false,
+          child: Column(children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(DsRadius.card),
+                    child: AspectRatio(
+                      aspectRatio: 4 / 3,
+                      child: Stack(fit: StackFit.expand, children: [
+                        _preview(c),
+                        if (c != null && c.value.isInitialized)
+                          Positioned(
+                            left: 8,
+                            bottom: 8,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                              decoration: BoxDecoration(color: ds.accent, borderRadius: BorderRadius.circular(DsRadius.control)),
+                              child: Text(tr(zh: '实时相机预览', en: 'Live camera preview'), style: sys(10, FontWeight.w600, color: ds.onAccent)),
                             ),
-                            selected: _count == n,
-                            showCheckmark: false,
-                            onSelected: _shooting
-                                ? null
-                                : (_) {
-                                    if (n > limit) {
-                                      showProSheet(context,
-                                          reason: tr(
-                                            zh: '免费版一次最多叠 $kFreeFrameLimit 张,所以连拍也停在这里。Pro 之后一次可以连拍并叠加 $kProFrameLimit 张 —— 星轨的弧长和降噪的效果都直接跟张数走。',
-                                            en: 'The free tier stacks $kFreeFrameLimit frames at a time, so the burst stops there too. With Pro you can shoot and stack $kProFrameLimit — both the length of a star trail and the amount of noise removed follow the frame count directly.',
-                                          ));
-                                      return;
-                                    }
-                                    setState(() => _count = n);
-                                  },
                           ),
-                      ],
+                      ]),
                     ),
-                    const SizedBox(height: 10),
-                    Text(
-                      tr(
-                        zh: '把手机架稳(靠着什么都行),按下之后对焦和曝光会锁住,$_count 张全部用同一组参数拍完。不能设置长曝光 —— 快门由系统决定。',
-                        en: 'Brace the phone against something. Focus and exposure lock when you start, so all $_count frames are shot on one setting. It cannot set a long exposure — the shutter is the system\'s choice.',
+                  ),
+                  const SizedBox(height: 22),
+                  Row(children: [
+                    Expanded(child: Text(tr(zh: '拍几张?', en: 'How many frames?'), style: display(24, FontWeight.w600, color: ds.ink))),
+                    DsTag(widget.store.pro
+                        ? tr(zh: 'Pro · 最多 $kProFrameLimit', en: 'Pro · up to $kProFrameLimit')
+                        : tr(zh: '免费最多 $kFreeFrameLimit', en: 'Free up to $kFreeFrameLimit')),
+                  ]),
+                  const SizedBox(height: 12),
+                  // Counts above the tier limit stay on screen marked Pro,
+                  // rather than vanishing, and explain themselves when tapped.
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    for (final n in kBurstCounts)
+                      DsChip(
+                        label: n > limit ? '$n · Pro' : '$n',
+                        selected: _count == n,
+                        onTap: _shooting
+                            ? null
+                            : () {
+                                if (n > limit) {
+                                  showProSheet(context,
+                                      reason: tr(
+                                        zh: '免费版一次最多叠 $kFreeFrameLimit 张,所以连拍也停在这里。Pro 之后一次可以连拍并叠加 $kProFrameLimit 张。',
+                                        en: 'The free tier stacks $kFreeFrameLimit frames at a time, so the burst stops there too. With Pro you can shoot and stack $kProFrameLimit.',
+                                      ));
+                                  return;
+                                }
+                                setState(() => _count = n);
+                              },
                       ),
-                      style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
+                  ]),
+                  const SizedBox(height: 14),
+                  Container(
+                    constraints: const BoxConstraints(minHeight: 52),
+                    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: ds.line))),
+                    child: Row(children: [
+                      Expanded(child: Text(tr(zh: '把原片存进相册', en: 'Keep originals in Photos'), style: sys(14, FontWeight.w400, color: ds.ink))),
+                      Switch.adaptive(value: _keepOriginals, onChanged: _shooting ? null : (v) => setState(() => _keepOriginals = v)),
+                    ]),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    tr(
+                      zh: '把手机架稳。开始后对焦和曝光会锁住,$_count 张全部用同一组参数拍。快门时长由系统决定,这里不能设置长曝光。',
+                      en: 'Brace the phone. Focus and exposure lock when the burst starts, so all $_count frames share one setting. The system chooses the shutter speed; this screen cannot set a long exposure.',
                     ),
-                    const SizedBox(height: 4),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                      value: _keepOriginals,
-                      onChanged:
-                          _shooting ? null : (v) => setState(() => _keepOriginals = v),
-                      title: Text(tr(zh: '把原片存进相册', en: 'Keep the frames in Photos')),
-                      subtitle: Text(
-                        tr(
-                          zh: '关掉的话,这组照片只在叠加期间存在,叠完就删。',
-                          en: 'With this off the burst exists only for this stack and is deleted afterwards.',
-                        ),
-                        style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    style: sys(12, FontWeight.w400, height: 18, color: ds.muted),
+                  ),
+                  if (!_keepOriginals) ...[
+                    const SizedBox(height: 14),
+                    DsNote(
+                      text: tr(
+                        zh: '关掉「存进相册」时,这组照片只属于这次叠加,叠完就删除。',
+                        en: 'When originals are off, burst files belong only to this stack and are deleted afterwards.',
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    PressScale(
-                      enabled: c != null && !_shooting,
-                      child: FilledButton(
-                        onPressed: c == null || _shooting ? null : _shoot,
-                        child: AnimatedSwitcher(
-                          duration: animMs(context, 220),
-                          child: Text(
-                            key: ValueKey(_shooting ? _shot : -1),
-                            _shooting
-                                ? tr(
-                                    zh: '正在拍 $_shot/$_count',
-                                    en: 'Shooting $_shot of $_count')
-                                : tr(zh: '开始连拍', en: 'Start the burst'),
-                          ),
-                        ),
-                      ),
-                    ),
-                    AnimatedSize(
-                      duration: animMs(context, 220),
-                      child: _shooting
-                          ? Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: OutlinedButton(
-                                onPressed: _stopRequested
-                                    ? null
-                                    : () => setState(() => _stopRequested = true),
-                                style: OutlinedButton.styleFrom(
-                                    minimumSize: const Size.fromHeight(48)),
-                                child: Text(_stopRequested
-                                    ? tr(zh: '正在停止…', en: 'Stopping…')
-                                    : tr(zh: '停止', en: 'Stop')),
-                              ),
-                            )
-                          : const SizedBox(width: double.infinity),
                     ),
                   ],
-                ),
+                ],
               ),
-            ],
-          ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+              child: _shooting
+                  ? DsButton(
+                      label: _stopRequested ? tr(zh: '正在停止…', en: 'Stopping…') : tr(zh: '停止 · 已拍 $_shot/$_count', en: 'Stop · $_shot of $_count shot'),
+                      icon: Icons.stop_outlined,
+                      secondary: true,
+                      onPressed: _stopRequested ? null : () => setState(() => _stopRequested = true),
+                    )
+                  : DsButton(
+                      label: tr(zh: '开始连拍 $_count 张', en: 'Start $_count-frame burst'),
+                      icon: Icons.photo_camera_outlined,
+                      onPressed: c == null ? null : _shoot,
+                    ),
+            ),
+            DsLink(
+              label: tr(zh: '改为从相册选择', en: 'Pick from Photos instead'),
+              onPressed: _shooting ? null : () => Navigator.of(context).pop('pick'),
+            ),
+          ]),
         ),
       ),
     );

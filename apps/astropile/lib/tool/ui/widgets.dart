@@ -12,6 +12,7 @@ import '../engine/asterism.dart';
 import '../engine/pipeline.dart';
 import '../engine/stack.dart';
 import '../models.dart';
+import 'ds_tokens.dart';
 
 /// Localise a per-frame alignment failure. The worker isolates hand back the
 /// enum, never a string — a fresh isolate does not carry the user's manual
@@ -145,31 +146,105 @@ class SectionCard extends StatelessWidget {
   final Widget child;
   final Widget? trailing;
 
+  // 2026-12 observatory-log layout: a condensed section heading over flat
+  // controls, no card.
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
+    final c = DsColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Text(title, style: display(24, FontWeight.w600, color: c.ink))),
+          ?trailing,
+        ]),
+        const SizedBox(height: 12),
+        child,
+      ]),
+    );
+  }
+}
+
+/// Square-ish status tag (radius 2) on a soft tint.
+class DsTag extends StatelessWidget {
+  const DsTag(this.label, {super.key, this.color});
+  final String label;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DsColors.of(context);
+    final fg = color ?? c.accent;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(color: color == null ? c.soft : fg.withValues(alpha: .14), borderRadius: BorderRadius.circular(DsRadius.control)),
+      child: Text(label, style: sys(11, FontWeight.w600, color: fg)),
+    );
+  }
+}
+
+/// Per-frame residual bars: height = RMS residual (px), accent = used,
+/// grey = dropped, faint = still pending. Real data from the run.
+class ResidualBars extends StatelessWidget {
+  const ResidualBars({super.key, required this.reports, required this.total, this.height = 64});
+  final List<FrameReport> reports;
+  final int total;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DsColors.of(context);
+    final n = math.max(total, reports.length);
+    final vals = [for (final r in reports) r.ok && !r.unaligned ? math.max(r.rmsPixels, .04) : .35];
+    final max = vals.fold<double>(.1, (a, b) => b > a ? b : a);
+    final used = reports.where((r) => r.ok).length;
+    final dropped = reports.where((r) => !r.ok).length;
+    final pending = n - reports.length;
+    final small = sys(10, FontWeight.w400, color: c.muted, tabular: true);
+    return Semantics(
+      label: tr(zh: '逐帧残差:$used 张可用,$dropped 张丢弃', en: 'Per-frame residuals: $used used, $dropped dropped'),
+      child: ExcludeSemantics(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SizedBox(
+            height: height,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              for (var i = 0; i < n; i++)
                 Expanded(
-                  child: Text(title,
-                      style: text.labelLarge
-                          ?.copyWith(color: cs.onSurfaceVariant, letterSpacing: 0.4)),
+                  child: Center(
+                    child: AnimatedContainer(
+                      duration: animMs(context, 180),
+                      width: n > 16 ? 6 : 16,
+                      height: i < reports.length ? (vals[i] / max * (height - 6)).clamp(4.0, height) : height * .35,
+                      color: i >= reports.length
+                          ? c.line
+                          : reports[i].ok
+                              ? c.accent
+                              : c.muted,
+                    ),
+                  ),
                 ),
-                ?trailing,
-              ],
+            ]),
+          ),
+          Container(height: 1, color: c.line),
+          const SizedBox(height: 4),
+          if (n <= 16)
+            Row(children: [
+              for (var i = 0; i < n; i++) Expanded(child: Center(child: Text((i + 1).toString().padLeft(2, '0'), style: small))),
+            ]),
+          const SizedBox(height: 6),
+          Row(children: [
+            Expanded(
+              child: Text(
+                tr(
+                  zh: '可用 $used · 丢弃 $dropped${pending > 0 ? ' · 待处理 $pending' : ''}',
+                  en: '$used aligned · $dropped dropped${pending > 0 ? ' · $pending pending' : ''}',
+                ),
+                style: small,
+              ),
             ),
-            const SizedBox(height: 12),
-            child,
-          ],
-        ),
+            Text(tr(zh: 'RMS 残差 · 像素', en: 'RMS residual · px'), style: small),
+          ]),
+        ]),
       ),
     );
   }
@@ -177,7 +252,7 @@ class SectionCard extends StatelessWidget {
 
 /// A small file thumbnail, decoded at thumbnail size to keep memory low.
 class FrameThumb extends StatelessWidget {
-  const FrameThumb({super.key, required this.path, this.size = 56, this.radius = 12});
+  const FrameThumb({super.key, required this.path, this.size = 56, this.radius = 2});
   final String path;
   final double size;
   final double radius;
@@ -213,42 +288,30 @@ Color scoreColor(BuildContext context, int score) {
   return c.bad;
 }
 
-/// A compact status pill.
+/// A compact status tag (kept name: used across the frame screens).
 class StatusPill extends StatelessWidget {
   const StatusPill({super.key, this.label, this.child, required this.color, this.icon})
       : assert(label != null || child != null);
   final String? label;
 
-  /// Replaces [label] — for a counting number ([CountUpText]) inside the pill.
+  /// Replaces [label] — for a counting number ([CountUpText]) inside the tag.
   final Widget? child;
   final Color color;
   final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context)
-        .textTheme
-        .labelSmall
-        ?.copyWith(color: color, fontWeight: FontWeight.w700);
+    final style = sys(11, FontWeight.w600, color: color);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(999),
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(DsRadius.control),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 13, color: color),
-            const SizedBox(width: 4),
-          ],
-          if (child != null)
-            DefaultTextStyle.merge(style: style, child: child!)
-          else
-            Text(label!, style: style),
-        ],
-      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) ...[Icon(icon, size: 12, color: color), const SizedBox(width: 4)],
+        if (child != null) DefaultTextStyle.merge(style: style, child: child!) else Text(label!, style: style),
+      ]),
     );
   }
 }
