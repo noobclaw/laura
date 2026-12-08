@@ -4,6 +4,7 @@
 // saving shown is computed by the app itself during the run.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,7 +36,7 @@ Future<void> settle(WidgetTester t, [int ms = 1500]) async {
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('store shots', (t) async {
+  testWidgets('store shots', timeout: const Timeout(Duration(minutes: 6)), (t) async {
     await AppLanguage.set(lang);
     app.main();
     await settle(t, 3000);
@@ -49,6 +50,16 @@ void main() {
     final dir = await getTemporaryDirectory();
     final base = img.decodeJpg(base64Decode(demoPhotoBase64))!;
     final big = img.copyResize(base, width: 4000, height: 3000, interpolation: img.Interpolation.cubic);
+    // Camera-like EXIF (make, model, time, GPS) so the metadata tool has
+    // something real to find and strip, as it would on a phone photo.
+    big.exif.imageIfd['Make'] = img.IfdValueAscii('Apple');
+    big.exif.imageIfd['Model'] = img.IfdValueAscii('iPhone 15');
+    big.exif.imageIfd['Software'] = img.IfdValueAscii('17.5');
+    big.exif.imageIfd['DateTime'] = img.IfdValueAscii('2026:08:14 18:42:07');
+    big.exif.gpsIfd[0x0001] = img.IfdValueAscii('N');
+    big.exif.gpsIfd[0x0002] = _rat3(46, 1, 33, 1, 1800, 100);
+    big.exif.gpsIfd[0x0003] = img.IfdValueAscii('E');
+    big.exif.gpsIfd[0x0004] = _rat3(8, 1, 1, 1, 4200, 100);
     final jpg = img.encodeJpg(big, quality: 96);
     final names = ['IMG_1024.HEIC', 'IMG_1025.JPG', 'IMG_1026.JPG', 'IMG_1027.JPG'];
     final images = <SourceImage>[];
@@ -71,15 +82,17 @@ void main() {
       store.setPendingImages(images.take(n).toList());
       nav.push(MaterialPageRoute(builder: (_) => page));
       await settle(t, wait);
-      await binding.takeScreenshot(shot);
+      debugPrint('STEP shot $shot'); await binding.takeScreenshot(shot);
     }
 
     await open(CompressScreen(store: store), '02-tool-compress');
+    debugPrint('STEP compress start');
     await t.tap(find.text(zh ? '压缩 3 张' : 'Compress 3 photos'));
     for (var i = 0; i < 600 && find.byType(ResultScreen).evaluate().isEmpty; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
     await settle(t, 2500);
+    debugPrint('STEP result');
     await binding.takeScreenshot('05-result');
     await t.tap(find.text('IMG_1024.HEIC'));
     await settle(t, 2500);
@@ -110,4 +123,12 @@ void main() {
     nav.popUntil((r) => r.isFirst);
     await settle(t);
   });
+}
+
+img.IfdValueRational _rat3(int n1, int d1, int n2, int d2, int n3, int d3) {
+  final b = ByteData(24);
+  for (final (i, v) in [n1, d1, n2, d2, n3, d3].indexed) {
+    b.setUint32(i * 4, v, Endian.little);
+  }
+  return img.IfdValueRational.data(img.InputBuffer(b.buffer.asUint8List()), 3);
 }
