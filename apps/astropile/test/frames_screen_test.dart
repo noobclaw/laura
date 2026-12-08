@@ -144,7 +144,7 @@ void main() {
     await pump(tester, store, [frame('a'), frame('b')]);
 
     expect(tester.takeException(), isNull);
-    for (final label in ['Mean', 'Median', 'Kappa-sigma', 'Star trails']) {
+    for (final label in ['Mean', 'Median · Pro', 'Kappa-sigma · Pro', 'Star trails']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
   });
@@ -160,7 +160,7 @@ void main() {
     expect(find.textContaining('skips star alignment'), findsOneWidget);
 
     // ...while kappa-sigma opens the unlock sheet and leaves the mode alone.
-    await tester.tap(find.text('Kappa-sigma'));
+    await tester.tap(find.text('Kappa-sigma · Pro'));
     await tester.pumpAndSettle();
     expect(store.settings.mode, isNot(StackMode.kappaSigma));
     expect(find.text('AstroPile Pro'), findsOneWidget);
@@ -183,12 +183,15 @@ void main() {
     final store = AstroStore()..loaded = true;
     await pump(tester, store, [frame('a'), frame('b')]);
 
-    expect(find.text('Calibration (optional)'), findsOneWidget);
+    // The frame list carries a row that opens the calibration page.
+    await tester.tap(find.text('Calibration · optional'));
+    await tester.pumpAndSettle();
+    expect(find.text('Optional calibration'), findsOneWidget);
     expect(find.text('Dark frames'), findsOneWidget);
     expect(find.text('Flat frames'), findsOneWidget);
-    // The free tier sees the card with a PRO badge; tapping Pick explains
+    // The free tier sees the page with a Pro tag; tapping Pick explains
     // rather than opening a picker that would go nowhere.
-    expect(find.text('PRO'), findsOneWidget);
+    expect(find.text('Pro'), findsWidgets);
     await tester.tap(find.text('Pick').first);
     await tester.pumpAndSettle();
     expect(find.text('AstroPile Pro'), findsOneWidget);
