@@ -1,0 +1,73 @@
+Resolving dependencies...
+Downloading packages...
+  archive 4.2.0 (4.7.1 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  file_picker 10.3.10 (13.6.0 available)
+  hooks 2.0.2 (2.2.0 available)
+  in_app_purchase 3.3.0 (3.3.1 available)
+  in_app_purchase_android 0.5.2 (0.5.5 available)
+  in_app_purchase_storekit 0.4.11 (0.4.17 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.0 (1.2.1 available)
+  jni_flutter 1.0.1 (1.1.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  objective_c 9.4.1 (9.6.4 available)
+  package_config 2.2.0 (3.0.0 available)
+  petitparser 7.0.2 (7.3.0 available)
+  platform 3.1.6 (3.2.0 available)
+  posix 6.5.2 (6.5.4 available)
+  pub_semver 2.2.0 (2.2.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  share_plus 10.1.4 (13.3.1 available)
+  share_plus_platform_interface 5.0.2 (7.2.0 available)
+  sqlite3 2.9.4 (3.9.3 available)
+  sqlite3_flutter_libs 0.5.42 (0.6.0+eol available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.2.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 7.0.1 (7.2.0 available)
+  yaml 3.1.3 (3.1.4 available)
+Got dependencies!
+40 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Xcode build...                                          
+Xcode build done.                                           91.8s
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:59140/mOe5C8tzPoU=/
+VMServiceFlutterDriver: Isolate found with number: 195558445505263
+VMServiceFlutterDriver: Isolate 195558445505263 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+flutter: 00:00 +0: store shots
+VMServiceFlutterDriver: Connected to Flutter application.
+flutter: price lookup: product not found ([pro_unlock])
+flutter: price lookup: product not found ([pro_unlock])
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+flutter: price lookup: product not found ([pro_unlock])
+flutter: price lookup: product not found ([pro_unlock])
+flutter: price lookup: product not found ([pro_unlock])
+flutter: price lookup: product not found ([pro_unlock])
+flutter: 00:37 +1: (tearDownAll)
+flutter: 00:37 +2: All tests passed!
+shot 01-decks 255890 bytes
+shot 04-deck 220359 bytes
+shot 02-question 149424 bytes
+shot 03-answer 189481 bytes
+shot 05-done 190287 bytes
+shot 06-settings 213743 bytes
+shot 07-paywall 225357 bytes
+All tests passed.
+flutter: 00:38 +2: store shots
+flutter: price lookup: product not found ([pro_unlock])
