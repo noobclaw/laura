@@ -29,6 +29,8 @@ environment:
 # versions available, run `flutter pub outdated`.
 dependencies:
   in_app_review: ^2.0.9
+  # System share sheet for the 1080 × 1350 light card (Share the light).
+  share_plus: ^10.1.4
   flutter:
     sdk: flutter
   # Locale-aware Material/Cupertino widgets (date pickers etc.); our own
@@ -73,6 +75,12 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Sora (SIL OFL 1.1, licence in fonts/) — display face of the 2026-12 redesign.
+  fonts:
+    - family: Sora
+      fonts:
+        - asset: fonts/Sora.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

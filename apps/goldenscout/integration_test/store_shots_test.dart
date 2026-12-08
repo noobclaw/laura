@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:goldenscout/core/l10n.dart';
 import 'package:goldenscout/main.dart' as app;
+import 'package:goldenscout/tool/ui/paywall_screen.dart';
 
 const lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
 
@@ -26,21 +27,45 @@ void main() {
     for (var i = 0; i < 50 && !store.loaded; i++) {
       await settle(t, 200);
     }
-    store.unlockPro();
     final zh = lang == 'zh';
     final lisbon = store.addSaved(zh ? '里斯本 · 圣卢西亚观景台' : 'Lisbon · Miradouro', 38.7116, -9.1300)!;
     store.addSaved(zh ? '罗卡角 · 海崖' : 'Cabo da Roca cliffs', 38.7804, -9.4989);
     store.addSaved(zh ? '辛特拉 · 佩纳宫' : 'Sintra · Pena Palace', 38.7876, -9.3906);
     store.selectSaved(lisbon);
     await settle(t, 2500);
+    final nav = t.state<NavigatorState>(find.byType(Navigator).first);
     await binding.takeScreenshot('01-today');
 
-    await t.tap(find.byIcon(Icons.event_outlined).last);
+    await t.tap(find.bySemanticsLabel(RegExp(zh ? '太阳方位' : 'sun at')).first, warnIfMissed: false);
     await settle(t, 2000);
-    await binding.takeScreenshot('02-plan');
+    await binding.takeScreenshot('02-compass');
+    if (nav.canPop()) nav.pop();
+    await settle(t);
 
-    await t.tap(find.byIcon(Icons.place_outlined).last);
+    await t.tap(find.text(zh ? '规划' : 'Plan').last);
     await settle(t, 2000);
-    await binding.takeScreenshot('03-spots');
+    await binding.takeScreenshot('03-plan');
+
+    await t.tap(find.text(zh ? '机位' : 'Spots').last);
+    await settle(t, 1500);
+    await binding.takeScreenshot('04-spots');
+
+    await t.tap(find.text(zh ? '今日' : 'Today').last);
+    await settle(t, 1500);
+    await t.tap(find.byIcon(Icons.ios_share).first);
+    await settle(t, 2000);
+    await binding.takeScreenshot('05-share-image');
+    nav.pop();
+    await settle(t);
+
+    await t.tap(find.byIcon(Icons.more_horiz).first);
+    await settle(t);
+    await binding.takeScreenshot('06-settings');
+    nav.pop();
+    await settle(t);
+
+    nav.push(MaterialPageRoute(builder: (_) => PaywallScreen(store: store)));
+    await settle(t, 1500);
+    await binding.takeScreenshot('07-paywall');
   });
 }

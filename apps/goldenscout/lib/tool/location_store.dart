@@ -16,6 +16,9 @@ class LocationStore extends ChangeNotifier {
   /// Free tier keeps one saved spot; Pro removes the cap.
   static const int freeSavedLimit = 1;
 
+  /// [activeName] of a live GPS fix (shown localized as "Current location").
+  static const String currentLocationKey = 'Current location';
+
   final List<SavedLocation> saved = [];
 
   /// The active location the almanac is computed for. Null until GPS or a
@@ -90,7 +93,7 @@ class LocationStore extends ChangeNotifier {
   void useCurrentLocation(double lat, double lon) {
     activeLat = lat;
     activeLon = lon;
-    activeName = 'Current location';
+    activeName = currentLocationKey;
     _save();
   }
 
@@ -114,6 +117,15 @@ class LocationStore extends ChangeNotifier {
     saved.add(loc);
     _save();
     return loc;
+  }
+
+  void renameSaved(SavedLocation loc, String name) {
+    final n = name.trim();
+    if (n.isEmpty) return;
+    loc.name = n;
+    // The active spot keeps showing its new name.
+    if (activeLat == loc.lat && activeLon == loc.lon) activeName = n;
+    _save();
   }
 
   void deleteSaved(SavedLocation loc) {
