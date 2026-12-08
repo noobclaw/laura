@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n.dart';
+import '../astro.dart';
 import '../location_store.dart';
 import '../sensors.dart';
 import 'almanac.dart';
