@@ -144,7 +144,26 @@ def apply(spec):
             info = app_info(app_id)
             have_i = {l["attributes"]["locale"]: l["id"] for l in pages(f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=50")}
             have_v = {l["attributes"]["locale"]: l["id"] for l in pages(f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations?limit=50")}
-            for loc, m in s["locales"].items():
+            base = {}
+            if "en-US" in have_v:
+                a = call("GET", f"/v1/appStoreVersionLocalizations/{have_v['en-US']}")["data"]["attributes"]
+                base = {"description": a.get("description"), "supportUrl": a.get("supportUrl"),
+                        "marketingUrl": a.get("marketingUrl"), "promo": a.get("promotionalText")}
+            order = sorted(s["locales"], key=lambda l: l != "en-US")   # en-US first: others copy from it
+            for loc in order:
+                m = dict(s["locales"][loc])
+                if loc not in have_v:   # a brand-new localization needs the required fields
+                    src = base or {}
+                    if loc != "en-US" and not src and "en-US" in s["locales"]:
+                        src = {"description": s["locales"]["en-US"].get("description"),
+                               "supportUrl": s["locales"]["en-US"].get("supportUrl")}
+                    for k in ("description", "supportUrl", "marketingUrl", "promo"):
+                        if not m.get(k) and src.get(k):
+                            m[k] = src[k]
+                    if not m.get("description"):
+                        print(f"!! {bundle} {loc}: new localization has no description to copy")
+                        FAILED.append(f"{bundle} {loc} description")
+                        continue
                 for t in ("name", "subtitle"):
                     if m.get(t) is not None and len(m[t]) > 30:
                         raise SystemExit(f"{bundle} {loc} {t} > 30: {m[t]}")
@@ -156,13 +175,15 @@ def apply(spec):
                        {"keywords": m.get("keywords"), "description": m.get("description"),
                         "promotionalText": m.get("promo"), "whatsNew": m.get("whatsNew"),
                         "supportUrl": m.get("supportUrl"), "marketingUrl": m.get("marketingUrl")})
+                if loc == "en-US" and not base:
+                    base = {"description": m.get("description"), "supportUrl": m.get("supportUrl")}
             # Every other existing locale of the new version needs What's New too.
             if s.get("whatsNewOther"):
                 for loc, lid in have_v.items():
                     if loc not in s["locales"]:
                         call("PATCH", f"/v1/appStoreVersionLocalizations/{lid}", {"data": {
                             "type": "appStoreVersionLocalizations", "id": lid,
-                            "attributes": {"whatsNew": s["whatsNewOther"].get(loc[:2], s["whatsNewOther"]["en"])}}})
+                            "attributes": {"whatsNew": s["whatsNewOther"].get(loc, s["whatsNewOther"].get(loc[:2], s["whatsNewOther"]["en"]))}}})
                         print(f"    what's new {loc} set")
             if s.get("primaryLocale"):
                 call("PATCH", f"/v1/apps/{app_id}", {"data": {"type": "apps", "id": app_id,
@@ -180,6 +201,55 @@ def apply(spec):
                     print(f"  build {s['build']} attached")
         except urllib.error.HTTPError:
             print(f"!! {bundle}: stopped at the failed call above")
+
+
+def upload_shot(set_id, path):
+    import hashlib
+    data = open(path, "rb").read()
+    r = call("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots",
+             "attributes": {"fileName": os.path.basename(path), "fileSize": len(data)},
+             "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": set_id}}}}})["data"]
+    for op in r["attributes"]["uploadOperations"]:
+        chunk = data[op["offset"]:op["offset"] + op["length"]]
+        req = urllib.request.Request(op["url"], data=chunk, method=op["method"],
+                                     headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
+        urllib.request.urlopen(req, timeout=120).read()
+    call("PATCH", f"/v1/appScreenshots/{r['id']}", {"data": {"type": "appScreenshots", "id": r["id"],
+         "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+
+
+def uploadshots(spec):
+    """store-aso/shots/<bundle>/<locale>/NN.jpg -> replaces every screenshot of that locale on the
+    editable version with one APP_IPHONE_67 set. A locale folder that is missing is left alone (and said so)."""
+    root = os.environ.get("SHOTS_DIR", "store-aso/shots")
+    for bundle in spec:
+        try:
+            app_id = call("GET", f"/v1/apps?filter[bundleId]={bundle}")["data"][0]["id"]
+            v = newest_version(app_id)
+            print(f"\n## {bundle} {v['attributes']['versionString']} {v['attributes']['appStoreState']}")
+            locs = {l["attributes"]["locale"]: l["id"] for l in pages(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")}
+            bdir = os.path.join(root, bundle)
+            if not os.path.isdir(bdir):
+                print(f"!! no screenshots folder {bdir}")
+                FAILED.append(f"{bundle} shots missing")
+                continue
+            for loc in sorted(os.listdir(bdir)):
+                files = sorted(f for f in os.listdir(os.path.join(bdir, loc)) if f.endswith((".jpg", ".png")))
+                if loc not in locs:
+                    print(f"!! {loc}: no such localization on the version"); FAILED.append(f"{bundle} {loc} loc"); continue
+                sets = call("GET", f"/v1/appStoreVersionLocalizations/{locs[loc]}/appScreenshotSets")["data"]
+                for ss in sets:
+                    for sh in call("GET", f"/v1/appScreenshotSets/{ss['id']}/appScreenshots")["data"]:
+                        call("DELETE", f"/v1/appScreenshots/{sh['id']}")
+                target = [ss for ss in sets if ss["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"]
+                set_id = target[0]["id"] if target else call("POST", "/v1/appScreenshotSets", {"data": {
+                    "type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
+                    "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": locs[loc]}}}}})["data"]["id"]
+                for f in files:
+                    upload_shot(set_id, os.path.join(bdir, loc, f))
+                print(f"  {loc}: replaced with {len(files)} screenshots")
+        except urllib.error.HTTPError:
+            print(f"!! {bundle}: screenshots stopped at the failed call above")
 
 
 def submit(spec):
@@ -238,7 +308,7 @@ if __name__ == "__main__":
         only = os.environ.get("ONLY", "").split(",")
         if only != [""]:
             spec = {k: v for k, v in spec.items() if k in only}
-        {"apply": apply, "submit": submit}[mode](spec)
+        {"apply": apply, "submit": submit, "uploadshots": uploadshots}[mode](spec)
     if FAILED:
         print("\nFAILED STEPS:\n  " + "\n  ".join(FAILED))
         sys.exit(1)

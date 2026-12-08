@@ -1,0 +1,364 @@
+{
+ "com.noobclaw.remcard": {
+  "version": "1.2.2",
+  "primaryLocale": "en-US",
+  "locales": {
+   "en-US": {
+    "keywords": "study,memorize,vocabulary,flashcard,maker,cards,decks,learn,exam,language,quiz,apkg,csv,memory",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "Remcard: FSRS Flashcards",
+    "subtitle": "Spaced Repetition, Offline"
+   },
+   "en-GB": {
+    "keywords": "revision,revise,gcse,a-level,memorise,vocab,spelling,flashcard,cards,decks,exam,quiz,csv",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "Remcard: FSRS Flashcards",
+    "subtitle": "Spaced Repetition, Offline"
+   },
+   "en-AU": {
+    "keywords": "hsc,vce,atar,uni,memorise,vocab,flashcard,cards,decks,study,exam,quiz,languages,csv",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "Remcard: FSRS Flashcards",
+    "subtitle": "Spaced Repetition, Offline"
+   },
+   "en-CA": {
+    "keywords": "study,memorize,vocab,french,flashcard,maker,cards,decks,learn,exam,quiz,apkg,csv,memory",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "Remcard: FSRS Flashcards",
+    "subtitle": "Spaced Repetition, Offline"
+   },
+   "zh-Hans": {
+    "keywords": "记忆卡,背单词,间隔重复,闪卡,复习,学习,记忆,SRS,FSRS,离线,考试,单词,刷题,卡片",
+    "whatsNew": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。"
+   }
+  },
+  "whatsNewOther": {
+   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
+   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+  }
+ },
+ "com.noobclaw.daycount": {
+  "version": "1.1.4",
+  "primaryLocale": "en-US",
+  "locales": {
+   "en-US": {
+    "keywords": "anniversary,birthday,event,date,counter,timer,holiday,vacation,wedding,exam,since,tracker,reminder",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "Daybird: Days Until Countdown",
+    "subtitle": "Countdown widget for big days"
+   },
+   "en-GB": {
+    "keywords": "anniversary,birthday,event,date,counter,holiday,wedding,exam,since,tracker,christmas,trip",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "Daybird: Days Until Countdown",
+    "subtitle": "Countdown widget for big days"
+   },
+   "en-AU": {
+    "keywords": "anniversary,birthday,event,date,counter,holiday,wedding,exam,since,tracker,school,trip",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "Daybird: Days Until Countdown",
+    "subtitle": "Countdown widget for big days"
+   },
+   "en-CA": {
+    "keywords": "anniversary,birthday,event,date,counter,timer,holiday,vacation,wedding,exam,since,tracker",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "Daybird: Days Until Countdown",
+    "subtitle": "Countdown widget for big days"
+   }
+  },
+  "whatsNewOther": {
+   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
+   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+  }
+ },
+ "com.noobclaw.echojot": {
+  "version": "1.2.1",
+  "primaryLocale": "en-US",
+  "locales": {
+   "en-US": {
+    "keywords": "speech,transcribe,transcription,memo,recorder,dictate,whisper,talk,typing,journal,lecture,audio",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "EchoJot: Offline Dictation",
+    "subtitle": "Private voice notes to text"
+   },
+   "en-GB": {
+    "keywords": "speech,transcribe,transcription,memo,recorder,dictate,whisper,talk,typing,diary,lecture,audio",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "EchoJot: Offline Dictation",
+    "subtitle": "Private voice notes to text"
+   },
+   "en-AU": {
+    "keywords": "speech,transcribe,transcription,memo,recorder,dictate,whisper,talk,typing,journal,uni,audio",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "EchoJot: Offline Dictation",
+    "subtitle": "Private voice notes to text"
+   },
+   "en-CA": {
+    "keywords": "speech,transcribe,transcription,memo,recorder,dictate,whisper,talk,typing,journal,lecture,audio",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "EchoJot: Offline Dictation",
+    "subtitle": "Private voice notes to text"
+   }
+  },
+  "whatsNewOther": {
+   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
+   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+  }
+ },
+ "com.noobclaw.fieldstamp": {
+  "version": "1.1.3",
+  "primaryLocale": "en-US",
+  "locales": {
+   "en-US": {
+    "keywords": "coordinates,survey,inspection,field,site,watermark,stamp,construction,evidence,compass,altitude,map",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "SiteStamp: GPS Geotag Camera",
+    "subtitle": "Timestamp & location on photos"
+   },
+   "en-GB": {
+    "keywords": "coordinates,survey,inspection,field,site,watermark,stamp,construction,evidence,compass,grid",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "SiteStamp: GPS Geotag Camera",
+    "subtitle": "Timestamp & location on photos"
+   },
+   "en-AU": {
+    "keywords": "coordinates,survey,inspection,field,site,watermark,stamp,construction,evidence,compass,farm",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "SiteStamp: GPS Geotag Camera",
+    "subtitle": "Timestamp & location on photos"
+   },
+   "en-CA": {
+    "keywords": "coordinates,survey,inspection,field,site,watermark,stamp,construction,evidence,compass,map",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "SiteStamp: GPS Geotag Camera",
+    "subtitle": "Timestamp & location on photos"
+   }
+  },
+  "whatsNewOther": {
+   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
+   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+  }
+ },
+ "com.noobclaw.goldenscout": {
+  "version": "1.1.2",
+  "primaryLocale": "en-US",
+  "locales": {
+   "en-US": {
+    "keywords": "sunset,sunrise,position,tracker,photography,photo,moon,phase,light,compass,twilight,landscape,magic",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "GoldenScout: Golden Hour",
+    "subtitle": "Blue hour & sun path planner",
+    "description": "Know your light before you shoot. GoldenScout is a fast, offline planner for photographers, filmmakers and anyone who chases good light. Pick a spot, pick a date, and see exactly when — and from which compass direction — the sun and moon will light your scene.\n\nEverything is computed on your device with deterministic astronomy math. There is no account, no ads, and no network permission at all — your locations never leave your phone.\n\nWHAT YOU GET\n• Golden hour & blue hour — precise morning and evening start and end times, the minutes photographers actually plan around.\n• Sunrise & sunset — to the minute, each with the sun's compass bearing so you know which way it breaks the horizon.\n• Sun & moon compass — a live rose plots the current sun and moon direction and altitude; hold your phone up and the rose aligns to where you're pointing.\n• Solar noon & peak sun altitude — judge harsh light and shadow length.\n• Moon phase & illumination — plus moonrise and moonset (Pro).\n• Any location — use your current GPS position or save your favorite shooting spots by name.\n• Any date (Pro) — move forward or back to plan a shoot days or months ahead.\n\nPRIVACY BY DESIGN\nThe sun and moon almanac is pure on-device calculation; GPS and the compass are local sensors. Nothing is uploaded, tracked, or shared. Times are shown in your device's time zone.\n\nFREE VS PRO\nFree: today's light for your current location.\nPro (one-time purchase): plan any date, save unlimited shooting spots, and full moon details. No subscription — buy it once, keep it.\n\nPlan the light. Catch the moment.",
+    "supportUrl": "https://256btc.com/support/"
+   },
+   "en-GB": {
+    "keywords": "sunset,sunrise,position,tracker,photography,photo,moon,phase,light,compass,twilight,landscape,magic",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "GoldenScout: Golden Hour",
+    "subtitle": "Blue hour & sun path planner",
+    "description": "Know your light before you shoot. GoldenScout is a fast, offline planner for photographers, filmmakers and anyone who chases good light. Pick a spot, pick a date, and see exactly when — and from which compass direction — the sun and moon will light your scene.\n\nEverything is computed on your device with deterministic astronomy math. There is no account, no ads, and no network permission at all — your locations never leave your phone.\n\nWHAT YOU GET\n• Golden hour & blue hour — precise morning and evening start and end times, the minutes photographers actually plan around.\n• Sunrise & sunset — to the minute, each with the sun's compass bearing so you know which way it breaks the horizon.\n• Sun & moon compass — a live rose plots the current sun and moon direction and altitude; hold your phone up and the rose aligns to where you're pointing.\n• Solar noon & peak sun altitude — judge harsh light and shadow length.\n• Moon phase & illumination — plus moonrise and moonset (Pro).\n• Any location — use your current GPS position or save your favorite shooting spots by name.\n• Any date (Pro) — move forward or back to plan a shoot days or months ahead.\n\nPRIVACY BY DESIGN\nThe sun and moon almanac is pure on-device calculation; GPS and the compass are local sensors. Nothing is uploaded, tracked, or shared. Times are shown in your device's time zone.\n\nFREE VS PRO\nFree: today's light for your current location.\nPro (one-time purchase): plan any date, save unlimited shooting spots, and full moon details. No subscription — buy it once, keep it.\n\nPlan the light. Catch the moment.",
+    "supportUrl": "https://256btc.com/support/"
+   },
+   "en-AU": {
+    "keywords": "sunset,sunrise,position,tracker,photography,photo,moon,phase,light,compass,twilight,beach,magic",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "GoldenScout: Golden Hour",
+    "subtitle": "Blue hour & sun path planner",
+    "description": "Know your light before you shoot. GoldenScout is a fast, offline planner for photographers, filmmakers and anyone who chases good light. Pick a spot, pick a date, and see exactly when — and from which compass direction — the sun and moon will light your scene.\n\nEverything is computed on your device with deterministic astronomy math. There is no account, no ads, and no network permission at all — your locations never leave your phone.\n\nWHAT YOU GET\n• Golden hour & blue hour — precise morning and evening start and end times, the minutes photographers actually plan around.\n• Sunrise & sunset — to the minute, each with the sun's compass bearing so you know which way it breaks the horizon.\n• Sun & moon compass — a live rose plots the current sun and moon direction and altitude; hold your phone up and the rose aligns to where you're pointing.\n• Solar noon & peak sun altitude — judge harsh light and shadow length.\n• Moon phase & illumination — plus moonrise and moonset (Pro).\n• Any location — use your current GPS position or save your favorite shooting spots by name.\n• Any date (Pro) — move forward or back to plan a shoot days or months ahead.\n\nPRIVACY BY DESIGN\nThe sun and moon almanac is pure on-device calculation; GPS and the compass are local sensors. Nothing is uploaded, tracked, or shared. Times are shown in your device's time zone.\n\nFREE VS PRO\nFree: today's light for your current location.\nPro (one-time purchase): plan any date, save unlimited shooting spots, and full moon details. No subscription — buy it once, keep it.\n\nPlan the light. Catch the moment.",
+    "supportUrl": "https://256btc.com/support/"
+   },
+   "en-CA": {
+    "keywords": "sunset,sunrise,position,tracker,photography,photo,moon,phase,light,compass,twilight,landscape,magic",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "GoldenScout: Golden Hour",
+    "subtitle": "Blue hour & sun path planner",
+    "description": "Know your light before you shoot. GoldenScout is a fast, offline planner for photographers, filmmakers and anyone who chases good light. Pick a spot, pick a date, and see exactly when — and from which compass direction — the sun and moon will light your scene.\n\nEverything is computed on your device with deterministic astronomy math. There is no account, no ads, and no network permission at all — your locations never leave your phone.\n\nWHAT YOU GET\n• Golden hour & blue hour — precise morning and evening start and end times, the minutes photographers actually plan around.\n• Sunrise & sunset — to the minute, each with the sun's compass bearing so you know which way it breaks the horizon.\n• Sun & moon compass — a live rose plots the current sun and moon direction and altitude; hold your phone up and the rose aligns to where you're pointing.\n• Solar noon & peak sun altitude — judge harsh light and shadow length.\n• Moon phase & illumination — plus moonrise and moonset (Pro).\n• Any location — use your current GPS position or save your favorite shooting spots by name.\n• Any date (Pro) — move forward or back to plan a shoot days or months ahead.\n\nPRIVACY BY DESIGN\nThe sun and moon almanac is pure on-device calculation; GPS and the compass are local sensors. Nothing is uploaded, tracked, or shared. Times are shown in your device's time zone.\n\nFREE VS PRO\nFree: today's light for your current location.\nPro (one-time purchase): plan any date, save unlimited shooting spots, and full moon details. No subscription — buy it once, keep it.\n\nPlan the light. Catch the moment.",
+    "supportUrl": "https://256btc.com/support/"
+   }
+  },
+  "whatsNewOther": {
+   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
+   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+  }
+ },
+ "com.noobclaw.orbit": {
+  "version": "1.1.3",
+  "primaryLocale": "en-US",
+  "locales": {
+   "en-US": {
+    "keywords": "tracker,space,station,tiangong,hubble,stargazing,visible,overhead,predict,offline,night,sky,flyby",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "Orbit: Satellite Pass Alerts",
+    "subtitle": "ISS & Starlink flyover times"
+   },
+   "en-GB": {
+    "keywords": "tracker,space,station,tiangong,hubble,stargazing,visible,overhead,predict,offline,night,sky",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "Orbit: Satellite Pass Alerts",
+    "subtitle": "ISS & Starlink flyover times"
+   },
+   "en-AU": {
+    "keywords": "tracker,space,station,tiangong,hubble,stargazing,visible,overhead,predict,offline,night,sky",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "Orbit: Satellite Pass Alerts",
+    "subtitle": "ISS & Starlink flyover times"
+   },
+   "en-CA": {
+    "keywords": "tracker,space,station,tiangong,hubble,stargazing,visible,overhead,predict,offline,night,sky",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "Orbit: Satellite Pass Alerts",
+    "subtitle": "ISS & Starlink flyover times"
+   }
+  },
+  "whatsNewOther": {
+   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
+   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+  }
+ },
+ "com.noobclaw.astropile": {
+  "version": "1.1.0",
+  "primaryLocale": "en-US",
+  "locales": {
+   "en-US": {
+    "keywords": "astrophotography,night,sky,image,stacking,align,noise,reduction,median,deep,space,telescope,exposure",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "AstroPile: Astro Photo Stacker",
+    "subtitle": "Stack Milky Way & star trails"
+   },
+   "en-GB": {
+    "keywords": "astrophotography,night,sky,image,stacking,align,noise,reduction,median,deep,space,telescope",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "AstroPile: Astro Photo Stacker",
+    "subtitle": "Stack Milky Way & star trails"
+   },
+   "en-AU": {
+    "keywords": "astrophotography,night,sky,image,stacking,align,noise,reduction,median,deep,space,outback",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "AstroPile: Astro Photo Stacker",
+    "subtitle": "Stack Milky Way & star trails"
+   },
+   "en-CA": {
+    "keywords": "astrophotography,night,sky,image,stacking,align,noise,reduction,median,deep,space,aurora",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "AstroPile: Astro Photo Stacker",
+    "subtitle": "Stack Milky Way & star trails"
+   }
+  },
+  "whatsNewOther": {
+   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
+   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+  }
+ },
+ "com.noobclaw.autosnore": {
+  "version": "1.1.3",
+  "primaryLocale": "en-US",
+  "locales": {
+   "en-US": {
+    "keywords": "apnea,detector,monitor,log,night,audio,sounds,talking,offline,private,partner,noise,bedroom",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "AutoSnore: Snore Recorder",
+    "subtitle": "Sleep talk & snoring tracker"
+   },
+   "en-GB": {
+    "keywords": "apnea,detector,monitor,log,night,audio,sounds,talking,offline,private,partner,noise,bedroom",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "AutoSnore: Snore Recorder",
+    "subtitle": "Sleep talk & snoring tracker"
+   },
+   "en-AU": {
+    "keywords": "apnea,detector,monitor,log,night,audio,sounds,talking,offline,private,partner,noise,bedroom",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "AutoSnore: Snore Recorder",
+    "subtitle": "Sleep talk & snoring tracker"
+   },
+   "en-CA": {
+    "keywords": "apnea,detector,monitor,log,night,audio,sounds,talking,offline,private,partner,noise,bedroom",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "AutoSnore: Snore Recorder",
+    "subtitle": "Sleep talk & snoring tracker"
+   }
+  },
+  "whatsNewOther": {
+   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
+   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+  }
+ },
+ "com.noobclaw.photolift": {
+  "version": "1.1.1",
+  "primaryLocale": "en-US",
+  "locales": {
+   "en-US": {
+    "keywords": "enhancer,unblur,sharpen,denoise,quality,clear,resolution,pixelated,scan,vintage,picture,4k,hd,fix",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "PixelLift: AI Photo Upscaler",
+    "subtitle": "Restore old & blurry photos"
+   },
+   "en-GB": {
+    "keywords": "enhancer,unblur,sharpen,denoise,quality,clear,resolution,pixelated,scan,vintage,picture,4k,hd",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "PixelLift: AI Photo Upscaler",
+    "subtitle": "Restore old & blurry photos"
+   },
+   "en-AU": {
+    "keywords": "enhancer,unblur,sharpen,denoise,quality,clear,resolution,pixelated,scan,vintage,picture,4k,hd",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "PixelLift: AI Photo Upscaler",
+    "subtitle": "Restore old & blurry photos"
+   },
+   "en-CA": {
+    "keywords": "enhancer,unblur,sharpen,denoise,quality,clear,resolution,pixelated,scan,vintage,picture,4k,hd",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "PixelLift: AI Photo Upscaler",
+    "subtitle": "Restore old & blurry photos"
+   }
+  },
+  "whatsNewOther": {
+   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
+   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+  }
+ },
+ "com.noobclaw.picbox": {
+  "version": "1.0.1",
+  "primaryLocale": "en-US",
+  "locales": {
+   "en-US": {
+    "keywords": "resize,converter,webp,png,metadata,strip,gps,batch,crop,watermark,photo,shrink,size,reduce,jpeg",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "PicWorks: Image Compressor",
+    "subtitle": "HEIC to JPG, Remove EXIF data"
+   },
+   "en-GB": {
+    "keywords": "resize,converter,webp,png,metadata,strip,gps,batch,crop,watermark,photo,shrink,size,reduce",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "PicWorks: Image Compressor",
+    "subtitle": "HEIC to JPG, Remove EXIF data"
+   },
+   "en-AU": {
+    "keywords": "resize,converter,webp,png,metadata,strip,gps,batch,crop,watermark,photo,shrink,size,reduce",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "PicWorks: Image Compressor",
+    "subtitle": "HEIC to JPG, Remove EXIF data"
+   },
+   "en-CA": {
+    "keywords": "resize,converter,webp,png,metadata,strip,gps,batch,crop,watermark,photo,shrink,size,reduce",
+    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "name": "PicWorks: Image Compressor",
+    "subtitle": "HEIC to JPG, Remove EXIF data"
+   }
+  },
+  "whatsNewOther": {
+   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
+   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+  }
+ }
+}
