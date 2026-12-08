@@ -40,6 +40,37 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     _tick = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted) setState(() {});
     });
+    _refreshHere();
+  }
+
+  bool _refreshing = false;
+
+  /// "Current location" means where the phone is now, not where it was when
+  /// the button was last tapped: re-fix quietly at launch and on every return
+  /// to the foreground (only if location is already allowed).
+  Future<void> _refreshHere() async {
+    final store = widget.store;
+    if (!store.loaded) {
+      void once() {
+        if (!store.loaded) return;
+        store.removeListener(once);
+        _refreshHere();
+      }
+      store.addListener(once);
+      return;
+    }
+    if (_refreshing || store.activeName != LocationStore.currentLocationKey) return;
+    _refreshing = true;
+    try {
+      final fix = await SensorHub.quietFix();
+      if (fix == null || !mounted) return;
+      if (store.activeName != LocationStore.currentLocationKey) return; // user picked a spot meanwhile
+      final moved = (fix.lat - (store.activeLat ?? 999)).abs() > 0.01 ||
+          (fix.lon - (store.activeLon ?? 999)).abs() > 0.01;
+      if (moved) store.useCurrentLocation(fix.lat, fix.lon);
+    } finally {
+      _refreshing = false;
+    }
   }
 
   @override
@@ -55,6 +86,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) widget.sensors.stopCompass();
+    if (state == AppLifecycleState.resumed) _refreshHere();
   }
 
   @override

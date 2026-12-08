@@ -29,7 +29,7 @@ WHAT YOU GET
 • Sunrise & sunset — to the minute, each with the sun's compass bearing so you
   know which way it breaks the horizon.
 • Sun & moon compass — a live rose plots the current sun and moon direction and
-  altitude; hold your phone up and the rose aligns to where you're pointing.
+  altitude; hold your phone level and the rose turns with it, showing where to face.
 • Solar noon & peak sun altitude — judge harsh light and shadow length.
 • Moon phase & illumination — plus moonrise and moonset (Pro).
 • Any location — use your current GPS position or save your favorite shooting
@@ -79,7 +79,7 @@ GoldenScout 天光规划器
 • 黄金时段 & 蓝调时段——精确到分的晨昏起止时间，正是摄影师真正会去卡的那几分钟。
 • 日出 & 日落——精确到分，并给出太阳升起/落下的罗盘方位角，一眼知道太阳从哪儿破
   地平线。
-• 太阳月亮罗盘——一张实时罗盘标出太阳与月亮当前的方位与高度；举起手机，罗盘会随
+• 太阳月亮罗盘——一张实时罗盘标出太阳与月亮当前的方位与高度；把手机放平，罗盘会随
   你的朝向对齐，方便实景取景。
 • 正午 & 太阳峰值仰角——判断顶光强度与阴影长短。
 • 月相 & 照亮百分比——以及月升月落（Pro）。

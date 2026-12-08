@@ -1,6 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show FileImage;
+import 'package:path_provider/path_provider.dart';
 
 import '../core/json_file_store.dart';
+import 'engine/asterism.dart';
 import 'engine/stack.dart';
 import 'models.dart';
 
@@ -31,6 +36,10 @@ class AstroStore extends ChangeNotifier {
   StackMode mode = StackMode.mean;
   WorkScale scale = WorkScale.full;
 
+  /// The most recent stack, kept for the home screen: a preview image plus
+  /// the per-frame residual strip. Null until the first stack finishes.
+  LastStack? last;
+
   int get frameLimit => pro ? kProFrameLimit : kFreeFrameLimit;
 
   Future<void> load() async {
@@ -47,6 +56,8 @@ class AstroStore extends ChangeNotifier {
         storedPro = j['pro'] == true;
         pro = earlyPro || storedPro;
         stackedCount = (j['stackedCount'] as num?)?.toInt() ?? 0;
+        final l = j['last'];
+        if (l is Map<String, dynamic>) last = LastStack.fromJson(l);
         if (pro) {
           mode = StackMode.values.firstWhere(
             (m) => m.name == j['mode'],
@@ -73,7 +84,33 @@ class AstroStore extends ChangeNotifier {
       'stackedCount': stackedCount,
       'mode': mode.name,
       'scale': scale.name,
+      if (last != null) 'last': last!.toJson(),
     });
+  }
+
+  /// Keep [png] (the toned preview) and the run's figures for the home screen.
+  Future<void> recordLast(Uint8List png, StackOutcome outcome) async {
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final f = File('${dir.path}/last_stack.png');
+      await f.writeAsBytes(png, flush: true);
+      await FileImage(f).evict(); // same path every time: drop the old picture
+      last = LastStack(
+        imagePath: f.path,
+        savedAt: DateTime.now(),
+        mode: outcome.mode,
+        width: outcome.width,
+        height: outcome.height,
+        frames: [
+          for (final r in outcome.reports)
+            (rms: r.rmsPixels, ok: r.ok, unaligned: r.unaligned),
+        ],
+      );
+      _save();
+      notifyListeners();
+    } catch (e) {
+      debugPrint('last stack not kept: $e');
+    }
   }
 
   void unlockPro() {
@@ -114,5 +151,69 @@ class AstroStore extends ChangeNotifier {
     scale = s;
     if (pro) _save();
     notifyListeners();
+  }
+}
+
+/// What the home screen shows about the latest stack.
+class LastStack {
+  LastStack({
+    required this.imagePath,
+    required this.savedAt,
+    required this.mode,
+    required this.width,
+    required this.height,
+    required this.frames,
+  });
+
+  final String imagePath;
+  final DateTime savedAt;
+  final StackMode mode;
+  final int width;
+  final int height;
+  final List<({double rms, bool ok, bool unaligned})> frames;
+
+  int get used => frames.where((f) => f.ok).length;
+  int get dropped => frames.length - used;
+
+  /// Enough of a report for [ResidualBars]; names are not kept.
+  List<FrameReport> get reports => [
+        for (var i = 0; i < frames.length; i++)
+          FrameReport(
+            frameId: '$i',
+            name: '',
+            rmsPixels: frames[i].rms,
+            unaligned: frames[i].unaligned,
+            failure: frames[i].ok ? null : AlignFailure.values.first,
+          ),
+      ];
+
+  Map<String, dynamic> toJson() => {
+        'path': imagePath,
+        'at': savedAt.toIso8601String(),
+        'mode': mode.name,
+        'w': width,
+        'h': height,
+        'frames': [
+          for (final f in frames) [f.rms, f.ok, f.unaligned],
+        ],
+      };
+
+  static LastStack? fromJson(Map<String, dynamic> j) {
+    try {
+      return LastStack(
+        imagePath: j['path'] as String,
+        savedAt: DateTime.tryParse(j['at'] as String? ?? '') ?? DateTime.now(),
+        mode: StackMode.values.firstWhere((m) => m.name == j['mode'], orElse: () => StackMode.mean),
+        width: (j['w'] as num?)?.toInt() ?? 0,
+        height: (j['h'] as num?)?.toInt() ?? 0,
+        frames: [
+          for (final f in (j['frames'] as List<dynamic>? ?? const []))
+            if (f is List && f.length == 3)
+              (rms: (f[0] as num).toDouble(), ok: f[1] == true, unaligned: f[2] == true),
+        ],
+      );
+    } catch (_) {
+      return null;
+    }
   }
 }

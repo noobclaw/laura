@@ -78,6 +78,7 @@ class _FramesScreenState extends State<FramesScreen> {
 
   @override
   void dispose() {
+    _calibRev.dispose();
     widget.store.removeListener(_onStoreChanged);
     for (final scratch in [widget.scratchDir, ..._calibrationScratch]) {
       if (scratch == null) continue;
@@ -115,7 +116,7 @@ class _FramesScreenState extends State<FramesScreen> {
     }
     setState(() => _pickingCalibration = true);
     try {
-      final result = await _calibrationImporter.pickFromLibrary();
+      final result = await _calibrationImporter.pickFromLibrary(limit: kMaxCalibrationFrames);
       if (!mounted) return;
       if (result.scratchDir != null) _calibrationScratch.add(result.scratchDir!);
       if (result.error != null) {
@@ -127,7 +128,11 @@ class _FramesScreenState extends State<FramesScreen> {
                 : null);
         return;
       }
-      if (result.frames.isEmpty) return; // cancelled
+      if (result.frames.isEmpty) {
+        // Nothing usable: say why instead of silently doing nothing.
+        if (result.skipped.isNotEmpty) showNotice(context, result.skipped.take(3).join('\n'));
+        return;
+      }
       // Wrong-size calibration frames are rejected here, with the numbers in
       // the message — finding out after a five-minute run would be worse.
       final good = [
@@ -150,18 +155,20 @@ class _FramesScreenState extends State<FramesScreen> {
           ..clear()
           ..addAll(good.take(kMaxCalibrationFrames));
       });
-      final dropped = good.length - (good.length.clamp(0, kMaxCalibrationFrames));
+      final dropped = good.length - (good.length.clamp(0, kMaxCalibrationFrames)) + result.skipped.length;
       if (wrong > 0 || dropped > 0) {
         showNotice(
             context,
             tr(
-              zh: '已采用 ${(good.length).clamp(0, kMaxCalibrationFrames)} 张,跳过 ${wrong + dropped} 张(画幅不符或超过 $kMaxCalibrationFrames 张上限)。',
-              en: 'Using ${(good.length).clamp(0, kMaxCalibrationFrames)}; skipped ${wrong + dropped} (wrong pixel size, or over the $kMaxCalibrationFrames-frame cap).',
+              zh: '已采用 ${(good.length).clamp(0, kMaxCalibrationFrames)} 张,跳过 ${wrong + dropped} 张(无法读取、画幅不符或超过 $kMaxCalibrationFrames 张上限)。',
+              en: 'Using ${(good.length).clamp(0, kMaxCalibrationFrames)}; skipped ${wrong + dropped} (unreadable, wrong pixel size, or over the $kMaxCalibrationFrames-frame cap).',
             ));
       }
     } finally {
-      if (mounted) setState(() => _pickingCalibration = false);
-      _calibRev.value++;
+      if (mounted) {
+        setState(() => _pickingCalibration = false);
+        _calibRev.value++;
+      }
     }
   }
 

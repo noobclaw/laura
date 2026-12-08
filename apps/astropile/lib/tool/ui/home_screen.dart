@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:in_app_review/in_app_review.dart';
 
@@ -41,7 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_picking) return;
     setState(() => _picking = true);
     try {
-      final result = await _importer.pickFromLibrary();
+      final result = await _importer.pickFromLibrary(limit: widget.store.frameLimit);
       if (!mounted) return;
       if (result.error != null) {
         showNotice(
@@ -94,6 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final c = DsColors.of(context);
     final store = widget.store;
+    final last = store.last;
     Widget step(String n, String title, String body) => Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -135,14 +138,22 @@ class _HomeScreenState extends State<HomeScreen> {
                       height: 210,
                       child: Stack(fit: StackFit.expand, children: [
                         const DecoratedBox(decoration: BoxDecoration(color: Color(0xFF1B2023))),
-                        const StarField(seed: 7, density: 1.1),
+                        if (last != null)
+                          Image.file(
+                            File(last.imagePath),
+                            fit: BoxFit.cover,
+                            gaplessPlayback: true,
+                            errorBuilder: (_, _, _) => const StarField(seed: 7, density: 1.1),
+                          )
+                        else
+                          const StarField(seed: 7, density: 1.1),
                         Positioned(
                           right: 10,
                           top: 10,
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(color: const Color(0x99232729), borderRadius: BorderRadius.circular(DsRadius.control)),
-                            child: Text(tr(zh: '示意图', en: 'Illustration'), style: sys(10, FontWeight.w500, color: const Color(0xFFB4C0C3))),
+                            child: Text(last != null ? tr(zh: '最近一次叠加', en: 'Latest stack') : tr(zh: '示意图', en: 'Illustration'), style: sys(10, FontWeight.w500, color: const Color(0xFFB4C0C3))),
                           ),
                         ),
                         Positioned(
@@ -154,13 +165,17 @@ class _HomeScreenState extends State<HomeScreen> {
                             padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(
-                                store.stackedCount == 0
+                                last != null
+                                    ? tr(zh: '叠加 ${last.used} 张 · 丢弃 ${last.dropped} 张', en: '${last.used} stacked · ${last.dropped} dropped')
+                                    : store.stackedCount == 0
                                     ? tr(zh: '你的第一张叠加图会在这里', en: 'Your first stack appears here')
                                     : tr(zh: '已完成 ${store.stackedCount} 次叠加', en: '${store.stackedCount} ${store.stackedCount == 1 ? 'stack' : 'stacks'} made on this phone'),
                                 style: sys(14, FontWeight.w500, color: Colors.white),
                               ),
                               Text(
-                                tr(zh: '同一片天空的 2–${store.frameLimit} 张照片', en: '2–${store.frameLimit} photos of the same sky'),
+                                last != null
+                                    ? '${stackModeLabel(last.mode)} · ${last.width} × ${last.height}'
+                                    : tr(zh: '同一片天空的 2–${store.frameLimit} 张照片', en: '2–${store.frameLimit} photos of the same sky'),
                                 style: sys(11, FontWeight.w400, color: const Color(0xFFB4C0C3)),
                               ),
                             ]),
@@ -169,6 +184,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       ]),
                     ),
                   ),
+                  if (last != null && last.frames.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    ResidualBars(reports: last.reports, total: last.frames.length, height: 48),
+                  ],
                   const SizedBox(height: 24),
                   Text(tr(zh: '每一张都有交代。', en: 'Every frame accounted for.'), style: display(24, FontWeight.w600, color: c.ink)),
                   const SizedBox(height: 12),

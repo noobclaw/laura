@@ -106,6 +106,27 @@ class SensorHub extends ChangeNotifier {
     return d;
   }
 
+  /// A fix taken without asking for anything: null unless location is
+  /// already allowed and switched on. Used to keep "Current location" current
+  /// after the user has travelled since they last tapped the button.
+  static Future<({double lat, double lon})?> quietFix() async {
+    try {
+      final perm = await Geolocator.checkPermission();
+      if (perm != LocationPermission.whileInUse && perm != LocationPermission.always) return null;
+      if (!await Geolocator.isLocationServiceEnabled()) return null;
+      final p = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 15),
+        ),
+      );
+      return (lat: p.latitude, lon: p.longitude);
+    } catch (e) {
+      debugPrint('quiet fix skipped: $e');
+      return null;
+    }
+  }
+
   /// A one-shot GPS fix. Throws a [LocationFailure] on every failure path so
   /// the caller can show the message *and* the matching way out.
   static Future<({double lat, double lon})> currentFix() async {

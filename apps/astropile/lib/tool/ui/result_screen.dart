@@ -72,11 +72,25 @@ class _ResultScreenState extends State<ResultScreen> {
         _params = autoStretch(p.stats);
       });
       await _render();
+      unawaited(_keepForHome());
     } catch (e) {
       debugPrint('preview failed: $e');
       if (!mounted) return;
       setState(() => _loadError =
           '${tr(zh: '无法生成预览', en: 'Could not build the preview')}: $e');
+    }
+  }
+
+  /// The home screen shows the latest stack and its residual strip.
+  Future<void> _keepForHome() async {
+    final img = _image;
+    if (img == null) return;
+    try {
+      final data = await img.toByteData(format: ui.ImageByteFormat.png);
+      if (data == null) return;
+      await widget.store.recordLast(data.buffer.asUint8List(), widget.outcome);
+    } catch (e) {
+      debugPrint('home preview skipped: $e');
     }
   }
 
@@ -218,6 +232,15 @@ class _ResultScreenState extends State<ResultScreen> {
     final failed = o.failedFrames;
     void report() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ReportScreen(outcome: o)));
     final firstDropped = o.reports.where((r) => !r.ok).firstOrNull;
+    // Leaving mid-export would delete the run folder the JPEG is being
+    // written from; hold the back gesture until the export is done.
+    return PopScope(
+      canPop: !_busy,
+      child: _scaffold(context, c, o, failed, report, firstDropped),
+    );
+  }
+
+  Widget _scaffold(BuildContext context, DsColors c, StackOutcome o, int failed, VoidCallback report, FrameReport? firstDropped) {
     return Scaffold(
       backgroundColor: c.bg,
       appBar: DsTopBar(

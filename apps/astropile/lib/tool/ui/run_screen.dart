@@ -255,7 +255,20 @@ class _RunScreenState extends State<RunScreen> {
                       ]),
                       const SizedBox(height: 20),
                       ResidualBars(reports: reports, total: n),
-                      if (dropped.isNotEmpty) ...[
+                      if (_runner.phase == RunPhase.failed && _runner.failure != null) ...[
+                        const SizedBox(height: 16),
+                        DsNote(icon: Icons.error_outline, text: runFailureText(_runner.failure!, _runner.failureDetail)),
+                      ],
+                      // A failed run has no report to open, so every dropped
+                      // frame and its reason is listed here instead.
+                      if (dropped.isNotEmpty && _runner.phase == RunPhase.failed) ...[
+                        const SizedBox(height: 16),
+                        DsNote(
+                          text: [
+                            for (final d in dropped) '${d.name}: ${alignFailureText(d.failure!)}',
+                          ].join('\n'),
+                        ),
+                      ] else if (dropped.isNotEmpty) ...[
                         const SizedBox(height: 16),
                         DsNote(
                           text: tr(
@@ -263,10 +276,6 @@ class _RunScreenState extends State<RunScreen> {
                             en: '${dropped.first.name}: ${alignFailureText(dropped.first.failure!)}. The other frames continue; the report explains each result.',
                           ),
                         ),
-                      ],
-                      if (_runner.phase == RunPhase.failed && _runner.failure != null) ...[
-                        const SizedBox(height: 16),
-                        DsNote(icon: Icons.error_outline, text: runFailureText(_runner.failure!, _runner.failureDetail)),
                       ],
                       const SizedBox(height: 16),
                       Text(

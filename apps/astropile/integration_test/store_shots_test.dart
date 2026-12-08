@@ -130,7 +130,6 @@ void main() {
     await AppLanguage.set(lang);
     app.main();
     await settle(t, 3000);
-    await binding.takeScreenshot('01-home');
     final nav = t.state<NavigatorState>(find.byType(Navigator).first);
 
     // Same import path as the in-app burst.
@@ -172,7 +171,9 @@ void main() {
     await binding.takeScreenshot('06-report');
 
     nav.popUntil((r) => r.isFirst);
-    await settle(t);
+    // Home now shows the stack that was just made, with its residual strip.
+    await settle(t, 2500);
+    await binding.takeScreenshot('01-home');
     await t.tap(find.byIcon(Icons.more_horiz).first);
     await settle(t);
     await binding.takeScreenshot('07-settings');

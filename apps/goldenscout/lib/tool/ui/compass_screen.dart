@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -29,7 +31,14 @@ class _CompassScreenState extends State<CompassScreen> with WidgetsBindingObserv
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.sensors.startCompass();
+    // The sun moves about 0.25° a minute; someone waiting here for sunset
+    // must not be steered by a bearing from when the page opened.
+    _tick = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
   }
+
+  Timer? _tick;
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -43,6 +52,7 @@ class _CompassScreenState extends State<CompassScreen> with WidgetsBindingObserv
 
   @override
   void dispose() {
+    _tick?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     widget.sensors.stopCompass();
     super.dispose();
@@ -131,7 +141,11 @@ class _CompassScreenState extends State<CompassScreen> with WidgetsBindingObserv
                             Icons.wb_twilight_outlined),
                       const SizedBox(height: 16),
                       DsNote(
-                        text: tr(zh: '指南针不可用时，用上面的方位数字配合实体指南针。', en: 'If the compass is unavailable, use the bearing values with a physical compass.'),
+                        text: Platform.isAndroid
+                            ? tr(
+                                zh: '安卓手机的指南针指向磁北，方位可能和正北差几度（视所在地的磁偏角）。指南针不可用时，用上面的方位数字配合实体指南针。',
+                                en: 'Android compasses point to magnetic north, which can differ from true north by a few degrees where you are. If the compass is unavailable, use the bearing values with a physical compass.')
+                            : tr(zh: '指南针不可用时，用上面的方位数字配合实体指南针。', en: 'If the compass is unavailable, use the bearing values with a physical compass.'),
                       ),
                       const SizedBox(height: 12),
                       DsButton(secondary: true, label: tr(zh: '回到今日', en: 'Back to today'), onPressed: () => Navigator.of(context).pop()),
