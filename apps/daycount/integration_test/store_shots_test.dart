@@ -42,7 +42,7 @@ void main() {
     await settle(t, 2000);
     await binding.takeScreenshot('01-home');
 
-    await t.tap(find.text(first).first);
+    await t.tap(find.textContaining(first, findRichText: true).first);
     await settle(t, 2000);
     await binding.takeScreenshot('02-detail');
 
