@@ -365,7 +365,6 @@ class _FramesScreenState extends State<FramesScreen> {
     }
   }
 
-  @override
   void _openCalibration() {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ValueListenableBuilder<int>(
