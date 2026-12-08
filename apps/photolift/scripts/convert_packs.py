@@ -24,6 +24,9 @@ import coremltools as ct
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "packs"
 WHICH = (sys.argv[2] if len(sys.argv) > 2 else "faces,color").split(",")
+# QUANT=int8: weight-only 8-bit (per-channel symmetric) storage, computed in
+# float32 — a quarter of the download; the check below shows what it costs.
+QUANT = os.environ.get("QUANT", "none")
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -35,6 +38,34 @@ def report(name, ref, mlmodel, feed, out_name):
         print(f"{name}: max abs {err.max():.5f} mean abs {err.mean():.6f} psnr(range 2) {psnr:.2f} dB")
     except Exception as e:  # prediction needs macOS
         print(f"{name}: prediction check skipped ({e})")
+
+
+def finish(ml, name, path, checks):
+    """checks: [(label, ref, feed, out_name)]. Saves the model, quantised if asked."""
+    for label, ref, feed, out_name in checks:
+        report(f"{name} fp32 {label}", ref, ml, feed, out_name)
+    if QUANT == "int8":
+        from coremltools.optimize.coreml import OpLinearQuantizerConfig, OptimizationConfig, linear_quantize_weights
+        cfg = OptimizationConfig(global_config=OpLinearQuantizerConfig(mode="linear_symmetric", weight_threshold=2048))
+        ml = linear_quantize_weights(ml, config=cfg)
+        for label, ref, feed, out_name in checks:
+            report(f"{name} int8 {label}", ref, ml, feed, out_name)
+    ml.save(path)
+
+
+def real_image(paths, size, gray=False):
+    """A real photo for the accuracy check (random noise says little about faces)."""
+    import glob
+    from PIL import Image
+    for pat in paths:
+        for f in sorted(glob.glob(pat)):
+            im = Image.open(f).convert("RGB").resize((size, size), Image.BICUBIC)
+            a = np.asarray(im, dtype=np.float32) / 255.0
+            if gray:
+                a = np.repeat(a.mean(axis=2, keepdims=True), 3, axis=2)
+            print("check image", f)
+            return a.transpose(2, 0, 1)[None]
+    return None
 
 
 # ---------------------------------------------------------------------- faces
@@ -89,8 +120,13 @@ if "faces" in WHICH:
                     convert_to="mlprogram", minimum_deployment_target=ct.target.iOS15,
                     compute_precision=ct.precision.FLOAT32)
     ml.short_description = "GFPGAN v1.4 face restoration, 512px aligned faces (Apache-2.0, TencentARC/GFPGAN)"
-    ml.save(os.path.join(OUT, "faces-gfpgan-v14.mlpackage"))
-    report("faces", ref, ml, {"face": probe.numpy()}, "restored")
+    checks = [("noise", ref, {"face": probe.numpy()}, "restored")]
+    img = real_image(["faces_check/*.png", "faces_check/*.jpg"], 512)
+    if img is not None:
+        x = (img * 2 - 1).astype(np.float32)
+        with torch.no_grad():
+            checks.append(("photo", wrap(torch.from_numpy(x)).numpy(), {"face": x}, "restored"))
+    finish(ml, "faces", os.path.join(OUT, "faces-gfpgan-v14.mlpackage"), checks)
 
 # ---------------------------------------------------------------------- color
 if "color" in WHICH:
@@ -143,7 +179,13 @@ if "color" in WHICH:
                     convert_to="mlprogram", minimum_deployment_target=ct.target.iOS15,
                     compute_precision=ct.precision.FLOAT32)
     ml.short_description = "DDColor tiny colorization, 512px (Apache-2.0, piddnad/DDColor)"
-    ml.save(os.path.join(OUT, "color-ddcolor-tiny.mlpackage"))
-    report("color", ref, ml, {"gray": probe.numpy()}, "ab")
+    checks = [("noise", ref, {"gray": probe.numpy()}, "ab")]
+    img = real_image(["DDColor/assets/test_images/*.jpg", "DDColor/assets/test_images/*.png",
+                      "DDColor/assets/*.jpg", "DDColor/assets/*.png"], 512, gray=True)
+    if img is not None:
+        x = img.astype(np.float32)
+        with torch.no_grad():
+            checks.append(("photo", wrap(torch.from_numpy(x)).numpy(), {"gray": x}, "ab"))
+    finish(ml, "color", os.path.join(OUT, "color-ddcolor-tiny.mlpackage"), checks)
 
 print("done")

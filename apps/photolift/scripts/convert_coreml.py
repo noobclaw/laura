@@ -61,10 +61,18 @@ print("num_conv", num_conv, "feat", sd_a["body.0.weight"].shape[0])
 os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(1)
 probe = torch.from_numpy(rng.random((1, 3, TILE, TILE), dtype=np.float32))
-for name, sd in [("general-x4v3-dn0", sd_a),
-                 ("general-x4v3-dn05", {k: (sd_a[k] * 0.5 + sd_b[k] * 0.5) for k in sd_a}),
-                 ("general-x4v3-dn1", sd_b)]:
-    m = SRVGGNetCompact(num_conv=num_conv)
+jobs = [("general-x4v3-dn0", sd_a),
+        ("general-x4v3-dn05", {k: (sd_a[k] * 0.5 + sd_b[k] * 0.5) for k in sd_a}),
+        ("general-x4v3-dn1", sd_b)]
+# Illustration mode: realesr-animevideov3 (BSD-3, same SRVGGNetCompact family,
+# 16 body convs), tuned for line art, flat colour and anime frames.
+if os.path.exists("realesr-animevideov3.pth"):
+    jobs.append(("anime-x4v3", load_sd("realesr-animevideov3.pth")))
+if os.environ.get("ONLY"):
+    jobs = [j for j in jobs if j[0] in os.environ["ONLY"].split(",")]
+for name, sd in jobs:
+    n_conv = len([k for k in sd if k.startswith("body.") and k.endswith(".weight") and sd[k].dim() == 4]) - 2
+    m = SRVGGNetCompact(num_conv=n_conv)
     m.load_state_dict(sd, strict=True)
     m.eval()
     net = Clamped(m).eval()

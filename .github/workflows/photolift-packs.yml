@@ -9,8 +9,14 @@ on:
         description: 'faces,color'
         default: 'faces,color'
       release:
-        description: 'Release tag to publish the zips under (empty = artifact log only)'
-        default: 'pixellift-packs-1'
+        description: 'Release tag to publish the pack tree under (empty = log only)'
+        default: ''
+      quant:
+        description: 'none | int8 (weight-only 8-bit storage, fp32 compute)'
+        default: 'int8'
+      commit_manifest:
+        description: 'Commit assets/packs/manifest.json to this branch (yes/no)'
+        default: 'no'
 jobs:
   convert:
     runs-on: macos-15
@@ -70,6 +76,8 @@ jobs:
               open(f, 'w').write(s)
           EOF
           head -50 gfpgan_archs/gfpganv1_clean_arch.py | grep -n "import" || true
+          mkdir -p faces_check
+          curl -fsSL --retry 3 -o faces_check/Adele_crop.png https://raw.githubusercontent.com/TencentARC/GFPGAN/master/inputs/cropped_faces/Adele_crop.png || true
           curl -fsSL --retry 3 -O https://github.com/TencentARC/GFPGAN/releases/download/v1.3.0/GFPGANv1.4.pth
           shasum -a 256 GFPGANv1.4.pth
       - name: Fetch DDColor (Apache-2.0)
@@ -81,23 +89,56 @@ jobs:
           curl -fsSL --retry 3 -o ddcolor_paper_tiny.pth https://huggingface.co/piddnad/ddcolor_paper_tiny/resolve/main/pytorch_model.bin
           shasum -a 256 ddcolor_paper_tiny.pth
       - name: Convert and check
+        env:
+          QUANT: ${{ inputs.quant }}
         run: python convert_packs.py "$RUNNER_TEMP/packs" "${{ inputs.which }}"
-      - name: Zip packs
+      - name: Lay out the pack tree and manifest
         run: |
-          cd "$RUNNER_TEMP/packs"
-          for p in *.mlpackage; do
-            ditto -c -k --sequesterRsrc --keepParent "$p" "${p%.mlpackage}.zip"
-          done
-          ls -la
-          for z in *.zip; do echo "$z $(stat -f%z "$z") $(shasum -a 256 "$z" | cut -d' ' -f1)"; done | tee manifest.txt
+          # The host serves this tree as-is: <base>/<id>.mlpackage/<file>.
+          T="$RUNNER_TEMP/tree/pixellift/packs/v1"
+          mkdir -p "$T"
+          cp -R "$RUNNER_TEMP"/packs/*.mlpackage "$T"/
+          python - "$T" <<'EOF'
+          import hashlib, json, os, sys
+          root = sys.argv[1]
+          packs = []
+          for d in sorted(os.listdir(root)):
+              if not d.endswith(".mlpackage"):
+                  continue
+              files = []
+              for base, _, names in os.walk(os.path.join(root, d)):
+                  for n in sorted(names):
+                      p = os.path.join(base, n)
+                      h = hashlib.sha256()
+                      with open(p, "rb") as f:
+                          for chunk in iter(lambda: f.read(1 << 20), b""):
+                              h.update(chunk)
+                      files.append({"path": os.path.relpath(p, os.path.join(root, d)),
+                                    "bytes": os.path.getsize(p), "sha256": h.hexdigest()})
+              packs.append({"id": d[:-len(".mlpackage")], "bytes": sum(f["bytes"] for f in files), "files": files})
+          json.dump({"version": 1, "packs": packs}, open(os.path.join(root, "manifest.json"), "w"), indent=1)
+          print(json.dumps(packs, indent=1))
+          EOF
+          cd "$RUNNER_TEMP/tree" && tar -cf "$RUNNER_TEMP/pixellift-packs-v1.tar" pixellift
+          ls -la "$RUNNER_TEMP"
+      - name: Commit the manifest the app ships with
+        if: ${{ inputs.commit_manifest == 'yes' }}
+        working-directory: .
+        run: |
+          mkdir -p apps/photolift/assets/packs
+          cp "$RUNNER_TEMP/tree/pixellift/packs/v1/manifest.json" apps/photolift/assets/packs/manifest.json
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add apps/photolift/assets/packs/manifest.json
+          git commit -qm "PixelLift: model pack manifest (sizes and SHA-256 of the published packs)" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}" && break; sleep 5; done
       - name: Publish release
         if: ${{ inputs.release != '' }}
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd "$RUNNER_TEMP/packs"
+          cd "$RUNNER_TEMP"
           gh release view "${{ inputs.release }}" -R "${{ github.repository }}" >/dev/null 2>&1 || \
             gh release create "${{ inputs.release }}" -R "${{ github.repository }}" --target "${{ github.sha }}" \
-              --title "PixelLift model packs" --notes "Core ML packs for PixelLift: GFPGAN v1.4 (Apache-2.0) and DDColor tiny (Apache-2.0). Upload these zips to the packs host."
-          gh release upload "${{ inputs.release }}" *.zip manifest.txt --clobber -R "${{ github.repository }}"
+              --title "PixelLift model packs" --notes "Core ML packs for PixelLift: GFPGAN v1.4 (Apache-2.0) and DDColor tiny (Apache-2.0). Unpack the tar and upload the pixellift/ folder to the bucket root."
+          gh release upload "${{ inputs.release }}" pixellift-packs-v1.tar tree/pixellift/packs/v1/manifest.json --clobber -R "${{ github.repository }}"
