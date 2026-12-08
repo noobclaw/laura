@@ -367,6 +367,24 @@ def check(app_id):
     print("privacy urls:", sorted({l["attributes"].get("privacyPolicyUrl") for l in loc}))
 
 
+def certs(app_id):
+    """Signing certificates of the team, with the SHA-1 fingerprint and RSA public key the China ICP (APP 备案) form asks for."""
+    import base64, hashlib
+    from cryptography import x509
+    for c in all_pages("/v1/certificates?limit=200"):
+        a = c["attributes"]
+        content = a.get("certificateContent")
+        if not content:
+            print("cert", a.get("certificateType"), a.get("name"), "(no content)"); continue
+        der = base64.b64decode(content)
+        cert = x509.load_der_x509_certificate(der)
+        pub = cert.public_key()
+        modulus = format(pub.public_numbers().n, "X") if hasattr(pub, "public_numbers") else ""
+        print("CERT", a.get("certificateType"), "|", a.get("displayName") or a.get("name"), "| expires", a.get("expirationDate"))
+        print("  SHA-1:", hashlib.sha1(der).hexdigest().upper())
+        print("  public key modulus (hex, " + str(len(modulus) * 4) + " bit):", modulus)
+
+
 TESTER_EMAILS = ["284726777@qq.com"]
 
 
@@ -407,4 +425,4 @@ if __name__ == "__main__":
         raise SystemExit("NO_APP_RECORD: create the app in App Store Connect (My Apps > + > New App, bundle " + BUNDLE_ID + "), then run setup again")
     app = apps[0]
     print("app", app["id"], app["attributes"]["name"])
-    {"setup": setup, "check": check, "meta": meta, "submit": submit, "testers": testers}[sys.argv[1]](app["id"])
+    {"setup": setup, "check": check, "meta": meta, "submit": submit, "testers": testers, "certs": certs}[sys.argv[1]](app["id"])
