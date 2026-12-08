@@ -1,0 +1,38 @@
+name: PixelLift Core ML models
+# Converts the Real-ESRGAN weights the app already ships for ncnn into Core ML
+# ML Programs (fp16, Neural Engine). The .mlpackage folders come back as an
+# artifact and are committed under apps/photolift/assets/models/coreml/.
+on:
+  workflow_dispatch:
+    inputs:
+      tile:
+        description: 'Input tile edge in pixels'
+        default: '256'
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install converters
+        run: |
+          pip install --quiet --index-url https://download.pytorch.org/whl/cpu torch==2.5.1
+          pip install --quiet coremltools==8.3.0 numpy
+      - name: Fetch Real-ESRGAN weights (BSD-3)
+        working-directory: apps/photolift/scripts
+        run: |
+          curl -fsSL --retry 3 -O https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth
+          curl -fsSL --retry 3 -O https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-wdn-x4v3.pth
+          sha256sum *.pth
+      - name: Convert
+        working-directory: apps/photolift/scripts
+        env:
+          TILE: ${{ inputs.tile }}
+        run: python convert_coreml.py "$RUNNER_TEMP/coreml"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: photolift-coreml
+          path: ${{ runner.temp }}/coreml
