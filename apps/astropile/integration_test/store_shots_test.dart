@@ -40,15 +40,15 @@ Future<bool> waitFor(WidgetTester t, Finder f, {int seconds = 180}) async {
   return f.evaluate().isNotEmpty;
 }
 
-class _Star {
-  _Star(this.x, this.y, this.peak, this.r, this.g, this.b);
+class SkyStar {
+  SkyStar(this.x, this.y, this.peak, this.r, this.g, this.b);
   final double x, y, peak, r, g, b;
 }
 
 /// One sky, rendered as several exposures. Frame [i] is shifted by a few
 /// pixels and gets its own noise; [blur] widens every star (a frame the
 /// focus slipped on), which the quality gate rejects.
-List<int> renderFrame(List<_Star> stars, int w, int h, int i, {bool blur = false, required int seed}) {
+List<int> renderFrame(List<SkyStar> stars, int w, int h, int i, {bool blur = false, required int seed}) {
   final rnd = math.Random(seed);
   final dx = 3.4 * i, dy = -2.2 * i;
   final sigma = blur ? 4.2 : 1.3;
@@ -99,7 +99,7 @@ List<int> renderFrame(List<_Star> stars, int w, int h, int i, {bool blur = false
 Future<List<String>> writeBurst(Directory dir) async {
   const w = 1200, h = 900;
   final rnd = math.Random(7);
-  final stars = <_Star>[];
+  final stars = <SkyStar>[];
   const tints = [
     (1.0, 1.0, 1.0),
     (0.82, 0.9, 1.0),
@@ -112,7 +112,7 @@ Future<List<String>> writeBurst(Directory dir) async {
     // Mostly faint stars, a few bright ones — the shape of a real field.
     final peak = 25 + 210 * math.pow(rnd.nextDouble(), 4);
     final t = tints[rnd.nextInt(tints.length)];
-    stars.add(_Star(x, y, peak.toDouble(), t.$1, t.$2, t.$3));
+    stars.add(SkyStar(x, y, peak.toDouble(), t.$1, t.$2, t.$3));
   }
   final paths = <String>[];
   for (var i = 0; i < 5; i++) {
