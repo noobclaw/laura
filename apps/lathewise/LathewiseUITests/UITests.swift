@@ -164,6 +164,7 @@ final class UITests: XCTestCase {
         g.tap(); sleep(1)
         let copy = app.buttons["program-copy"]
         reveal(app, copy)
+        app.swipeUp(); sleep(1)
         shot(app, "03-program", lang)
         app.terminate()
 

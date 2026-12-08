@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Turn the CI UI-tour screenshots into captioned App Store screenshots (6.7", 1290x2796).
+"""Lathewise: turn the CI UI-tour screenshots into captioned App Store screenshots (6.7", 1290x2796).
 
   store_shots.py <ui-shots dir>
 
 Output: store/screenshots/<locale>/NN.jpg and store/screenshots/iap-review.jpg
-Fonts: Inter Display (Latin) and Noto Sans CJK (zh-Hant, ja) from /usr/share/fonts.
+Fonts: Inter Display (Latin) and Noto Sans CJK (zh-Hans, zh-Hant, ja) from /usr/share/fonts.
 """
 import os, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -12,46 +12,51 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 SRC = sys.argv[1]
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "store", "screenshots")
 W, H = 1290, 2796
-PICK = ["01-offset", "04-template-cope", "02-rolling", "06-template-miter", "07-pipe-data", "03-calculator"]
-LANGS = {"en": "en-US", "es": "es-MX", "zh-Hant": "zh-Hant", "ja": "ja", "de": "de-DE"}
+PICK = ["01-profile", "02-points", "04-ring-groove", "03-program", "05-thread", "06-thread-program", "07-tools"]
+LANGS = {"zh-Hans": "zh-Hans", "en": "en-US", "zh-Hant": "zh-Hant", "ja": "ja", "de": "de-DE"}
 
 CAPTIONS = {
-    "en": [("Offsets in seconds", "Travel, run and multiplier at any angle"),
-           ("Print 1:1 fish-mouth templates", "Wrap it on the pipe. Trace. Cut."),
-           ("Rolling offsets you can turn", "Rise and roll in — travel and setback out"),
-           ("Miter turns without an elbow", "Pick the number of welds"),
-           ("Pipe data to 48\"", "OD, wall, ID, weight and take-outs"),
-           ("Feet-inch fractions", "One payment. No subscription.")],
-    "es": [("Desvíos en segundos", "Recorrido, avance y multiplicador"),
-           ("Plantillas de boca de pescado 1:1", "Envuélvela en el tubo, marca y corta"),
-           ("Desvío rodante en 3D", "Elevación y rodado; recorrido y retroceso"),
-           ("Ingletes sin codo", "Elige cuántas soldaduras"),
-           ("Datos de tubo hasta 48\"", "DE, pared, DI, peso y descuentos"),
-           ("Pies, pulgadas y fracciones", "Un solo pago. Sin suscripción.")],
-    "zh-Hant": [("幾秒算出偏移", "任意角度的斜長、前進與倍數"),
-                ("1:1 列印魚嘴樣板", "包在管上，畫線，下料"),
-                ("可旋轉的滾動偏移", "輸入升高與滾動，得出斜長與後退"),
-                ("不用彎頭的斜接", "自選焊口數"),
-                ("管材資料到 48\"", "外徑、壁厚、內徑、重量、扣減"),
-                ("英尺英寸分數計算", "一次付費，不訂閱")],
-    "ja": [("オフセットを数秒で", "どの角度でも斜長・前進・倍率"),
-           ("魚口型紙を原寸印刷", "管に巻いて、なぞって、切る"),
-           ("回せるローリングオフセット", "上げとずれから斜長とセットバック"),
-           ("エルボなしのマイター", "溶接箇所の数を選べます"),
-           ("48\"までの配管データ", "外径・肉厚・内径・重量・取り代"),
-           ("フィート・インチ・分数電卓", "買い切り。サブスクなし。")],
-    "de": [("Rohrversatz in Sekunden", "Schräglänge, Lauf und Faktor – jeder Winkel"),
-           ("Fischmaul-Schablonen 1:1", "Ums Rohr legen, anreißen, schneiden"),
-           ("Raumversatz zum Drehen", "Steigung und Seitenversatz rein, Maße raus"),
-           ("Gehrung ohne Bogen", "Anzahl der Schweißnähte wählen"),
-           ("Rohrdaten bis 48\"", "AD, Wand, ID, Gewicht, Abzugsmaße"),
-           ("Fuß-Zoll-Bruch-Rechner", "Einmal zahlen. Kein Abo.")],
+    "zh-Hans": [("任意轮廓，切点自动算", "直线、锥面、圆弧任意串联，拐角加 R 或倒角"),
+                ("整条刀尖补偿", "直接给出假想刀尖坐标，没有 G41/G42 也能用"),
+                ("内孔 R 环槽也能算", "刀太大时直接提示，不给错数"),
+                ("一键出 G71/G70 程序", "凹进轮廓自动改用 G73"),
+                ("螺纹带公差", "公制 6g/6h/6H/6G 上下限"),
+                ("分层进刀，G92/G76", "首刀可设上限，多头螺纹"),
+                ("11 个车工工具", "锥度、切槽、椭圆宏程序、三角、对角…")],
+    "en": [("Tangent points for any profile", "Lines, tapers and arcs in any order, R or chamfer on any corner"),
+           ("Nose radius compensation", "Imaginary-tip coordinates for the whole contour"),
+           ("Bores and ring grooves too", "Too big a tool is flagged, never a wrong number"),
+           ("G71/G70 programs in one tap", "G73 is chosen when the contour dips"),
+           ("Threads with tolerances", "Metric 6g/6h/6H/6G limits"),
+           ("G92 / G76 infeed table", "First-pass cap, multi-start threads"),
+           ("11 turning tools", "Taper, grooving, ellipse macro, triangles and more")],
+    "zh-Hant": [("任意輪廓，切點自動算", "直線、錐面、圓弧任意串聯，拐角加 R 或倒角"),
+                ("整條刀尖補償", "直接給出假想刀尖座標"),
+                ("內孔 R 環槽也能算", "刀太大時直接提示，不給錯數"),
+                ("一鍵出 G71/G70 程式", "凹進輪廓自動改用 G73"),
+                ("螺紋帶公差", "公制 6g/6h/6H/6G 上下限"),
+                ("分層進刀，G92/G76", "首刀可設上限，多頭螺紋"),
+                ("11 個車工工具", "錐度、切槽、橢圓巨集、三角、對角…")],
+    "ja": [("どんな輪郭でも接点計算", "直線・テーパ・円弧を自由に、角に R や面取り"),
+           ("輪郭全体のノーズR補正", "仮想刃先の座標をそのまま出力"),
+           ("内径の R 溝も計算", "工具が大きすぎるときは警告"),
+           ("G71/G70 をワンタップ", "くぼみのある輪郭は自動で G73"),
+           ("ねじの公差まで", "メートルねじ 6g/6h/6H/6G"),
+           ("切込み表と G92/G76", "1回目の上限、多条ねじ"),
+           ("旋盤ツール 11 種", "テーパ、溝入れ、楕円マクロ、三角…")],
+    "de": [("Konturpunkte für jede Kontur", "Geraden, Kegel und Bögen frei, R oder Fase an jeder Ecke"),
+           ("Schneidenradiuskompensation", "Koordinaten der theoretischen Spitze für die ganze Kontur"),
+           ("Auch Bohrungen und Einstiche", "Zu großes Werkzeug wird gemeldet"),
+           ("G71/G70 per Tipp", "G73 automatisch bei Hinterschnitt"),
+           ("Gewinde mit Toleranzen", "Metrische Grenzmaße 6g/6h/6H/6G"),
+           ("Zustellung, G92 oder G76", "Erste Zustellung begrenzbar, mehrgängig"),
+           ("11 Werkzeuge zum Drehen", "Kegel, Einstechen, Ellipse, Dreiecke …")],
 }
 
 LATIN_B = "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"
 LATIN_M = "/usr/share/fonts/opentype/inter/InterDisplay-Medium.otf"
 CJK_B = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
-CJK_INDEX = {"ja": 0, "zh-Hant": 3}
+CJK_INDEX = {"ja": 0, "zh-Hans": 2, "zh-Hant": 3}
 
 
 def font(lang, size, bold=True):
@@ -81,7 +86,7 @@ def wrap(draw, text, f, maxw):
 
 
 def background():
-    top, bot = (11, 42, 68), (31, 111, 168)
+    top, bot = (14, 20, 24), (12, 92, 84)
     bg = Image.new("RGB", (W, H))
     d = ImageDraw.Draw(bg)
     for y in range(H):
@@ -103,13 +108,24 @@ def compose(shot, lang, title, sub, crop=0.0):
     if len(lines) > 2 or lang in CJK_INDEX:
         tf = fit(d, title, lang, 112, maxw) if lang in CJK_INDEX else font(lang, 96)
         lines = wrap(d, title, tf, maxw) if lang not in CJK_INDEX else [title]
+    while max(d.textlength(ln, font=tf) for ln in lines) > maxw and tf.size > 48:   # one very long word
+        tf = font(lang, tf.size - 6)
+        lines = wrap(d, title, tf, maxw) if lang not in CJK_INDEX else [title]
     y = 170
     for ln in lines:
         d.text((W // 2, y), ln, font=tf, fill="white", anchor="ma")
         y += int(tf.size * 1.15)
-    sf = fit(d, sub, lang, 58, maxw, bold=False)
-    d.text((W // 2, y + 30), sub, font=sf, fill=(255, 196, 120), anchor="ma")
-    top = y + 30 + int(sf.size * 1.3) + 70
+    if lang in CJK_INDEX:
+        sf = fit(d, sub, lang, 58, maxw, bold=False)
+        slines = [sub]
+    else:
+        sf = font(lang, 54, bold=False)
+        slines = wrap(d, sub, sf, maxw)
+    y += 30
+    for ln in slines:
+        d.text((W // 2, y), ln, font=sf, fill=(120, 232, 212), anchor="ma")
+        y += int(sf.size * 1.25)
+    top = y + 70
 
     # Device-like card: screenshot with rounded corners, running off the bottom edge.
     sw = 1080
@@ -146,6 +162,6 @@ for lang, folder in LANGS.items():
         compose(p, lang, title, sub, CROP_TOP.get(name, 0.0)).save(os.path.join(OUT, folder, f"{n:02d}.jpg"), "JPEG", quality=90)
     print(folder, n)
 
-pay = Image.open(os.path.join(SRC, "en", "09-paywall.png")).convert("RGB").resize((W, H), Image.LANCZOS)
+pay = Image.open(os.path.join(SRC, "en", "10-paywall.png")).convert("RGB").resize((W, H), Image.LANCZOS)
 pay.save(os.path.join(OUT, "iap-review.jpg"), "JPEG", quality=90)
 print("iap-review.jpg")
