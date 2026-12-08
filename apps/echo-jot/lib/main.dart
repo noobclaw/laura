@@ -5,7 +5,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/branding.dart';
 import 'core/l10n.dart';
 import 'core/purchase.dart';
-import 'core/settings_page.dart';
 import 'tool/app_theme.dart';
 import 'tool/dictation_engine.dart';
 import 'tool/dictation_language.dart';
@@ -57,8 +56,8 @@ class EchoJotApp extends StatelessWidget {
         // every string in this app exists in exactly those two.
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         supportedLocales: const [Locale('en'), Locale('zh')],
-        theme: buildEchoJotTheme(Brightness.light),
-        darkTheme: buildEchoJotTheme(Brightness.dark),
+        theme: buildAppTheme(Brightness.light),
+        darkTheme: buildAppTheme(Brightness.dark),
         // Purchase results surface as snackbars on whatever screen is open.
         builder: (_, child) => PurchaseNotices(child: child),
         home: const _HomeScaffold(),
@@ -70,63 +69,8 @@ class EchoJotApp extends StatelessWidget {
 class _HomeScaffold extends StatelessWidget {
   const _HomeScaffold();
 
+  // Purchase results ("Pro unlocked", "store unavailable") surface app-wide
+  // through MaterialApp.builder's PurchaseNotices.
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(Branding.appName),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => SettingsPage(tool: tool))),
-          ),
-        ],
-      ),
-      // Purchase results are surfaced app-wide, not only on the settings page:
-      // the paywall is reached from the home screen, so that is exactly where
-      // "store unavailable" / "Pro unlocked" has to be visible.
-      body: _PurchaseNoticeHost(
-        child: SafeArea(child: tool.buildHome(context)),
-      ),
-    );
-  }
-}
-
-class _PurchaseNoticeHost extends StatefulWidget {
-  const _PurchaseNoticeHost({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_PurchaseNoticeHost> createState() => _PurchaseNoticeHostState();
-}
-
-class _PurchaseNoticeHostState extends State<_PurchaseNoticeHost> {
-  @override
-  void initState() {
-    super.initState();
-    PurchaseService.instance.notice.addListener(_show);
-  }
-
-  void _show() {
-    final msg = PurchaseService.instance.notice.value;
-    if (msg == null || !mounted) return;
-    PurchaseService.instance.notice.value = null;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(msg), duration: const Duration(seconds: 5)),
-      );
-  }
-
-  @override
-  void dispose() {
-    PurchaseService.instance.notice.removeListener(_show);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) => tool.buildHome(context);
 }

@@ -80,6 +80,12 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Newsreader (SIL OFL 1.1, licence in fonts/) — display face of the 2026-12 redesign.
+  fonts:
+    - family: Newsreader
+      fonts:
+        - asset: fonts/Newsreader.ttf
+
   # Whisper model weights (~57 MB, multilingual base, q5_1). NOT in git:
   # prepare_assets.sh downloads it (sha256-pinned) before every build — run it
   # once locally too, `flutter test` refuses to start with a missing asset.
