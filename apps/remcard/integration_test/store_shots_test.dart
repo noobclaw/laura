@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 // App Store screenshots: drives the real app on the iOS simulator with demo
 // decks and asks the driver (scripts/store_shots/driver.dart) to capture the
 // screen. Run by .github/workflows/store-shots.yml with SHOT_LANG=en|zh.
@@ -87,7 +88,7 @@ void main() {
     await t.tap(find.text(decks.keys.first));
     await settle(t);
     await binding.takeScreenshot('04-deck');
-    await t.pageBack();
+    t.state<NavigatorState>(find.byType(Navigator).first).pop();
     await settle(t);
 
     // Review from home: question, then the answer with the four grades.
@@ -104,7 +105,7 @@ void main() {
       if (reveal.evaluate().isEmpty) break;
       await t.tap(reveal);
       await t.pump(const Duration(milliseconds: 200));
-      await t.tap(find.text(tr(zh: '良好', en: 'Good')));
+      await t.tap(find.text(tr(zh: '良好', en: 'Good')).first);
       await t.pump(const Duration(milliseconds: 200));
     }
     await settle(t);
