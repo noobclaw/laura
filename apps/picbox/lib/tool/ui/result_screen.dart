@@ -1,6 +1,10 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/l10n.dart';
 import '../engine/output.dart';
@@ -9,6 +13,8 @@ import '../models.dart';
 import 'ds_tokens.dart';
 import 'ds_widgets.dart';
 import 'widgets.dart';
+import '../pro.dart';
+import '../store.dart';
 
 /// Results of one run: per-image before/after rows, a save-to-Photos hero
 /// button and a share button. Tapping a row opens the swipe comparison.
@@ -50,6 +56,71 @@ class _ResultScreenState extends State<ResultScreen> {
     }
   }
 
+  /// Share: the branded summary card by default (sizes only, no file
+  /// names), or deliberately the processed photos themselves.
+  Future<void> _shareMenu(BuildContext btnContext) async {
+    final c = DsColors.of(context);
+    final ok = widget.results.where((r) => r.ok).toList();
+    final choice = await dsSheet<int>(
+      context,
+      title: tr(zh: '分享', en: 'Share'),
+      builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
+        DsRow(
+          title: tr(zh: '摘要卡片', en: 'Summary card'),
+          subtitle: tr(zh: '1080 × 1350 · 只有大小,不含文件名', en: '1080 × 1350 · sizes only, no file names'),
+          trailing: Icon(Icons.chevron_right, color: c.muted),
+          onTap: () => Navigator.pop(ctx, 1),
+        ),
+        DsRow(
+          title: tr(zh: '处理好的 ${ok.length} 张照片', en: 'The ${ok.length} processed ${ok.length == 1 ? 'photo' : 'photos'}'),
+          trailing: Icon(Icons.chevron_right, color: c.muted),
+          onTap: () => Navigator.pop(ctx, 2),
+        ),
+      ]),
+    );
+    if (!mounted || !btnContext.mounted) return;
+    if (choice == 2) {
+      await _share(btnContext);
+    } else if (choice == 1) {
+      await _shareCard(btnContext);
+    }
+  }
+
+  final GlobalKey _cardKey = GlobalKey();
+
+  Future<void> _shareCard(BuildContext btnContext) async {
+    if (_sharing) return;
+    setState(() => _sharing = true);
+    final origin = shareOriginOf(btnContext);
+    final entry = OverlayEntry(
+      builder: (_) => Positioned(
+        left: -2000,
+        top: 0,
+        child: RepaintBoundary(key: _cardKey, child: _SummaryCard(results: widget.results)),
+      ),
+    );
+    Overlay.of(context).insert(entry);
+    try {
+      final ui.Image image;
+      try {
+        await WidgetsBinding.instance.endOfFrame;
+        final boundary = _cardKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        image = await boundary.toImage(pixelRatio: 3);
+      } finally {
+        entry.remove();
+      }
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      final dir = await getTemporaryDirectory();
+      final f = File('${dir.path}/picworks-summary.png');
+      await f.writeAsBytes(bytes!.buffer.asUint8List(), flush: true);
+      await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: 'image/png')], sharePositionOrigin: origin));
+    } catch (_) {
+      if (mounted) showNotice(context, tr(zh: '分享失败,请重试。', en: 'Could not share. Please try again.'));
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
+  }
+
   Future<void> _share(BuildContext btnContext) async {
     if (_sharing) return;
     setState(() => _sharing = true);
@@ -79,7 +150,7 @@ class _ResultScreenState extends State<ResultScreen> {
             builder: (btnCtx) => IconButton(
               tooltip: tr(zh: '分享', en: 'Share'),
               icon: const Icon(Icons.ios_share),
-              onPressed: _okCount == 0 || _sharing ? null : () => _share(btnCtx),
+              onPressed: _okCount == 0 || _sharing ? null : () => _shareMenu(btnCtx),
             ),
           ),
         ],
@@ -125,6 +196,11 @@ class _ResultScreenState extends State<ResultScreen> {
                 for (final r in widget.results) _ResultRow(result: r, meta: widget.meta),
                 if (failed.isNotEmpty) ...[
                   const SizedBox(height: 14),
+                  if (failed.any((r) => r.error == freeLimitReason()))
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: DsLink(label: tr(zh: '解锁 Pro,整批处理', en: 'Unlock Pro for whole batches'), onPressed: () => showProSheet(context)),
+                    ),
                   DsNote(
                     text: failed.length == 1
                         ? tr(zh: '${failed.first.source.name} 没有处理:${failed.first.error}', en: '${failed.first.source.name} was not processed: ${failed.first.error}')
@@ -167,7 +243,7 @@ class _ResultScreenState extends State<ResultScreen> {
                       label: tr(zh: '分享 $_okCount', en: 'Share $_okCount'),
                       icon: Icons.ios_share,
                       secondary: true,
-                      onPressed: _okCount == 0 || _sharing ? null : () => _share(btnCtx),
+                      onPressed: _okCount == 0 || _sharing ? null : () => _shareMenu(btnCtx),
                     ),
                   ),
                 ),
@@ -360,4 +436,50 @@ class _Tag extends StatelessWidget {
         color: DsColors.of(context).soft,
         child: Text(label, style: sys(10, FontWeight.w600, color: DsColors.of(context).accent)),
       );
+}
+
+/// 360×450 summary card → 1080×1350 at 3×: what was saved, no file names.
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({required this.results});
+  final List<JobResult> results;
+
+  @override
+  Widget build(BuildContext context) {
+    const c = DsColors.light;
+    final ok = results.where((r) => r.ok).toList();
+    final before = ok.fold<int>(0, (a, r) => a + r.source.bytes);
+    final after = ok.fold<int>(0, (a, r) => a + (r.outputBytes ?? r.source.bytes));
+    final saved = before - after;
+    final pct = before == 0 ? 0 : (saved / before * 100).round();
+    return Theme(
+      data: Theme.of(context).copyWith(extensions: const [DsColors.light]),
+      child: Material(
+        color: c.bg,
+        child: Container(
+          width: 360,
+          height: 450,
+          padding: const EdgeInsets.fromLTRB(28, 30, 28, 24),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('PicWorks', style: display(16, FontWeight.w600, color: c.muted)),
+            const SizedBox(height: 18),
+            Text(
+              saved > 0 ? tr(zh: '省下 ${formatBytes(saved)}', en: '${formatBytes(saved)} saved') : tr(zh: '完成 ${ok.length} 张', en: '${ok.length} done'),
+              style: display(34, FontWeight.w700, height: 38, color: c.ink, tabular: true),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              tr(zh: '${ok.length} 张 · ${formatBytes(before)} → ${formatBytes(after)}${saved > 0 ? ' · −$pct%' : ''}',
+                  en: '${ok.length} ${ok.length == 1 ? 'photo' : 'photos'} · ${formatBytes(before)} → ${formatBytes(after)}${saved > 0 ? ' · −$pct%' : ''}'),
+              style: sys(13, FontWeight.w400, color: c.muted, tabular: true),
+            ),
+            const Spacer(),
+            ByteBars(pairs: [for (final r in ok.take(5)) (r.source.bytes, r.outputBytes ?? r.source.bytes)]),
+            const Spacer(),
+            Text(tr(zh: '在手机上离线处理 · 原图未改动', en: 'Processed offline on the phone · originals unchanged'),
+                style: sys(10, FontWeight.w400, color: c.muted)),
+          ]),
+        ),
+      ),
+    );
+  }
 }

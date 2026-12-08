@@ -1,11 +1,19 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/json_file_store.dart';
+import '../core/l10n.dart';
 import 'engine/watermark_math.dart';
 import 'models.dart';
 
 /// Free tier: every tool works fully on up to this many images per run.
 const int kFreeBatchLimit = 3;
+
+/// Why a picture beyond the free batch was not processed (also how the
+/// result screen recognises those rows).
+String freeLimitReason() => tr(
+      zh: '免费版每次处理 $kFreeBatchLimit 张。更改选择或解锁 Pro。',
+      en: 'The free batch limit is $kFreeBatchLimit. Change selection or unlock Pro.',
+    );
 
 /// Persistent state: the Pro flag, per-tool remembered settings (Pro) and
 /// watermark presets (Pro). One JSON document, atomic writes, never
@@ -120,6 +128,13 @@ class PicboxStore extends ChangeNotifier {
     final p = _pending;
     _pending = const [];
     return p;
+  }
+
+  /// The temporary outputs were deleted: the last results can't be reopened.
+  void forgetLastResults() {
+    lastResults = null;
+    lastKind = null;
+    notifyListeners();
   }
 
   void setLastBatch(ToolKind kind, List<JobResult> results) {

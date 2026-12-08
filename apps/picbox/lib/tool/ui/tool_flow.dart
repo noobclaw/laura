@@ -12,6 +12,7 @@ import '../engine/output.dart';
 import '../engine/picker.dart';
 import '../engine/resize_math.dart';
 import '../models.dart';
+import '../pro.dart';
 import '../store.dart';
 import 'result_screen.dart';
 import 'widgets.dart';
@@ -262,10 +263,7 @@ class _ToolScaffoldState extends State<ToolScaffold> {
     for (final x in _excluded) {
       results.add(JobResult(
         source: x,
-        error: tr(
-          zh: '免费版每次处理 $kFreeBatchLimit 张。更改选择或解锁 Pro。',
-          en: 'the free batch limit is $kFreeBatchLimit. Change selection or unlock Pro.',
-        ),
+        error: freeLimitReason(),
       ));
     }
     progress.value = _Progress(batch.length, batch.length, '');
@@ -649,13 +647,21 @@ class _StripTile extends StatelessWidget {
                 ),
                 if (locked)
                   Positioned.fill(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.55),
-                      ),
-                      child: const Icon(
-                        Icons.lock_outline,
-                        color: Colors.white,
+                    child: Semantics(
+                      button: true,
+                      label: tr(zh: '超出免费张数,解锁 Pro', en: 'Over the free limit, unlock Pro'),
+                      child: GestureDetector(
+                        onTap: () => showProSheet(
+                          context,
+                          reason: tr(
+                            zh: '免费版每次处理 $kFreeBatchLimit 张;解锁 Pro 后整批一起处理。',
+                            en: 'Free batches include $kFreeBatchLimit images. Pro processes the whole batch.',
+                          ),
+                        ),
+                        child: Container(
+                          color: Colors.black.withValues(alpha: 0.55),
+                          child: const Icon(Icons.lock_outline, color: Colors.white),
+                        ),
                       ),
                     ),
                   ),

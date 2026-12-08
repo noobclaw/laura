@@ -24,7 +24,11 @@ import 'ui/widgets.dart';
 /// its navigation; Pro rows live in Settings. Everything else lives behind
 /// the tool screens.
 class PicboxTool extends ToolModule {
-  PicboxTool();
+  PicboxTool() {
+    // Leftovers from a run that was interrupted (crash, force-quit). Once per
+    // launch — not on every home rebuild (a language change rebuilds it).
+    WorkDirs.clearAll();
+  }
 
   final PicboxStore store = PicboxStore();
 
@@ -44,13 +48,6 @@ class _Home extends StatefulWidget {
 class _HomeState extends State<_Home> {
   final ImageImporter _importer = ImageImporter();
   bool _picking = false;
-
-  @override
-  void initState() {
-    super.initState();
-    // Leftovers from a run that was interrupted (crash, force-quit).
-    WorkDirs.clearAll();
-  }
 
   PicboxStore get store => widget.store;
 
@@ -74,7 +71,15 @@ class _HomeState extends State<_Home> {
     final r = await _importer.pickFromLibrary();
     if (!mounted) return;
     setState(() => _picking = false);
-    if (r.error != null) showNotice(context, r.error!);
+    if (r.error != null) {
+      showNotice(
+        context,
+        r.error!,
+        action: r.permissionDenied ? SnackBarAction(label: tr(zh: '去设置', en: 'Settings'), onPressed: openSystemSettings) : null,
+      );
+    } else if (r.skipped.isNotEmpty) {
+      showNotice(context, '${tr(zh: '已跳过', en: 'Skipped')} ${r.skipped.length}: ${r.skipped.first}${r.skipped.length > 1 ? ' …' : ''}');
+    }
     if (r.images.isEmpty) return;
     final c = DsColors.of(context);
     final k = await dsSheet<ToolKind>(
