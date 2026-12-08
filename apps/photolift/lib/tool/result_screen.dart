@@ -165,15 +165,19 @@ class _ResultScreenState extends State<ResultScreen> {
         ),
       );
       overlay.insert(entry);
-      // Let both images decode before capturing.
-      await precacheImage(ResizeImage(FileImage(_src), width: 1080), context);
-      if (!mounted) return;
-      await precacheImage(ResizeImage(FileImage(_out), width: 1080), context);
-      await Future<void>.delayed(const Duration(milliseconds: 120));
-      await WidgetsBinding.instance.endOfFrame;
-      final boundary = _cardKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 3);
-      entry.remove();
+      final ui.Image image;
+      try {
+        // Let both images decode before capturing.
+        await precacheImage(ResizeImage(FileImage(_src), width: 1080), context);
+        if (!mounted) return;
+        await precacheImage(ResizeImage(FileImage(_out), width: 1080), context);
+        await Future<void>.delayed(const Duration(milliseconds: 120));
+        await WidgetsBinding.instance.endOfFrame;
+        final boundary = _cardKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        image = await boundary.toImage(pixelRatio: 3);
+      } finally {
+        entry.remove();
+      }
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
       final dir = await getTemporaryDirectory();
       final f = File('${dir.path}/pixellift-before-after.png');
@@ -358,10 +362,15 @@ class _ShareCard extends StatelessWidget {
             Expanded(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(DsRadius.card),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Expanded(child: Image.file(before, fit: BoxFit.cover, alignment: Alignment.centerRight, cacheWidth: 1080)),
-                  Container(width: 2, color: c.accent),
-                  Expanded(child: Image.file(after, fit: BoxFit.cover, alignment: Alignment.centerLeft, cacheWidth: 1080)),
+                // Same geometry for both: the original fills the card and
+                // is clipped at the middle over the restored photo.
+                child: Stack(fit: StackFit.expand, children: [
+                  Image.file(after, fit: BoxFit.cover, cacheWidth: 1080),
+                  ClipRect(
+                    clipper: const _HalfClipper(),
+                    child: Image.file(before, fit: BoxFit.cover, cacheWidth: 1080),
+                  ),
+                  Center(child: SizedBox(width: 2, height: double.infinity, child: ColoredBox(color: c.accent))),
                 ]),
               ),
             ),
@@ -426,4 +435,12 @@ class _MissingCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _HalfClipper extends CustomClipper<Rect> {
+  const _HalfClipper();
+  @override
+  Rect getClip(Size size) => Rect.fromLTWH(0, 0, size.width / 2, size.height);
+  @override
+  bool shouldReclip(_HalfClipper old) => false;
 }

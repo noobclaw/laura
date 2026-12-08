@@ -59,7 +59,14 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
     // 2.4 s per lap: slow enough that the per-frame ring repaint does not
     // compete with the CPU-only engine for cores during a multi-minute run.
     _sweep = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+    // Know before the run whether the AI engine is there, so the setup page
+    // never promises AI and then delivers a basic resize.
+    widget.runner.engine().then((e) {
+      if (mounted) setState(() => _fallback = e.isFallback);
+    });
   }
+
+  bool? _fallback;
 
   IntSize get _fit => fitInput(widget.photo.width, widget.photo.height, _scale);
   IntSize get _outSize => IntSize(_fit.width * _scale, _fit.height * _scale);
@@ -288,7 +295,24 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
             const SizedBox(height: 18),
             _row(c, tr(zh: '输出尺寸', en: 'Output size', zht: '輸出尺寸', ja: '出力サイズ', es: 'Tamaño de salida', pt: 'Tamanho de saída', de: 'Ausgabegröße', fr: 'Taille de sortie'), '${_outSize.width} × ${_outSize.height} · $outMp MP'),
             _row(c, tr(zh: '预计用时', en: 'Estimated time', zht: '預計用時', ja: '予想時間', es: 'Tiempo estimado', pt: 'Tempo estimado', de: 'Geschätzte Dauer', fr: 'Durée estimée'), formatEta(eta)),
-            _row(c, tr(zh: '引擎', en: 'Engine', zht: '引擎', ja: 'エンジン', es: 'Motor', pt: 'Motor', de: 'Engine', fr: 'Moteur'), store.lastEngine.label),
+            _row(c, tr(zh: '引擎', en: 'Engine', zht: '引擎', ja: 'エンジン', es: 'Motor', pt: 'Motor', de: 'Engine', fr: 'Moteur'),
+                _fallback == null ? '…' : (_fallback! ? EngineKind.dartFallback.label : (store.lastEngine.isAi ? store.lastEngine.label : EngineKind.ncnnCpu.label))),
+            if (_fallback == true) ...[
+              const SizedBox(height: 12),
+              DsNote(
+                icon: Icons.warning_amber_rounded,
+                text: tr(
+                  zh: '这台设备上 AI 引擎不可用,这次会用基础放大,效果弱于 AI 修复。',
+                  en: 'The AI engine is not available on this device. This run uses a basic resize, which is weaker than an AI restore.',
+                  zht: '這台裝置上 AI 引擎無法使用，這次會用基礎放大，效果弱於 AI 修復。',
+                  ja: 'この端末では AI エンジンを使えません。今回は標準の拡大になり、AI 復元より効果は弱くなります。',
+                  es: 'El motor de IA no está disponible en este dispositivo. Se usará una ampliación básica, más débil que la restauración con IA.',
+                  pt: 'O motor de IA não está disponível neste aparelho. Será usada uma ampliação básica, mais fraca que a restauração com IA.',
+                  de: 'Die KI-Engine ist auf diesem Gerät nicht verfügbar. Es wird einfach skaliert, schwächer als eine KI-Restaurierung.',
+                  fr: 'Le moteur IA n’est pas disponible sur cet appareil. Un agrandissement simple sera utilisé, moins efficace qu’une restauration IA.',
+                ),
+              ),
+            ],
             if (!store.pro) ...[
               const SizedBox(height: 16),
               DsNote(
@@ -336,17 +360,19 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
       _ => tr(zh: '第 $current / ${_progress.total} 块', en: 'Tile $current of ${_progress.total}', zht: '第 $current / ${_progress.total} 塊', ja: 'ブロック $current / ${_progress.total}', es: 'Bloque $current de ${_progress.total}', pt: 'Bloco $current de ${_progress.total}', de: 'Kachel $current von ${_progress.total}', fr: 'Bloc $current sur ${_progress.total}'),
     };
     final arrow = ' → ';
-    final steps = [
+    final steps = _progress.stage == 'decode'
+        ? tr(zh: '读取照片…', en: 'Reading the photo…', zht: '讀取照片…', ja: '写真を読み込み中…', es: 'Leyendo la foto…', pt: 'Lendo a foto…', de: 'Foto wird gelesen …', fr: 'Lecture de la photo…')
+        : [
       tr(zh: '读取完成', en: 'Reading complete', zht: '讀取完成', ja: '読み込み完了', es: 'Lectura completa', pt: 'Leitura concluída', de: 'Gelesen', fr: 'Lecture terminée'),
       tr(zh: '增强', en: 'enhancing', zht: '增強', ja: '補正', es: 'mejora', pt: 'melhoria', de: 'verbessern', fr: 'amélioration'),
       tr(zh: '保存', en: 'saving', zht: '儲存', ja: '保存', es: 'guardado', pt: 'salvamento', de: 'sichern', fr: 'enregistrement'),
-    ].join(arrow);
+          ].join(arrow);
     return Column(children: [
       Expanded(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
           children: [
-            _Preview(photo: widget.photo, tiles: infer ? _progress : null, tileSize: widget.store.useGpu ? kTileGpu : kTileCpu, fit: _fit),
+            _Preview(photo: widget.photo, tiles: infer ? _progress : null, tileSize: Platform.isIOS || !widget.store.useGpu ? kTileCpu : kTileGpu, fit: _fit),
             const SizedBox(height: 22),
             Align(
               alignment: Alignment.centerLeft,

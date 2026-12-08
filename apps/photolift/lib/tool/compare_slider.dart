@@ -231,7 +231,9 @@ class _Loupe extends StatelessWidget {
         Expanded(
           child: Center(
             child: Text(
-              tr(zh: '100% · 原图 / 修复', en: '100% · Original / Restored', zht: '100% · 原圖 / 修復', ja: '100% · 元 / 復元', es: '100% · Original / Restaurada', pt: '100% · Original / Restaurada', de: '100% · Original / Restauriert', fr: '100% · Original / Restauré'),
+              full.width > 4096
+                  ? tr(zh: '原图 / 修复', en: 'Original / Restored', zht: '原圖 / 修復', ja: '元 / 復元', es: 'Original / Restaurada', pt: 'Original / Restaurada', de: 'Original / Restauriert', fr: 'Original / Restauré')
+                  : tr(zh: '100% · 原图 / 修复', en: '100% · Original / Restored', zht: '100% · 原圖 / 修復', ja: '100% · 元 / 復元', es: '100% · Original / Restaurada', pt: '100% · Original / Restaurada', de: '100% · Original / Restauriert', fr: '100% · Original / Restauré'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: sys(7.5, FontWeight.w500, color: const Color(0xFF332D30)),
