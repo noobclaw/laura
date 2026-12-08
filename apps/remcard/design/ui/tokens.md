@@ -98,3 +98,5 @@ Share: each result exposes Share. Generate an app-branded 1080 × 1350 image wit
 Static images inspected at thumbnail and full-screen scale; export dimensions and source-path boundaries checked. English content is realistic demonstration content, not a claim of live measurements. The dark and Chinese home variants preserve the same functions. Native accessibility, Dynamic Type at 2×, keyboard handling, store purchase behavior, and algorithm accuracy still need implementation testing; this design delivery does not claim those runtime checks passed.
 
 Source screenshots contain legacy scheduling wording; the current fsrs.dart and task brief are authoritative for the FSRS labels. No scheduling algorithm was changed. The keyboard in the mockup is a system control illustration and is not an app-owned fourth radius.
+
+Final layout check: import preview rows are compact read-only 50 pt rows; import group gaps use 12/16 pt so the two-deck limit notice stays above the bottom action area.
