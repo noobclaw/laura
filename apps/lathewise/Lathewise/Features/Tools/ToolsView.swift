@@ -316,7 +316,9 @@ struct RightTriangleView: View {
 struct TriangleView: View {
     enum Mode: String, CaseIterable { case sss, sas, asa }
     @State private var mode: Mode = .sss
-    @State private var v1 = 30.0, v2 = 40.0, v3 = 50.0
+    @State private var v1 = 30.0
+    @State private var v2 = 40.0
+    @State private var v3 = 50.0
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -403,7 +405,9 @@ struct PolygonView: View {
 struct WeightView: View {
     @State private var shape: Shop.Shape = .round
     @State private var material: Shop.Material = .steel
-    @State private var a = 50.0, b = 30.0, length = 100.0
+    @State private var a = 50.0
+    @State private var b = 30.0
+    @State private var length = 100.0
     @State private var qty = 1.0
     @Environment(AppModel.self) private var model
 
