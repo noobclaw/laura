@@ -140,14 +140,18 @@ class _TrendsScreenState extends State<TrendsScreen> {
                 const SizedBox(height: 20),
                 Wrap(spacing: 10, runSpacing: 10, children: [
                   for (final p in _Period.values)
-                    DsChip(
-                      label: switch (p) {
-                        _Period.thisWeek => tr(zh: '本周', en: 'This week'),
-                        _Period.lastWeek => tr(zh: '上周', en: 'Previous week'),
-                        _Period.month => tr(zh: '30 天', en: 'Month'),
-                      },
-                      selected: p == period,
-                      onTap: () => setState(() => period = p),
+                    // DsChip centres its label and so fills the width it is
+                    // given; in a Wrap that made every chip a full-width row.
+                    IntrinsicWidth(
+                      child: DsChip(
+                        label: switch (p) {
+                          _Period.thisWeek => tr(zh: '本周', en: 'This week'),
+                          _Period.lastWeek => tr(zh: '上周', en: 'Previous week'),
+                          _Period.month => tr(zh: '30 天', en: 'Month'),
+                        },
+                        selected: p == period,
+                        onTap: () => setState(() => period = p),
+                      ),
                     ),
                 ]),
                 const SizedBox(height: 22),
