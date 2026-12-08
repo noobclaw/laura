@@ -5,37 +5,37 @@
   "locales": {
    "en-US": {
     "keywords": "study,memorize,vocabulary,flashcard,maker,cards,decks,learn,exam,language,quiz,apkg,csv,memory",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: a calmer home with today's due cards and your target recall at a glance.\n• Undo after deleting a card; clearer review buttons that show the next interval.\n• Large Anki (.apkg) and CSV imports no longer freeze the screen.\n• Long deck lists scroll in the manage sheet.",
     "name": "Remcard: FSRS Flashcards",
     "subtitle": "Spaced Repetition, Offline"
    },
    "en-GB": {
     "keywords": "revision,revise,gcse,a-level,memorise,vocab,spelling,flashcard,cards,decks,exam,quiz,csv",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: a calmer home with today's due cards and your target recall at a glance.\n• Undo after deleting a card; clearer review buttons that show the next interval.\n• Large Anki (.apkg) and CSV imports no longer freeze the screen.\n• Long deck lists scroll in the manage sheet.",
     "name": "Remcard: FSRS Flashcards",
     "subtitle": "Spaced Repetition, Offline"
    },
    "en-AU": {
     "keywords": "hsc,vce,atar,uni,memorise,vocab,flashcard,cards,decks,study,exam,quiz,languages,csv",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: a calmer home with today's due cards and your target recall at a glance.\n• Undo after deleting a card; clearer review buttons that show the next interval.\n• Large Anki (.apkg) and CSV imports no longer freeze the screen.\n• Long deck lists scroll in the manage sheet.",
     "name": "Remcard: FSRS Flashcards",
     "subtitle": "Spaced Repetition, Offline"
    },
    "en-CA": {
     "keywords": "study,memorize,vocab,french,flashcard,maker,cards,decks,learn,exam,quiz,apkg,csv,memory",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: a calmer home with today's due cards and your target recall at a glance.\n• Undo after deleting a card; clearer review buttons that show the next interval.\n• Large Anki (.apkg) and CSV imports no longer freeze the screen.\n• Long deck lists scroll in the manage sheet.",
     "name": "Remcard: FSRS Flashcards",
     "subtitle": "Spaced Repetition, Offline"
    },
    "zh-Hans": {
     "keywords": "记忆卡,背单词,间隔重复,闪卡,复习,学习,记忆,SRS,FSRS,离线,考试,单词,刷题,卡片",
-    "whatsNew": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。"
+    "whatsNew": "• 全新设计：首页一眼看到今天待复习的卡片和目标记忆保持率。\n• 删除卡片后可以撤销；复习按钮直接显示下次间隔。\n• 导入大型 Anki（.apkg）和 CSV 时不再卡住界面。\n• 牌组很多时，管理列表可以滚动。"
    }
   },
   "whatsNewOther": {
-   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
-   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
-   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+   "en": "• A complete redesign: a calmer home with today's due cards and your target recall at a glance.\n• Undo after deleting a card; clearer review buttons that show the next interval.\n• Large Anki (.apkg) and CSV imports no longer freeze the screen.\n• Long deck lists scroll in the manage sheet.",
+   "zh": "• 全新设计：首页一眼看到今天待复习的卡片和目标记忆保持率。\n• 删除卡片后可以撤销；复习按钮直接显示下次间隔。\n• 导入大型 Anki（.apkg）和 CSV 时不再卡住界面。\n• 牌组很多时，管理列表可以滚动。",
+   "zh-Hans": "• 全新设计：首页一眼看到今天待复习的卡片和目标记忆保持率。\n• 删除卡片后可以撤销；复习按钮直接显示下次间隔。\n• 导入大型 Anki（.apkg）和 CSV 时不再卡住界面。\n• 牌组很多时，管理列表可以滚动。"
   }
  },
  "com.noobclaw.daycount": {
@@ -44,33 +44,33 @@
   "locales": {
    "en-US": {
     "keywords": "anniversary,birthday,event,date,counter,timer,holiday,vacation,wedding,exam,since,tracker,reminder",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: each day gets its emoji and ink colour, on the list and in the calendar.\n• Undo after editing or deleting a day.\n• Clearer home-screen widget text.\n• Fixes and polish.",
     "name": "Daybird: Days Until Countdown",
     "subtitle": "Countdown widget for big days"
    },
    "en-GB": {
     "keywords": "anniversary,birthday,event,date,counter,holiday,wedding,exam,since,tracker,christmas,trip",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: each day gets its emoji and ink colour, on the list and in the calendar.\n• Undo after editing or deleting a day.\n• Clearer home-screen widget text.\n• Fixes and polish.",
     "name": "Daybird: Days Until Countdown",
     "subtitle": "Countdown widget for big days"
    },
    "en-AU": {
     "keywords": "anniversary,birthday,event,date,counter,holiday,wedding,exam,since,tracker,school,trip",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: each day gets its emoji and ink colour, on the list and in the calendar.\n• Undo after editing or deleting a day.\n• Clearer home-screen widget text.\n• Fixes and polish.",
     "name": "Daybird: Days Until Countdown",
     "subtitle": "Countdown widget for big days"
    },
    "en-CA": {
     "keywords": "anniversary,birthday,event,date,counter,timer,holiday,vacation,wedding,exam,since,tracker",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: each day gets its emoji and ink colour, on the list and in the calendar.\n• Undo after editing or deleting a day.\n• Clearer home-screen widget text.\n• Fixes and polish.",
     "name": "Daybird: Days Until Countdown",
     "subtitle": "Countdown widget for big days"
    }
   },
   "whatsNewOther": {
-   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
-   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
-   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+   "en": "• A complete redesign: each day gets its emoji and ink colour, on the list and in the calendar.\n• Undo after editing or deleting a day.\n• Clearer home-screen widget text.\n• Fixes and polish.",
+   "zh": "• 全新设计：每个日子都带上自己的表情和颜色，列表和日历里都看得到。\n• 编辑或删除日子后可以撤销。\n• 桌面小组件文字更清楚。\n• 若干修复与打磨。",
+   "zh-Hans": "• 全新设计：每个日子都带上自己的表情和颜色，列表和日历里都看得到。\n• 编辑或删除日子后可以撤销。\n• 桌面小组件文字更清楚。\n• 若干修复与打磨。"
   }
  },
  "com.noobclaw.echojot": {
@@ -79,33 +79,33 @@
   "locales": {
    "en-US": {
     "keywords": "speech,transcribe,transcription,memo,recorder,dictate,whisper,talk,typing,journal,lecture,audio",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign of the home, note and engine screens.\n• A new share card for a note (the text stays off unless you turn it on).\n• If iOS closes the app before a Whisper transcription finishes, the recording is offered back next time instead of being lost.\n• Fixes and polish.",
     "name": "EchoJot: Offline Dictation",
     "subtitle": "Private voice notes to text"
    },
    "en-GB": {
     "keywords": "speech,transcribe,transcription,memo,recorder,dictate,whisper,talk,typing,diary,lecture,audio",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign of the home, note and engine screens.\n• A new share card for a note (the text stays off unless you turn it on).\n• If iOS closes the app before a Whisper transcription finishes, the recording is offered back next time instead of being lost.\n• Fixes and polish.",
     "name": "EchoJot: Offline Dictation",
     "subtitle": "Private voice notes to text"
    },
    "en-AU": {
     "keywords": "speech,transcribe,transcription,memo,recorder,dictate,whisper,talk,typing,journal,uni,audio",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign of the home, note and engine screens.\n• A new share card for a note (the text stays off unless you turn it on).\n• If iOS closes the app before a Whisper transcription finishes, the recording is offered back next time instead of being lost.\n• Fixes and polish.",
     "name": "EchoJot: Offline Dictation",
     "subtitle": "Private voice notes to text"
    },
    "en-CA": {
     "keywords": "speech,transcribe,transcription,memo,recorder,dictate,whisper,talk,typing,journal,lecture,audio",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign of the home, note and engine screens.\n• A new share card for a note (the text stays off unless you turn it on).\n• If iOS closes the app before a Whisper transcription finishes, the recording is offered back next time instead of being lost.\n• Fixes and polish.",
     "name": "EchoJot: Offline Dictation",
     "subtitle": "Private voice notes to text"
    }
   },
   "whatsNewOther": {
-   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
-   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
-   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+   "en": "• A complete redesign of the home, note and engine screens.\n• A new share card for a note (the text stays off unless you turn it on).\n• If iOS closes the app before a Whisper transcription finishes, the recording is offered back next time instead of being lost.\n• Fixes and polish.",
+   "zh": "• 首页、笔记页和引擎设置页全新设计。\n• 新增笔记分享卡片（默认不带正文，需要时再打开）。\n• Whisper 转写途中应用被系统关掉时，下次打开会把录音找回来继续转写，不再丢失。\n• 若干修复与打磨。",
+   "zh-Hans": "• 首页、笔记页和引擎设置页全新设计。\n• 新增笔记分享卡片（默认不带正文，需要时再打开）。\n• Whisper 转写途中应用被系统关掉时，下次打开会把录音找回来继续转写，不再丢失。\n• 若干修复与打磨。"
   }
  },
  "com.noobclaw.fieldstamp": {
@@ -114,33 +114,33 @@
   "locales": {
    "en-US": {
     "keywords": "coordinates,survey,inspection,field,site,watermark,stamp,construction,evidence,compass,altitude,map",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A new high-contrast look built for working outdoors.\n• The stamp band gains a bearing ruler and stays legible on landscape photos.\n• Exports keep the time zone each photo was taken in; CSV opens cleanly in Excel.\n• GPS and compass pause while the app is in the background to save battery.",
     "name": "SiteStamp: GPS Geotag Camera",
     "subtitle": "Timestamp & location on photos"
    },
    "en-GB": {
     "keywords": "coordinates,survey,inspection,field,site,watermark,stamp,construction,evidence,compass,grid",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A new high-contrast look built for working outdoors.\n• The stamp band gains a bearing ruler and stays legible on landscape photos.\n• Exports keep the time zone each photo was taken in; CSV opens cleanly in Excel.\n• GPS and compass pause while the app is in the background to save battery.",
     "name": "SiteStamp: GPS Geotag Camera",
     "subtitle": "Timestamp & location on photos"
    },
    "en-AU": {
     "keywords": "coordinates,survey,inspection,field,site,watermark,stamp,construction,evidence,compass,farm",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A new high-contrast look built for working outdoors.\n• The stamp band gains a bearing ruler and stays legible on landscape photos.\n• Exports keep the time zone each photo was taken in; CSV opens cleanly in Excel.\n• GPS and compass pause while the app is in the background to save battery.",
     "name": "SiteStamp: GPS Geotag Camera",
     "subtitle": "Timestamp & location on photos"
    },
    "en-CA": {
     "keywords": "coordinates,survey,inspection,field,site,watermark,stamp,construction,evidence,compass,map",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A new high-contrast look built for working outdoors.\n• The stamp band gains a bearing ruler and stays legible on landscape photos.\n• Exports keep the time zone each photo was taken in; CSV opens cleanly in Excel.\n• GPS and compass pause while the app is in the background to save battery.",
     "name": "SiteStamp: GPS Geotag Camera",
     "subtitle": "Timestamp & location on photos"
    }
   },
   "whatsNewOther": {
-   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
-   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
-   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+   "en": "• A new high-contrast look built for working outdoors.\n• The stamp band gains a bearing ruler and stays legible on landscape photos.\n• Exports keep the time zone each photo was taken in; CSV opens cleanly in Excel.\n• GPS and compass pause while the app is in the background to save battery.",
+   "zh": "• 为户外现场设计的全新高对比界面。\n• 水印条新增方位刻度尺，横拍照片同样清晰。\n• 导出保留每张照片拍摄时的时区；CSV 在 Excel 中打开不再乱码。\n• 应用在后台时暂停 GPS 与指南针，更省电。",
+   "zh-Hans": "• 为户外现场设计的全新高对比界面。\n• 水印条新增方位刻度尺，横拍照片同样清晰。\n• 导出保留每张照片拍摄时的时区；CSV 在 Excel 中打开不再乱码。\n• 应用在后台时暂停 GPS 与指南针，更省电。"
   }
  },
  "com.noobclaw.goldenscout": {
@@ -149,15 +149,15 @@
   "locales": {
    "en-US": {
     "keywords": "sunset,sunrise,position,tracker,photography,photo,moon,phase,light,compass,twilight,landscape,magic",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign of Today, Plan, Spots and the sun & moon compass.\n• \"Current location\" now follows you when you travel.\n• The compass keeps the sun's bearing up to date while you wait for the light.\n• Saved spots are stored more safely, with Undo after deleting one.",
     "name": "GoldenScout: Golden Hour",
     "subtitle": "Blue hour & sun path planner",
-    "description": "Know your light before you shoot. GoldenScout is a fast, offline planner for photographers, filmmakers and anyone who chases good light. Pick a spot, pick a date, and see exactly when — and from which compass direction — the sun and moon will light your scene.\n\nEverything is computed on your device with deterministic astronomy math. There is no account, no ads, and no network permission at all — your locations never leave your phone.\n\nWHAT YOU GET\n• Golden hour & blue hour — precise morning and evening start and end times, the minutes photographers actually plan around.\n• Sunrise & sunset — to the minute, each with the sun's compass bearing so you know which way it breaks the horizon.\n• Sun & moon compass — a live rose plots the current sun and moon direction and altitude; hold your phone up and the rose aligns to where you're pointing.\n• Solar noon & peak sun altitude — judge harsh light and shadow length.\n• Moon phase & illumination — plus moonrise and moonset (Pro).\n• Any location — use your current GPS position or save your favorite shooting spots by name.\n• Any date (Pro) — move forward or back to plan a shoot days or months ahead.\n\nPRIVACY BY DESIGN\nThe sun and moon almanac is pure on-device calculation; GPS and the compass are local sensors. Nothing is uploaded, tracked, or shared. Times are shown in your device's time zone.\n\nFREE VS PRO\nFree: today's light for your current location.\nPro (one-time purchase): plan any date, save unlimited shooting spots, and full moon details. No subscription — buy it once, keep it.\n\nPlan the light. Catch the moment.",
-    "supportUrl": "https://256btc.com/support/"
+    "description": "Know your light before you shoot. GoldenScout is a fast, offline planner for photographers, filmmakers and anyone who chases good light. Pick a spot, pick a date, and see exactly when — and from which compass direction — the sun and moon will light your scene.\n\nEverything is computed on your device with deterministic astronomy math. There is no account, no ads, and the app makes no network connections — your locations never leave your phone.\n\nWHAT YOU GET\n• Golden hour & blue hour — morning and evening start and end times, the minutes photographers actually plan around.\n• Sunrise & sunset — to the minute, each with the sun's compass bearing so you know where it breaks the horizon.\n• Sun & moon compass — a live rose plots the current sun and moon direction and altitude; hold your phone level and the rose turns with it, showing where to face.\n• Solar noon & peak sun altitude — judge harsh light and shadow length.\n• Moon phase & illumination — plus moonrise and moonset (Pro).\n• Any location — use where you are now, or save your shooting spots by name.\n• Any date (Pro) — move forward or back to plan a shoot days or months ahead.\n\nWHY GOLDENSCOUT\nBig planners are powerful but heavy. GoldenScout is focused: open it, read your light, go shoot. No clutter, no subscription.\n\nPRIVACY BY DESIGN\nThe sun and moon almanac is pure on-device calculation; location and the compass are local sensors. Nothing is uploaded, tracked or shared. Times are shown in your device's time zone; for spots far away the zone is estimated from longitude (no daylight saving).\n\nFREE VS PRO\nFree: today's light for your current location, and one saved spot.\nPro (one-time purchase): plan any date, save unlimited spots, and full moon details. No subscription — buy it once, keep it.\n\nPlan the light. Catch the moment.",
+    "supportUrl": "https://256btc.com/privacy/goldenscout/"
    },
    "en-GB": {
     "keywords": "sunset,sunrise,position,tracker,photography,photo,moon,phase,light,compass,twilight,landscape,magic",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign of Today, Plan, Spots and the sun & moon compass.\n• \"Current location\" now follows you when you travel.\n• The compass keeps the sun's bearing up to date while you wait for the light.\n• Saved spots are stored more safely, with Undo after deleting one.",
     "name": "GoldenScout: Golden Hour",
     "subtitle": "Blue hour & sun path planner",
     "description": "Know your light before you shoot. GoldenScout is a fast, offline planner for photographers, filmmakers and anyone who chases good light. Pick a spot, pick a date, and see exactly when — and from which compass direction — the sun and moon will light your scene.\n\nEverything is computed on your device with deterministic astronomy math. There is no account, no ads, and no network permission at all — your locations never leave your phone.\n\nWHAT YOU GET\n• Golden hour & blue hour — precise morning and evening start and end times, the minutes photographers actually plan around.\n• Sunrise & sunset — to the minute, each with the sun's compass bearing so you know which way it breaks the horizon.\n• Sun & moon compass — a live rose plots the current sun and moon direction and altitude; hold your phone up and the rose aligns to where you're pointing.\n• Solar noon & peak sun altitude — judge harsh light and shadow length.\n• Moon phase & illumination — plus moonrise and moonset (Pro).\n• Any location — use your current GPS position or save your favorite shooting spots by name.\n• Any date (Pro) — move forward or back to plan a shoot days or months ahead.\n\nPRIVACY BY DESIGN\nThe sun and moon almanac is pure on-device calculation; GPS and the compass are local sensors. Nothing is uploaded, tracked, or shared. Times are shown in your device's time zone.\n\nFREE VS PRO\nFree: today's light for your current location.\nPro (one-time purchase): plan any date, save unlimited shooting spots, and full moon details. No subscription — buy it once, keep it.\n\nPlan the light. Catch the moment.",
@@ -165,7 +165,7 @@
    },
    "en-AU": {
     "keywords": "sunset,sunrise,position,tracker,photography,photo,moon,phase,light,compass,twilight,beach,magic",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign of Today, Plan, Spots and the sun & moon compass.\n• \"Current location\" now follows you when you travel.\n• The compass keeps the sun's bearing up to date while you wait for the light.\n• Saved spots are stored more safely, with Undo after deleting one.",
     "name": "GoldenScout: Golden Hour",
     "subtitle": "Blue hour & sun path planner",
     "description": "Know your light before you shoot. GoldenScout is a fast, offline planner for photographers, filmmakers and anyone who chases good light. Pick a spot, pick a date, and see exactly when — and from which compass direction — the sun and moon will light your scene.\n\nEverything is computed on your device with deterministic astronomy math. There is no account, no ads, and no network permission at all — your locations never leave your phone.\n\nWHAT YOU GET\n• Golden hour & blue hour — precise morning and evening start and end times, the minutes photographers actually plan around.\n• Sunrise & sunset — to the minute, each with the sun's compass bearing so you know which way it breaks the horizon.\n• Sun & moon compass — a live rose plots the current sun and moon direction and altitude; hold your phone up and the rose aligns to where you're pointing.\n• Solar noon & peak sun altitude — judge harsh light and shadow length.\n• Moon phase & illumination — plus moonrise and moonset (Pro).\n• Any location — use your current GPS position or save your favorite shooting spots by name.\n• Any date (Pro) — move forward or back to plan a shoot days or months ahead.\n\nPRIVACY BY DESIGN\nThe sun and moon almanac is pure on-device calculation; GPS and the compass are local sensors. Nothing is uploaded, tracked, or shared. Times are shown in your device's time zone.\n\nFREE VS PRO\nFree: today's light for your current location.\nPro (one-time purchase): plan any date, save unlimited shooting spots, and full moon details. No subscription — buy it once, keep it.\n\nPlan the light. Catch the moment.",
@@ -173,7 +173,7 @@
    },
    "en-CA": {
     "keywords": "sunset,sunrise,position,tracker,photography,photo,moon,phase,light,compass,twilight,landscape,magic",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign of Today, Plan, Spots and the sun & moon compass.\n• \"Current location\" now follows you when you travel.\n• The compass keeps the sun's bearing up to date while you wait for the light.\n• Saved spots are stored more safely, with Undo after deleting one.",
     "name": "GoldenScout: Golden Hour",
     "subtitle": "Blue hour & sun path planner",
     "description": "Know your light before you shoot. GoldenScout is a fast, offline planner for photographers, filmmakers and anyone who chases good light. Pick a spot, pick a date, and see exactly when — and from which compass direction — the sun and moon will light your scene.\n\nEverything is computed on your device with deterministic astronomy math. There is no account, no ads, and no network permission at all — your locations never leave your phone.\n\nWHAT YOU GET\n• Golden hour & blue hour — precise morning and evening start and end times, the minutes photographers actually plan around.\n• Sunrise & sunset — to the minute, each with the sun's compass bearing so you know which way it breaks the horizon.\n• Sun & moon compass — a live rose plots the current sun and moon direction and altitude; hold your phone up and the rose aligns to where you're pointing.\n• Solar noon & peak sun altitude — judge harsh light and shadow length.\n• Moon phase & illumination — plus moonrise and moonset (Pro).\n• Any location — use your current GPS position or save your favorite shooting spots by name.\n• Any date (Pro) — move forward or back to plan a shoot days or months ahead.\n\nPRIVACY BY DESIGN\nThe sun and moon almanac is pure on-device calculation; GPS and the compass are local sensors. Nothing is uploaded, tracked, or shared. Times are shown in your device's time zone.\n\nFREE VS PRO\nFree: today's light for your current location.\nPro (one-time purchase): plan any date, save unlimited shooting spots, and full moon details. No subscription — buy it once, keep it.\n\nPlan the light. Catch the moment.",
@@ -181,9 +181,9 @@
    }
   },
   "whatsNewOther": {
-   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
-   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
-   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+   "en": "• A complete redesign of Today, Plan, Spots and the sun & moon compass.\n• \"Current location\" now follows you when you travel.\n• The compass keeps the sun's bearing up to date while you wait for the light.\n• Saved spots are stored more safely, with Undo after deleting one.",
+   "zh": "• 「今日」「计划」「机位」与日月罗盘全新设计。\n• 「当前位置」会随你出行自动更新。\n• 等光时罗盘上的太阳方位持续刷新。\n• 已存机位保存更稳妥，删除后可撤销。",
+   "zh-Hans": "• 「今日」「计划」「机位」与日月罗盘全新设计。\n• 「当前位置」会随你出行自动更新。\n• 等光时罗盘上的太阳方位持续刷新。\n• 已存机位保存更稳妥，删除后可撤销。"
   }
  },
  "com.noobclaw.orbit": {
@@ -192,33 +192,33 @@
   "locales": {
    "en-US": {
     "keywords": "tracker,space,station,tiangong,hubble,stargazing,visible,overhead,predict,offline,night,sky,flyby",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign of the pass list, pass detail and sky-alignment screens.\n• Fresh orbital data for every naked-eye-visible satellite.\n• Clearer messages when importing element sets, including deep-space objects.\n• Fixes and polish.",
     "name": "Orbit: Satellite Pass Alerts",
     "subtitle": "ISS & Starlink flyover times"
    },
    "en-GB": {
     "keywords": "tracker,space,station,tiangong,hubble,stargazing,visible,overhead,predict,offline,night,sky",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign of the pass list, pass detail and sky-alignment screens.\n• Fresh orbital data for every naked-eye-visible satellite.\n• Clearer messages when importing element sets, including deep-space objects.\n• Fixes and polish.",
     "name": "Orbit: Satellite Pass Alerts",
     "subtitle": "ISS & Starlink flyover times"
    },
    "en-AU": {
     "keywords": "tracker,space,station,tiangong,hubble,stargazing,visible,overhead,predict,offline,night,sky",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign of the pass list, pass detail and sky-alignment screens.\n• Fresh orbital data for every naked-eye-visible satellite.\n• Clearer messages when importing element sets, including deep-space objects.\n• Fixes and polish.",
     "name": "Orbit: Satellite Pass Alerts",
     "subtitle": "ISS & Starlink flyover times"
    },
    "en-CA": {
     "keywords": "tracker,space,station,tiangong,hubble,stargazing,visible,overhead,predict,offline,night,sky",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign of the pass list, pass detail and sky-alignment screens.\n• Fresh orbital data for every naked-eye-visible satellite.\n• Clearer messages when importing element sets, including deep-space objects.\n• Fixes and polish.",
     "name": "Orbit: Satellite Pass Alerts",
     "subtitle": "ISS & Starlink flyover times"
    }
   },
   "whatsNewOther": {
-   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
-   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
-   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+   "en": "• A complete redesign of the pass list, pass detail and sky-alignment screens.\n• Fresh orbital data for every naked-eye-visible satellite.\n• Clearer messages when importing element sets, including deep-space objects.\n• Fixes and polish.",
+   "zh": "• 过境列表、过境详情和对天校准页全新设计。\n• 更新全部肉眼可见卫星的轨道数据。\n• 导入轨道根数时的提示更清楚（包括高轨目标）。\n• 若干修复与打磨。",
+   "zh-Hans": "• 过境列表、过境详情和对天校准页全新设计。\n• 更新全部肉眼可见卫星的轨道数据。\n• 导入轨道根数时的提示更清楚（包括高轨目标）。\n• 若干修复与打磨。"
   }
  },
  "com.noobclaw.astropile": {
@@ -227,33 +227,40 @@
   "locales": {
    "en-US": {
     "keywords": "astrophotography,night,sky,image,stacking,align,noise,reduction,median,deep,space,telescope,exposure",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: frames, calibration, the live run, the result and the per-frame report.\n• Home shows your latest stack and its residual strip.\n• Shoot a burst in the app (2 to 32 frames), with focus and exposure locked.\n• Clearer reasons when a frame is dropped or a stack cannot finish.",
     "name": "AstroPile: Astro Photo Stacker",
     "subtitle": "Stack Milky Way & star trails"
    },
    "en-GB": {
     "keywords": "astrophotography,night,sky,image,stacking,align,noise,reduction,median,deep,space,telescope",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: frames, calibration, the live run, the result and the per-frame report.\n• Home shows your latest stack and its residual strip.\n• Shoot a burst in the app (2 to 32 frames), with focus and exposure locked.\n• Clearer reasons when a frame is dropped or a stack cannot finish.",
     "name": "AstroPile: Astro Photo Stacker",
     "subtitle": "Stack Milky Way & star trails"
    },
    "en-AU": {
     "keywords": "astrophotography,night,sky,image,stacking,align,noise,reduction,median,deep,space,outback",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: frames, calibration, the live run, the result and the per-frame report.\n• Home shows your latest stack and its residual strip.\n• Shoot a burst in the app (2 to 32 frames), with focus and exposure locked.\n• Clearer reasons when a frame is dropped or a stack cannot finish.",
     "name": "AstroPile: Astro Photo Stacker",
     "subtitle": "Stack Milky Way & star trails"
    },
    "en-CA": {
     "keywords": "astrophotography,night,sky,image,stacking,align,noise,reduction,median,deep,space,aurora",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: frames, calibration, the live run, the result and the per-frame report.\n• Home shows your latest stack and its residual strip.\n• Shoot a burst in the app (2 to 32 frames), with focus and exposure locked.\n• Clearer reasons when a frame is dropped or a stack cannot finish.",
     "name": "AstroPile: Astro Photo Stacker",
     "subtitle": "Stack Milky Way & star trails"
+   },
+   "zh-Hans": {
+    "name": "AstroPile 星空叠加 - 天文摄影堆栈",
+    "subtitle": "星空连拍对齐叠加，全程离线",
+    "keywords": "星野,银河,星空相机,长曝光,降噪,星轨,深空,对齐,连拍,离线,星空照片,夜景",
+    "description": "用手机拍星空,单张总是噪点满屏。把同一场景连拍的十几张叠在一起,噪点会被平均掉,暗处的细节留下来 —— 这就是天文摄影里的「叠加」。\n\nAstroPile 把这件事装进你的手机,而且全程离线:没有网络权限,照片一张都不上传。\n\n它和别的叠加工具最大的不同,是它会说话。\n大多数叠加工具只给你一个结果:糊了就是糊了,你不知道是哪一张拖了后腿。AstroPile 给每一帧一份成绩单:\n\n• 检出了多少颗星\n• 有多少颗和参考帧对上了\n• 对齐残差是多少像素\n• 0–100 的质量分\n\n对不上的帧会写明原因 —— 星点太少 / 画面过亮 / 找不到相符的星阵 / 误差过大 / 画幅不一致 —— 并给出一句能照做的建议。你可以把它勾掉,重新叠一次。\n\n怎么用\n1. 选 2 张以上同一场景的连拍照片 —— 或者直接在 app 里连拍一组\n2. 挑一张作参考帧(默认第一张)\n3. 开始叠加,过程随时可以停止\n4. 拖动黑点 / 亮度 / 饱和度三个滑杆,预览实时变化\n5. 保存到相册或分享,导出的是全分辨率\n\napp 内连拍\n不用切到相机再切回来。按下之后对焦与曝光会锁住,整组照片用同一套参数拍完 —— 叠加最怕的就是相机拍到一半自己重新测光。张数 2 / 4 / 6 / 16 / 32,以你的叠加上限为准(免费版 6 张)。拍下的原片默认存进相册,可关。(注:它不能设置长曝光,快门由系统决定。)\n\n星轨模式\n把固定机位的连拍取每个像素最亮的一次,并且不做星点对齐 —— 地景不动,星星拉成弧线。张数越多,弧越长。\n\n它怎么对齐\n不是靠找角点 —— 星点彼此长得一模一样,角点法在星空上不成立。AstroPile 用的是「星阵匹配」:把每颗星和邻居组成的三角形形状拿去比对,再用 RANSAC 剔掉错配,最后解出平移、旋转和缩放。这正是天文界处理无 WCS 星图的通行做法。\n\n贴心之处\n• 导入时读 EXIF,曝光设置和多数帧不一样的照片会被标出来\n• 画幅不一致的照片直接标红,不会悄悄毁掉整叠\n• 内存按横条流式处理,几十张全分辨率也不会撑爆\n• 叠加过程的临时文件跑完就删,下次启动再兜底清一次(连拍的原片如果你开着「存进相册」则会保留在相册里)\n\n免费版\n一次最多叠 6 张,平均叠加,星轨模式,app 内连拍,全分辨率导出,逐帧对齐报告完整可用。没有广告,没有水印,没有账号。\n\nAstroPile Pro(一次性买断,不是订阅)\n• 一次最多叠 32 张\n• 中值叠加:自动去掉只出现在少数帧里的东西 —— 飞机、卫星拖线、热噪点\n• κ-σ 剪切叠加:按每个像素自己的均值与标准差剔除异常值再平均,既去掉飞机卫星,又比中值多留住降噪(八张以上效果最好)\n• 暗场 / 平场校准:暗场扣掉传感器的热噪与坏点,平场抹平暗角和镜头上的灰尘印\n• 记住你的叠加方式与工作分辨率\n\n权限\n相机:只用于 app 内连拍,不录音。相册:选择要叠的照片、以及你主动保存成片时。全程不联网。\n\n隐私\n本应用不联网,不含统计与广告 SDK。照片只在本机读取与处理,成片只有在你主动保存或分享时才离开应用。",
+    "whatsNew": "• 全新设计：选片、校准、叠加过程、结果和逐帧报告。\n• 首页显示最近一次叠加和它的逐帧残差。\n• app 内连拍（2 到 32 张），对焦与曝光锁定。\n• 丢弃某一帧或叠加无法完成时，原因说得更清楚。"
    }
   },
   "whatsNewOther": {
-   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
-   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
-   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+   "en": "• A complete redesign: frames, calibration, the live run, the result and the per-frame report.\n• Home shows your latest stack and its residual strip.\n• Shoot a burst in the app (2 to 32 frames), with focus and exposure locked.\n• Clearer reasons when a frame is dropped or a stack cannot finish.",
+   "zh": "• 全新设计：选片、校准、叠加过程、结果和逐帧报告。\n• 首页显示最近一次叠加和它的逐帧残差。\n• app 内连拍（2 到 32 张），对焦与曝光锁定。\n• 丢弃某一帧或叠加无法完成时，原因说得更清楚。",
+   "zh-Hans": "• 全新设计：选片、校准、叠加过程、结果和逐帧报告。\n• 首页显示最近一次叠加和它的逐帧残差。\n• app 内连拍（2 到 32 张），对焦与曝光锁定。\n• 丢弃某一帧或叠加无法完成时，原因说得更清楚。"
   }
  },
  "com.noobclaw.autosnore": {
@@ -262,33 +269,33 @@
   "locales": {
    "en-US": {
     "keywords": "recorder,detector,monitor,log,night,audio,sounds,talking,offline,private,partner,noise,bedroom",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A new, calmer look for the night screen, the morning report and trends.\n• The morning report gains a shareable card (date and loudest time hidden by default).\n• Weekly averages are weighted by hours listened, so a short test no longer skews them.\n• Fixes and polish.",
     "name": "AutoSnore: Snore Recorder",
     "subtitle": "Sleep talk & snoring tracker"
    },
    "en-GB": {
     "keywords": "recorder,detector,monitor,log,night,audio,sounds,talking,offline,private,partner,noise,bedroom",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A new, calmer look for the night screen, the morning report and trends.\n• The morning report gains a shareable card (date and loudest time hidden by default).\n• Weekly averages are weighted by hours listened, so a short test no longer skews them.\n• Fixes and polish.",
     "name": "AutoSnore: Snore Recorder",
     "subtitle": "Sleep talk & snoring tracker"
    },
    "en-AU": {
     "keywords": "recorder,detector,monitor,log,night,audio,sounds,talking,offline,private,partner,noise,bedroom",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A new, calmer look for the night screen, the morning report and trends.\n• The morning report gains a shareable card (date and loudest time hidden by default).\n• Weekly averages are weighted by hours listened, so a short test no longer skews them.\n• Fixes and polish.",
     "name": "AutoSnore: Snore Recorder",
     "subtitle": "Sleep talk & snoring tracker"
    },
    "en-CA": {
     "keywords": "recorder,detector,monitor,log,night,audio,sounds,talking,offline,private,partner,noise,bedroom",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A new, calmer look for the night screen, the morning report and trends.\n• The morning report gains a shareable card (date and loudest time hidden by default).\n• Weekly averages are weighted by hours listened, so a short test no longer skews them.\n• Fixes and polish.",
     "name": "AutoSnore: Snore Recorder",
     "subtitle": "Sleep talk & snoring tracker"
    }
   },
   "whatsNewOther": {
-   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
-   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
-   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+   "en": "• A new, calmer look for the night screen, the morning report and trends.\n• The morning report gains a shareable card (date and loudest time hidden by default).\n• Weekly averages are weighted by hours listened, so a short test no longer skews them.\n• Fixes and polish.",
+   "zh": "• 夜间记录、晨间报告和趋势页全新设计，更安静。\n• 晨间报告新增分享卡片（默认隐藏日期和最响时刻）。\n• 每周平均按实际收音时长加权，短时间测试不再拉偏结果。\n• 若干修复与打磨。",
+   "zh-Hans": "• 夜间记录、晨间报告和趋势页全新设计，更安静。\n• 晨间报告新增分享卡片（默认隐藏日期和最响时刻）。\n• 每周平均按实际收音时长加权，短时间测试不再拉偏结果。\n• 若干修复与打磨。"
   }
  },
  "com.noobclaw.photolift": {
@@ -297,33 +304,39 @@
   "locales": {
    "en-US": {
     "keywords": "enhancer,unblur,sharpen,denoise,quality,clear,resolution,pixelated,scan,vintage,picture,4k,hd,fix",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: before/after split with a 100% loupe, a live tile view while restoring, and a cleaner result page.\n• Retry right away if a restoration fails.\n• Lower memory use when comparing and zooming large results.\n• Fixes and polish.",
     "name": "PixelLift: AI Photo Upscaler",
     "subtitle": "Restore old & blurry photos"
    },
    "en-GB": {
     "keywords": "enhancer,unblur,sharpen,denoise,quality,clear,resolution,pixelated,scan,vintage,picture,4k,hd",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: before/after split with a 100% loupe, a live tile view while restoring, and a cleaner result page.\n• Retry right away if a restoration fails.\n• Lower memory use when comparing and zooming large results.\n• Fixes and polish.",
     "name": "PixelLift: AI Photo Upscaler",
     "subtitle": "Restore old & blurry photos"
    },
    "en-AU": {
     "keywords": "enhancer,unblur,sharpen,denoise,quality,clear,resolution,pixelated,scan,vintage,picture,4k,hd",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: before/after split with a 100% loupe, a live tile view while restoring, and a cleaner result page.\n• Retry right away if a restoration fails.\n• Lower memory use when comparing and zooming large results.\n• Fixes and polish.",
     "name": "PixelLift: AI Photo Upscaler",
     "subtitle": "Restore old & blurry photos"
    },
    "en-CA": {
     "keywords": "enhancer,unblur,sharpen,denoise,quality,clear,resolution,pixelated,scan,vintage,picture,4k,hd",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: before/after split with a 100% loupe, a live tile view while restoring, and a cleaner result page.\n• Retry right away if a restoration fails.\n• Lower memory use when comparing and zooming large results.\n• Fixes and polish.",
     "name": "PixelLift: AI Photo Upscaler",
     "subtitle": "Restore old & blurry photos"
    }
   },
   "whatsNewOther": {
-   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
-   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
-   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+   "en": "• A complete redesign: before/after split with a 100% loupe, a live tile view while restoring, and a cleaner result page.\n• Retry right away if a restoration fails.\n• Lower memory use when comparing and zooming large results.\n• Fixes and polish.",
+   "zh": "• 全新设计：前后对比带 100% 放大镜，修复时实时显示分块进度，结果页更清爽。\n• 修复失败时可以直接重试。\n• 对比和放大大尺寸结果时更省内存。\n• 若干修复与打磨。",
+   "zh-Hans": "• 全新设计：前后对比带 100% 放大镜，修复时实时显示分块进度，结果页更清爽。\n• 修复失败时可以直接重试。\n• 对比和放大大尺寸结果时更省内存。\n• 若干修复与打磨。",
+   "zh-Hant": "• 全新設計：前後對比附 100% 放大鏡，修復時即時顯示分塊進度，結果頁更清爽。\n• 修復失敗時可以直接重試。\n• 對比和放大大尺寸結果時更省記憶體。\n• 若干修正與打磨。",
+   "ja": "• 全面リニューアル：100% ルーペ付きのビフォー・アフター比較、復元中のタイル進捗表示、すっきりした結果画面。\n• 復元に失敗したら、その場で再試行できます。\n• 大きな結果を比較・拡大するときのメモリ使用量を削減。\n• その他の修正と改善。",
+   "es": "• Rediseño completo: comparación antes/después con lupa al 100 %, progreso por bloques durante la restauración y una pantalla de resultado más limpia.\n• Si una restauración falla, puedes reintentar al momento.\n• Menos memoria al comparar y ampliar resultados grandes.\n• Correcciones y mejoras.",
+   "pt": "• Novo design completo: comparação antes/depois com lupa a 100%, progresso por blocos durante a restauração e uma tela de resultado mais limpa.\n• Se uma restauração falhar, tente de novo na hora.\n• Menos memória ao comparar e ampliar resultados grandes.\n• Correções e melhorias.",
+   "de": "• Komplett neu gestaltet: Vorher/Nachher-Vergleich mit 100-%-Lupe, Kachelfortschritt beim Restaurieren und eine aufgeräumte Ergebnisseite.\n• Schlägt eine Restaurierung fehl, kannst du sie sofort erneut starten.\n• Weniger Speicherbedarf beim Vergleichen und Zoomen großer Ergebnisse.\n• Fehlerbehebungen und Feinschliff.",
+   "fr": "• Refonte complète : comparaison avant/après avec loupe à 100 %, progression par tuiles pendant la restauration et une page de résultat plus claire.\n• En cas d'échec, vous pouvez réessayer tout de suite.\n• Moins de mémoire pour comparer et zoomer sur les grands résultats.\n• Corrections et améliorations."
   }
  },
  "com.noobclaw.picbox": {
@@ -332,33 +345,40 @@
   "locales": {
    "en-US": {
     "keywords": "resize,converter,webp,png,metadata,strip,gps,batch,crop,watermark,photo,shrink,size,reduce,jpeg",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: pick photos first, then choose the tool.\n• Results show what changed, with a before/after compare and a shareable summary card.\n• The photo picker is capped so large selections no longer wait on images that will not be processed.\n• Fixes and polish.",
     "name": "PicWorks: Image Compressor",
     "subtitle": "HEIC to JPG, Remove EXIF data"
    },
    "en-GB": {
     "keywords": "resize,converter,webp,png,metadata,strip,gps,batch,crop,watermark,photo,shrink,size,reduce",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: pick photos first, then choose the tool.\n• Results show what changed, with a before/after compare and a shareable summary card.\n• The photo picker is capped so large selections no longer wait on images that will not be processed.\n• Fixes and polish.",
     "name": "PicWorks: Image Compressor",
     "subtitle": "HEIC to JPG, Remove EXIF data"
    },
    "en-AU": {
     "keywords": "resize,converter,webp,png,metadata,strip,gps,batch,crop,watermark,photo,shrink,size,reduce",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: pick photos first, then choose the tool.\n• Results show what changed, with a before/after compare and a shareable summary card.\n• The photo picker is capped so large selections no longer wait on images that will not be processed.\n• Fixes and polish.",
     "name": "PicWorks: Image Compressor",
     "subtitle": "HEIC to JPG, Remove EXIF data"
    },
    "en-CA": {
     "keywords": "resize,converter,webp,png,metadata,strip,gps,batch,crop,watermark,photo,shrink,size,reduce",
-    "whatsNew": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
+    "whatsNew": "• A complete redesign: pick photos first, then choose the tool.\n• Results show what changed, with a before/after compare and a shareable summary card.\n• The photo picker is capped so large selections no longer wait on images that will not be processed.\n• Fixes and polish.",
     "name": "PicWorks: Image Compressor",
     "subtitle": "HEIC to JPG, Remove EXIF data"
+   },
+   "zh-Hans": {
+    "name": "图片万能箱 - 压缩 转格式 去EXIF 加水印",
+    "subtitle": "压缩缩放转格式，去EXIF加水印",
+    "keywords": "图片压缩,照片压缩,图片格式转换,heic转jpg,webp,去元数据,exif,删除位置信息,批量加水印,图片裁剪,缩放,图片工具箱,离线",
+    "description": "图片万能箱(PicWorks)把最常用的六件图片小工具装进一个纯离线的 app:压缩、缩放、格式转换、裁剪旋转、去除元数据、加水印。每个工具都支持批量,处理全部在你的手机上完成——不联网,没有账号,没有广告。\n\n■ 六个工具\n• 压缩:按画质,或直接指定「每张不超过 500 KB / 2 MB」,先降画质再缩尺寸,结果一目了然\n• 缩放:按像素、百分比或最长边,默认不把小图拉大;可选保持比例或拉伸\n• 格式转换:JPEG、PNG、WebP 互转,读取 HEIC;透明图转 JPEG 自动填白\n• 裁剪与旋转:自由 / 1:1 / 4:3 / 16:9 / 9:16 等 13 种比例,90° 旋转与翻转;手机竖拍照先摆正再裁\n• 去元数据:先列出每张图里藏的机型、时间、软件、GPS 坐标,再清除(元数据按字节摘除,这一步本身不再压缩画面;HEIC 会先转成 JPEG),发图前保护隐私\n• 水印:文字水印,九宫格定位或整图斜向平铺,大小、透明度、颜色、投影可调,所见即所得\n\n■ 为什么选它\n• 六合一:不用为压缩、去 EXIF、加水印各装一个 app、各交一份订阅\n• 真离线:app 不联网,你的照片永远不出这台手机\n• 批量:一次选多张,一个进度条跑完,逐张显示前后体积与尺寸,拖动分割线对比画质\n• 一次买断:免费版六个工具全功能,每次最多 3 张;Pro 一次付费解锁不限张数、转成 WebP、水印预设,并让常用工具记住上次设置\n• 中文优先,支持深色模式\n\n■ 适合谁\n需要把照片压到论坛 / 邮件 / 表单上限的人、发图前想抹掉定位的人、给作品批量加署名水印的创作者、经常在 HEIC / PNG / WebP 之间转格式的人。\n\n免费版:六个工具全部可用,每次最多处理 3 张。Pro(一次买断):不限张数、转成 WebP、保存水印预设、压缩 / 缩放 / 转换 / 裁剪 / 水印记住上次设置。",
+    "whatsNew": "• 全新设计：先选照片，再选工具。\n• 结果页逐张显示变化，可前后对比，还能分享一张汇总卡片。\n• 选图数量设上限，大批选择不再等待用不上的图片。\n• 若干修复与打磨。"
    }
   },
   "whatsNewOther": {
-   "en": "• New \"Rate this app\" row in Settings.\n• After you've used the app a few times, iOS may ask once for a rating — never more than every 90 days, never on first launch.\n• Store page refreshed.",
-   "zh": "• 设置页新增「给我们评分」。\n• 用过几次之后，系统可能会请你评分一次；90 天内不会再问，首次打开不会弹。\n• 商店页更新。",
-   "zh-Hant": "• 設定頁新增「給我們評分」。\n• 用過幾次之後，系統可能會請你評分一次；90 天內不會再問，首次開啟不會彈出。\n• 商店頁更新。"
+   "en": "• A complete redesign: pick photos first, then choose the tool.\n• Results show what changed, with a before/after compare and a shareable summary card.\n• The photo picker is capped so large selections no longer wait on images that will not be processed.\n• Fixes and polish.",
+   "zh": "• 全新设计：先选照片，再选工具。\n• 结果页逐张显示变化，可前后对比，还能分享一张汇总卡片。\n• 选图数量设上限，大批选择不再等待用不上的图片。\n• 若干修复与打磨。",
+   "zh-Hans": "• 全新设计：先选照片，再选工具。\n• 结果页逐张显示变化，可前后对比，还能分享一张汇总卡片。\n• 选图数量设上限，大批选择不再等待用不上的图片。\n• 若干修复与打磨。"
   }
  }
 }
