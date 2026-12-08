@@ -158,9 +158,10 @@ struct ProfileView: View {
                 Chips(options: [false, true], selection: $model.profileJob.isInternal,
                       label: { Text($0 ? "Bore (ID)" : "Outer (OD)") }, id: "mode")
                 HStack(alignment: .bottom, spacing: Theme.s2) {
-                    Toggle(isOn: Binding(get: { model.profileJob.cut.compensation == .manual }, set: { on in
+                    Toggle(isOn: Binding(get: { model.profileJob.cut.compensation != .none }, set: { on in
                         if on && !model.requirePro(.noseComp) { return }
-                        model.profileJob.cut.compensation = on ? .manual : .none
+                        if on { if model.profileJob.cut.compensation == .none { model.profileJob.cut.compensation = .manual } }
+                        else { model.profileJob.cut.compensation = .none }
                     })) {
                         HStack(spacing: 6) {
                             Text("Nose radius compensation").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
@@ -170,13 +171,15 @@ struct ProfileView: View {
                     .accessibilityIdentifier("comp-toggle")
                 }
                 if model.profileJob.cut.compensation != .none {
-                    HStack(spacing: Theme.s2) {
+                    HStack(alignment: .bottom, spacing: Theme.s2) {
                         ReqField(title: "Nose R", value: $model.profileJob.cut.noseRadius, allowNegative: false, id: "nose-r")
+                            .frame(maxWidth: 140)
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Method").font(Theme.label).foregroundStyle(Theme.sub)
                             Chips(options: [Compensation.manual, .g4x], selection: $model.profileJob.cut.compensation,
                                   label: { $0 == .manual ? Text("Tip coordinates") : Text(verbatim: "G41/G42") }, id: "comp-method")
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
             }
@@ -483,20 +486,24 @@ struct ResultTable: View {
                     ForEach(Array(tn.enumerated()), id: \.offset) { i, n in
                         HStack {
                             Text(verbatim: "P\(i + 1)").font(.caption.weight(.bold)).foregroundStyle(Theme.sub).frame(width: 34, alignment: .leading)
-                            Text(verbatim: "X\(model.num(n.x * 2))").frame(maxWidth: .infinity, alignment: .leading)
-                            Text(verbatim: "Z\(model.num(n.z))").frame(maxWidth: .infinity, alignment: .leading)
-                            if i > 0, tipSegments[i - 1].kind == .arc {
-                                Text(verbatim: "\(tipSegments[i - 1].cw ? "G02" : "G03") R\(model.num(tipSegments[i - 1].r))")
-                                    .foregroundStyle(Theme.sub)
-                            }
+                            Text(verbatim: model.num(n.x * 2)).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(verbatim: model.num(n.z)).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(verbatim: i == 0 ? "—" : pathWord(tipSegments[i - 1]))
+                                .foregroundStyle(Theme.sub).frame(maxWidth: .infinity, alignment: .leading)
                         }
+                        .lineLimit(1).minimumScaleFactor(0.75)
                         .font(.system(.callout, design: .monospaced))
                         .accessibilityIdentifier("tip-\(i + 1)")
                     }
                 }
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("results")
+    }
+
+    private func pathWord(_ s: Seg) -> String {
+        s.kind == .line ? "G01" : "\(s.cw ? "G02" : "G03") R\(model.num(s.r))"
     }
 
     private var header: some View {
@@ -514,16 +521,10 @@ struct ResultTable: View {
             Text(verbatim: "\(i + 1)").font(.caption.weight(.heavy)).foregroundStyle(Theme.accent).frame(width: 34, alignment: .leading)
             Text(verbatim: model.num(n.x * 2)).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("node-\(i + 1)-x")
             Text(verbatim: model.num(n.z)).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("node-\(i + 1)-z")
-            Group {
-                if i > 0 {
-                    let s = segments[i - 1]
-                    Text(verbatim: s.kind == .line ? "G01" : "\(s.cw ? "G02" : "G03") R\(model.num(s.r))")
-                } else {
-                    Text(verbatim: "—")
-                }
-            }
-            .foregroundStyle(Theme.sub).frame(maxWidth: .infinity, alignment: .leading)
+            Text(verbatim: i == 0 ? "—" : pathWord(segments[i - 1]))
+                .foregroundStyle(Theme.sub).frame(maxWidth: .infinity, alignment: .leading)
         }
+        .lineLimit(1).minimumScaleFactor(0.75)
         .font(.system(.callout, design: .monospaced))
         .foregroundStyle(Theme.ink)
     }

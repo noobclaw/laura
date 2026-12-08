@@ -23,7 +23,7 @@ ja: *旋盤, ノーズR, 接点*; de: *Drehen, Schneidenradius, SRK*; fr: *tourn
 4. Thread with 6g limits — 「螺纹带公差」
 5. Infeed table / G76 — 「分层进刀，G92/G76」
 6. Tools grid — 「锥度、切槽、椭圆…11 个工具」
-7. Paywall — 「¥28 一次买断，不要会员」
+(The paywall is not used as a screenshot: on the CI simulator StoreKit has no products, so it shows no price. The one-time price goes in the promotional text instead.)
 Captions via `scripts/store_shots.py` (zh-Hans, en, zh-Hant, ja, de; others fall back to en).
 
 ## Price

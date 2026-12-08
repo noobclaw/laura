@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The part, drawn to scale like a sketch on the control's screen: upper half solid, lower half ghosted,
+/// The part, drawn to scale like a sketch on the control's screen: upper half,
 /// numbered tangent points, the tool-tip path and the roughing passes.
 struct ProfileDrawing: View {
     var segments: [Seg]
@@ -15,7 +15,7 @@ struct ProfileDrawing: View {
             ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.plate))
             drawGrid(ctx, size)
             guard !segments.isEmpty else { return }
-            let map = Mapper(segments: segments + tipPath, stockR: stockX / 2, size: size)
+            let map = Mapper(segments: segments + tipPath, stockR: stockX / 2, size: size, cropAxis: isInternal)
 
             // Stock outline
             var stock = Path()
@@ -31,18 +31,13 @@ struct ProfileDrawing: View {
                 solid.addLine(to: map.pt(Vec(last.z, top)))
                 solid.addLine(to: map.pt(Vec(first.z, top)))
             } else {
-                solid.addLine(to: map.pt(Vec(last.z, 0)))
-                solid.addLine(to: map.pt(Vec(first.z, 0)))
+                solid.addLine(to: map.pt(Vec(last.z, map.xLo)))
+                solid.addLine(to: map.pt(Vec(first.z, map.xLo)))
             }
             solid.closeSubpath()
             ctx.fill(solid, with: .color(Theme.tealOnPlate.opacity(0.16)))
 
-            // Ghost of the lower half
-            var ghost = contour(map, mirror: true)
-            ghost.addLine(to: map.pt(Vec(last.z, 0)))
-            ctx.stroke(ghost, with: .color(Theme.chalkDim.opacity(0.55)), lineWidth: 1)
-
-            // Centre line
+            // Centre line (bores are drawn cropped around the wall, so the axis may be off the plate)
             var axis = Path()
             axis.move(to: map.pt(Vec(map.zMax + 2, 0)))
             axis.addLine(to: map.pt(Vec(map.zMin - 2, 0)))
@@ -99,23 +94,28 @@ struct ProfileDrawing: View {
         ctx.stroke(g, with: .color(Theme.plateGrid), lineWidth: 0.5)
     }
 
-    /// Fits the part into the canvas: Z to the right, X up, axis at 62 % of the height (upper half emphasised).
+    /// Fits the part into the canvas: Z to the right, X up, axis near the bottom (upper half only, as on the control).
     struct Mapper {
-        let zMin: Double, zMax: Double, xMax: Double
+        let zMin: Double, zMax: Double, xMax: Double, xLo: Double
         let scale: Double, ox: Double, oy: Double
 
-        init(segments: [Seg], stockR: Double, size: CGSize) {
+        /// `cropAxis`: for bores, show the band from a little inside the smallest radius to the stock instead of the
+        /// whole radius down to the axis, so the wall and its grooves fill the plate.
+        init(segments: [Seg], stockR: Double, size: CGSize, cropAxis: Bool = false) {
             let pts = segments.flatMap { $0.samples(16) }
             zMin = (pts.map(\.z).min() ?? -10) - 1
             zMax = (pts.map(\.z).max() ?? 0) + 1
             xMax = max(pts.map(\.x).max() ?? 1, stockR) + 1
+            let lowest = min(pts.map(\.x).min() ?? 0, stockR)
+            let band = max(xMax - lowest, 1)
+            xLo = cropAxis ? max(0, lowest - band * 0.6) : 0
             let pad: Double = 18
             let w = Double(size.width) - 2 * pad, h = Double(size.height) - 2 * pad
-            let upper = h * 0.70
-            scale = min(w / max(zMax - zMin, 1), upper / max(xMax, 1))
+            let upper = h * 0.86
+            scale = min(w / max(zMax - zMin, 1), upper / max(xMax - xLo, 1))
             let used = (zMax - zMin) * scale
             ox = pad + (w - used) / 2 - zMin * scale
-            oy = pad + upper
+            oy = pad + upper + xLo * scale
         }
 
         func pt(_ v: Vec) -> CGPoint { CGPoint(x: ox + v.z * scale, y: oy - v.x * scale) }
