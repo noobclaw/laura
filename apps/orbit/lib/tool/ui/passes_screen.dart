@@ -102,8 +102,9 @@ class _PassesScreenState extends State<PassesScreen> with WidgetsBindingObserver
 
   void _push(Widget w) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
   void _openPass(SatPass p) {
-    // Core action for the store-rating prompt: a pass looked up.
-    unawaited(ReviewPrompt.noteCoreAction());
+    // Core action for the store-rating prompt: a pass looked up, counted at
+    // most once a day so browsing several passes in one go is one use.
+    noteCoreActionOncePerDay();
     _push(PassScreen(pass: p, store: store, sensors: widget.sensors));
   }
 

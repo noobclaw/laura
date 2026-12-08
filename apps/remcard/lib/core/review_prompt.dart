@@ -50,6 +50,9 @@ class ReviewPrompt {
         'lastAskMs': due ? now.millisecondsSinceEpoch : lastAskMs,
         'v': 1,
       });
+      // Land the counter before returning so back-to-back calls read the
+      // updated count rather than racing the queued write.
+      await _store.flush();
 
       if (!due) return;
       final request = requestOverride;

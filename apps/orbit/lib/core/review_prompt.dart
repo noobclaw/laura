@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:in_app_review/in_app_review.dart';
 
@@ -68,4 +70,16 @@ class ReviewPrompt {
       debugPrint('review prompt skipped: $e');
     }
   }
+}
+
+/// [ReviewPrompt.noteCoreAction], but at most once per calendar day per launch:
+/// for apps whose core action is "looked something up", several lookups in
+/// one sitting are one use, not three.
+DateTime? _lastNotedDay;
+void noteCoreActionOncePerDay() {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  if (_lastNotedDay == today) return;
+  _lastNotedDay = today;
+  unawaited(ReviewPrompt.noteCoreAction());
 }

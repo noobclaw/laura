@@ -1,4 +1,3 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 
@@ -43,7 +42,9 @@ class _PlanScreenState extends State<PlanScreen> {
       if (!store.pro || !mounted) return;
     }
     setState(() => _date = d);
-    unawaited(ReviewPrompt.noteCoreAction());
+    // Counted at most once a day: flicking through dates in one sitting is
+    // not three separate times the app helped.
+    noteCoreActionOncePerDay();
   }
 
   Future<void> _calendar() async {
