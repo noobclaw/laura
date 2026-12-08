@@ -14,7 +14,14 @@
 set -euo pipefail
 
 NCNN_VERSION="20260526"
-NCNN_NAME="ncnn-${NCNN_VERSION}-ios"
+# Xcode exports PLATFORM_NAME to run-script phases. The device zip links
+# arm64-iphoneos objects only, so a simulator build (store screenshots on the
+# CI simulator) needs the separate simulator release of the same version.
+if [ "${PLATFORM_NAME:-iphoneos}" = "iphonesimulator" ]; then
+  NCNN_NAME="ncnn-${NCNN_VERSION}-ios-simulator"
+else
+  NCNN_NAME="ncnn-${NCNN_VERSION}-ios"
+fi
 NCNN_URL="https://github.com/Tencent/ncnn/releases/download/${NCNN_VERSION}/${NCNN_NAME}.zip"
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
