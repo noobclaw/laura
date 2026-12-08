@@ -9,7 +9,6 @@ import '../dictation_controller.dart';
 import '../dictation_engine.dart';
 import '../dictation_language.dart';
 import '../note.dart';
-import '../transcript_text.dart';
 import '../ui_common.dart';
 import 'ds_tokens.dart';
 import 'ds_widgets.dart';
