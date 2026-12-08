@@ -12,6 +12,8 @@ jobs:
   convert:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,7 +34,13 @@ jobs:
         env:
           TILE: ${{ inputs.tile }}
         run: python convert_coreml.py "$RUNNER_TEMP/coreml"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: photolift-coreml
-          path: ${{ runner.temp }}/coreml
+      - name: Commit the packages to this branch
+        run: |
+          D=apps/photolift/assets/models/coreml
+          rm -rf "$D" && mkdir -p "$D"
+          cp -R "$RUNNER_TEMP"/coreml/*.mlpackage "$D"/
+          find "$D" -type f | sort
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add "$D"
+          git commit -qm "PixelLift: Core ML Real-ESRGAN packages (converted in CI from the BSD-3 weights)" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}" && break; sleep 5; done
