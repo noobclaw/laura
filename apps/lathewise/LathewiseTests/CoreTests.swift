@@ -554,7 +554,8 @@ final class CoreTests: XCTestCase {
         let out = ProgramEdit.renumber(text)
         XCTAssertTrue(out.contains("G71 P10 Q20 U0.4"), out)
         XCTAssertTrue(out.contains("N10 G00 X10.") && out.contains("N20 X20.") && out.contains("G70 P10 Q20"), out)
-        XCTAssertTrue(ProgramEdit.renumber(text, everyBlock: true).contains("N30 G01 Z-5."))
+        let all = ProgramEdit.renumber(text, everyBlock: true)
+        XCTAssertTrue(all.contains("N40 G01 Z-5.") && all.contains("G70 P30 Q50"), all)
         // Unspaced blocks (audit M2)
         let tight = "G71P5Q7U0.4W0.1F0.2\nN5G00X10.\nN7X20.\nG70P5Q7\nM30"
         let t2 = ProgramEdit.renumber(tight)
