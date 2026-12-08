@@ -6,7 +6,7 @@ on:
       mode:
         description: "setup = bundle ID + IAP; meta = listing, screenshots, age rating, review details, build; submit = send to App Review; testers = internal group"
         type: choice
-        options: [setup, check, meta, submit, testers]
+        options: [setup, check, meta, submit, testers, certs]
         default: setup
       build:
         description: Build number to attach (TestFlight run number)
