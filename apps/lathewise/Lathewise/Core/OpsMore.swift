@@ -141,7 +141,8 @@ enum DovetailCalc {
     enum Failure: Error, Equatable { case invalid, toolWiderThanOpening, toolNeckTooThin }
 
     static func solve(_ d: DovetailInput) throws -> DovetailResult {
-        guard d.depth > 0, d.topWidth > 0, d.angle > 20, d.angle < 90, d.surfaceD > (d.isInternal ? 0 : 2 * d.depth) else { throw Failure.invalid }
+        let minSurface = d.isInternal ? 0 : 2 * d.depth
+        guard d.depth > 0, d.topWidth > 0, d.angle > 20, (d.angle < 90), d.surfaceD > minSurface else { throw Failure.invalid }
         let u = d.depth / tan(rad(d.angle))
         let bottomD = d.isInternal ? d.surfaceD + 2 * d.depth : d.surfaceD - 2 * d.depth
         let zl = d.zRight - d.topWidth
@@ -311,7 +312,7 @@ enum DrillCalc {
     enum Failure: Error, Equatable { case invalid }
 
     static func solve(_ d: DrillInput) throws -> DrillResult {
-        guard d.diameter > 0, d.depth > 0, d.pointAngle > 60, d.pointAngle < 180, d.peck > 0, d.minPeck > 0,
+        guard d.diameter > 0, d.depth > 0, d.pointAngle > 60, (d.pointAngle < 180), d.peck > 0, d.minPeck > 0,
               d.shrink > 0, d.shrink <= 1, d.feed > 0 else { throw Failure.invalid }
         let tip = (d.diameter / 2) / tan(rad(d.pointAngle / 2))
         let zEnd = -(d.depth + tip)
