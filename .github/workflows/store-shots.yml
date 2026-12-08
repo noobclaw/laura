@@ -13,6 +13,9 @@ on:
       langs:
         description: 'Comma-separated language codes passed as SHOT_LANG'
         default: 'en,zh'
+      suffix:
+        description: 'Optional suffix for the output branch (store-shots-<app><suffix>), so split runs do not overwrite each other'
+        default: ''
 jobs:
   shots:
     runs-on: macos-15
@@ -78,7 +81,7 @@ jobs:
         if: always()
         working-directory: .
         run: |
-          SLUG=$(basename "${{ inputs.app }}")
+          SLUG=$(basename "${{ inputs.app }}")${{ inputs.suffix }}
           cd "$RUNNER_TEMP/out"
           echo "${{ github.sha }}" > commit.txt
           git init -q && git checkout -q -b "store-shots-$SLUG"
