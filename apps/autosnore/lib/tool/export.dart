@@ -33,3 +33,27 @@ Future<bool> shareSessionCsv(SleepSession s) async {
     return false;
   }
 }
+
+/// One row per night: the trend view's numbers, for a spreadsheet or a
+/// doctor. No audio exists to export.
+Future<bool> shareTrendCsv(List<SleepSession> nights) async {
+  try {
+    final buf = StringBuffer()
+      ..writeln('night_start,night_end,listened_min,interrupted_min,events,events_per_hour,snoring_min,snoring_pct,score,sensitivity,ended_early');
+    for (final s in nights) {
+      String iso(int ms) => DateTime.fromMillisecondsSinceEpoch(ms).toIso8601String().substring(0, 16);
+      buf.writeln('${iso(s.startMs)},${iso(s.endMs)},${(s.listenedMs / 60000).round()},'
+          '${(s.interruptedMs / 60000).round()},${s.snoreCount},${s.snoreIndexPerHour.toStringAsFixed(2)},'
+          '${(s.totalSnoreMs / 60000).toStringAsFixed(1)},${s.snorePercent.toStringAsFixed(1)},${s.score},'
+          '${s.sensitivity.toStringAsFixed(2)},${s.endedEarly}');
+    }
+    final dir = await getTemporaryDirectory();
+    final f = File('${dir.path}/autosnore-trend.csv');
+    await f.writeAsString(buf.toString(), flush: true);
+    await SharePlus.instance.share(ShareParams(files: [XFile(f.path)], text: 'AutoSnore'));
+    return true;
+  } catch (e) {
+    debugPrint('shareTrendCsv failed: $e');
+    return false;
+  }
+}

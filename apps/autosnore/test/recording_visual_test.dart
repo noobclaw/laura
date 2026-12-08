@@ -22,7 +22,7 @@ class _FakeSource extends ChangeNotifier implements LiveRecordingSource {
 void main() {
   Widget app(_FakeSource src, {MediaQueryData? mq, VoidCallback? onStop}) {
     final Widget page = MaterialApp(
-      theme: buildNightTheme(),
+      theme: buildAppTheme(Brightness.dark),
       home: Scaffold(
         body: SafeArea(
           child: RecordingView(source: src, onStop: onStop ?? () {}),
@@ -49,26 +49,10 @@ void main() {
     for (int i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 300));
     }
-    expect(find.text('Recording…'), findsOneWidget);
+    expect(find.text('Listening on this phone'), findsOneWidget);
+    expect(find.text('05:47:00'), findsOneWidget);
     expect(find.text('Stop & see report'), findsOneWidget);
     // A RenderFlex overflow is reported through FlutterError: none allowed.
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('breath stops in the background and resumes in the foreground',
-      (tester) async {
-    final src = _FakeSource();
-    await tester.pumpWidget(app(src));
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(tester.hasRunningAnimations, isTrue);
-
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    await tester.pump();
-    expect(tester.hasRunningAnimations, isFalse);
-
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pump();
-    expect(tester.hasRunningAnimations, isTrue);
     expect(tester.takeException(), isNull);
   });
 
@@ -97,24 +81,10 @@ void main() {
     expect(stopped, isFalse);
     expect(fade().opacity, 1.0);
     await tester.pump(const Duration(milliseconds: 700));
-    expect(tester.hasRunningAnimations, isTrue);
 
     // Awake again, the button works.
     await tester.tap(find.text('Stop & see report'));
     expect(stopped, isTrue);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('reduced motion holds the orb still and drops the ripples',
-      (tester) async {
-    final src = _FakeSource();
-    await tester.pumpWidget(app(
-      src,
-      mq: const MediaQueryData(disableAnimations: true),
-    ));
-    await tester.pump(const Duration(seconds: 1));
-    expect(tester.hasRunningAnimations, isFalse);
-    expect(find.byIcon(Icons.nightlight_round), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -2,75 +2,85 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:autosnore/tool/app_theme.dart';
-import 'package:autosnore/tool/home_screen.dart';
 import 'package:autosnore/tool/models.dart';
 import 'package:autosnore/tool/store.dart';
+import 'package:autosnore/tool/ui/home_screen.dart';
+import 'package:autosnore/tool/ui/report_screen.dart';
+import 'package:autosnore/tool/ui/settings_screen.dart';
+import 'package:autosnore/tool/ui/trends_screen.dart';
 
-/// Renders the home with the store already "loaded" (no plugin round-trip)
-/// so the breathing-wave hero, its ripple rings and the animated history list
-/// actually paint a few frames under test.
+/// Renders the redesigned screens with a store already "loaded" (no plugin
+/// round-trip) on a phone-size view, light and dark.
 void main() {
-  SleepSession night(int day) => SleepSession(
-        id: 'night-$day',
-        startMs: DateTime(2026, 9, day, 23).millisecondsSinceEpoch,
-        endMs: DateTime(2026, 9, day + 1, 6).millisecondsSinceEpoch,
-        events: const [
-          SnoreEvent(startMs: 0, durationMs: 1200, peakDb: -24, avgDb: -28),
-        ],
-      );
+  SleepSession night(int day, {int events = 40}) {
+    final start = DateTime(2026, 12, day, 23, 8).millisecondsSinceEpoch;
+    return SleepSession(
+      id: 'night-$day',
+      startMs: start,
+      endMs: start + (7 * 60 + 24) * 60000,
+      events: [
+        for (int i = 0; i < events; i++)
+          SnoreEvent(startMs: start + i * 600000, durationMs: 40000, peakDb: -40 + (i % 7) * 3.0, avgDb: -44),
+      ],
+    );
+  }
 
-  Widget app(AutoSnoreStore store) => MaterialApp(
-        theme: buildNightTheme(),
-        home: Scaffold(body: HomeScreen(store: store)),
-      );
+  void phone(WidgetTester t) {
+    t.view.physicalSize = const Size(1320, 2868);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+  }
 
-  testWidgets('hero paints and breathes without errors', (tester) async {
+  Widget app(Widget home, {Brightness b = Brightness.light}) => MaterialApp(theme: buildAppTheme(b), home: home);
+
+  for (final b in Brightness.values) {
+    testWidgets('home shows last night and recent nights ($b)', (tester) async {
+      phone(tester);
+      final store = AutoSnoreStore()..loaded = true;
+      store.sessions.addAll([night(7), night(6), night(5)]);
+      await tester.pumpWidget(app(HomeScreen(store: store), b: b));
+      await tester.pump();
+      expect(find.text('Last night’s pattern.'), findsOneWidget);
+      expect(find.text('Start night recording'), findsOneWidget);
+      expect(find.text('7–8 December'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('first-run home has no report card', (tester) async {
+    phone(tester);
     final store = AutoSnoreStore()..loaded = true;
-    await tester.pumpWidget(app(store));
-    // A few frames of the 4 s breath cycle: the painters must not throw.
-    for (int i = 0; i < 5; i++) {
-      await tester.pump(const Duration(milliseconds: 400));
-    }
-    expect(find.byIcon(Icons.mic_rounded), findsOneWidget);
-    expect(find.byType(CustomPaint), findsWidgets);
+    await tester.pumpWidget(app(HomeScreen(store: store)));
+    await tester.pump();
+    expect(find.text('Your first night starts here.'), findsOneWidget);
+    expect(find.text('Open report'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a new night animates into the history list', (tester) async {
-    final store = AutoSnoreStore()
-      ..loaded = true
-      ..sessions.add(night(1));
-    await tester.pumpWidget(app(store));
+  testWidgets('report states score, events and loudest moment', (tester) async {
+    phone(tester);
+    final store = AutoSnoreStore()..loaded = true;
+    final s = night(7);
+    store.sessions.add(s);
+    await tester.pumpWidget(app(ReportScreen(session: s, store: store)));
     await tester.pump();
-    expect(find.byType(AnimatedList), findsOneWidget);
-    // The hero's sub-line also quotes the last night's date ("Last 09/01 …"),
-    // so the history assertions are scoped to the list itself.
-    Finder inList(String date) => find.descendant(
-          of: find.byType(AnimatedList),
-          matching: find.textContaining(date),
-        );
-    expect(inList('09/01'), findsOneWidget);
-
-    store.addSession(night(2));
-    await tester.pump();
-    // Mid-entrance: the new tile exists and the slide is still running.
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(inList('09/02'), findsOneWidget);
-    expect(tester.hasRunningAnimations, isTrue);
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(inList('09/01'), findsOneWidget);
-    expect(inList('09/02'), findsOneWidget);
+    expect(find.text('Morning report'), findsOneWidget);
+    expect(find.text('Snore events / index'), findsOneWidget);
+    expect(find.text('${s.score}'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('reduced motion holds the hero still', (tester) async {
-    final store = AutoSnoreStore()..loaded = true;
-    await tester.pumpWidget(MediaQuery(
-      data: const MediaQueryData(disableAnimations: true),
-      child: app(store),
-    ));
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.byIcon(Icons.mic_rounded), findsOneWidget);
+  testWidgets('trends and settings build', (tester) async {
+    phone(tester);
+    final store = AutoSnoreStore()..loaded = true..pro = true;
+    store.sessions.addAll([night(7), night(6), night(5), night(4)]);
+    await tester.pumpWidget(app(TrendsScreen(store: store, now: DateTime(2026, 12, 8, 9))));
+    await tester.pump();
+    expect(find.text('Your week'), findsOneWidget);
+    expect(find.text('Nights recorded'), findsOneWidget);
+    await tester.pumpWidget(app(SettingsScreen(store: store)));
+    await tester.pump();
+    expect(find.text('Sensitivity'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

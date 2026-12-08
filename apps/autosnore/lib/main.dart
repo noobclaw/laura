@@ -4,7 +4,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/branding.dart';
 import 'core/l10n.dart';
 import 'core/purchase.dart';
-import 'core/settings_page.dart';
 import 'tool/app_theme.dart';
 import 'tool/autosnore_tool.dart';
 
@@ -32,7 +31,6 @@ class AutoSnoreApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = buildNightTheme();
     return ValueListenableBuilder<String?>(
       valueListenable: AppLanguage.override,
       // A new key per language rebuilds the whole tree so every tr()
@@ -46,10 +44,8 @@ class AutoSnoreApp extends StatelessWidget {
         // language; our own strings do too via core/l10n.dart `tr()`.
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         supportedLocales: const [Locale('en'), Locale('zh'), Locale('ja')],
-        // A sleep app is nocturnal by design — always the deep-indigo night theme.
-        theme: theme,
-        darkTheme: theme,
-        themeMode: ThemeMode.dark,
+        theme: buildAppTheme(Brightness.light),
+        darkTheme: buildAppTheme(Brightness.dark),
         // Purchase results surface as snackbars on whatever screen is open.
         builder: (_, child) => PurchaseNotices(child: child),
         home: const _HomeScaffold(),
@@ -62,20 +58,5 @@ class _HomeScaffold extends StatelessWidget {
   const _HomeScaffold();
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(Branding.appName),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => SettingsPage(tool: tool))),
-          ),
-        ],
-      ),
-      body: SafeArea(child: tool.buildHome(context)),
-    );
-  }
+  Widget build(BuildContext context) => tool.buildHome(context);
 }

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io' show Platform;
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -9,10 +8,12 @@ import '../core/review_prompt.dart';
 import 'app_theme.dart';
 import 'models.dart';
 import 'recording_controller.dart';
-import 'report_screen.dart';
 import 'store.dart';
-import 'ui_common.dart';
-import 'wave_painter.dart';
+import 'ui/ds_tokens.dart';
+import 'ui/ds_widgets.dart';
+import 'ui/format.dart';
+import 'ui/report_screen.dart';
+import 'ui/ridge.dart';
 
 enum _Phase { requesting, denied, permanentlyDenied, recording, error }
 
@@ -74,35 +75,24 @@ class _RecordingScreenState extends State<RecordingScreen>
   Future<void> _confirmStop() async {
     final hours = controller.elapsedMs / 3600000;
     final short = hours < 4;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr(zh: '结束今晚的记录?', en: 'End tonight\'s recording?')),
-        content: Text(short
-            ? tr(
-                zh: '目前只记录了 ${_fmtH(hours)}。停止后会生成报告,无法继续。',
-                en: 'Only ${_fmtH(hours)} recorded so far. Stopping makes the '
-                    'report final — it cannot be resumed.',
-              )
-            : tr(
-                zh: '已记录 ${_fmtH(hours)}。停止后会生成报告。',
-                en: '${_fmtH(hours)} recorded. Stopping makes the report.',
-              )),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(tr(zh: '继续记录', en: 'Keep recording')),
+    final ok = await dsSheet<bool>(
+      context,
+      title: tr(zh: '结束今晚的记录?', en: 'End tonight’s recording?'),
+      builder: (ctx) {
+        final c = DsColors.of(ctx);
+        return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(
+            short
+                ? tr(zh: '目前只记录了 ${_fmtH(hours)}。停止后报告就定稿了,不能接着录。', en: 'Only ${_fmtH(hours)} recorded so far. Stopping makes the report final; it can’t be resumed.')
+                : tr(zh: '已记录 ${_fmtH(hours)}。停止后生成报告。', en: '${_fmtH(hours)} recorded. Stopping makes the report.'),
+            style: sys(15, FontWeight.w400, height: 21, color: c.muted),
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(ctx).colorScheme.error,
-              foregroundColor: Theme.of(ctx).colorScheme.onError,
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(tr(zh: '停止并看报告', en: 'Stop & see report')),
-          ),
-        ],
-      ),
+          const SizedBox(height: 20),
+          DsButton(label: tr(zh: '继续记录', en: 'Keep recording'), onPressed: () => Navigator.pop(ctx, false)),
+          const SizedBox(height: 10),
+          DsButton(label: tr(zh: '停止并看报告', en: 'Stop & see report'), secondary: true, onPressed: () => Navigator.pop(ctx, true)),
+        ]);
+      },
     );
     if (ok == true && mounted) await _finish(navigate: true);
   }
@@ -178,8 +168,11 @@ class _RecordingScreenState extends State<RecordingScreen>
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && _phase == _Phase.recording) _confirmStop();
       },
-      child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+      child: Theme(
+        // The dim recording screen is always the warm-grey dark palette.
+        data: buildAppTheme(Brightness.dark),
+        child: Builder(builder: (context) => Scaffold(
+        backgroundColor: DsColors.of(context).bg,
         body: SafeArea(
           // Phases (permission -> recording -> error) cross-fade instead of
           // snapping; each branch is keyed so the switcher sees a change.
@@ -190,6 +183,7 @@ class _RecordingScreenState extends State<RecordingScreen>
             child: KeyedSubtree(key: ValueKey(_phase), child: _body()),
           ),
         ),
+      )),
       ),
     );
   }
@@ -197,7 +191,7 @@ class _RecordingScreenState extends State<RecordingScreen>
   Widget _body() {
     switch (_phase) {
       case _Phase.requesting:
-        return const Center(child: CircularProgressIndicator());
+        return const SizedBox.expand();
       case _Phase.denied:
         return _PermissionPanel(
           message: tr(
@@ -255,35 +249,20 @@ class _PermissionPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final c = DsColors.of(context);
     return Padding(
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 84,
-            height: 84,
-            decoration: BoxDecoration(
-              color: cs.primary.withValues(alpha: 0.14),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.mic_off_outlined, size: 40, color: cs.primary),
-          ),
-          const SizedBox(height: 22),
-          Text(message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(color: cs.onSurface, height: 1.4)),
-          const SizedBox(height: 24),
-          FilledButton(onPressed: onPrimary, child: Text(primaryLabel)),
-          const SizedBox(height: 8),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(tr(zh: '取消', en: 'Cancel')),
-          ),
+          const Spacer(),
+          Icon(Icons.mic_off_outlined, size: 40, color: c.muted),
+          const SizedBox(height: 20),
+          Text(message, textAlign: TextAlign.center, style: sys(16, FontWeight.w400, height: 23, color: c.ink)),
+          const Spacer(),
+          DsButton(label: primaryLabel, onPressed: onPrimary),
+          const SizedBox(height: 10),
+          DsButton(label: tr(zh: '取消', en: 'Cancel'), secondary: true, onPressed: () => Navigator.of(context).pop()),
         ],
       ),
     );
@@ -323,7 +302,6 @@ class _ControllerSource implements LiveRecordingSource {
   void removeListener(VoidCallback listener) => c.removeListener(listener);
 }
 
-@visibleForTesting
 class RecordingView extends StatefulWidget {
   const RecordingView({super.key, required this.source, required this.onStop});
 
@@ -337,32 +315,23 @@ class RecordingView extends StatefulWidget {
   State<RecordingView> createState() => _RecordingViewState();
 }
 
-/// The live screen: a rolling loudness waveform and a breathing orb whose
-/// glow follows the room. One 4-second breath drives the orb's scale and
-/// the wave's idle sway; the waveform itself is fed by the controller's
-/// real level, sampled ten times a second into a 72-bar history.
-///
-/// This page is on for eight hours a night, so it earns its keep by going
-/// quiet: the breath stops whenever the app is not in the foreground or the
-/// platform asks for reduced motion, and after [RecordingView.dimAfter]
-/// without a touch it enters "night quiet" — breath stopped, sampling down to
-/// 2 Hz, content faded to near-black. Any touch brings it back (that first
-/// touch only wakes; it never reaches the stop button).
-class _RecordingViewState extends State<RecordingView>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  static const int _bars = 72;
+/// The dim live screen: elapsed time, events so far, the live level as
+/// mirrored bars fed by the controller's real level (10 Hz) and one Stop.
+/// No breathing or glowing loop. After [RecordingView.dimAfter] without a
+/// touch it goes night-quiet (content faded, sampling at 2 Hz); the first
+/// touch only wakes it and never reaches Stop.
+class _RecordingViewState extends State<RecordingView> with WidgetsBindingObserver {
+  static const int _bars = 64;
   static const Duration _sampleEvery = Duration(milliseconds: 100);
   static const Duration _sampleEveryQuiet = Duration(milliseconds: 500);
 
-  late final AnimationController _breath =
-      AnimationController(vsync: this, duration: const Duration(seconds: 4));
   final List<double> _history = List<double>.filled(_bars, 0, growable: true);
+  late final int _startedAt = DateTime.now().millisecondsSinceEpoch - widget.source.elapsedMs;
   Timer? _sampler;
   Timer? _dimTimer;
   double _smooth = 0;
-  bool _motionOn = true;
-  bool _foreground = true;
   bool _dimmed = false;
+  bool _foreground = true;
 
   @override
   void initState() {
@@ -374,10 +343,8 @@ class _RecordingViewState extends State<RecordingView>
 
   void _startSampler() {
     _sampler?.cancel();
-    _sampler = Timer.periodic(
-      _dimmed ? _sampleEveryQuiet : _sampleEvery,
-      (_) => _sample(),
-    );
+    if (!_foreground) return; // nobody is looking: no redraws under a locked screen
+    _sampler = Timer.periodic(_dimmed ? _sampleEveryQuiet : _sampleEvery, (_) => _sample());
   }
 
   void _armDimTimer() {
@@ -388,7 +355,6 @@ class _RecordingViewState extends State<RecordingView>
   void _enterQuiet() {
     if (!mounted || _dimmed) return;
     setState(() => _dimmed = true);
-    _syncBreath();
     _startSampler();
   }
 
@@ -396,41 +362,17 @@ class _RecordingViewState extends State<RecordingView>
     _armDimTimer();
     if (!_dimmed) return;
     setState(() => _dimmed = false);
-    _syncBreath();
     _startSampler();
-  }
-
-  bool get _breathing => _motionOn && _foreground && !_dimmed;
-
-  /// Single owner of the breath's run state so the three reasons to hold
-  /// still (reduced motion, background, night quiet) cannot fight.
-  void _syncBreath() {
-    if (_breathing) {
-      if (!_breath.isAnimating) _breath.repeat();
-    } else if (_breath.isAnimating || _breath.value != 0.25) {
-      _breath
-        ..stop()
-        ..value = 0.25; // hold at a gentle half-inhale
-    }
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _motionOn = !reduceMotion(context);
-    _syncBreath();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // paused / hidden / inactive / detached all mean nobody is looking:
-    // no reason to drive a 60 fps ticker under a locked screen.
     _foreground = state == AppLifecycleState.resumed;
-    _syncBreath();
+    _startSampler();
   }
 
   void _sample() {
-    // Attack fast, release slow — a snore spikes then the bar decays.
+    // Attack fast, release slow: a snore spikes then the bar decays.
     final double target = widget.source.level;
     _smooth = target > _smooth ? target : _smooth * 0.82 + target * 0.18;
     _history.removeAt(0);
@@ -443,259 +385,120 @@ class _RecordingViewState extends State<RecordingView>
     WidgetsBinding.instance.removeObserver(this);
     _sampler?.cancel();
     _dimTimer?.cancel();
-    _breath.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final c = DsColors.of(context);
     final source = widget.source;
     return Listener(
-      // Any touch counts as "someone is looking": re-arm the quiet timer and,
-      // if we were dimmed, wake without letting the tap through.
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _wake(),
       child: AnimatedOpacity(
         opacity: _dimmed ? 0.06 : 1.0,
-        duration: const Duration(milliseconds: 600),
+        duration: Duration(milliseconds: reduceMotion(context) ? 0 : 600),
         curve: Curves.easeOut,
         child: IgnorePointer(
           ignoring: _dimmed,
           child: ListenableBuilder(
             listenable: source,
-            builder: (context, _) => LayoutBuilder(
-              builder: (context, constraints) {
-                // Short phones (360×640) at large text: the orb and wave give
-                // up height first, and the column scrolls rather than clips.
-                final double h = constraints.maxHeight;
-                final double orb = (h * 0.26).clamp(112.0, 168.0);
-                final double wave = (h * 0.10).clamp(40.0, 64.0);
-                return SingleChildScrollView(
-                  physics: const ClampingScrollPhysics(),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: h),
-                    child: IntrinsicHeight(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(28, 20, 28, 28),
-                        child: _column(context, cs, source, orb, wave),
-                      ),
-                    ),
+            builder: (context, _) => Column(children: [
+              SizedBox(
+                height: 56,
+                child: Row(children: [
+                  const SizedBox(width: 6),
+                  IconButton(
+                    tooltip: tr(zh: '停止', en: 'Stop'),
+                    onPressed: widget.onStop,
+                    icon: Icon(Icons.chevron_left, color: c.ink, size: 30),
                   ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _column(
-    BuildContext context,
-    ColorScheme cs,
-    LiveRecordingSource source,
-    double orb,
-    double wave,
-  ) {
-    final double k = orb / 168; // everything inside the orb scales with it
-    // The glowing core is built once per rebuild (10 Hz on the sampler),
-    // not once per breath frame: only the Transform.scale rides the ticker.
-    final Widget core = Container(
-      width: 88 * k,
-      height: 88 * k,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          center: const Alignment(-0.3, -0.4),
-          colors: [
-            Color.lerp(cs.primary, Colors.white, 0.25)!,
-            cs.primary,
-          ],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: cs.primary.withValues(alpha: 0.22 + 0.5 * _smooth),
-            blurRadius: 36 * k,
-            spreadRadius: 4 * k,
-          ),
-        ],
-      ),
-      child: Icon(
-        source.stalled ? Icons.mic_off_rounded : Icons.nightlight_round,
-        color: cs.onPrimary,
-        size: 40 * k,
-      ),
-    );
-
-    return Column(
-      children: [
-        const Spacer(),
-        // Breathing orb — the "we're listening" focal point. Scale rides
-        // the breath; the glow brightens with the room.
-        RepaintBoundary(
-          child: SizedBox(
-            width: orb,
-            height: orb,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // Ripples are pure decoration: with reduced motion they are
-                // not mounted at all rather than frozen mid-flight.
-                if (_motionOn)
-                  AnimatedBuilder(
-                    animation: _breath,
-                    builder: (context, _) => CustomPaint(
-                      size: Size(orb, orb),
-                      painter: RipplePainter(
-                        t: _breath.value,
-                        color: cs.primary,
-                        innerRadius: 44 * k,
-                        reach: 36 * k,
-                      ),
-                    ),
+                  Expanded(
+                    child: Text(tr(zh: '今晚记录中', en: 'Recording tonight'),
+                        textAlign: TextAlign.center, style: sys(17, FontWeight.w600, color: c.ink)),
                   ),
-                AnimatedBuilder(
-                  animation: _breath,
-                  builder: (context, child) {
-                    final double t = _breath.value;
-                    final double swell = 0.5 - 0.5 * math.cos(t * math.pi * 2);
-                    return Transform.scale(
-                      scale: 0.94 + 0.08 * swell,
-                      child: child,
-                    );
-                  },
-                  child: core,
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 22),
-        // The clock is the one line that must never wrap: cap its scaling.
-        MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.2,
-          child: Text(
-            formatDuration(source.elapsedMs),
-            style: Theme.of(context)
-                .textTheme
-                .displayMedium
-                ?.copyWith(color: cs.onSurface, fontWeight: FontWeight.w300),
-          ),
-        ),
-        const SizedBox(height: 6),
-        // The watchdog's verdict, not a decorative label: if the stream has
-        // gone quiet the screen says so instead of pretending to listen —
-        // and a screen reader hears the change without refocusing.
-        Semantics(
-          liveRegion: true,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
-            child: Text(
-              source.stalled
-                  ? tr(zh: '麦克风被打断,正在恢复…', en: 'Microphone interrupted, resuming…')
-                  : tr(zh: '正在记录…', en: 'Recording…'),
-              key: ValueKey(source.stalled),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: source.stalled ? cs.error : cs.onSurfaceVariant,
-                    fontWeight: source.stalled ? FontWeight.w600 : null,
-                  ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 32),
-        // Live loudness waveform: the last ~7 seconds, newest right.
-        RepaintBoundary(
-          child: AnimatedBuilder(
-            animation: _breath,
-            builder: (context, _) => CustomPaint(
-              size: Size(double.infinity, wave),
-              painter: LiveWavePainter(
-                samples: _history,
-                pulse: _breath.value,
-                color: cs.primary,
-                accent: NightPalette.moon,
-                trackColor: cs.outlineVariant.withValues(alpha: 0.5),
+                  const SizedBox(width: 54),
+                ]),
               ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 24),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            _Live(
-              value: '${source.eventCount}',
-              label: tr(zh: '鼾声', en: 'snores'),
-            ),
-            _Live(
-              value: source.currentDb <= -120
-                  ? '—'
-                  : source.currentDb.toStringAsFixed(0),
-              label: 'dB',
-            ),
-          ],
-        ),
-        const Spacer(),
-        Text(
-          Platform.isIOS
-              ? tr(
-                  zh: '可以锁屏,记录会在后台继续;建议接通电源。',
-                  en: 'You can lock the screen — recording continues in the background. Keep the phone charging.',
-                )
-              : tr(
-                  zh: '屏幕保持常亮以持续记录,建议接通电源。',
-                  en: 'Screen stays on to keep recording — keep the phone charging.',
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, cons) => SingleChildScrollView(
+                    physics: const ClampingScrollPhysics(),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: cons.maxHeight),
+                      child: IntrinsicHeight(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+                          child: _column(context, c, source),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-          textAlign: TextAlign.center,
-          style: Theme.of(context)
-              .textTheme
-              .bodySmall
-              ?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.8)),
-        ),
-        const SizedBox(height: 20),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: cs.error,
-              foregroundColor: cs.onError,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
-            ),
-            icon: const Icon(Icons.stop),
-            label: Text(tr(zh: '停止并生成报告', en: 'Stop & see report')),
-            onPressed: widget.onStop,
+              ),
+            ]),
           ),
         ),
-      ],
+      ),
     );
   }
-}
 
-class _Live extends StatelessWidget {
-  const _Live({required this.value, required this.label});
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Column(
-      children: [
-        Text(value,
-            style: Theme.of(context)
-                .textTheme
-                .headlineMedium
-                ?.copyWith(color: cs.onSurface)),
-        Text(label,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: cs.onSurfaceVariant)),
-      ],
-    );
+  Widget _column(BuildContext context, DsColors c, LiveRecordingSource source) {
+    final db = source.currentDb;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 40),
+      Semantics(
+        liveRegion: true,
+        child: Text(
+          source.stalled
+              ? tr(zh: '麦克风被打断,正在恢复…', en: 'Microphone interrupted, resuming…')
+              : tr(zh: '正在这台手机上收音', en: 'Listening on this phone'),
+          textAlign: TextAlign.center,
+          style: sys(14, source.stalled ? FontWeight.w600 : FontWeight.w400, color: source.stalled ? c.danger : c.muted),
+        ),
+      ),
+      const SizedBox(height: 18),
+      MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: Text(elapsed(source.elapsedMs),
+            textAlign: TextAlign.center, style: display(46, FontWeight.w700, color: c.ink, tabular: true)),
+      ),
+      const SizedBox(height: 14),
+      Text(
+        tr(
+          zh: '${clock(_startedAt)} 开始 · 目前 ${source.eventCount} 次鼾声',
+          en: 'Started ${clock(_startedAt)} · ${source.eventCount} snore ${source.eventCount == 1 ? 'event' : 'events'} so far',
+        ),
+        textAlign: TextAlign.center,
+        style: sys(14, FontWeight.w400, color: c.muted, tabular: true),
+      ),
+      const Spacer(),
+      const SizedBox(height: 40),
+      ExcludeSemantics(child: LiveBars(samples: _history, color: c.accent, height: 40)),
+      const Spacer(),
+      const SizedBox(height: 40),
+      Row(children: [
+        Expanded(child: Text(tr(zh: '实时声音', en: 'Live sound level'), style: sys(14, FontWeight.w400, color: c.muted))),
+        Text(db <= -120 ? '—' : dbfs(db, digits: 0), style: sys(14, FontWeight.w400, color: c.ink, tabular: true)),
+      ]),
+      const SizedBox(height: 12),
+      Divider(height: 1, color: c.line),
+      const SizedBox(height: 28),
+      Text(
+        Platform.isIOS
+            ? tr(zh: '让手机在附近充着电。\n可以锁屏,记录会在后台继续。', en: 'Keep your phone charging nearby.\nYou can lock your phone; recording continues in the background.')
+            : tr(zh: '让手机在附近充着电。\n屏幕会保持常亮以持续记录。', en: 'Keep your phone charging nearby.\nThe screen stays on to keep recording.'),
+        textAlign: TextAlign.center,
+        style: sys(14, FontWeight.w400, height: 21, color: c.muted),
+      ),
+      const SizedBox(height: 22),
+      Text(
+        tr(zh: '声音在本机分析后即丢弃。\n麦克风被打断时,中断时段会被记下。', en: 'Audio is analysed locally and discarded.\nIf the microphone is interrupted, the gap is recorded.'),
+        textAlign: TextAlign.center,
+        style: sys(12, FontWeight.w400, height: 18, color: c.muted),
+      ),
+      const SizedBox(height: 28),
+      DsButton(label: tr(zh: '停止并看报告', en: 'Stop & see report'), icon: Icons.stop_outlined, onPressed: widget.onStop),
+    ]);
   }
 }
