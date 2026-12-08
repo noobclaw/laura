@@ -4,6 +4,7 @@ import '../core/l10n.dart';
 import '../core/branding.dart';
 import 'engine/picker.dart';
 import 'engine/output.dart';
+import 'engine/resize_math.dart';
 import 'models.dart';
 import 'store.dart';
 import 'tool_module.dart';

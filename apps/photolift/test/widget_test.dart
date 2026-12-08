@@ -63,7 +63,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LiftScreen), findsOneWidget);
     expect(find.text('Restore photo'), findsOneWidget);
-    expect(find.text('2× · 1600 × 1200'), findsOneWidget);
+    expect(find.text('2× · 1600 × 1200', skipOffstage: false), findsOneWidget);
     tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await tester.pumpAndSettle();
     expect(find.byType(LiftScreen), findsNothing);

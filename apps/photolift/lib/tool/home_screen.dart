@@ -76,7 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(width: 24),
                   Expanded(child: Text(Branding.appName, style: display(19, FontWeight.w600, color: c.ink))),
                   if (!store.pro)
-                    InkWell(
+                    Flexible(child: InkWell(
                       onTap: () => showProSheet(context, store: store),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
@@ -91,10 +91,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             de: 'Heute noch $remaining von ${PhotoLiftStore.freeDailyLimit} gratis',
                             fr: 'Encore $remaining sur ${PhotoLiftStore.freeDailyLimit} gratuites aujourd’hui',
                           ),
+                          maxLines: 2,
+                          textAlign: TextAlign.right,
                           style: sys(11, FontWeight.w400, color: c.muted, tabular: true),
                         ),
                       ),
-                    ),
+                    )),
                   IconButton(
                     tooltip: tr(zh: '设置', en: 'Settings', zht: '設定', ja: '設定', es: 'Ajustes', pt: 'Ajustes', de: 'Einstellungen', fr: 'Réglages'),
                     onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SettingsScreen(store: store))),
@@ -214,14 +216,14 @@ class _EmptyStage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = DsColors.of(context);
     return Container(
-      height: 220,
+      constraints: const BoxConstraints(minHeight: 220),
       decoration: BoxDecoration(
         color: c.paper,
         borderRadius: BorderRadius.circular(DsRadius.card),
         border: Border.all(color: c.line),
       ),
       padding: const EdgeInsets.all(24),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.compare_outlined, size: 34, color: c.muted),
         const SizedBox(height: 14),
         Text(

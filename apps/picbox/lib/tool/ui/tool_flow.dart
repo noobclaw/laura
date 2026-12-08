@@ -12,7 +12,6 @@ import '../engine/output.dart';
 import '../engine/picker.dart';
 import '../engine/resize_math.dart';
 import '../models.dart';
-import '../pro.dart';
 import '../store.dart';
 import 'result_screen.dart';
 import 'widgets.dart';
