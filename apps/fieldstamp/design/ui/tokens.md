@@ -98,3 +98,5 @@ Static images inspected at thumbnail and full-screen scale; export dimensions an
 Original generated photo: assets/bridge-inspection.png, produced with built-in imagegen for this design on 2026-12-08; no people, logos or third-party photo rights. The six thumbnail examples are different view crops of this single demonstration asset, not claims of six real inspections. Both Google Fonts families and their OFL license are bundled in fonts/. Source functions: watermark.dart, sensors.dart, export.dart and fieldstamp_tool.dart. The source export is one photo per PDF page; it remains so here. No photos are written to a real user gallery by this task.
 
 Second font: fonts/ArchivoNarrow[wght].ttf, from https://github.com/google/fonts/tree/main/ofl/archivonarrow (blob fe2841165eed7f8c0ccb31a3e8d51ac340f2c87a), with its original license in fonts/ArchivoNarrow-OFL.txt.
+
+Final selection-mode layout: thumbnails compact to 146 pt high so all visible captions clear the bottom export dock. Normal Gallery thumbnails remain 180 pt.
