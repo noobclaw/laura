@@ -12,7 +12,10 @@ abstract final class Branding {
   static const String appNameZh = '图片万能箱';
   static String get appName => tr(zh: appNameZh, en: appNameEn);
 
-  static const String version = '1.0.0';
+  static const String version = '1.0.1';
+
+  /// App Store ID, for the Settings "Rate this app" row.
+  static const String appStoreId = '6811098421';
 
   /// Seed for the Material 3 color scheme: lime (hue ~88°) — a fresh
   /// "workbench" green that no sibling app uses (echo-jot/remcard own teal,

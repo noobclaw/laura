@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import '../core/review_prompt.dart';
 
 import '../core/l10n.dart';
 import 'location_store.dart';
@@ -24,6 +27,7 @@ class _LocationScreenState extends State<LocationScreen> {
     try {
       final fix = await SensorHub.currentFix();
       widget.store.useCurrentLocation(fix.lat, fix.lon);
+      unawaited(ReviewPrompt.noteCoreAction());
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(tr(zh: '已使用你的当前位置', en: 'Using your current location'))),

@@ -14,6 +14,9 @@ abstract final class Branding {
 
   static const String version = '1.1.0';
 
+  /// App Store ID, for the Settings "Rate this app" row.
+  static const String appStoreId = '6811097582';
+
   /// Seed for the Material 3 color scheme: a low-saturation silver grey, so
   /// the scheme stays neutral and the only colour on screen is the star and
   /// the alignment cyan (see tool/app_theme.dart).

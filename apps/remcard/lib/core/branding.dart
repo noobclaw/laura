@@ -12,7 +12,10 @@ abstract final class Branding {
   static const String appNameZh = '记得';
   static String get appName => tr(zh: appNameZh, en: appNameEn);
 
-  static const String version = '1.2.1';
+  static const String version = '1.2.2';
+
+  /// App Store ID, for the Settings "Rate this app" row.
+  static const String appStoreId = '6806790101';
 
   /// Seed for the Material 3 color scheme.
   static const Color seedColor = Color(0xFF00897B); // teal — calm, study-friendly

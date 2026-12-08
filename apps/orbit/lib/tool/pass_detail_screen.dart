@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/l10n.dart';
+import '../core/review_prompt.dart';
 import 'app_theme.dart';
 import 'models.dart';
 import 'sky_painters.dart';
@@ -34,6 +35,7 @@ class _PassDetailScreenState extends State<PassDetailScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(ReviewPrompt.noteCoreAction());
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });

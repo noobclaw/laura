@@ -14,7 +14,10 @@ abstract final class Branding {
   static const String appNameZh = '天光规划器';
   static String get appName => tr(zh: appNameZh, en: appNameEn);
 
-  static const String version = '1.0.0';
+  static const String version = '1.1.2';
+
+  /// App Store ID, for the Settings "Rate this app" row.
+  static const String appStoreId = '6806894625';
 
   /// Seed for the Material 3 color scheme — golden-hour amber.
   static const Color seedColor = Color(0xFFF5A623);

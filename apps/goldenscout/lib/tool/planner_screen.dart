@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import '../core/review_prompt.dart';
 
 import '../core/l10n.dart';
 import '../core/purchase.dart';
@@ -48,6 +51,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
       return;
     }
     setState(() => _date = _date.add(Duration(days: days)));
+    unawaited(ReviewPrompt.noteCoreAction());
   }
 
   Future<void> _pickDate() async {
@@ -63,6 +67,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
     );
     if (picked != null) {
       setState(() => _date = DateTime(picked.year, picked.month, picked.day));
+      unawaited(ReviewPrompt.noteCoreAction());
     }
   }
 

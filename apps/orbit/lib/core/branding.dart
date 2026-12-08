@@ -12,7 +12,10 @@ abstract final class Branding {
   static const String appNameZh = '卫星过境';
   static String get appName => tr(zh: appNameZh, en: appNameEn);
 
-  static const String version = '1.0.0';
+  static const String version = '1.1.3';
+
+  /// App Store ID, for the Settings "Rate this app" row.
+  static const String appStoreId = '6806894318';
 
   /// Seed for the Material 3 color scheme — the blue of a deep, clear night.
   static const Color seedColor = Color(0xFF2F6BFF);

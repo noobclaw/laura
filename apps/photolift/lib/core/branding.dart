@@ -13,7 +13,10 @@ abstract final class Branding {
   static String get appName =>
       tr(zh: appNameZh, en: appNameEn, zht: '離線老照片修復');
 
-  static const String version = '1.1.0';
+  static const String version = '1.1.1';
+
+  /// App Store ID, for the Settings "Rate this app" row.
+  static const String appStoreId = '6811098971';
 
   /// Seed for the Material 3 color scheme: rose (hue ~335°) — warm against
   /// the sepia of the photos it restores and on its own hue band among the

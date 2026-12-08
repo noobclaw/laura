@@ -12,7 +12,10 @@ abstract final class Branding {
   static const String appNameZh = '定位水印相机';
   static String get appName => tr(zh: appNameZh, en: appNameEn);
 
-  static const String version = '1.0.0';
+  static const String version = '1.1.3';
+
+  /// App Store ID, for the Settings "Rate this app" row.
+  static const String appStoreId = '6806894894';
 
   /// Seed for the Material 3 color scheme (field green).
   static const Color seedColor = Color(0xFF2E7D32);

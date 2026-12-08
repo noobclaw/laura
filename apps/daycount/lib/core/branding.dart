@@ -11,7 +11,10 @@ abstract final class Branding {
   static const String appNameZh = '倒数日';
   static String get appName => tr(zh: appNameZh, en: appNameEn);
 
-  static const String version = '1.1.3';
+  static const String version = '1.1.4';
+
+  /// App Store ID, for the Settings "Rate this app" row.
+  static const String appStoreId = '6808051854';
 
   /// Seed for the Material 3 color scheme — a warm coral that reads well both
   /// in the app and on the home-screen widget background.

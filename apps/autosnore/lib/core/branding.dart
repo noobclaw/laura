@@ -12,7 +12,10 @@ abstract final class Branding {
   static const String appNameZh = '鼾声记录';
   static String get appName => tr(zh: appNameZh, en: appNameEn);
 
-  static const String version = '1.1.2';
+  static const String version = '1.1.3';
+
+  /// App Store ID, for the Settings "Rate this app" row.
+  static const String appStoreId = '6806894495';
 
   /// Seed for the Material 3 color scheme — plum purple (hue ≈ 290°), the
   /// app's own colour band; the night surfaces in tool/app_theme.dart are

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'branding.dart';
 import 'l10n.dart';
 import '../tool/tool_module.dart';
@@ -27,6 +28,12 @@ class SettingsPage extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.star_outline),
+            title: Text(tr(zh: '给我们评分', en: 'Rate this app', ja: 'アプリを評価')),
+            // Opens the App Store "write a review" page; no reward, no fake stars.
+            onTap: () => InAppReview.instance.openStoreListing(appStoreId: Branding.appStoreId),
           ),
           ListTile(
             leading: const Icon(Icons.info_outline),
