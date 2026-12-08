@@ -66,6 +66,8 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Saves the light card you chose to share into your photo library.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>GoldenScout uses your location to calculate sunrise, sunset and golden hour times for where you are. Your location never leaves this device.</string>
 </dict>

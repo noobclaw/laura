@@ -27,12 +27,13 @@ abstract final class Branding {
   static String get aboutText => tr(
         zh: 'GoldenScout 完全在你的设备上规划光线——日出日落、黄金时段、蓝调时刻,'
             '以及太阳与月亮的罗盘方位。日月历法是确定性的天文数学;GPS 与罗盘是'
-            '本机传感器。无账号、无广告、零联网。时间按你设备所在时区显示。',
+            '本机传感器。无账号、无广告、零联网。时间按你设备所在时区显示;远处的机位按经度估算时区(不含夏令时)。',
         en: 'GoldenScout plans your light — sunrise, sunset, golden hour, blue hour '
             'and the sun & moon\'s compass bearings — entirely on your device. '
             'The sun/moon almanac is deterministic astronomy math; GPS and the '
             'compass are local sensors. No account, no ads, no network. Times are '
-            'shown in your device\'s timezone.',
+            'shown in your device\'s time zone; for spots far away the zone is '
+            'estimated from longitude (no daylight saving).',
       );
 
   static String get privacyPolicy => tr(

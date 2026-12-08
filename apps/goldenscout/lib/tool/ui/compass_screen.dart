@@ -23,15 +23,27 @@ class CompassScreen extends StatefulWidget {
   State<CompassScreen> createState() => _CompassScreenState();
 }
 
-class _CompassScreenState extends State<CompassScreen> {
+class _CompassScreenState extends State<CompassScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     widget.sensors.startCompass();
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Live again after the app returns; no stale "turn 12° right" meanwhile.
+    if (state == AppLifecycleState.resumed) {
+      widget.sensors.startCompass();
+    } else if (state == AppLifecycleState.paused) {
+      widget.sensors.stopCompass();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     widget.sensors.stopCompass();
     super.dispose();
   }
@@ -96,7 +108,7 @@ class _CompassScreenState extends State<CompassScreen> {
                       Center(
                         child: Text(
                           heading == null
-                              ? tr(zh: '这台设备没有指南针读数。', en: 'No compass reading on this device.')
+                              ? tr(zh: '暂无指南针读数。iPhone 需要允许定位后才给出方位;没有磁力计的设备也会这样。', en: 'No compass reading yet. iPhone gives a bearing only after location access is allowed; devices without a magnetometer show this too.')
                               : tr(zh: '手机放平。手机朝向 ${heading.round()}°，太阳方位 ${sunAz.round()}°。', en: 'Keep the phone level. Phone bearing ${heading.round()}°, sun direction ${sunAz.round()}°.'),
                           textAlign: TextAlign.center,
                           style: sys(13, FontWeight.w400, color: c.muted),

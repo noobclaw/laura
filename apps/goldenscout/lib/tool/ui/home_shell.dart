@@ -206,7 +206,7 @@ class TodayScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = DsColors.of(context);
     final a = Almanac.of(store);
-    if (a == null) return NoPlace(onSpots: onSpots);
+    if (a == null) return NoPlace(onSpots: onSpots, store: store);
     final day = a.day;
     final next = a.nextGolden;
     void push(Widget w) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
@@ -283,6 +283,22 @@ class _NextEvent extends StatelessWidget {
     final c = DsColors.of(context);
     final n = next;
     if (n == null) {
+      final d = a.day;
+      final none = d.goldenStartAm.time == null && d.goldenEndAm.time == null && d.goldenStartPm.time == null && d.goldenEndPm.time == null;
+      if (d.polarNight || d.polarDay || none) {
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(
+            d.polarNight
+                ? tr(zh: '极夜:太阳今天不会升起', en: 'Polar night: the sun does not rise today')
+                : d.polarDay
+                    ? tr(zh: '极昼:太阳今天不会落下', en: 'Midnight sun: the sun does not set today')
+                    : tr(zh: '今天这里没有黄金时段', en: 'No golden hour here today'),
+            style: sys(13, FontWeight.w400, color: c.muted),
+          ),
+          const SizedBox(height: 2),
+          Text(tr(zh: '去「规划」看看其他日子', en: 'Check other days in Plan'), style: display(24, FontWeight.w600, color: c.ink)),
+        ]);
+      }
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(tr(zh: '今天的黄金时段已经过去', en: 'Today’s golden hours have passed'), style: sys(13, FontWeight.w400, color: c.muted)),
         const SizedBox(height: 2),
@@ -367,8 +383,12 @@ class MoonLine extends StatelessWidget {
 }
 
 class NoPlace extends StatelessWidget {
-  const NoPlace({super.key, required this.onSpots});
+  const NoPlace({super.key, required this.onSpots, this.store});
   final VoidCallback onSpots;
+
+  /// When given, a More button reaches Settings (restore, language, Pro)
+  /// before any place exists.
+  final LocationStore? store;
 
   @override
   Widget build(BuildContext context) {
@@ -376,7 +396,17 @@ class NoPlace extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SizedBox(height: 40),
+        if (store != null)
+          Align(
+            alignment: Alignment.centerRight,
+            child: IconButton(
+              tooltip: tr(zh: '设置', en: 'Settings'),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SettingsScreen(store: store!))),
+              icon: Icon(Icons.more_horiz, color: c.muted),
+            ),
+          )
+        else
+          const SizedBox(height: 40),
         Text(tr(zh: '先选一个地方', en: 'Pick a place first'), style: display(28, FontWeight.w600, color: c.ink)),
         const SizedBox(height: 10),
         Text(

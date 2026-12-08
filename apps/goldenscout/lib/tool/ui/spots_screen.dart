@@ -122,7 +122,10 @@ class _SpotsScreenState extends State<SpotsScreen> {
         ],
       ),
     );
-    if (ok == true) store.deleteSaved(s);
+    if (ok != true || !mounted) return;
+    final at = store.deleteSaved(s);
+    dsToast(context, tr(zh: '已删除「${s.name}」', en: 'Deleted “${s.name}”'),
+        action: tr(zh: '撤销', en: 'Undo'), onAction: () => store.restoreSaved(s, at), long: true);
   }
 
   @override
@@ -152,7 +155,7 @@ class _SpotsScreenState extends State<SpotsScreen> {
                 Row(children: [
                   Expanded(child: Text(tr(zh: '保存的机位', en: 'Saved spots'), style: display(19, FontWeight.w600, color: c.ink))),
                   if (!store.pro)
-                    Text(tr(zh: '${store.saved.length} / 1 免费', en: '${store.saved.length} of 1 free'), style: sys(12, FontWeight.w400, color: c.muted)),
+                    Text(tr(zh: '${store.saved.length} / ${LocationStore.freeSavedLimit} 免费', en: '${store.saved.length} of ${LocationStore.freeSavedLimit} free'), style: sys(12, FontWeight.w400, color: c.muted)),
                 ]),
                 const SizedBox(height: 6),
                 if (store.saved.isEmpty)

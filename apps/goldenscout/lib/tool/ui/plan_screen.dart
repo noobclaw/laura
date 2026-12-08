@@ -60,7 +60,7 @@ class _PlanScreenState extends State<PlanScreen> {
   Widget build(BuildContext context) {
     final c = DsColors.of(context);
     final a = Almanac.of(store, date: _date);
-    if (a == null) return NoPlace(onSpots: widget.onSpots);
+    if (a == null) return NoPlace(onSpots: widget.onSpots, store: store);
     final strip = [for (var i = 0; i < 7; i++) _today.add(Duration(days: i))];
     final week = [for (var i = 0; i < 7; i++) _date.add(Duration(days: i))];
     return Column(children: [

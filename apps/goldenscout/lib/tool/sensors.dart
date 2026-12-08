@@ -82,6 +82,11 @@ class SensorHub extends ChangeNotifier {
   void stopCompass() {
     _compassSub?.cancel();
     _compassSub = null;
+    // A stopped compass has no current bearing; never show a stale one.
+    if (_heading != null) {
+      _heading = null;
+      notifyListeners();
+    }
   }
 
   /// Exponential smoothing on the circle (359° → 1° is a 2° move, not 358°).

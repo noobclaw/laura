@@ -52,7 +52,7 @@ String zoneLabel(DayLight day) {
   final z = day.zone;
   final sign = z.isNegative ? '−' : '+';
   final h = two(z.inHours.abs()), m = two(z.inMinutes.abs() % 60);
-  return 'UTC$sign$h:$m${day.zoneEstimated ? tr(zh: '（估算）', en: ' (estimated)') : ''}';
+  return 'UTC$sign$h:$m${day.zoneEstimated ? tr(zh: '（按经度估算，无夏令时）', en: ' (estimated, no DST)') : ''}';
 }
 
 /// The real instant for a wall-clock time on [day]'s calendar date.

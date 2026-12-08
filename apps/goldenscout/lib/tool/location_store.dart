@@ -128,8 +128,17 @@ class LocationStore extends ChangeNotifier {
     _save();
   }
 
-  void deleteSaved(SavedLocation loc) {
+  /// Removes [loc]; returns its index so Undo can put it back.
+  int deleteSaved(SavedLocation loc) {
+    final i = saved.indexOf(loc);
     saved.remove(loc);
+    _save();
+    return i;
+  }
+
+  void restoreSaved(SavedLocation loc, int index) {
+    if (saved.contains(loc)) return;
+    saved.insert(index.clamp(0, saved.length), loc);
     _save();
   }
 

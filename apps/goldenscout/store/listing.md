@@ -44,7 +44,7 @@ subscription.
 PRIVACY BY DESIGN
 GoldenScout ships without the INTERNET permission. The sun and moon almanac is
 pure on-device calculation; GPS and the compass are local sensors. Nothing is
-uploaded, tracked, or shared. Times are shown in your device's timezone.
+uploaded, tracked, or shared. Times are shown in your device's time zone; for spots far away the zone is estimated from longitude (no daylight saving).
 
 FREE VS PRO
 Free: today's light for your current location.
