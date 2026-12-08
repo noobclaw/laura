@@ -208,10 +208,31 @@ def submit(spec):
             print(f"!! {bundle}: not submitted")
 
 
+def pullshots(bundles):
+    """Download every screenshot of the newest version, all locales, to $OUT/shots/<bundle>/<locale>/."""
+    for bundle in bundles:
+        app_id = call("GET", f"/v1/apps?filter[bundleId]={bundle}")["data"][0]["id"]
+        v = newest_version(app_id)
+        for l in pages(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50"):
+            for ss in call("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets")["data"]:
+                for i, sh in enumerate(call("GET", f"/v1/appScreenshotSets/{ss['id']}/appScreenshots")["data"]):
+                    a = sh["attributes"].get("imageAsset") or {}
+                    if not a.get("templateUrl"):
+                        continue
+                    url = a["templateUrl"].replace("{w}", str(a["width"])).replace("{h}", str(a["height"])).replace("{f}", "png")
+                    d = os.path.join(OUT, "shots", bundle, l["attributes"]["locale"], ss["attributes"]["screenshotDisplayType"])
+                    os.makedirs(d, exist_ok=True)
+                    with urllib.request.urlopen(url, timeout=60) as r, open(os.path.join(d, f"{i+1:02d}.png"), "wb") as f:
+                        f.write(r.read())
+                    print("  got", bundle, l["attributes"]["locale"], ss["attributes"]["screenshotDisplayType"], i + 1, a["width"], a["height"])
+
+
 if __name__ == "__main__":
     mode = sys.argv[1]
     if mode == "dump":
         dump()
+    elif mode == "pullshots":
+        pullshots(os.environ.get("ONLY", "").split(","))
     else:
         spec = json.load(open(sys.argv[2]))
         only = os.environ.get("ONLY", "").split(",")

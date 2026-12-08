@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [dump, apply, submit]
+        options: [dump, apply, submit, pullshots]
         default: dump
       spec:
         description: "Spec file for apply/submit (repo path)"
