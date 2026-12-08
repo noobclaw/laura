@@ -1,7 +1,11 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/l10n.dart';
@@ -10,6 +14,7 @@ import '../transcript_text.dart';
 import '../ui_common.dart';
 import 'ds_tokens.dart';
 import 'ds_widgets.dart';
+import 'wave.dart';
 
 /// One note, editable in place. Dictation gets words right more often than
 /// punctuation, so the text is the page; edits save themselves shortly after
@@ -88,13 +93,17 @@ class _NoteScreenState extends State<NoteScreen> with WidgetsBindingObserver {
     if (mounted) dsToast(context, tr(zh: '已复制', en: 'Copied'));
   }
 
+  /// Share: a branded 1080×1350 card (words hidden unless the user turns
+  /// them on) or, deliberately, the plain text.
   Future<void> _share() async {
     if (_text.text.trim().isEmpty) return;
     final box = context.findRenderObject() as RenderBox?;
-    await SharePlus.instance.share(ShareParams(
-      text: _text.text,
-      sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
-    ));
+    final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    await dsSheet<void>(
+      context,
+      title: tr(zh: '分享笔记', en: 'Share note'),
+      builder: (ctx) => _ShareBody(note: widget.note, text: _text.text.trim(), origin: origin),
+    );
   }
 
   Future<void> _delete() async {
@@ -199,6 +208,110 @@ class _NoteScreenState extends State<NoteScreen> with WidgetsBindingObserver {
           ]),
         ),
       ),
+    );
+  }
+}
+
+class _ShareBody extends StatefulWidget {
+  const _ShareBody({required this.note, required this.text, this.origin});
+  final Note note;
+  final String text;
+  final Rect? origin;
+
+  @override
+  State<_ShareBody> createState() => _ShareBodyState();
+}
+
+class _ShareBodyState extends State<_ShareBody> {
+  final _key = GlobalKey();
+  bool _includeText = false;
+  bool _busy = false;
+
+  Future<void> _shareCard() async {
+    setState(() => _busy = true);
+    try {
+      final boundary = _key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      final image = await boundary.toImage(pixelRatio: 3);
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      final dir = await getTemporaryDirectory();
+      final f = File('${dir.path}/echojot-note.png');
+      await f.writeAsBytes(bytes!.buffer.asUint8List(), flush: true);
+      await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: 'image/png')], sharePositionOrigin: widget.origin));
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) dsToast(context, tr(zh: '分享失败,请重试。', en: 'Could not share. Please try again.'), long: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _shareText() async {
+    Navigator.pop(context);
+    await SharePlus.instance.share(ShareParams(text: widget.text, sharePositionOrigin: widget.origin));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DsColors.of(context);
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Center(
+        child: SizedBox(
+          width: 176,
+          height: 220,
+          child: FittedBox(
+            child: RepaintBoundary(key: _key, child: _NoteCard(note: widget.note, text: widget.text, includeText: _includeText)),
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      SwitchListTile.adaptive(
+        contentPadding: EdgeInsets.zero,
+        title: Text(tr(zh: '包含笔记文字', en: 'Include the text'), style: sys(15, FontWeight.w400, color: c.ink)),
+        subtitle: Text(tr(zh: '默认只显示标题和字数', en: 'Off: only the title and word count'), style: sys(12, FontWeight.w400, color: c.muted)),
+        value: _includeText,
+        onChanged: (v) => setState(() => _includeText = v),
+      ),
+      const SizedBox(height: 8),
+      DsButton(label: tr(zh: '分享图片', en: 'Share image'), icon: Icons.ios_share, onPressed: _busy ? null : _shareCard),
+      const SizedBox(height: 6),
+      Center(child: DsLink(label: tr(zh: '改为分享纯文字', en: 'Share the plain text instead'), onPressed: _shareText)),
+    ]);
+  }
+}
+
+/// 360×450 card → 1080×1350 at 3×. Always the light palette.
+class _NoteCard extends StatelessWidget {
+  const _NoteCard({required this.note, required this.text, required this.includeText});
+  final Note note;
+  final String text;
+  final bool includeText;
+
+  @override
+  Widget build(BuildContext context) {
+    const c = DsColors.light;
+    return Container(
+      width: 360,
+      height: 450,
+      color: c.bg,
+      padding: const EdgeInsets.fromLTRB(28, 30, 28, 24),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('EchoJot', style: display(16, FontWeight.w500, color: c.muted)),
+        const SizedBox(height: 18),
+        Text(note.title, maxLines: 3, overflow: TextOverflow.ellipsis, style: display(26, FontWeight.w500, height: 32, color: c.ink)),
+        const SizedBox(height: 14),
+        if (includeText)
+          Expanded(
+            child: Text(text, overflow: TextOverflow.fade, style: display(15, FontWeight.w400, height: 22, color: c.ink)),
+          )
+        else ...[
+          const Spacer(),
+          VoiceLine(levels: const [], demo: true, color: c.accent, height: 46),
+          const Spacer(),
+        ],
+        const SizedBox(height: 14),
+        Text(tr(zh: '${lengthOf(text)} · 在手机上离线转写', en: '${lengthOf(text)} · transcribed offline on the phone'),
+            style: sys(11, FontWeight.w400, color: c.muted)),
+      ]),
     );
   }
 }

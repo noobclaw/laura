@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:echo_jot/core/l10n.dart';
 import 'package:echo_jot/main.dart' as app;
+import 'package:echo_jot/tool/dictation_engine.dart';
 import 'package:echo_jot/tool/note.dart';
 import 'package:echo_jot/tool/ui/paywall_screen.dart';
 
@@ -21,6 +22,9 @@ void main() {
 
   testWidgets('store shots', (t) async {
     await AppLanguage.set(lang);
+    // zh: the simulator has no Chinese offline speech pack, so the shots use
+    // the bundled Whisper engine (what a user without the pack would pick).
+    if (lang == 'zh') await DictationEnginePref.set(DictationEngine.whisper);
     app.main();
     await settle(t, 3000);
     NoteStore? store;

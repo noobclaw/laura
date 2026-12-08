@@ -13,6 +13,7 @@ import '../note.dart';
 import '../whisper_engine.dart';
 import 'ds_tokens.dart';
 import 'ds_widgets.dart';
+import '../ui_common.dart';
 import 'home_screen.dart' show engineShort;
 import 'paywall_screen.dart';
 import 'prefs_screen.dart';
@@ -74,7 +75,7 @@ class SettingsScreen extends StatelessWidget {
       }
     }
     final notes = store.pro ? store.notes : store.notes.take(3).toList();
-    final all = notes.map((n) => '## ${n.title}\n${n.createdAt.toLocal()}\n\n${n.text}').join('\n\n---\n\n');
+    final all = notes.map((n) => '## ${n.title}\n${formatFullStamp(n.createdAt)}\n\n${n.text}').join('\n\n---\n\n');
     if (!context.mounted) return;
     final box = context.findRenderObject() as RenderBox?;
     await SharePlus.instance.share(ShareParams(
@@ -238,25 +239,24 @@ class HowItWorksScreen extends StatelessWidget {
         // app is an App Store rejection (guideline 2.3.10).
         DictationService.needsSpeechPermission
             ? tr(
-                zh: '两种引擎,都只在本机运行:「系统识别」把声音交给 iOS 内置的设备端语音识别,'
+                zh: '两种引擎,都只在本机运行:「设备端」把声音交给 iOS 内置的设备端语音识别,'
                     '边说边出字;「Whisper 离线」用随应用打包的 Whisper 语音模型'
                     '(约 ${WhisperEngine.modelSizeMb} MB,安装时已包含,不会下载),'
-                    '在你停止后转写。应用不联网——声音和文字都不出这台手机。',
-                en: 'Two engines, both running only on this phone: "System '
-                    'recognizer" hands your speech to iOS\'s built-in on-device '
+                    '在你停止后转写。听写从不联网——声音和文字都不出这台手机(只有购买与评分会用到 App Store)。',
+                en: 'Two engines, both running only on this phone: "On-device" hands your speech to iOS\'s built-in on-device '
                     'recognition and types as you speak; "Whisper offline" uses a '
                     'Whisper speech model bundled inside the app (~'
                     '${WhisperEngine.modelSizeMb} MB, included at install, never '
-                    'downloaded) and transcribes after you stop. The app never '
-                    'goes online — neither audio nor text leaves this device.',
+                    'downloaded) and transcribes after you stop. Dictation never '
+                    'goes online — neither audio nor text leaves this device '
+                    '(only purchases and the rating link use the App Store).',
               )
             : tr(
-                zh: '两种引擎,都只在本机运行:「系统识别」把声音交给系统内置的「设备端语音识别」'
+                zh: '两种引擎,都只在本机运行:「设备端」把声音交给系统内置的「设备端语音识别」'
                     '(Android 12 及以上提供),边说边出字;「Whisper 离线」用随应用打包的 '
                     'Whisper 语音模型(约 ${WhisperEngine.modelSizeMb} MB,安装时已包含,'
                     '不会下载),在你停止后转写。应用没有网络权限——声音和文字都不出这台手机。',
-                en: 'Two engines, both running only on this phone: "System '
-                    'recognizer" hands your speech to the system\'s built-in '
+                en: 'Two engines, both running only on this phone: "On-device" hands your speech to the system\'s built-in '
                     'on-device recognition (Android 12+) and types as you speak; '
                     '"Whisper offline" uses a Whisper speech model bundled inside '
                     'the app (~${WhisperEngine.modelSizeMb} MB, included at '
