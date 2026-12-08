@@ -57,7 +57,12 @@ class AstroStore extends ChangeNotifier {
         pro = earlyPro || storedPro;
         stackedCount = (j['stackedCount'] as num?)?.toInt() ?? 0;
         final l = j['last'];
-        if (l is Map<String, dynamic>) last = LastStack.fromJson(l);
+        if (l is Map<String, dynamic>) {
+          // Only the file name is stored: the app container's absolute path
+          // can change when iOS updates the app.
+          final dir = (await getApplicationDocumentsDirectory()).path;
+          last = LastStack.fromJson(l, dir);
+        }
         if (pro) {
           mode = StackMode.values.firstWhere(
             (m) => m.name == j['mode'],
@@ -188,7 +193,7 @@ class LastStack {
       ];
 
   Map<String, dynamic> toJson() => {
-        'path': imagePath,
+        'file': imagePath.split(Platform.pathSeparator).last,
         'at': savedAt.toIso8601String(),
         'mode': mode.name,
         'w': width,
@@ -198,10 +203,11 @@ class LastStack {
         ],
       };
 
-  static LastStack? fromJson(Map<String, dynamic> j) {
+  static LastStack? fromJson(Map<String, dynamic> j, String dir) {
     try {
+      final file = j['file'] as String? ?? (j['path'] as String).split('/').last;
       return LastStack(
-        imagePath: j['path'] as String,
+        imagePath: '$dir/$file',
         savedAt: DateTime.tryParse(j['at'] as String? ?? '') ?? DateTime.now(),
         mode: StackMode.values.firstWhere((m) => m.name == j['mode'], orElse: () => StackMode.mean),
         width: (j['w'] as num?)?.toInt() ?? 0,

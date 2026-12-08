@@ -184,10 +184,10 @@ class _CompareSliderState extends State<CompareSlider>
   }
 }
 
-/// 100% loupe: one image pixel per device pixel, original on the left half
-/// and the restored result on the right, centred where the divider is.
 const double kLoupeMaxDecode = 2048;
 
+/// 100% loupe: one image pixel per device pixel, original on the left half
+/// and the restored result on the right, centred where the divider is.
 class _Loupe extends StatelessWidget {
   const _Loupe({required this.before, required this.after, required this.full, required this.u, required this.v, required this.dpr});
   final File before, after;

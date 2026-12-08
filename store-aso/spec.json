@@ -5,37 +5,37 @@
   "locales": {
    "en-US": {
     "keywords": "study,memorize,vocabulary,flashcard,maker,cards,decks,learn,exam,language,quiz,apkg,csv,memory",
-    "whatsNew": "• A complete redesign: a calmer home with today's due cards and your target recall at a glance.\n• Undo after deleting a card; clearer review buttons that show the next interval.\n• Large Anki (.apkg) and CSV imports no longer freeze the screen.\n• Long deck lists scroll in the manage sheet.",
+    "whatsNew": "• A complete redesign: a calmer home with today's due cards and your target recall at a glance.\n• Undo after deleting a card; clearer review buttons that show the next interval.\n• Large .apkg and CSV deck imports no longer freeze the screen.\n• Long deck lists scroll in the manage sheet.",
     "name": "Remcard: FSRS Flashcards",
     "subtitle": "Spaced Repetition, Offline"
    },
    "en-GB": {
     "keywords": "revision,revise,gcse,a-level,memorise,vocab,spelling,flashcard,cards,decks,exam,quiz,csv",
-    "whatsNew": "• A complete redesign: a calmer home with today's due cards and your target recall at a glance.\n• Undo after deleting a card; clearer review buttons that show the next interval.\n• Large Anki (.apkg) and CSV imports no longer freeze the screen.\n• Long deck lists scroll in the manage sheet.",
+    "whatsNew": "• A complete redesign: a calmer home with today's due cards and your target recall at a glance.\n• Undo after deleting a card; clearer review buttons that show the next interval.\n• Large .apkg and CSV deck imports no longer freeze the screen.\n• Long deck lists scroll in the manage sheet.",
     "name": "Remcard: FSRS Flashcards",
     "subtitle": "Spaced Repetition, Offline"
    },
    "en-AU": {
     "keywords": "hsc,vce,atar,uni,memorise,vocab,flashcard,cards,decks,study,exam,quiz,languages,csv",
-    "whatsNew": "• A complete redesign: a calmer home with today's due cards and your target recall at a glance.\n• Undo after deleting a card; clearer review buttons that show the next interval.\n• Large Anki (.apkg) and CSV imports no longer freeze the screen.\n• Long deck lists scroll in the manage sheet.",
+    "whatsNew": "• A complete redesign: a calmer home with today's due cards and your target recall at a glance.\n• Undo after deleting a card; clearer review buttons that show the next interval.\n• Large .apkg and CSV deck imports no longer freeze the screen.\n• Long deck lists scroll in the manage sheet.",
     "name": "Remcard: FSRS Flashcards",
     "subtitle": "Spaced Repetition, Offline"
    },
    "en-CA": {
     "keywords": "study,memorize,vocab,french,flashcard,maker,cards,decks,learn,exam,quiz,apkg,csv,memory",
-    "whatsNew": "• A complete redesign: a calmer home with today's due cards and your target recall at a glance.\n• Undo after deleting a card; clearer review buttons that show the next interval.\n• Large Anki (.apkg) and CSV imports no longer freeze the screen.\n• Long deck lists scroll in the manage sheet.",
+    "whatsNew": "• A complete redesign: a calmer home with today's due cards and your target recall at a glance.\n• Undo after deleting a card; clearer review buttons that show the next interval.\n• Large .apkg and CSV deck imports no longer freeze the screen.\n• Long deck lists scroll in the manage sheet.",
     "name": "Remcard: FSRS Flashcards",
     "subtitle": "Spaced Repetition, Offline"
    },
    "zh-Hans": {
     "keywords": "记忆卡,背单词,间隔重复,闪卡,复习,学习,记忆,SRS,FSRS,离线,考试,单词,刷题,卡片",
-    "whatsNew": "• 全新设计：首页一眼看到今天待复习的卡片和目标记忆保持率。\n• 删除卡片后可以撤销；复习按钮直接显示下次间隔。\n• 导入大型 Anki（.apkg）和 CSV 时不再卡住界面。\n• 牌组很多时，管理列表可以滚动。"
+    "whatsNew": "• 全新设计：首页一眼看到今天待复习的卡片和目标记忆保持率。\n• 删除卡片后可以撤销；复习按钮直接显示下次间隔。\n• 导入大型 .apkg 和 CSV 牌组时不再卡住界面。\n• 牌组很多时，管理列表可以滚动。"
    }
   },
   "whatsNewOther": {
-   "en": "• A complete redesign: a calmer home with today's due cards and your target recall at a glance.\n• Undo after deleting a card; clearer review buttons that show the next interval.\n• Large Anki (.apkg) and CSV imports no longer freeze the screen.\n• Long deck lists scroll in the manage sheet.",
-   "zh": "• 全新设计：首页一眼看到今天待复习的卡片和目标记忆保持率。\n• 删除卡片后可以撤销；复习按钮直接显示下次间隔。\n• 导入大型 Anki（.apkg）和 CSV 时不再卡住界面。\n• 牌组很多时，管理列表可以滚动。",
-   "zh-Hans": "• 全新设计：首页一眼看到今天待复习的卡片和目标记忆保持率。\n• 删除卡片后可以撤销；复习按钮直接显示下次间隔。\n• 导入大型 Anki（.apkg）和 CSV 时不再卡住界面。\n• 牌组很多时，管理列表可以滚动。"
+   "en": "• A complete redesign: a calmer home with today's due cards and your target recall at a glance.\n• Undo after deleting a card; clearer review buttons that show the next interval.\n• Large .apkg and CSV deck imports no longer freeze the screen.\n• Long deck lists scroll in the manage sheet.",
+   "zh": "• 全新设计：首页一眼看到今天待复习的卡片和目标记忆保持率。\n• 删除卡片后可以撤销；复习按钮直接显示下次间隔。\n• 导入大型 .apkg 和 CSV 牌组时不再卡住界面。\n• 牌组很多时，管理列表可以滚动。",
+   "zh-Hans": "• 全新设计：首页一眼看到今天待复习的卡片和目标记忆保持率。\n• 删除卡片后可以撤销；复习按钮直接显示下次间隔。\n• 导入大型 .apkg 和 CSV 牌组时不再卡住界面。\n• 牌组很多时，管理列表可以滚动。"
   }
  },
  "com.noobclaw.daycount": {
@@ -114,33 +114,33 @@
   "locales": {
    "en-US": {
     "keywords": "coordinates,survey,inspection,field,site,watermark,stamp,construction,evidence,compass,altitude,map",
-    "whatsNew": "• A new high-contrast look built for working outdoors.\n• The stamp band gains a bearing ruler and stays legible on landscape photos.\n• Exports keep the time zone each photo was taken in; CSV opens cleanly in Excel.\n• GPS and compass pause while the app is in the background to save battery.",
+    "whatsNew": "• A new high-contrast look built for working outdoors.\n• The stamp band gains a bearing ruler and stays legible on landscape photos.\n• Exports keep the time zone each photo was taken in; CSV files open cleanly in spreadsheet apps.\n• GPS and compass pause while the app is in the background to save battery.",
     "name": "SiteStamp: GPS Geotag Camera",
     "subtitle": "Timestamp & location on photos"
    },
    "en-GB": {
     "keywords": "coordinates,survey,inspection,field,site,watermark,stamp,construction,evidence,compass,grid",
-    "whatsNew": "• A new high-contrast look built for working outdoors.\n• The stamp band gains a bearing ruler and stays legible on landscape photos.\n• Exports keep the time zone each photo was taken in; CSV opens cleanly in Excel.\n• GPS and compass pause while the app is in the background to save battery.",
+    "whatsNew": "• A new high-contrast look built for working outdoors.\n• The stamp band gains a bearing ruler and stays legible on landscape photos.\n• Exports keep the time zone each photo was taken in; CSV files open cleanly in spreadsheet apps.\n• GPS and compass pause while the app is in the background to save battery.",
     "name": "SiteStamp: GPS Geotag Camera",
     "subtitle": "Timestamp & location on photos"
    },
    "en-AU": {
     "keywords": "coordinates,survey,inspection,field,site,watermark,stamp,construction,evidence,compass,farm",
-    "whatsNew": "• A new high-contrast look built for working outdoors.\n• The stamp band gains a bearing ruler and stays legible on landscape photos.\n• Exports keep the time zone each photo was taken in; CSV opens cleanly in Excel.\n• GPS and compass pause while the app is in the background to save battery.",
+    "whatsNew": "• A new high-contrast look built for working outdoors.\n• The stamp band gains a bearing ruler and stays legible on landscape photos.\n• Exports keep the time zone each photo was taken in; CSV files open cleanly in spreadsheet apps.\n• GPS and compass pause while the app is in the background to save battery.",
     "name": "SiteStamp: GPS Geotag Camera",
     "subtitle": "Timestamp & location on photos"
    },
    "en-CA": {
     "keywords": "coordinates,survey,inspection,field,site,watermark,stamp,construction,evidence,compass,map",
-    "whatsNew": "• A new high-contrast look built for working outdoors.\n• The stamp band gains a bearing ruler and stays legible on landscape photos.\n• Exports keep the time zone each photo was taken in; CSV opens cleanly in Excel.\n• GPS and compass pause while the app is in the background to save battery.",
+    "whatsNew": "• A new high-contrast look built for working outdoors.\n• The stamp band gains a bearing ruler and stays legible on landscape photos.\n• Exports keep the time zone each photo was taken in; CSV files open cleanly in spreadsheet apps.\n• GPS and compass pause while the app is in the background to save battery.",
     "name": "SiteStamp: GPS Geotag Camera",
     "subtitle": "Timestamp & location on photos"
    }
   },
   "whatsNewOther": {
-   "en": "• A new high-contrast look built for working outdoors.\n• The stamp band gains a bearing ruler and stays legible on landscape photos.\n• Exports keep the time zone each photo was taken in; CSV opens cleanly in Excel.\n• GPS and compass pause while the app is in the background to save battery.",
-   "zh": "• 为户外现场设计的全新高对比界面。\n• 水印条新增方位刻度尺，横拍照片同样清晰。\n• 导出保留每张照片拍摄时的时区；CSV 在 Excel 中打开不再乱码。\n• 应用在后台时暂停 GPS 与指南针，更省电。",
-   "zh-Hans": "• 为户外现场设计的全新高对比界面。\n• 水印条新增方位刻度尺，横拍照片同样清晰。\n• 导出保留每张照片拍摄时的时区；CSV 在 Excel 中打开不再乱码。\n• 应用在后台时暂停 GPS 与指南针，更省电。"
+   "en": "• A new high-contrast look built for working outdoors.\n• The stamp band gains a bearing ruler and stays legible on landscape photos.\n• Exports keep the time zone each photo was taken in; CSV files open cleanly in spreadsheet apps.\n• GPS and compass pause while the app is in the background to save battery.",
+   "zh": "• 为户外现场设计的全新高对比界面。\n• 水印条新增方位刻度尺，横拍照片同样清晰。\n• 导出保留每张照片拍摄时的时区；CSV 用表格软件打开不再乱码。\n• 应用在后台时暂停 GPS 与指南针，更省电。",
+   "zh-Hans": "• 为户外现场设计的全新高对比界面。\n• 水印条新增方位刻度尺，横拍照片同样清晰。\n• 导出保留每张照片拍摄时的时区；CSV 用表格软件打开不再乱码。\n• 应用在后台时暂停 GPS 与指南针，更省电。"
   }
  },
  "com.noobclaw.goldenscout": {

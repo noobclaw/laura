@@ -96,7 +96,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final c = DsColors.of(context);
     final store = widget.store;
-    final last = store.last;
     Widget step(String n, String title, String body) => Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -111,7 +110,14 @@ class _HomeScreenState extends State<HomeScreen> {
         );
     return ListenableBuilder(
       listenable: store,
-      builder: (context, _) => Scaffold(
+      builder: (context, _) {
+        // Read inside the builder: recordLast() notifies, and the outer build
+        // does not rerun for it.
+        final kept = store.last;
+        // A missing file (cleared storage) shows the illustration, labelled
+        // as one, never a drawing captioned as the user's stack.
+        final last = kept != null && File(kept.imagePath).existsSync() ? kept : null;
+        return Scaffold(
         backgroundColor: c.bg,
         body: SafeArea(
           child: Column(children: [
@@ -225,7 +231,8 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 6),
           ]),
         ),
-      ),
+      );
+      },
     );
   }
 }

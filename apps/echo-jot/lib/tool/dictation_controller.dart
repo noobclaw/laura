@@ -344,10 +344,16 @@ class DictationController extends ChangeNotifier {
   /// deleted afterwards, as after any transcription.
   Future<String> transcribeRecovered(String path) {
     if (_state != DictationState.idle) return Future.value('');
-    return _transcribeAt(path);
+    _cancelRequested = false;
+    return _transcribeAt(path, keepUnlessText: true);
   }
 
-  Future<String> _transcribeAt(String? path) async {
+  /// True when the last transcription was stopped by the user.
+  bool get wasCancelled => _cancelRequested;
+
+  /// [keepUnlessText]: a recovered recording is the user's only copy, so it
+  /// is deleted only once text came back from it.
+  Future<String> _transcribeAt(String? path, {bool keepUnlessText = false}) async {
     final done = _transcribeDone = Completer<String>();
     // Leaving the app mid-transcription: ask iOS for time to finish. If it
     // still kills us, the WAV stays behind and is offered again next launch.
@@ -398,7 +404,7 @@ class DictationController extends ChangeNotifier {
           '$e');
     } finally {
       // The recording is a temp file for the engine only — never kept.
-      if (path != null) {
+      if (path != null && (!keepUnlessText || text.trim().isNotEmpty)) {
         try {
           await File(path).delete();
         } catch (_) {}

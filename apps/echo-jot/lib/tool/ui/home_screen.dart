@@ -109,14 +109,16 @@ class _EchoJotHomeState extends State<EchoJotHome> with WidgetsBindingObserver {
         final at = f.statSync().modified;
         final ms = ((f.lengthSync() - 44) / (2 * 16000) * 1000).round();
         final text = (await _controller.transcribeRecovered(f.path)).trim();
-        if (text.isEmpty) continue;
-        await _store.add(Note(
-          id: DateTime.now().microsecondsSinceEpoch.toString(),
-          createdAt: at.subtract(Duration(milliseconds: ms)),
-          durationMs: ms,
-          text: text,
-          language: _controller.language,
-        ));
+        if (text.isNotEmpty) {
+          await _store.add(Note(
+            id: DateTime.now().microsecondsSinceEpoch.toString(),
+            createdAt: at.subtract(Duration(milliseconds: ms)),
+            durationMs: ms,
+            text: text,
+            language: _controller.language,
+          ));
+        }
+        if (_controller.wasCancelled) break; // the rest stay for next launch
       }
       if (mounted) _snack(tr(zh: '已保存', en: 'Note saved'));
       _showControllerMessage();

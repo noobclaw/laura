@@ -5,6 +5,11 @@ Targets come from the 12-08 iTunes search check (keywords branch): long-tail
 words whose top-10 results are mostly small apps. Rules enforced below:
 name/subtitle <= 30, keywords <= 100 with no spaces after commas, no word that
 already sits in the name or subtitle, and no other app's name or trademark.
+
+NOTE (2026-12-08, redesign release): store-aso/spec.json has since been edited
+directly (redesign release notes in every locale, zh-Hans listings for AstroPile
+and PicWorks, GoldenScout en-US description). Running this script again would
+overwrite those edits; port them here first.
 """
 import json, os, re, sys
 

@@ -164,8 +164,9 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
       );
       // Nothing was charged against the daily quota; the original is intact.
       if (retry == true && mounted) {
-        _ticker?.cancel();
-        unawaited(_start());
+        // Started after this call's finally has run, so that finally cannot
+        // cancel the retried run's progress ticker.
+        unawaited(Future<void>(_start));
         return;
       }
     } finally {
