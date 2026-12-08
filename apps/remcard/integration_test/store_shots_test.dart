@@ -1,7 +1,6 @@
 // App Store screenshots: drives the real app on the iOS simulator with demo
 // decks and asks the driver (scripts/store_shots/driver.dart) to capture the
 // screen. Run by .github/workflows/store-shots.yml with SHOT_LANG=en|zh.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:remcard/core/l10n.dart';
@@ -88,13 +87,27 @@ void main() {
     await t.tap(find.text(decks.keys.first));
     await settle(t);
     await binding.takeScreenshot('04-deck');
+    await t.pageBack();
+    await settle(t);
 
-    // Review: question, then the answer with the four grades and intervals.
-    await t.tap(find.byIcon(Icons.play_arrow));
+    // Review from home: question, then the answer with the four grades.
+    await t.tap(find.textContaining(zh ? '复习 ' : 'Review ').last);
     await settle(t);
     await binding.takeScreenshot('02-question');
-    await t.tap(find.text(tr(zh: '显示答案', en: 'Show answer')));
+    await t.tap(find.text(tr(zh: '显示答案', en: 'Reveal answer')));
     await settle(t);
     await binding.takeScreenshot('03-answer');
+
+    // Finish the session with Good to reach the summary.
+    for (var i = 0; i < 80; i++) {
+      final reveal = find.text(tr(zh: '显示答案', en: 'Reveal answer'));
+      if (reveal.evaluate().isEmpty) break;
+      await t.tap(reveal);
+      await t.pump(const Duration(milliseconds: 200));
+      await t.tap(find.text(tr(zh: '良好', en: 'Good')));
+      await t.pump(const Duration(milliseconds: 200));
+    }
+    await settle(t);
+    await binding.takeScreenshot('05-done');
   });
 }

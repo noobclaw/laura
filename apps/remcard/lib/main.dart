@@ -4,7 +4,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/branding.dart';
 import 'core/l10n.dart';
 import 'core/purchase.dart';
-import 'core/settings_page.dart';
 import 'tool/app_theme.dart';
 import 'tool/remcard_tool.dart';
 
@@ -58,21 +57,7 @@ class RemcardApp extends StatelessWidget {
 class _HomeScaffold extends StatelessWidget {
   const _HomeScaffold();
 
+  // The redesigned home is the tool itself: no title bar, no gear.
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(Branding.appName),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => SettingsPage(tool: tool))),
-          ),
-        ],
-      ),
-      body: SafeArea(child: tool.buildHome(context)),
-    );
-  }
+  Widget build(BuildContext context) => tool.buildHome(context);
 }

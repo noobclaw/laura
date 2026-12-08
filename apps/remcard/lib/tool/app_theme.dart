@@ -1,50 +1,72 @@
 import 'package:flutter/material.dart';
 
-import '../core/branding.dart';
+import 'ui/rc_tokens.dart';
 
-/// Remcard's calm, study-friendly theme: the teal seed, flat filled cards with
-/// a generous radius, tabular figures on the number styles (due-counts are the
-/// app's emotional payload, so they must not jitter), and a transparent app
-/// bar. Built from a single brightness so light and dark share one shape.
+/// Remcard theme built from the Soft Tactile tokens (ui/rc_tokens.dart).
+/// Material widgets that still appear (dialogs, sliders, date pickers,
+/// snackbars) pick up the same paper, ink and teal.
 ThemeData buildRemcardTheme(Brightness brightness) {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: Branding.seedColor,
+  final c = brightness == Brightness.dark ? RcColors.dark : RcColors.light;
+  final scheme = ColorScheme(
     brightness: brightness,
+    primary: c.accent,
+    onPrimary: c.onAccent,
+    secondary: c.accent,
+    onSecondary: c.onAccent,
+    error: c.danger,
+    onError: c.paper,
+    surface: c.bg,
+    onSurface: c.ink,
+    surfaceContainerLowest: c.paper,
+    surfaceContainerLow: c.paper,
+    surfaceContainer: c.paper,
+    surfaceContainerHigh: c.paper,
+    surfaceContainerHighest: c.soft,
+    onSurfaceVariant: c.muted,
+    outline: c.line,
+    outlineVariant: c.line,
+    primaryContainer: c.soft,
+    onPrimaryContainer: c.ink,
   );
-
-  final theme = ThemeData(
-    colorScheme: scheme,
-    scaffoldBackgroundColor: scheme.surface,
+  final base = ThemeData(
     useMaterial3: true,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: c.bg,
+    splashFactory: NoSplash.splashFactory,
+    extensions: [c],
   );
-
-  const tab = <FontFeature>[FontFeature.tabularFigures()];
-  return theme.copyWith(
-    cardTheme: CardThemeData(
-      elevation: 0,
-      color: scheme.surfaceContainerHigh,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+  return base.copyWith(
+    textTheme: base.textTheme.apply(bodyColor: c.ink, displayColor: c.ink),
+    dialogTheme: DialogThemeData(
+      backgroundColor: c.paper,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(RcRadius.card)),
+      titleTextStyle: RcText.item(c),
+      contentTextStyle: RcText.body(c),
     ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0,
-      elevation: 0,
+    sliderTheme: SliderThemeData(
+      activeTrackColor: c.accent,
+      inactiveTrackColor: c.line,
+      thumbColor: c.accent,
+      trackHeight: 4,
+      overlayColor: c.accent.withValues(alpha: .12),
     ),
-    textTheme: theme.textTheme.copyWith(
-      displayLarge: theme.textTheme.displayLarge
-          ?.copyWith(fontFeatures: tab, fontWeight: FontWeight.w700, letterSpacing: -0.5),
-      displayMedium: theme.textTheme.displayMedium
-          ?.copyWith(fontFeatures: tab, fontWeight: FontWeight.w700, letterSpacing: -0.5),
-      displaySmall: theme.textTheme.displaySmall
-          ?.copyWith(fontFeatures: tab, fontWeight: FontWeight.w700),
-      headlineMedium: theme.textTheme.headlineMedium
-          ?.copyWith(fontFeatures: tab, fontWeight: FontWeight.w700),
-      headlineSmall: theme.textTheme.headlineSmall
-          ?.copyWith(fontFeatures: tab, fontWeight: FontWeight.w700),
-      titleLarge: theme.textTheme.titleLarge
-          ?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.2),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStatePropertyAll(c.paper),
+      trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.accent : c.line),
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: c.accent),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: c.accent,
+        foregroundColor: c.onAccent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(RcRadius.control)),
+      ),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: c.accent, linearTrackColor: c.line),
+    dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
   );
 }

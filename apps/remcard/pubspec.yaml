@@ -54,6 +54,8 @@ dependencies:
   # exports are detected and refused with guidance, not silently mis-read.
   file_picker: ^10.1.9
   archive: ^4.0.9
+  # Session share image (ui/share_image.dart): the system share sheet.
+  share_plus: ^10.1.4
   sqlite3: ^2.7.6
   sqlite3_flutter_libs: ^0.5.34
 
@@ -85,6 +87,13 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Nunito (SIL OFL 1.1, licence in fonts/OFL.txt) — display face of the
+  # 2026-12 redesign; a variable font, weights via the wght axis.
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: fonts/Nunito.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

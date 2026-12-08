@@ -165,6 +165,16 @@ class RemcardStore extends ChangeNotifier {
     return deck;
   }
 
+  /// Merge imported cards into an existing deck (the free-tier path when a
+  /// third deck is not allowed). New cards start unscheduled, like a typed one.
+  void addCardsToDeck(Deck deck, List<ImportedCard> cards) {
+    final today = epochDayOf(DateTime.now());
+    for (final c in cards) {
+      deck.cards.add(Flashcard(id: _newId('card'), front: c.front, back: c.back, dueDay: today));
+    }
+    _save();
+  }
+
   void renameDeck(Deck deck, String name) {
     deck.name = name.trim();
     _save();
