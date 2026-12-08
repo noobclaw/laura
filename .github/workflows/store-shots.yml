@@ -50,7 +50,7 @@ jobs:
           xcrun simctl location "$SIM" set 37.7456,-119.5936 || true
       - name: Prepare
         run: |
-          flutter pub add 'dev:integration_test:{"sdk":"flutter"}'
+          grep -q integration_test pubspec.yaml || flutter pub add 'dev:integration_test:{"sdk":"flutter"}'
           mkdir -p test_driver && cp "$GITHUB_WORKSPACE/scripts/store_shots/driver.dart" test_driver/integration_test.dart
           if [ -f prepare_assets.sh ]; then bash prepare_assets.sh || true; fi
           flutter pub get

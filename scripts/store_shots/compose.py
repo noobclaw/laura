@@ -111,6 +111,37 @@ def background(rgb):
     return bg
 
 
+def status_bar(s):
+    """Flutter's own capture has no system status bar; draw the standard one
+    (9:41, full signal, wifi, battery, Dynamic Island) in the screen's own ink."""
+    k = s.width / 440.0                      # points -> pixels (iPhone 6.9")
+    d = ImageDraw.Draw(s)
+    bg = s.getpixel((int(20 * k), int(20 * k)))[:3]
+    ink = (0, 0, 0) if sum(bg) / 3 > 140 else (255, 255, 255)
+    cy = 31 * k
+    f = ImageFont.truetype(LATIN_B, int(17 * k))
+    d.text((52 * k, cy), "9:41", font=f, fill=ink, anchor="mm")
+    # Dynamic Island
+    iw, ih, it = 126 * k, 37 * k, 11 * k
+    d.rounded_rectangle([s.width / 2 - iw / 2, it, s.width / 2 + iw / 2, it + ih], ih / 2, fill=(0, 0, 0))
+    # signal bars
+    x0 = s.width - 118 * k
+    for i in range(4):
+        h = (4 + i * 2.6) * k
+        d.rounded_rectangle([x0 + i * 4.6 * k, cy + 5.5 * k - h, x0 + i * 4.6 * k + 3.2 * k, cy + 5.5 * k], 1 * k, fill=ink)
+    # wifi: three arcs
+    wx, wy = s.width - 84 * k, cy + 5 * k
+    for r in (11, 7.5, 4):
+        d.arc([wx - r * k, wy - r * k, wx + r * k, wy + r * k], 225, 315, fill=ink, width=int(2.2 * k))
+    d.ellipse([wx - 1.6 * k, wy - 3.2 * k, wx + 1.6 * k, wy], fill=ink)
+    # battery
+    bx, by = s.width - 64 * k, cy - 6 * k
+    d.rounded_rectangle([bx, by, bx + 25 * k, by + 12 * k], 3.5 * k, outline=ink, width=int(1.2 * k))
+    d.rounded_rectangle([bx + 2 * k, by + 2 * k, bx + 23 * k, by + 10 * k], 2 * k, fill=ink)
+    d.rounded_rectangle([bx + 26.5 * k, by + 4 * k, bx + 28 * k, by + 8 * k], 1 * k, fill=ink)
+    return s
+
+
 def compose(raw, lang, title, sub, rgb):
     im = background(rgb)
     d = ImageDraw.Draw(im)
@@ -129,7 +160,7 @@ def compose(raw, lang, title, sub, rgb):
     top = y + 64
 
     sw = 1060
-    s = Image.open(raw).convert("RGB")
+    s = status_bar(Image.open(raw).convert("RGB"))
     s = s.resize((sw, int(s.height * sw / s.width)), Image.LANCZOS)
     pad, r = 16, 116
     card = Image.new("RGB", (sw + 2 * pad, s.height + 2 * pad), (12, 14, 18))

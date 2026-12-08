@@ -58,6 +58,8 @@ dependencies:
   sqlite3_flutter_libs: ^0.5.34
 
 dev_dependencies:
+  integration_test:
+    sdk: flutter
   flutter_test:
     sdk: flutter
   # test/review_prompt_test.dart swaps in a fake documents directory so the
