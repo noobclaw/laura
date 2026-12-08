@@ -1,0 +1,103 @@
+name: PixelLift model packs
+# Converts the downloadable face-restoration (GFPGAN v1.4) and colorization
+# (DDColor tiny) packs to Core ML, checks them against PyTorch on macOS, zips
+# them and publishes them as a GitHub release for upload to the packs host.
+on:
+  workflow_dispatch:
+    inputs:
+      which:
+        description: 'faces,color'
+        default: 'faces,color'
+      release:
+        description: 'Release tag to publish the zips under (empty = artifact log only)'
+        default: 'pixellift-packs-1'
+jobs:
+  convert:
+    runs-on: macos-15
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: apps/photolift/scripts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install converters
+        run: |
+          pip install --quiet torch==2.5.1 torchvision==0.20.1 coremltools==8.3.0 numpy opencv-python-headless scipy timm==0.9.16
+      - name: Vendor GFPGAN clean architecture (Apache-2.0)
+        if: contains(inputs.which, 'faces')
+        run: |
+          mkdir -p gfpgan_archs && touch gfpgan_archs/__init__.py
+          for f in gfpganv1_clean_arch stylegan2_clean_arch; do
+            curl -fsSL --retry 3 -o gfpgan_archs/$f.py https://raw.githubusercontent.com/TencentARC/GFPGAN/master/gfpgan/archs/$f.py
+          done
+          # Drop the basicsr registry / init helpers the archs import.
+          python - <<'EOF'
+          import re
+          stub = '''
+          import math as _m
+          import torch as _t
+          from torch import nn as _nn
+          class _Reg:
+              def register(self, *a, **k):
+                  return (lambda f: f) if not a or not callable(a[0]) else a[0]
+          ARCH_REGISTRY = _Reg()
+          @_t.no_grad()
+          def default_init_weights(module_list, scale=1, bias_fill=0, **kwargs):
+              if not isinstance(module_list, list):
+                  module_list = [module_list]
+              for module in module_list:
+                  for m in module.modules():
+                      if isinstance(m, (_nn.Conv2d, _nn.Linear)):
+                          _nn.init.kaiming_normal_(m.weight, **kwargs)
+                          m.weight.data *= scale
+                          if m.bias is not None:
+                              m.bias.data.fill_(bias_fill)
+          '''
+          import textwrap
+          stub = textwrap.dedent(stub)
+          for f in ('gfpgan_archs/gfpganv1_clean_arch.py', 'gfpgan_archs/stylegan2_clean_arch.py'):
+              s = open(f).read()
+              s = re.sub(r'^from basicsr\.utils\.registry import ARCH_REGISTRY\s*$', '', s, flags=re.M)
+              s = re.sub(r'^from basicsr\.archs\.arch_util import default_init_weights\s*$', '', s, flags=re.M)
+              s = re.sub(r'^from gfpgan\.archs\.stylegan2_clean_arch import', 'from .stylegan2_clean_arch import', s, flags=re.M)
+              s = re.sub(r'^from \.stylegan2_clean_arch import', 'from .stylegan2_clean_arch import', s, flags=re.M)
+              s = stub + s
+              open(f, 'w').write(s)
+          EOF
+          head -50 gfpgan_archs/gfpganv1_clean_arch.py | grep -n "import" || true
+          curl -fsSL --retry 3 -O https://github.com/TencentARC/GFPGAN/releases/download/v1.3.0/GFPGANv1.4.pth
+          shasum -a 256 GFPGANv1.4.pth
+      - name: Fetch DDColor (Apache-2.0)
+        if: contains(inputs.which, 'color')
+        run: |
+          git clone --depth 1 https://github.com/piddnad/DDColor.git
+          cat DDColor/requirements.txt || true
+          pip install --quiet lmdb pyyaml tqdm addict future scikit-image tb-nightly yapf || true
+          curl -fsSL --retry 3 -o ddcolor_paper_tiny.pth https://huggingface.co/piddnad/ddcolor_paper_tiny/resolve/main/pytorch_model.bin
+          shasum -a 256 ddcolor_paper_tiny.pth
+      - name: Convert and check
+        run: python convert_packs.py "$RUNNER_TEMP/packs" "${{ inputs.which }}"
+      - name: Zip packs
+        run: |
+          cd "$RUNNER_TEMP/packs"
+          for p in *.mlpackage; do
+            ditto -c -k --sequesterRsrc --keepParent "$p" "${p%.mlpackage}.zip"
+          done
+          ls -la
+          for z in *.zip; do echo "$z $(stat -f%z "$z") $(shasum -a 256 "$z" | cut -d' ' -f1)"; done | tee manifest.txt
+      - name: Publish release
+        if: ${{ inputs.release != '' }}
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/packs"
+          gh release view "${{ inputs.release }}" -R "${{ github.repository }}" >/dev/null 2>&1 || \
+            gh release create "${{ inputs.release }}" -R "${{ github.repository }}" --target "${{ github.sha }}" \
+              --title "PixelLift model packs" --notes "Core ML packs for PixelLift: GFPGAN v1.4 (Apache-2.0) and DDColor tiny (Apache-2.0). Upload these zips to the packs host."
+          gh release upload "${{ inputs.release }}" *.zip manifest.txt --clobber -R "${{ github.repository }}"
