@@ -102,13 +102,18 @@ void main() {
     await binding.takeScreenshot('03-answer');
 
     // Finish the session with Good to reach the summary.
-    for (var i = 0; i < 80; i++) {
+    // The answer is showing now: grade it, then reveal-and-grade the rest.
+    for (var i = 0; i < 120; i++) {
+      final good = find.text(tr(zh: '良好', en: 'Good'));
       final reveal = find.text(tr(zh: '显示答案', en: 'Reveal answer'));
-      if (reveal.evaluate().isEmpty) break;
-      await t.tap(reveal);
-      await t.pump(const Duration(milliseconds: 200));
-      await t.tap(find.text(tr(zh: '良好', en: 'Good')).first);
-      await t.pump(const Duration(milliseconds: 200));
+      if (good.evaluate().isNotEmpty) {
+        await t.tap(good.first);
+      } else if (reveal.evaluate().isNotEmpty) {
+        await t.tap(reveal);
+      } else {
+        break;
+      }
+      await t.pump(const Duration(milliseconds: 250));
     }
     await settle(t);
     await binding.takeScreenshot('05-done');

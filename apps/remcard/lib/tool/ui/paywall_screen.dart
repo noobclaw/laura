@@ -62,14 +62,43 @@ class PaywallScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(RcRadius.card),
                               border: Border.all(color: c.line),
                             ),
+                            // The front card shows a card, not an invented
+                            // due count: one word and its reading.
+                            child: i == 2
+                                ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                    Text('記得', style: nunito(30, FontWeight.w700, color: c.ink)),
+                                    const SizedBox(height: 2),
+                                    Text(tr(zh: '记住 · 不忘', en: 'remember · keep'), style: RcText.caption(c)),
+                                  ])
+                                : null,
                           ),
                         ),
                       ),
+                    // Default target retention: a real setting, not a score.
+                    Positioned(
+                      right: 6,
+                      top: 6,
+                      child: Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(color: c.bg, shape: BoxShape.circle),
+                        child: Stack(alignment: Alignment.center, children: [
+                          SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: CircularProgressIndicator(value: .9, strokeWidth: 4, color: c.accent, backgroundColor: c.line),
+                          ),
+                          Text('90%', style: sys(12, FontWeight.w700, color: c.ink)),
+                        ]),
+                      ),
+                    ),
                   ]),
                 ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
+            Center(child: Text(tr(zh: '目标记忆保持率 · FSRS', en: 'Target recall · FSRS'), style: RcText.caption(c))),
+            const SizedBox(height: 10),
             Text('Remcard Pro', style: RcText.page(c)),
             const SizedBox(height: 6),
             Text(tr(zh: '每门语言、每个主题、每个想法，都有自己的牌组。', en: 'A deck for every language, topic and idea.'),
