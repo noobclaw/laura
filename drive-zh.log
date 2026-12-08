@@ -1,0 +1,138 @@
+Resolving dependencies...
+Downloading packages...
+  archive 4.2.0 (4.7.1 available)
+  camera 0.11.4 (0.12.2 available)
+  camera_android_camerax 0.6.30 (0.7.6+4 available)
+  camera_avfoundation 0.9.23+2 (0.11.1 available)
+  camera_platform_interface 2.13.1 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  gal 2.3.3 (3.0.1 available)
+  hooks 2.0.2 (2.2.0 available)
+  image 4.9.2 (4.13.1 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+22 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  in_app_purchase 3.3.0 (3.3.1 available)
+  in_app_purchase_android 0.5.2 (0.5.5 available)
+  in_app_purchase_storekit 0.4.11 (0.4.17 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  permission_handler 11.4.0 (13.1.1 available)
+  permission_handler_android 12.1.0 (14.2.1 available)
+  permission_handler_apple 9.6.1 (9.7.0 available)
+  permission_handler_html 0.1.4+1 (0.1.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.8 available)
+  posix 6.5.2 (6.5.4 available)
+  record_use 0.6.0 (1.1.1 available)
+  share_plus 13.3.0 (13.3.1 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.2.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+46 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Xcode build...                                          
+Xcode build done.                                           134.4s
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:63647/2aDwa28fbjk=/
+VMServiceFlutterDriver: Isolate found with number: 6196571680420751
+VMServiceFlutterDriver: Isolate 6196571680420751 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+flutter: 00:00 +0: store shots
+VMServiceFlutterDriver: Connected to Flutter application.
+flutter: price lookup: product not found ([com.noobclaw.astropile.pro_unlock])
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+flutter: price lookup: product not found ([com.noobclaw.astropile.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.astropile.pro_unlock])
+flutter: ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+flutter: The following TestFailure was thrown running a test:
+flutter: Expected: exactly one matching candidate
+flutter:   Actual: _TypeWidgetFinder:<Found 0 widgets with type "CupertinoNavigationBarBackButton": []>
+flutter:    Which: means none were found but one was expected
+flutter: One back button expected on screen
+flutter:
+flutter: When the exception was thrown, this was the stack:
+flutter: #0      fail (package:matcher/src/expect/expect.dart:187:31)
+flutter: #1      _expect (package:matcher/src/expect/expect.dart:182:3)
+flutter: #2      expect (package:matcher/src/expect/expect.dart:65:3)
+flutter: #3      expectSync (package:flutter_test/src/widget_tester.dart:486:18)
+flutter: #4      WidgetTester.pageBack.<anonymous closure> (package:flutter_test/src/widget_tester.dart:1177:7)
+flutter: #7      TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+flutter: #8      WidgetTester.pageBack (package:flutter_test/src/widget_tester.dart:1171:27)
+flutter: #9      main.<anonymous closure> (file:///Users/runner/work/laura/laura/apps/astropile/integration_test/store_shots_test.dart:153:13)
+flutter: <asynchronous suspension>
+flutter: #10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+flutter: <asynchronous suspension>
+flutter: #11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+flutter: <asynchronous suspension>
+flutter: #12     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1706:12)
+flutter: <asynchronous suspension>
+flutter: (elided 2 frames from dart:async)
+flutter:
+flutter: The test description was:
+flutter:   store shots
+flutter: ════════════════════════════════════════════════════════════════════════════════════════════════════
+flutter: 00:17 +0: store shots [E]
+flutter:   Test failed. See exception logs above.
+  The test description was: store shots
+flutter:
+flutter: 00:17 +0 -1: (tearDownAll)
+flutter: 00:18 +1 -1: Some tests failed.
+shot 02-frames 333425 bytes
+shot 03-calibration 225345 bytes
+Failure Details:
+Failure in method: store shots
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞═════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TypeWidgetFinder:<Found 0 widgets with type
+"CupertinoNavigationBarBackButton": []>
+   Which: means none were found but one was expected
+One back button expected on screen
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect (package:matcher/src/expect/expect.dart:182:3)
+#2      expect (package:matcher/src/expect/expect.dart:65:3)
+#3      expectSync (package:flutter_test/src/widget_tester.dart:486:18)
+#4      WidgetTester.pageBack.<anonymous closure> (package:flutter_test/src/widget_tester.dart:1177:7)
+#7      TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#8      WidgetTester.pageBack (package:flutter_test/src/widget_tester.dart:1171:27)
+#9      main.<anonymous closure> (file:///Users/runner/work/laura/laura/apps/astropile/integration_test/store_shots_test.dart:153:13)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+#12     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1706:12)
+<asynchronous suspension>
+(elided 2 frames from dart:async)
+
+The test description was:
+  store shots
+═════════════════════════════════════════════════════════════════
+
+end of failure 1
+
+
+
+flutter: 00:22 +1 -1: store shots
+flutter: price lookup: product not found ([com.noobclaw.astropile.pro_unlock])
