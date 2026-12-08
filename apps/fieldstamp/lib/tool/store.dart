@@ -13,9 +13,6 @@ import 'models.dart';
 class FieldStampStore extends ChangeNotifier {
   FieldStampStore();
 
-  /// Free tier: reports/CSV limited to this many photos; Pro removes the cap.
-  static const int freeExportLimit = 5;
-
   final List<Project> projects = [];
   final List<StampPhoto> photos = [];
   String currentProjectId = 'default';
@@ -59,6 +56,8 @@ class FieldStampStore extends ChangeNotifier {
   /// Load state from disk. Any failure (first launch, or plugins unavailable in
   /// a test harness) leaves an empty but usable store with a default project.
   Future<void> load() async {
+    // An unlock replayed before this read finishes could not be saved yet.
+    final unlockedEarly = pro;
     try {
       final docs = await getApplicationDocumentsDirectory();
       _photosDir = Directory('${docs.path}/photos');
@@ -95,6 +94,7 @@ class FieldStampStore extends ChangeNotifier {
         currentProjectId = projects.first.id;
       }
       loaded = true;
+      if (unlockedEarly) _save();
       notifyListeners();
     }
   }

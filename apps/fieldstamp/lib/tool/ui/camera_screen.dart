@@ -147,11 +147,17 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       final c = _controller;
       _controller = null;
       c?.dispose();
+      widget.sensors.pause();
       if (mounted) setState(() {});
     } else if (state == AppLifecycleState.resumed) {
       if (_controller == null) _initCamera();
-      // The user may have just flipped the switch we asked them to.
-      if (!widget.sensors.locationReady) widget.sensors.retryLocation();
+      // Restarts GPS and compass after a trip to the background; otherwise
+      // re-checks a location switch the user may have just flipped.
+      if (!widget.sensors.started) {
+        widget.sensors.start();
+      } else if (!widget.sensors.locationReady) {
+        widget.sensors.retryLocation();
+      }
     }
   }
 

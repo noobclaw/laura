@@ -1,3 +1,4 @@
+import 'geo_format.dart';
 // Plain data models for FieldStamp. No plugins here so this layer is unit
 // testable and safe to import anywhere.
 
@@ -38,12 +39,21 @@ class StampPhoto {
     this.accuracy,
     this.heading,
     this.note = '',
-  });
+    int? utcOffsetMinutes,
+  }) : utcOffsetMinutes = utcOffsetMinutes ?? capturedAt.timeZoneOffset.inMinutes;
 
   final String id;
   final String fileName;
   String projectId;
   final DateTime capturedAt;
+
+  /// The device's UTC offset at capture. The ledger must show the wall-clock
+  /// time burned into the photo, not that instant re-read in whatever zone
+  /// the phone is in when the report is exported.
+  final int utcOffsetMinutes;
+
+  /// Capture time as it was stamped, with its original offset.
+  String get stampTime => formatTimestampAt(capturedAt, utcOffsetMinutes);
   final double? latitude;
   final double? longitude;
   final double? altitude;
@@ -57,7 +67,8 @@ class StampPhoto {
         'id': id,
         'fileName': fileName,
         'projectId': projectId,
-        'capturedAt': capturedAt.toIso8601String(),
+        'capturedAt': capturedAt.toUtc().toIso8601String(),
+        'tzMin': utcOffsetMinutes,
         'lat': latitude,
         'lon': longitude,
         'alt': altitude,
@@ -78,6 +89,9 @@ class StampPhoto {
         accuracy: (j['acc'] as num?)?.toDouble(),
         heading: (j['hdg'] as num?)?.toDouble(),
         note: j['note'] as String? ?? '',
+        // Older records stored local time without an offset; they keep
+        // reading in the current zone, as they always did.
+        utcOffsetMinutes: (j['tzMin'] as num?)?.toInt(),
       );
 }
 

@@ -22,7 +22,7 @@ String buildCsv(List<StampPhoto> photos, FieldStampStore store) {
     rows.add([
       p.fileName,
       csvField(store.projectName(p.projectId)),
-      formatTimestamp(p.capturedAt),
+      p.stampTime,
       p.latitude?.toStringAsFixed(6) ?? '',
       p.longitude?.toStringAsFixed(6) ?? '',
       p.altitude?.toStringAsFixed(1) ?? '',
@@ -96,7 +96,7 @@ Future<Uint8List> buildPdf(
               ),
             pw.SizedBox(height: 14),
             _row('Photo', number.toString().padLeft(3, '0'), line),
-            _row('Captured', formatTimestamp(p.capturedAt), line),
+            _row('Captured', p.stampTime, line),
             _row('Location', formatLatLon(p.latitude, p.longitude, store.coordFormat), line),
             _row('Altitude / accuracy',
                 '${formatAltitudeFine(p.altitude, store.altUnit)} / ${formatAccuracy(p.accuracy) ?? '—'}', line),

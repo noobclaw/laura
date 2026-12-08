@@ -24,7 +24,7 @@ Orbit 卫星过境预报 · 离线
 拿出手机,转到罗盘上的光标对准指针,再抬到提示的角度。屏幕会告诉你「向右转 34°」「再抬高 12°」,对准了就变色。不用装 AR,不用开相机。
 
 **■ 真正的轨道计算,不是查表**
-内置完整的 SGP4 轨道推演模型——和航天机构发布轨道根数时配套使用的是同一套模型。升起、最高点、落下的时刻精确到秒,还会算出卫星什么时候飞进地球的阴影里消失。
+内置完整的 SGP4 轨道推演模型——和航天机构发布轨道根数时配套使用的是同一套模型。算出升起、最高点、落下的时刻,并标出轨迹上哪一段卫星被阳光照亮、哪一段进入地球阴影。
 
 **■ 只报你真能看见的**
 一次过境要同时满足三个条件才值得出门:卫星被太阳照着、你这边天已经黑了、高度够高不被楼挡住。Orbit 三个条件全查,看不见的过境不会混进列表里骗你下楼。
@@ -43,7 +43,7 @@ Orbit 卫星过境预报 · 离线
 · 轨道数据粘贴更新
 
 **Orbit Pro(一次性买断,无订阅)**
-· 全部 157 个肉眼可见目标,包含火箭末级与遥感卫星
+· 全部 150 多个肉眼可见目标,包含火箭末级与遥感卫星
 · 预报窗口延长到 10 天
 · 导入你自己关心的任何轨道根数
 · 显示暗过境与 5° 低仰角过境(无线电与望远镜追踪用)
@@ -75,7 +75,7 @@ The Space Station rises in the northwest at 20:14 tonight, culminates 62° up at
 Hold the phone up and follow the aim circle: the screen tells you "34° right · 12° up" and says when you are on target. No AR, no camera required.
 
 **■ Real orbital mechanics, not a lookup table**
-A full SGP4 propagator runs on your phone — the same model the published element sets are designed to be used with. Rise, culmination and set are computed to the second, along with the moment the satellite crosses into the Earth's shadow and disappears.
+A full SGP4 propagator runs on your phone — the same model the published element sets are designed to be used with. It works out rise, culmination and set, and marks which part of the track is sunlit and where the satellite slips into the Earth's shadow.
 
 **■ Only the passes you can actually see**
 A pass is worth walking outside for only when three things line up: the satellite is in sunlight, your own sky is dark, and it climbs high enough to clear the rooftops. Orbit checks all three, so nothing in the list sends you out for a satellite you could never have seen.
@@ -94,7 +94,7 @@ Element sets drift out of date, and most apps say nothing about it. Orbit labels
 · Paste-in orbital data updates
 
 **Orbit Pro (one-time purchase, no subscription)**
-· All 157 naked-eye-visible objects, including spent rocket stages and remote-sensing craft
+· All 150+ naked-eye-visible objects, including spent rocket stages and remote-sensing craft
 · Forecast window extended to 10 days
 · Import element sets for anything you care about
 · Show eclipsed and low 5° passes, for radio and telescope tracking

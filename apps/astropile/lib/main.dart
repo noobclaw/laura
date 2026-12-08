@@ -4,7 +4,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/branding.dart';
 import 'core/l10n.dart';
 import 'core/purchase.dart';
-import 'core/settings_page.dart';
 import 'tool/app_theme.dart';
 import 'tool/astropile_tool.dart';
 
@@ -56,22 +55,7 @@ class AstroPileApp extends StatelessWidget {
 class _HomeScaffold extends StatelessWidget {
   const _HomeScaffold();
 
+  // HomeScreen brings its own top bar and settings entry.
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(Branding.appName),
-        actions: [
-          IconButton(
-            tooltip: tr(zh: '设置', en: 'Settings'),
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => SettingsPage(tool: tool))),
-          ),
-        ],
-      ),
-      body: SafeArea(child: tool.buildHome(context)),
-    );
-  }
+  Widget build(BuildContext context) => tool.buildHome(context);
 }

@@ -87,6 +87,9 @@ class OrbitStore extends ChangeNotifier {
   }
 
   Future<void> load() async {
+    // StoreKit can replay a purchase before this read finishes; that unlock
+    // could not be saved yet (saves wait for [loaded]) and must survive it.
+    final unlockedEarly = pro;
     try {
       final bundled = await SatelliteCatalog.loadBundled();
       // Every read of the settings file is best-effort: a truncated write, a
@@ -101,7 +104,7 @@ class OrbitStore extends ChangeNotifier {
         if (source != null) {
           final raw = jsonDecode(await source.readAsString());
           if (raw is Map<String, dynamic>) {
-            pro = raw['pro'] is bool ? raw['pro'] as bool : false;
+            pro = pro || (raw['pro'] is bool && raw['pro'] as bool);
             site = ObserverSite.fromJson(
                 raw['site'] is Map<String, dynamic>
                     ? raw['site'] as Map<String, dynamic>
@@ -131,6 +134,7 @@ class OrbitStore extends ChangeNotifier {
       );
     } finally {
       loaded = true;
+      if (unlockedEarly) unawaited(_save());
       notifyListeners();
       if (hasSite && catalog.isNotEmpty) {
         unawaited(refresh());
@@ -141,20 +145,28 @@ class OrbitStore extends ChangeNotifier {
   /// Writes to a sibling temp file and renames over the real one. A plain
   /// truncate-then-write loses the observing site and every imported element
   /// set if the process dies mid-write, and the file is not small.
-  Future<void> _save() async {
+  Future<void> _save() {
+    // Never overwrite a file we have not read yet, and queue writes: two
+    // saves sharing one .tmp could interleave and rename a torn document
+    // over the real one.
+    if (!loaded) return Future<void>.value();
+    final payload = jsonEncode({
+      'pro': pro,
+      'site': site?.toJson(),
+      'tle': importedTleText,
+      'dark': includeDarkPasses,
+      'window': windowDays,
+    });
+    return _chain = _chain.then((_) => _write(payload));
+  }
+
+  Future<void> _chain = Future<void>.value();
+
+  Future<void> _write(String payload) async {
     try {
       final f = await _file();
       final tmp = File('${f.path}.tmp');
-      await tmp.writeAsString(
-        jsonEncode({
-          'pro': pro,
-          'site': site?.toJson(),
-          'tle': importedTleText,
-          'dark': includeDarkPasses,
-          'window': windowDays,
-        }),
-        flush: true,
-      );
+      await tmp.writeAsString(payload, flush: true);
       if (await f.exists()) {
         try {
           await f.copy('${f.path}.bak');

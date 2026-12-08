@@ -25,7 +25,7 @@ SiteStamp 是一款纯离线的 GPS 现场取证相机。按下快门的一瞬�
 • 所拍即所见:坐标/方位/时间在拍摄瞬间烧入画面,取证可信
 • 真离线:不申请网络权限,你的照片和坐标永远不出这台手机(商店可验证)
 • 无订阅:一次买断,不像别的取证相机按月收费
-• 干净不啰嗦:清爽 Material 3 界面,打开就拍,支持深色模式
+• 干净不啰嗦:清爽高对比界面,打开就拍,支持深色模式
 • 隐私优先:无账号、无广告 SDK、无数据收集
 
 ■ 核心功能
@@ -44,9 +44,9 @@ SiteStamp 是一款纯离线的 GPS 现场取证相机。按下快门的一瞬�
 取证相机,定位水印相机,GPS相机,工地拍照,巡检,现场取证,时间水印,地理位置,勘测,离线
 
 **更新说明(What's New)**
-全新光圈快门、随 GPS 质量呼吸的取景括角与实时精度环
-新照片飞入相册;照片墙与详情页切换更顺滑
-遵循系统「减弱动态效果」;亮场景下文字对比度更高
+全新界面:为户外现场设计的高对比外观
+水印条新增方位刻度尺,横拍照片同样清晰
+按项目归档,照片墙支持多选导出
 若干修复与细节打磨
 
 ---
@@ -71,7 +71,7 @@ Whether you're doing site inspections, surveying, insurance claims, property mai
 • What you shoot is what you get: coordinates, bearing and time are burned in at capture — evidence you can trust
 • Truly offline: the app requests no network permission, so your photos and coordinates never leave your phone (verifiable at review)
 • No subscription: a one-time purchase — unlike other field cameras that charge monthly
-• Clean and fast: a tidy Material 3 UI with dark mode; open and shoot
+• Clean and fast: a tidy, high-contrast UI with dark mode; open and shoot
 • Privacy first: no account, no ad SDKs, no data collection
 
 ■ Core features
@@ -90,7 +90,7 @@ The free version takes fully stamped photos; unlock Pro for multiple projects, P
 gps camera,geotag,timestamp camera,field camera,survey,inspection,site photo,evidence,offline,stamp
 
 **What's New**
-New iris shutter, GPS-aware corner brackets and a live accuracy ring in the viewfinder
-New photos fly into the gallery; smoother grid and detail transitions
-Honors Reduce Motion; higher text contrast over bright scenes
+A new high-contrast look built for working outdoors
+The stamp band gains a bearing ruler and stays legible on landscape photos
+Photos filed by project, with multi-select export from the gallery
 Bug fixes and polish

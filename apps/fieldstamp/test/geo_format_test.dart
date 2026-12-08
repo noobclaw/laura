@@ -76,6 +76,11 @@ void main() {
     });
   });
 
+  test('csvField defuses values a spreadsheet would run as a formula', () {
+    expect(csvField('=1+1'), "'=1+1");
+    expect(csvField('-crack at joint'), "'-crack at joint");
+  });
+
   group('StampPhoto json', () {
     test('round-trips all fields', () {
       final p = StampPhoto(

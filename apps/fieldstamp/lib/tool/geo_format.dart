@@ -55,6 +55,17 @@ String formatTimestamp(DateTime t) {
       '${two(t.hour)}:${two(t.minute)}:${two(t.second)} $sign$oh:$om';
 }
 
+/// [t] shown as the wall-clock time at UTC offset [offsetMinutes].
+String formatTimestampAt(DateTime t, int offsetMinutes) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  final w = t.toUtc().add(Duration(minutes: offsetMinutes));
+  final sign = offsetMinutes < 0 ? '-' : '+';
+  final oh = two(offsetMinutes.abs() ~/ 60);
+  final om = two(offsetMinutes.abs() % 60);
+  return '${w.year}-${two(w.month)}-${two(w.day)} '
+      '${two(w.hour)}:${two(w.minute)}:${two(w.second)} $sign$oh:$om';
+}
+
 String formatDateHeader(DateTime t) {
   String two(int n) => n.toString().padLeft(2, '0');
   return '${t.year}-${two(t.month)}-${two(t.day)}';
@@ -62,6 +73,8 @@ String formatDateHeader(DateTime t) {
 
 /// Quote a value for CSV output when it contains delimiters.
 String csvField(String s) {
+  // A note starting with = + - @ would run as a formula in Excel/Sheets.
+  if (s.isNotEmpty && '=+-@\t\r'.contains(s[0])) s = "'$s";
   if (s.contains(',') || s.contains('"') || s.contains('\n')) {
     return '"${s.replaceAll('"', '""')}"';
   }

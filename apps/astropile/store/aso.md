@@ -46,7 +46,7 @@
 
 Title(30/30): AstroPile: Astro Image Stacker
 Subtitle(28/30): Astro Stacker & Frame Report
-Keywords(93/100): astrophotography,night,sky,milky,way,long,exposure,align,noise,median,trails,deep,astroshader
+Keywords(93/100): astrophotography,night,sky,milky,way,long,exposure,align,noise,median,trails,deep
 
 > **2026-09-13 改副标题(G8a 抓出)**:原 `Long Exposure & Frame Report` 里的 `long exposure` 是主攻词没错,**但 app 做不到长曝光**,连拍页自己写着「不能设置长曝光,快门由系统决定」。副标题是 Apple 按功能声明读的元数据(2.3.1),把一个 app 明确否认的能力放进去,和 09-04「付费页卖不存在的功能」是同一类拒审风险。处置:副标题换成 `Astro Stacker & Frame Report`(主攻词 `astro stacker` + 楔子),`long exposure` 降进关键词字段 —— **它作为关键词完全合法,只是不能当承诺**。同批把 `reduction` 换成 `exposure`(`noise` 与 `reduction` 苹果会各自参与组合,少一个不亏,腾出的额度给主攻词)。
 
@@ -54,7 +54,7 @@ Keywords(93/100): astrophotography,night,sky,milky,way,long,exposure,align,noise
 
 Title(23/30): AstroPile 星空叠加 - 天文摄影堆栈
 Subtitle(16/30): 夜空连拍对齐叠加,逐帧告诉你原因
-Keywords(52/100): 星野,银河,星空相机,长曝光,降噪,星轨,深空,对齐,连拍,离线,星空照片,夜景,AstroShader
+Keywords(52/100): 星野,银河,星空相机,长曝光,降噪,星轨,深空,对齐,连拍,离线,星空照片,夜景
 
 ## 复测基线
 
@@ -75,4 +75,4 @@ Keywords(52/100): 星野,银河,星空相机,长曝光,降噪,星轨,深空,对�
 3. `astrophotography`(49 万)、`star stacking`(15 万)、`stack photos`(184 万,被拼图 app 占)、`star trails`(崩坏星穹铁道 5 万+)全部放弃,只进关键词字段。
 4. 副标题 `Long Exposure & Frame Report`:主攻词 + 楔子(逐帧对齐报告,PLAN 唯一「强」楔子)。
 5. 中区:`星空叠加` 只有 2 个命中(真空位,主攻),`天文摄影` 次攻(Sky Guide 3.6 万);`星野` 被同名 AI 陪聊 app 47 万条占死,不进标题只进关键词。
-6. 关键词里带竞品 `astroshader`(付费 $1.99、103 条,最像我们的付费在位者)。
+6. ~~关键词里带竞品 `astroshader`~~ —— 2026-12-08 审计删除:竞品名进关键词违反 2.3.7。

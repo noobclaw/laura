@@ -40,13 +40,13 @@
 
 Title(25/30): AutoSnore: Snore Recorder
 Subtitle(30/30): Snoring Tracker, Fully Offline
-Keywords(94/100): sleep,apnea,detector,monitor,log,night,audio,sounds,talk,snorelab,shuteye,private,subscription
+Keywords: recorder,detector,monitor,log,night,audio,sounds,talking,offline,private,partner,noise,bedroom
 
 ## 三件套(zh-Hans)
 
 Title(23/30): AutoSnore 鼾声记录 - 离线打鼾监测
 Subtitle(14/30): 整夜记录打呼噜,不上传不联网
-Keywords(48/100): 鼾声,打鼾,睡眠录音,梦话,呼噜声,睡眠监测,鼾声分析器,睡眠呼吸,离线,隐私,蜗牛睡眠,无订阅
+Keywords: 鼾声,打鼾,睡眠录音,梦话,呼噜声,鼾声记录,打呼噜,离线,隐私,无订阅,夜间录音
 
 ## 复测基线
 
@@ -64,5 +64,5 @@ Keywords(48/100): 鼾声,打鼾,睡眠录音,梦话,呼噜声,睡眠监测,鼾�
 1. **13 个美区词全部放弃档**:每个词的前 10 名都坐着 ShutEye(34.9 万)/ SleepWatch(32.8 万),直接同类 SnoreLab 5.7 万也刚过线。元数据在这里只能保证「搜品类词能翻到我们」,拉不动排位——要靠评价和广告。
 2. 标题仍取 `Snore Recorder`(付费在位者仅 2 支、SnoreLab 是唯一直接对手),副标题用 `Snoring` 变体 + `Tracker` 另占一个词形,`Fully Offline` 是楔子。
 3. **撞名风险未解且已被实打坐实**:在位者 `AutoSnore: Snoring Recorder`(Tantsissa,$4.99,现 1,291 条,id 6746705608)本次在 `snore` 一词排 #9——它的标题词形 `Snoring Recorder` 和我们的 `Snore Recorder` 只差一个词尾,ASC 名称审核大概率按 4.1 Copycats 拦。本文按任务书给定的 `AutoSnore` 写,**名字改了三件套只换品牌段**;若改名,`Snore Recorder` 主词照旧。
-4. 关键词放 `snorelab`/`shuteye` 两个竞品名 + `apnea`/`talk`(sleep talk recorder 长尾,头部 2,704)。
+4. ~~关键词放竞品名与 `apnea`~~ —— 2026-12-08 审计删除:竞品名违反 2.3.7,`apnea` 有医疗暗示(1.4.1)。以 store-aso/spec.json 为准。
 5. 中区 6 个词也全部放弃(潮汐 15 万、小睡眠 10 万、蜗牛睡眠 3.8 万都在前 3),中文三件套只求品类可见。

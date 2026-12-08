@@ -93,11 +93,25 @@ class SensorHub extends ChangeNotifier {
     );
   }
 
+  bool get started => _started;
+
   Future<void> start() async {
     if (_started) return;
     _started = true;
     _startCompass();
     await retryLocation();
+  }
+
+  /// Stop GPS and compass while the app is in the background: on Android the
+  /// location request otherwise keeps running and drains the battery.
+  /// [start] brings both back.
+  void pause() {
+    if (!_started) return;
+    _started = false;
+    _posSub?.cancel();
+    _posSub = null;
+    _compassSub?.cancel();
+    _compassSub = null;
   }
 
   /// Re-run the whole service/permission/stream setup. Called at start, from

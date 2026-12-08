@@ -164,14 +164,14 @@ class _PhotoScreenState extends State<PhotoScreen> {
     final c = DsColors.of(context);
     final file = File(store.photoPath(p.fileName));
     String two(int n) => n.toString().padLeft(2, '0');
-    final t = p.capturedAt;
+    final t = p.capturedAt.toUtc().add(Duration(minutes: p.utcOffsetMinutes));
     final rows = <(String, String)>[
       (tr(zh: '纬度', en: 'Latitude'), formatCoord(p.latitude, isLat: true, fmt: store.coordFormat)),
       (tr(zh: '经度', en: 'Longitude'), formatCoord(p.longitude, isLat: false, fmt: store.coordFormat)),
       (tr(zh: '海拔', en: 'Altitude'), formatAltitudeFine(p.altitude, store.altUnit)),
       (tr(zh: '方位', en: 'Bearing'), formatHeading(p.heading)),
       (tr(zh: 'GPS 精度', en: 'GPS accuracy'), formatAccuracy(p.accuracy) ?? '—'),
-      (tr(zh: '拍摄时间', en: 'Captured'), formatTimestamp(t)),
+      (tr(zh: '拍摄时间', en: 'Captured'), p.stampTime),
       (tr(zh: '项目', en: 'Project'), store.projectName(p.projectId)),
       (tr(zh: '文件', en: 'File'), p.fileName),
     ];

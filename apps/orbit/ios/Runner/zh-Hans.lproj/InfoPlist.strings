@@ -1,3 +1,4 @@
 /* Localized launcher name. The Android side keeps the same pair in
    res/values/strings.xml and res/values-zh/strings.xml. */
 "CFBundleDisplayName" = "卫星过境";
+"NSLocationWhenInUseUsageDescription" = "用一次你的位置，算出卫星什么时候从你头顶经过。坐标只保存在这台设备上，也可以手动输入。";

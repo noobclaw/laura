@@ -15,7 +15,7 @@
 · 桌面小组件是主体验：最近的日子直接显示在主屏，点一下回到 App。
 · 自动判定：未来自动「倒数」、过去自动「累计」、当天显示「就是今天🎉」，不用手动切换。
 · 每年重复：生日、纪念日自动跳到下一次，闰年 2 月 29 也处理得当。
-· 干净好看：Material 3 设计，emoji 图标 + 多种主题色，一条日子一种心情。
+· 干净好看：全新设计，emoji 图标 + 多种主题色，一条日子一种心情。
 · 置顶你最在意的：置顶的日子排最前，也是小组件展示的那一条。
 
 【隐私，是认真的】
@@ -48,7 +48,7 @@ Why Daybird
 · The widget is the point: your nearest day shows on the home screen — tap to open.
 · Automatic: future dates count down, past dates count up, and today shows "It's today 🎉" — no mode to pick.
 · Yearly repeat: birthdays and anniversaries roll forward to the next occurrence automatically, Feb 29 handled correctly.
-· Clean & personal: Material 3 design, an emoji and a color for every event.
+· Clean & personal: an emoji and a color for every event.
 · Pin what matters: pinned days sort to the top and drive the widget.
 
 Privacy, for real

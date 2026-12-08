@@ -1,9 +1,5 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
-
+import '../core/json_file_store.dart';
 import '../core/l10n.dart';
 import 'models.dart';
 
@@ -39,21 +35,22 @@ class LocationStore extends ChangeNotifier {
     return 'loc-${DateTime.now().microsecondsSinceEpoch}-$_idSeq';
   }
 
-  Future<File> _file() async {
-    final dir = await getApplicationDocumentsDirectory();
-    return File('${dir.path}/goldenscout.json');
-  }
+  /// Atomic, serialised writes; a damaged file is kept aside instead of
+  /// being replaced by an empty store (the 2026-12 audit found two
+  /// back-to-back saves here truncating each other's file).
+  final JsonFileStore _state = JsonFileStore('goldenscout.json');
 
   Future<void> load() async {
+    final unlockedEarly = pro; // StoreKit can replay a purchase before load ends
     try {
-      final f = await _file();
-      if (await f.exists()) {
-        final raw = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
-        pro = raw['pro'] as bool? ?? false;
+      final raw = await _state.read();
+      if (raw != null) {
+        pro = pro || (raw['pro'] as bool? ?? false);
         saved
           ..clear()
           ..addAll((raw['saved'] as List<dynamic>? ?? [])
-              .map((e) => SavedLocation.fromJson(e as Map<String, dynamic>)));
+              .whereType<Map<String, dynamic>>()
+              .map(SavedLocation.fromJson));
         final al = raw['activeLat'], ao = raw['activeLon'];
         if (al is num && ao is num) {
           activeLat = al.toDouble();
@@ -66,27 +63,22 @@ class LocationStore extends ChangeNotifier {
       debugPrint('goldenscout load skipped: $e');
     } finally {
       loaded = true;
+      // A purchase that landed while we were reading could not be saved yet.
+      if (unlockedEarly) _save();
       notifyListeners();
     }
   }
 
-  Future<void> _save() async {
+  void _save() {
     notifyListeners();
-    try {
-      final f = await _file();
-      await f.writeAsString(
-        jsonEncode({
-          'pro': pro,
-          'saved': saved.map((e) => e.toJson()).toList(),
-          'activeLat': activeLat,
-          'activeLon': activeLon,
-          'activeName': activeName,
-        }),
-        flush: true,
-      );
-    } catch (e) {
-      debugPrint('goldenscout save skipped: $e');
-    }
+    if (!loaded) return; // never overwrite a file we have not read yet
+    _state.write({
+      'pro': pro,
+      'saved': saved.map((e) => e.toJson()).toList(),
+      'activeLat': activeLat,
+      'activeLon': activeLon,
+      'activeName': activeName,
+    });
   }
 
   /// Point the almanac at a live GPS fix.

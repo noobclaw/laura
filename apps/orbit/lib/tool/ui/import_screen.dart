@@ -67,6 +67,12 @@ class _ImportScreenState extends State<ImportScreen> {
       if (r.error != null) {
         _error = true;
         _result = r.error;
+      } else if (r.parsed == 0 && r.rejected > 0) {
+        _error = true;
+        _result = tr(
+          zh: '这 ${r.rejected} 组都是高轨目标(如导航、地球同步卫星),本应用的预报不支持它们,未导入。',
+          en: 'All ${r.rejected} sets are deep-space objects (navigation or geostationary satellites). Their passes cannot be forecast here, so nothing was imported.',
+        );
       } else if (r.parsed == 0) {
         _error = true;
         _result = tr(
@@ -78,7 +84,7 @@ class _ImportScreenState extends State<ImportScreen> {
         // Line pairs that failed the checksum or format are dropped by the
         // parser; say how many instead of hiding them.
         final candidates = RegExp(r'^1 ', multiLine: true).allMatches(_text.text).length;
-        final failed = (candidates - r.parsed).clamp(0, candidates);
+        final failed = (candidates - r.parsed - r.rejected).clamp(0, candidates);
         _result = [
           tr(zh: '${r.updated + r.added} 个已更新', en: '${r.updated + r.added} updated'),
           if (failed > 0) tr(zh: '$failed 组校验失败', en: '$failed failed the check'),

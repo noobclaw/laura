@@ -2,3 +2,4 @@
    res/values/strings.xml and res/values-zh/strings.xml. */
 "CFBundleDisplayName" = "天光规划器";
 "NSPhotoLibraryAddUsageDescription" = "把你选择分享的光线卡片存入相册。";
+"NSLocationWhenInUseUsageDescription" = "用你的位置计算当地的日出、日落和黄金时刻。位置不会离开这台设备。";

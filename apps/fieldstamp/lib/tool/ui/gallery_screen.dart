@@ -114,7 +114,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
     setState(() => _busy = true);
     try {
       final csv = buildCsv(photos, store);
-      await shareBytes(utf8.encode(csv), fileStamp('sitestamp-ledger', 'csv'),
+      // The BOM makes Excel read Chinese project names and notes as UTF-8.
+      await shareBytes(Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode(csv)]), fileStamp('sitestamp-ledger', 'csv'),
           text: tr(zh: 'SiteStamp CSV 台账', en: 'SiteStamp CSV ledger'), origin: origin);
     } catch (e) {
       if (mounted) dsToast(context, tr(zh: 'CSV 导出失败：$e', en: 'CSV export failed: $e'), long: true);

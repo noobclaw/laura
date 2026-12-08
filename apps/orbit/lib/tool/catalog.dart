@@ -19,10 +19,6 @@ class SatelliteCatalog {
 
   static const String bundledAssetPath = 'assets/tle/visual.txt';
 
-  /// The date the bundled snapshot was captured, for the "how old is this"
-  /// banner when a user has never imported anything.
-  static final DateTime bundledEpoch = DateTime.utc(2026, 8, 2);
-
   /// Parses element sets out of arbitrary text. Deep-space objects are rejected
   /// here rather than in the UI: SGP4's near-Earth branch would silently produce
   /// garbage for them, and a wrong prediction is worse than a missing one.

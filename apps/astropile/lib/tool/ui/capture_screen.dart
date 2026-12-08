@@ -33,7 +33,7 @@ class CaptureScreen extends StatefulWidget {
   State<CaptureScreen> createState() => _CaptureScreenState();
 }
 
-/// Burst lengths offered. All four are always shown; the ones above the
+/// Burst lengths offered. All of them are always shown; the ones above the
 /// user's tier limit carry a lock and open the unlock sheet, the same way the
 /// stacking modes do. Hiding them instead left a free user looking at a lone
 /// "4" with no way to find out the others exist.
@@ -330,8 +330,13 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
     ));
   }
 
+  // Buying Pro from a locked chip must unlock the chips right here, not
+  // after the screen is reopened.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: widget.store, builder: (context, _) => _build(context));
+
+  Widget _build(BuildContext context) {
     final ds = DsColors.of(context);
     final c = _controller;
     final limit = widget.store.frameLimit;

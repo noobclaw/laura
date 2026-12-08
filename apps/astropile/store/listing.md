@@ -17,7 +17,7 @@ AstroPile 星空叠加 - 天文摄影堆栈
 夜空连拍对齐叠加,逐帧告诉你原因;星轨、暗场平场校准都在,全程离线。
 
 **关键词(App Store,100 字符内,逗号分隔)**
-星野,银河,星空相机,长曝光,降噪,星轨,深空,对齐,连拍,离线,星空照片,夜景,AstroShader
+星野,银河,星空相机,长曝光,降噪,星轨,深空,对齐,连拍,离线,星空照片,夜景
 
 **长描述**
 
@@ -43,7 +43,7 @@ AstroPile 把这件事装进你的手机,而且**全程离线**:没有网络权�
 5. 保存到相册或分享,导出的是全分辨率
 
 **app 内连拍**
-不用切到相机再切回来。按下之后**对焦与曝光会锁住**,整组照片用同一套参数拍完 —— 叠加最怕的就是相机拍到一半自己重新测光。张数 4 / 8 / 16 / 32,以你的叠加上限为准(免费版 6 张)。拍下的原片默认存进相册,可关。(注:它不能设置长曝光,快门由系统决定。)
+不用切到相机再切回来。按下之后**对焦与曝光会锁住**,整组照片用同一套参数拍完 —— 叠加最怕的就是相机拍到一半自己重新测光。张数 2 / 4 / 6 / 16 / 32,以你的叠加上限为准(免费版 6 张)。拍下的原片默认存进相册,可关。(注:它不能设置长曝光,快门由系统决定。)
 
 **星轨模式**
 把固定机位的连拍取每个像素最亮的一次,**并且不做星点对齐** —— 地景不动,星星拉成弧线。张数越多,弧越长。
@@ -97,7 +97,7 @@ Astro Stacker & Frame Report
 Align and stack a night-sky burst — and see why any frame did not line up.
 
 **Keywords (App Store, ≤100 chars, comma separated)**
-astrophotography,night,sky,milky,way,long,exposure,align,noise,median,trails,deep,astroshader
+astrophotography,night,sky,milky,way,long,exposure,align,noise,median,trails,deep
 
 > 93/100 字符。`star` 与 `image`/`stacker` 已在标题里,苹果自动合并,重复是浪费额度。
 
@@ -125,7 +125,7 @@ Frames that could not be aligned say why — too few stars, too bright, no match
 5. Save to Photos or Share — the export is full resolution
 
 **Burst capture, built in**
-No switching to the camera app and back. Focus and exposure **lock** when the burst starts, so every frame is shot on one setting — a camera that re-meters halfway through is the thing stacking hates most. Shoot 4, 8, 16 or 32 frames, up to your stack limit (6 on the free tier). The frames are kept in Photos by default; you can turn that off. (It cannot set a long exposure: the shutter is the system's choice.)
+No switching to the camera app and back. Focus and exposure **lock** when the burst starts, so every frame is shot on one setting — a camera that re-meters halfway through is the thing stacking hates most. Shoot 2, 4, 6, 16 or 32 frames, up to your stack limit (6 on the free tier). The frames are kept in Photos by default; you can turn that off. (It cannot set a long exposure: the shutter is the system's choice.)
 
 **Star trails**
 Takes the brightest value each pixel ever had across a burst from a fixed position, and **skips star alignment** — so the ground stays put and the stars draw arcs. The more frames, the longer the arc.

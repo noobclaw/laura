@@ -22,7 +22,7 @@
 • 科学复习:FSRS 间隔重复,按每张卡的「稳定度」和「难度」精确安排,答对拉长间隔、答错很快重来;目标记忆保持率 80%–95% 可调
 • 真离线:不申请网络权限,你的卡片永远不出这台手机(商店可验证)
 • 无订阅:一次买断解锁无限牌组,不像别的 app 按月收费
-• 清爽现代:Material 3 界面,深色模式,开箱即用,没有花哨的学习曲线
+• 清爽现代:全新界面,深色模式,开箱即用,没有花哨的学习曲线
 • 隐私优先:无账号、无广告 SDK、无数据收集
 
 ■ 核心功能
@@ -64,7 +64,7 @@ Whether you're learning vocabulary, cramming for an exam, memorizing medical ter
 • Proven method: FSRS spaced repetition — each card tracked by stability and difficulty; correct answers push the next review further out, misses come back soon; target retention adjustable 80–95%
 • Truly offline: the app requests no network permission, so your cards never leave your phone (verifiable at review)
 • No subscription: a one-time purchase unlocks unlimited decks — no monthly fees
-• Clean & modern: Material 3 UI with dark mode, ready to use, no learning curve
+• Clean & modern: a calm, focused UI with dark mode, ready to use, no learning curve
 • Privacy first: no account, no ad SDKs, no data collection
 
 ■ Core features

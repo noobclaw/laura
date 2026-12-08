@@ -62,13 +62,21 @@ Future<void> pickProject(BuildContext context, FieldStampStore store) async {
     context,
     title: tr(zh: '项目', en: 'Projects'),
     builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
-      for (final p in store.projects)
-        DsRow(
-          title: p.name,
-          subtitle: photoCount(store.photosForProject(p.id).length),
-          trailing: p.id == store.currentProjectId ? Icon(Icons.check, color: c.accent) : null,
-          onTap: () => Navigator.pop(ctx, p.id),
+      // Many projects scroll; the two actions below always stay visible.
+      ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.45),
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            for (final p in store.projects)
+              DsRow(
+                title: p.name,
+                subtitle: photoCount(store.photosForProject(p.id).length),
+                trailing: p.id == store.currentProjectId ? Icon(Icons.check, color: c.accent) : null,
+                onTap: () => Navigator.pop(ctx, p.id),
+              ),
+          ]),
         ),
+      ),
       DsRow(
         title: tr(zh: '新项目', en: 'New project'),
         subtitle: store.pro ? null : tr(zh: 'Pro', en: 'Pro'),

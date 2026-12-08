@@ -102,7 +102,7 @@ class _ReportScreenState extends State<ReportScreen> {
                       AspectRatio(aspectRatio: 4 / 3, child: Container(color: line)),
                     const SizedBox(height: 10),
                     row('Photo', photoLabel(store, first).replaceAll(RegExp(r'[^0-9]'), '')),
-                    row('Captured', formatTimestamp(first.capturedAt)),
+                    row('Captured', first.stampTime),
                     row('Location', formatLatLon(first.latitude, first.longitude, store.coordFormat)),
                     row('Altitude / accuracy', '${formatAltitudeFine(first.altitude, store.altUnit)} / ${formatAccuracy(first.accuracy) ?? '—'}'),
                     row('Bearing', formatHeading(first.heading)),
