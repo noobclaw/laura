@@ -360,7 +360,7 @@ def setup(app_id):
 def check(app_id):
     info = editable(call("GET", f"/v1/apps/{app_id}/appInfos")["data"], "appStoreState")
     print("age rating:", json.dumps(call("GET", f"/v1/appInfos/{info['id']}/ageRatingDeclaration")["data"]["attributes"], sort_keys=True))
-    print("app prices:", [p["attributes"] for p in call("GET", f"/v1/apps/{app_id}/appPriceSchedule/manualPrices?include=appPricePoint&limit=5").get("included", [])])
+    print("app prices:", [p["attributes"] for p in call("GET", f"/v1/appPriceSchedules/{app_id}/manualPrices?include=appPricePoint&limit=5").get("included", [])])
     iap = call("GET", f"/v1/apps/{app_id}/inAppPurchasesV2?filter[productId]={PRODUCT_ID}")["data"][0]
     print("IAP:", iap["attributes"].get("state"), iap["attributes"].get("familySharable"))
     loc = call("GET", f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=50")["data"]
