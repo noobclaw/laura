@@ -495,7 +495,7 @@ class _RecordingViewState extends State<RecordingView> with WidgetsBindingObserv
       Text(
         Platform.isIOS
             ? tr(zh: '让手机在附近充着电。\n可以锁屏,记录会在后台继续。', en: 'Keep your phone charging nearby.\nYou can lock your phone; recording continues in the background.')
-            : tr(zh: '让手机在附近充着电。\n屏幕会保持常亮以持续记录。', en: 'Keep your phone charging nearby.\nThe screen stays on to keep recording.'),
+            : tr(zh: '让手机在附近充着电。\n屏幕会保持常亮;按电源键锁屏会结束记录。', en: 'Keep your phone charging nearby.\nThe screen stays on; pressing the power button ends the night.'),
         textAlign: TextAlign.center,
         style: sys(14, FontWeight.w400, height: 21, color: c.muted),
       ),

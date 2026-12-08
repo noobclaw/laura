@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -80,7 +81,7 @@ Future<ParsedImport?> pickAndParse() async {
   final fallback = tr(zh: '导入的牌组', en: 'Imported deck');
   try {
     if (file.name.toLowerCase().endsWith('.apkg')) {
-      final apkg = await readApkg(path, await getTemporaryDirectory());
+      final apkg = await _readApkgOffMain(path, (await getTemporaryDirectory()).path);
       return ParsedImport(
         fileName: file.name,
         result: apkg.result,
@@ -88,7 +89,7 @@ Future<ParsedImport?> pickAndParse() async {
         deckCount: apkg.deckCount,
       );
     }
-    final result = parseDelimitedCards(decodeTextBytes(await File(path).readAsBytes()));
+    final result = await _parseTextOffMain(path);
     return ParsedImport(fileName: file.name, result: result, suggestedName: deckNameFromFileName(file.name, fallback));
   } on ImportException {
     rethrow;
@@ -96,3 +97,12 @@ Future<ParsedImport?> pickAndParse() async {
     throw ImportException(ImportProblem.unreadable, '$e');
   }
 }
+
+// Large decks (a 100 MB AnkiWeb medical deck) take seconds to unzip, query
+// and parse; on the UI isolate that froze the "Reading the deck…" screen and
+// risked the watchdog. Top-level so the isolate closures capture only paths.
+Future<ApkgDeck> _readApkgOffMain(String path, String scratch) =>
+    Isolate.run(() => readApkg(path, Directory(scratch)));
+
+Future<ImportResult> _parseTextOffMain(String path) => Isolate.run(
+    () async => parseDelimitedCards(decodeTextBytes(await File(path).readAsBytes())));

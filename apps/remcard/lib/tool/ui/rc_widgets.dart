@@ -401,7 +401,9 @@ Future<T?> rcSheet<T>(BuildContext context, {required String title, required Wid
             ),
           ]),
           const SizedBox(height: 12),
-          builder(ctx),
+          // Long content (a Pro user's twenty decks) scrolls instead of
+          // pushing its last rows off-screen.
+          Flexible(child: SingleChildScrollView(child: builder(ctx))),
         ],
       ),
     ),

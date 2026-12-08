@@ -45,8 +45,18 @@ class _TrendsScreenState extends State<TrendsScreen> {
       .toList()
     ..sort((x, y) => x.startMs.compareTo(y.startMs));
 
-  static double _avg(List<SleepSession> n) =>
-      n.isEmpty ? 0 : n.map((s) => s.snoreIndexPerHour).reduce((a, b) => a + b) / n.length;
+  /// Events per hour across the period, weighted by hours listened: a
+  /// two-minute test with one snore would otherwise count as 30/h and drag
+  /// a week's average with it.
+  static double _avg(List<SleepSession> n) {
+    var events = 0.0, hours = 0.0;
+    for (final s in n) {
+      final h = s.listenedMs / 3600000.0;
+      events += s.snoreIndexPerHour * h;
+      hours += h;
+    }
+    return hours <= 0 ? 0 : events / hours;
+  }
 
   @override
   Widget build(BuildContext context) {

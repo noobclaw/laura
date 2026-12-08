@@ -353,7 +353,7 @@ class _Briefing extends StatelessWidget {
         ios ? tr(zh: '可以锁屏', en: 'You can lock the screen') : tr(zh: '屏幕会保持常亮', en: 'The screen stays on'),
         ios
             ? tr(zh: '记录在后台继续。屏幕朝下放在床头即可。', en: 'Recording continues in the background. Put the phone face down on the nightstand.')
-            : tr(zh: '安卓不能后台录音,App 会让屏幕常亮。把亮度调到最低,屏幕朝下放。', en: 'Android can’t record in the background, so the screen stays awake. Turn brightness down and lay it face down.'),
+            : tr(zh: '安卓不能后台录音,App 会让屏幕常亮。别按电源键锁屏(会结束记录),把亮度调到最低,屏幕朝下放。', en: 'Android can’t record in the background, so the screen stays awake. Don’t press the power button (that ends the night); turn brightness down and lay it face down.'),
       ),
       item(
         Icons.do_not_disturb_on_outlined,

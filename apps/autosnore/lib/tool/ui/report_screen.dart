@@ -129,7 +129,7 @@ class ReportScreen extends StatelessWidget {
                   ),
                 ]),
                 const SizedBox(height: 16),
-                row(tr(zh: '记录时长', en: 'Recording duration'), hm(s.listenedMs)),
+                row(tr(zh: '实际收音时长', en: 'Time listened'), hm(s.listenedMs)),
                 row(tr(zh: '鼾声次数 / 指数', en: 'Snore events / index'),
                     tr(zh: '${s.snoreCount} / 每小时 ${s.snoreIndexPerHour.toStringAsFixed(1)}', en: '${s.snoreCount} / ${s.snoreIndexPerHour.toStringAsFixed(1)} per h')),
                 row(tr(zh: '打鼾时长', en: 'Time snoring'), '${hm(s.totalSnoreMs)} · ${s.snorePercent.toStringAsFixed(1)}%'),

@@ -34,7 +34,7 @@ YOUR MORNING REPORT
 • Snore events — how many times, and how often per hour.
 • Time spent snoring — the share of the night with noise.
 • Loudest moment of the night.
-• A loudness graph across the whole night, hour by hour.
+• A timeline of every event across the night, with the loudest moment marked.
 • A rhythm check — rhythmic sounds are flagged as more likely real snoring;
   scattered ones as ambient noise.
 
@@ -64,10 +64,10 @@ sleep apnea, please see a doctor.
 snore recorder, snoring, snore tracker, sleep audio, sleep recorder, snore
 detector, offline, private, no subscription, sleep tracker, snore monitor
 
-### What's New (1.1.2)
-• New app icon and a breathing waveform on the home screen.
-• Morning report now animates in — score, arc and timeline land together.
-• Fixed the iPad layout and display issues.
+### What's New (1.1.3)
+• A new, calmer look for the night screen, the morning report and trends.
+• The morning report gains a shareable card (date and loudest time hidden by default).
+• Weekly averages are weighted by hours listened, so a short test no longer skews them.
 
 ---
 
@@ -98,7 +98,7 @@ detector, offline, private, no subscription, sleep tracker, snore monitor
 • 鼾声次数——一共几次、每小时几次。
 • 鼾声占比——整夜有多少时间在出声。
 • 全夜最响的时刻。
-• 一条整夜响度曲线,一小时一小时看过去。
+• 一条整夜事件时间线,标出最响的时刻。
 • 节律判断——规律出现的响声更可能是持续打鼾,零散的更像偶发环境噪音。
 
 如何使用

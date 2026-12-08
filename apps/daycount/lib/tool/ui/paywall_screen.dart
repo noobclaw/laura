@@ -84,8 +84,8 @@ class PaywallScreen extends StatelessWidget {
                     en: 'Unlimited days. The free plan keeps ${_spell(EventStore.freeLimit)}.')),
             benefit(tr(zh: '八种墨色随便选', en: 'Choose all eight ink colors'),
                 tr(zh: '每个日子配它自己的颜色。', en: 'Match each day to its own color.')),
-            benefit(tr(zh: '桌面依旧同步', en: 'Keep your home screen in sync'),
-                tr(zh: '置顶、每年重复和小组件，一样都不少。', en: 'Pinning, yearly repeats and widgets stay yours.')),
+            benefit(tr(zh: '付一次，一直用', en: 'Pay once, yours for good'),
+                tr(zh: '没有订阅，不用账号。置顶、每年重复和小组件本来就对所有人免费。', en: 'No subscription, no account. Pinning, yearly repeats and widgets stay free for everyone.')),
             const SizedBox(height: 8),
             Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
               Expanded(

@@ -43,7 +43,7 @@ class RemcardApp extends StatelessWidget {
         // System widgets (date/time pickers, tooltips…) follow the device
         // language; our own strings do too via core/l10n.dart `tr()`.
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        supportedLocales: const [Locale('en'), Locale('zh'), Locale('ja')],
+        supportedLocales: const [Locale('en'), Locale('zh')],
         theme: buildRemcardTheme(Brightness.light),
         darkTheme: buildRemcardTheme(Brightness.dark),
         // Purchase results surface as snackbars on whatever screen is open.
