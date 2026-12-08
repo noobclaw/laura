@@ -62,3 +62,13 @@ flutter:
     - assets/models/general-x4v3-dn05.bin
     - assets/models/general-x4v3-dn1.param
     - assets/models/general-x4v3-dn1.bin
+    # Core ML build of the same model (scripts/convert_coreml.py), iOS only.
+    - assets/models/coreml/general-x4v3-dn0.mlpackage/
+    - assets/models/coreml/general-x4v3-dn0.mlpackage/Data/com.apple.CoreML/
+    - assets/models/coreml/general-x4v3-dn0.mlpackage/Data/com.apple.CoreML/weights/
+    - assets/models/coreml/general-x4v3-dn05.mlpackage/
+    - assets/models/coreml/general-x4v3-dn05.mlpackage/Data/com.apple.CoreML/
+    - assets/models/coreml/general-x4v3-dn05.mlpackage/Data/com.apple.CoreML/weights/
+    - assets/models/coreml/general-x4v3-dn1.mlpackage/
+    - assets/models/coreml/general-x4v3-dn1.mlpackage/Data/com.apple.CoreML/
+    - assets/models/coreml/general-x4v3-dn1.mlpackage/Data/com.apple.CoreML/weights/

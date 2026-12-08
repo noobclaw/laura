@@ -25,6 +25,8 @@ enum DenoiseLevel {
 
 /// Which code path produced a result.
 enum EngineKind {
+  /// iOS: the Real-ESRGAN network on Core ML (Neural Engine / GPU).
+  coreml('coreml'),
   ncnnGpu('ncnn-gpu'),
   ncnnCpu('ncnn-cpu'),
   dartFallback('dart-fallback');
@@ -40,6 +42,7 @@ enum EngineKind {
   bool get isAi => this != EngineKind.dartFallback;
 
   String get label => switch (this) {
+        EngineKind.coreml => tr(zh: 'AI · 神经网络引擎', en: 'AI · Neural Engine', zht: 'AI · 神經網路引擎', ja: 'AI · Neural Engine', es: 'IA · Neural Engine', pt: 'IA · Neural Engine', de: 'KI · Neural Engine', fr: 'IA · Neural Engine'),
         EngineKind.ncnnGpu => tr(zh: 'AI · GPU', en: 'AI · GPU', zht: 'AI · GPU', ja: 'AI · GPU', es: 'IA · GPU', pt: 'IA · GPU', de: 'KI · GPU', fr: 'IA · GPU'),
         EngineKind.ncnnCpu => tr(zh: 'AI · CPU', en: 'AI · CPU', zht: 'AI · CPU', ja: 'AI · CPU', es: 'IA · CPU', pt: 'IA · CPU', de: 'KI · CPU', fr: 'IA · CPU'),
         EngineKind.dartFallback => tr(zh: '基础放大', en: 'Basic resample', zht: '基礎放大', ja: '標準の拡大', es: 'Ampliación básica', pt: 'Ampliação básica', de: 'Einfaches Skalieren', fr: 'Agrandissement simple'),

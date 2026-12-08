@@ -27,7 +27,7 @@ class PhotoLiftStore extends ChangeNotifier {
   EtaModel eta = EtaModel();
   /// Engine that produced the last result — seeds the estimate shown before
   /// the next run. Conservative default until something has run.
-  EngineKind lastEngine = EngineKind.ncnnCpu;
+  EngineKind lastEngine = Platform.isIOS ? EngineKind.coreml : EngineKind.ncnnCpu;
   bool loaded = false;
 
   Directory? _dir;

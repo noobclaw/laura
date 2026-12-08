@@ -13,6 +13,8 @@ class EtaModel {
   /// mid-range Adreno/Mali; CPU is a 4-big-core phone; the Dart fallback is
   /// single-isolate cubic resampling.
   static const Map<String, double> _defaults = {
+    // Neural Engine on a recent iPhone; refined by the first real run.
+    'coreml': 1.2,
     'ncnn-gpu': 1.6,
     'ncnn-cpu': 12.0,
     'dart-fallback': 2.5,

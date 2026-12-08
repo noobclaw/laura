@@ -1,4 +1,5 @@
 import Flutter
+import CoreML
 import Foundation
 import ImageIO
 import UIKit
@@ -19,8 +20,9 @@ import UniformTypeIdentifiers
 ///  - `cancel` -> nil
 /// Events on `photolift/upscale/progress`: {jobId, done, total, stage}
 ///
-/// The bundled ncnn build is CPU-only (see PLAN.md for the MoltenVK plan), so
-/// `useGpu` is accepted and ignored and `engine` always reports "ncnn-cpu".
+/// Core ML (Neural Engine / GPU) runs the job when the bundled model loads;
+/// otherwise the CPU-only ncnn build does. `engine` reports "coreml" or
+/// "ncnn-cpu"; `useGpu` is accepted and ignored.
 final class UpscaleBridge: NSObject, FlutterStreamHandler {
   private static let methodChannelName = "photolift/upscale"
   private static let eventChannelName = "photolift/upscale/progress"
@@ -39,6 +41,14 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
   private var cancelRequested = false
   private var engine: PhotoLiftEngine?
   private var engineKey: String?
+  private var coreml: PhotoLiftCoreML?
+  private var coremlKey: String?
+  /// Set once Core ML failed to load or run on this device; the session
+  /// then stays on ncnn instead of retrying a broken path every job.
+  private var coremlBroken = false
+
+  /// Fixed input edge of the bundled Core ML models (scripts/convert_coreml.py).
+  private static let coremlTile = 256
 
   private struct JobError: Error {
     let code: String
@@ -89,6 +99,7 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     case "cancel":
       cancelRequested = true
       engine?.cancel()
+      coreml?.cancel()
       result(nil)
     case "upscale":
       startJob(call, result: result)
@@ -115,6 +126,9 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     let tagText = args["tagText"] as? String ?? "PhotoLift"
     let maxOutPixels = (args["maxOutPixels"] as? NSNumber)?.int64Value ?? 24_000_000
     let maxOutLongEdge = args["maxOutLongEdge"] as? Int ?? 8192
+    // "ncnn" / "coreml" force one engine (the simulator check compares
+    // them); anything else means Core ML when it loads, else ncnn.
+    let forceEngine = args["engine"] as? String
 
     busy = true
     cancelRequested = false
@@ -139,7 +153,8 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
       let outcome: Result<[String: Any], Error> = Result {
         try self.runJob(jobId: jobId, inputPath: inputPath, outputPath: outputPath, scale: scale,
                         model: model, tag: tag, tagText: tagText,
-                        maxOutPixels: maxOutPixels, maxOutLongEdge: maxOutLongEdge)
+                        maxOutPixels: maxOutPixels, maxOutLongEdge: maxOutLongEdge,
+                        forceEngine: forceEngine)
       }
       DispatchQueue.main.async {
         self.busy = false
@@ -183,6 +198,37 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     return e
   }
 
+  /// The Core ML build of `model`, compiled once per app build and cached in
+  /// Application Support (compiling an .mlpackage takes a moment; doing it
+  /// per job would add that to every run).
+  private func ensureCoreML(model: String) throws -> PhotoLiftCoreML {
+    if let c = coreml, coremlKey == model { return c }
+    coreml = nil
+    let fm = FileManager.default
+    let support = try fm.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+      .appendingPathComponent("coreml", isDirectory: true)
+    try fm.createDirectory(at: support, withIntermediateDirectories: true)
+    let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
+    let compiled = support.appendingPathComponent("\(model)-\(build).mlmodelc", isDirectory: true)
+    if !fm.fileExists(atPath: compiled.path) {
+      let key = FlutterDartProject.lookupKey(forAsset: "assets/models/coreml/\(model).mlpackage")
+      guard let pkg = Bundle.main.path(forResource: key, ofType: nil) else {
+        throw JobError(code: "engine_load_failed", message: "Core ML package missing for \(model)")
+      }
+      let tmp = try MLModel.compileModel(at: URL(fileURLWithPath: pkg))
+      // Drop compiled copies from older builds of the app.
+      for old in (try? fm.contentsOfDirectory(at: support, includingPropertiesForKeys: nil)) ?? []
+      where old.lastPathComponent.hasPrefix("\(model)-") {
+        try? fm.removeItem(at: old)
+      }
+      try fm.moveItem(at: tmp, to: compiled)
+    }
+    let c = try PhotoLiftCoreML(compiledModelURL: compiled, modelTile: Int32(Self.coremlTile))
+    coreml = c
+    coremlKey = model
+    return c
+  }
+
   /// Fit the input so the output stays inside the pixel / long-edge caps.
   private func fitInput(w: Int, h: Int, scale: Int, maxOutPixels: Int64, maxOutLongEdge: Int) -> (Int, Int) {
     let maxInLong = maxOutLongEdge / scale
@@ -198,7 +244,8 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
 
   private func runJob(jobId: String, inputPath: String, outputPath: String, scale: Int,
                       model: String, tag: Bool, tagText: String,
-                      maxOutPixels: Int64, maxOutLongEdge: Int) throws -> [String: Any] {
+                      maxOutPixels: Int64, maxOutLongEdge: Int,
+                      forceEngine: String?) throws -> [String: Any] {
     let t0 = Date()
     emit(jobId, 0, 1, "decode")
 
@@ -243,11 +290,6 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     inCtx.interpolationQuality = .high
     inCtx.draw(cg, in: CGRect(x: 0, y: 0, width: inW, height: inH))
 
-    let engine = try ensureEngine(model: model)
-    let tile = Self.tileCpu
-    let total = max(1, Int(engine.tileCount(forWidth: Int32(inW), height: Int32(inH), tile: Int32(tile))))
-    emit(jobId, 0, total, "infer")
-
     let outW = inW * scale
     let outH = inH * scale
     let outStride = outW * 4
@@ -256,25 +298,72 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     }
     defer { free(outBuf) }
 
-    // The engine clears its own cancel flag when a run begins, so a Cancel
-    // tapped during decode / model load / allocation would otherwise be wiped
-    // and the whole multi-minute inference would run with the button already
-    // showing "Stopping…". Check once more here, and keep checking per tile.
-    if cancelRequested { throw JobError(code: "cancelled", message: "cancelled") }
-
-    let rc = engine.processRGBA(inBuf.assumingMemoryBound(to: UInt8.self), width: Int32(inW), height: Int32(inH),
+    // Core ML first (Neural Engine / GPU): same network, many times faster
+    // than the ncnn CPU path. Any load or inference failure falls back to
+    // ncnn for this job and the rest of the session.
+    var engineName = "ncnn-cpu"
+    var ran = false
+    if forceEngine != "ncnn" && !coremlBroken {
+      do {
+        let ml = try ensureCoreML(model: model)
+        let total = max(1, Int(ml.tileCount(forWidth: Int32(inW), height: Int32(inH), overlap: Int32(Self.overlap))))
+        emit(jobId, 0, total, "infer")
+        if cancelRequested { throw JobError(code: "cancelled", message: "cancelled") }
+        let rc = ml.processRGBA(inBuf.assumingMemoryBound(to: UInt8.self), width: Int32(inW), height: Int32(inH),
                                 inStride: Int32(inStride),
                                 output: outBuf.assumingMemoryBound(to: UInt8.self), outStride: Int32(outStride),
-                                scale: Int32(scale), tile: Int32(tile), overlap: Int32(Self.overlap)) { [weak self] done, t in
-      guard let self = self else { return }
-      if self.cancelRequested { self.engine?.cancel() }
-      self.emit(jobId, Int(done), Int(t), "infer")
+                                scale: Int32(scale), overlap: Int32(Self.overlap)) { [weak self] done, t in
+          guard let self = self else { return }
+          if self.cancelRequested { self.coreml?.cancel() }
+          self.emit(jobId, Int(done), Int(t), "infer")
+        }
+        if rc == PhotoLiftErrCancelled || cancelRequested {
+          throw JobError(code: "cancelled", message: "cancelled")
+        }
+        if rc == PhotoLiftErrOk {
+          ran = true
+          engineName = "coreml"
+        } else {
+          NSLog("PhotoLift: Core ML run failed (%@), using ncnn", PhotoLiftEngine.describeError(rc))
+          coremlBroken = true
+        }
+      } catch let e as JobError where e.code == "cancelled" {
+        throw e
+      } catch {
+        NSLog("PhotoLift: Core ML unavailable (%@), using ncnn", "\(error)")
+        coremlBroken = true
+      }
+      if forceEngine == "coreml" && !ran {
+        throw JobError(code: "engine_load_failed", message: "Core ML engine unavailable")
+      }
     }
-    if rc == PhotoLiftErrCancelled || cancelRequested {
-      throw JobError(code: "cancelled", message: "cancelled")
-    }
-    if rc != PhotoLiftErrOk {
-      throw JobError(code: "inference_failed", message: PhotoLiftEngine.describeError(rc))
+
+    if !ran {
+      let engine = try ensureEngine(model: model)
+      let tile = Self.tileCpu
+      let total = max(1, Int(engine.tileCount(forWidth: Int32(inW), height: Int32(inH), tile: Int32(tile))))
+      emit(jobId, 0, total, "infer")
+
+      // The engine clears its own cancel flag when a run begins, so a Cancel
+      // tapped during decode / model load / allocation would otherwise be wiped
+      // and the whole multi-minute inference would run with the button already
+      // showing "Stopping…". Check once more here, and keep checking per tile.
+      if cancelRequested { throw JobError(code: "cancelled", message: "cancelled") }
+
+      let rc = engine.processRGBA(inBuf.assumingMemoryBound(to: UInt8.self), width: Int32(inW), height: Int32(inH),
+                                  inStride: Int32(inStride),
+                                  output: outBuf.assumingMemoryBound(to: UInt8.self), outStride: Int32(outStride),
+                                  scale: Int32(scale), tile: Int32(tile), overlap: Int32(Self.overlap)) { [weak self] done, t in
+        guard let self = self else { return }
+        if self.cancelRequested { self.engine?.cancel() }
+        self.emit(jobId, Int(done), Int(t), "infer")
+      }
+      if rc == PhotoLiftErrCancelled || cancelRequested {
+        throw JobError(code: "cancelled", message: "cancelled")
+      }
+      if rc != PhotoLiftErrOk {
+        throw JobError(code: "inference_failed", message: PhotoLiftEngine.describeError(rc))
+      }
     }
 
     guard let outCtx = CGContext(data: outBuf, width: outW, height: outH, bitsPerComponent: 8,
@@ -283,7 +372,7 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     }
     if tag { drawTag(in: outCtx, width: outW, height: outH, text: tagText) }
 
-    emit(jobId, total, total, "encode")
+    emit(jobId, 1, 1, "encode")
     guard let outImage = outCtx.makeImage() else {
       throw JobError(code: "write_failed", message: "makeImage failed")
     }
@@ -315,7 +404,7 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
       "inWidth": inW,
       "inHeight": inH,
       "downscaled": downscaled,
-      "engine": "ncnn-cpu",
+      "engine": engineName,
       "elapsedMs": Int(Date().timeIntervalSince(t0) * 1000),
     ]
   }

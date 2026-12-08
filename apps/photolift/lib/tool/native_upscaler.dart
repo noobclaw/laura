@@ -66,6 +66,7 @@ class NativeUpscaler implements Upscaler {
         'tagText': request.tagText,
         'maxOutPixels': kMaxOutputPixels,
         'maxOutLongEdge': kMaxOutputLongEdge,
+        if (request.forceEngine != null) 'engine': request.forceEngine,
       });
       if (map == null) throw const UpscaleException('inference_failed', 'empty result');
       return UpscaleResult(

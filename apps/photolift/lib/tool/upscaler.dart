@@ -12,6 +12,7 @@ class UpscaleRequest {
     required this.useGpu,
     required this.tag,
     this.tagText = 'PixelLift',
+    this.forceEngine,
   });
 
   final String jobId;
@@ -20,11 +21,14 @@ class UpscaleRequest {
   /// 2 or 4.
   final int scale;
   final DenoiseLevel denoise;
-  /// Android only; iOS is CPU-only for now, the fallback ignores it.
+  /// Android only (Vulkan); iOS picks Core ML on its own; the fallback ignores it.
   final bool useGpu;
   /// Burn the free-tier corner tag into the output.
   final bool tag;
   final String tagText;
+  /// iOS: 'coreml' or 'ncnn' pins one engine (the engine comparison check);
+  /// null lets the platform pick its fastest working engine.
+  final String? forceEngine;
 }
 
 class UpscaleResult {
