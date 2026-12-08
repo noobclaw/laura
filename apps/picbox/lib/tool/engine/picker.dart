@@ -35,10 +35,14 @@ class ImageImporter {
   final ImagePicker _picker = ImagePicker();
   int _seq = 0;
 
-  Future<ImportResult> pickFromLibrary() async {
+  /// [limit] caps the system picker's selection. HEIC photos are converted
+  /// on import, so an uncapped pick of 50 kept a free user (3 per run)
+  /// waiting for 47 conversions that would never be used.
+  Future<ImportResult> pickFromLibrary({int? limit}) async {
     List<XFile> files;
     try {
-      files = await _picker.pickMultiImage(requestFullMetadata: true);
+      files = await _picker.pickMultiImage(
+          requestFullMetadata: true, limit: limit != null && limit >= 2 ? limit : null);
     } on PlatformException catch (e) {
       return ImportResult(images: const [], skipped: const [], error: _pickerError(e), permissionDenied: _isDenied(e));
     } catch (e) {

@@ -77,7 +77,7 @@ class PaywallScreen extends StatelessWidget {
             benefit(tr(zh: '整批处理', en: 'Process the whole batch'),
                 tr(zh: '不再受免费版每次 $kFreeBatchLimit 张的限制。', en: 'Go beyond the free $kFreeBatchLimit-image batch.')),
             benefit(tr(zh: '用上每一种输出', en: 'Use every output option'),
-                tr(zh: 'WebP 导出,并记住每个工具的设置。', en: 'WebP export, and each tool remembers your settings.')),
+                tr(zh: '转成 WebP,并记住每个工具的设置。', en: 'Convert to WebP, and each tool remembers your settings.')),
             benefit(tr(zh: '保存水印样式', en: 'Keep your watermark styles'),
                 tr(zh: '保存并复用你的水印预设。', en: 'Save and reuse your presets.')),
             const SizedBox(height: 14),

@@ -167,7 +167,7 @@ class _ProCard extends StatelessWidget {
         ]),
         const SizedBox(height: 10),
         Text(
-          tr(zh: '不限张数批处理、WebP 导出和水印预设。', en: 'Unlimited batches, WebP export and watermark presets.'),
+          tr(zh: '不限张数批处理、转成 WebP 和水印预设。', en: 'Unlimited batches, converting to WebP and watermark presets.'),
           style: sys(14, FontWeight.w400, height: 20, color: c.muted),
         ),
         if (!store.pro) ...[

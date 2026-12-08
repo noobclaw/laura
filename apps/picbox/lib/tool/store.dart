@@ -8,6 +8,11 @@ import 'models.dart';
 /// Free tier: every tool works fully on up to this many images per run.
 const int kFreeBatchLimit = 3;
 
+/// How many photos the picker lets someone tick. Free users may still pick a
+/// few more than they can process (the extras show locked, which is how the
+/// limit is explained); Pro is capped only to keep a batch's memory sane.
+int pickLimit(PicboxStore store) => store.pro ? 100 : 10;
+
 /// Why a picture beyond the free batch was not processed (also how the
 /// result screen recognises those rows).
 String freeLimitReason() => tr(

@@ -121,7 +121,7 @@ class _ToolScaffoldState extends State<ToolScaffold> {
     setState(() => _importing = true);
     final r = camera
         ? await _importer.captureFromCamera()
-        : await _importer.pickFromLibrary();
+        : await _importer.pickFromLibrary(limit: pickLimit(widget.store));
     if (!mounted) return;
     final wasEmpty = _images.isEmpty;
     final from = _images.length;

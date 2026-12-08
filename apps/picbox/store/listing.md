@@ -29,13 +29,13 @@
 • 六合一:不用为压缩、去 EXIF、加水印各装一个 app、各交一份订阅
 • 真离线:app 不申请网络权限,你的照片永远不出这台手机
 • 批量:一次选多张,一个进度条跑完,逐张显示前后体积与尺寸,拖动分割线对比画质
-• 一次买断:免费版六个工具全功能,每次最多 3 张;Pro 一次付费解锁不限张数、WebP 导出、水印预设,并让常用工具记住上次设置
+• 一次买断:免费版六个工具全功能,每次最多 3 张;Pro 一次付费解锁不限张数、转成 WebP、水印预设,并让常用工具记住上次设置
 • 中文优先,支持深色模式
 
 ■ 适合谁
 需要把照片压到论坛 / 邮件 / 表单上限的人、发图前想抹掉定位的人、给作品批量加署名水印的创作者、经常在 HEIC / PNG / WebP 之间转格式的人。
 
-免费版:六个工具全部可用,每次最多处理 3 张。Pro(一次买断):不限张数、WebP 导出、保存水印预设、压缩 / 缩放 / 转换 / 裁剪 / 水印记住上次设置。
+免费版:六个工具全部可用,每次最多处理 3 张。Pro(一次买断):不限张数、转成 WebP、保存水印预设、压缩 / 缩放 / 转换 / 裁剪 / 水印记住上次设置。
 
 **关键词**
 图片压缩,照片压缩,图片格式转换,heic转jpg,webp,去元数据,exif,删除位置信息,批量加水印,图片裁剪,缩放,图片工具箱,离线
@@ -65,7 +65,7 @@ PicWorks puts the six image tools you actually use into one fully offline app: c
 • Six-in-one: no separate app (and separate subscription) for compressing, stripping EXIF and watermarking
 • Truly offline: the app requests no network permission, so your pictures never leave your phone
 • Batch: pick many, watch one progress bar, then compare every result with a draggable before/after slider
-• Buy once: the free version runs every tool in full on up to 3 pictures per run; Pro is a one-time purchase for unlimited batches, WebP export, watermark presets and remembered settings in the compress, resize, convert, crop and watermark tools
+• Buy once: the free version runs every tool in full on up to 3 pictures per run; Pro is a one-time purchase for unlimited batches, converting to WebP, watermark presets and remembered settings in the compress, resize, convert, crop and watermark tools
 • Dark mode, English and Chinese
 
 ■ Who it's for

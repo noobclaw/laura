@@ -68,7 +68,7 @@ class _HomeState extends State<_Home> {
   Future<void> _pickFirst() async {
     if (_picking) return;
     setState(() => _picking = true);
-    final r = await _importer.pickFromLibrary();
+    final r = await _importer.pickFromLibrary(limit: pickLimit(store));
     if (!mounted) return;
     setState(() => _picking = false);
     if (r.error != null) {
