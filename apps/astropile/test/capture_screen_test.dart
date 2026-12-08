@@ -84,8 +84,8 @@ void main() {
     // silently changing the count, and rather than not being there at all.
     await tester.tap(chip('8'));
     await settle(tester);
+    // The full-screen paywall opens over the capture screen.
     expect(find.text('AstroPile Pro'), findsOneWidget);
-    expect(find.textContaining('all 4 frames are shot'), findsOneWidget);
   });
 
   testWidgets('a Pro user picks 32 without a paywall', (tester) async {

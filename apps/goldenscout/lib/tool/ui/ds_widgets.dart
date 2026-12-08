@@ -113,13 +113,20 @@ class DsLink extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 44),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[Icon(icon, size: 17, color: fg), const SizedBox(width: 6)],
-              Text(label, style: sys(15, FontWeight.w600, color: fg)),
-              if (trailingIcon != null) ...[const SizedBox(width: 4), Icon(trailingIcon, size: 18, color: fg)],
-            ],
+          // Bounded (a Column, a full-width slot): the label may wrap.
+          // Unbounded (inside another Row): it sizes to its text.
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final text = Text(label, style: sys(15, FontWeight.w600, color: fg), textAlign: TextAlign.center);
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[Icon(icon, size: 17, color: fg), const SizedBox(width: 6)],
+                  if (box.hasBoundedWidth) Flexible(child: text) else text,
+                  if (trailingIcon != null) ...[const SizedBox(width: 4), Icon(trailingIcon, size: 18, color: fg)],
+                ],
+              );
+            },
           ),
         ),
       ),
