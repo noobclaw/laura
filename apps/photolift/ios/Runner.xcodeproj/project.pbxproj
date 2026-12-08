@@ -41,6 +41,9 @@
 		PX0000000000000000000031 /* general-x4v3-dn0.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = PX0000000000000000000012 /* general-x4v3-dn0.mlpackage */; };
 		PX0000000000000000000032 /* general-x4v3-dn05.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = PX0000000000000000000013 /* general-x4v3-dn05.mlpackage */; };
 		PX0000000000000000000033 /* general-x4v3-dn1.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = PX0000000000000000000014 /* general-x4v3-dn1.mlpackage */; };
+		PX0000000000000000000061 /* SharedPro.swift in Sources */ = {isa = PBXBuildFile; fileRef = PX0000000000000000000060 /* SharedPro.swift */; };
+		PX0000000000000000000062 /* SharedPro.swift in Sources */ = {isa = PBXBuildFile; fileRef = PX0000000000000000000060 /* SharedPro.swift */; };
+		PX0000000000000000000063 /* SharedPro.swift in Sources */ = {isa = PBXBuildFile; fileRef = PX0000000000000000000060 /* SharedPro.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -146,6 +149,7 @@
 		PX0000000000000000000014 /* general-x4v3-dn1.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; name = general-x4v3-dn1.mlpackage; path = ../assets/models/coreml/general-x4v3-dn1.mlpackage; sourceTree = "<group>"; };
 		PX0000000000000000000010 /* PixelLiftEdit.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PixelLiftEdit.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		PX0000000000000000000011 /* PixelLiftShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PixelLiftShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		PX0000000000000000000060 /* SharedPro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedPro.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -270,6 +274,7 @@
 		PX0000000000000000000015 /* PixelLiftShared */ = {
 			isa = PBXGroup;
 			children = (
+				PX0000000000000000000060 /* SharedPro.swift */,
 				PX0000000000000000000006 /* ExtensionRestore.swift */,
 				PX0000000000000000000007 /* ExtensionBridging.h */,
 			);
@@ -547,6 +552,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				PX0000000000000000000061 /* SharedPro.swift in Sources */,
 				PX0000000000000000000022 /* PhotoLiftCoreML.mm in Sources */,
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
@@ -562,6 +568,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				PX0000000000000000000062 /* SharedPro.swift in Sources */,
 				PX0000000000000000000028 /* PhotoEditingViewController.swift in Sources */,
 				PX0000000000000000000026 /* ExtensionRestore.swift in Sources */,
 				PX0000000000000000000023 /* PhotoLiftCoreML.mm in Sources */,
@@ -575,6 +582,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				PX0000000000000000000063 /* SharedPro.swift in Sources */,
 				PX000000000000000000002A /* ShareViewController.swift in Sources */,
 				PX0000000000000000000027 /* ExtensionRestore.swift in Sources */,
 				PX0000000000000000000024 /* PhotoLiftCoreML.mm in Sources */,

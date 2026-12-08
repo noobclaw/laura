@@ -7,15 +7,11 @@ import UniformTypeIdentifiers
 /// one photo on this device with the bundled Core ML Real-ESRGAN models.
 ///
 /// Restoring from Photos or the share sheet is a PixelLift Pro feature: the
-/// app writes its Pro state to the shared App Group (see MediaBridge
-/// `syncShared`) and the extensions read it here. A free user sees what the
+/// app writes its Pro state to a shared keychain group (SharedPro, written by
+/// MediaBridge `syncShared`) and the extensions read it here. A free user sees what the
 /// feature does and where to unlock it, never a half-working tool.
 enum PixelLiftShared {
-  static let appGroup = "group.com.noobclaw.photolift"
-
-  static var isPro: Bool {
-    UserDefaults(suiteName: appGroup)?.bool(forKey: "pro") ?? false
-  }
+  static var isPro: Bool { SharedPro.isPro }
 
   /// Extensions run under a tighter memory ceiling than the app, so the
   /// output is capped well below the app's 24 MP.

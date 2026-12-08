@@ -76,7 +76,7 @@ final class MediaBridge: NSObject, PHPickerViewControllerDelegate {
       result(nil)
     case "syncShared":
       let pro = (call.arguments as? [String: Any])?["pro"] as? Bool ?? false
-      UserDefaults(suiteName: "group.com.noobclaw.photolift")?.set(pro, forKey: "pro")
+      SharedPro.set(pro)
       result(nil)
     case "takeIncoming":
       result(Self.incoming)
