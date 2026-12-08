@@ -1,7 +1,7 @@
 # Lathewise app icon — brief for Codex
 
 ## Task
-Draw the App Store icon for **Lathewise** (中文名「车匠」), an iPhone tool for CNC lathe turners: it solves the tangent points of a turned profile, does tool-nose radius compensation, and writes G71/G70 programs.
+Draw the App Store icon for **Lathewise** (中文名「车工宝」), an iPhone tool for CNC lathe turners: it solves the tangent points of a turned profile, does tool-nose radius compensation, and writes G71/G70 programs.
 
 Deliver **3 different directions**, then the chosen one as the final file.
 

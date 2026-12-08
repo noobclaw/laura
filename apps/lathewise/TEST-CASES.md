@@ -1,4 +1,4 @@
-# Lathewise / 车匠 — test cases (M1)
+# Lathewise / 车工宝 — test cases (M1)
 
 Automated = runs in `.github/workflows/lathewise-ios.yml` on every push to `app/lathewise`. Device = done by hand on TestFlight.
 Reference values come from the Python prototype (`lw_proto`, independent of the Swift code) and from the cited tables.

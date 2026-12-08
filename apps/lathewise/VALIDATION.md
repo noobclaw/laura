@@ -1,4 +1,4 @@
-# Lathewise（车匠）— 需求验证（六步）
+# Lathewise（车工宝）— 需求验证（六步）
 
 > 日期：2026-12-07 · 数据：`demand-market`（中区 车工计算器 / 数控车床编程 / 切点计算 / 车匠 / 切点通；美区 cnc lathe calculator / machinist calculator / lathe programming / cnc turning / thread calculator machinist，各前 20）、`demand-reviews`（中区 6 个真同类，共读 315 条近期评价）、商店描述（数控车工计算、车工计算器、车工计算数控编程助手）。
 > 前情：12-06 调研表第 2 名（暂名「切点通」），因需 APP 备案待用户拍板；**用户 12-07 15:08 拍板：做，用户自己办备案，各区都上架；15:14 追加「功能要比他们强大」。**

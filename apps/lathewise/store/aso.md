@@ -1,4 +1,4 @@
-# Lathewise / 车匠 — ASO plan (M1)
+# Lathewise / 车工宝 — ASO plan (M1)
 
 Main market: **China mainland (zh-Hans)** — opens only after the user's ICP filing; until then zh-Hans still serves Singapore/Malaysia and Chinese-language users elsewhere, zh-Hant serves TW/HK/MO.
 Rule: no competitor app names and no control makers' trademarks (FANUC/发那科/广数/GSK/新代/SYNTEC/凯恩帝/KND) in name, subtitle or keywords — `store/listing.py` asserts this. The description may say "FANUC-style cycles", which is a factual compatibility statement, not in the indexed fields.
@@ -6,7 +6,7 @@ Rule: no competitor app names and no control makers' trademarks (FANUC/发那科
 ## zh-Hans terms
 | Term | Field | Why |
 |---|---|---|
-| 车工 / 车匠 | name | trade word + brand; "车工计算器" is the generic search |
+| 车工 / 车工宝 | name | trade word + brand; "车工计算器" is the generic search |
 | 数控编程 | name | second intent ("数控车床编程") |
 | 切点 / 刀尖补偿 / G71 / 螺纹公差 | subtitle | the four things competitors are reviewed on; 螺纹公差 is ours alone |
 | 数控车床, 刀补, G76, G92, 宏程序, 锥度, 切槽, 圆弧, 椭圆, 粗车 | keywords | long tail; competitors' titles cover "计算器", not these |

@@ -1,4 +1,4 @@
-# Lathewise / 车匠 — evidence for every feature (M1 + M2)
+# Lathewise / 车工宝 — evidence for every feature (M1 + M2)
 
 Rule (user, 2026-12-07): every number the app shows must trace to a standard, a published table or a textbook formula, and be pinned by a test. Nothing is filled from memory.
 

@@ -1,4 +1,4 @@
-# Lathewise / 车匠 — design brief
+# Lathewise / 车工宝 — design brief
 
 **Who:** CNC lathe operators at the machine — oily fingers, phone on the guard or in a pocket, checking a number before they key it in. Apprentices and vocational students learning manual programming.
 **Feel:** a precise instrument. Dark "plate" drawing area like a control screen, teal accent, numbers big and calm. Trust comes from seeing the geometry, not from decoration.

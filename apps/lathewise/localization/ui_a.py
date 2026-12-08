@@ -2,9 +2,9 @@
 # Shop terms follow PLAN §15 / store/glossary.md.
 S = "="
 T = {
-"Lathewise": ["車匠", "车匠", S, S, S, S, S, S, S],
-"Lathewise Pro": ["車匠 Pro", "车匠 Pro", S, S, S, S, S, S, S],
-"Lathewise Pro is unlocked": ["車匠 Pro 已解鎖", "车匠 Pro 已解锁", "Lathewise Pro は解除済みです", "Lathewise Pro가 해제되었습니다", "Lathewise Pro ist freigeschaltet", "Lathewise Pro est débloqué", "Lathewise Pro está desbloqueado", "O Lathewise Pro está desbloqueado", "Lathewise Pro è sbloccato"],
+"Lathewise": ["車工寶", "车工宝", S, S, S, S, S, S, S],
+"Lathewise Pro": ["車工寶 Pro", "车工宝 Pro", S, S, S, S, S, S, S],
+"Lathewise Pro is unlocked": ["車工寶 Pro 已解鎖", "车工宝 Pro 已解锁", "Lathewise Pro は解除済みです", "Lathewise Pro가 해제되었습니다", "Lathewise Pro ist freigeschaltet", "Lathewise Pro est débloqué", "Lathewise Pro está desbloqueado", "O Lathewise Pro está desbloqueado", "Lathewise Pro è sbloccato"],
 # single letters / symbols used as field titles
 "A": [S]*9, "B": [S]*9, "C": [S]*9, "R": [S]*9, "L": [S]*9, "F": [S]*9, "Z": [S]*9, "a": [S]*9, "b": [S]*9, "c": [S]*9, "Ø": [S]*9,
 "OD": ["外徑", "外圆", "外径", "외경", "Außen", "Ext.", "Ext.", "Ext.", "Est."],
@@ -30,7 +30,7 @@ T = {
 "Copy": ["複製", "复制", "コピー", "복사", "Kopieren", "Copier", "Copiar", "Copiar", "Copia"],
 "Copied": ["已複製", "已复制", "コピーしました", "복사됨", "Kopiert", "Copié", "Copiado", "Copiado", "Copiato"],
 "Retry": ["重試", "重试", "再試行", "다시 시도", "Erneut", "Réessayer", "Reintentar", "Tentar de novo", "Riprova"],
-"Is Lathewise saving you time at the machine?": ["車匠有幫你在機床前省時間嗎？", "车匠有帮你在机床前省时间吗？", "Lathewise は機械の前で時間の節約になっていますか？", "Lathewise가 기계 앞에서 시간을 아껴 주나요?", "Spart dir Lathewise Zeit an der Maschine?", "Lathewise vous fait-il gagner du temps à la machine ?", "¿Lathewise te ahorra tiempo en la máquina?", "O Lathewise está poupando seu tempo na máquina?", "Lathewise ti fa risparmiare tempo alla macchina?"],
+"Is Lathewise saving you time at the machine?": ["車工寶有幫你在機床前省時間嗎？", "车工宝有帮你在机床前省时间吗？", "Lathewise は機械の前で時間の節約になっていますか？", "Lathewise가 기계 앞에서 시간을 아껴 주나요?", "Spart dir Lathewise Zeit an der Maschine?", "Lathewise vous fait-il gagner du temps à la machine ?", "¿Lathewise te ahorra tiempo en la máquina?", "O Lathewise está poupando seu tempo na máquina?", "Lathewise ti fa risparmiare tempo alla macchina?"],
 "Part drawing": ["零件圖", "零件图", "部品図", "부품 도면", "Teilezeichnung", "Dessin de la pièce", "Dibujo de la pieza", "Desenho da peça", "Disegno del pezzo"],
 # profile screen
 "Tangent points": ["切點計算", "切点计算", "接点計算", "접점 계산", "Übergangspunkte", "Points de tangence", "Puntos de tangencia", "Pontos de tangência", "Punti di tangenza"],

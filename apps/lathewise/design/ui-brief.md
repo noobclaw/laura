@@ -1,7 +1,7 @@
 # Lathewise UI redesign — brief for Codex
 
 ## Task
-Redesign the look of **Lathewise / 车匠**, an iPhone app for CNC lathe turners (tangent points, nose-radius compensation, G-code programs, threads, shop tools). The app works and is native SwiftUI; we want it to look like a premium, precise instrument.
+Redesign the look of **Lathewise / 车工宝**, an iPhone app for CNC lathe turners (tangent points, nose-radius compensation, G-code programs, threads, shop tools). The app works and is native SwiftUI; we want it to look like a premium, precise instrument.
 
 **Deliver design files only, do not edit any `.swift` file** — Claude implements the design in code, so two people editing the same Swift files would collide.
 
@@ -13,7 +13,7 @@ Current screens (look at them first): `apps/lathewise/design/current/` (zh-Hans 
 3. **Threads / 螺纹**: thread type chips (metric, UNC/UNF, pipe G/R, NPT, Tr, worm), size picker, a big readout of major / pitch / minor Ø with tolerance limits, infeed table, Generate program.
 4. **Tools / 工具** grid: 15 tools (taper, grooving, dovetail, ellipse & parabola, knurling, oil groove, deep-hole drilling, fits ISO 286, right triangle, any triangle, across corners, weight, speed & feed, roughness, G/M codes, tip numbers). Each tool: icon + title + one-line subtitle.
 5. **One tool page** (e.g. Taper): inputs, results, "programming points" card.
-6. **Paywall**: 车匠 Pro, one-time ¥28, feature list, Unlock / Restore.
+6. **Paywall**: 车工宝 Pro, one-time ¥28, feature list, Unlock / Restore.
 7. **Component sheet**: number field (idle / focused / invalid), chips (selected / idle), segmented switch, primary / secondary buttons, card, result row, warning notice, Pro badge, tab bar, section header — with exact sizes, radii, colours, fonts.
 
 ## Direction

@@ -273,8 +273,8 @@ def submit(app_id):
 IAP_NAMES = {  # (display name <= 30, description <= 45)
     "en-US": ("Lathewise Pro", "Programs, nose comp and thread limits"),
     "es-MX": ("Lathewise Pro", "Programas, compensación y tolerancias"),
-    "zh-Hant": ("車匠 Pro", "程式生成、刀尖補償、螺紋公差"),
-    "zh-Hans": ("车匠 Pro", "程序生成、刀尖补偿、螺纹公差"),
+    "zh-Hant": ("車工寶 Pro", "程式生成、刀尖補償、螺紋公差"),
+    "zh-Hans": ("车工宝 Pro", "程序生成、刀尖补偿、螺纹公差"),
     "ja": ("Lathewise Pro", "プログラム、ノーズR補正、ねじ公差"),
     "ko": ("Lathewise Pro", "프로그램, 노즈 R 보정, 나사 공차"),
     "de-DE": ("Lathewise Pro", "Programme, SRK und Gewindetoleranzen"),
