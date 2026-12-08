@@ -143,8 +143,11 @@ class _ResultScreenState extends State<ResultScreen> {
       ]),
     );
     if (!mounted || !btnContext.mounted) return;
-    if (choice == 1) await _shareCard();
-    if (choice == 2) await _share(btnContext);
+    if (choice == 2) {
+      await _share(btnContext);
+    } else if (choice == 1) {
+      await _shareCard();
+    }
   }
 
   final GlobalKey _cardKey = GlobalKey();

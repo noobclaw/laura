@@ -199,7 +199,7 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
         ]),
       );
 
-  Widget _choice(DsColors c, String label, bool selected, VoidCallback onTap, {bool locked = false}) => Expanded(
+  Widget _choice(DsColors c, String label, bool selected, VoidCallback onTap) => Expanded(
         child: Semantics(
           selected: selected,
           button: true,
