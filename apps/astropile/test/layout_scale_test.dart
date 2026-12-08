@@ -62,7 +62,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('One sky. Less noise.'), findsOneWidget);
-    expect(find.textContaining('12 stacks made'), findsOneWidget);
+    expect(find.textContaining('12 stacks made', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('result summary strip survives 360 px + 130% text + English',

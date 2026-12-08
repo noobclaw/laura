@@ -78,8 +78,8 @@ SleepSession night(int daysAgo, {int keep = 42, double sens = 0.5}) {
     events.add(SnoreEvent(
       startMs: start + (e[0] as int) * 1000,
       durationMs: (e[1] as int) * 1000,
-      peakDb: (e[2] as num).toDouble(),
-      avgDb: (e[2] as num).toDouble() - 4,
+      peakDb: e[2].toDouble(),
+      avgDb: e[2].toDouble() - 4,
     ));
   }
   return SleepSession(id: 'demo-$daysAgo', startMs: start, endMs: start + 26640 * 1000, events: events, sensitivity: sens);
