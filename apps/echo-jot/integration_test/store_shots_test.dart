@@ -6,6 +6,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:echo_jot/core/l10n.dart';
 import 'package:echo_jot/main.dart' as app;
 import 'package:echo_jot/tool/note.dart';
+import 'package:echo_jot/tool/ui/paywall_screen.dart';
 
 const lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
 
@@ -27,21 +28,24 @@ void main() {
       store = app.tool.storeOrNull;
       await settle(t, 200);
     }
-    await store!.unlockPro();
     final zh = lang == 'zh';
+    // A run per language on the same simulator: start from an empty list.
+    for (final n in [...store!.notes]) {
+      await store.remove(n);
+    }
     final now = DateTime.now();
     final notes = zh
         ? [
-            ('周会要点：新版本下周三提测，安卓那边还差两个崩溃要修。小王负责回归测试，周五前把测试报告发群里。另外记得订下个月去深圳的机票。', 54, 2),
-            ('灵感：做一个只给爬山的人用的天气小工具，只看山顶风速和体感温度，不要那么多花哨的东西。', 21, 26),
-            ('超市清单：鸡蛋、牛奶、全麦面包、两斤西红柿、洗衣液，还有给猫买的冻干。', 12, 50),
-            ('读书笔记：习惯不是靠意志力，而是靠环境。想多读书，就把书放在枕头边，把手机放到客厅充电。', 33, 75),
+            ('给周五的评审留一页。从花园入口讲起，先说访客怎么找到它，再谈材料和排水。下午的光从西窗进来，阅读长椅就放在那里。', 134, 1),
+            ('河那一章的结尾。最后一章应该回到河边，给读者留一点空间，让他们自己找到结局。', 48, 26),
+            ('周末要带的东西。给妈妈的相册，还有书房那盏小台灯。', 66, 28),
+            ('读书笔记。习惯靠的不是意志力，是环境。想多读书，就把书放在枕头边，把手机放到客厅充电。', 41, 75),
           ]
         : [
-            ('Standup notes: the new build goes to QA next Wednesday. Two Android crashes still open. Priya owns the regression pass and posts the report by Friday. Also book flights to Denver for the offsite.', 58, 2),
-            ('Idea for the podcast intro — start with the sound of the train, then the question nobody in town wants to answer.', 19, 27),
-            ('Grocery run: eggs, oat milk, sourdough, two pounds of tomatoes, detergent, and the freeze-dried treats for the cat.', 13, 49),
-            ('Book note: habits come from environment, not willpower. Keep the book on the pillow, charge the phone in the kitchen.', 31, 74),
+            ('Leave a page for Friday’s review. Start with the garden entrance. Explain how visitors find it before talking about materials and drainage. The afternoon light comes through the west windows. Let’s keep the reading benches there, and move the shelves back from the glass.', 134, 1),
+            ('An ending for the river chapter. The final chapter should return to the river. Leave a little space for the reader to find their own ending.', 48, 26),
+            ('Things to bring this weekend. Take the photo album for Mum, and the little reading lamp from the study.', 66, 28),
+            ('A note on habits. They come from environment, not willpower. Keep the book on the pillow and charge the phone in the kitchen.', 41, 75),
           ];
     for (final n in notes.reversed) {
       await store.add(Note(
@@ -55,8 +59,36 @@ void main() {
     await settle(t, 2000);
     await binding.takeScreenshot('01-home');
 
-    await t.tap(find.textContaining(zh ? '周会要点' : 'Standup notes').first);
+    final nav = t.state<NavigatorState>(find.byType(Navigator).first);
+    await t.tap(find.textContaining(zh ? '给周五的评审' : 'Leave a page').first);
     await settle(t, 2000);
-    await binding.takeScreenshot('02-note');
+    await binding.takeScreenshot('03-note');
+    nav.pop();
+    await settle(t);
+
+    await t.tap(find.byIcon(Icons.keyboard_arrow_down).first);
+    await settle(t);
+    await binding.takeScreenshot('04-engine');
+    nav.pop();
+    await settle(t);
+
+    await t.tap(find.byIcon(Icons.more_horiz));
+    await settle(t);
+    await binding.takeScreenshot('06-settings');
+
+    await t.tap(find.text(zh ? '离线听写是怎么做到的' : 'How offline dictation works'));
+    await settle(t);
+    await binding.takeScreenshot('08-how');
+    nav.pop();
+    await settle(t);
+    nav.pop();
+    await settle(t);
+
+    // Pro was unlocked for the demo; show the paywall directly.
+    await t.tap(find.byIcon(Icons.more_horiz));
+    await settle(t);
+    nav.push(MaterialPageRoute(builder: (_) => const PaywallScreen()));
+    await settle(t);
+    await binding.takeScreenshot('07-paywall');
   });
 }
