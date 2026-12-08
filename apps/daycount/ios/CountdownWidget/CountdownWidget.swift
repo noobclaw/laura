@@ -13,31 +13,44 @@ import WidgetKit
 private let appGroupId = "group.com.noobclaw.daycount"
 private let widgetKind = "CountdownWidget"
 
+/// One day as the widget shows it: title, the count, the word under it.
+struct DaySlot {
+  let title: String
+  let number: String
+  let word: String
+  let shortDate: String
+}
+
 struct CountdownEntry: TimelineEntry {
   let date: Date
   let hasEvent: Bool
-  let heading: String
-  let number: String
-  let label: String
-  let dateText: String
+  let emptyTitle: String
+  let emptyHint: String
+  let first: DaySlot?
+  let second: DaySlot?
 
   static let placeholder = CountdownEntry(
-    date: Date(), hasEvent: true, heading: "🎂 生日 Birthday",
-    number: "12", label: "还有 12 天", dateText: "2026-09-15")
+    date: Date(), hasEvent: true, emptyTitle: "", emptyHint: "",
+    first: DaySlot(title: "Iceland trip", number: "23", word: "days until", shortDate: "31 Dec"),
+    second: DaySlot(title: "Design exam", number: "10", word: "days until", shortDate: "18 Dec"))
 }
 
 /// The raw values Flutter saved. Missing keys fall back to the empty state.
 private struct SharedData {
   let hasEvent: Bool
   let title: String
-  let emoji: String
   let dateIso: String
   let yearly: Bool
-  let labelFuture: String
-  let labelFuture1: String
-  let labelPast: String
-  let labelPast1: String
-  let labelToday: String
+  let hasSecond: Bool
+  let title2: String
+  let dateIso2: String
+  let yearly2: Bool
+  let zh: Bool
+  let wordFuture: String
+  let wordFuture1: String
+  let wordPast: String
+  let wordPast1: String
+  let wordToday: String
   let emptyLabel: String
   let emptyDate: String
 
@@ -48,18 +61,23 @@ private struct SharedData {
     }
     // Fallbacks only matter before the app has ever pushed data (widget
     // placed before first launch); pick the language from the system then.
-    let zh = Locale.preferredLanguages.first?.lowercased().hasPrefix("zh") ?? false
+    let sysZh = Locale.preferredLanguages.first?.lowercased().hasPrefix("zh") ?? false
+    let zh = s("dc_lang", sysZh ? "zh" : "en") == "zh"
     return SharedData(
       hasEvent: s("dc_has_event") == "true",
       title: s("dc_title", zh ? "倒数日" : "Daybird"),
-      emoji: s("dc_emoji"),
       dateIso: s("dc_date_iso"),
       yearly: s("dc_yearly") == "true",
-      labelFuture: s("dc_label_future", "{n}"),
-      labelFuture1: s("dc_label_future_1", "1"),
-      labelPast: s("dc_label_past", "{n}"),
-      labelPast1: s("dc_label_past_1", "1"),
-      labelToday: s("dc_label_today", "🎉"),
+      hasSecond: s("dc2_has_event") == "true",
+      title2: s("dc2_title"),
+      dateIso2: s("dc2_date_iso"),
+      yearly2: s("dc2_yearly") == "true",
+      zh: zh,
+      wordFuture: s("dc_word_future", zh ? "天后" : "days until"),
+      wordFuture1: s("dc_word_future_1", zh ? "天后" : "day until"),
+      wordPast: s("dc_word_past", zh ? "天前" : "days since"),
+      wordPast1: s("dc_word_past_1", zh ? "天前" : "day since"),
+      wordToday: s("dc_word_today", zh ? "今天" : "Today"),
       emptyLabel: s("dc_empty_label", zh ? "还没有添加日子" : "No days yet"),
       emptyDate: s("dc_empty_date", zh ? "打开 App 添加" : "Open the app to add one"))
   }
@@ -94,36 +112,54 @@ private func nextYearly(anchor: Date, today: Date, calendar: Calendar) -> Date {
   return thisYear < today ? clamp(year: y + 1) : thisYear
 }
 
+private func shortDateText(_ d: Date, zh: Bool) -> String {
+  let f = DateFormatter()
+  f.calendar = Calendar(identifier: .gregorian)
+  f.locale = Locale(identifier: zh ? "zh_CN" : "en_GB")
+  f.timeZone = TimeZone.current
+  f.dateFormat = zh ? "M月d日" : "d MMM"
+  return f.string(from: d)
+}
+
+private func makeSlot(title: String, iso: String, yearly: Bool, data: SharedData,
+                      today: Date, calendar: Calendar) -> DaySlot {
+  guard let parsed = isoFormatter.date(from: iso) else {
+    return DaySlot(title: title, number: "—", word: "", shortDate: "")
+  }
+  let anchor = calendar.startOfDay(for: parsed)
+  let target = yearly ? nextYearly(anchor: anchor, today: today, calendar: calendar) : anchor
+  let days = calendar.dateComponents([.day], from: today, to: target).day ?? 0
+  let word: String
+  switch days {
+  case 0: word = ""
+  case 1: word = data.wordFuture1
+  case -1: word = data.wordPast1
+  case let n where n > 0: word = data.wordFuture
+  default: word = data.wordPast
+  }
+  return DaySlot(
+    title: title, number: days == 0 ? data.wordToday : String(abs(days)), word: word,
+    shortDate: shortDateText(target, zh: data.zh))
+}
+
 func makeEntry(at now: Date) -> CountdownEntry {
   let data = SharedData.load()
-  let heading = data.emoji.isEmpty ? data.title : "\(data.emoji) \(data.title)"
   guard data.hasEvent else {
     return CountdownEntry(
-      date: now, hasEvent: false, heading: heading, number: "—",
-      label: data.emptyLabel, dateText: data.emptyDate)
+      date: now, hasEvent: false, emptyTitle: data.emptyLabel, emptyHint: data.emptyDate,
+      first: nil, second: nil)
   }
   var calendar = Calendar(identifier: .gregorian)
   calendar.timeZone = TimeZone.current
   let today = calendar.startOfDay(for: now)
-  guard let parsed = isoFormatter.date(from: data.dateIso) else {
-    return CountdownEntry(
-      date: now, hasEvent: true, heading: heading, number: "—", label: "", dateText: "")
-  }
-  let anchor = calendar.startOfDay(for: parsed)
-  let target = data.yearly ? nextYearly(anchor: anchor, today: today, calendar: calendar) : anchor
-  let days = calendar.dateComponents([.day], from: today, to: target).day ?? 0
-  let number = days == 0 ? "🎉" : String(abs(days))
-  let label: String
-  switch days {
-  case 0: label = data.labelToday
-  case 1: label = data.labelFuture1
-  case -1: label = data.labelPast1
-  case let n where n > 0: label = data.labelFuture.replacingOccurrences(of: "{n}", with: String(n))
-  default: label = data.labelPast.replacingOccurrences(of: "{n}", with: String(-days))
-  }
+  let first = makeSlot(title: data.title, iso: data.dateIso, yearly: data.yearly, data: data,
+                       today: today, calendar: calendar)
+  let second = data.hasSecond
+    ? makeSlot(title: data.title2, iso: data.dateIso2, yearly: data.yearly2, data: data,
+               today: today, calendar: calendar)
+    : nil
   return CountdownEntry(
-    date: now, hasEvent: true, heading: heading, number: number, label: label,
-    dateText: isoFormatter.string(from: target))
+    date: now, hasEvent: true, emptyTitle: "", emptyHint: "", first: first, second: second)
 }
 
 struct CountdownProvider: TimelineProvider {
@@ -150,44 +186,107 @@ struct CountdownProvider: TimelineProvider {
   }
 }
 
-struct CountdownWidgetEntryView: View {
-  var entry: CountdownEntry
-  @Environment(\.widgetFamily) private var family
+/// Paper-calendar palette (apps/daycount/design/ui/tokens.md).
+private struct Palette {
+  let paper: Color
+  let ink: Color
+  let muted: Color
+  let line: Color
+
+  static func of(_ scheme: ColorScheme) -> Palette {
+    scheme == .dark
+      ? Palette(paper: Color(red: 0.204, green: 0.188, blue: 0.165),
+                ink: Color(red: 0.980, green: 0.945, blue: 0.875),
+                muted: Color(red: 0.761, green: 0.714, blue: 0.643),
+                line: Color(red: 0.333, green: 0.290, blue: 0.251))
+      : Palette(paper: Color(red: 1.0, green: 0.984, blue: 0.945),
+                ink: Color(red: 0.196, green: 0.180, blue: 0.169),
+                muted: Color(red: 0.455, green: 0.412, blue: 0.373),
+                line: Color(red: 0.875, green: 0.831, blue: 0.769))
+  }
+}
+
+private struct VLine: Shape {
+  func path(in r: CGRect) -> Path {
+    var p = Path()
+    p.move(to: CGPoint(x: r.midX, y: r.minY))
+    p.addLine(to: CGPoint(x: r.midX, y: r.maxY))
+    return p
+  }
+}
+
+private struct SlotView: View {
+  let slot: DaySlot
+  let withDate: Bool
+  let pal: Palette
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      Text(entry.heading)
-        .font(.caption.weight(.semibold))
-        .foregroundStyle(.secondary)
+    VStack(alignment: .leading, spacing: 0) {
+      Text(slot.title)
+        .font(.system(size: 14))
+        .foregroundStyle(pal.muted)
         .lineLimit(1)
-      Spacer(minLength: 0)
-      Text(entry.number)
-        .font(.system(size: family == .systemSmall ? 44 : 52, weight: .bold, design: .rounded))
-        .minimumScaleFactor(0.5)
+      Spacer(minLength: 2)
+      Text(slot.number)
+        .font(.system(size: 52, weight: .regular, design: .monospaced))
+        .minimumScaleFactor(0.4)
         .lineLimit(1)
-        // The extension has no asset catalog, so .accentColor would be system
-        // blue; match the app's coral (0xE7625F) instead.
-        .foregroundStyle(entry.hasEvent ? Color(red: 0.906, green: 0.384, blue: 0.373) : Color.secondary)
-      Text(entry.label)
-        .font(.footnote.weight(.medium))
-        .lineLimit(1)
-      Text(entry.dateText)
-        .font(.caption2)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(pal.ink)
+      Spacer(minLength: 2)
+      Text(withDate && !slot.word.isEmpty ? "\(slot.word) · \(slot.shortDate)" : slot.word)
+        .font(.system(size: 14))
+        .foregroundStyle(pal.ink)
         .lineLimit(1)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-    .modifier(WidgetBackground())
+  }
+}
+
+struct CountdownWidgetEntryView: View {
+  var entry: CountdownEntry
+  @Environment(\.widgetFamily) private var family
+  @Environment(\.colorScheme) private var scheme
+
+  var body: some View {
+    let pal = Palette.of(scheme)
+    Group {
+      if let first = entry.first {
+        if family == .systemMedium {
+          HStack(spacing: 16) {
+            SlotView(slot: first, withDate: false, pal: pal)
+            VLine()
+              .stroke(pal.line, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+              .frame(width: 1)
+            if let second = entry.second {
+              SlotView(slot: second, withDate: false, pal: pal)
+            } else {
+              Color.clear.frame(maxWidth: .infinity)
+            }
+          }
+        } else {
+          SlotView(slot: first, withDate: true, pal: pal)
+        }
+      } else {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(entry.emptyTitle).font(.system(size: 15, weight: .medium)).foregroundStyle(pal.ink)
+          Text(entry.emptyHint).font(.system(size: 12)).foregroundStyle(pal.muted)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+      }
+    }
+    .modifier(WidgetBackground(paper: pal.paper))
   }
 }
 
 /// iOS 17 requires `containerBackground`; earlier systems paint their own.
 private struct WidgetBackground: ViewModifier {
+  let paper: Color
+
   func body(content: Content) -> some View {
     if #available(iOS 17.0, *) {
-      content.containerBackground(for: .widget) { Color(UIColor.systemBackground) }
+      content.containerBackground(for: .widget) { paper }
     } else {
-      content.padding().background(Color(UIColor.systemBackground))
+      content.padding().background(paper)
     }
   }
 }

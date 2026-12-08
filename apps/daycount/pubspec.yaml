@@ -28,6 +28,8 @@ dependencies:
   # third completed core action, at most once per 90 days; the OS decides
   # whether to show anything. No network of our own.
   in_app_review: ^2.0.9
+  # System share sheet for the 1080 × 1350 day image (Share a day).
+  share_plus: ^10.1.4
 
 dev_dependencies:
   integration_test:
@@ -41,3 +43,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Young Serif (SIL OFL 1.1, licence in fonts/) — display face of the 2026-12 redesign.
+  fonts:
+    - family: Young Serif
+      fonts:
+        - asset: fonts/YoungSerif.ttf

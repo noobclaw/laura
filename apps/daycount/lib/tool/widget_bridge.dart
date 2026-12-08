@@ -53,6 +53,7 @@ class WidgetBridge {
         await _save(
             'dc_empty_date', tr(zh: '打开 App 添加', en: 'Open the app to add one'));
         // Written last: a render between the keys must never see a half state.
+        await _save('dc2_has_event', 'false');
         await _save('dc_has_event', 'false');
       } else {
         final e = sorted.first;
@@ -69,6 +70,23 @@ class WidgetBridge {
         await _save('dc_label_past', tr(zh: '已过去 {n} 天', en: '{n} days ago'));
         await _save('dc_label_past_1', tr(zh: '已过去 1 天', en: '1 day ago'));
         await _save('dc_label_today', tr(zh: '就是今天', en: 'Today!'));
+        // 2026-12 paper-calendar widget: a count word under the number and a
+        // second day for the medium size. The Android provider ignores these.
+        await _save('dc_lang', AppLanguage.effectiveCode.startsWith('zh') ? 'zh' : 'en');
+        await _save('dc_word_future', tr(zh: '天后', en: 'days until'));
+        await _save('dc_word_future_1', tr(zh: '天后', en: 'day until'));
+        await _save('dc_word_past', tr(zh: '天前', en: 'days since'));
+        await _save('dc_word_past_1', tr(zh: '天前', en: 'day since'));
+        await _save('dc_word_today', tr(zh: '今天', en: 'Today'));
+        if (sorted.length > 1) {
+          final b = sorted[1];
+          await _save('dc2_title', b.title);
+          await _save('dc2_date_iso', _iso(b.date));
+          await _save('dc2_yearly', b.yearlyRepeat ? 'true' : 'false');
+          await _save('dc2_has_event', 'true');
+        } else {
+          await _save('dc2_has_event', 'false');
+        }
         await _save('dc_has_event', 'true');
       }
       await HomeWidget.updateWidget(

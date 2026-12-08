@@ -31,7 +31,9 @@ class CountdownEvent {
   bool yearlyRepeat;
   String note;
 
-  Color get color => Color(colorValue);
+  /// The ink this day is drawn in. Days saved before the 2026-12 redesign
+  /// keep their stored value; it is shown as the matching new ink.
+  Color get color => Color(inkOf(colorValue));
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -151,24 +153,38 @@ List<CountdownEvent> sortedEvents(List<CountdownEvent> events, DateTime today) {
   return copy;
 }
 
-/// Accent colors offered in the editor (Pro unlocks the full set).
+/// The eight ink colors offered in the editor (Pro unlocks the full set).
+/// Muted stationery inks from the 2026-12 redesign (design/ui/tokens.md).
 const List<int> kEventColors = [
   0xFFE7625F, // coral (default / brand)
-  0xFFEF8E3E, // orange
-  0xFFF2B705, // amber
-  0xFF4CAF82, // green
-  0xFF3E9CE7, // blue
-  0xFF7C6FE0, // violet
-  0xFFE06FAE, // pink
-  0xFF6D7A8C, // slate
+  0xFFDC8B3F, // orange
+  0xFFBE9A32, // ochre
+  0xFF5B8B68, // green
+  0xFF6E88A5, // blue
+  0xFF907A9F, // violet
+  0xFFBA7890, // rose
+  0xFF8A8173, // stone
 ];
+
+/// Saturated colors of the pre-redesign palette, by slot.
+const List<int> _legacyColors = [
+  0xFFE7625F, 0xFFEF8E3E, 0xFFF2B705, 0xFF4CAF82,
+  0xFF3E9CE7, 0xFF7C6FE0, 0xFFE06FAE, 0xFF6D7A8C,
+];
+
+/// A stored color value as an ink of the current palette (legacy values map
+/// slot for slot; anything else passes through).
+int inkOf(int value) {
+  final i = _legacyColors.indexOf(value);
+  return i >= 0 ? kEventColors[i] : value;
+}
 
 /// The first two colors are always free; the rest need Pro.
 const int kFreeColorCount = 2;
 
 /// Emoji presets shown in the editor.
 const List<String> kEventEmojis = [
-  '📅', '🎂', '❤️', '✈️', '🎓', '💼', '🏠', '🎉',
+  '✈️', '🎂', '🎓', '🏠', '❤️', '⛰️', '📅', '💼', '🎉',
   '💍', '👶', '🩺', '📝', '🏃', '🌟', '🎯', '🎄',
 ];
 

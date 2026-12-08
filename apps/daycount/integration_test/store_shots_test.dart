@@ -1,5 +1,6 @@
 // App Store screenshots (see scripts/store_shots/driver.dart and
-// .github/workflows/store-shots.yml). Demo days, then home / detail / editor.
+// .github/workflows/store-shots.yml). The same demo days as the 2026-12
+// design (design/ui/*.png), then every screen of the paper-calendar redesign.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -25,32 +26,52 @@ void main() {
     for (var i = 0; i < 50 && !store.loaded; i++) {
       await settle(t, 200);
     }
-    store.unlockPro();
     final now = DateTime.now();
     DateTime inDays(int d) => DateTime(now.year, now.month, now.day).add(Duration(days: d));
     final zh = lang == 'zh';
-    final first = zh ? '去冰岛看极光' : 'Iceland trip';
-    store.add(title: first, date: inDays(23), emoji: '✈️', colorValue: 0xFF3E9CE7, pinned: true,
-        note: zh ? '雷克雅未克 · 四晚' : 'Reykjavík · four nights');
-    store.add(title: zh ? '妈妈的生日' : "Mom's birthday", date: inDays(9), emoji: '🎂', colorValue: 0xFFE06FAE, yearlyRepeat: true);
-    store.add(title: zh ? '结婚纪念日' : 'Our anniversary', date: inDays(-365 * 3 + 41), emoji: '💍', colorValue: 0xFFE7625F, yearlyRepeat: true);
-    store.add(title: zh ? '考研' : 'Bar exam', date: inDays(58), emoji: '📚', colorValue: 0xFF7C6FE0);
-    store.add(title: zh ? '戒糖第' : 'Sugar-free since', date: inDays(-47), emoji: '🌱', colorValue: 0xFF4CAF82);
-    store.add(title: zh ? '春节回家' : 'Home for the holidays', date: inDays(17), emoji: '🏡', colorValue: 0xFFEF8E3E);
+    // A run per language on the same simulator: start from an empty list.
+    store.events.clear();
+    final bday = inDays(35);
+    final first = zh ? '冰岛之旅' : 'Iceland trip';
+    store.add(title: first, date: inDays(23), emoji: '✈️', colorValue: 0xFFE7625F, pinned: true,
+        note: zh ? '10:20 的航班，落地凯夫拉维克后取车。' : 'Flight at 10:20. Pick up the rental car after landing in Keflavík.');
+    store.add(title: zh ? '设计考试' : 'Design exam', date: inDays(10), emoji: '🎓', colorValue: 0xFFBE9A32);
+    store.add(title: zh ? '妈妈的生日' : 'Mum’s birthday', date: DateTime(bday.year - 30, bday.month, bday.day), emoji: '🎂', colorValue: 0xFF6E88A5, yearlyRepeat: true);
+    store.add(title: zh ? '搬进新家' : 'Moved into our home', date: inDays(-47), emoji: '🏠', colorValue: 0xFF8A8173);
+    final nav = t.state<NavigatorState>(find.byType(Navigator).first);
     await settle(t, 2000);
     await binding.takeScreenshot('01-home');
 
-    await t.tap(find.text(zh ? '妈妈的生日' : "Mom's birthday").first);
-    await settle(t, 2500);
+    await t.tap(find.text(first).first);
+    await settle(t, 2000);
     await binding.takeScreenshot('02-detail');
-    await t.pageBack();
-    await settle(t);
 
-    await t.tap(find.text(tr(zh: '添加日子', en: 'Add a day')));
-    await settle(t);
-    await t.enterText(find.byType(TextField).first, zh ? '第一次马拉松' : 'First marathon');
-    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.tap(find.text(tr(zh: '编辑', en: 'Edit day')));
     await settle(t);
     await binding.takeScreenshot('03-edit');
+    nav.pop();
+    await settle(t);
+
+    await t.tap(find.text(tr(zh: '分享这一天', en: 'Share this day')).last);
+    await settle(t);
+    await binding.takeScreenshot('05-share');
+    nav.pop();
+    await settle(t);
+    nav.pop();
+    await settle(t);
+
+    await t.tap(find.text(tr(zh: '桌面小组件', en: 'Home-screen widgets')));
+    await settle(t);
+    await binding.takeScreenshot('04-widgets');
+    nav.pop();
+    await settle(t);
+
+    await t.tap(find.byIcon(Icons.more_horiz));
+    await settle(t);
+    await binding.takeScreenshot('06-settings');
+
+    await t.tap(find.text(tr(zh: '了解 Pro', en: 'Explore Pro')));
+    await settle(t);
+    await binding.takeScreenshot('07-paywall');
   });
 }

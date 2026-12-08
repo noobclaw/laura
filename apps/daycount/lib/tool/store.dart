@@ -16,6 +16,10 @@ class EventStore extends ChangeNotifier {
   bool pro = false;
   bool loaded = false;
 
+  /// Order of the "More days" list on home: `soon` (pinned, then soonest,
+  /// then most recent past), `az` (title), `added` (newest first).
+  String sortMode = 'soon';
+
   final JsonFileStore _file = JsonFileStore('daycount.json');
 
   /// Pro reported by the store before [load] finished (StoreKit replays
@@ -40,6 +44,7 @@ class EventStore extends ChangeNotifier {
       final raw = await _file.read();
       if (raw != null) {
         pro = raw['pro'] as bool? ?? false;
+        sortMode = raw['sort'] as String? ?? 'soon';
         events
           ..clear()
           ..addAll((raw['events'] as List<dynamic>? ?? [])
@@ -68,6 +73,7 @@ class EventStore extends ChangeNotifier {
     if (!loaded) return;
     _file.write({
       'pro': pro,
+      'sort': sortMode,
       'events': events.map((e) => e.toJson()).toList(),
     });
   }
@@ -130,6 +136,17 @@ class EventStore extends ChangeNotifier {
     e.title = e.title.trim();
     e.date = dateOnly(e.date);
     e.note = e.note.trim();
+    _save();
+  }
+
+  void setSort(String mode) {
+    sortMode = mode;
+    _save();
+  }
+
+  /// Put a deleted day back where it was (the Undo on the delete toast).
+  void restore(CountdownEvent e, int index) {
+    events.insert(index.clamp(0, events.length), e);
     _save();
   }
 
