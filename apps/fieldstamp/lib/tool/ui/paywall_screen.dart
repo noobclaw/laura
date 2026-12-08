@@ -15,7 +15,7 @@ Future<void> showPaywall(BuildContext context, FieldStampStore store, {String? r
   PurchaseService.instance.ensurePrice();
   return Navigator.of(context).push(MaterialPageRoute(
     fullscreenDialog: true,
-    builder: (_) => PaywallScreen(reason: reason),
+    builder: (_) => ProUnlockCloser(child: PaywallScreen(reason: reason)),
   ));
 }
 
@@ -95,7 +95,6 @@ class PaywallScreen extends StatelessWidget {
             DsButton(
               label: tr(zh: '解锁 Pro', en: 'Unlock Pro'),
               onPressed: () {
-                Navigator.of(context).pop();
                 PurchaseService.instance.buyPro();
               },
             ),
@@ -105,7 +104,6 @@ class PaywallScreen extends StatelessWidget {
                 label: tr(zh: '恢复购买', en: 'Restore purchases'),
                 color: c.muted,
                 onPressed: () {
-                  Navigator.of(context).pop();
                   PurchaseService.instance.restore();
                 },
               ),

@@ -30,6 +30,12 @@ class RemcardStore extends ChangeNotifier {
   /// Target recall probability at review time, 0.80–0.95 (default 0.90).
   double desiredRetention = Fsrs.defaultRetention;
 
+  /// Live value while the slider is dragged; persisted on release.
+  void previewRetention(double value) {
+    desiredRetention = value.clamp(Fsrs.minRetention, Fsrs.maxRetention).toDouble();
+    notifyListeners();
+  }
+
   void setDesiredRetention(double value) {
     desiredRetention =
         value.clamp(Fsrs.minRetention, Fsrs.maxRetention).toDouble();
@@ -204,8 +210,17 @@ class RemcardStore extends ChangeNotifier {
     _save();
   }
 
-  void deleteCard(Deck deck, Flashcard card) {
+  /// Removes [card]; returns its index so Undo can put it back in place.
+  int deleteCard(Deck deck, Flashcard card) {
+    final i = deck.cards.indexOf(card);
     deck.cards.remove(card);
+    _save();
+    return i;
+  }
+
+  void restoreCard(Deck deck, Flashcard card, int index) {
+    if (deck.cards.contains(card)) return;
+    deck.cards.insert(index.clamp(0, deck.cards.length), card);
     _save();
   }
 

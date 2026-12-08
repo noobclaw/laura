@@ -17,7 +17,7 @@ Future<void> showProSheet(BuildContext context, {String? reason, PhotoLiftStore?
   PurchaseService.instance.ensurePrice();
   return Navigator.of(context).push(MaterialPageRoute(
     fullscreenDialog: true,
-    builder: (_) => PaywallScreen(reason: reason, store: store),
+    builder: (_) => ProUnlockCloser(child: PaywallScreen(reason: reason, store: store)),
   ));
 }
 
@@ -112,7 +112,6 @@ class PaywallScreen extends StatelessWidget {
               onPressed: pro
                   ? null
                   : () {
-                      Navigator.of(context).pop();
                       PurchaseService.instance.buyPro();
                     },
             ),
@@ -122,7 +121,6 @@ class PaywallScreen extends StatelessWidget {
                 label: tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買', ja: '購入を復元', es: 'Restaurar compras', pt: 'Restaurar compras', de: 'Käufe wiederherstellen', fr: 'Restaurer les achats'),
                 color: c.muted,
                 onPressed: () {
-                  Navigator.of(context).pop();
                   PurchaseService.instance.restore();
                 },
               ),

@@ -8,6 +8,8 @@ import 'package:remcard/core/l10n.dart';
 import 'package:remcard/main.dart' as app;
 import 'package:remcard/tool/import_deck.dart';
 import 'package:remcard/tool/models.dart';
+import 'package:remcard/tool/ui/paywall_screen.dart';
+import 'package:remcard/tool/ui/settings_screen.dart';
 
 const lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
 
@@ -110,5 +112,18 @@ void main() {
     }
     await settle(t);
     await binding.takeScreenshot('05-done');
+
+    final nav = t.state<NavigatorState>(find.byType(Navigator).first);
+    nav.popUntil((r) => r.isFirst);
+    await settle(t);
+    store.pro = false;
+    nav.push(MaterialPageRoute(builder: (_) => RcSettingsScreen(store: store)));
+    await settle(t, 2000);
+    await binding.takeScreenshot('06-settings');
+    nav.push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const PaywallScreen()));
+    await settle(t, 2000);
+    await binding.takeScreenshot('07-paywall');
+    nav.popUntil((r) => r.isFirst);
+    await settle(t);
   });
 }

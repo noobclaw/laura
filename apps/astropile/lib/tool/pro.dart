@@ -13,7 +13,7 @@ import 'ui/ds_widgets.dart';
 /// flipped by PurchaseService's onUnlocked (main.dart).
 Future<void> showProSheet(BuildContext context, {String? reason}) {
   PurchaseService.instance.ensurePrice();
-  return Navigator.of(context).push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => PaywallScreen(reason: reason)));
+  return Navigator.of(context).push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => ProUnlockCloser(child: PaywallScreen(reason: reason))));
 }
 
 /// Residual bars per frame: aligned (teal), dropped (grey, crossed). Real
@@ -119,7 +119,6 @@ class PaywallScreen extends StatelessWidget {
             DsButton(
               label: tr(zh: '解锁 Pro', en: 'Unlock Pro'),
               onPressed: () {
-                Navigator.of(context).pop();
                 PurchaseService.instance.buyPro();
               },
             ),
@@ -129,7 +128,6 @@ class PaywallScreen extends StatelessWidget {
                 label: tr(zh: '恢复购买', en: 'Restore purchases'),
                 color: c.muted,
                 onPressed: () {
-                  Navigator.of(context).pop();
                   PurchaseService.instance.restore();
                 },
               ),

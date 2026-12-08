@@ -14,7 +14,7 @@ Future<void> showPaywall(BuildContext context, AutoSnoreStore store, {String? re
   PurchaseService.instance.ensurePrice();
   return Navigator.of(context).push(MaterialPageRoute(
     fullscreenDialog: true,
-    builder: (_) => PaywallScreen(store: store, reason: reason),
+    builder: (_) => ProUnlockCloser(child: PaywallScreen(store: store, reason: reason)),
   ));
 }
 
@@ -90,7 +90,6 @@ class PaywallScreen extends StatelessWidget {
               onPressed: store.pro
                   ? null
                   : () {
-                      Navigator.of(context).pop();
                       PurchaseService.instance.buyPro();
                     },
             ),
@@ -100,7 +99,6 @@ class PaywallScreen extends StatelessWidget {
                 label: tr(zh: '恢复购买', en: 'Restore purchases'),
                 color: c.muted,
                 onPressed: () {
-                  Navigator.of(context).pop();
                   PurchaseService.instance.restore();
                 },
               ),

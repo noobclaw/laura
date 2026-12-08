@@ -66,7 +66,13 @@ class ParsedImport {
 Future<ParsedImport?> pickAndParse() async {
   // FileType.any on purpose: filtering by extension hides .apkg on Android
   // (no registered MIME type) and .tsv on some pickers. We validate content.
-  final picked = await FilePicker.platform.pickFiles(type: FileType.any);
+  final FilePickerResult? picked;
+  try {
+    picked = await FilePicker.platform.pickFiles(type: FileType.any);
+  } catch (_) {
+    // Picker failure or denied access: say so instead of failing silently.
+    throw ImportException(ImportProblem.unreadable);
+  }
   if (picked == null || picked.files.isEmpty) return null;
   final file = picked.files.single;
   final path = file.path;

@@ -35,6 +35,10 @@ class PurchaseService {
   /// its written price. Never show a currency the store will not charge.
   final ValueNotifier<String?> price = ValueNotifier<String?>(null);
 
+  /// Bumped each time Pro is granted (purchase or restore). Paywalls listen to
+  /// it to close themselves only once the purchase has actually landed.
+  final ValueNotifier<int> unlocked = ValueNotifier<int>(0);
+
   VoidCallback? _onUnlocked;
   StreamSubscription<List<PurchaseDetails>>? _sub;
   bool _available = false;
@@ -136,6 +140,7 @@ class PurchaseService {
         if (p.status == PurchaseStatus.restored) _restoreDelivered = true;
         if (p.productID == kProProductId) {
           _onUnlocked?.call();
+          unlocked.value++;
           notice.value = p.status == PurchaseStatus.restored
               ? tr(zh: '已恢复 Pro,欢迎回来!', en: 'Pro restored — welcome back!')
               : tr(zh: 'Pro 已解锁,感谢支持!', en: 'Pro unlocked — thank you!');
@@ -313,4 +318,40 @@ class ProPriceText extends StatelessWidget {
       builder: (context, price, _) => Text(price ?? fallback, style: style),
     );
   }
+}
+
+/// Wrap a paywall page: when Pro lands (purchase or restore) while the page
+/// is open, the page closes itself, so the gate that opened it continues
+/// with Pro already on instead of making the user repeat the action.
+class ProUnlockCloser extends StatefulWidget {
+  const ProUnlockCloser({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<ProUnlockCloser> createState() => _ProUnlockCloserState();
+}
+
+class _ProUnlockCloserState extends State<ProUnlockCloser> {
+  final _n = PurchaseService.instance.unlocked;
+
+  @override
+  void initState() {
+    super.initState();
+    _n.addListener(_close);
+  }
+
+  @override
+  void dispose() {
+    _n.removeListener(_close);
+    super.dispose();
+  }
+
+  void _close() {
+    if (!mounted) return;
+    final route = ModalRoute.of(context);
+    if (route != null && route.isCurrent) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

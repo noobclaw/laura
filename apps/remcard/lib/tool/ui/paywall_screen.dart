@@ -4,7 +4,6 @@ import '../../core/branding.dart';
 import '../../core/l10n.dart';
 import '../../core/purchase.dart';
 import '../store.dart';
-import 'home_screen.dart';
 import 'rc_tokens.dart';
 import 'rc_widgets.dart';
 
@@ -12,7 +11,7 @@ import 'rc_widgets.dart';
 /// StoreKit; `$4.99` only if the store is unreachable), Unlock, Restore.
 Future<void> showPaywall(BuildContext context) {
   PurchaseService.instance.ensurePrice();
-  return Navigator.of(context).push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const PaywallScreen()));
+  return Navigator.of(context).push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const ProUnlockCloser(child: PaywallScreen())));
 }
 
 class PaywallScreen extends StatelessWidget {
@@ -43,7 +42,33 @@ class PaywallScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
           children: [
-            Center(child: DeckStack(due: 23, recall: .9, width: 190)),
+            // Unnumbered illustration: no invented counts on the paywall.
+            Center(
+              child: ExcludeSemantics(
+                child: SizedBox(
+                  width: 190,
+                  height: 150,
+                  child: Stack(alignment: Alignment.center, children: [
+                    for (final (i, a) in const [-.10, .06, 0.0].indexed)
+                      Transform.translate(
+                        offset: Offset(0, 8.0 * (2 - i)),
+                        child: Transform.rotate(
+                          angle: a,
+                          child: Container(
+                            width: 150,
+                            height: 104,
+                            decoration: BoxDecoration(
+                              color: i == 2 ? c.paper : c.soft,
+                              borderRadius: BorderRadius.circular(RcRadius.card),
+                              border: Border.all(color: c.line),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ]),
+                ),
+              ),
+            ),
             const SizedBox(height: 6),
             Text('Remcard Pro', style: RcText.page(c)),
             const SizedBox(height: 6),
@@ -70,7 +95,6 @@ class PaywallScreen extends StatelessWidget {
             RcButton(
               label: tr(zh: '解锁 Pro', en: 'Unlock Pro'),
               onPressed: () {
-                Navigator.of(context).pop();
                 PurchaseService.instance.buyPro();
               },
             ),
@@ -80,7 +104,6 @@ class PaywallScreen extends StatelessWidget {
                 label: tr(zh: '恢复购买', en: 'Restore purchases'),
                 color: c.muted,
                 onPressed: () {
-                  Navigator.of(context).pop();
                   PurchaseService.instance.restore();
                 },
               ),

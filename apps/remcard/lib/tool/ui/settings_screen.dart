@@ -121,7 +121,8 @@ class _RetentionRow extends StatelessWidget {
           max: Fsrs.maxRetention,
           divisions: ((Fsrs.maxRetention - Fsrs.minRetention) * 100).round(),
           label: '${(v * 100).round()}%',
-          onChanged: store.setDesiredRetention,
+          onChanged: store.previewRetention,
+          onChangeEnd: store.setDesiredRetention,
         ),
         Row(children: [
           Expanded(child: Text(tr(zh: '${(Fsrs.minRetention * 100).round()}% · 复习更少', en: '${(Fsrs.minRetention * 100).round()}% · fewer reviews'), style: RcText.caption(c))),

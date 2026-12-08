@@ -167,7 +167,11 @@ class _DeckScreenState extends State<DeckScreen> {
                     card: card,
                     today: today,
                     onEdit: () => openCardEditor(context, store, deck, card: card),
-                    onDelete: () => store.deleteCard(deck, card),
+                    onDelete: () {
+                      final at = store.deleteCard(deck, card);
+                      rcToast(context, tr(zh: '已删除卡片', en: 'Card deleted'),
+                          action: tr(zh: '撤销', en: 'Undo'), onAction: () => store.restoreCard(deck, card, at));
+                    },
                   ),
                 const SizedBox(height: 18),
                 Row(children: [

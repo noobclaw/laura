@@ -51,7 +51,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   void _grade(Rating rating) {
-    if (_index >= _queue.length) return;
+    if (!_revealed || _index >= _queue.length) return;
     final (deck, card) = _queue[_index];
     final repeat = _seen.contains(card.id);
     if (repeat) {
@@ -285,7 +285,7 @@ class _DoneScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = RcColors.of(context);
     final today = epochDayOf(DateTime.now());
-    final tomorrow = store.decks.fold<int>(0, (s, d) => s + d.cards.where((x) => x.dueDay <= today + 1).length);
+    final tomorrow = store.decks.fold<int>(0, (s, d) => s + d.cards.where((x) => x.dueDay == today + 1).length);
     final m = spent.inMinutes, sec = spent.inSeconds % 60;
     Widget stat(String k, String v) => Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
