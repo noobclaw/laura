@@ -43,6 +43,12 @@ APPS = {
         ("02-note", ("Notes you can actually use", "Copy, share or export every note"),
                     ("真正能用的笔记", "一键复制、分享、导出")),
     ]),
+    "com.noobclaw.fieldstamp": ((46, 125, 50), [
+        ("01-gallery", ("GPS stamped into every photo", "Coordinates, bearing and time, burned in at capture"),
+                       ("每张照片都烙上定位", "经纬度、方位、时间，拍下即写入")),
+        ("02-photo", ("Site evidence you can hand over", "Notes per photo, PDF and CSV reports"),
+                     ("拿得出手的现场证据", "逐张备注，导出 PDF / CSV 报告")),
+    ]),
     "com.noobclaw.goldenscout": ((245, 166, 35), [
         ("01-today", ("Golden hour, to the minute", "Sunrise, sunset and blue hour for your spot"),
                      ("黄金时段，精确到分", "日出、日落、蓝调时刻一屏看完")),
