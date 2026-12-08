@@ -1,0 +1,46 @@
+name: ASC metadata (ASO)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [dump, apply, submit]
+        default: dump
+      spec:
+        description: "Spec file for apply/submit (repo path)"
+        default: "store-aso/spec.json"
+      only:
+        description: "Comma-separated bundle IDs to limit apply/submit (empty = all in spec)"
+        default: ""
+jobs:
+  aso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          OUT: ${{ runner.temp }}/out
+          ONLY: ${{ inputs.only }}
+        run: |
+          pip install --quiet pyjwt cryptography
+          mkdir -p ~/asc "$OUT" && printf '%s' "$ASC_KEY_P8" > ~/asc/AuthKey.p8
+          set +e
+          ASC_KEY_PATH=~/asc/AuthKey.p8 python3 scripts/asc/aso.py "${{ inputs.mode }}" "${{ inputs.spec }}" > "$OUT/aso.log" 2>&1
+          echo $? > "$OUT/status.txt"
+          cat "$OUT/aso.log"
+          rm -f ~/asc/AuthKey.p8
+      - name: Publish to the asc-aso branch
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/out"
+          git init -q && git checkout -q -b asc-aso
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -qm "asc aso ${{ inputs.mode }} $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" asc-aso
+          test "$(cat status.txt)" = "0"
