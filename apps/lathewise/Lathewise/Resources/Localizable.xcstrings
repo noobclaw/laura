@@ -8193,6 +8193,70 @@
         }
       }
     },
+    "From any profile to a program you can check.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From any profile to a program you can check."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從輪廓計算，到可核對的車削程式。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从轮廓计算，到可核对的车削程序。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どんな輪郭も、確かめられるプログラムに。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어떤 윤곽이든 확인 가능한 프로그램으로."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von jeder Kontur zum prüfbaren Programm."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De tout profil à un programme vérifiable."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De cualquier perfil a un programa comprobable."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De qualquer perfil a um programa conferível."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da ogni profilo a un programma verificabile."
+          }
+        }
+      }
+    },
     "Full retract (deep holes)": {
       "localizations": {
         "en": {

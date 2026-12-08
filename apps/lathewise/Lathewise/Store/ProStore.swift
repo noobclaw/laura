@@ -15,7 +15,7 @@ enum ProReason: String, Identifiable {
         case .elements: return String(localized: "Profiles of any length", bundle: .l10n)
         case .tolerance: return String(localized: "Thread tolerance limits and infeed passes", bundle: .l10n)
         case .preview: return String(localized: "See every roughing pass", bundle: .l10n)
-        case .settings: return String(localized: "Lathewise Pro", bundle: .l10n)
+        case .settings: return String(localized: "From any profile to a program you can check.", bundle: .l10n)
         }
     }
 }

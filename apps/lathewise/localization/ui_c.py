@@ -131,4 +131,5 @@ T = {
 "One payment, unlocked for good": ["一次購買，永久解鎖", "一次购买，永久解锁", "一度の購入でずっと使える", "한 번 구매로 영구 해제", "Einmal zahlen, für immer frei", "Un seul achat, débloqué pour de bon", "Un pago, desbloqueado para siempre", "Uma compra, liberado para sempre", "Un acquisto, sbloccato per sempre"],
 "Everything · no subscription": ["完整功能 · 無需訂閱", "完整功能 · 无需订阅", "全機能・サブスクなし", "모든 기능 · 구독 없음", "Alles · kein Abo", "Tout · sans abonnement", "Todo · sin suscripción", "Tudo · sem assinatura", "Tutto · nessun abbonamento"],
 "Connecting to the App Store": ["正在連接 App Store", "正在连接 App Store", "App Store に接続中", "App Store에 연결 중", "Verbindung zum App Store", "Connexion à l’App Store", "Conectando con la App Store", "Conectando à App Store", "Connessione all’App Store"],
+"From any profile to a program you can check.": ["從輪廓計算，到可核對的車削程式。", "从轮廓计算，到可核对的车削程序。", "どんな輪郭も、確かめられるプログラムに。", "어떤 윤곽이든 확인 가능한 프로그램으로.", "Von jeder Kontur zum prüfbaren Programm.", "De tout profil à un programme vérifiable.", "De cualquier perfil a un programa comprobable.", "De qualquer perfil a um programa conferível.", "Da ogni profilo a un programma verificabile."],
 }
