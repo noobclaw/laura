@@ -59,6 +59,20 @@ const _soft = Color(0xD9FFFFFF);
 const _tick = Color(0x99FFFFFF);
 const _mark = Color(0xFF8DCB7F);
 
+/// Burns the band across the bottom of a [w]×[h] photo. A landscape photo
+/// gets the band of a portrait-proportioned width (3:4 of the height),
+/// centred on a full-width strip, so it never covers more of the frame than
+/// on a portrait shot.
+double paintStampBandOnPhoto(Canvas canvas, int w, int h, StampData d) {
+  final dw = math.min(w.toDouble(), h * 0.75);
+  final bh = stampBandHeight(dw);
+  if (dw < w) {
+    canvas.drawRect(Rect.fromLTWH(0, h - bh, w.toDouble(), bh), Paint()..color = _bandColor);
+  }
+  paintStampBand(canvas, Offset((w - dw) / 2, h - bh), dw, d);
+  return bh;
+}
+
 /// Paints the band into a [width] × [stampBandHeight] box at [origin]. Shared
 /// by the live viewfinder, the gallery and the pixel burner, so what the
 /// user sees is exactly what gets written into the photo.

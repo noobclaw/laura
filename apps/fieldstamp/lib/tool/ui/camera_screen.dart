@@ -223,7 +223,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       backgroundColor: c.bg,
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: Listenable.merge([store, widget.sensors]),
+          listenable: store,
           builder: (context, _) {
             final photos = store.photosForProject(store.currentProjectId);
             final last = photos.firstOrNull;
@@ -241,12 +241,15 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
                         _preview(),
                         if (_cameraError == null) ...[
                           const Positioned.fill(child: IgnorePointer(child: _Brackets())),
-                          Positioned(top: 0, left: 0, right: 0, child: _topStrip()),
+                          Positioned(top: 0, left: 0, right: 0, child: ListenableBuilder(listenable: widget.sensors, builder: (context, _) => _topStrip())),
                           Positioned(
                             left: 0,
                             right: 0,
                             bottom: 0,
-                            child: StampBand(data: stampFor(store, widget.sensors.snapshot())),
+                            child: ListenableBuilder(
+                              listenable: widget.sensors,
+                              builder: (context, _) => StampBand(data: stampFor(store, widget.sensors.snapshot())),
+                            ),
                           ),
                         ],
                         IgnorePointer(
@@ -263,10 +266,13 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                child: widget.sensors.locationError != null
+                child: ListenableBuilder(
+                  listenable: widget.sensors,
+                  builder: (context, _) => widget.sensors.locationError != null
                     ? _LocationIssue(sensors: widget.sensors)
                     : Text(tr(zh: '实时水印会在拍摄时烧进照片像素。', en: 'The live stamp is burned into the photo at capture.'),
                         style: sys(12, FontWeight.w400, color: c.muted)),
+                ),
               ),
               _controls(c, last, photos.length),
             ]);
@@ -315,7 +321,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
     final r = widget.sensors.snapshot();
     final acc = formatAccuracy(r.accuracy);
     final label = r.hasFix
-        ? (acc == null ? tr(zh: 'GPS 已定位', en: 'GPS fix') : 'GPS fix $acc')
+        ? (acc == null ? tr(zh: 'GPS 已定位', en: 'GPS fix') : tr(zh: '定位精度 $acc', en: 'GPS fix $acc'))
         : widget.sensors.locationError != null
             ? tr(zh: '定位不可用', en: 'Location unavailable')
             : tr(zh: '正在搜索 GPS…', en: 'Searching for GPS…');

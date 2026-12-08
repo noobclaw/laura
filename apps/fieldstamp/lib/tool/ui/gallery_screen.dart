@@ -25,10 +25,19 @@ String dayTitle(DateTime d) =>
 
 String photoCount(int n) => tr(zh: '$n 张照片', en: n == 1 ? '1 photo' : '$n photos');
 
+Object? _numKey;
+Map<String, int> _numbers = const {};
+
 /// "Photo 018": a photo's number in its project, oldest = 1.
 String photoLabel(FieldStampStore store, StampPhoto p) {
   final list = store.photosForProject(p.projectId);
-  final n = list.length - list.indexWhere((x) => x.id == p.id);
+  // One numbering per project state, not a sort per tile.
+  final key = (p.projectId, list.length, list.isEmpty ? '' : list.first.id, list.isEmpty ? '' : list.last.id);
+  if (key != _numKey) {
+    _numKey = key;
+    _numbers = {for (var i = 0; i < list.length; i++) list[i].id: list.length - i};
+  }
+  final n = _numbers[p.id] ?? (list.length - list.indexWhere((x) => x.id == p.id));
   return tr(zh: '照片 ${n.toString().padLeft(3, '0')}', en: 'Photo ${n.toString().padLeft(3, '0')}');
 }
 

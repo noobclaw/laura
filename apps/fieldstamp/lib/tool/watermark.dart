@@ -18,8 +18,7 @@ Future<Uint8List> burnWatermark(Uint8List jpegBytes, StampData data) async {
   final recorder = ui.PictureRecorder();
   final canvas = ui.Canvas(recorder);
   canvas.drawImage(src, Offset.zero, Paint());
-  final bandH = stampBandHeight(w.toDouble());
-  paintStampBand(canvas, Offset(0, h - bandH), w.toDouble(), data);
+  paintStampBandOnPhoto(canvas, w, h, data);
 
   final picture = recorder.endRecording();
   final ui.Image composited = await picture.toImage(w, h);

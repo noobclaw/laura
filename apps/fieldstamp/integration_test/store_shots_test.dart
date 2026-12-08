@@ -85,7 +85,9 @@ void main() {
     }
     await settle(t, 1500);
     final nav = t.state<NavigatorState>(find.byType(Navigator).first);
-    await binding.takeScreenshot('01-camera');
+    // No camera on the simulator: the viewfinder can only show its
+    // no-camera state, so the set starts with the stamped photo instead.
+    await settle(t, 2000);
 
     // The newest photo (thumbnail beside the shutter) → the stamped photo.
     await t.tap(find.bySemanticsLabel(RegExp(zh ? '查看刚拍的照片' : 'Open the latest photo')));

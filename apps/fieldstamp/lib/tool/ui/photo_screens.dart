@@ -133,7 +133,10 @@ class _PhotoScreenState extends State<PhotoScreen> {
   @override
   void dispose() {
     _debounce?.cancel();
-    _commit();
+    // Not now: dispose runs while the tree is locked and the store notifies
+    // listeners. Save right after this frame instead.
+    final v = _note.text.trim();
+    if (v != p.note) Future.microtask(() => store.updateNote(p, v));
     _note.dispose();
     super.dispose();
   }
