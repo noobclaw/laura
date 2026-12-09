@@ -33,6 +33,8 @@ class EtaModel {
   /// The Dart fallback really does scale with what it writes.
   static int billablePixels(int outPixels, int scale, EngineKind engine) {
     if (!engine.isAi || scale <= 0) return outPixels;
+    // 8x = a 4x pass, then a 2x pass (itself 4x inference) over that result.
+    if (scale == 8) return outPixels * 4 + outPixels ~/ 4;
     final factor = 16 ~/ (scale * scale); // 4 for 2x, 1 for 4x
     return outPixels * (factor < 1 ? 1 : factor);
   }

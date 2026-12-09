@@ -37,6 +37,21 @@ class NativeUpscaler implements Upscaler {
     return null;
   }
 
+  /// Faces Vision finds in the photo at [path]: normalised [x, y, w, h],
+  /// biggest first. Empty where unsupported.
+  static Future<List<List<double>>> detectFaces(String path) async {
+    try {
+      final raw = await _method.invokeListMethod<dynamic>('detectFaces', {'path': path});
+      return [
+        for (final b in raw ?? const [])
+          if (b is List && b.length == 4) [for (final v in b) (v as num).toDouble()],
+      ];
+    } catch (e) {
+      debugPrint('detectFaces failed: $e');
+      return const [];
+    }
+  }
+
   @override
   bool get isFallback => false;
 
@@ -60,13 +75,14 @@ class NativeUpscaler implements Upscaler {
         'inputPath': request.inputPath,
         'outputPath': request.outputPath,
         'scale': request.scale,
-        'model': request.denoise.modelKey,
+        'model': request.options.mode == LiftMode.art ? 'anime-x4v3' : request.denoise.modelKey,
         'useGpu': request.useGpu,
         'tag': request.tag,
         'tagText': request.tagText,
         'maxOutPixels': kMaxOutputPixels,
         'maxOutLongEdge': kMaxOutputLongEdge,
         if (request.forceEngine != null) 'engine': request.forceEngine,
+        ...request.options.toWire(),
       });
       if (map == null) throw const UpscaleException('inference_failed', 'empty result');
       return UpscaleResult(
@@ -78,6 +94,7 @@ class NativeUpscaler implements Upscaler {
         downscaled: map['downscaled'] as bool? ?? false,
         engine: EngineKind.fromWire(map['engine'] as String?),
         elapsedMs: (map['elapsedMs'] as num?)?.toInt() ?? 0,
+        faces: (map['faces'] as num?)?.toInt() ?? 0,
       );
     } on PlatformException catch (e) {
       if (e.code == 'cancelled') throw const UpscaleCancelled();

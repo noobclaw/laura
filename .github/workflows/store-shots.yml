@@ -16,6 +16,12 @@ on:
       target:
         description: 'Integration test file under integration_test/'
         default: 'store_shots_test.dart'
+      defines:
+        description: 'Extra flutter drive flags, e.g. --dart-define=X=1'
+        default: ''
+      serve:
+        description: 'Run <app>/ci_serve.sh first (local test server, e.g. model packs)'
+        default: 'no'
       suffix:
         description: 'Optional suffix for the output branch (store-shots-<app><suffix>), so split runs do not overwrite each other'
         default: ''
@@ -60,6 +66,11 @@ jobs:
           mkdir -p test_driver && cp "$GITHUB_WORKSPACE/scripts/store_shots/driver.dart" test_driver/integration_test.dart
           if [ -f prepare_assets.sh ]; then bash prepare_assets.sh || true; fi
           flutter pub get
+      - name: Local test server
+        if: ${{ inputs.serve == 'yes' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash ci_serve.sh
       - name: Shoot each language
         run: |
           set +e
@@ -74,7 +85,7 @@ jobs:
             # Fresh install per language so no state leaks between runs.
             xcrun simctl uninstall "$SIM" "$(grep PRODUCT_BUNDLE_IDENTIFIER ios/Runner.xcodeproj/project.pbxproj | grep -v RunnerTests | head -1 | sed -E 's/.*= ([^;]+);/\1/')" 2>/dev/null
             SHOT_DIR="$RUNNER_TEMP/out/$L" flutter drive --driver=test_driver/integration_test.dart \
-              --target=integration_test/${{ inputs.target }} -d "$SIM" --dart-define=SHOT_LANG=$L \
+              --target=integration_test/${{ inputs.target }} -d "$SIM" --dart-define=SHOT_LANG=$L ${{ inputs.defines }} \
               > "$RUNNER_TEMP/out/drive-$L.log" 2>&1
             echo "$L exit $?" | tee -a "$RUNNER_TEMP/out/status.txt"
             tail -40 "$RUNNER_TEMP/out/drive-$L.log"

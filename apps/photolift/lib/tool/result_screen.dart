@@ -11,6 +11,7 @@ import 'compare_slider.dart';
 import 'job_runner.dart';
 import 'media.dart';
 import 'models.dart';
+import 'options.dart';
 import 'pro.dart';
 import 'store.dart';
 import 'ui/ds_tokens.dart';
@@ -58,7 +59,7 @@ class _ResultScreenState extends State<ResultScreen> {
     setState(() => _busy = true);
     try {
       final stamp = r.createdAt.toIso8601String().replaceAll(RegExp(r'[-:]'), '').split('.').first;
-      await MediaBridge.saveToGallery(_out.path, displayName: 'PixelLift_${stamp}_${r.scale}x.jpg');
+      await MediaBridge.saveToGallery(_out.path, displayName: 'PixelLift_${stamp}_${r.scale}x.${r.format.ext}');
       if (!mounted) return;
       _snack(tr(zh: '已保存到相册', en: 'Saved to Photos', zht: '已儲存到相簿', ja: '写真に保存しました', es: 'Guardado en Fotos', pt: 'Salvo em Fotos', de: 'In Fotos gesichert', fr: 'Enregistré dans Photos'));
     } on MediaException catch (e) {
@@ -136,7 +137,7 @@ class _ResultScreenState extends State<ResultScreen> {
         ),
         DsRow(
           title: tr(zh: '完整分辨率照片', en: 'Full-resolution photo', zht: '完整解析度照片', ja: 'フル解像度の写真', es: 'Foto en resolución completa', pt: 'Foto em resolução completa', de: 'Foto in voller Auflösung', fr: 'Photo en pleine résolution'),
-          subtitle: '${r.outWidth} × ${r.outHeight} JPEG',
+          subtitle: '${r.outWidth} × ${r.outHeight} ${r.format.label}',
           trailing: Icon(Icons.chevron_right, color: c.muted),
           onTap: () => Navigator.pop(ctx, 2),
         ),
@@ -266,7 +267,17 @@ class _ResultScreenState extends State<ResultScreen> {
                   const SizedBox(height: 10),
                 ],
                 row(tr(zh: '放大 / 降噪', en: 'Scale / denoise', zht: '放大 / 降噪', ja: '倍率 / ノイズ除去', es: 'Escala / ruido', pt: 'Escala / ruído', de: 'Skalierung / Entrauschen', fr: 'Échelle / débruitage'), '${r.scale}x / ${r.denoise.label}'),
-                row(tr(zh: '输出', en: 'Output', zht: '輸出', ja: '出力', es: 'Salida', pt: 'Saída', de: 'Ausgabe', fr: 'Sortie'), '${r.outWidth} × ${r.outHeight} · JPEG'),
+                row(tr(zh: '输出', en: 'Output', zht: '輸出', ja: '出力', es: 'Salida', pt: 'Saída', de: 'Ausgabe', fr: 'Sortie'), '${r.outWidth} × ${r.outHeight} · ${r.format.label}'),
+                row(tr(zh: '可清晰打印', en: 'Prints sharp up to', zht: '可清晰列印', ja: 'きれいに印刷できる大きさ', es: 'Imprime nítido hasta', pt: 'Imprime nítido até', de: 'Scharf druckbar bis', fr: 'Impression nette jusqu’à'), printSize(r.outWidth, r.outHeight)),
+                if (r.faces > 0 || r.colorized || r.mode != LiftMode.photo)
+                  row(
+                    tr(zh: '额外处理', en: 'Also done', zht: '額外處理', ja: 'その他の処理', es: 'Además', pt: 'Também', de: 'Außerdem', fr: 'Aussi'),
+                    [
+                      if (r.mode != LiftMode.photo) r.mode.label,
+                      if (r.faces > 0) tr(zh: '修复 ${r.faces} 张脸', en: '${r.faces} face${r.faces == 1 ? '' : 's'} restored', zht: '修復 ${r.faces} 張臉', ja: '顔 ${r.faces} 人を補正', es: '${r.faces} rostro(s)', pt: '${r.faces} rosto(s)', de: '${r.faces} Gesicht(er)', fr: '${r.faces} visage(s)'),
+                      if (r.colorized) tr(zh: '已上色', en: 'colorized', zht: '已上色', ja: 'カラー化', es: 'coloreada', pt: 'colorida', de: 'koloriert', fr: 'colorisée'),
+                    ].join(' · '),
+                  ),
                 row(tr(zh: '引擎 / 用时', en: 'Engine / time', zht: '引擎 / 用時', ja: 'エンジン / 時間', es: 'Motor / tiempo', pt: 'Motor / tempo', de: 'Engine / Dauer', fr: 'Moteur / durée'), '${r.engine.label} · $time'),
                 if (r.tagged && !widget.store.pro) ...[
                   const SizedBox(height: 14),
@@ -448,4 +459,12 @@ class _HalfClipper extends CustomClipper<Rect> {
   Rect getClip(Size size) => Rect.fromLTWH(0, 0, size.width / 2, size.height);
   @override
   bool shouldReclip(_HalfClipper old) => false;
+}
+
+/// Largest print at 300 dpi (photo-lab quality), in inches and centimetres.
+String printSize(int w, int h) {
+  if (w <= 0 || h <= 0) return '—';
+  final wi = w / 300, hi = h / 300;
+  String f(double v) => v >= 10 ? v.round().toString() : v.toStringAsFixed(1);
+  return '${f(wi)} × ${f(hi)} in · ${f(wi * 2.54)} × ${f(hi * 2.54)} cm';
 }

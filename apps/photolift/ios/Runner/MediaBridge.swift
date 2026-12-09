@@ -1,4 +1,5 @@
 import AppIntents
+import CoreLocation
 import Flutter
 import Foundation
 import ImageIO
@@ -15,6 +16,8 @@ import UniformTypeIdentifiers
 ///       permission is requested; the picked file is copied into the app's
 ///       caches directory. Dimensions honour EXIF rotation.
 ///       errors: picker_unavailable | copy_failed
+///  - `pickMany` {limit} -> [{path, width, height}] (empty if cancelled),
+///       for batch restore; same picker, several photos, in picked order.
 ///  - `saveToGallery` {path, displayName} -> true
 ///       Add-only Photos access (NSPhotoLibraryAddUsageDescription).
 ///       errors: permission_denied | save_failed
@@ -34,6 +37,7 @@ final class MediaBridge: NSObject, PHPickerViewControllerDelegate {
 
   private let channel: FlutterMethodChannel
   private var pending: FlutterResult?
+  private var pendingMany = false
 
   init(messenger: FlutterBinaryMessenger) {
     channel = FlutterMethodChannel(name: Self.channelName, binaryMessenger: messenger)
@@ -63,6 +67,9 @@ final class MediaBridge: NSObject, PHPickerViewControllerDelegate {
     switch call.method {
     case "pick":
       pick(result)
+    case "pickMany":
+      let limit = (call.arguments as? [String: Any])?["limit"] as? Int ?? 20
+      pick(result, limit: max(1, min(limit, 100)))
     case "saveToGallery":
       guard let args = call.arguments as? [String: Any], let path = args["path"] as? String else {
         result(FlutterError(code: "save_failed", message: "path required", details: nil))
@@ -96,7 +103,7 @@ final class MediaBridge: NSObject, PHPickerViewControllerDelegate {
 
   // MARK: Pick
 
-  private func pick(_ result: @escaping FlutterResult) {
+  private func pick(_ result: @escaping FlutterResult, limit: Int = 0) {
     guard pending == nil else {
       result(FlutterError(code: "picker_unavailable", message: "picker already open", details: nil))
       return
@@ -114,10 +121,12 @@ final class MediaBridge: NSObject, PHPickerViewControllerDelegate {
     // ITMS-90683 and the TCC kill-on-access both key off.
     var config = PHPickerConfiguration()
     config.filter = .images
-    config.selectionLimit = 1
+    config.selectionLimit = limit == 0 ? 1 : limit
+    if limit > 0 { config.selection = .ordered }
     let picker = PHPickerViewController(configuration: config)
     picker.delegate = self
     pending = result
+    pendingMany = limit > 0
     host.present(picker, animated: true)
   }
 
@@ -125,6 +134,11 @@ final class MediaBridge: NSObject, PHPickerViewControllerDelegate {
     picker.dismiss(animated: true)
     guard let result = pending else { return }
     pending = nil
+    if pendingMany {
+      pendingMany = false
+      pickedMany(results, result)
+      return
+    }
     guard let item = results.first?.itemProvider else {
       result(nil)
       return
@@ -146,13 +160,34 @@ final class MediaBridge: NSObject, PHPickerViewControllerDelegate {
     }
   }
 
-  private static func copyIntoCache(_ src: URL, folder: String = "picked") throws -> [String: Any] {
+  /// Copies every picked photo into caches/batch (cleared first), keeping
+  /// the order the user picked them in; unreadable items are skipped.
+  private func pickedMany(_ results: [PHPickerResult], _ result: @escaping FlutterResult) {
+    let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+    let dir = caches.appendingPathComponent("batch", isDirectory: true)
+    try? FileManager.default.removeItem(at: dir)
+    var maps = [[String: Any]?](repeating: nil, count: results.count)
+    let group = DispatchGroup()
+    let lock = NSLock()
+    for (i, r) in results.enumerated() {
+      group.enter()
+      r.itemProvider.loadFileRepresentation(forTypeIdentifier: UTType.image.identifier) { url, _ in
+        defer { group.leave() }
+        guard let url = url, let map = try? Self.copyIntoCache(url, folder: "batch", clear: false, index: i) else { return }
+        lock.lock(); maps[i] = map; lock.unlock()
+      }
+    }
+    group.notify(queue: .main) { result(maps.compactMap { $0 }) }
+  }
+
+  private static func copyIntoCache(_ src: URL, folder: String = "picked", clear: Bool = true,
+                                    index: Int = 0) throws -> [String: Any] {
     let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
     let dir = caches.appendingPathComponent(folder, isDirectory: true)
-    try? FileManager.default.removeItem(at: dir)
+    if clear { try? FileManager.default.removeItem(at: dir) }
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     let ext = src.pathExtension.isEmpty ? "jpg" : src.pathExtension.lowercased()
-    let dest = dir.appendingPathComponent("picked_\(Int(Date().timeIntervalSince1970 * 1000)).\(ext)")
+    let dest = dir.appendingPathComponent("picked_\(Int(Date().timeIntervalSince1970 * 1000))_\(index).\(ext)")
     try FileManager.default.copyItem(at: src, to: dest)
     guard let source = CGImageSourceCreateWithURL(dest as CFURL, nil),
           let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
@@ -180,8 +215,13 @@ final class MediaBridge: NSObject, PHPickerViewControllerDelegate {
         }
         return
       }
+      let (date, location) = Self.captureInfo(url)
       PHPhotoLibrary.shared().performChanges({
-        PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: url)
+        let req = PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: url)
+        // Put the restored copy where the original sits in the timeline and
+        // on the map (the engine copied the photo's EXIF / GPS into it).
+        if let date = date { req?.creationDate = date }
+        if let location = location { req?.location = location }
       }) { ok, error in
         DispatchQueue.main.async {
           if ok {
@@ -195,6 +235,38 @@ final class MediaBridge: NSObject, PHPickerViewControllerDelegate {
   }
 }
 
+
+extension MediaBridge {
+  /// Capture date and place from a file's EXIF / GPS, if it carries them.
+  static func captureInfo(_ url: URL) -> (Date?, CLLocation?) {
+    guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+          let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any] else { return (nil, nil) }
+    var date: Date?
+    if let exif = props[kCGImagePropertyExifDictionary] as? [CFString: Any],
+       let raw = exif[kCGImagePropertyExifDateTimeOriginal] as? String {
+      let f = DateFormatter()
+      f.locale = Locale(identifier: "en_US_POSIX")
+      if let off = exif[kCGImagePropertyExifOffsetTimeOriginal] as? String {
+        f.dateFormat = "yyyy:MM:dd HH:mm:ssZZZZZ"
+        date = f.date(from: raw + off)
+      }
+      if date == nil {
+        f.dateFormat = "yyyy:MM:dd HH:mm:ss"
+        f.timeZone = .current
+        date = f.date(from: raw)
+      }
+    }
+    var location: CLLocation?
+    if let gps = props[kCGImagePropertyGPSDictionary] as? [CFString: Any],
+       let lat = gps[kCGImagePropertyGPSLatitude] as? Double,
+       let lon = gps[kCGImagePropertyGPSLongitude] as? Double {
+      let la = (gps[kCGImagePropertyGPSLatitudeRef] as? String) == "S" ? -lat : lat
+      let lo = (gps[kCGImagePropertyGPSLongitudeRef] as? String) == "W" ? -lon : lon
+      location = CLLocation(latitude: la, longitude: lo)
+    }
+    return (date, location)
+  }
+}
 
 // MARK: - Shortcuts
 

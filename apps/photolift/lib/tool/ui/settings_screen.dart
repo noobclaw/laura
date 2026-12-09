@@ -11,6 +11,7 @@ import '../pro.dart';
 import '../store.dart';
 import 'ds_tokens.dart';
 import 'ds_widgets.dart';
+import 'pack_ui.dart';
 
 String _languageWord() => tr(zh: '语言', en: 'Language', zht: '語言', ja: '言語', es: 'Idioma', pt: 'Idioma', de: 'Sprache', fr: 'Langue');
 String _denoiseWord() => tr(zh: '默认降噪', en: 'Default denoise', zht: '預設降噪', ja: '標準のノイズ除去', es: 'Reducción de ruido predeterminada', pt: 'Redução de ruído padrão', de: 'Standard-Entrauschen', fr: 'Débruitage par défaut');
@@ -120,6 +121,8 @@ class SettingsScreen extends StatelessWidget {
                 trailing: icon(Icons.chevron_right),
                 onTap: () => _pickDenoise(context),
               ),
+              // iOS: the downloadable face / colour models, with delete.
+              const PackSettingsRows(),
               FutureBuilder<int>(
                 future: store.libraryBytes(),
                 builder: (context, snap) {
@@ -133,7 +136,7 @@ class SettingsScreen extends StatelessWidget {
                   );
                 },
               ),
-              // The iOS engine is CPU-only, so the switch is Android-only.
+              // iOS picks Core ML on its own, so the switch is Android-only.
               if (Platform.isAndroid)
                 DsRow(
                   title: tr(zh: 'GPU 加速', en: 'GPU acceleration', zht: 'GPU 加速', ja: 'GPU アクセラレーション', es: 'Aceleración GPU', pt: 'Aceleração por GPU', de: 'GPU-Beschleunigung', fr: 'Accélération GPU'),

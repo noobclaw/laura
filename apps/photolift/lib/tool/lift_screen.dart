@@ -10,11 +10,14 @@ import 'eta.dart';
 import 'job_runner.dart';
 import 'media.dart';
 import 'models.dart';
+import 'native_upscaler.dart';
+import 'packs.dart';
 import 'pro.dart';
 import 'result_screen.dart';
 import 'store.dart';
 import 'ui/ds_tokens.dart';
 import 'ui/ds_widgets.dart';
+import 'ui/pack_ui.dart';
 import 'tiling.dart';
 import 'upscaler.dart';
 
@@ -53,9 +56,32 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
   /// starting, and creating a Ticker from a deactivated element asserts.
   late final AnimationController _sweep;
 
+  // iOS extras (packs, modes, 8x, formats). Off until the platform says yes.
+  bool _extras = false;
+  LiftMode _mode = LiftMode.photo;
+  bool _faces = false;
+  double _faceStrength = kNaturalFaceStrength;
+  List<List<double>> _faceBoxes = const [];
+  final Set<int> _faceOff = {};
+  bool _colorize = false;
+  OutputFormat _format = OutputFormat.jpeg;
+  bool _keepMeta = true;
+
   @override
   void initState() {
     super.initState();
+    final packs = PackManager.instance;
+    packs.init().then((_) async {
+      if (!mounted || !packs.supported) return;
+      setState(() {
+        _extras = true;
+        // Restoring faces is what most old photos need: on by default once
+        // the model is here.
+        _faces = packs.installed(PackFeature.faces);
+      });
+      final boxes = await NativeUpscaler.detectFaces(widget.photo.path);
+      if (mounted) setState(() => _faceBoxes = boxes);
+    });
     // 2.4 s per lap: slow enough that the per-frame ring repaint does not
     // compete with the CPU-only engine for cores during a multi-minute run.
     _sweep = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
@@ -87,6 +113,12 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
   }
 
   void _pickScale(int s) {
+    if (s == 8 && !widget.store.pro) {
+      showProSheet(context,
+          store: widget.store,
+          reason: tr(zh: '8x 放大是 Pro 功能,适合很小的老照片和缩略图。', en: '8x upscaling is a Pro feature, made for tiny old photos and thumbnails.', zht: '8x 放大是 Pro 功能，適合很小的老照片和縮圖。', ja: '8x 拡大は Pro の機能です。とても小さな昔の写真やサムネイル向けです。', es: 'Ampliar 8x es una función Pro, pensada para fotos antiguas muy pequeñas y miniaturas.', pt: 'Ampliar 8x é um recurso Pro, feito para fotos antigas muito pequenas e miniaturas.', de: '8x-Vergrößerung ist eine Pro-Funktion für winzige alte Fotos und Vorschaubilder.', fr: 'L’agrandissement 8x est une fonction Pro, pensée pour les très petites photos anciennes et les vignettes.'));
+      return;
+    }
     if (s == 4 && !widget.store.pro) {
       showProSheet(context,
           store: widget.store,
@@ -95,6 +127,52 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
       return;
     }
     setState(() => _scale = s);
+  }
+
+  Future<void> _setFaces(bool on) async {
+    if (on && !await ensurePack(context, PackFeature.faces)) return;
+    if (mounted) setState(() => _faces = on);
+  }
+
+  Future<void> _setColorize(bool on) async {
+    if (on && !await ensurePack(context, PackFeature.color)) return;
+    if (mounted) setState(() => _colorize = on);
+  }
+
+  void _pickMode(LiftMode m) {
+    setState(() {
+      _mode = m;
+      // Pages are almost always grainy scans: strong denoise suits them.
+      if (m == LiftMode.document) _denoise = DenoiseLevel.strong;
+      if (m == LiftMode.photo) _denoise = widget.store.defaultDenoise;
+    });
+  }
+
+  void _pickFormat(OutputFormat f) {
+    if (f != OutputFormat.jpeg && !widget.store.pro) {
+      showProSheet(context,
+          store: widget.store,
+          reason: tr(zh: 'PNG(无损)和 HEIC 输出是 Pro 功能。', en: 'PNG (lossless) and HEIC output are Pro features.', zht: 'PNG（無損）和 HEIC 輸出是 Pro 功能。', ja: 'PNG（ロスレス）と HEIC での出力は Pro の機能です。', es: 'La salida PNG (sin pérdida) y HEIC son funciones Pro.', pt: 'A saída PNG (sem perdas) e HEIC são recursos Pro.', de: 'PNG- (verlustfrei) und HEIC-Ausgabe sind Pro-Funktionen.', fr: 'Les sorties PNG (sans perte) et HEIC sont des fonctions Pro.'));
+      return;
+    }
+    setState(() => _format = f);
+  }
+
+  LiftOptions get _options {
+    final photo = _mode == LiftMode.photo;
+    final faces = _extras && photo && _faces && PackManager.instance.installed(PackFeature.faces);
+    return LiftOptions(
+      mode: _extras ? _mode : LiftMode.photo,
+      faces: faces,
+      faceStrength: _faceStrength,
+      // null = every face; a list only when the user switched some off.
+      faceBoxes: faces && _faceOff.isNotEmpty
+          ? [for (var i = 0; i < _faceBoxes.length; i++) if (!_faceOff.contains(i)) _faceBoxes[i]]
+          : null,
+      colorize: _extras && photo && _colorize && PackManager.instance.installed(PackFeature.color),
+      format: _extras ? _format : OutputFormat.jpeg,
+      keepMetadata: _keepMeta,
+    );
   }
 
   Future<void> _start() async {
@@ -127,6 +205,7 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
         photo: widget.photo,
         scale: _scale,
         denoise: _denoise,
+        options: _options,
         onProgress: (p) {
           if (mounted) setState(() => _progress = p);
         },
@@ -242,6 +321,111 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
         ),
       );
 
+  Widget _switchRow(DsColors c, String title, String sub, bool value, ValueChanged<bool> onChanged) => Container(
+        constraints: const BoxConstraints(minHeight: 58),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: sys(15, FontWeight.w600, color: c.ink)),
+              const SizedBox(height: 2),
+              Text(sub, style: sys(12, FontWeight.w400, height: 17, color: c.muted)),
+            ]),
+          ),
+          const SizedBox(width: 12),
+          Switch.adaptive(value: value, onChanged: onChanged, activeTrackColor: c.accent),
+        ]),
+      );
+
+  List<Widget> _packOptions(DsColors c) {
+    final packs = PackManager.instance;
+    final n = _faceBoxes.length;
+    final kept = n - _faceOff.length;
+    String sizeIfMissing(PackFeature f) =>
+        packs.installed(f) ? '' : ' · ${tr(zh: '需下载', en: 'download', zht: '需下載', ja: '要ダウンロード', es: 'descarga', pt: 'download', de: 'Download', fr: 'téléchargement')} ${formatMB(packs.spec(f)?.bytes ?? 0)}';
+    final strengthWord = _faceStrength <= 0.35
+        ? tr(zh: '轻', en: 'Subtle', zht: '輕', ja: '控えめ', es: 'Sutil', pt: 'Sutil', de: 'Dezent', fr: 'Léger')
+        : _faceStrength <= 0.65
+            ? tr(zh: '自然', en: 'Natural', zht: '自然', ja: '自然', es: 'Natural', pt: 'Natural', de: 'Natürlich', fr: 'Naturel')
+            : tr(zh: '强', en: 'Strong', zht: '強', ja: '強め', es: 'Fuerte', pt: 'Forte', de: 'Stark', fr: 'Fort');
+    return [
+      const SizedBox(height: 18),
+      ListenableBuilder(
+        listenable: packs,
+        builder: (context, _) => Column(children: [
+          _switchRow(
+            c,
+            tr(zh: '修复人脸', en: 'Restore faces', zht: '修復人臉', ja: '顔を補正', es: 'Restaurar rostros', pt: 'Restaurar rostos', de: 'Gesichter restaurieren', fr: 'Restaurer les visages'),
+            (n == 0
+                    ? tr(zh: '预览里没找到人脸', en: 'No faces found in the preview', zht: '預覽裡沒找到人臉', ja: 'プレビューに顔が見つかりません', es: 'No hay rostros en la vista previa', pt: 'Nenhum rosto na prévia', de: 'Keine Gesichter in der Vorschau', fr: 'Aucun visage dans l’aperçu')
+                    : _faces && n > 1
+                        ? tr(zh: '修复 $kept / $n 张脸 · 点照片里的脸可跳过', en: '$kept of $n faces · tap a face to skip it', zht: '修復 $kept / $n 張臉 · 點照片裡的臉可略過', ja: '$n 人中 $kept 人 · 顔をタップで除外', es: '$kept de $n rostros · toca uno para omitirlo', pt: '$kept de $n rostos · toque num rosto para pular', de: '$kept von $n Gesichtern · Gesicht antippen zum Auslassen', fr: '$kept visages sur $n · touchez-en un pour l’ignorer')
+                        : tr(zh: '找到 $n 张脸', en: '$n face${n == 1 ? '' : 's'} found', zht: '找到 $n 張臉', ja: '$n 人の顔を検出', es: '$n rostro${n == 1 ? '' : 's'}', pt: '$n rosto${n == 1 ? '' : 's'}', de: '$n Gesicht${n == 1 ? '' : 'er'} gefunden', fr: '$n visage${n == 1 ? '' : 's'} trouvé${n == 1 ? '' : 's'}')) +
+                sizeIfMissing(PackFeature.faces),
+            _faces,
+            _setFaces,
+          ),
+          if (_faces) ...[
+            const SizedBox(height: 8),
+            Row(children: [
+              Text(tr(zh: '修复力度', en: 'Strength', zht: '修復力度', ja: '補正の強さ', es: 'Intensidad', pt: 'Intensidade', de: 'Stärke', fr: 'Intensité'), style: sys(14, FontWeight.w500, color: c.ink)),
+              const Spacer(),
+              Text(strengthWord, style: sys(14, FontWeight.w600, color: c.accent)),
+            ]),
+            Slider.adaptive(
+              value: _faceStrength,
+              min: 0.2,
+              max: 1.0,
+              divisions: 8,
+              activeColor: c.accent,
+              onChanged: (v) => setState(() => _faceStrength = v),
+            ),
+            Text(
+              tr(zh: '「自然」只去掉模糊和噪点,保留本人的样子;越往右越清晰,但越可能不像本人。',
+                  en: 'Natural removes blur and noise but keeps the person looking like themselves. Further right is sharper, and more likely to change who they look like.',
+                  zht: '「自然」只去掉模糊和雜訊，保留本人的樣子；越往右越清晰，但越可能不像本人。',
+                  ja: '「自然」はぼけとノイズだけを取り、その人らしさを残します。右に寄せるほどくっきりしますが、本人らしさが変わりやすくなります。',
+                  es: 'Natural quita el desenfoque y el ruido sin cambiar cómo luce la persona. Más a la derecha es más nítido, pero puede parecerse menos.',
+                  pt: 'Natural tira o desfoque e o ruído sem mudar a aparência da pessoa. Mais à direita fica mais nítido, mas pode parecer menos com ela.',
+                  de: 'Natürlich entfernt Unschärfe und Rauschen, die Person sieht weiter aus wie sie selbst. Weiter rechts wird es schärfer, verändert aber eher das Aussehen.',
+                  fr: 'Naturel retire le flou et le bruit sans changer l’air de la personne. Plus à droite, c’est plus net mais elle peut moins se ressembler.'),
+              style: sys(12, FontWeight.w400, height: 17, color: c.muted),
+            ),
+          ],
+          _switchRow(
+            c,
+            tr(zh: '黑白照片上色', en: 'Colorize black & white', zht: '黑白照片上色', ja: '白黒写真をカラー化', es: 'Colorear blanco y negro', pt: 'Colorir preto e branco', de: 'Schwarzweiß kolorieren', fr: 'Coloriser le noir et blanc'),
+            tr(zh: '自动推断自然的颜色', en: 'Infers natural colours automatically', zht: '自動推斷自然的顏色', ja: '自然な色を自動で推定', es: 'Deduce colores naturales', pt: 'Deduz cores naturais', de: 'Ermittelt natürliche Farben', fr: 'Déduit des couleurs naturelles') +
+                sizeIfMissing(PackFeature.color),
+            _colorize,
+            _setColorize,
+          ),
+        ]),
+      ),
+    ];
+  }
+
+  List<Widget> _outputOptions(DsColors c) => [
+        const SizedBox(height: 24),
+        Text(tr(zh: '输出', en: 'Output', zht: '輸出', ja: '出力', es: 'Salida', pt: 'Saída', de: 'Ausgabe', fr: 'Sortie'), style: display(17, FontWeight.w600, color: c.ink)),
+        const SizedBox(height: 12),
+        Row(children: [
+          for (final f in OutputFormat.values) ...[
+            if (f != OutputFormat.values.first) const SizedBox(width: 10),
+            _choice(c, f == OutputFormat.jpeg || widget.store.pro ? f.label : '${f.label} · Pro', _format == f, () => _pickFormat(f)),
+          ],
+        ]),
+        const SizedBox(height: 6),
+        _switchRow(
+          c,
+          tr(zh: '保留拍摄日期和地点', en: 'Keep date and location', zht: '保留拍攝日期和地點', ja: '撮影日と場所を残す', es: 'Mantener fecha y lugar', pt: 'Manter data e local', de: 'Datum und Ort behalten', fr: 'Garder date et lieu'),
+          tr(zh: '存回相册后仍按原来的时间排在原处', en: 'The result sorts next to the original in Photos', zht: '存回相簿後仍按原來的時間排在原處', ja: '写真アプリで元の写真と同じ日付に並びます', es: 'El resultado queda junto al original en Fotos', pt: 'O resultado fica junto ao original no Fotos', de: 'Das Ergebnis steht in Fotos neben dem Original', fr: 'Le résultat se range à côté de l’original dans Photos'),
+          _keepMeta,
+          (v) => setState(() => _keepMeta = v),
+        ),
+      ];
+
   Widget _buildOptions(BuildContext context) {
     final c = DsColors.of(context);
     final store = widget.store;
@@ -256,7 +440,12 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
           children: [
-            _Preview(photo: p),
+            _Preview(
+              photo: p,
+              faces: _extras && _mode == LiftMode.photo && _faces ? _faceBoxes : const [],
+              faceOff: _faceOff,
+              onToggleFace: (i) => setState(() => _faceOff.contains(i) ? _faceOff.remove(i) : _faceOff.add(i)),
+            ),
             const SizedBox(height: 12),
             Row(children: [
               Expanded(
@@ -266,16 +455,37 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
               const SizedBox(width: 12),
               Text('${p.width} × ${p.height} · $mp MP', style: sys(11, FontWeight.w400, color: c.muted, tabular: true)),
             ]),
+            if (_extras) ...[
+              const SizedBox(height: 24),
+              Text(tr(zh: '这是什么照片', en: 'What is it?', zht: '這是什麼照片', ja: '写っているもの', es: '¿Qué es?', pt: 'O que é?', de: 'Was ist es?', fr: 'De quoi s’agit-il ?'), style: display(17, FontWeight.w600, color: c.ink)),
+              const SizedBox(height: 12),
+              Row(children: [
+                for (final m in LiftMode.values) ...[
+                  if (m != LiftMode.values.first) const SizedBox(width: 10),
+                  _choice(c, m.label, _mode == m, () => _pickMode(m)),
+                ],
+              ]),
+              const SizedBox(height: 8),
+              Text(_mode.hint, style: sys(12, FontWeight.w400, height: 17, color: c.muted)),
+            ],
+            if (_extras && _mode == LiftMode.photo) ..._packOptions(c),
             const SizedBox(height: 24),
             Row(children: [
               Expanded(child: Text(tr(zh: '放大倍数', en: 'Scale', zht: '放大倍數', ja: '拡大倍率', es: 'Escala', pt: 'Escala', de: 'Skalierung', fr: 'Échelle'), style: display(17, FontWeight.w600, color: c.ink))),
-              Text(tr(zh: '输出 JPEG', en: 'Output JPEG', zht: '輸出 JPEG', ja: 'JPEG で出力', es: 'Salida JPEG', pt: 'Saída JPEG', de: 'Ausgabe JPEG', fr: 'Sortie JPEG'), style: sys(11, FontWeight.w400, color: c.muted)),
+              if (!_extras)
+                Text(tr(zh: '输出 JPEG', en: 'Output JPEG', zht: '輸出 JPEG', ja: 'JPEG で出力', es: 'Salida JPEG', pt: 'Saída JPEG', de: 'Ausgabe JPEG', fr: 'Sortie JPEG'), style: sys(11, FontWeight.w400, color: c.muted)),
             ]),
             const SizedBox(height: 12),
             Row(children: [
-              _choice(c, '2× · ${out2.width} × ${out2.height}', _scale == 2, () => _pickScale(2)),
+              // Three choices do not leave room for the sizes; the size row
+              // below shows the one picked.
+              _choice(c, _extras ? '2×' : '2× · ${out2.width} × ${out2.height}', _scale == 2, () => _pickScale(2)),
               const SizedBox(width: 10),
-              _choice(c, store.pro ? '4× · ${out4.width} × ${out4.height}' : '4× · Pro', _scale == 4, () => _pickScale(4)),
+              _choice(c, store.pro ? (_extras ? '4×' : '4× · ${out4.width} × ${out4.height}') : '4× · Pro', _scale == 4, () => _pickScale(4)),
+              if (_extras) ...[
+                const SizedBox(width: 10),
+                _choice(c, store.pro ? '8×' : '8× · Pro', _scale == 8, () => _pickScale(8)),
+              ],
             ]),
             if (_willDownscale) ...[
               const SizedBox(height: 8),
@@ -286,6 +496,7 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
                 style: sys(12, FontWeight.w400, height: 17, color: c.muted),
               ),
             ],
+            if (_mode != LiftMode.art) ...[
             const SizedBox(height: 24),
             Text(tr(zh: '降噪', en: 'Denoise', zht: '降噪', ja: 'ノイズ除去', es: 'Reducir ruido', pt: 'Reduzir ruído', de: 'Entrauschen', fr: 'Débruitage'), style: display(17, FontWeight.w600, color: c.ink)),
             const SizedBox(height: 12),
@@ -302,6 +513,8 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
                 en: 'Scans, re-photographed prints and old phone shots are usually noisy — start with Light; use Strong only for very dirty photos.', zht: '翻拍、掃描檔、舊手機照片多帶雜訊，建議「輕度」；非常髒的照片再用「強」。', ja: 'スキャン画像・撮り直したプリント・昔のケータイ写真はノイズが多めです。まずは「弱」、汚れがひどい写真だけ「強」を使ってください。', es: 'Los escaneos, las fotos impresas fotografiadas y las de móviles antiguos suelen tener ruido: empieza con Suave y usa Fuerte solo en fotos muy sucias.', pt: 'Scans, fotos impressas refotografadas e fotos de celulares antigos costumam ter ruído — comece com Leve e use Forte só em fotos muito sujas.', de: 'Scans, abfotografierte Abzüge und alte Handyfotos rauschen meist – beginne mit Leicht und nimm Stark nur bei sehr verschmutzten Fotos.', fr: 'Les scans, tirages rephotographiés et photos d\'anciens téléphones sont souvent bruités — commencez par Léger et réservez Fort aux photos très sales.'),
               style: sys(12, FontWeight.w400, height: 17, color: c.muted),
             ),
+            ],
+            if (_extras) ..._outputOptions(c),
             const SizedBox(height: 18),
             _row(c, tr(zh: '输出尺寸', en: 'Output size', zht: '輸出尺寸', ja: '出力サイズ', es: 'Tamaño de salida', pt: 'Tamanho de saída', de: 'Ausgabegröße', fr: 'Taille de sortie'), '${_outSize.width} × ${_outSize.height} · $outMp MP'),
             _row(c, tr(zh: '预计用时', en: 'Estimated time', zht: '預計用時', ja: '予想時間', es: 'Tiempo estimado', pt: 'Tempo estimado', de: 'Geschätzte Dauer', fr: 'Durée estimée'), formatEta(eta)),
@@ -359,12 +572,16 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
         ? math.max(0.0, elapsed / _progress.fraction - elapsed)
         : math.max(0.0, _estimateSec - elapsed);
     final stageTag = switch (_progress.stage) {
+      'colorize' => tr(zh: '上色中', en: 'Colorizing', zht: '上色中', ja: 'カラー化', es: 'Coloreando', pt: 'Colorindo', de: 'Kolorieren', fr: 'Colorisation'),
+      'faces' => tr(zh: '修复人脸', en: 'Faces', zht: '修復人臉', ja: '顔の補正', es: 'Rostros', pt: 'Rostos', de: 'Gesichter', fr: 'Visages'),
       'decode' => tr(zh: '读取中', en: 'Reading', zht: '讀取中', ja: '読み込み', es: 'Leyendo', pt: 'Lendo', de: 'Lesen', fr: 'Lecture'),
       'encode' => tr(zh: '保存中', en: 'Saving', zht: '儲存中', ja: '保存中', es: 'Guardando', pt: 'Salvando', de: 'Sichern', fr: 'Enregistrement'),
       _ => tr(zh: '增强中', en: 'Enhancing', zht: '增強中', ja: '補正中', es: 'Mejorando', pt: 'Melhorando', de: 'Verbessern', fr: 'Amélioration'),
     };
     final current = math.min(_progress.done + 1, _progress.total);
     final heading = switch (_progress.stage) {
+      'colorize' => tr(zh: '正在上色…', en: 'Adding colour…', zht: '正在上色…', ja: '色をつけています…', es: 'Añadiendo color…', pt: 'Adicionando cor…', de: 'Farbe wird ergänzt …', fr: 'Ajout des couleurs…'),
+      'faces' => tr(zh: '正在修复人脸…', en: 'Restoring faces…', zht: '正在修復人臉…', ja: '顔を補正しています…', es: 'Restaurando rostros…', pt: 'Restaurando rostos…', de: 'Gesichter werden restauriert …', fr: 'Restauration des visages…'),
       'decode' => tr(zh: '读取照片…', en: 'Reading photo…', zht: '讀取照片…', ja: '写真を読み込み中…', es: 'Leyendo la foto…', pt: 'Lendo a foto…', de: 'Foto wird gelesen …', fr: 'Lecture de la photo…'),
       'encode' => tr(zh: '正在保存结果…', en: 'Saving the result…', zht: '正在儲存結果…', ja: '結果を保存中…', es: 'Guardando el resultado…', pt: 'Salvando o resultado…', de: 'Ergebnis wird gesichert …', fr: 'Enregistrement du résultat…'),
       _ => tr(zh: '第 $current / ${_progress.total} 块', en: 'Tile $current of ${_progress.total}', zht: '第 $current / ${_progress.total} 塊', ja: 'ブロック $current / ${_progress.total}', es: 'Bloque $current de ${_progress.total}', pt: 'Bloco $current de ${_progress.total}', de: 'Kachel $current von ${_progress.total}', fr: 'Bloc $current sur ${_progress.total}'),
@@ -443,11 +660,23 @@ class _LiftScreenState extends State<LiftScreen> with SingleTickerProviderStateM
 }
 
 class _Preview extends StatelessWidget {
-  const _Preview({required this.photo, this.tiles, this.tileSize = kTileCpu, this.fit});
+  const _Preview({
+    required this.photo,
+    this.tiles,
+    this.tileSize = kTileCpu,
+    this.fit,
+    this.faces = const [],
+    this.faceOff = const {},
+    this.onToggleFace,
+  });
   final PickedPhoto photo;
   final UpscaleProgress? tiles;
   final int tileSize;
   final IntSize? fit;
+  /// Normalised face boxes to draw as toggles over the photo.
+  final List<List<double>> faces;
+  final Set<int> faceOff;
+  final ValueChanged<int>? onToggleFace;
 
   @override
   Widget build(BuildContext context) {
@@ -465,6 +694,50 @@ class _Preview extends StatelessWidget {
             Image.file(File(photo.path), fit: BoxFit.cover, cacheWidth: (screenW * dpr).round()),
             if (tiles != null)
               CustomPaint(painter: _TileGrid(tiles!, fit ?? IntSize(photo.width, photo.height), tileSize, c.accent)),
+            if (faces.isNotEmpty && photo.width > 0 && photo.height > 0)
+              LayoutBuilder(builder: (context, box) {
+                // The photo is drawn BoxFit.cover: map normalised boxes
+                // through the same scale and centring.
+                final s = math.max(box.maxWidth / photo.width, box.maxHeight / photo.height);
+                final dw = photo.width * s, dh = photo.height * s;
+                final ox = (box.maxWidth - dw) / 2, oy = (box.maxHeight - dh) / 2;
+                return Stack(children: [
+                  for (var i = 0; i < faces.length; i++)
+                    Positioned(
+                      left: ox + faces[i][0] * dw,
+                      top: oy + faces[i][1] * dh,
+                      width: math.max(44, faces[i][2] * dw),
+                      height: math.max(44, faces[i][3] * dh),
+                      child: Semantics(
+                        button: true,
+                        toggled: !faceOff.contains(i),
+                        label: tr(zh: '第 ${i + 1} 张脸', en: 'Face ${i + 1}', zht: '第 ${i + 1} 張臉', ja: '顔 ${i + 1}', es: 'Rostro ${i + 1}', pt: 'Rosto ${i + 1}', de: 'Gesicht ${i + 1}', fr: 'Visage ${i + 1}'),
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onToggleFace == null ? null : () => onToggleFace!(i),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 160),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(DsRadius.control * 2),
+                              border: Border.all(
+                                color: faceOff.contains(i) ? Colors.white.withValues(alpha: .6) : c.accent,
+                                width: faceOff.contains(i) ? 1 : 2,
+                              ),
+                              color: faceOff.contains(i) ? Colors.black.withValues(alpha: .35) : Colors.transparent,
+                            ),
+                            alignment: Alignment.topRight,
+                            padding: const EdgeInsets.all(4),
+                            child: Icon(
+                              faceOff.contains(i) ? Icons.remove_circle : Icons.check_circle,
+                              size: 18,
+                              color: faceOff.contains(i) ? Colors.white : c.accent,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ]);
+              }),
           ]),
         ),
       ),

@@ -13,7 +13,7 @@ abstract final class Branding {
   static String get appName =>
       tr(zh: appNameZh, en: appNameEn, zht: '離線老照片修復');
 
-  static const String version = '1.1.1';
+  static const String version = '1.2.0';
 
   /// App Store ID, for the Settings "Rate this app" row.
   static const String appStoreId = '6811098971';

@@ -36,6 +36,7 @@ class LiftJobRunner {
     required PickedPhoto photo,
     required int scale,
     required DenoiseLevel denoise,
+    LiftOptions options = const LiftOptions(),
     ProgressCallback? onProgress,
   }) async {
     final id = store.newId();
@@ -45,8 +46,10 @@ class LiftJobRunner {
     } on FileSystemException catch (e) {
       throw UpscaleException('write_failed', e.message);
     }
-    final outName = store.outputNameFor(id);
     final eng = await engine();
+    // Only the native iOS bridge writes PNG / HEIC.
+    final format = eng.isFallback ? OutputFormat.jpeg : options.format;
+    final outName = store.outputNameFor(id, format.ext);
     final tag = !store.pro;
     final req = UpscaleRequest(
       jobId: id,
@@ -56,6 +59,7 @@ class LiftJobRunner {
       denoise: denoise,
       useGpu: store.useGpu,
       tag: tag,
+      options: options,
     );
     try {
       final res = await eng.run(req, onProgress: onProgress);
@@ -73,6 +77,9 @@ class LiftJobRunner {
         engine: res.engine,
         elapsedMs: res.elapsedMs,
         tagged: tag,
+        mode: options.mode,
+        faces: res.faces,
+        colorized: options.colorize && options.mode == LiftMode.photo,
       );
       store.consumeQuota();
       store.addRecord(rec);
@@ -110,6 +117,9 @@ String describeUpscaleError(Object error) {
       'write_failed' => tr(
           zh: '结果写入失败,请检查手机存储空间。',
           en: 'Could not write the result — check free storage on the phone.', zht: '結果寫入失敗，請檢查手機儲存空間。', ja: '結果を書き込めませんでした。端末の空き容量を確認してください。', es: 'No se pudo guardar el resultado: revisa el espacio libre del teléfono.', pt: 'Não foi possível gravar o resultado — verifique o espaço livre do celular.', de: 'Ergebnis konnte nicht geschrieben werden – prüfe den freien Speicher.', fr: 'Impossible d\'écrire le résultat — vérifiez l\'espace libre du téléphone.'),
+      'pack_missing' => tr(
+          zh: '需要的 AI 模型不在这台手机上了。请在设置里重新下载,或关掉人脸修复 / 上色再试。',
+          en: 'A model this run needs is no longer on the phone. Download it again in Settings, or turn off face restoration / colorize.', zht: '需要的 AI 模型不在這台手機上了。請在設定裡重新下載，或關掉人臉修復／上色再試。', ja: 'この処理に必要なモデルが端末にありません。設定で再ダウンロードするか、顔補正／カラー化をオフにしてください。', es: 'Falta en el teléfono un modelo que necesita este proceso. Descárgalo de nuevo en Ajustes o desactiva rostros / color.', pt: 'Falta no celular um modelo que este processo precisa. Baixe de novo em Ajustes ou desative rostos / cor.', de: 'Ein benötigtes Modell ist nicht mehr auf dem Gerät. Lade es in den Einstellungen neu oder schalte Gesichter / Kolorieren aus.', fr: 'Un modèle nécessaire n’est plus sur le téléphone. Retéléchargez-le dans Réglages ou désactivez visages / couleur.'),
       'busy' => tr(zh: '上一张还在处理中。', en: 'The previous photo is still processing.', zht: '上一張還在處理中。', ja: '前の写真をまだ処理中です。', es: 'La foto anterior aún se está procesando.', pt: 'A foto anterior ainda está sendo processada.', de: 'Das vorige Foto wird noch verarbeitet.', fr: 'La photo précédente est encore en cours de traitement.'),
       _ => Platform.isAndroid
           ? tr(

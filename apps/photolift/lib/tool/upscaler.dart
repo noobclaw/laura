@@ -1,4 +1,6 @@
 import 'models.dart';
+import 'options.dart';
+export 'options.dart';
 
 /// One upscale job as the engines see it. Paths are absolute; the output is
 /// always a JPEG written atomically (tmp + rename) by the engine.
@@ -13,6 +15,7 @@ class UpscaleRequest {
     required this.tag,
     this.tagText = 'PixelLift',
     this.forceEngine,
+    this.options = const LiftOptions(),
   });
 
   final String jobId;
@@ -29,6 +32,7 @@ class UpscaleRequest {
   /// iOS: 'coreml' or 'ncnn' pins one engine (the engine comparison check);
   /// null lets the platform pick its fastest working engine.
   final String? forceEngine;
+  final LiftOptions options;
 }
 
 class UpscaleResult {
@@ -41,6 +45,7 @@ class UpscaleResult {
     required this.downscaled,
     required this.engine,
     required this.elapsedMs,
+    this.faces = 0,
   });
 
   final String outputPath;
@@ -52,13 +57,15 @@ class UpscaleResult {
   final bool downscaled;
   final EngineKind engine;
   final int elapsedMs;
+  /// Faces restored (0 when face restoration was off).
+  final int faces;
 }
 
 class UpscaleProgress {
   const UpscaleProgress({required this.done, required this.total, required this.stage});
   final int done;
   final int total;
-  /// decode | infer | encode
+  /// decode | colorize | infer | faces | encode
   final String stage;
 
   double get fraction => total <= 0 ? 0 : (done / total).clamp(0.0, 1.0);

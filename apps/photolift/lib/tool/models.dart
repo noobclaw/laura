@@ -1,4 +1,5 @@
 import '../core/l10n.dart';
+import 'options.dart';
 
 /// Denoise strength. Each level is a separate set of Real-ESRGAN weights
 /// (see pubspec assets): dn0 = plain general-x4v3, dn1 = the "wdn"
@@ -67,6 +68,9 @@ class LiftRecord {
     required this.engine,
     required this.elapsedMs,
     required this.tagged,
+    this.mode = LiftMode.photo,
+    this.faces = 0,
+    this.colorized = false,
   });
 
   final String id;
@@ -83,6 +87,12 @@ class LiftRecord {
   final int elapsedMs;
   /// Free-tier corner tag was burned into the output.
   final bool tagged;
+  final LiftMode mode;
+  /// Faces restored by the face pack (0 = off or none found).
+  final int faces;
+  final bool colorized;
+
+  OutputFormat get format => OutputFormat.fromExt(outputName);
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -98,6 +108,9 @@ class LiftRecord {
         'engine': engine.wire,
         'elapsedMs': elapsedMs,
         'tagged': tagged,
+        'mode': mode.wire,
+        'faces': faces,
+        'colorized': colorized,
       };
 
   static LiftRecord? fromJson(Map<String, dynamic> j) {
@@ -120,6 +133,9 @@ class LiftRecord {
       engine: EngineKind.fromWire(j['engine'] as String?),
       elapsedMs: (j['elapsedMs'] as num?)?.toInt() ?? 0,
       tagged: j['tagged'] as bool? ?? false,
+      mode: LiftMode.fromWire(j['mode'] as String?),
+      faces: (j['faces'] as num?)?.toInt() ?? 0,
+      colorized: j['colorized'] as bool? ?? false,
     );
   }
 }

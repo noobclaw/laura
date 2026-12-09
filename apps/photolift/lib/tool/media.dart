@@ -84,7 +84,22 @@ class MediaBridge {
     }
   }
 
-  /// Copies the JPEG at [path] into the system photo library.
+  /// Several photos for batch restore (iOS). Empty when the user backs out.
+  static Future<List<PickedPhoto>> pickMany({int limit = 20}) async {
+    try {
+      final list = await _channel.invokeListMethod<dynamic>('pickMany', {'limit': limit});
+      return [
+        for (final m in list ?? const [])
+          if (m is Map && _fromMap(m) != null) _fromMap(m)!,
+      ];
+    } on PlatformException catch (e) {
+      throw MediaException(e.code, e.message);
+    } on MissingPluginException catch (e) {
+      throw MediaException('picker_unavailable', e.message);
+    }
+  }
+
+  /// Copies the image at [path] into the system photo library.
   static Future<void> saveToGallery(String path, {required String displayName}) async {
     try {
       await _channel.invokeMethod<void>('saveToGallery', {

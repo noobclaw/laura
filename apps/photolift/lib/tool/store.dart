@@ -194,7 +194,7 @@ class PhotoLiftStore extends ChangeNotifier {
     return name;
   }
 
-  String outputNameFor(String id) => 'out_$id.jpg';
+  String outputNameFor(String id, [String ext = 'jpg']) => 'out_$id.$ext';
 
   void addRecord(LiftRecord r) {
     history.insert(0, r);

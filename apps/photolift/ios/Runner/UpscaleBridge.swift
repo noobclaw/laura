@@ -1,5 +1,6 @@
 import Flutter
 import CoreML
+import CryptoKit
 import Foundation
 import ImageIO
 import UIKit
@@ -95,7 +96,27 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
   private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
     case "capabilities":
-      result(["native": true])
+      // packs: face restoration / colorization models can be downloaded and
+      // run here; 8x, PNG/HEIC output and kept metadata are supported.
+      result(["native": true, "packs": true, "formats": ["jpeg", "png", "heic"], "maxScale": 8])
+    case "detectFaces":
+      guard let path = (call.arguments as? [String: Any])?["path"] as? String else {
+        result(FlutterError(code: "bad_args", message: "path required", details: nil))
+        return
+      }
+      DispatchQueue.global(qos: .userInitiated).async {
+        let boxes: [[Double]] = (try? Self.detectFaces(path: path)) ?? []
+        DispatchQueue.main.async { result(boxes) }
+      }
+    case "sha256":
+      guard let path = (call.arguments as? [String: Any])?["path"] as? String else {
+        result(FlutterError(code: "bad_args", message: "path required", details: nil))
+        return
+      }
+      DispatchQueue.global(qos: .utility).async {
+        let hex = Self.sha256(path: path)
+        DispatchQueue.main.async { result(hex) }
+      }
     case "cancel":
       cancelRequested = true
       engine?.cancel()
@@ -116,7 +137,7 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     guard let args = call.arguments as? [String: Any],
           let inputPath = args["inputPath"] as? String,
           let outputPath = args["outputPath"] as? String,
-          let scale = args["scale"] as? Int, scale == 2 || scale == 4 else {
+          let scale = args["scale"] as? Int, scale == 2 || scale == 4 || scale == 8 else {
       result(FlutterError(code: "bad_args", message: "inputPath/outputPath/scale required", details: nil))
       return
     }
@@ -129,6 +150,14 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     // "ncnn" / "coreml" force one engine (the simulator check compares
     // them); anything else means Core ML when it loads, else ncnn.
     let forceEngine = args["engine"] as? String
+    var options = JobOptions()
+    options.colorize = args["colorize"] as? Bool ?? false
+    options.faces = args["faces"] as? Bool ?? false
+    options.faceStrength = (args["faceStrength"] as? NSNumber)?.floatValue ?? 0.6
+    options.faceBoxes = (args["faceBoxes"] as? [[NSNumber]])?.map { $0.map { $0.doubleValue } }
+    options.mode = args["mode"] as? String ?? "photo"
+    options.format = args["format"] as? String ?? "jpeg"
+    options.keepMetadata = args["keepMetadata"] as? Bool ?? true
 
     busy = true
     cancelRequested = false
@@ -154,7 +183,7 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
         try self.runJob(jobId: jobId, inputPath: inputPath, outputPath: outputPath, scale: scale,
                         model: model, tag: tag, tagText: tagText,
                         maxOutPixels: maxOutPixels, maxOutLongEdge: maxOutLongEdge,
-                        forceEngine: forceEngine)
+                        forceEngine: forceEngine, options: options)
       }
       DispatchQueue.main.async {
         self.busy = false
@@ -175,6 +204,33 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
         }
       }
     }
+  }
+
+  // MARK: Helpers for the packs
+
+  /// Faces in the photo at `path` (decoded at <= 2048 px, upright).
+  private static func detectFaces(path: String) throws -> [[Double]] {
+    guard let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil) else { return [] }
+    let opts: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceThumbnailMaxPixelSize: 2048,
+    ]
+    guard let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else { return [] }
+    return try FaceRestorer.boxes(in: cg)
+  }
+
+  /// Hex SHA-256 of a file, streamed (packs are hundreds of MB).
+  private static func sha256(path: String) -> String? {
+    guard let h = FileHandle(forReadingAtPath: path) else { return nil }
+    defer { try? h.close() }
+    var hasher = SHA256()
+    while true {
+      let chunk = autoreleasepool { h.readData(ofLength: 4 << 20) }
+      if chunk.isEmpty { break }
+      hasher.update(data: chunk)
+    }
+    return hasher.finalize().map { String(format: "%02x", $0) }.joined()
   }
 
   // MARK: Engine
@@ -242,10 +298,107 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     return (max(1, Int(Double(w) * f)), max(1, Int(Double(h) * f)))
   }
 
+  /// One pass of the network over a tightly packed RGBX buffer: Core ML first,
+  /// ncnn when Core ML is unavailable. Returns the new buffer (caller frees)
+  /// and the engine that ran. Progress is reported as `offset + done` of
+  /// `grandTotal` so multi-pass jobs (8x) show one continuous bar.
+  private func upscalePass(jobId: String, input: UnsafeMutablePointer<UInt8>, w inW: Int, h inH: Int,
+                           scale: Int, model: String, forceEngine: String?,
+                           offset: Int, grandTotal: Int) throws -> (UnsafeMutableRawPointer, String) {
+    let outW = inW * scale, outH = inH * scale
+    let outStride = outW * 4
+    guard let outBuf = calloc(outH, outStride) else {
+      throw JobError(code: "too_large", message: "not enough memory for \(outW)x\(outH)")
+    }
+    var ok = false
+    defer { if !ok { free(outBuf) } }
+    let inStride = inW * 4
+
+    if forceEngine != "ncnn" && !coremlBroken {
+      do {
+        let ml = try ensureCoreML(model: model)
+        if cancelRequested { throw JobError(code: "cancelled", message: "cancelled") }
+        let rc = ml.processRGBA(input, width: Int32(inW), height: Int32(inH), inStride: Int32(inStride),
+                                output: outBuf.assumingMemoryBound(to: UInt8.self), outStride: Int32(outStride),
+                                scale: Int32(scale), overlap: Int32(Self.overlap)) { [weak self] done, t in
+          guard let self = self else { return }
+          if self.cancelRequested { self.coreml?.cancel() }
+          self.emit(jobId, offset + Int(done), max(grandTotal, offset + Int(t)), "infer")
+        }
+        if rc == PhotoLiftErrCancelled || cancelRequested {
+          throw JobError(code: "cancelled", message: "cancelled")
+        }
+        if rc == PhotoLiftErrOk {
+          ok = true
+          return (outBuf, "coreml")
+        }
+        NSLog("PhotoLift: Core ML run failed (%@), using ncnn", PhotoLiftEngine.describeError(rc))
+        coremlBroken = true
+      } catch let e as JobError where e.code == "cancelled" {
+        throw e
+      } catch {
+        NSLog("PhotoLift: Core ML unavailable (%@), using ncnn", "\(error)")
+        coremlBroken = true
+      }
+      if forceEngine == "coreml" {
+        throw JobError(code: "engine_load_failed", message: "Core ML engine unavailable")
+      }
+    }
+
+    // ncnn ships only the general model; the illustration model is Core ML only.
+    let ncnnModel = model.hasPrefix("general-") ? model : "general-x4v3-dn0"
+    let engine = try ensureEngine(model: ncnnModel)
+    let tile = Self.tileCpu
+    // The engine clears its own cancel flag when a run begins, so a Cancel
+    // tapped before this point would otherwise be wiped; check once more here.
+    if cancelRequested { throw JobError(code: "cancelled", message: "cancelled") }
+    let rc = engine.processRGBA(input, width: Int32(inW), height: Int32(inH), inStride: Int32(inStride),
+                                output: outBuf.assumingMemoryBound(to: UInt8.self), outStride: Int32(outStride),
+                                scale: Int32(scale), tile: Int32(tile), overlap: Int32(Self.overlap)) { [weak self] done, t in
+      guard let self = self else { return }
+      if self.cancelRequested { self.engine?.cancel() }
+      self.emit(jobId, offset + Int(done), max(grandTotal, offset + Int(t)), "infer")
+    }
+    if rc == PhotoLiftErrCancelled || cancelRequested {
+      throw JobError(code: "cancelled", message: "cancelled")
+    }
+    if rc != PhotoLiftErrOk {
+      throw JobError(code: "inference_failed", message: PhotoLiftEngine.describeError(rc))
+    }
+    ok = true
+    return (outBuf, "ncnn-cpu")
+  }
+
+  /// Tiles a pass over w x h will take on the engine that is going to run it.
+  private func passTiles(w: Int, h: Int, model: String, forceEngine: String?) -> Int {
+    if forceEngine != "ncnn" && !coremlBroken, let ml = try? ensureCoreML(model: model) {
+      return max(1, Int(ml.tileCount(forWidth: Int32(w), height: Int32(h), overlap: Int32(Self.overlap))))
+    }
+    let ncnnModel = model.hasPrefix("general-") ? model : "general-x4v3-dn0"
+    if let e = try? ensureEngine(model: ncnnModel) {
+      return max(1, Int(e.tileCount(forWidth: Int32(w), height: Int32(h), tile: Int32(Self.tileCpu))))
+    }
+    return 1
+  }
+
+  struct JobOptions {
+    var colorize = false
+    var faces = false
+    var faceStrength: Float = 0.6
+    /// Normalised [x, y, w, h] (top-left origin) of the faces the user kept;
+    /// nil = every face found.
+    var faceBoxes: [[Double]]?
+    /// photo | art | document
+    var mode = "photo"
+    /// jpeg | png | heic
+    var format = "jpeg"
+    var keepMetadata = true
+  }
+
   private func runJob(jobId: String, inputPath: String, outputPath: String, scale: Int,
                       model: String, tag: Bool, tagText: String,
                       maxOutPixels: Int64, maxOutLongEdge: Int,
-                      forceEngine: String?) throws -> [String: Any] {
+                      forceEngine: String?, options opt: JobOptions = JobOptions()) throws -> [String: Any] {
     let t0 = Date()
     emit(jobId, 0, 1, "decode")
 
@@ -280,7 +433,8 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     guard let inBuf = calloc(inH, inStride) else {
       throw JobError(code: "too_large", message: "input allocation failed")
     }
-    defer { free(inBuf) }
+    var inOwned: UnsafeMutableRawPointer? = inBuf
+    defer { if let p = inOwned { free(p) } }
     let space = CGColorSpaceCreateDeviceRGB()
     let rgbx = CGImageAlphaInfo.noneSkipLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue
     guard let inCtx = CGContext(data: inBuf, width: inW, height: inH, bitsPerComponent: 8,
@@ -289,84 +443,73 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     }
     inCtx.interpolationQuality = .high
     inCtx.draw(cg, in: CGRect(x: 0, y: 0, width: inW, height: inH))
+    let inPx = inBuf.assumingMemoryBound(to: UInt8.self)
 
-    let outW = inW * scale
-    let outH = inH * scale
-    let outStride = outW * 4
-    guard let outBuf = calloc(outH, outStride) else {
-      throw JobError(code: "too_large", message: "not enough memory for \(outW)x\(outH)")
-    }
-    defer { free(outBuf) }
-
-    // Core ML first (Neural Engine / GPU): same network, many times faster
-    // than the ncnn CPU path. Any load or inference failure falls back to
-    // ncnn for this job and the rest of the session.
-    var engineName = "ncnn-cpu"
-    var ran = false
-    if forceEngine != "ncnn" && !coremlBroken {
+    // 1. Colour comes first, on the small image: the upscaler then sharpens
+    //    the colourised photo instead of the chroma being stretched later.
+    if opt.colorize {
+      emit(jobId, 0, 1, "colorize")
       do {
-        let ml = try ensureCoreML(model: model)
-        let total = max(1, Int(ml.tileCount(forWidth: Int32(inW), height: Int32(inH), overlap: Int32(Self.overlap))))
-        emit(jobId, 0, total, "infer")
-        if cancelRequested { throw JobError(code: "cancelled", message: "cancelled") }
-        let rc = ml.processRGBA(inBuf.assumingMemoryBound(to: UInt8.self), width: Int32(inW), height: Int32(inH),
-                                inStride: Int32(inStride),
-                                output: outBuf.assumingMemoryBound(to: UInt8.self), outStride: Int32(outStride),
-                                scale: Int32(scale), overlap: Int32(Self.overlap)) { [weak self] done, t in
-          guard let self = self else { return }
-          if self.cancelRequested { self.coreml?.cancel() }
-          self.emit(jobId, Int(done), Int(t), "infer")
-        }
-        if rc == PhotoLiftErrCancelled || cancelRequested {
-          throw JobError(code: "cancelled", message: "cancelled")
-        }
-        if rc == PhotoLiftErrOk {
-          ran = true
-          engineName = "coreml"
-        } else {
-          NSLog("PhotoLift: Core ML run failed (%@), using ncnn", PhotoLiftEngine.describeError(rc))
-          coremlBroken = true
-        }
-      } catch let e as JobError where e.code == "cancelled" {
-        throw e
+        try Colorizer().run(RGBXImage(data: inPx, width: inW, height: inH, stride: inStride))
+      } catch PackError.notInstalled(_) {
+        throw JobError(code: "pack_missing", message: "color")
       } catch {
-        NSLog("PhotoLift: Core ML unavailable (%@), using ncnn", "\(error)")
-        coremlBroken = true
+        throw JobError(code: "inference_failed", message: "colorize: \(error)")
       }
-      if forceEngine == "coreml" && !ran {
-        throw JobError(code: "engine_load_failed", message: "Core ML engine unavailable")
-      }
-    }
-
-    if !ran {
-      let engine = try ensureEngine(model: model)
-      let tile = Self.tileCpu
-      let total = max(1, Int(engine.tileCount(forWidth: Int32(inW), height: Int32(inH), tile: Int32(tile))))
-      emit(jobId, 0, total, "infer")
-
-      // The engine clears its own cancel flag when a run begins, so a Cancel
-      // tapped during decode / model load / allocation would otherwise be wiped
-      // and the whole multi-minute inference would run with the button already
-      // showing "Stopping…". Check once more here, and keep checking per tile.
       if cancelRequested { throw JobError(code: "cancelled", message: "cancelled") }
-
-      let rc = engine.processRGBA(inBuf.assumingMemoryBound(to: UInt8.self), width: Int32(inW), height: Int32(inH),
-                                  inStride: Int32(inStride),
-                                  output: outBuf.assumingMemoryBound(to: UInt8.self), outStride: Int32(outStride),
-                                  scale: Int32(scale), tile: Int32(tile), overlap: Int32(Self.overlap)) { [weak self] done, t in
-        guard let self = self else { return }
-        if self.cancelRequested { self.engine?.cancel() }
-        self.emit(jobId, Int(done), Int(t), "infer")
-      }
-      if rc == PhotoLiftErrCancelled || cancelRequested {
-        throw JobError(code: "cancelled", message: "cancelled")
-      }
-      if rc != PhotoLiftErrOk {
-        throw JobError(code: "inference_failed", message: PhotoLiftEngine.describeError(rc))
-      }
     }
 
-    guard let outCtx = CGContext(data: outBuf, width: outW, height: outH, bitsPerComponent: 8,
+    // 2. Upscale: one pass for 2x/4x, x4 then x2 for 8x. The second pass uses
+    //    the no-denoise weights — the first pass already removed the noise.
+    let passes: [(Int, String)] = scale == 8 ? [(4, model), (2, model.hasPrefix("general-") ? "general-x4v3-dn0" : model)]
+                                             : [(scale, model)]
+    var curW = inW, curH = inH
+    var tileTotals: [Int] = []
+    do {
+      var w = inW, h = inH
+      for (s, m) in passes {
+        tileTotals.append(passTiles(w: w, h: h, model: m, forceEngine: forceEngine))
+        w *= s; h *= s
+      }
+    }
+    let grand = tileTotals.reduce(0, +)
+    emit(jobId, 0, grand, "infer")
+    var engineName = "ncnn-cpu"
+    var cur = inPx
+    var offset = 0
+    for (i, (s, m)) in passes.enumerated() {
+      let (buf, name) = try upscalePass(jobId: jobId, input: cur, w: curW, h: curH, scale: s, model: m,
+                                        forceEngine: forceEngine, offset: offset, grandTotal: grand)
+      if let p = inOwned { free(p) }
+      inOwned = buf
+      cur = buf.assumingMemoryBound(to: UInt8.self)
+      curW *= s; curH *= s
+      offset += tileTotals[i]
+      engineName = i == 0 ? name : (engineName == "coreml" && name == "coreml" ? "coreml" : "ncnn-cpu")
+    }
+    let outW = curW, outH = curH, outStride = outW * 4
+    let out = RGBXImage(data: cur, width: outW, height: outH, stride: outStride)
+
+    // 3. Faces on the upscaled image, where they are big enough to restore.
+    var facesRestored = 0
+    if opt.faces {
+      emit(jobId, 0, 1, "faces")
+      do {
+        let fr = try FaceRestorer()
+        facesRestored = try fr.run(out, strength: opt.faceStrength, keep: opt.faceBoxes,
+                                   isCancelled: { [weak self] in self?.cancelRequested ?? true })
+      } catch PackError.notInstalled(_) {
+        throw JobError(code: "pack_missing", message: "faces")
+      } catch {
+        throw JobError(code: "inference_failed", message: "faces: \(error)")
+      }
+      if cancelRequested { throw JobError(code: "cancelled", message: "cancelled") }
+    }
+
+    // 4. Documents: flatten uneven lighting to white paper and firm up ink.
+    if opt.mode == "document" { DocumentCleaner.run(out) }
+
+    guard let outCtx = CGContext(data: cur, width: outW, height: outH, bitsPerComponent: 8,
                                  bytesPerRow: outStride, space: space, bitmapInfo: rgbx) else {
       throw JobError(code: "write_failed", message: "output context failed")
     }
@@ -376,26 +519,8 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     guard let outImage = outCtx.makeImage() else {
       throw JobError(code: "write_failed", message: "makeImage failed")
     }
-    let outURL = URL(fileURLWithPath: outputPath)
-    let tmpURL = URL(fileURLWithPath: outputPath + ".tmp")
-    try? FileManager.default.createDirectory(at: outURL.deletingLastPathComponent(),
-                                             withIntermediateDirectories: true)
-    guard let dest = CGImageDestinationCreateWithURL(tmpURL as CFURL, UTType.jpeg.identifier as CFString, 1, nil) else {
-      throw JobError(code: "write_failed", message: "destination failed")
-    }
-    CGImageDestinationAddImage(dest, outImage, [kCGImageDestinationLossyCompressionQuality: Self.jpegQuality] as CFDictionary)
-    guard CGImageDestinationFinalize(dest) else {
-      try? FileManager.default.removeItem(at: tmpURL)
-      throw JobError(code: "write_failed", message: "JPEG encode failed")
-    }
-    do {
-      if FileManager.default.fileExists(atPath: outputPath) {
-        try FileManager.default.removeItem(at: outURL)
-      }
-      try FileManager.default.moveItem(at: tmpURL, to: outURL)
-    } catch {
-      throw JobError(code: "write_failed", message: "\(error)")
-    }
+    try writeImage(outImage, to: outputPath, format: opt.format,
+                   sourceProps: opt.keepMetadata ? props : nil)
 
     return [
       "outputPath": outputPath,
@@ -406,7 +531,60 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
       "downscaled": downscaled,
       "engine": engineName,
       "elapsedMs": Int(Date().timeIntervalSince(t0) * 1000),
+      "faces": facesRestored,
     ]
+  }
+
+  /// Encodes atomically (tmp + rename). Keeps the photo's own capture date,
+  /// camera and location (EXIF / GPS / TIFF) unless asked not to, resets the
+  /// orientation (pixels are already upright) and tags 300 dpi so print
+  /// dialogs size the result sensibly.
+  private func writeImage(_ image: CGImage, to outputPath: String, format: String,
+                          sourceProps: [CFString: Any]?) throws {
+    let type: UTType = format == "png" ? .png : (format == "heic" ? .heic : .jpeg)
+    var meta: [CFString: Any] = [
+      kCGImagePropertyOrientation: 1,
+      kCGImagePropertyDPIWidth: 300,
+      kCGImagePropertyDPIHeight: 300,
+    ]
+    if let src = sourceProps {
+      for key in [kCGImagePropertyExifDictionary, kCGImagePropertyGPSDictionary, kCGImagePropertyIPTCDictionary] {
+        if var d = src[key] as? [CFString: Any] {
+          if key == kCGImagePropertyExifDictionary {
+            d[kCGImagePropertyExifPixelXDimension] = image.width
+            d[kCGImagePropertyExifPixelYDimension] = image.height
+          }
+          meta[key] = d
+        }
+      }
+      if var tiff = src[kCGImagePropertyTIFFDictionary] as? [CFString: Any] {
+        tiff[kCGImagePropertyTIFFOrientation] = 1
+        tiff[kCGImagePropertyTIFFXResolution] = 300
+        tiff[kCGImagePropertyTIFFYResolution] = 300
+        meta[kCGImagePropertyTIFFDictionary] = tiff
+      }
+    }
+    if type != .png { meta[kCGImageDestinationLossyCompressionQuality] = Self.jpegQuality }
+    let outURL = URL(fileURLWithPath: outputPath)
+    let tmpURL = URL(fileURLWithPath: outputPath + ".tmp")
+    try? FileManager.default.createDirectory(at: outURL.deletingLastPathComponent(),
+                                             withIntermediateDirectories: true)
+    guard let dest = CGImageDestinationCreateWithURL(tmpURL as CFURL, type.identifier as CFString, 1, nil) else {
+      throw JobError(code: "write_failed", message: "destination failed")
+    }
+    CGImageDestinationAddImage(dest, image, meta as CFDictionary)
+    guard CGImageDestinationFinalize(dest) else {
+      try? FileManager.default.removeItem(at: tmpURL)
+      throw JobError(code: "write_failed", message: "\(format) encode failed")
+    }
+    do {
+      if FileManager.default.fileExists(atPath: outputPath) {
+        try FileManager.default.removeItem(at: outURL)
+      }
+      try FileManager.default.moveItem(at: tmpURL, to: outURL)
+    } catch {
+      throw JobError(code: "write_failed", message: "\(error)")
+    }
   }
 
   /// Free-tier corner tag: a small translucent pill with the app name.

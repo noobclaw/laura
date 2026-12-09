@@ -1,0 +1,424 @@
+import CoreML
+import Foundation
+import Vision
+
+/// The two downloadable packs (see lib/tool/packs.dart): GFPGAN v1.4 face
+/// restoration and DDColor tiny colorization, as Core ML models the app
+/// compiles once after download. Everything runs on this device.
+enum PackModels {
+  /// Unzipped packs live here (written by the Dart pack manager).
+  static func packageURL(_ id: String) throws -> URL {
+    let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                              appropriateFor: nil, create: true)
+    return support.appendingPathComponent("packs/\(id).mlpackage", isDirectory: true)
+  }
+
+  /// Compiles the package on first use and caches the .mlmodelc next to it.
+  static func load(_ id: String) throws -> MLModel {
+    let fm = FileManager.default
+    let pkg = try packageURL(id)
+    guard fm.fileExists(atPath: pkg.appendingPathComponent("Manifest.json").path) else {
+      throw PackError.notInstalled(id)
+    }
+    let compiled = pkg.deletingLastPathComponent().appendingPathComponent("\(id).mlmodelc", isDirectory: true)
+    if !fm.fileExists(atPath: compiled.path) {
+      let tmp = try MLModel.compileModel(at: pkg)
+      try? fm.removeItem(at: compiled)
+      try fm.moveItem(at: tmp, to: compiled)
+    }
+    let config = MLModelConfiguration()
+    config.computeUnits = .all
+    return try MLModel(contentsOf: compiled, configuration: config)
+  }
+}
+
+enum PackError: Error {
+  case notInstalled(String)
+  case failed(String)
+}
+
+/// RGBX 8-bit image buffer (tightly packed rows of `stride` bytes).
+struct RGBXImage {
+  let data: UnsafeMutablePointer<UInt8>
+  let width: Int
+  let height: Int
+  let stride: Int
+}
+
+// MARK: - Colorization (DDColor)
+
+/// Colorizes a black-and-white photo in place: the model predicts Lab chroma
+/// at 512 x 512 from the luminance; the chroma is upsampled and recombined
+/// with the photo's own full-resolution luminance, so no detail is lost.
+final class Colorizer {
+  private let model: MLModel
+  private static let size = 512
+
+  init() throws { model = try PackModels.load("color-ddcolor-tiny") }
+
+  func run(_ img: RGBXImage) throws {
+    let n = Self.size
+    let w = img.width, h = img.height
+    // Full-resolution L, and a 512 x 512 gray-RGB rendering of it for the model.
+    var L = [Float](repeating: 0, count: w * h)
+    for y in 0..<h {
+      let row = img.data + y * img.stride
+      for x in 0..<w {
+        let p = row + x * 4
+        L[y * w + x] = Lab.lightness(p[0], p[1], p[2])
+      }
+    }
+    let input = try MLMultiArray(shape: [1, 3, NSNumber(value: n), NSNumber(value: n)], dataType: .float32)
+    let ip = input.dataPointer.assumingMemoryBound(to: Float.self)
+    for y in 0..<n {
+      let sy = min(h - 1, Int((Float(y) + 0.5) * Float(h) / Float(n)))
+      for x in 0..<n {
+        let sx = min(w - 1, Int((Float(x) + 0.5) * Float(w) / Float(n)))
+        let g = Lab.grayRGB(L[sy * w + sx])
+        ip[(0 * n + y) * n + x] = g
+        ip[(1 * n + y) * n + x] = g
+        ip[(2 * n + y) * n + x] = g
+      }
+    }
+    let out = try model.prediction(from: MLDictionaryFeatureProvider(dictionary: ["gray": input]))
+    guard let ab = out.featureValue(for: "ab")?.multiArrayValue, ab.dataType == .float32 else {
+      throw PackError.failed("colorize output")
+    }
+    let st = ab.strides.map { $0.intValue }
+    let ap = ab.dataPointer.assumingMemoryBound(to: Float.self)
+    func sample(_ c: Int, _ fx: Float, _ fy: Float) -> Float {
+      // Bilinear, half-pixel centres, clamped at the edges.
+      let x = max(0, min(Float(n - 1), fx)), y = max(0, min(Float(n - 1), fy))
+      let x0 = Int(x), y0 = Int(y), x1 = min(n - 1, x0 + 1), y1 = min(n - 1, y0 + 1)
+      let tx = x - Float(x0), ty = y - Float(y0)
+      let base = c * st[1]
+      let a = ap[base + y0 * st[2] + x0 * st[3]], b = ap[base + y0 * st[2] + x1 * st[3]]
+      let cc = ap[base + y1 * st[2] + x0 * st[3]], d = ap[base + y1 * st[2] + x1 * st[3]]
+      return (a * (1 - tx) + b * tx) * (1 - ty) + (cc * (1 - tx) + d * tx) * ty
+    }
+    let sxF = Float(n) / Float(w), syF = Float(n) / Float(h)
+    for y in 0..<h {
+      let fy = (Float(y) + 0.5) * syF - 0.5
+      let row = img.data + y * img.stride
+      for x in 0..<w {
+        let fx = (Float(x) + 0.5) * sxF - 0.5
+        let (r, g, b) = Lab.toRGB(L[y * w + x], sample(0, fx, fy), sample(1, fx, fy))
+        let p = row + x * 4
+        p[0] = r; p[1] = g; p[2] = b
+      }
+    }
+  }
+}
+
+/// sRGB (D65) <-> CIE Lab, the same conversion OpenCV uses for float images.
+enum Lab {
+  private static func lin(_ c: Float) -> Float { c <= 0.04045 ? c / 12.92 : powf((c + 0.055) / 1.055, 2.4) }
+  private static func gam(_ c: Float) -> Float { c <= 0.0031308 ? 12.92 * c : 1.055 * powf(c, 1 / 2.4) - 0.055 }
+  private static func f(_ t: Float) -> Float { t > 0.008856 ? cbrtf(t) : 7.787 * t + 16 / 116 }
+  private static func finv(_ t: Float) -> Float { t > 0.206893 ? t * t * t : (t - 16 / 116) / 7.787 }
+
+  static func lightness(_ r: UInt8, _ g: UInt8, _ b: UInt8) -> Float {
+    let R = lin(Float(r) / 255), G = lin(Float(g) / 255), B = lin(Float(b) / 255)
+    let Y = 0.212671 * R + 0.715160 * G + 0.072169 * B
+    return Y > 0.008856 ? 116 * cbrtf(Y) - 16 : 903.3 * Y
+  }
+
+  /// The gray (a = b = 0) sRGB value of lightness L, in 0...1.
+  static func grayRGB(_ L: Float) -> Float {
+    let fy = (L + 16) / 116
+    return max(0, min(1, gam(finv(fy))))
+  }
+
+  static func toRGB(_ L: Float, _ a: Float, _ b: Float) -> (UInt8, UInt8, UInt8) {
+    let fy = (L + 16) / 116, fx = fy + a / 500, fz = fy - b / 200
+    let X = 0.950456 * finv(fx), Y = finv(fy), Z = 1.088754 * finv(fz)
+    let R = 3.240479 * X - 1.537150 * Y - 0.498535 * Z
+    let G = -0.969256 * X + 1.875992 * Y + 0.041556 * Z
+    let B = 0.055648 * X - 0.204043 * Y + 1.057311 * Z
+    func q(_ v: Float) -> UInt8 { UInt8(max(0, min(255, (gam(max(0, min(1, v))) * 255).rounded()))) }
+    return (q(R), q(G), q(B))
+  }
+}
+
+// MARK: - Face restoration (GFPGAN)
+
+/// Finds faces with Vision, aligns each to GFPGAN's 512 x 512 FFHQ template
+/// with a similarity transform, restores it and blends it back through a
+/// feathered mask. `strength` (0...1) scales the blend: the default keeps
+/// the person's own features and only removes blur and noise.
+final class FaceRestorer {
+  private let model: MLModel
+  private static let size = 512
+  /// facexlib's five-point FFHQ template for 512 px faces (eyes, nose, mouth corners).
+  private static let template: [(Float, Float)] = [
+    (192.98138, 239.94708), (318.90277, 240.1936), (256.63416, 314.01935),
+    (201.26117, 371.41043), (313.08905, 371.15118),
+  ]
+
+  init() throws { model = try PackModels.load("faces-gfpgan-v14") }
+
+  /// Returns how many faces were restored. `keep` (normalised [x, y, w, h],
+  /// top-left origin) limits the work to the faces the user left switched
+  /// on; a face is kept when the midpoint of its eyes falls in one of them.
+  @discardableResult
+  func run(_ img: RGBXImage, strength: Float, keep: [[Double]]? = nil, maxFaces: Int = 12,
+           isCancelled: () -> Bool) throws -> Int {
+    var landmarks = try Self.detect(img)
+    if let keep = keep {
+      let W = Double(img.width), H = Double(img.height)
+      landmarks = landmarks.filter { pts in
+        let cx = Double(pts[0].0 + pts[1].0) / 2 / W, cy = Double(pts[0].1 + pts[1].1) / 2 / H
+        return keep.contains { b in b.count == 4 && cx >= b[0] && cx <= b[0] + b[2] && cy >= b[1] && cy <= b[1] + b[3] }
+      }
+    }
+    var done = 0
+    for pts in landmarks.prefix(maxFaces) {
+      if isCancelled() { break }
+      guard let (a, inv) = Self.similarity(from: pts, to: Self.template) else { continue }
+      try restoreOne(img, forward: a, inverse: inv, strength: strength)
+      done += 1
+    }
+    return done
+  }
+
+  /// Face boxes for the picker UI: normalised [x, y, w, h], top-left origin,
+  /// biggest first. Needs no pack (Vision only).
+  static func boxes(in cg: CGImage) throws -> [[Double]] {
+    let req = VNDetectFaceRectanglesRequest()
+    try VNImageRequestHandler(cgImage: cg, options: [:]).perform([req])
+    return (req.results ?? [])
+      .map { r -> [Double] in
+        let b = r.boundingBox
+        // Pad so the box covers hair and chin like the restored region does.
+        let pad = 0.25
+        let x = Double(b.minX) - Double(b.width) * pad, w = Double(b.width) * (1 + 2 * pad)
+        let y = 1 - Double(b.maxY) - Double(b.height) * pad, h = Double(b.height) * (1 + 2 * pad)
+        return [max(0, x), max(0, y), min(1 - max(0, x), w), min(1 - max(0, y), h)]
+      }
+      .sorted { $0[2] * $0[3] > $1[2] * $1[3] }
+  }
+
+  /// Five landmarks per face in image pixels (origin top-left).
+  private static func detect(_ img: RGBXImage) throws -> [[(Float, Float)]] {
+    guard let cg = makeCGImage(img) else { return [] }
+    let req = VNDetectFaceLandmarksRequest()
+    try VNImageRequestHandler(cgImage: cg, options: [:]).perform([req])
+    let W = Float(img.width), H = Float(img.height)
+    var out: [[(Float, Float)]] = []
+    for face in (req.results ?? []) {
+      guard let lm = face.landmarks else { continue }
+      let box = face.boundingBox
+      // Landmark points are normalised to the face box, origin bottom-left.
+      func pt(_ p: CGPoint) -> (Float, Float) {
+        let x = (Float(box.origin.x) + Float(p.x) * Float(box.width)) * W
+        let y = (1 - (Float(box.origin.y) + Float(p.y) * Float(box.height))) * H
+        return (x, y)
+      }
+      func centre(_ r: VNFaceLandmarkRegion2D?) -> (Float, Float)? {
+        guard let r = r, r.pointCount > 0 else { return nil }
+        let ps = r.normalizedPoints.map(pt)
+        return (ps.map { $0.0 }.reduce(0, +) / Float(ps.count), ps.map { $0.1 }.reduce(0, +) / Float(ps.count))
+      }
+      guard let le = centre(lm.leftPupil) ?? centre(lm.leftEye),
+            let re = centre(lm.rightPupil) ?? centre(lm.rightEye),
+            let lips = lm.outerLips, lips.pointCount >= 4,
+            let nose = lm.noseCrest ?? lm.nose, nose.pointCount > 0 else { continue }
+      let lp = lips.normalizedPoints.map(pt)
+      let ml = lp.min { $0.0 < $1.0 }!, mr = lp.max { $0.0 < $1.0 }!
+      let nt = nose.normalizedPoints.map(pt).max { $0.1 < $1.1 }!  // lowest crest point = tip
+      // Vision's "left" is the person's left = image right; the template
+      // lists the image-left eye first.
+      let (eyeL, eyeR) = le.0 < re.0 ? (le, re) : (re, le)
+      out.append([eyeL, eyeR, nt, ml, mr])
+    }
+    return out
+  }
+
+  static func makeCGImage(_ img: RGBXImage) -> CGImage? {
+    let space = CGColorSpaceCreateDeviceRGB()
+    let info = CGImageAlphaInfo.noneSkipLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue
+    guard let ctx = CGContext(data: img.data, width: img.width, height: img.height, bitsPerComponent: 8,
+                              bytesPerRow: img.stride, space: space, bitmapInfo: info) else { return nil }
+    return ctx.makeImage()
+  }
+
+  /// Least-squares similarity (rotation, uniform scale, translation) mapping
+  /// `src` onto `dst`. Returns forward [a, b, tx, c, d, ty] (x' = a x + b y + tx,
+  /// y' = c x + d y + ty) and its inverse.
+  static func similarity(from src: [(Float, Float)], to dst: [(Float, Float)]) -> ([Float], [Float])? {
+    let n = Float(src.count)
+    let sx = src.map { $0.0 }.reduce(0, +) / n, sy = src.map { $0.1 }.reduce(0, +) / n
+    let dx = dst.map { $0.0 }.reduce(0, +) / n, dy = dst.map { $0.1 }.reduce(0, +) / n
+    var num1: Float = 0, num2: Float = 0, den: Float = 0
+    for (p, q) in zip(src, dst) {
+      let ax = p.0 - sx, ay = p.1 - sy, bx = q.0 - dx, by = q.1 - dy
+      num1 += ax * bx + ay * by
+      num2 += ax * by - ay * bx
+      den += ax * ax + ay * ay
+    }
+    guard den > 1e-6 else { return nil }
+    let a = num1 / den, b = num2 / den  // scale*cos, scale*sin
+    let tx = dx - (a * sx - b * sy), ty = dy - (b * sx + a * sy)
+    let fwd: [Float] = [a, -b, tx, b, a, ty]
+    let det = a * a + b * b
+    guard det > 1e-12 else { return nil }
+    // Inverse of [[a,-b],[b,a]] is [[a,b],[-b,a]] / det.
+    let ia = a / det, ib = b / det
+    let inv: [Float] = [ia, ib, -(ia * tx + ib * ty), -ib, ia, -(-ib * tx + ia * ty)]
+    return (fwd, inv)
+  }
+
+  private func restoreOne(_ img: RGBXImage, forward a: [Float], inverse inv: [Float], strength: Float) throws {
+    let n = Self.size, W = img.width, H = img.height
+    // Warp the face into the template frame (bilinear, edge-clamped).
+    let input = try MLMultiArray(shape: [1, 3, NSNumber(value: n), NSNumber(value: n)], dataType: .float32)
+    let ip = input.dataPointer.assumingMemoryBound(to: Float.self)
+    for y in 0..<n {
+      for x in 0..<n {
+        let fx = Float(x) + 0.5, fy = Float(y) + 0.5
+        let sx = inv[0] * fx + inv[1] * fy + inv[2] - 0.5
+        let sy = inv[3] * fx + inv[4] * fy + inv[5] - 0.5
+        let (r, g, b) = bilinear(img, sx, sy)
+        ip[(0 * n + y) * n + x] = r / 127.5 - 1
+        ip[(1 * n + y) * n + x] = g / 127.5 - 1
+        ip[(2 * n + y) * n + x] = b / 127.5 - 1
+      }
+    }
+    let out = try model.prediction(from: MLDictionaryFeatureProvider(dictionary: ["face": input]))
+    guard let res = out.featureValue(for: "restored")?.multiArrayValue, res.dataType == .float32 else {
+      throw PackError.failed("face output")
+    }
+    let st = res.strides.map { $0.intValue }
+    let rp = res.dataPointer.assumingMemoryBound(to: Float.self)
+    func rs(_ c: Int, _ x: Float, _ y: Float) -> Float {
+      let xc = max(0, min(Float(n - 1), x)), yc = max(0, min(Float(n - 1), y))
+      let x0 = Int(xc), y0 = Int(yc), x1 = min(n - 1, x0 + 1), y1 = min(n - 1, y0 + 1)
+      let tx = xc - Float(x0), ty = yc - Float(y0)
+      let base = c * st[1]
+      let v00 = rp[base + y0 * st[2] + x0 * st[3]], v01 = rp[base + y0 * st[2] + x1 * st[3]]
+      let v10 = rp[base + y1 * st[2] + x0 * st[3]], v11 = rp[base + y1 * st[2] + x1 * st[3]]
+      return ((v00 * (1 - tx) + v01 * tx) * (1 - ty) + (v10 * (1 - tx) + v11 * tx) * ty + 1) * 127.5
+    }
+    // Paste back over the face's footprint in the image.
+    var minX = Float.greatestFiniteMagnitude, minY = minX, maxX = -minX, maxY = -minX
+    for (cx, cy) in [(0, 0), (n, 0), (0, n), (n, n)] {
+      let px = inv[0] * Float(cx) + inv[1] * Float(cy) + inv[2]
+      let py = inv[3] * Float(cx) + inv[4] * Float(cy) + inv[5]
+      minX = min(minX, px); maxX = max(maxX, px); minY = min(minY, py); maxY = max(maxY, py)
+    }
+    let x0 = max(0, Int(minX.rounded(.down))), x1 = min(W - 1, Int(maxX.rounded(.up)))
+    let y0 = max(0, Int(minY.rounded(.down))), y1 = min(H - 1, Int(maxY.rounded(.up)))
+    guard x0 < x1, y0 < y1 else { return }
+    let feather = Float(n) * 0.08
+    let s = max(0, min(1, strength))
+    for y in y0...y1 {
+      let row = img.data + y * img.stride
+      for x in x0...x1 {
+        let fx = Float(x) + 0.5, fy = Float(y) + 0.5
+        let u = a[0] * fx + a[1] * fy + a[2], v = a[3] * fx + a[4] * fy + a[5]
+        if u < 0 || v < 0 || u >= Float(n) || v >= Float(n) { continue }
+        let edge = min(min(u, Float(n) - u), min(v, Float(n) - v))
+        let t = max(0, min(1, edge / feather))
+        let m = t * t * (3 - 2 * t) * s
+        if m <= 0 { continue }
+        let p = row + x * 4
+        let uu = u - 0.5, vv = v - 0.5
+        for c in 0..<3 {
+          let blended = Float(p[c]) * (1 - m) + rs(c, uu, vv) * m
+          p[c] = UInt8(max(0, min(255, blended.rounded())))
+        }
+      }
+    }
+  }
+
+  private func bilinear(_ img: RGBXImage, _ x: Float, _ y: Float) -> (Float, Float, Float) {
+    let xc = max(0, min(Float(img.width - 1), x)), yc = max(0, min(Float(img.height - 1), y))
+    let x0 = Int(xc), y0 = Int(yc)
+    let x1 = min(img.width - 1, x0 + 1), y1 = min(img.height - 1, y0 + 1)
+    let tx = xc - Float(x0), ty = yc - Float(y0)
+    func px(_ xx: Int, _ yy: Int, _ c: Int) -> Float { Float(img.data[yy * img.stride + xx * 4 + c]) }
+    func ch(_ c: Int) -> Float {
+      (px(x0, y0, c) * (1 - tx) + px(x1, y0, c) * tx) * (1 - ty) + (px(x0, y1, c) * (1 - tx) + px(x1, y1, c) * tx) * ty
+    }
+    return (ch(0), ch(1), ch(2))
+  }
+}
+
+// MARK: - Documents
+
+/// Scanned or photographed pages: divides out the uneven lighting (a coarse
+/// estimate of the paper's brightness, the brightest values in each region)
+/// so the paper reads white, then steepens the curve so faded ink reads dark.
+/// Colour is kept: stamps and highlighter stay their colour.
+enum DocumentCleaner {
+  static func run(_ img: RGBXImage) {
+    let w = img.width, h = img.height
+    let cell = max(8, max(w, h) / 48)
+    let gw = (w + cell - 1) / cell, gh = (h + cell - 1) / cell
+    var grid = [Float](repeating: 255, count: gw * gh)
+    for gy in 0..<gh {
+      for gx in 0..<gw {
+        var hist = [Int](repeating: 0, count: 256)
+        var n = 0
+        let y0 = gy * cell, x0 = gx * cell
+        var y = y0
+        while y < min(h, y0 + cell) {
+          let row = img.data + y * img.stride
+          var x = x0
+          while x < min(w, x0 + cell) {
+            let p = row + x * 4
+            hist[Int(max(p[0], max(p[1], p[2])))] += 1
+            n += 1
+            x += 2
+          }
+          y += 2
+        }
+        // 90th percentile of brightness = the paper under any ink.
+        var acc = 0, v = 255
+        let target = n * 9 / 10
+        for i in 0..<256 { acc += hist[i]; if acc >= target { v = i; break } }
+        grid[gy * gw + gx] = Float(max(v, 40))
+      }
+    }
+    // Spread the paper estimate over cells that were mostly ink.
+    for _ in 0..<2 {
+      var next = grid
+      for gy in 0..<gh {
+        for gx in 0..<gw {
+          var m = grid[gy * gw + gx]
+          for dy in -1...1 { for dx in -1...1 {
+            let yy = gy + dy, xx = gx + dx
+            if yy >= 0 && yy < gh && xx >= 0 && xx < gw { m = max(m, grid[yy * gw + xx]) }
+          } }
+          next[gy * gw + gx] = m
+        }
+      }
+      grid = next
+    }
+    func paper(_ x: Int, _ y: Int) -> Float {
+      let fx = max(0, min(Float(gw - 1), (Float(x) + 0.5) / Float(cell) - 0.5))
+      let fy = max(0, min(Float(gh - 1), (Float(y) + 0.5) / Float(cell) - 0.5))
+      let x0 = Int(fx), y0 = Int(fy), x1 = min(gw - 1, x0 + 1), y1 = min(gh - 1, y0 + 1)
+      let tx = fx - Float(x0), ty = fy - Float(y0)
+      return (grid[y0 * gw + x0] * (1 - tx) + grid[y0 * gw + x1] * tx) * (1 - ty)
+        + (grid[y1 * gw + x0] * (1 - tx) + grid[y1 * gw + x1] * tx) * ty
+    }
+    var lut = [UInt8](repeating: 0, count: 256)
+    for i in 0..<256 {
+      // Gentle S-curve on the normalised value: ink darker, paper white.
+      let t = Float(i) / 255
+      let c = t < 0.85 ? powf(t / 0.85, 1.6) * 0.85 : 0.85 + (t - 0.85) * 1.0
+      lut[i] = UInt8(max(0, min(255, (c * 255).rounded())))
+    }
+    for y in 0..<h {
+      let row = img.data + y * img.stride
+      for x in 0..<w {
+        let k = 255 / paper(x, y)
+        let p = row + x * 4
+        for c in 0..<3 {
+          p[c] = lut[Int(max(0, min(255, Float(p[c]) * k)))]
+        }
+      }
+    }
+  }
+}

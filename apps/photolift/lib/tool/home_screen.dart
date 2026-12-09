@@ -6,11 +6,13 @@ import 'package:flutter/material.dart';
 
 import '../core/branding.dart';
 import '../core/l10n.dart';
+import 'batch_screen.dart';
 import 'compare_slider.dart';
 import 'job_runner.dart';
 import 'lift_screen.dart';
 import 'media.dart';
 import 'models.dart';
+import 'packs.dart';
 import 'pro.dart';
 import 'result_screen.dart';
 import 'store.dart';
@@ -45,6 +47,8 @@ class _HomeScreenState extends State<HomeScreen> {
     // A photo sent from Shortcuts or the share sheet opens straight on the
     // restore setup, exactly as if it had been picked here.
     _incomingSub = MediaBridge.incoming.listen(_openIncoming);
+    // Learn early whether model packs / batch exist on this platform.
+    unawaited(PackManager.instance.init());
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final p = await MediaBridge.takeIncoming();
       if (p != null) _openIncoming(p);
@@ -63,6 +67,32 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => LiftScreen(photo: photo, store: store, runner: widget.runner),
     ));
+  }
+
+  /// Batch restore (iOS, Pro): many photos, one set of settings.
+  Future<void> _pickBatch() async {
+    if (!store.pro) {
+      showProSheet(context,
+          store: store,
+          reason: tr(zh: '批量修复是 Pro 功能:一次选最多 50 张,同样的设置依次处理。', en: 'Batch restore is a Pro feature: pick up to 50 photos and restore them in one go.', zht: '批次修復是 Pro 功能：一次選最多 50 張，同樣的設定依序處理。', ja: '一括復元は Pro の機能です。最大 50 枚をまとめて復元できます。', es: 'Restaurar por lotes es una función Pro: elige hasta 50 fotos y restáuralas de una vez.', pt: 'Restaurar em lote é um recurso Pro: escolha até 50 fotos e restaure de uma vez.', de: 'Stapel-Restaurierung ist eine Pro-Funktion: bis zu 50 Fotos auf einmal.', fr: 'La restauration par lot est une fonction Pro : jusqu’à 50 photos d’un coup.'));
+      return;
+    }
+    if (_picking) return;
+    setState(() => _picking = true);
+    try {
+      final photos = await MediaBridge.pickMany(limit: 50);
+      if (photos.isEmpty || !mounted) return;
+      await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => photos.length == 1
+            ? LiftScreen(photo: photos.first, store: store, runner: widget.runner)
+            : BatchScreen(photos: photos, store: store, runner: widget.runner),
+      ));
+    } catch (e) {
+      if (!mounted) return;
+      dsToast(context, describeUpscaleError(e), long: true);
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
   }
 
   Future<void> _pick() async {
@@ -219,6 +249,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icons.photo_outlined,
                   onPressed: _picking ? null : _pick,
                 ),
+              ),
+              ListenableBuilder(
+                listenable: PackManager.instance,
+                builder: (context, _) => !PackManager.instance.supported
+                    ? const SizedBox.shrink()
+                    : DsLink(
+                        label: store.pro
+                            ? tr(zh: '批量修复', en: 'Batch restore', zht: '批次修復', ja: '一括復元', es: 'Restaurar por lotes', pt: 'Restaurar em lote', de: 'Stapel-Restaurierung', fr: 'Restauration par lot')
+                            : tr(zh: '批量修复 · Pro', en: 'Batch restore · Pro', zht: '批次修復 · Pro', ja: '一括復元 · Pro', es: 'Restaurar por lotes · Pro', pt: 'Restaurar em lote · Pro', de: 'Stapel-Restaurierung · Pro', fr: 'Restauration par lot · Pro'),
+                        icon: Icons.burst_mode_outlined,
+                        onPressed: _picking ? null : _pickBatch,
+                      ),
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
