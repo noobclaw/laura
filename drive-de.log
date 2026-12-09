@@ -1,0 +1,247 @@
+Resolving dependencies...
+Downloading packages...
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  home_widget 0.7.0+1 (0.10.0 available)
+  hooks 2.0.2 (2.2.0 available)
+  in_app_purchase 3.3.0 (3.3.1 available)
+  in_app_purchase_android 0.5.2 (0.5.5 available)
+  in_app_purchase_storekit 0.4.11+1 (0.4.17 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.0 (1.2.1 available)
+  jni_flutter 1.0.1 (1.1.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  objective_c 9.4.1 (9.6.4 available)
+  package_config 2.2.0 (3.0.0 available)
+  platform 3.1.6 (3.2.0 available)
+  pub_semver 2.2.0 (2.2.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  share_plus 10.1.4 (13.3.1 available)
+  share_plus_platform_interface 5.0.2 (7.2.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.2.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  win32 5.15.0 (6.4.0 available)
+  yaml 3.1.3 (3.1.4 available)
+Got dependencies!
+33 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+The following plugins do not support Swift Package Manager for ios:
+  - home_widget
+This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
+Running Xcode build...                                          
+Xcode build done.                                           58.0s
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:61147/kAnYYYtOW6s=/
+VMServiceFlutterDriver: Isolate found with number: 4993005736647051
+VMServiceFlutterDriver: Isolate 4993005736647051 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+flutter: 00:00 +0: Daybird features end to end
+VMServiceFlutterDriver: Connected to Flutter application.
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+flutter: PASS F1 fresh install starts with no days
+flutter: PASS F1 empty page says No days yet
+flutter: PASS F1 Add a day button on the first screen
+flutter: PASS F1 home shows today Heute · 9. Dezember 2026
+flutter: PASS F2 empty title shows a visible error
+flutter: PASS F2 nothing saved without a title
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+flutter: PASS Add a day opens the editor (Iceland trip)
+flutter: PASS calendar navigated to Januar 2027
+flutter: PASS date field shows the picked day (18. Januar 2027)
+flutter: PASS F3 one day saved
+flutter: PASS F3 saved pin, emoji, ink 2 and note
+flutter: PASS F3 saved date is the tapped day 2027-01-18 00:00:00.000
+flutter: PASS F3 independent count is 40 days
+flutter: PASS F3 home calendar block shows 40
+flutter: PASS F3 block says days until
+flutter: PASS F3 block shows the Pinned tag
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+flutter: PASS Add a day opens the editor (Moved into our home)
+flutter: PASS calendar navigated to Oktober 2026
+flutter: PASS date field shows the picked day (23. Oktober 2026)
+flutter: PASS F4 independent count is -47
+flutter: PASS F4 home row shows 47
+flutter: PASS F4 home row says days since
+flutter: PASS Add a day opens the editor (Dentist)
+flutter: PASS calendar navigated to Dezember 2026
+flutter: PASS date field shows the picked day (9. Dezember 2026)
+flutter: PASS F5 home row for today says Today
+flutter: PASS F22 rating prompt requested once after the 3rd saved day (asked 1)
+flutter: PASS Add a day opens the editor (Mum’s birthday)
+flutter: PASS calendar navigated to Januar 2026
+flutter: PASS date field shows the picked day (13. Januar 2026)
+flutter: PASS F6 independent next birthday is in 35 days (35)
+flutter: PASS F6 row shows 35
+flutter: PASS F6 row says repeats yearly
+flutter: PASS Add a day opens the editor (Leap day)
+flutter: PASS calendar navigated to Februar 2024
+flutter: PASS date field shows the picked day (29. Februar 2024)
+flutter: PASS F8 saved anchor is 29 Feb 2024
+flutter: PASS F8 independent target 2027-2-28
+flutter: PASS F8 leap day: detail shows 81
+flutter: PASS F8 leap day: detail shows target date Sonntag · 28. Februar 2027
+flutter: PASS F17 detail says Repeats yearly On
+flutter: PASS F17 trip: detail shows 40
+flutter: PASS F17 trip: detail shows target date Montag · 18. Januar 2027
+flutter: PASS F17 detail shows the note
+flutter: PASS F17 detail says Repeats yearly Off
+flutter: PASS F17 detail says pinned
+flutter: PASS F11 six inks show a lock on the free plan
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+flutter: PASS F11 locked ink opens the paywall with the reason
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+flutter: PASS F11 color unchanged after closing the paywall
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+flutter: PASS F12 title edited in place
+flutter: PASS F12 toast says Changes saved
+flutter: PASS F12 detail shows the new title
+flutter: PASS F12 Undo restores the old title
+flutter: PASS F12 undone title is what is saved on disk
+flutter: PASS F15 Unpin day unpins
+flutter: PASS F15 toast says Unpinned
+flutter: PASS F15 Undo pins it again
+flutter: PASS F15 Pin day pins
+flutter: PASS F15 toast says Pinned
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+flutter: PASS F15 with two pinned days the upcoming one leads home
+flutter: PASS F15 the only pinned day (a past one) leads home
+flutter: PASS F15 state back to: trip pinned only
+flutter: PASS F10 five days on the free plan
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+flutter: PASS F10 6th Add does not open the editor
+flutter: PASS F10 paywall explains the 5-day limit
+flutter: PASS F20 paywall shows a price
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+flutter: PASS F10 still five days after closing the paywall
+flutter: PASS F13 confirm dialog names the day
+flutter: PASS F13 Keep it keeps the day
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+flutter: PASS F13 toast says Deleted “Dentist”
+flutter: PASS F13 Delete removes the day
+flutter: PASS F13 deletion saved on disk
+flutter: PASS F13 Undo brings the day back
+flutter: PASS F13 restored day saved on disk
+flutter: PASS F14 undo did not make a sixth free day
+flutter: PASS F14 says why the undo failed
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+flutter: PASS F16 Title A–Z orders rows Leap day, Moved into our home, Mum’s birthday
+flutter: PASS F16 rows on screen follow A–Z
+flutter: PASS F16 Newest added orders rows Leap day, Mum’s birthday, Moved into our home
+flutter: PASS F16 sort choice saved on disk
+flutter: PASS F16 Soonest first: upcoming soonest first, then most recent past ([35, 81, -47])
+flutter: PASS F18 small widget previews show the pinned day count 40
+flutter: PASS F18 toast says Widget refreshed
+flutter: PASS F18 widget data = pinned day (Iceland trip, 2027-01-18, true)
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+flutter: PASS F19 settings starts with the Pro card
+flutter: PASS F19 language row present
+flutter: PASS F19 Rate this app row present
+flutter: PASS F19 About shows version 1.1.4
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+flutter: PASS F19 privacy policy page opens
+flutter: PASS F19 About page opens
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+flutter: PASS F19 settings Refresh widget answers
+flutter: PASS F19 language switched to zh
+flutter: PASS F19 screen redrawn in zh at once
+flutter: PASS F19 language choice saved
+flutter: PASS F19 language back to de
+flutter: price lookup: product not found ([com.noobclaw.daycount.pro_unlock])
+flutter: PASS F20 paywall lists the Pro benefits
+flutter: PASS F20 paywall has Restore purchases
+flutter: PASS F20 Unlock Pro gives a visible answer on the simulator
+flutter: INFO Unlock Pro answer: Produkt noch nicht verfügbar, bitte später erneut versuchen
+flutter: PASS F20 Terms of use shows the EULA link
+flutter: PASS F21 Pro flag on
+flutter: PASS F21 paywall closed itself, Settings says Unlocked
+flutter: PASS F21 Restore row says Pro is unlocked
+flutter: PASS F21 Pro saved on disk
+flutter: PASS F21 starting from 4 days
+flutter: PASS Add a day opens the editor (Wedding)
+flutter: PASS calendar navigated to März 2028
+flutter: PASS date field shows the picked day (1. März 2028)
+flutter: PASS F21 no locked inks with Pro
+flutter: PASS F21 a sixth day saved with Pro
+flutter: PASS F21 Pro ink 5 saved
+flutter: PASS F9 yearly day with a first date ahead: detail shows 448
+flutter: PASS F9 yearly day with a first date ahead: detail shows target date Mittwoch · 1. März 2028
+flutter: PASS Add a day opens the editor (First met)
+flutter: PASS calendar navigated to November 2024
+flutter: PASS date field shows the picked day (29. November 2024)
+flutter: PASS F7 independent: rolled to next year (355 days)
+flutter: PASS F7 yearly passed this year: detail shows 355
+flutter: PASS F7 yearly passed this year: detail shows target date Montag · 29. November 2027
+flutter: PASS F23 double-tap Save adds exactly one day
+flutter: PASS F26 leap anchor, common-year 28 Feb: app 0 == independent 0
+flutter: PASS F26 leap anchor, day after 28 Feb: app 365 == independent 365
+flutter: PASS F26 leap anchor, in a leap year: app 28 == independent 28
+flutter: PASS F26 leap anchor on 29 Feb itself: app 0 == independent 0
+flutter: PASS F26 year end: app 1 == independent 1
+flutter: PASS F26 US DST start weekend: app 2 == independent 2
+flutter: PASS F26 EU DST end weekend: app 2 == independent 2
+flutter: PASS F26 31 Dec yearly from 1 Jan: app 364 == independent 364
+flutter: PASS F26 century non-leap 2100: app 27 == independent 27
+flutter: PASS F26 far past count-up: app -13351 == independent -13351
+flutter: INFO simulator time zone: UTC (offset 0:00:00.000000)
+flutter: daycount.json save failed: FileSystemException: Cannot open file, path = '/Users/runner/Library/Developer/CoreSimulator/Devices/9001C34B-37BD-4A20-9862-F35846808C34/data/Containers/Data/Application/9206C143-A162-4F93-8F40-1C374CB1C02C/Documents/daycount.json.tmp' (OS Error: Is a directory, errno = 21)
+flutter: PASS F28 a failed save says so
+flutter: PASS F27 same number of days after reload (8)
+flutter: PASS F27 every field of every day survives a reload
+flutter: PASS F27 Pro and sort survive a reload
+flutter: PASS F19 Restore purchases gives a visible answer
+flutter: PASS F25 share preview opens
+flutter: PASS F25 note hidden by default
+flutter: PASS F25 card shows 40 and the title
+flutter: PASS F25 note appears when switched on
+flutter: INFO share call shareFiles {paths: [/Users/runner/Library/Developer/CoreSimulator/Devices/9001C34B-37BD-4A20-9862-F35846808C34/data/Containers/Data/Application/9206C143-A162-4F93-8F40-1C374CB1C02C/Library/Caches/daybird-1796835504484.png], mimeTypes: [image/png], originX: 0.0, originY: 0.0, originWidth: 440.0, originHeight: 956.0}
+flutter: PASS F25 the PNG is handed to the share sheet
+flutter: PASS F25 one PNG written for the share sheet
+flutter: PASS F25 share image is 1080 × 1350 (1080 × 1350, 61554 bytes)
+flutter: E2E SUMMARY: ALL PASS (de)
+flutter: 03:31 +1: (tearDownAll)
+flutter: 03:32 +2: All tests passed!
+shot e2e-01-empty 178129 bytes
+shot e2e-02-title-required 290019 bytes
+shot e2e-03-edit-filled 272065 bytes
+shot e2e-04-home-one-day 173739 bytes
+shot e2e-05-home-five-days 251377 bytes
+shot e2e-06-detail-leap-day 179408 bytes
+shot e2e-07-detail-trip 201263 bytes
+shot e2e-08-paywall-ink 273281 bytes
+shot e2e-09-edit-saved-toast 219975 bytes
+shot e2e-10-home-pinned-past 277531 bytes
+shot e2e-11-paywall-limit 288285 bytes
+shot e2e-12-delete-confirm 201820 bytes
+shot e2e-13-deleted-toast 266059 bytes
+shot e2e-14-undo-refused 269673 bytes
+shot e2e-15-sort-az 259821 bytes
+shot e2e-16-widgets 243536 bytes
+shot e2e-17-settings 221908 bytes
+shot e2e-18-language-switched 244159 bytes
+shot e2e-19-paywall 262448 bytes
+shot e2e-20-unlock-answer 271724 bytes
+shot e2e-21-settings-pro 212075 bytes
+shot e2e-22-detail-wedding 183590 bytes
+shot e2e-23-home-long-title 311534 bytes
+shot e2e-24-detail-long-title 219241 bytes
+shot e2e-25-home-dark 312016 bytes
+shot e2e-26-detail-dark 201311 bytes
+shot e2e-27-save-failed 219215 bytes
+shot e2e-28-restore-answer 220899 bytes
+shot e2e-29-share-preview 205671 bytes
+shot e2e-30-share-preview-note 213373 bytes
+shot e2e-31-share-output-png 188566 bytes
+All tests passed.
