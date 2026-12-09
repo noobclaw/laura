@@ -21,7 +21,9 @@ LATIN_B = "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"
 LATIN_M = "/usr/share/fonts/opentype/inter/InterDisplay-Medium.otf"
 CJK_B = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 CJK_R = "/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc"
-CJK_INDEX = {"ja": 0, "zh": 2, "zht": 3}
+CJK_INDEX = {"ja": 0, "ko": 1, "zh": 2, "zht": 3}  # NotoSansCJK.ttc faces: JP, KR, SC, TC
+# Korean puts spaces between words: wrap it at spaces like Latin, in the CJK face.
+WORD_WRAP_CJK = {"ko"}
 
 LOCALES = {
     "en": ["en-US", "en-GB", "en-AU", "en-CA"],
@@ -32,6 +34,8 @@ LOCALES = {
     "pt": ["pt-BR"],
     "de": ["de-DE"],
     "fr": ["fr-FR"],
+    "ko": ["ko"],
+    "it": ["it"],
 }
 
 
@@ -149,7 +153,9 @@ APPS = {
             "es": ("Restaura fotos antiguas", "Mejora con IA en tu móvil, sin subir nada"),
             "pt": ("Restaure fotos antigas", "IA no seu celular, sem enviar nada"),
             "de": ("Alte Fotos restaurieren", "KI-Hochskalierung auf dem Handy, ohne Upload"),
-            "fr": ("Restaurez vos vieilles photos", "IA sur votre téléphone, rien n'est envoyé")}),
+            "fr": ("Restaurez vos vieilles photos", "IA sur votre téléphone, rien n'est envoyé"),
+            "ko": ("옛날 사진을 되살리세요", "휴대폰에서 AI로 고화질화, 업로드 없음"),
+            "it": ("Restaura le foto antiche", "IA sul telefono, nulla viene caricato")}),
         ("02-setup", {
             "en": ("2x or 4x, your choice", "Pick the scale and how much noise to remove"),
             "zh": ("2 倍还是 4 倍，你定", "选好倍数和降噪强度"),
@@ -158,7 +164,9 @@ APPS = {
             "es": ("2x o 4x, tú eliges", "Elige la escala y cuánto ruido quitar"),
             "pt": ("2x ou 4x, você escolhe", "Escolha a escala e quanto ruído remover"),
             "de": ("2x oder 4x, du entscheidest", "Skalierung und Rauschminderung wählen"),
-            "fr": ("2x ou 4x, à vous de choisir", "Choisissez l'échelle et le débruitage")}),
+            "fr": ("2x ou 4x, à vous de choisir", "Choisissez l'échelle et le débruitage"),
+            "ko": ("2배 또는 4배, 직접 고르세요", "배율과 노이즈 제거 강도를 선택"),
+            "it": ("2x o 4x, scegli tu", "Scegli la scala e quanto rumore togliere")}),
         ("03-processing", {
             "en": ("Restored on this device", "Tile by tile, even in airplane mode"),
             "zh": ("就在这台手机上修复", "一块一块处理，飞行模式也能用"),
@@ -167,7 +175,9 @@ APPS = {
             "es": ("Restaurada en tu móvil", "Bloque a bloque, incluso en modo avión"),
             "pt": ("Restaurada no seu celular", "Bloco a bloco, até no modo avião"),
             "de": ("Auf diesem Gerät restauriert", "Kachel für Kachel, auch im Flugmodus"),
-            "fr": ("Restaurée sur l'appareil", "Tuile par tuile, même en mode avion")}),
+            "fr": ("Restaurée sur l'appareil", "Tuile par tuile, même en mode avion"),
+            "ko": ("이 기기에서 바로 복원", "블록 단위로, 비행기 모드에서도"),
+            "it": ("Restaurata sul dispositivo", "Blocco per blocco, anche in modalità aereo")}),
         ("04-result", {
             "en": ("Compare every detail", "Before and after, with a 100% loupe"),
             "zh": ("每个细节都能对比", "前后对比，带 100% 放大镜"),
@@ -176,7 +186,9 @@ APPS = {
             "es": ("Compara cada detalle", "Antes y después, con lupa al 100 %"),
             "pt": ("Compare cada detalhe", "Antes e depois, com lupa a 100%"),
             "de": ("Jedes Detail vergleichen", "Vorher und nachher, mit 100-%-Lupe"),
-            "fr": ("Comparez chaque détail", "Avant et après, loupe à 100 %")}),
+            "fr": ("Comparez chaque détail", "Avant et après, loupe à 100 %"),
+            "ko": ("디테일까지 비교하세요", "100% 돋보기로 전후 비교"),
+            "it": ("Confronta ogni dettaglio", "Prima e dopo, con lente al 100%")}),
         ("06-paywall", {
             "en": ("Pay once, keep it", "No subscription, ever"),
             "zh": ("一次买断，一直能用", "永远没有订阅"),
@@ -185,7 +197,9 @@ APPS = {
             "es": ("Paga una vez, para siempre", "Sin suscripciones"),
             "pt": ("Pague uma vez, é seu", "Sem assinatura, nunca"),
             "de": ("Einmal zahlen, für immer", "Kein Abo, niemals"),
-            "fr": ("Payez une fois, c'est à vous", "Jamais d'abonnement")}),
+            "fr": ("Payez une fois, c'est à vous", "Jamais d'abonnement"),
+            "ko": ("한 번 사면 계속 사용", "구독은 절대 없습니다"),
+            "it": ("Paghi una volta, è tua", "Nessun abbonamento, mai")}),
     ]),
     "com.noobclaw.picbox": ("#F2F2E9", "#E5EDCE", "#252E20", "#4D6F23", [
         ("01-home", {"en": ("Six photo tools, offline", "Compress, resize, convert, crop, strip EXIF, watermark"),
@@ -238,7 +252,7 @@ def wrap(d, text, f, maxw, cjk):
 
 
 def fitted(d, text, lang, size, maxw, bold=True, max_lines=2):
-    cjk = lang in CJK_INDEX
+    cjk = lang in CJK_INDEX and lang not in WORD_WRAP_CJK
     while size > 40:
         f = font(lang, size, bold)
         lines = wrap(d, text, f, maxw, cjk)

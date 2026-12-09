@@ -16,15 +16,15 @@ enum LiftMode {
       LiftMode.values.firstWhere((m) => m.wire == s, orElse: () => LiftMode.photo);
 
   String get label => switch (this) {
-        LiftMode.photo => tr(zh: '照片', en: 'Photo', zht: '照片', ja: '写真', es: 'Foto', pt: 'Foto', de: 'Foto', fr: 'Photo'),
-        LiftMode.art => tr(zh: '插画', en: 'Art', zht: '插畫', ja: 'イラスト', es: 'Ilustración', pt: 'Ilustração', de: 'Grafik', fr: 'Dessin'),
-        LiftMode.document => tr(zh: '文件', en: 'Document', zht: '文件', ja: '書類', es: 'Documento', pt: 'Documento', de: 'Dokument', fr: 'Document'),
+        LiftMode.photo => tr(zh: '照片', en: 'Photo', zht: '照片', ja: '写真', es: 'Foto', pt: 'Foto', de: 'Foto', fr: 'Photo', ko: '사진', it: 'Foto'),
+        LiftMode.art => tr(zh: '插画', en: 'Art', zht: '插畫', ja: 'イラスト', es: 'Ilustración', pt: 'Ilustração', de: 'Grafik', fr: 'Dessin', ko: '일러스트', it: 'Disegno'),
+        LiftMode.document => tr(zh: '文件', en: 'Document', zht: '文件', ja: '書類', es: 'Documento', pt: 'Documento', de: 'Dokument', fr: 'Document', ko: '문서', it: 'Documento'),
       };
 
   String get hint => switch (this) {
-        LiftMode.photo => tr(zh: '人像、风景、老照片', en: 'People, places, old prints', zht: '人像、風景、老照片', ja: '人物・風景・昔の写真', es: 'Personas, lugares, fotos antiguas', pt: 'Pessoas, lugares, fotos antigas', de: 'Menschen, Orte, alte Abzüge', fr: 'Portraits, paysages, vieux tirages'),
-        LiftMode.art => tr(zh: '动漫、插画、图标、截图', en: 'Anime, drawings, logos, screenshots', zht: '動漫、插畫、圖示、截圖', ja: 'アニメ・イラスト・ロゴ・スクショ', es: 'Anime, dibujos, logos, capturas', pt: 'Anime, desenhos, logos, capturas', de: 'Anime, Zeichnungen, Logos, Screenshots', fr: 'Anime, dessins, logos, captures'),
-        LiftMode.document => tr(zh: '文件、收据、手写、旧信件', en: 'Pages, receipts, handwriting, letters', zht: '文件、收據、手寫、舊信件', ja: '書類・レシート・手書き・手紙', es: 'Páginas, recibos, manuscritos, cartas', pt: 'Páginas, recibos, manuscritos, cartas', de: 'Seiten, Belege, Handschrift, Briefe', fr: 'Pages, reçus, manuscrits, lettres'),
+        LiftMode.photo => tr(zh: '人像、风景、老照片', en: 'People, places, old prints', zht: '人像、風景、老照片', ja: '人物・風景・昔の写真', es: 'Personas, lugares, fotos antiguas', pt: 'Pessoas, lugares, fotos antigas', de: 'Menschen, Orte, alte Abzüge', fr: 'Portraits, paysages, vieux tirages', ko: '인물, 풍경, 옛날 사진', it: 'Persone, luoghi, vecchie stampe'),
+        LiftMode.art => tr(zh: '动漫、插画、图标、截图', en: 'Anime, drawings, logos, screenshots', zht: '動漫、插畫、圖示、截圖', ja: 'アニメ・イラスト・ロゴ・スクショ', es: 'Anime, dibujos, logos, capturas', pt: 'Anime, desenhos, logos, capturas', de: 'Anime, Zeichnungen, Logos, Screenshots', fr: 'Anime, dessins, logos, captures', ko: '애니메이션, 그림, 로고, 스크린샷', it: 'Anime, disegni, loghi, screenshot'),
+        LiftMode.document => tr(zh: '文件、收据、手写、旧信件', en: 'Pages, receipts, handwriting, letters', zht: '文件、收據、手寫、舊信件', ja: '書類・レシート・手書き・手紙', es: 'Páginas, recibos, manuscritos, cartas', pt: 'Páginas, recibos, manuscritos, cartas', de: 'Seiten, Belege, Handschrift, Briefe', fr: 'Pages, reçus, manuscrits, lettres', ko: '문서, 영수증, 손글씨, 편지', it: 'Pagine, ricevute, scritte a mano, lettere'),
       };
 }
 

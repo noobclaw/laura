@@ -56,6 +56,8 @@ class ShellApp extends StatelessWidget {
           Locale('pt'),
           Locale('de'),
           Locale('fr'),
+          Locale('ko'),
+          Locale('it'),
         ],
         theme: buildAppTheme(Brightness.light),
         darkTheme: buildAppTheme(Brightness.dark),

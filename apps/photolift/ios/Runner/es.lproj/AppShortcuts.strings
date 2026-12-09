@@ -1,0 +1,4 @@
+/* Siri / Spotlight phrases for the Shortcuts action (PixelLiftShortcuts). */
+"Restore a photo with ${applicationName}" = "Restaurar una foto con ${applicationName}";
+"Enhance a photo with ${applicationName}" = "Mejorar una foto con ${applicationName}";
+"Upscale a photo with ${applicationName}" = "Ampliar una foto con ${applicationName}";

@@ -1,0 +1,4 @@
+/* Siri / Spotlight phrases for the Shortcuts action (PixelLiftShortcuts). */
+"Restore a photo with ${applicationName}" = "用${applicationName}修復照片";
+"Enhance a photo with ${applicationName}" = "用${applicationName}增強照片";
+"Upscale a photo with ${applicationName}" = "用${applicationName}放大照片";

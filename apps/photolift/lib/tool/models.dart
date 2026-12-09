@@ -15,9 +15,9 @@ enum DenoiseLevel {
   final String modelKey;
 
   String get label => switch (this) {
-        DenoiseLevel.off => tr(zh: '关', en: 'Off', zht: '關', ja: 'オフ', es: 'No', pt: 'Desligado', de: 'Aus', fr: 'Désactivé'),
-        DenoiseLevel.light => tr(zh: '轻度', en: 'Light', zht: '輕度', ja: '弱', es: 'Suave', pt: 'Leve', de: 'Leicht', fr: 'Léger'),
-        DenoiseLevel.strong => tr(zh: '强', en: 'Strong', zht: '強', ja: '強', es: 'Fuerte', pt: 'Forte', de: 'Stark', fr: 'Fort'),
+        DenoiseLevel.off => tr(zh: '关', en: 'Off', zht: '關', ja: 'オフ', es: 'No', pt: 'Desligado', de: 'Aus', fr: 'Désactivé', ko: '끔', it: 'No'),
+        DenoiseLevel.light => tr(zh: '轻度', en: 'Light', zht: '輕度', ja: '弱', es: 'Suave', pt: 'Leve', de: 'Leicht', fr: 'Léger', ko: '약하게', it: 'Leggera'),
+        DenoiseLevel.strong => tr(zh: '强', en: 'Strong', zht: '強', ja: '強', es: 'Fuerte', pt: 'Forte', de: 'Stark', fr: 'Fort', ko: '강하게', it: 'Forte'),
       };
 
   static DenoiseLevel fromIndex(int? i) =>
@@ -43,10 +43,10 @@ enum EngineKind {
   bool get isAi => this != EngineKind.dartFallback;
 
   String get label => switch (this) {
-        EngineKind.coreml => tr(zh: 'AI · 神经网络引擎', en: 'AI · Neural Engine', zht: 'AI · 神經網路引擎', ja: 'AI · Neural Engine', es: 'IA · Neural Engine', pt: 'IA · Neural Engine', de: 'KI · Neural Engine', fr: 'IA · Neural Engine'),
-        EngineKind.ncnnGpu => tr(zh: 'AI · GPU', en: 'AI · GPU', zht: 'AI · GPU', ja: 'AI · GPU', es: 'IA · GPU', pt: 'IA · GPU', de: 'KI · GPU', fr: 'IA · GPU'),
-        EngineKind.ncnnCpu => tr(zh: 'AI · CPU', en: 'AI · CPU', zht: 'AI · CPU', ja: 'AI · CPU', es: 'IA · CPU', pt: 'IA · CPU', de: 'KI · CPU', fr: 'IA · CPU'),
-        EngineKind.dartFallback => tr(zh: '基础放大', en: 'Basic resample', zht: '基礎放大', ja: '標準の拡大', es: 'Ampliación básica', pt: 'Ampliação básica', de: 'Einfaches Skalieren', fr: 'Agrandissement simple'),
+        EngineKind.coreml => tr(zh: 'AI · 神经网络引擎', en: 'AI · Neural Engine', zht: 'AI · 神經網路引擎', ja: 'AI · Neural Engine', es: 'IA · Neural Engine', pt: 'IA · Neural Engine', de: 'KI · Neural Engine', fr: 'IA · Neural Engine', ko: 'AI · 뉴럴 엔진', it: 'IA · Neural Engine'),
+        EngineKind.ncnnGpu => tr(zh: 'AI · GPU', en: 'AI · GPU', zht: 'AI · GPU', ja: 'AI · GPU', es: 'IA · GPU', pt: 'IA · GPU', de: 'KI · GPU', fr: 'IA · GPU', ko: 'AI · GPU', it: 'IA · GPU'),
+        EngineKind.ncnnCpu => tr(zh: 'AI · CPU', en: 'AI · CPU', zht: 'AI · CPU', ja: 'AI · CPU', es: 'IA · CPU', pt: 'IA · CPU', de: 'KI · CPU', fr: 'IA · CPU', ko: 'AI · CPU', it: 'IA · CPU'),
+        EngineKind.dartFallback => tr(zh: '基础放大', en: 'Basic resample', zht: '基礎放大', ja: '標準の拡大', es: 'Ampliación básica', pt: 'Ampliação básica', de: 'Einfaches Skalieren', fr: 'Agrandissement simple', ko: '기본 확대', it: 'Ingrandimento semplice'),
       };
 }
 

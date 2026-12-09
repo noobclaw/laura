@@ -1,0 +1,4 @@
+/* Shortcuts action "Restore Photo" (MediaBridge.swift RestorePhotoIntent). */
+"Restore Photo" = "写真を復元";
+"Open a photo in PixelLift, ready to restore on this device." = "PixelLift で写真を開き、この端末で復元する準備をします。";
+"Photo" = "写真";

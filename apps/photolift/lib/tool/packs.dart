@@ -31,8 +31,8 @@ enum PackFeature {
   final String id;
 
   String get title => switch (this) {
-        PackFeature.faces => tr(zh: '人脸修复模型', en: 'Face restoration model', zht: '人臉修復模型', ja: '顔補正モデル', es: 'Modelo de restauración de rostros', pt: 'Modelo de restauração de rostos', de: 'Modell für Gesichtsrestaurierung', fr: 'Modèle de restauration des visages'),
-        PackFeature.color => tr(zh: '黑白上色模型', en: 'Colorization model', zht: '黑白上色模型', ja: 'カラー化モデル', es: 'Modelo de coloreado', pt: 'Modelo de colorização', de: 'Modell zum Kolorieren', fr: 'Modèle de colorisation'),
+        PackFeature.faces => tr(zh: '人脸修复模型', en: 'Face restoration model', zht: '人臉修復模型', ja: '顔補正モデル', es: 'Modelo de restauración de rostros', pt: 'Modelo de restauração de rostos', de: 'Modell für Gesichtsrestaurierung', fr: 'Modèle de restauration des visages', ko: '얼굴 보정 모델', it: 'Modello per il restauro dei volti'),
+        PackFeature.color => tr(zh: '黑白上色模型', en: 'Colorization model', zht: '黑白上色模型', ja: 'カラー化モデル', es: 'Modelo de coloreado', pt: 'Modelo de colorização', de: 'Modell zum Kolorieren', fr: 'Modèle de colorisation', ko: '컬러화 모델', it: 'Modello di colorazione'),
       };
 
   String get blurb => switch (this) {
@@ -44,7 +44,7 @@ enum PackFeature {
             es: 'Aclara rostros borrosos y conserva los rasgos de cada persona.',
             pt: 'Deixa rostos borrados nítidos e mantém os traços de cada pessoa.',
             de: 'Macht unscharfe Gesichter klar und bewahrt die eigenen Gesichtszüge.',
-            fr: 'Rend nets les visages flous en gardant les traits de chacun.'),
+            fr: 'Rend nets les visages flous en gardant les traits de chacun.', ko: '흐린 얼굴을 선명하게 하면서 각자의 이목구비는 그대로 둡니다.', it: 'Rende nitidi i volti sfocati mantenendo i lineamenti di ciascuno.'),
         PackFeature.color => tr(
             zh: '给黑白老照片自动上色。',
             en: 'Adds natural colour to black-and-white photos.',
@@ -53,7 +53,7 @@ enum PackFeature {
             es: 'Da color natural a fotos en blanco y negro.',
             pt: 'Dá cor natural a fotos em preto e branco.',
             de: 'Gibt Schwarzweißfotos natürliche Farben.',
-            fr: 'Donne des couleurs naturelles aux photos noir et blanc.'),
+            fr: 'Donne des couleurs naturelles aux photos noir et blanc.', ko: '흑백 사진에 자연스러운 색을 입힙니다.', it: 'Dà colori naturali alle foto in bianco e nero.'),
       };
 }
 
@@ -376,8 +376,8 @@ class PackManager extends ChangeNotifier {
 String describePackError(Object e) {
   final code = e is PackException ? e.code : 'network';
   return switch (code) {
-    'checksum' => tr(zh: '下载的文件校验不通过,已删除。请再试一次。', en: 'The downloaded file did not pass the integrity check and was removed. Please try again.', zht: '下載的檔案校驗不通過，已刪除。請再試一次。', ja: 'ダウンロードしたファイルの検証に失敗したため削除しました。もう一度お試しください。', es: 'El archivo descargado no superó la comprobación y se eliminó. Inténtalo de nuevo.', pt: 'O arquivo baixado não passou na verificação e foi removido. Tente de novo.', de: 'Die geladene Datei hat die Prüfung nicht bestanden und wurde entfernt. Bitte erneut versuchen.', fr: 'Le fichier téléchargé n’a pas passé la vérification et a été supprimé. Réessayez.'),
-    'storage' => tr(zh: '手机存储空间不足,无法保存模型。', en: 'Not enough free storage on the phone for the model.', zht: '手機儲存空間不足，無法儲存模型。', ja: '端末の空き容量が足りず、モデルを保存できません。', es: 'No hay espacio suficiente en el teléfono para el modelo.', pt: 'Não há espaço livre suficiente no celular para o modelo.', de: 'Nicht genug freier Speicher für das Modell.', fr: 'Espace de stockage insuffisant pour le modèle.'),
-    _ => tr(zh: '下载中断了。请检查网络后重试。', en: 'The download was interrupted. Check your connection and try again.', zht: '下載中斷了。請檢查網路後重試。', ja: 'ダウンロードが中断しました。接続を確認してもう一度お試しください。', es: 'La descarga se interrumpió. Revisa tu conexión e inténtalo de nuevo.', pt: 'O download foi interrompido. Verifique a conexão e tente de novo.', de: 'Der Download wurde unterbrochen. Prüfe die Verbindung und versuche es erneut.', fr: 'Le téléchargement a été interrompu. Vérifiez votre connexion et réessayez.'),
+    'checksum' => tr(zh: '下载的文件校验不通过,已删除。请再试一次。', en: 'The downloaded file did not pass the integrity check and was removed. Please try again.', zht: '下載的檔案校驗不通過，已刪除。請再試一次。', ja: 'ダウンロードしたファイルの検証に失敗したため削除しました。もう一度お試しください。', es: 'El archivo descargado no superó la comprobación y se eliminó. Inténtalo de nuevo.', pt: 'O arquivo baixado não passou na verificação e foi removido. Tente de novo.', de: 'Die geladene Datei hat die Prüfung nicht bestanden und wurde entfernt. Bitte erneut versuchen.', fr: 'Le fichier téléchargé n’a pas passé la vérification et a été supprimé. Réessayez.', ko: '다운로드한 파일이 무결성 검사를 통과하지 못해 삭제했습니다. 다시 시도해 주세요.', it: 'Il file scaricato non ha superato il controllo ed è stato eliminato. Riprova.'),
+    'storage' => tr(zh: '手机存储空间不足,无法保存模型。', en: 'Not enough free storage on the phone for the model.', zht: '手機儲存空間不足，無法儲存模型。', ja: '端末の空き容量が足りず、モデルを保存できません。', es: 'No hay espacio suficiente en el teléfono para el modelo.', pt: 'Não há espaço livre suficiente no celular para o modelo.', de: 'Nicht genug freier Speicher für das Modell.', fr: 'Espace de stockage insuffisant pour le modèle.', ko: '모델을 저장할 휴대폰 공간이 부족합니다.', it: 'Spazio libero insufficiente sul telefono per il modello.'),
+    _ => tr(zh: '下载中断了。请检查网络后重试。', en: 'The download was interrupted. Check your connection and try again.', zht: '下載中斷了。請檢查網路後重試。', ja: 'ダウンロードが中断しました。接続を確認してもう一度お試しください。', es: 'La descarga se interrumpió. Revisa tu conexión e inténtalo de nuevo.', pt: 'O download foi interrompido. Verifique a conexão e tente de novo.', de: 'Der Download wurde unterbrochen. Prüfe die Verbindung und versuche es erneut.', fr: 'Le téléchargement a été interrompu. Vérifiez votre connexion et réessayez.', ko: '다운로드가 중단되었습니다. 연결을 확인하고 다시 시도하세요.', it: 'Il download si è interrotto. Controlla la connessione e riprova.'),
   };
 }

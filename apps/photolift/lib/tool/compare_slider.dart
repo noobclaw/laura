@@ -120,7 +120,7 @@ class _CompareSliderState extends State<CompareSlider>
       return Semantics(
         slider: true,
         value: '${(_fraction * 100).round()}%',
-        label: tr(zh: '原图与修复后对比', en: 'Original and restored comparison', zht: '原圖與修復後對比', ja: '元画像と復元後の比較', es: 'Comparación original y restaurada', pt: 'Comparação original e restaurada', de: 'Vergleich Original und restauriert', fr: 'Comparaison original et restauré'),
+        label: tr(zh: '原图与修复后对比', en: 'Original and restored comparison', zht: '原圖與修復後對比', ja: '元画像と復元後の比較', es: 'Comparación original y restaurada', pt: 'Comparação original e restaurada', de: 'Vergleich Original und restauriert', fr: 'Comparaison original et restauré', ko: '원본과 복원 결과 비교', it: 'Confronto tra originale e restaurata'),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapDown: (d) => _update(d.localPosition, width),
@@ -141,8 +141,8 @@ class _CompareSliderState extends State<CompareSlider>
                       clipper: _LeftClipper(_fraction),
                       child: Image.file(widget.before, fit: BoxFit.cover, cacheWidth: cacheW, gaplessPlayback: true),
                     ),
-                    _Label(tr(zh: '原图', en: 'Original', zht: '原圖', ja: '元画像', es: 'Original', pt: 'Original', de: 'Original', fr: 'Original'), alignment: Alignment.topLeft),
-                    _Label(widget.afterLabel ?? tr(zh: '修复后', en: 'Restored', zht: '修復後', ja: '復元後', es: 'Restaurada', pt: 'Restaurada', de: 'Restauriert', fr: 'Restaurée'), alignment: Alignment.topRight),
+                    _Label(tr(zh: '原图', en: 'Original', zht: '原圖', ja: '元画像', es: 'Original', pt: 'Original', de: 'Original', fr: 'Original', ko: '원본', it: 'Originale'), alignment: Alignment.topLeft),
+                    _Label(widget.afterLabel ?? tr(zh: '修复后', en: 'Restored', zht: '修復後', ja: '復元後', es: 'Restaurada', pt: 'Restaurada', de: 'Restauriert', fr: 'Restaurée', ko: '복원됨', it: 'Restaurata'), alignment: Alignment.topRight),
                     Positioned(left: x - 1, top: 0, bottom: 0, child: Container(width: 2, color: c.accent)),
                     Positioned(
                       left: x - 16,
@@ -236,8 +236,8 @@ class _Loupe extends StatelessWidget {
           child: Center(
             child: Text(
               full.width > kLoupeMaxDecode
-                  ? tr(zh: '原图 / 修复', en: 'Original / Restored', zht: '原圖 / 修復', ja: '元 / 復元', es: 'Original / Restaurada', pt: 'Original / Restaurada', de: 'Original / Restauriert', fr: 'Original / Restauré')
-                  : tr(zh: '100% · 原图 / 修复', en: '100% · Original / Restored', zht: '100% · 原圖 / 修復', ja: '100% · 元 / 復元', es: '100% · Original / Restaurada', pt: '100% · Original / Restaurada', de: '100% · Original / Restauriert', fr: '100% · Original / Restauré'),
+                  ? tr(zh: '原图 / 修复', en: 'Original / Restored', zht: '原圖 / 修復', ja: '元 / 復元', es: 'Original / Restaurada', pt: 'Original / Restaurada', de: 'Original / Restauriert', fr: 'Original / Restauré', ko: '원본 / 복원', it: 'Originale / Restaurata')
+                  : tr(zh: '100% · 原图 / 修复', en: '100% · Original / Restored', zht: '100% · 原圖 / 修復', ja: '100% · 元 / 復元', es: '100% · Original / Restaurada', pt: '100% · Original / Restaurada', de: '100% · Original / Restauriert', fr: '100% · Original / Restauré', ko: '100% · 원본 / 복원', it: '100% · Originale / Restaurata'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: sys(7.5, FontWeight.w500, color: const Color(0xFF332D30)),

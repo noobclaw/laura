@@ -63,22 +63,22 @@ String formatEta(double seconds) {
   if (!seconds.isFinite) {
     return tr(zh: '计算中…', en: 'estimating…', zht: '計算中…',
         ja: '計算中…', es: 'calculando…', pt: 'calculando…',
-        de: 'wird berechnet …', fr: 'calcul…');
+        de: 'wird berechnet …', fr: 'calcul…', ko: '계산 중…', it: 'stima in corso…');
   }
   if (seconds < 1) {
     return tr(zh: '不到 1 秒', en: 'under 1 s', zht: '不到 1 秒',
         ja: '1 秒未満', es: 'menos de 1 s', pt: 'menos de 1 s',
-        de: 'unter 1 s', fr: 'moins d\'1 s');
+        de: 'unter 1 s', fr: 'moins d\'1 s', ko: '1초 미만', it: 'meno di 1 s');
   }
   if (seconds < 60) {
     final s = seconds.round();
-    return tr(zh: '约 $s 秒', en: '~$s s', zht: '約 $s 秒', ja: '約 $s 秒');
+    return tr(zh: '约 $s 秒', en: '~$s s', zht: '約 $s 秒', ja: '約 $s 秒', ko: '약 $s초', it: '~$s s');
   }
   final m = (seconds / 60).floor();
   final s = (seconds - m * 60).round();
   if (m >= 10 || s == 0) {
-    return tr(zh: '约 $m 分钟', en: '~$m min', zht: '約 $m 分鐘', ja: '約 $m 分');
+    return tr(zh: '约 $m 分钟', en: '~$m min', zht: '約 $m 分鐘', ja: '約 $m 分', ko: '약 $m분', it: '~$m min');
   }
   return tr(zh: '约 $m 分 $s 秒', en: '~${m}m ${s}s', zht: '約 $m 分 $s 秒',
-      ja: '約 $m 分 $s 秒');
+      ja: '約 $m 分 $s 秒', ko: '약 $m분 $s초', it: '~${m}m ${s}s');
 }

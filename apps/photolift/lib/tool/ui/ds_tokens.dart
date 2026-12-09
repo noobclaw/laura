@@ -83,6 +83,7 @@ TextStyle display(double size, FontWeight weight, {double? height, Color? color,
 List<String> _cjkFallback() => switch (AppLanguage.effectiveCode) {
       'ja' => const ['Hiragino Sans', 'Noto Sans CJK JP'],
       'zht' => const ['PingFang TC', 'Noto Sans CJK TC'],
+      'ko' => const ['Apple SD Gothic Neo', 'Noto Sans CJK KR'],
       _ => const ['PingFang SC', 'Noto Sans CJK SC'],
     };
 

@@ -24,6 +24,8 @@ String tr({
   String? pt,
   String? de,
   String? fr,
+  String? ko,
+  String? it,
 }) {
   switch (AppLanguage.effectiveCode) {
     case 'zh':
@@ -40,6 +42,10 @@ String tr({
       return de ?? en;
     case 'fr':
       return fr ?? en;
+    case 'ko':
+      return ko ?? en;
+    case 'it':
+      return it ?? en;
     default:
       return en;
   }
@@ -67,7 +73,7 @@ class AppLanguage {
   /// gave the user a "日本語" option that turned the app English (2026-09-04
   /// audit). Add `ja` back per app only once its strings carry `ja:`.
   static const List<String> choices = [
-    'en', 'zh', 'zht', 'ja', 'es', 'pt', 'de', 'fr',
+    'en', 'zh', 'zht', 'ja', 'ko', 'es', 'pt', 'de', 'fr', 'it',
   ];
 
   static final ValueNotifier<String?> override = ValueNotifier<String?>(null);
@@ -131,6 +137,8 @@ class AppLanguage {
         'pt' => 'Português',
         'de' => 'Deutsch',
         'fr' => 'Français',
-        _ => tr(zh: '跟随系统', en: 'Follow system', zht: '跟隨系統', ja: 'システムに従う', es: 'Seguir al sistema', pt: 'Seguir o sistema', de: 'Systemsprache', fr: 'Suivre le système'),
+        'ko' => '한국어',
+        'it' => 'Italiano',
+        _ => tr(zh: '跟随系统', en: 'Follow system', zht: '跟隨系統', ja: 'システムに従う', es: 'Seguir al sistema', pt: 'Seguir o sistema', de: 'Systemsprache', fr: 'Suivre le système', ko: '시스템 설정 따르기', it: 'Segui il sistema'),
       };
 }

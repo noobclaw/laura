@@ -1,0 +1,3 @@
+/* Share extension: name in the share sheet and the add-to-Photos permission text. */
+"CFBundleDisplayName" = "PixelLift";
+"NSPhotoLibraryAddUsageDescription" = "PixelLift salva una foto migliorata nella tua libreria solo quando tocchi Salva. Non legge nulla dalla libreria e non carica nulla.";
