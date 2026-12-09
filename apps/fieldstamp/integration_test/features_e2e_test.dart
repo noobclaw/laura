@@ -655,6 +655,7 @@ void main() {
       await settle(t, 2000);
       check(AppLanguage.effectiveCode == (zh ? 'en' : 'zh'), 'F11 language switches in the app');
       check(find.textContaining(zh ? 'Gallery ·' : '相册 ·').evaluate().isNotEmpty, 'F11 the home screen redraws in the new language at once');
+      check(find.text(zh ? 'Default project' : '默认项目').evaluate().isNotEmpty, 'F11 the built-in project name follows the language');
       await shot('e2e-08-language-switched');
       // Back to the run language.
       await t.tap(find.byIcon(Icons.more_horiz));
@@ -819,8 +820,45 @@ void main() {
     });
 
     // ---------------------------------------------- F15 F16 F17 F18 (share sheets last)
+    final pdfAt = DateTime.now();
+    await section('F16 PDF report', () async {
+      // PDF first: its preview is the last screen shot before a share sheet stays up.
+      await backTo();
+      await t.tap(find.textContaining(tx('Gallery ·', '相册 ·')));
+      await settle(t, 2000);
+      await tapText(tx('Select', '选择'));
+      await t.tap(find.byType(PhotoTile).at(0));
+      await t.tap(find.byType(PhotoTile).at(1));
+      await t.tap(find.byType(PhotoTile).at(2));
+      await settle(t, 600);
+      await tapText(tx('PDF report', 'PDF 报告'), last: true);
+      await settle(t, 2500);
+      check(find.text(tx('Inspection record', '巡检记录')).evaluate().isNotEmpty, 'F16 report preview opens');
+      check(find.text(tx('3 pages', '3 页')).evaluate().isNotEmpty, 'F16 preview says 3 pages');
+      await shot('e2e-15-pdf-preview');
+      await tapText(tx('Share PDF report', '分享 PDF 报告'), last: true);
+      File? f;
+      for (var i = 0; i < 60 && f == null; i++) {
+        await settle(t, 500);
+        f = await newestTemp('sitestamp-report', 'pdf', pdfAt);
+      }
+      check(f != null, 'F16 PDF file written for the share sheet');
+      await settle(t, 1500);
+      final bytes = f!.readAsBytesSync();
+      final head = latin1.decode(bytes.sublist(0, 5));
+      check(head == '%PDF-' && latin1.decode(bytes.sublist(bytes.length - 8)).contains('%%EOF'), 'F16 file is a complete PDF (${bytes.length} bytes)');
+      final txt = pdfText(bytes);
+      final pages = RegExp(r'/Type\s*/Page(?![s\w])').allMatches(txt).length;
+      check(pages == 3, 'F16 one page per photo ($pages pages for 3 photos)');
+      final images = RegExp(r'/Subtype\s*/Image').allMatches(txt).length;
+      check(images >= 3, 'F16 every page embeds its photo ($images images)');
+      check(txt.contains('/FontFile2'), 'F16 PDF embeds its font (CJK project names render)');
+      await shot('e2e-16-pdf-share-sheet');
+    });
+
     final csvAt = DateTime.now();
     await section('F15 CSV ledger', () async {
+      await backTo();
       await t.tap(find.textContaining(tx('Gallery ·', '相册 ·')));
       await settle(t, 2000);
       await tapText(tx('Select', '选择'));
@@ -874,42 +912,6 @@ void main() {
       final b = rowOf(photoB!.fileName);
       check(b['latitude'] == '' && b['longitude'] == '' && b['altitude_m'] == '', 'F15 no-fix photo has empty coordinates');
       await shot('e2e-14-csv-share-sheet');
-    });
-
-    final pdfAt = DateTime.now();
-    await section('F16 PDF report', () async {
-      // A fresh gallery: the CSV share sheet may still hold the old one busy.
-      await backTo();
-      await t.tap(find.textContaining(tx('Gallery ·', '相册 ·')));
-      await settle(t, 2000);
-      await tapText(tx('Select', '选择'));
-      await t.tap(find.byType(PhotoTile).at(0));
-      await t.tap(find.byType(PhotoTile).at(1));
-      await t.tap(find.byType(PhotoTile).at(2));
-      await settle(t, 600);
-      await tapText(tx('PDF report', 'PDF 报告'), last: true);
-      await settle(t, 2500);
-      check(find.text(tx('Inspection record', '巡检记录')).evaluate().isNotEmpty, 'F16 report preview opens');
-      check(find.text(tx('3 pages', '3 页')).evaluate().isNotEmpty, 'F16 preview says 3 pages');
-      await shot('e2e-15-pdf-preview');
-      await tapText(tx('Share PDF report', '分享 PDF 报告'), last: true);
-      File? f;
-      for (var i = 0; i < 60 && f == null; i++) {
-        await settle(t, 500);
-        f = await newestTemp('sitestamp-report', 'pdf', pdfAt);
-      }
-      check(f != null, 'F16 PDF file written for the share sheet');
-      await settle(t, 1500);
-      final bytes = f!.readAsBytesSync();
-      final head = latin1.decode(bytes.sublist(0, 5));
-      check(head == '%PDF-' && latin1.decode(bytes.sublist(bytes.length - 8)).contains('%%EOF'), 'F16 file is a complete PDF (${bytes.length} bytes)');
-      final txt = pdfText(bytes);
-      final pages = RegExp(r'/Type\s*/Page(?![s\w])').allMatches(txt).length;
-      check(pages == 3, 'F16 one page per photo ($pages pages for 3 photos)');
-      final images = RegExp(r'/Subtype\s*/Image').allMatches(txt).length;
-      check(images >= 3, 'F16 every page embeds its photo ($images images)');
-      check(txt.contains('/FontFile2'), 'F16 PDF embeds its font (CJK project names render)');
-      await shot('e2e-16-pdf-share-sheet');
     });
 
     await section('F17 delete selected photos', () async {

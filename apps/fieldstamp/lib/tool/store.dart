@@ -35,9 +35,15 @@ class FieldStampStore extends ChangeNotifier {
             projects.isNotEmpty ? projects.first : Project(id: 'default', name: tr(zh: '默认项目', en: 'Default')),
       );
 
-  String projectName(String id) => projects
-      .firstWhere((p) => p.id == id, orElse: () => Project(id: id, name: tr(zh: '默认项目', en: 'Default')))
-      .name;
+  String projectName(String id) => displayName(projects
+      .firstWhere((p) => p.id == id, orElse: () => Project(id: id, name: tr(zh: '默认项目', en: 'Default project'))));
+
+  /// The built-in project is created with the name in the language of the
+  /// first launch; until the user renames it, it follows the app language.
+  static const _builtInNames = {'Default project', 'Default', '默认项目'};
+  String displayName(Project p) => p.id == 'default' && _builtInNames.contains(p.name)
+      ? tr(zh: '默认项目', en: 'Default project')
+      : p.name;
 
   String photoPath(String fileName) => '${_photosDir?.path ?? ''}/$fileName';
 
