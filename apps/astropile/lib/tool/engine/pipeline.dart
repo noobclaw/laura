@@ -276,7 +276,7 @@ class StackRunner extends ChangeNotifier {
         sourceHeight: prepared.height,
       ),
     ];
-    reports.add(FrameReport(
+    final refReport = FrameReport(
       frameId: ref.id,
       name: ref.name,
       isReference: true,
@@ -286,15 +286,24 @@ class StackRunner extends ChangeNotifier {
       ovalityPixels: prepared.shape.ovality,
       score: 100,
       unaligned: trails,
-    ));
-    _set(RunPhase.aligning, current: 1, total: frames.length);
+    );
+    // Reports stay in the user's frame order: the report, the residual bars
+    // and the home strip number them 01, 02… by position, so putting the
+    // reference first mislabelled every frame before it whenever the user
+    // picked a later frame as the reference.
+    var processed = 1;
+    if (referenceIndex == 0) reports.add(refReport);
+    _set(RunPhase.aligning, current: processed, total: frames.length);
 
     final refStars = prepared.stars;
     var index = 0;
     for (final f in frames) {
       if (_cancelled) return _cancel();
       index++;
-      if (identical(f, ref)) continue;
+      if (identical(f, ref)) {
+        if (referenceIndex != 0) reports.add(refReport);
+        continue;
+      }
       final outPath = '${dir.path}/${index.toString().padLeft(3, '0')}.raw';
       final baked = f.orientationBaked;
       final path = f.path;
@@ -344,7 +353,8 @@ class StackRunner extends ChangeNotifier {
         failure: res.failure,
         unaligned: trails,
       ));
-      _set(RunPhase.aligning, current: reports.length);
+      processed++;
+      _set(RunPhase.aligning, current: processed);
     }
 
     if (_cancelled) return _cancel();

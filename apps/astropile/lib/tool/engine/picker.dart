@@ -114,18 +114,26 @@ class FrameImporter {
           // Both are wanted — the tag is where ISO and shutter live, and the
           // exposure-outlier check needs them — so the rendition is marked
           // as already-upright and nothing downstream rotates it again.
-          final out = await FlutterImageCompress.compressWithFile(
-            f.path,
-            minWidth: 1 << 20,
-            minHeight: 1 << 20,
-            quality: 96,
-            format: CompressFormat.jpeg,
-            keepExif: true,
-            autoCorrectionAngle: true,
-          );
+          Uint8List? out;
+          try {
+            out = await FlutterImageCompress.compressWithFile(
+              f.path,
+              minWidth: 1 << 20,
+              minHeight: 1 << 20,
+              quality: 96,
+              format: CompressFormat.jpeg,
+              keepExif: true,
+              autoCorrectionAngle: true,
+            );
+          } catch (e) {
+            debugPrint('system decode failed for $name: $e');
+          }
           if (out == null || out.isEmpty) {
-            skipped.add(
-                '$name: ${tr(zh: '系统无法解码这张 HEIC 照片,请改用 JPEG 导出后再试', en: 'the system could not decode this HEIC photo — export it as JPEG and try again')}');
+            // Only a file that really is HEIC gets the HEIC advice; anything
+            // else the system could not decode either is simply not an image.
+            skipped.add(probe.format == SourceFormat.heic
+                ? '$name: ${tr(zh: '系统无法解码这张 HEIC 照片,请改用 JPEG 导出后再试', en: 'the system could not decode this HEIC photo — export it as JPEG and try again')}'
+                : '$name: ${tr(zh: '不是可识别的图片', en: 'not a recognisable image')}');
             continue;
           }
           _seq++;

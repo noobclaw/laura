@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -20,6 +21,9 @@ Future<void> main() async {
   // Real IAP: a purchase or restore of the Pro product flips the persisted
   // flag. Safe on devices without a store — the service degrades silently.
   PurchaseService.instance.init(onUnlocked: () => tool.store.unlockPro());
+  // Settings > Open-source credits opens the system licence page, which only
+  // knows about packages. The projects the algorithms follow go there too.
+  LicenseRegistry.addLicense(_referenceCredits);
   // Saved language and the Pro flag must be known before the first frame.
   await AppLanguage.load();
   await tool.store.load();
@@ -58,4 +62,14 @@ class _HomeScaffold extends StatelessWidget {
   // HomeScreen brings its own top bar and settings entry.
   @override
   Widget build(BuildContext context) => tool.buildHome(context);
+}
+
+/// Attribution for the reference projects (no code of theirs is bundled; the
+/// algorithms are re-implemented in Dart — see REFERENCE.md).
+Stream<LicenseEntry> _referenceCredits() async* {
+  const note = 'AstroPile follows its published method in an independent Dart implementation and copies none of its code.';
+  yield const LicenseEntryWithLineBreaks(['astroalign'], 'MIT License. Copyright (c) 2016 Martin Beroiz.\n\nStar-field registration (asterism matching with RANSAC). $note');
+  yield const LicenseEntryWithLineBreaks(['OpenSkyStacker'], 'MIT License. Copyright (c) 2017 Benjamin Schubert.\n\nFrame stacking. $note');
+  yield const LicenseEntryWithLineBreaks(['astra_lite'], 'MIT License. Copyright (c) 2023 Denis Artyomov.\n\nStar sharpness (FWHM / ovality) check. $note');
+  yield const LicenseEntryWithLineBreaks(['DeepSkyStacker'], 'BSD 3-Clause License. Copyright (c) 2006-2019 LucCoiffier; (c) 2018-2025 David C. Partridge and others.\n\nKappa-sigma clipping and dark/flat calibration. $note');
 }
