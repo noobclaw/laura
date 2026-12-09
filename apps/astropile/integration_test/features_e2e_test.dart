@@ -289,6 +289,10 @@ List<int> backgroundMask(Spec ref, List<Star> stars, int margin) {
   return (math.sqrt(math.max(0, s2 / mask.length - m * m)), m);
 }
 
+/// Top-level so the isolate closure captures nothing but [s] (a closure made
+/// inside the test body would drag the tester along and fail to send).
+Future<Uint8List> renderInIsolate(Spec s) => Isolate.run(() => renderFrame(s));
+
 Uint8List decodeRgb(Uint8List bytes) => img.decodeImage(bytes)!.getBytes(order: img.ChannelOrder.rgb);
 
 void main() {
@@ -382,7 +386,7 @@ void main() {
     final stars = skyStars();
     Future<List<String>> write(String tag, List<Spec> specs) async {
       final paths = <String>[];
-      final bytes = await t.runAsync(() => Future.wait([for (final s in specs) Isolate.run(() => renderFrame(s))]));
+      final bytes = await t.runAsync(() => Future.wait([for (final s in specs) renderInIsolate(s)]));
       for (var i = 0; i < specs.length; i++) {
         final p = '${dir.path}/${tag}_${(i + 1).toString().padLeft(2, '0')}.${specs[i].jpeg ? 'jpg' : 'png'}';
         await t.runAsync(() => File(p).writeAsBytes(bytes![i], flush: true));
