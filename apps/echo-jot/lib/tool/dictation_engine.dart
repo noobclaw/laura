@@ -53,14 +53,14 @@ class DictationEnginePref {
   /// One-line explanation for the picker and the settings row.
   static String description(DictationEngine e) => switch (e) {
         DictationEngine.system => tr(
-            zh: '边说边出字,不写任何音频;需要系统装有该语言的离线识别。',
+            zh: '边说边出字，不写任何音频；需要系统装有该语言的离线识别。',
             en: 'Live text while you speak, no audio written; needs the '
                 'system\'s offline recognition for that language.',
           ),
         DictationEngine.whisper => tr(
             zh: '停止后用内置 ${WhisperEngine.modelDisplayName} 模型转写'
-                '(随应用打包,约 ${WhisperEngine.modelSizeMb} MB),'
-                '近百种语言,不依赖系统语音设置;录音暂存本机、转完即删。',
+                '（随应用打包，约 ${WhisperEngine.modelSizeMb} MB），'
+                '近百种语言，不依赖系统语音设置；录音暂存本机、转完即删。',
             en: 'Transcribes after you stop with the bundled '
                 '${WhisperEngine.modelDisplayName} model (ships in the app, '
                 '~${WhisperEngine.modelSizeMb} MB), ~100 languages, independent '
@@ -106,7 +106,7 @@ class DictationEnginePref {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
               child: Text(
                 tr(
-                  zh: '两种引擎都只在这台手机上运行,都不联网。',
+                  zh: '两种引擎都只在这台手机上运行，都不联网。',
                   en: 'Both engines run only on this phone; neither goes online.',
                 ),
                 style: Theme.of(ctx).textTheme.bodySmall?.copyWith(

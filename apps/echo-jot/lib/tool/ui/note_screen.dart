@@ -108,7 +108,7 @@ class _NoteScreenState extends State<NoteScreen> with WidgetsBindingObserver {
 
   Future<void> _delete() async {
     final c = DsColors.of(context);
-    final title = firstSentenceTitle(_text.text, emptyLabel: tr(zh: '(空白笔记)', en: '(empty note)'));
+    final title = firstSentenceTitle(_text.text, emptyLabel: tr(zh: '（空白笔记）', en: '(empty note)'));
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -135,7 +135,7 @@ class _NoteScreenState extends State<NoteScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final c = DsColors.of(context);
     final n = widget.note;
-    final title = firstSentenceTitle(_text.text, emptyLabel: tr(zh: '(空白笔记)', en: '(empty note)'));
+    final title = firstSentenceTitle(_text.text, emptyLabel: tr(zh: '（空白笔记）', en: '(empty note)'));
     final (IconData icon, String label) = switch (_state) {
       _SaveState.saved => (Icons.check, tr(zh: '已自动保存', en: 'Autosaved')),
       _SaveState.pending => (Icons.more_horiz, tr(zh: '保存中', en: 'Saving')),
@@ -239,7 +239,7 @@ class _ShareBodyState extends State<_ShareBody> {
       await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: 'image/png')], sharePositionOrigin: widget.origin));
       if (mounted) Navigator.pop(context);
     } catch (_) {
-      if (mounted) dsToast(context, tr(zh: '分享失败,请重试。', en: 'Could not share. Please try again.'), long: true);
+      if (mounted) dsToast(context, tr(zh: '分享失败，请重试。', en: 'Could not share. Please try again.'), long: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

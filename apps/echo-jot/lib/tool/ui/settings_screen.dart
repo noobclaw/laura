@@ -239,10 +239,10 @@ class HowItWorksScreen extends StatelessWidget {
         // app is an App Store rejection (guideline 2.3.10).
         DictationService.needsSpeechPermission
             ? tr(
-                zh: '两种引擎,都只在本机运行:「设备端」把声音交给 iOS 内置的设备端语音识别,'
-                    '边说边出字;「Whisper 离线」用随应用打包的 Whisper 语音模型'
-                    '(约 ${WhisperEngine.modelSizeMb} MB,安装时已包含,不会下载),'
-                    '在你停止后转写。听写从不联网——声音和文字都不出这台手机(只有购买与评分会用到 App Store)。',
+                zh: '两种引擎，都只在本机运行：「设备端」把声音交给 iOS 内置的设备端语音识别，'
+                    '边说边出字；「Whisper 离线」用随应用打包的 Whisper 语音模型'
+                    '（约 ${WhisperEngine.modelSizeMb} MB，安装时已包含，不会下载），'
+                    '在你停止后转写。听写从不联网——声音和文字都不出这台手机（只有购买与评分会用到 App Store）。',
                 en: 'Two engines, both running only on this phone: "On-device" hands your speech to iOS\'s built-in on-device '
                     'recognition and types as you speak; "Whisper offline" uses a '
                     'Whisper speech model bundled inside the app (~'
@@ -252,10 +252,10 @@ class HowItWorksScreen extends StatelessWidget {
                     '(only purchases and the rating link use the App Store).',
               )
             : tr(
-                zh: '两种引擎,都只在本机运行:「设备端」把声音交给系统内置的「设备端语音识别」'
-                    '(Android 12 及以上提供),边说边出字;「Whisper 离线」用随应用打包的 '
-                    'Whisper 语音模型(约 ${WhisperEngine.modelSizeMb} MB,安装时已包含,'
-                    '不会下载),在你停止后转写。应用没有网络权限——声音和文字都不出这台手机。',
+                zh: '两种引擎，都只在本机运行：「设备端」把声音交给系统内置的「设备端语音识别」'
+                    '（Android 12 及以上提供），边说边出字；「Whisper 离线」用随应用打包的 '
+                    'Whisper 语音模型（约 ${WhisperEngine.modelSizeMb} MB，安装时已包含，'
+                    '不会下载），在你停止后转写。应用没有网络权限——声音和文字都不出这台手机。',
                 en: 'Two engines, both running only on this phone: "On-device" hands your speech to the system\'s built-in '
                     'on-device recognition (Android 12+) and types as you speak; '
                     '"Whisper offline" uses a Whisper speech model bundled inside '
@@ -269,9 +269,9 @@ class HowItWorksScreen extends StatelessWidget {
         Icons.mic_off_outlined,
         tr(zh: '录音怎么处理', en: 'What happens to the audio'),
         tr(
-          zh: '系统识别只能边说边听、读不了文件,所以那条路完全不写音频。'
-              'Whisper 需要一段完整的录音:录音以临时文件存在应用私有目录,'
-              '转写一结束就删除,不会出现在任何相册或文件里。两条路都不会留下录音。',
+          zh: '系统识别只能边说边听、读不了文件，所以那条路完全不写音频。'
+              'Whisper 需要一段完整的录音：录音以临时文件存在应用私有目录，'
+              '转写一结束就删除，不会出现在任何相册或文件里。两条路都不会留下录音。',
           en: 'The system recognizer only listens live and cannot read a file, so '
               'that path writes no audio at all. Whisper needs the whole '
               'recording: it is held as a temporary file in the app\'s private '
@@ -283,7 +283,7 @@ class HowItWorksScreen extends StatelessWidget {
         Icons.auto_fix_high_outlined,
         tr(zh: '标点从哪来', en: 'Where punctuation comes from'),
         tr(
-          zh: '系统识别器通常不带标点,应用用本地规则给每句补句号、英文自动首字母大写;'
+          zh: '系统识别器通常不带标点，应用用本地规则给每句补句号、英文自动首字母大写；'
               'Whisper 自己会断句加标点。听错的地方在笔记页可以直接改。',
           en: 'System recognizers usually return no punctuation, so the app adds '
               'sentence endings locally and capitalises Latin sentences; Whisper '
@@ -293,12 +293,12 @@ class HowItWorksScreen extends StatelessWidget {
       ),
       (
         Icons.shield_outlined,
-        tr(zh: '不可用时会明说,不偷偷联网', en: 'Honest when unavailable'),
+        tr(zh: '不可用时会明说，不偷偷联网', en: 'Honest when unavailable'),
         DictationService.needsSpeechPermission
             ? tr(
-                zh: '如果 iOS 的离线听写没开启、或当前语言没有离线识别,应用会告诉你怎么处理,'
+                zh: '如果 iOS 的离线听写没开启、或当前语言没有离线识别，应用会告诉你怎么处理，'
                     '并提供「改用 Whisper 离线」——绝不会为了「能用」改成联网识别。'
-                    '系统识别的语种取决于 iOS 提供了哪些离线语言;Whisper 自带近百种语言。',
+                    '系统识别的语种取决于 iOS 提供了哪些离线语言；Whisper 自带近百种语言。',
                 en: 'If offline dictation is switched off, or the current language '
                     'has no offline recognition, the app tells you what to do and '
                     'offers "Use Whisper offline" — it never switches to online '
@@ -307,8 +307,8 @@ class HowItWorksScreen extends StatelessWidget {
                     '~100 languages of its own.',
               )
             : tr(
-                zh: '如果系统里没装设备端语言包,应用会告诉你去哪里下载,并提供「改用 Whisper 离线」'
-                    '——绝不会为了「能用」改成联网识别。系统识别的语种取决于系统装了哪些语言包;'
+                zh: '如果系统里没装设备端语言包，应用会告诉你去哪里下载，并提供「改用 Whisper 离线」'
+                    '——绝不会为了「能用」改成联网识别。系统识别的语种取决于系统装了哪些语言包；'
                     'Whisper 自带近百种语言。',
                 en: 'If no on-device language pack is installed, the app tells you '
                     'where to get one and offers "Use Whisper offline" — it never '
@@ -321,8 +321,8 @@ class HowItWorksScreen extends StatelessWidget {
         Icons.code,
         tr(zh: '开源组件', en: 'Open-source components'),
         tr(
-          zh: 'Whisper 引擎基于 whisper.cpp(MIT 许可)与 OpenAI Whisper 模型权重(MIT);'
-              '音频格式处理使用 FFmpeg(LGPL v3)。这些组件同样只在本机运行。',
+          zh: 'Whisper 引擎基于 whisper.cpp（MIT 许可）与 OpenAI Whisper 模型权重（MIT）；'
+              '音频格式处理使用 FFmpeg（LGPL v3）。这些组件同样只在本机运行。',
           en: 'The Whisper engine is built on whisper.cpp (MIT licence) and the '
               'OpenAI Whisper model weights (MIT); audio format handling uses '
               'FFmpeg (LGPL v3). These components, too, run only on this phone.',

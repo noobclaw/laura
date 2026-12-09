@@ -232,7 +232,7 @@ class _EchoJotHomeState extends State<EchoJotHome> with WidgetsBindingObserver {
         final saveErr = _store.takeSaveError();
         if (saveErr != null) {
           _snack(tr(
-            zh: '笔记没能写入存储($saveErr)。请先复制文字,再检查手机空间。',
+            zh: '笔记没能写入存储（$saveErr）。请先复制文字，再检查手机空间。',
             en: 'The note could not be written to storage ($saveErr). Copy the text, then check free space.',
           ));
         } else {
@@ -242,7 +242,7 @@ class _EchoJotHomeState extends State<EchoJotHome> with WidgetsBindingObserver {
         }
       } else if (!background && _controller.message == null) {
         // Silence never makes an empty note.
-        _snack(tr(zh: '没听到内容,这条没有保存。', en: 'Nothing was heard, so no note was saved.'));
+        _snack(tr(zh: '没听到内容，这条没有保存。', en: 'Nothing was heard, so no note was saved.'));
       }
       _showControllerMessage();
     } finally {

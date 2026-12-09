@@ -16,10 +16,10 @@ abstract final class Branding {
   static const Color seedColor = Color(0xFF7C4DFF); // violet (258°)
 
   static String get aboutText => tr(
-        zh: '离线语音笔记。转写在这台手机上完成:用系统内置的「设备端语音识别」(边说边出字),'
-            '或应用自带的 Whisper 模型(停止后转写)。不上传、不保存音频文件——'
-            '无账号、无广告、无网络权限,你的声音不出这台手机。\n\n'
-            '内含开源组件:whisper.cpp(MIT)、FFmpeg(LGPL v3)。',
+        zh: '离线语音笔记。转写在这台手机上完成：用系统内置的「设备端语音识别」（边说边出字），'
+            '或应用自带的 Whisper 模型（停止后转写）。不上传、不保存音频文件——'
+            '无账号、无广告、无网络权限，你的声音不出这台手机。\n\n'
+            '内含开源组件：whisper.cpp（MIT）、FFmpeg（LGPL v3）。',
         en: 'Offline voice notes. Transcription happens on this phone: either '
             'the system\'s built-in on-device speech recognizer (text as you '
             'speak) or the app\'s bundled Whisper model (after you stop). '

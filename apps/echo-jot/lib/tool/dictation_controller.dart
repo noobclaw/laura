@@ -182,7 +182,7 @@ class DictationController extends ChangeNotifier {
       _fail(caps.platformSupported
           ? _msgNoOnDevice
           : tr(
-              zh: '这台设备不支持设备端语音识别;可在设置里改用「Whisper 离线」引擎。',
+              zh: '这台设备不支持设备端语音识别；可在设置里改用「Whisper 离线」引擎。',
               en: 'This device has no on-device speech recognition — switch to '
                   'the Whisper offline engine in Settings.',
             ));
@@ -240,7 +240,7 @@ class DictationController extends ChangeNotifier {
       debugPrint('whisper recorder start failed: $e');
       _fail(_withDetail(
         tr(
-          zh: '麦克风没能启动,请确认没被其它应用占用后重试。',
+          zh: '麦克风没能启动，请确认没被其它应用占用后重试。',
           en: 'The microphone could not be started — check that no other app '
               'is using it, then try again.',
         ),
@@ -392,7 +392,7 @@ class DictationController extends ChangeNotifier {
       text = result.text;
       if (!result.completed) {
         _message = tr(
-          zh: '已提前结束转写,保留了已转好的部分。',
+          zh: '已提前结束转写，保留了已转好的部分。',
           en: 'Transcription was ended early; the part already transcribed '
               'was kept.',
         );
@@ -405,7 +405,7 @@ class DictationController extends ChangeNotifier {
       debugPrint('whisper transcription failed: $e');
       _needsSettings = false;
       _message = _withDetail(
-          tr(zh: 'Whisper 转写失败,请重试。', en: 'Whisper transcription failed — please try again.'),
+          tr(zh: 'Whisper 转写失败，请重试。', en: 'Whisper transcription failed — please try again.'),
           '$e');
     } finally {
       // The recording is a temp file for the engine only — never kept.
@@ -447,7 +447,7 @@ class DictationController extends ChangeNotifier {
     }
     final text = await stop();
     _message = tr(
-      zh: '应用切到后台,听写已结束并保存。',
+      zh: '应用切到后台，听写已结束并保存。',
       en: 'App left the foreground — dictation ended and was saved.',
     );
     notifyListeners();
@@ -542,7 +542,7 @@ class DictationController extends ChangeNotifier {
     } catch (e) {
       debugPrint('microphone permission check failed: $e');
       _fail(tr(
-        zh: '无法检查麦克风权限,请在系统设置中确认。',
+        zh: '无法检查麦克风权限，请在系统设置中确认。',
         en: 'Could not check the microphone permission — please check system '
             'settings.',
       ));
@@ -560,12 +560,12 @@ class DictationController extends ChangeNotifier {
     _fail(_permissionPermanentlyDenied
         ? (both
             ? tr(
-                zh: '需要「麦克风」和「语音识别」两项权限才能听写,请到系统设置里为 EchoJot 开启。',
+                zh: '需要「麦克风」和「语音识别」两项权限才能听写，请到系统设置里为 EchoJot 开启。',
                 en: 'Dictation needs both Microphone and Speech Recognition — '
                     'enable them for EchoJot in Settings.',
               )
             : tr(
-                zh: '需要麦克风权限才能听写,请到系统设置里为 EchoJot 开启。',
+                zh: '需要麦克风权限才能听写，请到系统设置里为 EchoJot 开启。',
                 en: 'Dictation needs the microphone — enable it for EchoJot '
                     'in Settings.',
               ))
@@ -604,10 +604,10 @@ class DictationController extends ChangeNotifier {
   /// needs no system change at all.
   static String get noOnDeviceHelp => DictationService.needsSpeechPermission
       ? tr(
-          zh: 'iPhone 上的系统离线识别还没就绪。请打开「设置 → 通用 → 键盘 → 启用听写」,'
-              '并确认当前语言支持离线听写(简体中文、English、日本語、한국어 等;'
-              '首次启用会下载一次语言资源)。或者改用「Whisper 离线」引擎——它随应用自带模型,'
-              '不依赖这些系统设置。为了保证声音不出手机,本应用不会改用联网识别。',
+          zh: 'iPhone 上的系统离线识别还没就绪。请打开「设置 → 通用 → 键盘 → 启用听写」，'
+              '并确认当前语言支持离线听写（简体中文、English、日本語、한국어 等；'
+              '首次启用会下载一次语言资源）。或者改用「Whisper 离线」引擎——它随应用自带模型，'
+              '不依赖这些系统设置。为了保证声音不出手机，本应用不会改用联网识别。',
           en: 'The system\'s offline recognition is not ready on this iPhone. '
               'Turn on Settings → General → Keyboard → Enable Dictation and make '
               'sure the current language supports offline dictation (Chinese, '
@@ -619,8 +619,8 @@ class DictationController extends ChangeNotifier {
         )
       : tr(
           zh: '系统还没有可用的设备端语音识别语言包。请到「系统设置 → 系统 → 语言与输入法 → '
-              '设备端语音识别」下载一个语言包后再回来;或者改用「Whisper 离线」引擎——'
-              '它随应用自带模型,不需要系统语言包。为了保证声音不出手机,本应用不会改用联网识别。',
+              '设备端语音识别」下载一个语言包后再回来；或者改用「Whisper 离线」引擎——'
+              '它随应用自带模型，不需要系统语言包。为了保证声音不出手机，本应用不会改用联网识别。',
           en: 'The system has no on-device speech language pack yet. Add one in '
               'Settings → System → Languages & input → On-device speech '
               'recognition, then come back — or switch to the Whisper offline '
@@ -636,8 +636,8 @@ class DictationController extends ChangeNotifier {
           ),
         DictationError.onDeviceUnavailable => _msgNoOnDevice,
         DictationError.siriDisabled => tr(
-            zh: 'iPhone 的 Siri 是关着的,iOS 的离线听写引擎依赖它。请打开'
-                '「设置 → Apple 智能与 Siri → Siri」后再试,或在设置里改用「Whisper 离线」引擎;'
+            zh: 'iPhone 的 Siri 是关着的，iOS 的离线听写引擎依赖它。请打开'
+                '「设置 → Apple 智能与 Siri → Siri」后再试，或在设置里改用「Whisper 离线」引擎；'
                 '听写内容仍只在本机处理。',
             en: 'Siri is switched off on this iPhone, and iOS runs its offline '
                 'dictation engine through it. Turn on Settings → Apple '
@@ -646,48 +646,48 @@ class DictationController extends ChangeNotifier {
                 'processed on the phone only.',
           ),
         DictationError.recognizerFailed => tr(
-            zh: '系统语音识别中断了,请重试;反复出现可在设置里改用「Whisper 离线」引擎。',
+            zh: '系统语音识别中断了，请重试；反复出现可在设置里改用「Whisper 离线」引擎。',
             en: 'The system recognizer stopped — please try again. If it keeps '
                 'happening, switch to the Whisper offline engine in Settings.',
           ),
         DictationError.noSpeech => tr(
-            zh: '一直没听到语音,已结束听写。请确认麦克风没被其它应用占用、'
+            zh: '一直没听到语音，已结束听写。请确认麦克风没被其它应用占用、'
                 '或换个安静一点的环境再试。',
             en: 'No speech was recognised, so dictation ended. Check that no other '
                 'app is holding the microphone, then try again.',
           ),
         DictationError.unimplemented => tr(
-            zh: '这个版本没装上系统听写模块(设备端识别桥接缺失),请重新安装应用,'
+            zh: '这个版本没装上系统听写模块（设备端识别桥接缺失），请重新安装应用，'
                 '或在设置里改用「Whisper 离线」引擎。',
             en: 'This build is missing the system dictation module (the on-device '
                 'recognizer bridge is not registered) — reinstall, or switch to '
                 'the Whisper offline engine in Settings.',
           ),
         DictationError.unknown => tr(
-            zh: '听写失败,请重试。',
+            zh: '听写失败，请重试。',
             en: 'Dictation failed — please try again.',
           ),
       };
 
   static String _messageForWhisper(WhisperFailure f) => switch (f) {
         WhisperFailure.modelUnavailable => tr(
-            zh: 'Whisper 模型没能加载(应用包可能不完整)。请重新安装应用;'
+            zh: 'Whisper 模型没能加载（应用包可能不完整）。请重新安装应用；'
                 '在此之前可在设置里改用「系统识别」引擎。',
             en: 'The Whisper model could not be loaded (the app package may be '
                 'incomplete). Please reinstall; until then, switch to the '
                 'System recognizer engine in Settings.',
           ),
         WhisperFailure.audioTooShort => tr(
-            zh: '录音太短(不到 1 秒),这条没有保存。',
+            zh: '录音太短（不到 1 秒），这条没有保存。',
             en: 'The recording was too short (under 1 second) — no note saved.',
           ),
         WhisperFailure.audioUnreadable => tr(
-            zh: '录音文件读不出来,这条没有保存。请确认手机有剩余空间后重试。',
+            zh: '录音文件读不出来，这条没有保存。请确认手机有剩余空间后重试。',
             en: 'The recording could not be read — no note saved. Check free '
                 'space on the phone and try again.',
           ),
         WhisperFailure.transcriptionFailed => tr(
-            zh: 'Whisper 转写失败,请重试。',
+            zh: 'Whisper 转写失败，请重试。',
             en: 'Whisper transcription failed — please try again.',
           ),
       };

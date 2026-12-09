@@ -102,7 +102,7 @@ class DictationLanguage {
                   : Icons.radio_button_off),
               title: Text(tr(zh: '自动', en: 'Automatic')),
               subtitle: Text(tr(
-                zh: '跟随 App 语言,否则跟随系统语言',
+                zh: '跟随 App 语言，否则跟随系统语言',
                 en: 'Follows the app language, else the system language',
               )),
               onTap: () {
@@ -131,7 +131,7 @@ class DictationLanguage {
               child: Text(
                 DictationEnginePref.current.value == DictationEngine.whisper
                     ? tr(
-                        zh: 'Whisper 离线引擎自带这些语言(以及更多),不需要系统语言包;'
+                        zh: 'Whisper 离线引擎自带这些语言（以及更多），不需要系统语言包；'
                             '「自动」时由模型自行判断语种。',
                         en: 'The Whisper offline engine ships these languages (and '
                             'more) itself — no system language pack needed; on '
@@ -139,11 +139,11 @@ class DictationLanguage {
                       )
                     : DictationService.needsSpeechPermission
                     ? tr(
-                        zh: '需要系统装有该语言的离线听写资源:在「设置 → 通用 → 键盘 → 听写语言」添加。',
+                        zh: '需要系统装有该语言的离线听写资源：在「设置 → 通用 → 键盘 → 听写语言」添加。',
                         en: 'The system must have offline dictation for that language: add it under Settings → General → Keyboard → Dictation Languages.',
                       )
                     : tr(
-                        zh: '需要系统装有该语言的离线识别语言包:在系统「设备端语音识别」里下载。',
+                        zh: '需要系统装有该语言的离线识别语言包：在系统「设备端语音识别」里下载。',
                         en: 'The system must have an offline language pack for that language: download it under On-device speech recognition.',
                       ),
                 style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
