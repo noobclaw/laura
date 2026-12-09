@@ -23,7 +23,7 @@
 //  - Purchase delivery: StoreKit has no product on the simulator; the test
 //    calls the same onUnlocked callback main.dart hands PurchaseService.
 //  - Rating sheet: ReviewPrompt.requestOverride counts the request.
-//  - Background: the 'flutter/lifecycle' message the engine sends is injected.
+//  - Background: the home screen's lifecycle handler is called with `paused`.
 //
 // Feature list (PLAN.md, store/listing.md, store-aso/spec.json, the UI):
 //  F1  Recovery of an unfinished Whisper recording at launch: Transcribe now
@@ -351,11 +351,6 @@ void main() {
       await t.pump(const Duration(milliseconds: 120));
     }
 
-    Future<void> lifecycle(AppLifecycleState s) async {
-      await messenger.handlePlatformMessage('flutter/lifecycle', const StringCodec().encodeMessage(s.toString()), (_) {});
-      if (s == AppLifecycleState.resumed) await t.pump(const Duration(milliseconds: 200));
-    }
-
     final startLabel = tr(zh: '开始听写', en: 'Start dictation');
     final stopLabel = tr(zh: '停止并保存', en: 'Stop & save note');
     final savedToast = tr(zh: '已保存', en: 'Note saved');
@@ -369,6 +364,7 @@ void main() {
     Future<bool> waitIdle({int seconds = 240}) => waitFor(() => !ctl.busy, ms: seconds * 1000);
 
     // ================= F1 recovery: Transcribe now =================
+    debugPrint('STEP F1');
     check(await waitFor(() => shows(tr(zh: '有录音还没转成文字', en: 'A recording was not transcribed'))),
         'F1 launch offers the unfinished recording back');
     check(showsPart(tr(zh: '1 段录音还在这台手机上', en: '1 recording is still on this phone')), 'F1 sheet says one recording is left');
@@ -393,6 +389,7 @@ void main() {
     await settle(t, 600);
 
     // ================= F3 system engine: live text =================
+    debugPrint('STEP F3');
     final before3 = store.notes.length;
     await tapStart();
     check(ctl.listening && bridgeStarts == 1, 'F3 Start dictation starts the on-device recognizer');
@@ -424,6 +421,7 @@ void main() {
     await snap('system-note-saved');
 
     // ================= F4 silence =================
+    debugPrint('STEP F4');
     final before4 = store.notes.length;
     await tapStart();
     await settle(t, 500);
@@ -435,15 +433,18 @@ void main() {
     await snap('silence');
 
     // ================= F5 background mid-dictation =================
+    debugPrint('STEP F5');
     final before5 = store.notes.length;
     await tapStart();
     final seg5 = zh ? '记得买牛奶' : 'remember to buy milk';
     await emit({'type': 'final', 'text': seg5});
-    // While paused the engine schedules no frames, so nothing may pump until
-    // resumed: let real time pass instead (the app's stop path uses timers).
-    await lifecycle(AppLifecycleState.paused);
-    await Future<void>.delayed(const Duration(milliseconds: 2500));
-    await lifecycle(AppLifecycleState.resumed);
+    // The home screen's lifecycle handler is called directly: a real
+    // 'paused' message would stop frame scheduling and hang the test binding.
+    final homeObserver = t.state(find.byType(EchoJotHome)) as WidgetsBindingObserver;
+    debugPrint('INFO F5 sending paused');
+    homeObserver.didChangeAppLifecycleState(AppLifecycleState.paused);
+    await settle(t, 2500);
+    homeObserver.didChangeAppLifecycleState(AppLifecycleState.resumed);
     await settle(t, 1000);
     check(store.notes.length == before5 + 1 && store.notes.first.text == (zh ? '记得买牛奶。' : 'Remember to buy milk.'),
         'F5 leaving the app ended and saved the dictation');
@@ -453,6 +454,7 @@ void main() {
     check(reviewAsks == 0, 'F23 no rating prompt after 2 dictations (asked $reviewAsks)');
 
     // ================= F6 permission permanently denied =================
+    debugPrint('STEP F6');
     permStatus = 4; // PermissionStatus.permanentlyDenied
     await tapStart();
     check(!ctl.busy, 'F6 denied: dictation does not start');
@@ -468,6 +470,7 @@ void main() {
     permStatus = 1;
 
     // ================= F7 recognizer not ready =================
+    debugPrint('STEP F7');
     onDevice = false;
     await ctl.probe();
     await settle(t, 800);
@@ -489,6 +492,7 @@ void main() {
     await ctl.probe();
 
     // ================= F8 Whisper dictation =================
+    debugPrint('STEP F8');
     final before8 = store.notes.length;
     rec.next = speech;
     await tapStart();
@@ -514,9 +518,11 @@ void main() {
     await snap('whisper-note-saved');
     await settle(t, 1500);
     // ================= F23 rating prompt =================
+    debugPrint('STEP F23');
     check(reviewAsks == 1, 'F23 rating prompt requested once after the 3rd saved dictation (asked $reviewAsks)');
 
     // ================= F9 too short =================
+    debugPrint('STEP F9');
     final before9 = store.notes.length;
     rec.next = silenceWav(400);
     await tapStart();
@@ -531,6 +537,7 @@ void main() {
     await snap('too-short');
 
     // ================= F10 End early & save =================
+    debugPrint('STEP F10');
     final before10 = store.notes.length;
     rec.next = longSpeech;
     // The long fixture is English speech in both runs.
@@ -564,6 +571,7 @@ void main() {
     await DictationLanguage.set(null);
     ctl.setLanguage(DictationLanguage.effectiveTag);
     // ================= F11 dictation preferences =================
+    debugPrint('STEP F11');
     clearSnack();
     await settle(t, 500);
     await t.tap(find.text(tr(zh: 'Whisper 离线', en: 'Whisper offline')).last);
@@ -584,6 +592,7 @@ void main() {
     await settle(t, 500);
 
     // ================= F12 search =================
+    debugPrint('STEP F12');
     await t.tap(find.byTooltip(tr(zh: '搜索', en: 'Search')));
     await settle(t, 600);
     final term = zh ? '牛奶' : 'milk';
@@ -600,6 +609,7 @@ void main() {
     check(find.byType(NoteRow).evaluate().length >= 3, 'F12 closing search shows every note again');
 
     // ================= F13 note page edit + autosave =================
+    debugPrint('STEP F13');
     final target = store.notes.firstWhere((n) => n.text == want3, orElse: () => store.notes.first);
     await reveal(find.text(target.title));
     await t.tap(find.text(target.title).first);
@@ -618,12 +628,14 @@ void main() {
     await snap('note-edited');
 
     // ================= F14 copy =================
+    debugPrint('STEP F14');
     await tapText(tr(zh: '复制文字', en: 'Copy text'));
     final clip = await Clipboard.getData(Clipboard.kTextPlain);
     check(clip?.text == edited.trim() || clip?.text == edited, 'F14 clipboard holds the note text');
     check(await waitFor(() => snackShows(tr(zh: '已复制', en: 'Copied'))), 'F14 says Copied');
 
     // ================= F15 share card / plain text =================
+    debugPrint('STEP F15');
     await tapText(tr(zh: '分享笔记', en: 'Share note'));
     check(shows(tr(zh: '包含笔记文字', en: 'Include the text')), 'F15 share sheet opens');
     final sw = find.byType(Switch);
@@ -658,6 +670,7 @@ void main() {
     check(shared.isNotEmpty && shared.last['text'] == edited.trim(), 'F15 plain text shared is the note text');
 
     // ================= F16 delete from note page + Undo =================
+    debugPrint('STEP F16');
     final countBefore16 = store.notes.length;
     await tapText(tr(zh: '删除笔记', en: 'Delete note'), scroll: true);
     check(showsPart(tr(zh: '删除「', en: 'Delete “')), 'F16 confirm dialog');
@@ -673,6 +686,7 @@ void main() {
     check(store.notes.length == countBefore16 && store.notes.any((n) => n.text == edited.trim()), 'F16 Undo restores the note');
 
     // ================= F17 swipe to delete + Undo =================
+    debugPrint('STEP F17');
     final firstRow = find.byType(NoteRow).first;
     final swiped = (t.widget<NoteRow>(firstRow)).note;
     final idx = store.indexOf(swiped);
@@ -686,6 +700,7 @@ void main() {
     check((await reload()).any((n) => n.id == swiped.id), 'F17 restored note on disk');
 
     // ================= F18 export (free) =================
+    debugPrint('STEP F18');
     await t.tap(find.byTooltip(tr(zh: '设置', en: 'Settings')));
     await settle(t);
     check(store.notes.length > 3, 'F18 more than 3 notes (${store.notes.length})');
@@ -701,6 +716,7 @@ void main() {
     check(store.notes.take(3).every((n) => exported.contains(n.text)), 'F18 the 3 exported are the newest');
 
     // ================= F19 free limit 30 =================
+    debugPrint('STEP F19');
     await popToHome();
     var k = 0;
     while (store.notes.length < freeNoteLimit - 1) {
@@ -725,6 +741,7 @@ void main() {
     check(store.notes.length == freeNoteLimit && !ctl.busy, 'F19 still 30 notes after closing');
 
     // ================= F20 paywall =================
+    debugPrint('STEP F20');
     await t.tap(find.byTooltip(tr(zh: '设置', en: 'Settings')));
     await settle(t);
     await tapText(tr(zh: '了解 Pro', en: 'Explore Pro'));
@@ -743,6 +760,7 @@ void main() {
     await settle(t);
 
     // ================= F21 Pro (synthetic delivery) =================
+    debugPrint('STEP F21');
     await store.unlockPro(); // what main.dart passes as onUnlocked
     PurchaseService.instance.unlocked.value++;
     await settle(t, 1500);
@@ -763,6 +781,7 @@ void main() {
     await settle(t, 1000);
 
     // ================= F22 settings =================
+    debugPrint('STEP F22');
     await t.tap(find.byTooltip(tr(zh: '设置', en: 'Settings')));
     await settle(t);
     check(shows(tr(zh: '回声笔记 · 版本 1.2.1', en: 'EchoJot · Version 1.2.1')), 'F22 About row shows version 1.2.1');
@@ -799,6 +818,7 @@ void main() {
     check(AppLanguage.effectiveCode == other, 'F22 language switched to $other at once');
     check((await JsonFileStore('language.json').read())?['code'] == other, 'F22 language choice saved');
     // ================= F2 recovery: Delete recording =================
+    debugPrint('STEP F2');
     final title2 = other == 'zh' ? '有录音还没转成文字' : 'A recording was not transcribed';
     check(await waitFor(() => shows(title2)), 'F2 rebuilt home offers the new leftover recording');
     await snap('language-switched-recovery');
@@ -811,6 +831,7 @@ void main() {
     check(AppLanguage.effectiveCode == lang, 'F22 language back to $lang');
 
     // ================= F24 dark mode =================
+    debugPrint('STEP F24');
     t.binding.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     await settle(t, 1200);
     await snap('home-dark');
@@ -831,6 +852,7 @@ void main() {
     await settle(t, 800);
 
     // ================= F25 reload =================
+    debugPrint('STEP F25');
     final r = await reload();
     final s2 = await NoteStore.open();
     check(r.length == store.notes.length, 'F25 same number of notes after reload (${r.length})');
