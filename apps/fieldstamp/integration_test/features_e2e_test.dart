@@ -691,7 +691,8 @@ void main() {
     // -------------------------------------- F12 purchase → new project
     const longName = 'Sacramento River east levee seepage cutoff wall, Reach 3 north abutment inspection programme 2026 phase two';
     await section('F12/F10 new project gate, purchase lands, long name', () async {
-      await t.tap(find.bySemanticsLabel(tx('Switch project', '切换项目')));
+      // The header (project name + chevron) opens the project sheet.
+      await t.tap(find.text(store.projectName(store.currentProjectId)).first);
       await settle(t);
       await shot('e2e-09-project-sheet-free');
       await tapText(tx('New project', '新项目'), last: true);
