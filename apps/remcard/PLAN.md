@@ -174,3 +174,21 @@
 - **代码位置**:`lib/tool/study_screen.dart:83-89`(`_grade` 末尾,`_index >= _queue.length` 时 `unawaited(ReviewPrompt.noteCoreAction())`)。全 app 只此一处调用。
 - **测试**:`test/review_prompt_test.dart` —— 用 `PathProviderPlatform` 假实现把 `review.json` 指到临时目录,`requestOverride` 计数:第 3 次触发、第 4 次不触发(冷却)。dev 依赖加了 `path_provider_platform_interface`。
 - 同版:`pubspec.yaml` 1.2.0+1 → **1.2.1+1**,`branding.dart` 版本串同步;`store/listing.md` 补 1.2.1 更新说明。
+
+## 术语表 / Glossary(10 语言,2026-12-09,工厂铁律 7)
+
+用各语言间隔重复/记忆卡的惯用词(评分按钮与 Anki 各语言版一致)。App 内 `tr()`、权限说明、商店文案统一用下表。
+
+| en | zh-Hans | zh-Hant | ja | ko | de | fr | es | pt-BR | it |
+|---|---|---|---|---|---|---|---|---|---|
+| Flashcards | 记忆卡 | 記憶卡 | 暗記カード | 암기 카드 | Karteikarten | Cartes mémoire | Tarjetas de memoria | Flashcards | Flashcard |
+| Deck | 牌组 | 牌組 | デッキ | 덱 | Stapel | Paquet | Mazo | Baralho | Mazzo |
+| Card | 卡片 | 卡片 | カード | 카드 | Karte | Carte | Tarjeta | Cartão | Carta |
+| Front / Back | 正面 / 背面 | 正面 / 背面 | 表 / 裏 | 앞면 / 뒷면 | Vorderseite / Rückseite | Recto / Verso | Anverso / Reverso | Frente / Verso | Fronte / Retro |
+| Review | 复习 | 複習 | 復習 | 복습 | Lernen / Wiederholung | Révision | Repaso | Revisão | Ripasso |
+| Again / Hard / Good / Easy | 重来/困难/良好/简单 | 重來/困難/良好/簡單 | もう一度/難しい/正解/簡単 | 다시/어려움/알맞음/쉬움 | Nochmal/Schwer/Gut/Einfach | À revoir/Difficile/Correct/Facile | Otra vez/Difícil/Bien/Fácil | De novo/Difícil/Bom/Fácil | Ripeti/Difficile/Bene/Facile |
+| Spaced repetition | 间隔重复 | 間隔重複 | 間隔反復 | 간격 반복 | Verteilte Wiederholung | Répétition espacée | Repetición espaciada | Repetição espaçada | Ripetizione dilazionata |
+| Target retention | 目标记忆保持率 | 目標記憶保持率 | 目標保持率 | 목표 기억률 | Ziel-Behaltensrate | Rétention visée | Retención objetivo | Retenção desejada | Ritenzione obiettivo |
+| Due | 到期/待复习 | 到期/待複習 | 復習 | 복습 예정 | fällig | à revoir | pendiente | para hoje / pendente | da ripassare |
+
+实现:`lib/core/l10n.dart`(十语言 `tr()`、`AppLanguage`、`fmtDecimal`、`cjkFontFallback`);日期文字在 `lib/tool/dates.dart`(十语言星期/月份);示例牌组「世界首都」按语言给出(`home_screen.dart` `_sampleCapitals`)。

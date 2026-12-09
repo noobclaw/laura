@@ -20,15 +20,15 @@ int epochDayOf(DateTime when) =>
 /// Human-scale label for "in N days", shared by the deck list and the grade
 /// buttons so the user sees the same number in both places.
 String intervalLabel(int days) {
-  if (days <= 0) return tr(zh: '今天', en: 'today');
-  if (days == 1) return tr(zh: '明天', en: 'tomorrow');
-  if (days < 30) return tr(zh: '$days 天', en: '${days}d');
+  if (days <= 0) return tr(zh: '今天', en: 'today', zht: '今天', ja: '今日', ko: '오늘', de: 'heute', fr: 'aujourd’hui', es: 'hoy', pt: 'hoje', it: 'oggi');
+  if (days == 1) return tr(zh: '明天', en: 'tomorrow', zht: '明天', ja: '明日', ko: '내일', de: 'morgen', fr: 'demain', es: 'mañana', pt: 'amanhã', it: 'domani');
+  if (days < 30) return tr(zh: '$days 天', en: '${days}d', zht: '$days 天', ja: '$days日', ko: '$days일', de: '$days T.', fr: '$days j', es: '$days d', pt: '$days d', it: '$days g');
   if (days < 365) {
     final m = (days / 30).round();
-    return tr(zh: '$m 个月', en: '${m}mo');
+    return tr(zh: '$m 个月', en: '${m}mo', zht: '$m 個月', ja: '$mか月', ko: '$m개월', de: '$m Mon.', fr: '$m mois', es: '$m m', pt: '$m m', it: '$m m');
   }
-  final y = (days / 365).toStringAsFixed(1).replaceAll('.0', '');
-  return tr(zh: '$y 年', en: '${y}y');
+  final y = fmtDecimal(days / 365, 1).replaceAll(RegExp(r'[.,]0$'), '');
+  return tr(zh: '$y 年', en: '${y}y', zht: '$y 年', ja: '$y年', ko: '$y년', de: '$y J.', fr: '$y a', es: '$y a', pt: '$y a', it: '$y a');
 }
 
 /// A single flashcard plus its spaced-repetition state.
