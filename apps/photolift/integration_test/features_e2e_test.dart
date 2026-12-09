@@ -274,9 +274,35 @@ void main() {
       await settle(t, 900);
     }
 
+    void clearSnacks() {
+      for (final e in find.byType(ScaffoldMessenger).evaluate()) {
+        final st = (e as StatefulElement).state;
+        if (st is ScaffoldMessengerState) st.clearSnackBars();
+      }
+    }
+
     Future<void> home() async {
       nav.popUntil((r) => r.isFirst);
+      clearSnacks();
       await settle(t, 1200);
+    }
+
+    Future<void> toTop() async {
+      for (var i = 0; i < 6; i++) {
+        await t.drag(find.byType(Scrollable).first, const Offset(0, 600), warnIfMissed: false);
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      await settle(t, 800);
+    }
+
+    Future<String> waitSnack(String not) async {
+      for (var i = 0; i < 250; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+        final msg = find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)).evaluate()
+            .map((e) => (e.widget as Text).data ?? '').join(' ');
+        if (msg.isNotEmpty && msg != not) return msg;
+      }
+      return '';
     }
 
     Future<void> section(String name, Future<void> Function() body) async {
@@ -424,14 +450,16 @@ void main() {
       }
       check(await visible(r'$') || await visible('¥') || await visible('US'), 'paywall shows a price');
       await tapText(tr(zh: '解锁 Pro', en: 'Unlock Pro', zht: '解鎖 Pro'));
-      await settle(t, 4000);
-      final buyNotice = find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)).evaluate()
-          .map((e) => (e.widget as Text).data).join(' ');
+      final buyNotice = await waitSnack('');
       check(buyNotice.isNotEmpty && !store.pro, 'Unlock Pro without a purchasable product says so ("$buyNotice"), Pro stays off');
       await shot('paywall-buy-notice');
+      clearSnacks();
+      await settle(t, 600);
       await tapText(tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買'));
-      await settle(t, 2000);
-      check(find.byType(SnackBar).evaluate().isNotEmpty, 'Restore purchases gives visible feedback');
+      final looking = tr(zh: '正在查找已购记录…', en: 'Looking for past purchases…', zht: '正在尋找購買紀錄…');
+      final restoreNotice = await waitSnack(looking);
+      check(restoreNotice.isNotEmpty && !store.pro, 'Restore purchases reports the outcome ("$restoreNotice")');
+      await shot('paywall-restore-notice');
       await home();
 
       // Batch link on home.
@@ -521,7 +549,8 @@ void main() {
       }
       await settle(t, 2000);
       check(packs.installed(PackFeature.faces) && t.widget<Switch>(switchFor(faceTitle)).value, 'faces pack installed, switch turns on');
-      check(find.byIcon(Icons.check_circle).evaluate().isNotEmpty, 'face boxes drawn on the preview once faces are on');
+      await toTop();
+      check(find.byIcon(Icons.check_circle).evaluate().length == 3, 'face boxes drawn on the preview once faces are on (${find.byIcon(Icons.check_circle).evaluate().length})');
       await shot('setup-faces-on');
 
       await setSwitch(colorTitle, true);
@@ -576,8 +605,12 @@ void main() {
 
       await openLift(faceP);
       await reveal(find.byType(Slider));
-      await t.drag(find.byType(Slider), const Offset(800, 0));
+      // The Cupertino slider only takes a drag that starts on its thumb:
+      // 0.5 on a 0.2-1.0 track sits 37.5 % along it.
+      final sr = t.getRect(find.byType(Slider));
+      await t.dragFrom(Offset(sr.left + 14 + 0.375 * (sr.width - 28), sr.center.dy), Offset(sr.width, 0));
       await settle(t, 800);
+      await reveal(text(tr(zh: '修复力度', en: 'Strength', zht: '修復力度')));
       check(find.descendant(of: find.ancestor(of: text(tr(zh: '修复力度', en: 'Strength', zht: '修復力度')), matching: find.byType(Row)).first,
               matching: text(tr(zh: '强', en: 'Strong', zht: '強'))).evaluate().isNotEmpty,
           'slider to the right reads "Strong"');
@@ -599,25 +632,34 @@ void main() {
         final whole = regionDiff(a!, n!, [0, 0, 1, 1]);
         check(dn > 1.0, 'Natural visibly changes the faces (mean diff inside face boxes ${dn.toStringAsFixed(2)}; whole frame ${whole.toStringAsFixed(2)})');
         check(ds > dn * 1.3, 'Strong changes the faces more than Natural (${ds.toStringAsFixed(2)} > ${dn.toStringAsFixed(2)})');
-        // Crops of the biggest face side by side, to look at.
-        Uint8List crop(String path, List<double> b) {
-          final im = img.decodeImage(File(path).readAsBytesSync())!;
+        // Crops of the two biggest faces (source, off, Natural, Strong), to look at.
+        Uint8List crop(String path, List<double> b, {int? upTo}) {
+          var im = img.decodeImage(File(path).readAsBytesSync())!;
+          if (upTo != null) im = img.copyResize(im, width: upTo, interpolation: img.Interpolation.nearest);
           final x = (b[0] * im.width).round(), y = (b[1] * im.height).round();
           final c = img.copyCrop(im, x: x, y: y, width: (b[2] * im.width).round(), height: (b[3] * im.height).round());
           return img.encodePng(c);
         }
 
-        final big = boxes.first;
-        final crops = [crop(outPath(plain!), big), crop(outPath(natural!), big), crop(outPath(strong!), big)];
+        final outW = plain!.outWidth;
+        final rows = [
+          for (final b in boxes.take(2))
+            [crop(faceP.path, b, upTo: outW), crop(outPath(plain!), b), crop(outPath(natural!), b), crop(outPath(strong!), b)],
+        ];
         nav.push(MaterialPageRoute(
           builder: (_) => Scaffold(
             body: SafeArea(
               child: Column(children: [
-                for (final (i, c) in crops.indexed)
+                const Row(children: [
+                  Expanded(child: Text('source', textAlign: TextAlign.center)),
+                  Expanded(child: Text('faces off', textAlign: TextAlign.center)),
+                  Expanded(child: Text('Natural', textAlign: TextAlign.center)),
+                  Expanded(child: Text('Strong', textAlign: TextAlign.center)),
+                ]),
+                for (final r in rows)
                   Expanded(
-                    child: Column(children: [
-                      Text(['off', 'Natural (0.5)', 'Strong (1.0)'][i]),
-                      Expanded(child: Image.memory(c, fit: BoxFit.contain, filterQuality: FilterQuality.none)),
+                    child: Row(children: [
+                      for (final c in r) Expanded(child: Image.memory(c, fit: BoxFit.contain, filterQuality: FilterQuality.medium)),
                     ]),
                   ),
               ]),
@@ -644,8 +686,10 @@ void main() {
       final base = await start('group-faces-off');
       await home();
       await openLift(gP);
+      await toTop();
       final n = boxes.length;
       check(await visible(tr(zh: '修复 $n / $n 张脸', en: '$n of $n faces', zht: '修復 $n / $n 張臉')), 'group: row says all $n faces will be restored');
+      await toTop();
       await t.tap(find.byIcon(Icons.check_circle).at(1));
       await settle(t, 800);
       check(await visible(tr(zh: '修复 ${n - 1} / $n 张脸', en: '${n - 1} of $n faces', zht: '修復 ${n - 1} / $n 張臉')), 'group: tapping a face drops it from the count');

@@ -49,13 +49,9 @@ class PaywallScreen extends StatelessWidget {
     final pro = s?.pro ?? false;
     return Scaffold(
       backgroundColor: c.bg,
-      appBar: DsTopBar(
-        trailing: IconButton(
-          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: Icon(Icons.close, color: c.ink),
-        ),
-      ),
+      // A full-screen sheet: one way out, the close button (not a back
+      // chevron as well).
+      appBar: const DsTopBar(close: true),
       body: SafeArea(
         top: false,
         child: ListView(

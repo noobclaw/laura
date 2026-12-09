@@ -1,0 +1,164 @@
+# PixelLift 1.2 — G8a audit and G8e acceptance
+
+Independent audit (the auditor did not write this code), 2026-12-08/09, branch
+`redesign/2026-12`. Scope: every 1.2 feature, the paywall, the store copy in
+`store-aso/spec.json` (`com.noobclaw.photolift`), iOS / Android / languages /
+errors / data / crashes. P0 = rejection, crash or dead end; P1 = user-visible;
+P2 = polish or risk that could not be confirmed.
+
+Verdict: **no open P0 / P1.** Remaining P2s are listed at the end with the reason
+each was left. The acceptance run numbers are at the bottom (G8e).
+
+## 1. Purchase flow
+
+- Every free gate opens `showProSheet` with a reason: 4x, 8x, PNG, HEIC, batch,
+  daily limit, plus the home quota line and the "About Pro" links.
+  `grep buyPro(` only hits `core/purchase.dart` and `tool/pro.dart`.
+- Paywall: what Pro adds (4x; no daily limit; no tag; 8x / batch of 50 /
+  PNG-HEIC; Photos edit + share sheet — the last two only on iOS), the store's
+  localized price with a $6.99 fallback, Unlock, Restore purchases, privacy and
+  terms. Unlock with no purchasable product shows a visible notice (checked on
+  the simulator). Pro persists in `photolift.json` and is mirrored to the
+  extensions through a shared keychain group.
+- Free tier as the listing says: 3 photos a day at 2x with faces, colorize and
+  all modes, corner tag. Checked end to end, including the tag being absent on
+  Pro output.
+
+## 2. iOS
+
+- `NSPhotoLibraryAddUsageDescription` only (add-only save); the picker is
+  `PHPickerViewController` (out of process), so no read key is needed. The key
+  is localised in 8 languages for the app.
+- **Fixed (P1): the share extension's own permission text was English only** —
+  it saves to Photos itself, so its prompt showed English to every user.
+  Added `PixelLiftShare/<8 languages>.lproj/InfoPlist.strings` and wired them
+  into the extension's Resources phase (`ios/Runner.xcodeproj/project.pbxproj`).
+  The acceptance run checks the strings are in the built `.appex`.
+- **Fixed (P2): Photos editing extension could restore the small placeholder.**
+  Photos hands the extension a screen-sized placeholder first; Restore was
+  enabled before the full-size photo had loaded, so a quick tap saved a
+  low-resolution edit, and a late full-size load replaced the restored preview
+  with the original. Restore now waits for the full-size image
+  (`PixelLiftShared/ExtensionRestore.swift`, `PixelLiftEdit/PhotoEditingViewController.swift`).
+- `TARGETED_DEVICE_FAMILY = 1` on all three targets, portrait only, no
+  `UIBackgroundModes`. Entitlements: keychain access group only (no App Group to
+  register). Privacy manifests present for the app and both extensions.
+- Shortcuts: `RestorePhotoIntent` (iOS 16+, deployment target 15 is guarded by
+  `@available`) copies the file and hands it to Dart, which opens the restore
+  setup. Daily quota and Pro rules apply as in the app.
+
+## 3. Android
+
+- `capabilities` on Android has no `packs` key, so `PackManager.supported` is
+  false: modes, faces, colorize, 8x, PNG/HEIC, batch link and the two iOS-only
+  paywall lines are all hidden. `takeIncoming` / `syncShared` / `detectFaces`
+  fail soft. INTERNET stays removed (build-app "Verify shipped permissions").
+
+## 4. Languages
+
+- Every 1.2 string goes through `tr()` with all 8 languages
+  (zh, en, zht, ja, es, pt, de, fr) — scripted check over `lib/`; the only
+  partial ones are the app name (English fallback, by design) and the
+  `~3 s` estimate shorthand. Extension UI strings have all 8 in Swift.
+- Pack sizes now print in decimal MB (88.3 MB / 61.7 MB), matching the listing
+  ("88 MB and 62 MB") and how iOS shows sizes; before, the app said 84.2 MB /
+  58.9 MB next to a listing that said 88 / 62 (`lib/tool/packs.dart`).
+
+## 5. Visible errors
+
+- Pack download: network / checksum / storage each have their own message and
+  a Retry; Cancel shows "Download cancelled". Runs: decode / memory / write /
+  missing pack / busy each have a message and Retry. Single save: denied
+  permission offers Settings.
+- **Fixed (P1): batch "Save all" on a denied Photos permission** only said
+  "Saved 0; 1 could not be saved" with no reason and no way out. It now says
+  the permission was denied and offers Settings, and other failures carry
+  their reason (`lib/tool/batch_screen.dart`).
+- Silent catches left in the code are cleanup only (temp folders) — fine.
+
+## 6. Data safety
+
+- `photolift.json` is written atomically (tmp + rename, serialised); a corrupt
+  file is set aside, not overwritten. Outputs are written to `.tmp` and renamed.
+- 1.1 → 1.2: the new record fields (`mode`, `faces`, `colorized`) and the output
+  format (from the file extension) default safely. **Verified on the
+  simulator** with a data file in the exact 1.1 shape: history, quota, engine
+  label all carried over.
+- Packs: downloaded into `.staging`, every file SHA-256-checked against the
+  bundled manifest, then renamed into place; leftovers are removed on the next
+  launch. Network use is limited to that download (privacy text says so).
+
+## 7. Crash / dead-end risks
+
+- Double tap on Start: guarded (checked: one run, no "busy" dialog).
+- Cancel during a run (button and back gesture): returns to setup, no history
+  entry, no leftover files (checked). Cancel during download: stops at once,
+  partial files removed (checked).
+- Download sheet cannot be dismissed by drag; it closes exactly once.
+- Dropped connection mid-download: the file resumes with a Range request
+  (checked against a local server that cuts the first response in half).
+
+## 8. Store copy vs implementation
+
+| Claim (spec.json / paywall) | Status |
+|---|---|
+| AI upscaling 2x / 4x, 8x Pro, up to 24 MP | ✓ run on simulator (2x, 4x, 8x) |
+| Face restoration, "Natural" default, slider stronger | ✓ runs at off / Natural / Strong, diff measured in face boxes, crops looked at |
+| Tap a face in a group photo to skip it | ✓ run: skipped face untouched |
+| Colorize black-and-white | ✓ run |
+| Photo / Art / Document modes | ✓ runs |
+| Three denoise levels | ✓ on screen; Document picks Strong |
+| Keeps capture date and location | ✓ EXIF date + GPS in the output; switch off removes them. Placement in the Photos timeline (PHAsset `creationDate` / `location`) not verifiable without library read access |
+| Shows print size at 300 dpi | ✓ row matches an independent computation; JPEG/PNG declare 300 dpi |
+| Before/after slider with 100% loupe | ✓ on screen (screenshots) |
+| JPEG; PNG and HEIC with Pro | ✓ runs, files opened |
+| Batch up to 50 (Pro) | ✓ batch of 3 and Stop all run; picker limit 50 in code |
+| Photos edit menu / share sheet (Pro), Shortcuts | embedded and registered (checked in the built bundle); **not run** — see below |
+| Models downloaded once after asking, 88 MB / 62 MB, cancel any time, remove in Settings | ✓ all through the UI against the real host |
+| Never uploaded, no account / ads / tracking | ✓ code: only network call is the pack GET |
+| Runs on the Neural Engine | Core ML with all compute units; the simulator only has CPU, so speed is not verified |
+
+## Remaining P2 (not fixed, why)
+
+1. Privacy text (in-app and the web page) still says "does not request network
+   access … does not use third-party services" and then, on iOS, describes the
+   pack download from Alibaba Cloud. Not false on iOS (no network permission
+   exists), but it reads as a contradiction. Needs a rewrite in 8 languages and
+   on 256btc.com — left for the owner of the privacy page.
+2. The Photos and share extensions pick their language from the system, not the
+   in-app language setting (no shared preference). The Shortcuts action title
+   and Siri phrases are English only (no `AppShortcuts.xcstrings`).
+3. A photo arriving from Shortcuts while a restore is running pops the running
+   setup page (`popUntil` ignores `PopScope`); the job finishes in the
+   background and a new Start reports "previous photo is still processing".
+4. No free-space check before a pack download; low storage is reported only
+   after the download (or as a generic failure if Core ML cannot compile the
+   pack on first use). No background task for the download: leaving the app
+   pauses it, and it resumes (Range) on return — designed, not run.
+5. Pre-existing, not 1.2: Settings entry is a "⋯" icon rather than a gear;
+   zh display name is Chinese ("离线老照片修复", a deliberate decision in
+   `branding.dart`) against the English-name rule.
+6. Share extension output cap is 16 MP inside the extension memory limit; not
+   measured on a device.
+
+## What could not be verified on the simulator, and why
+
+- **Photos editing extension and share extension**: a Flutter integration test
+  cannot open the Photos app or the share sheet. The test checks they are
+  embedded with the right extension points, their Core ML models and the
+  localised permission text; running them needs a device (or an XCUITest).
+- **Shortcuts action**: cannot be run from the test. The Dart side was driven
+  with the same platform message the Swift intent sends; the Swift intent
+  itself (file copy, cold-start `takeIncoming`) is untested.
+- **Save to Photos / Save all**: the add-only permission alert cannot be
+  answered from a Flutter test, so saving was not run; the date/location the
+  saved asset gets is therefore unverified.
+- **Purchase / restore**: StoreKit cannot complete a purchase on the CI
+  simulator; Pro was switched on with `store.unlockPro()`. Extension Pro
+  gating reads a keychain item that unsigned simulator builds cannot share.
+- **App backgrounded mid-download / mid-run, low storage, Neural Engine speed**:
+  not reproducible on the simulator.
+
+## G8e acceptance runs
+
+(filled in below after the runs)

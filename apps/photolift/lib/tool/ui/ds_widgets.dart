@@ -300,7 +300,7 @@ class DsTopBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final c = DsColors.of(context);
     final back = IconButton(
-      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+      tooltip: close ? MaterialLocalizations.of(context).closeButtonTooltip : MaterialLocalizations.of(context).backButtonTooltip,
       onPressed: onBack ?? () => Navigator.of(context).maybePop(),
       icon: Icon(close ? Icons.close : Icons.chevron_left, color: c.ink, size: close ? 24 : 30),
     );
