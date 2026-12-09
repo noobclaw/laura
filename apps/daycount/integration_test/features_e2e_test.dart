@@ -170,6 +170,12 @@ void main() {
       await settle(t, 400);
     }
 
+    Future<void> openSettings() async {
+      final f = find.byTooltip(tr(zh: '设置', en: 'Settings'));
+      if (!exists(f)) await t.scrollUntilVisible(f, -300, scrollable: vScroll.first, maxScrolls: 30);
+      await t.tap(f);
+    }
+
     Future<void> tapText(String s, {bool scroll = false}) async {
       final f = find.text(s);
       if (scroll) await reveal(f);
@@ -576,7 +582,7 @@ void main() {
     await settle(t);
 
     // ---------------- F19 settings ----------------
-    await t.tap(find.byTooltip(tr(zh: '设置', en: 'Settings')));
+    await openSettings();
     await settle(t);
     check(shows(tr(zh: '倒数日 Pro', en: 'Daybird Pro')), 'F19 settings starts with the Pro card');
     check(shows(tr(zh: '语言', en: 'Language')), 'F19 language row present');
@@ -614,7 +620,7 @@ void main() {
     check(AppLanguage.effectiveCode == lang, 'F19 language back to $lang');
 
     // ---------------- F20 paywall from settings ----------------
-    await t.tap(find.byTooltip(tr(zh: '设置', en: 'Settings')));
+    await openSettings();
     await settle(t);
     await tapText(tr(zh: '了解 Pro', en: 'Explore Pro'));
     check(shows(tr(zh: '记下每一个重要日子', en: 'Keep every important date')) &&
@@ -780,7 +786,7 @@ void main() {
     check(r.pro && r.sortMode == store.sortMode, 'F27 Pro and sort survive a reload');
 
     // ---------------- F19 restore purchases (visible answer) ----------------
-    await t.tap(find.byTooltip(tr(zh: '设置', en: 'Settings')));
+    await openSettings();
     await settle(t);
     await tapText(tr(zh: '恢复购买', en: 'Restore purchases'));
     check(await waitFor(() => find.byType(SnackBar).evaluate().isNotEmpty, ms: 8000), 'F19 Restore purchases gives a visible answer');

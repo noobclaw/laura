@@ -86,7 +86,9 @@ class JsonFileStore {
       await tmp.rename(f.path);
     } catch (e) {
       debugPrint('$fileName save failed: $e');
-      writeError.value = '$fileName: $e';
+      // The OS reason ("No space left on device"), not a sandbox path.
+      final reason = e is FileSystemException ? (e.osError?.message ?? e.message) : '$e';
+      writeError.value = '$fileName: $reason';
     }
   }
 }
