@@ -753,6 +753,14 @@ void main() {
       fullOffPath = off?['outputPath'] as String?;
       debugPrint('full portrait faces: ${on?['faces']} restored, ${on?['facesRejected']} skipped, '
           'kept ${on?['faceInfo']}, skipped ${on?['faceRejectedInfo']}');
+      final gr = await raw(true, 'group', (await save('group_raw.png', () {
+        final h = img.Image.from(faceFull);
+        final g = img.Image(width: h.width * 2, height: h.height);
+        img.compositeImage(g, h, dstX: 0, dstY: 0);
+        img.compositeImage(g, img.flipHorizontal(img.Image.from(h)), dstX: h.width, dstY: 0);
+        return g;
+      }(), png: true)).path);
+      debugPrint('group faces (raw): ${gr?['faces']} restored, ${gr?['facesRejected']} skipped, kept ${gr?['faceInfo']}, skipped ${gr?['faceRejectedInfo']}');
       final sm = await raw(true, 'small', (await save('face_520.jpg', img.copyResize(faceFull, width: 520))).path);
       debugPrint('small portrait faces: ${sm?['faces']} restored, ${sm?['facesRejected']} skipped, '
           'kept ${sm?['faceInfo']}, skipped ${sm?['faceRejectedInfo']}');
@@ -811,6 +819,7 @@ void main() {
       check(find.byIcon(Icons.remove_circle).evaluate().length == 1, 'group: the skipped face is marked');
       await shot('group-one-skipped');
       final r = await start('group-one-skipped-result');
+      debugPrint('group restored ${r?.faces} of $n');
       if (r != null && base != null) {
         check(r.faces >= 1 && r.faces <= n - 1, 'group: the skipped face is not counted (${r.faces} restored of $n)');
         await resultWords('group', r, extra: facesWord(r.faces));

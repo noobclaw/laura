@@ -268,8 +268,16 @@ final class FaceRestorer {
   private static func detect(_ img: RGBXImage) throws -> ([Face], Int) {
     var outside = 0
     guard let cg = makeCGImage(img) else { return ([], 0) }
+    // Two stages: find the faces first, then fit landmarks inside each of
+    // those boxes. Fitting landmarks without the boxes gave scattered points
+    // on small or noisy faces (dropped below as off-box).
+    let handler = VNImageRequestHandler(cgImage: cg, options: [:])
+    let rects = VNDetectFaceRectanglesRequest()
+    try handler.perform([rects])
     let req = VNDetectFaceLandmarksRequest()
-    try VNImageRequestHandler(cgImage: cg, options: [:]).perform([req])
+    req.inputFaceObservations = rects.results ?? []
+    if req.inputFaceObservations?.isEmpty ?? true { return ([], 0) }
+    try handler.perform([req])
     let W = Float(img.width), H = Float(img.height)
     var out: [Face] = []
     for face in (req.results ?? []) {
