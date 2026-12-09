@@ -11,5 +11,10 @@ curl -fsSL --retry 3 -o "$SRV/test/face.png" https://raw.githubusercontent.com/T
   || curl -fsSL --retry 3 -o "$SRV/test/face.png" https://raw.githubusercontent.com/TencentARC/GFPGAN/master/inputs/cropped_faces/Adele_crop.png
 find "$SRV" -maxdepth 6 | head -40
 nohup python3 -m http.server 8765 --bind 127.0.0.1 --directory "$SRV" > "$RUNNER_TEMP/srv.log" 2>&1 &
-sleep 2
-curl -fsS -o /dev/null -w "manifest %{http_code}\n" http://127.0.0.1:8765/pixellift/packs/v1/manifest.json
+# Python can take a few seconds to bind on a busy runner: wait up to 30 s.
+for i in $(seq 1 30); do
+  curl -fsS -o /dev/null -w "manifest %{http_code}\n" http://127.0.0.1:8765/pixellift/packs/v1/manifest.json && exit 0
+  sleep 1
+done
+cat "$RUNNER_TEMP/srv.log"
+exit 1
