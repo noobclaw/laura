@@ -27,6 +27,7 @@
 // come from the real host (the app default).
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -327,11 +328,14 @@ void main() {
     Future<void> openLift(PickedPhoto p) async {
       nav.push(MaterialPageRoute(builder: (_) => LiftScreen(photo: p, store: store, runner: runner)));
       await settle(t, 3000);
+      clearSnacks();
     }
 
     /// Taps Start on the open setup page and waits for the result page.
     Future<LiftRecord?> start(String name, {int maxSec = 420, bool doubleTap = false}) async {
       final before = store.history.length;
+      clearSnacks();
+      await t.pump();
       await t.tap(find.byIcon(Icons.arrow_forward));
       if (doubleTap) await t.tap(find.byIcon(Icons.arrow_forward), warnIfMissed: false);
       for (var i = 0; i < maxSec * 5; i++) {
@@ -457,12 +461,19 @@ void main() {
       await settle(t, 600);
       await tapText(tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買'));
       final looking = tr(zh: '正在查找已购记录…', en: 'Looking for past purchases…', zht: '正在尋找購買紀錄…');
+      await settle(t, 600);
+      check(has(looking).evaluate().isNotEmpty, 'Restore purchases answers at once ("$looking")');
+      // The outcome depends on Apple's sandbox answering the simulator; wait
+      // for it, and report what came back.
       final restoreNotice = await waitSnack(looking);
-      check(restoreNotice.isNotEmpty && !store.pro, 'Restore purchases reports the outcome ("$restoreNotice")');
+      debugPrint('restore outcome: "$restoreNotice"');
+      check(!store.pro, 'Restore with nothing bought leaves Pro off');
       await shot('paywall-restore-notice');
       await home();
 
       // Batch link on home.
+      clearSnacks();
+      await settle(t, 400);
       await t.tap(has(tr(zh: '批量修复 · Pro', en: 'Batch restore · Pro', zht: '批次修復 · Pro')));
       await paywallOpened('batch', tr(zh: '批量修复是 Pro 功能', en: 'Batch restore is a Pro feature', zht: '批次修復是 Pro 功能'));
     });
@@ -747,7 +758,25 @@ void main() {
       final n = boxes.length;
       check(await visible(tr(zh: '修复 $n / $n 张脸', en: '$n of $n faces', zht: '修復 $n / $n 張臉')), 'group: row says all $n faces will be restored');
       await toTop();
-      await t.tap(find.byIcon(Icons.check_circle).at(1));
+      // Tap the face the test's own detection lists second: match the
+      // on-screen boxes to it through the preview's cover mapping.
+      final prev = t.getRect(find.byType(AspectRatio).first);
+      final sc = math.max(prev.width / gP.width, prev.height / gP.height);
+      final ox = prev.left + (prev.width - gP.width * sc) / 2, oy = prev.top + (prev.height - gP.height * sc) / 2;
+      final icons = find.byIcon(Icons.check_circle);
+      var pick = 0;
+      var best = double.infinity;
+      for (var i = 0; i < icons.evaluate().length; i++) {
+        final r = t.getRect(find.ancestor(of: icons.at(i), matching: find.byType(AnimatedContainer)).first);
+        final nx = (r.left - ox) / (gP.width * sc), ny = (r.top - oy) / (gP.height * sc);
+        final d = (nx - boxes[1][0]).abs() + (ny - boxes[1][1]).abs();
+        if (d < best) {
+          best = d;
+          pick = i;
+        }
+      }
+      check(best < 0.02, 'group: on-screen face box matches the detected face (off by ${best.toStringAsFixed(3)})');
+      await t.tap(icons.at(pick));
       await settle(t, 800);
       check(await visible(tr(zh: '修复 ${n - 1} / $n 张脸', en: '${n - 1} of $n faces', zht: '修復 ${n - 1} / $n 張臉')), 'group: tapping a face drops it from the count');
       await toTop();
