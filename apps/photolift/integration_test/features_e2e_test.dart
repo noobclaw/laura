@@ -45,12 +45,12 @@ import 'package:photolift/tool/lift_screen.dart';
 import 'package:photolift/tool/media.dart';
 import 'package:photolift/tool/models.dart';
 import 'package:photolift/tool/native_upscaler.dart';
-import 'package:photolift/tool/options.dart';
 import 'package:photolift/tool/packs.dart';
 import 'package:photolift/tool/pro.dart';
 import 'package:photolift/tool/result_screen.dart';
 import 'package:photolift/tool/store.dart';
 import 'package:photolift/tool/ui/settings_screen.dart';
+import 'package:photolift/tool/upscaler.dart';
 
 import 'demo_photo.dart';
 
@@ -671,6 +671,63 @@ void main() {
       }
     });
 
+    // ================= 6b. Same portrait through both engines (artefact hunt)
+    await section('engine-check', () async {
+      final eng = await runner.engine();
+      Future<String?> one(String engine) async {
+        try {
+          final r = await eng.run(UpscaleRequest(
+              jobId: 'eng-$engine', inputPath: faceP.path, outputPath: '${dir.path}/eng_$engine.png', scale: 2,
+              denoise: DenoiseLevel.light, useGpu: false, tag: false, forceEngine: engine,
+              options: const LiftOptions(format: OutputFormat.png)));
+          debugPrint('engine $engine -> ${r.engine.wire} ${r.outWidth}x${r.outHeight} ${r.elapsedMs} ms');
+          return r.outputPath;
+        } catch (e) {
+          check(false, 'engine $engine ran ($e)');
+          return null;
+        }
+      }
+
+      final cm = await one('coreml'), nc = await one('ncnn');
+      if (cm == null || nc == null) return;
+      final a = (await decode(cm))!, b = (await decode(nc))!;
+      final boxes = await NativeUpscaler.detectFaces(faceP.path);
+      final whole = regionDiff(a, b, [0, 0, 1, 1]);
+      final faces = [for (final bx in boxes) regionDiff(a, b, bx)];
+      final fs = faces.map((v) => v.toStringAsFixed(2)).join(', ');
+      debugPrint('engine-check: mean abs diff whole ${whole.toStringAsFixed(2)}, faces $fs');
+      check(faces.isNotEmpty && faces.every((v) => v < 4), 'Core ML and ncnn agree on the faces (mean abs diff $fs; whole ${whole.toStringAsFixed(2)})');
+      Uint8List crop(String path, List<double> bx, {int? upTo}) {
+        var im = img.decodeImage(File(path).readAsBytesSync())!;
+        if (upTo != null) im = img.copyResize(im, width: upTo, interpolation: img.Interpolation.nearest);
+        final x = (bx[0] * im.width).round(), y = (bx[1] * im.height).round();
+        return img.encodePng(img.copyCrop(im, x: x, y: y, width: (bx[2] * im.width).round(), height: (bx[3] * im.height).round()));
+      }
+
+      final rows = [for (final bx in boxes.take(3)) [crop(faceP.path, bx, upTo: a.w), crop(cm, bx), crop(nc, bx)]];
+      nav.push(MaterialPageRoute(
+        builder: (_) => Scaffold(
+          body: SafeArea(
+            child: Column(children: [
+              const Row(children: [
+                Expanded(child: Text('source', textAlign: TextAlign.center)),
+                Expanded(child: Text('Core ML', textAlign: TextAlign.center)),
+                Expanded(child: Text('ncnn', textAlign: TextAlign.center)),
+              ]),
+              for (final r in rows)
+                Expanded(
+                  child: Row(children: [
+                    for (final c in r) Expanded(child: Image.memory(c, fit: BoxFit.contain, filterQuality: FilterQuality.medium)),
+                  ]),
+                ),
+            ]),
+          ),
+        ),
+      ));
+      await settle(t, 1500);
+      await shot('engine-crops-coreml-ncnn');
+    });
+
     // ================= 7. Group photo: skip one face
     await section('face-skip', () async {
       final half = img.copyResize(faceSmall, width: 380);
@@ -693,6 +750,7 @@ void main() {
       await t.tap(find.byIcon(Icons.check_circle).at(1));
       await settle(t, 800);
       check(await visible(tr(zh: '修复 ${n - 1} / $n 张脸', en: '${n - 1} of $n faces', zht: '修復 ${n - 1} / $n 張臉')), 'group: tapping a face drops it from the count');
+      await toTop();
       check(find.byIcon(Icons.remove_circle).evaluate().length == 1, 'group: the skipped face is marked');
       await shot('group-one-skipped');
       final r = await start('group-one-skipped-result');
