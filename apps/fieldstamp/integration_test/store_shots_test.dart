@@ -16,7 +16,31 @@ import 'package:fieldstamp/tool/watermark.dart';
 import 'package:fieldstamp/tool/ui/paywall_screen.dart';
 import 'package:fieldstamp/tool/ui/stamp_band.dart';
 
+import 'l10n_expect.dart';
+
 const lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
+
+/// UI text in the shot language (en/zh written here, the rest from the
+/// app's translation table).
+String tx(String en, String zhText) => switch (lang) {
+      'en' => en,
+      'zh' => zhText,
+      _ => kTr[en]?[lang] ?? en,
+    };
+
+/// Demo project and note, written for each store language.
+const demo = {
+  'en': ('Levee repair · Reach 3', 'Cutoff wall spot check. No visible cracking.'),
+  'zh': ('河堤加固 · 三标段', '防渗墙质量抽检，未见裂缝。'),
+  'zht': ('河堤加固 · 第三標段', '截水牆抽檢，未見裂縫。'),
+  'ja': ('堤防補強 · 第3工区', '止水壁の抜き取り検査。ひび割れなし。'),
+  'ko': ('제방 보강 · 3공구', '차수벽 표본 점검. 균열 없음.'),
+  'de': ('Deichsanierung · Abschnitt 3', 'Stichprobe Dichtwand. Keine Risse sichtbar.'),
+  'fr': ('Réfection de digue · Tronçon 3', 'Contrôle du mur parafouille. Aucune fissure visible.'),
+  'es': ('Reparación del dique · Tramo 3', 'Revisión del muro pantalla. Sin grietas visibles.'),
+  'pt': ('Reforço do dique · Trecho 3', 'Inspeção da parede de vedação. Sem fissuras visíveis.'),
+  'it': ('Rinforzo argine · Lotto 3', 'Controllo del diaframma. Nessuna crepa visibile.'),
+};
 
 const photos = [
   'Quality_checking_River_Park_seepage_cutoff_wall_(14849468200).jpg',
@@ -59,8 +83,8 @@ void main() {
     for (var i = 0; i < 50 && !store.loaded; i++) {
       await settle(t, 200);
     }
-    final zh = lang == 'zh';
-    final project = store.addProject(zh ? '河堤加固 · 三标段' : 'Levee repair · Reach 3');
+    final (projectName, noteText) = demo[lang] ?? demo['en']!;
+    final project = store.addProject(projectName);
     final base = DateTime.now().subtract(const Duration(hours: 3));
     var n = 0;
     for (final name in await Future.wait(photos.map(fetch))) {
@@ -79,7 +103,7 @@ void main() {
       );
       final p = await store.saveCapture(stamped, r, project.id);
       if (p != null && n == 0) {
-        store.updateNote(p, zh ? '防渗墙质量抽检，未见裂缝。' : 'Cutoff wall spot check. No visible cracking.');
+        store.updateNote(p, noteText);
       }
       n++;
     }
@@ -90,17 +114,17 @@ void main() {
     await settle(t, 2000);
 
     // The newest photo (thumbnail beside the shutter) → the stamped photo.
-    await t.tap(find.bySemanticsLabel(RegExp(zh ? '查看刚拍的照片' : 'Open the latest photo')));
+    await t.tap(find.bySemanticsLabel(RegExp(RegExp.escape(tx('Open the latest photo', '查看刚拍的照片')))));
     await settle(t, 2500);
     await binding.takeScreenshot('02-photo-burned');
     nav.pop();
     await settle(t);
 
-    await t.tap(find.textContaining(zh ? '相册' : 'Gallery'));
+    await t.tap(find.textContaining(tx('Gallery ·', '相册 ·')));
     await settle(t, 2500);
     await binding.takeScreenshot('03-gallery');
 
-    await t.tap(find.text(zh ? '选择' : 'Select'));
+    await t.tap(find.text(tx('Select', '选择')));
     await settle(t);
     final tiles = find.byType(GestureDetector);
     await t.tap(find.textContaining(':').at(0));
@@ -108,7 +132,7 @@ void main() {
     await settle(t);
     await binding.takeScreenshot('04-select-export');
     expect(tiles, findsWidgets);
-    await t.tap(find.text(zh ? '取消' : 'Cancel'));
+    await t.tap(find.text(tx('Cancel', '取消')));
     await settle(t);
 
     await t.tap(find.textContaining(':').first);
@@ -123,7 +147,7 @@ void main() {
     await settle(t);
     await binding.takeScreenshot('08-settings');
 
-    await t.tap(find.text(zh ? '项目' : 'Projects'));
+    await t.tap(find.text(tx('Projects', '项目')));
     await settle(t);
     await binding.takeScreenshot('07-projects');
     nav.pop();

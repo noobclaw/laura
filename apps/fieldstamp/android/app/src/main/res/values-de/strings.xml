@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher label. The app name stays English in every language
+     (factory rule 7); iOS keeps the same in ios/Runner/<lang>.lproj. -->
+<resources>
+    <string name="app_name">SiteStamp</string>
+</resources>

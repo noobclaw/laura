@@ -14,6 +14,8 @@ dependencies:
   # strings are localized inline via core/l10n.dart `tr()`.
   flutter_localizations:
     sdk: flutter
+  # Month and weekday names in the ten app languages.
+  intl: any
 
   cupertino_icons: ^1.0.8
 
@@ -61,3 +63,8 @@ flutter:
         - asset: fonts/ArchivoNarrow.ttf
   assets:
     - assets/fonts/NotoSansSC-Subset.ttf
+    # PDF report glyphs for Japanese, Korean and Traditional Chinese
+    # (Noto Sans CJK, SIL OFL 1.1, subsets; licence in assets/fonts).
+    - assets/fonts/NotoSansJP-Subset.ttf
+    - assets/fonts/NotoSansKR-Subset.ttf
+    - assets/fonts/NotoSansTC-Subset.ttf

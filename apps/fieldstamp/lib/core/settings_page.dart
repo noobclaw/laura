@@ -12,18 +12,18 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr(zh: '设置', en: 'Settings', ja: '設定'))),
+      appBar: AppBar(title: Text(tr(zh: '设置', en: 'Settings', zht: '設定', ja: '設定', ko: '설정', de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes', pt: 'Ajustes', it: 'Impostazioni'))),
       body: ListView(
         children: [
           ...tool.buildSettingsItems(context),
           const LanguageTile(),
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
-            title: Text(tr(zh: '隐私政策', en: 'Privacy policy', ja: 'プライバシーポリシー')),
+            title: Text(tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy')),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => _TextPage(
-                  title: tr(zh: '隐私政策', en: 'Privacy policy', ja: 'プライバシーポリシー'),
+                  title: tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'),
                   body: Branding.privacyPolicy,
                 ),
               ),
@@ -31,13 +31,13 @@ class SettingsPage extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.star_outline),
-            title: Text(tr(zh: '给我们评分', en: 'Rate this app', ja: 'アプリを評価')),
+            title: Text(tr(zh: '给我们评分', en: 'Rate this app', zht: '為我們評分', ja: 'このアプリを評価', ko: '앱 평가하기', de: 'App bewerten', fr: 'Noter l’app', es: 'Valorar la app', pt: 'Avaliar o app', it: 'Valuta l’app')),
             // Opens the App Store "write a review" page; no reward, no fake stars.
             onTap: () => InAppReview.instance.openStoreListing(appStoreId: Branding.appStoreId),
           ),
           ListTile(
             leading: const Icon(Icons.info_outline),
-            title: Text(tr(zh: '关于', en: 'About', ja: 'このアプリについて')),
+            title: Text(tr(zh: '关于', en: 'About', zht: '關於', ja: 'このアプリについて', ko: '정보', de: 'Über', fr: 'À propos', es: 'Acerca de', pt: 'Sobre', it: 'Info')),
             subtitle: Text('${Branding.appName} ${Branding.version}'),
             onTap: () => showAboutDialog(
               context: context,
@@ -64,7 +64,7 @@ class LanguageTile extends StatelessWidget {
       valueListenable: AppLanguage.override,
       builder: (context, code, _) => ListTile(
         leading: const Icon(Icons.translate),
-        title: Text(tr(zh: '语言', en: 'Language', ja: '言語')),
+        title: Text(tr(zh: '语言', en: 'Language', zht: '語言', ja: '言語', ko: '언어', de: 'Sprache', fr: 'Langue', es: 'Idioma', pt: 'Idioma', it: 'Lingua')),
         subtitle: Text(AppLanguage.label(code)),
         onTap: () => _pick(context, code),
       ),
@@ -76,7 +76,7 @@ class LanguageTile extends StatelessWidget {
     final chosen = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: Text(tr(zh: '语言', en: 'Language', ja: '言語')),
+        title: Text(tr(zh: '语言', en: 'Language', zht: '語言', ja: '言語', ko: '언어', de: 'Sprache', fr: 'Langue', es: 'Idioma', pt: 'Idioma', it: 'Lingua')),
         children: [
           for (final c in <String?>[null, ...AppLanguage.choices])
             ListTile(

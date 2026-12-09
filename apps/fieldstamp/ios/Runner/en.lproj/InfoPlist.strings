@@ -1,3 +1,7 @@
-/* Localized launcher name. The Android side keeps the same pair in
-   res/values/strings.xml and res/values-zh/strings.xml. */
+/* Localized launcher name and permission text. The app name stays
+   English in every language (factory rule 7); the Android launcher
+   label lives in res/values/strings.xml and its per-locale copies. */
 "CFBundleDisplayName" = "SiteStamp";
+"NSCameraUsageDescription" = "SiteStamp uses the camera to take geo-stamped field photos. Images stay on your device.";
+"NSLocationWhenInUseUsageDescription" = "SiteStamp stamps your photos with GPS coordinates and altitude. Your location stays on your device and is never uploaded.";
+"NSPhotoLibraryAddUsageDescription" = "SiteStamp saves a stamped photo to your Photos library only when you choose Save Image in the share sheet.";

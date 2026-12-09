@@ -8,7 +8,8 @@
 //  F2  Flash toggle (label follows the state).
 //  F3  Capture: GPS lat/lon, altitude, bearing (compass ruler), accuracy,
 //      time with UTC offset and project name burned into the photo pixels;
-//      the free plan adds a small "SiteStamp" tag; fixed English labels.
+//      the free plan adds a small "SiteStamp" tag; labels and decimals in
+//      the app language (ten languages).
 //  F4  Capture without a GPS fix: "No GPS fix" stamp, no coordinates saved.
 //  F5  Landscape photos: the band keeps a portrait proportion (whatsNew).
 //  F6  EXIF in the saved photo: capture time with its UTC offset, GPS
@@ -62,6 +63,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:fieldstamp/core/l10n.dart';
 import 'package:fieldstamp/core/purchase.dart';
 import 'package:fieldstamp/main.dart' as app;
+import 'package:fieldstamp/tool/export.dart';
 import 'package:fieldstamp/tool/models.dart';
 import 'package:fieldstamp/tool/store.dart';
 import 'package:fieldstamp/tool/watermark.dart';
@@ -69,9 +71,32 @@ import 'package:fieldstamp/tool/ui/camera_screen.dart';
 import 'package:fieldstamp/tool/ui/gallery_screen.dart';
 import 'package:fieldstamp/tool/ui/stamp_band.dart';
 
+import 'l10n_expect.dart';
+
 const lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
 final zh = lang == 'zh';
-String tx(String en, String zhText) => zh ? zhText : en;
+/// Expected UI text in the run language: en and zh are written here, the
+/// other eight come from the app's translation table (l10n_expect.dart).
+String tx(String en, String zhText) => switch (lang) {
+      'en' => en,
+      'zh' => zhText,
+      _ => kTr[en]?[lang] ?? en,
+    };
+
+/// "2 selected" etc. in the run language (count templates).
+String nSelected(int n) => switch (lang) {
+      'zh' => '已选 $n 张', 'zht' => '已選 $n 張', 'ja' => '$n 枚を選択', 'ko' => '$n장 선택됨', 'de' => '$n ausgewählt',
+      'fr' => '$n sélectionnée(s)', 'es' => '$n seleccionadas', 'pt' => '$n selecionadas', 'it' => '$n selezionate', _ => '$n selected',
+    };
+String nPages(int n) => switch (lang) {
+      'zh' => '$n 页', 'zht' => '$n 頁', 'ja' => '$n ページ', 'ko' => '$n페이지', 'de' => n == 1 ? '1 Seite' : '$n Seiten',
+      'fr' => n == 1 ? '1 page' : '$n pages', 'es' || 'pt' => n == 1 ? '1 página' : '$n páginas', 'it' => n == 1 ? '1 pagina' : '$n pagine',
+      _ => n == 1 ? '1 page' : '$n pages',
+    };
+String nDelete(int n) => switch (lang) {
+      'zh' => '删除 $n 张', 'zht' => '刪除 $n 張', 'ja' => '$n 枚を削除', 'ko' => '$n장 삭제', 'de' => '$n löschen',
+      'fr' => 'Supprimer $n', 'es' => 'Eliminar $n', 'pt' => 'Excluir $n', 'it' => 'Elimina $n', _ => 'Delete $n',
+    };
 
 Future<void> settle(WidgetTester t, [int ms = 1500]) async {
   for (var i = 0; i < ms ~/ 100; i++) {
@@ -95,7 +120,7 @@ String expectDms(double v, bool isLat) {
   final tenths = (v.abs() * 36000).round();
   final d = tenths ~/ 36000, m = (tenths % 36000) ~/ 600;
   final s = (tenths % 600) / 10;
-  return "$d°${two(m)}'${s.toStringAsFixed(1).padLeft(4, '0')}\"$hemi";
+  return "$d°${two(m)}'${dec(s, 1).padLeft(4, '0')}\"$hemi";
 }
 
 /// A bright synthetic "photo": gradient plus blocks, so a dark band shows.
@@ -423,9 +448,9 @@ void main() {
       StampData sd({String? latS, String? time, String? project, String? tag = 'SiteStamp', String? alt}) => StampData(
             project: project ?? store.projectName(store.currentProjectId),
             accuracy: '±4 m',
-            latitude: latS ?? '37.745600',
-            longitude: '-119.593600',
-            altitude: alt ?? '1219.2 m',
+            latitude: latS ?? dec(37.7456, 6),
+            longitude: dec(-119.5936, 6),
+            altitude: alt ?? '${dec(1219.2, 1)} m',
             heading: 214,
             time: time ?? expectTime,
             tag: tag,
@@ -436,11 +461,11 @@ void main() {
       debugPrint('INFO strong-diff vs expected band: $base (above band: $above)');
       check(above < 50, 'F3 nothing but the band is painted onto the photo');
       final variants = <String, StampData>{
-        'latitude 37.754600': sd(latS: '37.754600'),
+        'latitude 37.754600': sd(latS: dec(37.7546, 6)),
         'time 11 hours later': sd(time: expectStamp(captureTime.add(const Duration(hours: 11)), offMin)),
         'another project name': sd(project: 'Other site'),
         'no SiteStamp tag (Pro look)': sd(tag: null),
-        'altitude 1291.2 m': sd(alt: '1291.2 m'),
+        'altitude 1291.2 m': sd(alt: '${dec(1291.2, 1)} m'),
       };
       for (final v in variants.entries) {
         final wrong = await t.runAsync(() => renderBand(srcA, v.value));
@@ -493,7 +518,7 @@ void main() {
           srcA,
           StampData(
             project: store.projectName(store.currentProjectId),
-            accuracy: 'No GPS fix',
+            accuracy: tx('No GPS fix', '没有 GPS 定位'),
             latitude: '—',
             longitude: '—',
             altitude: '—',
@@ -568,10 +593,10 @@ void main() {
       await t.tap(find.textContaining(tx('Gallery ·', '相册 ·')));
       await settle(t, 2500);
       final n = store.photosForProject(store.currentProjectId).length;
-      check(find.text(tx('$n photos', '$n 张照片')).evaluate().isNotEmpty, 'F8 gallery shows the photo count ($n)');
-      check(find.text(tx('3 July 2026', '2026年7月3日')).evaluate().isNotEmpty,
+      check(find.text(photoCount(n)).evaluate().isNotEmpty, 'F8 gallery shows the photo count ($n)');
+      check(find.text(dayTitle(DateTime(2026, 7, 3))).evaluate().isNotEmpty,
           'F8 the −08:00 photo is filed under its own day (3 July 2026, not the device day)');
-      check(find.text(tx('4 July 2026', '2026年7月4日')).evaluate().isNotEmpty, 'F8 the +05:30 photo is filed under 4 July 2026');
+      check(find.text(dayTitle(DateTime(2026, 7, 4))).evaluate().isNotEmpty, 'F8 the +05:30 photo is filed under 4 July 2026');
       check(find.text('23:30 · 0° N').evaluate().isNotEmpty, 'F8 tile shows the stamp clock and bearing (23:30 · 0° N, heading 359.6°)');
       check(find.text('${two(captureTime.hour)}:${two(captureTime.minute)} · 214° SW').evaluate().isNotEmpty, 'F8 tile of the first capture reads time · 214° SW');
       await shot('e2e-03-gallery');
@@ -580,7 +605,7 @@ void main() {
     await section('F9 photo detail + note', () async {
       await t.tap(find.text('${two(captureTime.hour)}:${two(captureTime.minute)} · 214° SW'));
       await settle(t, 2500);
-      for (final v in ['37.745600', '-119.593600', '1219.2 m', '214° SW', '±4 m', expectStamp(captureTime, offMin), photoA!.fileName]) {
+      for (final v in [dec(37.7456, 6), dec(-119.5936, 6), '${dec(1219.2, 1)} m', '214° SW', '±4 m', expectStamp(captureTime, offMin), photoA!.fileName]) {
         // The list builds lazily below the photo.
         if (find.text(v).evaluate().isEmpty) {
           await t.scrollUntilVisible(find.text(v), 150, scrollable: find.byType(Scrollable).first);
@@ -651,17 +676,18 @@ void main() {
       await t.tap(find.byIcon(Icons.more_horiz));
       await settle(t);
       await tapText(tx('Language', '语言'));
-      await tapText(zh ? 'English' : '中文', last: true);
+      await tapText(AppLanguage.label(zh ? 'en' : 'zh'), last: true);
       await settle(t, 2000);
       check(AppLanguage.effectiveCode == (zh ? 'en' : 'zh'), 'F11 language switches in the app');
       check(find.textContaining(zh ? 'Gallery ·' : '相册 ·').evaluate().isNotEmpty, 'F11 the home screen redraws in the new language at once');
       check(find.text(zh ? 'Default project' : '默认项目').evaluate().isNotEmpty, 'F11 the built-in project name follows the language');
+      check(find.text(tx('Default project', '默认项目')).evaluate().isEmpty, 'F11 no run-language project name left after the switch');
       await shot('e2e-08-language-switched');
       // Back to the run language.
       await t.tap(find.byIcon(Icons.more_horiz));
       await settle(t);
       await tapText(zh ? 'Language' : '语言');
-      await tapText(zh ? '中文' : 'English', last: true);
+      await tapText(AppLanguage.label(lang), last: true);
       await settle(t, 2000);
       check(AppLanguage.effectiveCode == lang, 'F11 language switched back to $lang');
     });
@@ -674,17 +700,17 @@ void main() {
       await t.tap(find.byType(PhotoTile).at(0));
       await t.tap(find.byType(PhotoTile).at(1));
       await settle(t, 800);
-      check(find.text(tx('2 selected', '已选 2 张')).evaluate().isNotEmpty, 'F12 two photos selected');
+      check(find.text(nSelected(2)).evaluate().isNotEmpty, 'F12 two photos selected');
       await tapText(tx('PDF report', 'PDF 报告'), last: true);
       check(paywallShown() && find.textContaining(tx('PDF reports is part of Pro', 'PDF 报告 是 Pro 功能')).evaluate().isNotEmpty,
           'F12 PDF on the free plan opens the paywall with the reason');
       await closePaywall();
-      check(find.text(tx('2 selected', '已选 2 张')).evaluate().isNotEmpty, 'F12 selection survives the refused PDF gate');
+      check(find.text(nSelected(2)).evaluate().isNotEmpty, 'F12 selection survives the refused PDF gate');
       await tapText(tx('Export CSV', '导出 CSV'), last: true);
       check(paywallShown() && find.textContaining(tx('CSV export is part of Pro', 'CSV 导出 是 Pro 功能')).evaluate().isNotEmpty,
           'F12 CSV on the free plan opens the paywall with the reason');
       await closePaywall();
-      check(find.text(tx('2 selected', '已选 2 张')).evaluate().isNotEmpty, 'F12 selection survives the refused CSV gate');
+      check(find.text(nSelected(2)).evaluate().isNotEmpty, 'F12 selection survives the refused CSV gate');
       await tapText(tx('Cancel', '取消'));
       await backTo();
     });
@@ -834,7 +860,7 @@ void main() {
       await tapText(tx('PDF report', 'PDF 报告'), last: true);
       await settle(t, 2500);
       check(find.text(tx('Inspection record', '巡检记录')).evaluate().isNotEmpty, 'F16 report preview opens');
-      check(find.text(tx('3 pages', '3 页')).evaluate().isNotEmpty, 'F16 preview says 3 pages');
+      check(find.text(nPages(3)).evaluate().isNotEmpty, 'F16 preview says 3 pages');
       await shot('e2e-15-pdf-preview');
       await tapText(tx('Share PDF report', '分享 PDF 报告'), last: true);
       File? f;
@@ -877,7 +903,7 @@ void main() {
         await t.tap(f);
         await settle(t, 300);
       }
-      check(find.text(tx('$count selected', '已选 $count 张')).evaluate().isNotEmpty, 'F15 all $count photos selected');
+      check(find.text(nSelected(count)).evaluate().isNotEmpty, 'F15 all $count photos selected');
       await shot('e2e-13-select-export');
       await tapText(tx('Export CSV', '导出 CSV'), last: true);
       await settle(t, 2500);
@@ -886,14 +912,15 @@ void main() {
       final bytes = f!.readAsBytesSync();
       check(bytes.length > 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF, 'F15 CSV starts with a UTF-8 BOM');
       final rows = parseCsv(utf8.decode(bytes.sublist(3)));
-      check(rows.first.join(',') == 'file,project,timestamp,latitude,longitude,altitude_m,accuracy_m,heading_deg,note', 'F15 CSV header');
+      check(rows.first.join(',') == csvHeader() && rows.first.length == 9, 'F15 CSV header in the app language, nine columns (${rows.first.join(',')})');
       final data = rows.skip(1).where((r) => r.length > 1).toList();
       check(data.length == count, 'F15 one row per selected photo (${data.length}/$count)');
       check(data.every((r) => r.length == 9), 'F15 every row has 9 fields (quoting holds)');
       Map<String, String> rowOf(String file) {
         final r = data.firstWhere((r) => r[0] == file, orElse: () => const []);
         if (r.isEmpty) return const {};
-        return {for (var i = 0; i < 9; i++) rows.first[i]: r[i]};
+        const keys = ['file', 'project', 'timestamp', 'latitude', 'longitude', 'altitude_m', 'accuracy_m', 'heading_deg', 'note'];
+        return {for (var i = 0; i < 9; i++) keys[i]: r[i]};
       }
 
       final a = rowOf(photoA!.fileName);
@@ -924,7 +951,7 @@ void main() {
       await tapText(tx('Select', '选择'));
       await t.tap(find.byType(PhotoTile).at(0));
       await settle(t, 600);
-      await tapText(tx('Delete 1', '删除 1 张'), last: true);
+      await tapText(nDelete(1), last: true);
       await settle(t, 800);
       check(find.textContaining(tx('cannot be undone', '无法恢复')).evaluate().isNotEmpty, 'F17 delete confirmation says it is permanent');
       await tapText(tx('Delete', '删除'), last: true);
