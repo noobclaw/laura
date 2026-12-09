@@ -5,7 +5,7 @@ import 'l10n.dart';
 /// string constants; tweak colors/links by hand per app.
 ///
 /// The app name stays English in every language (factory rule 7), here, in
-/// each ios/Runner/<lang>.lproj/InfoPlist.strings and in the Android
+/// each `ios/Runner/<lang>.lproj/InfoPlist.strings` and in the Android
 /// res/values*/strings.xml.
 abstract final class Branding {
   static const String appNameEn = 'AutoSnore';
