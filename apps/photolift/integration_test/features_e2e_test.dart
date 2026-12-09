@@ -45,6 +45,7 @@ import 'package:photolift/tool/lift_screen.dart';
 import 'package:photolift/tool/media.dart';
 import 'package:photolift/tool/models.dart';
 import 'package:photolift/tool/native_upscaler.dart';
+import 'package:photolift/tool/options.dart';
 import 'package:photolift/tool/packs.dart';
 import 'package:photolift/tool/pro.dart';
 import 'package:photolift/tool/result_screen.dart';
@@ -345,7 +346,8 @@ void main() {
     /// Result-page wording against the record and the file.
     Future<void> resultWords(String name, LiftRecord r, {String? extra, bool tagged = false}) async {
       check(await visible('${r.outWidth} × ${r.outHeight} · ${r.format.label}'), '$name: page says "${r.outWidth} × ${r.outHeight} · ${r.format.label}"');
-      check(await visible(expectedPrint(r.outWidth, r.outHeight)), '$name: print size ${expectedPrint(r.outWidth, r.outHeight)} shown');
+      check(await visible(printLabel) && await visible(expectedPrint(r.outWidth, r.outHeight)),
+          '$name: "$printLabel ${expectedPrint(r.outWidth, r.outHeight)}" shown');
       check(await visible(engineLabel), '$name: engine "$engineLabel" shown');
       if (extra != null) {
         check(await visible(extra), '$name: "$alsoDone" says "$extra"');
