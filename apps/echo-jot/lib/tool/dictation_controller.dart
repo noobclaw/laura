@@ -71,7 +71,9 @@ class DictationController extends ChangeNotifier {
   bool _cancelRequested = false;
   Completer<String>? _transcribeDone;
 
-  final List<double> _levels = List<double>.filled(_levelBars, 0);
+  // Growable: _pushNorm shifts the oldest value out. A fixed-length list threw
+  // on every level event, so the voice line never moved (2026-12-08 G8e).
+  final List<double> _levels = List<double>.filled(_levelBars, 0, growable: true);
 
   DictationState get state => _state;
   bool get listening =>
