@@ -63,7 +63,6 @@ import 'package:remcard/tool/store.dart';
 import 'package:remcard/tool/ui/import_screen.dart';
 import 'package:remcard/tool/ui/paywall_screen.dart';
 import 'package:remcard/tool/ui/review_screen.dart';
-import 'package:remcard/tool/ui/settings_screen.dart';
 import 'package:remcard/tool/ui/share_image.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
