@@ -319,6 +319,7 @@ void main() {
       debugPrint('FLUTTER ERROR: ${s.split('\n').first}');
     };
 
+    NavigatorState navRoot() => t.state<NavigatorState>(find.byType(Navigator).first);
     Future<void> section(String name, Future<void> Function() body) async {
       debugPrint('--- $name');
       try {
@@ -326,6 +327,10 @@ void main() {
       } catch (e, st) {
         check(false, '$name threw: $e');
         debugPrint('$st'.split('\n').take(8).join('\n'));
+        for (var i = 0; i < 6 && navRoot().canPop(); i++) {
+          navRoot().pop();
+          await settle(t, 500);
+        }
       }
     }
 
@@ -342,7 +347,18 @@ void main() {
       }
     }
 
+    /// Scrolls the visible list to the top, then down until [f] is built.
+    Future<void> scrollTo(Finder f) async {
+      final list = find.byType(Scrollable).first;
+      await t.drag(list, const Offset(0, 4000));
+      await settle(t, 500);
+      if (f.evaluate().isEmpty) await t.scrollUntilVisible(f, 150, scrollable: list);
+      await t.ensureVisible(f.first);
+      await settle(t, 300);
+    }
+
     Future<void> tapText(String s, {bool last = false}) async {
+      if (find.text(s).evaluate().isEmpty) await scrollTo(find.text(s));
       final f = last ? find.text(s).last : find.text(s).first;
       await t.ensureVisible(f);
       await settle(t, 300);
@@ -372,6 +388,8 @@ void main() {
     debugPrint('INFO device UTC offset ${now.timeZoneOffset.inMinutes} min, today $today');
 
     Future<void> typeSpot(String name, String lat, String lon) async {
+      // The add form sits below the saved spots; bring it into the tree.
+      await scrollTo(find.textContaining(tx('Enter coordinates or use', '输入坐标，或用')));
       final fields = find.byType(TextField);
       await t.enterText(fields.at(0), name);
       await t.enterText(fields.at(1), lat);
@@ -619,6 +637,9 @@ void main() {
         final ref = RefDay(d, lisbon.lat, lisbon.lon, forceDevice: false);
         final label = find.text(shortDay(d));
         if (label.evaluate().isEmpty) {
+          await t.scrollUntilVisible(label, 120, scrollable: find.byType(Scrollable).first);
+        }
+        if (label.evaluate().isEmpty) {
           check(false, 'G6 week row for ${shortDay(d)} present');
           continue;
         }
@@ -763,16 +784,16 @@ void main() {
       check(find.textContaining(tx('No compass reading yet', '暂无指南针读数')).evaluate().isNotEmpty, 'G7 heading −1 is treated as "no reading"');
       // Background: the compass stops, and comes back on return.
       final before = compassListens;
+      // No pumping while paused: the engine schedules no frames then.
       for (final st in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
         binding.handleAppLifecycleStateChanged(st);
-        await settle(t, 200);
       }
-      check(!app.tool.sensors.running && compassSink == null, 'G11 compass stream stops in the background');
+      final stopped = !app.tool.sensors.running && app.tool.sensors.heading == null;
       for (final st in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
         binding.handleAppLifecycleStateChanged(st);
-        await settle(t, 200);
       }
-      await settle(t, 800);
+      check(stopped, 'G11 compass stream stops in the background (no stale bearing)');
+      await settle(t, 1500);
       check(app.tool.sensors.running && compassListens == before + 1, 'G11 compass stream restarts on return');
       navNow().pop();
       await settle(t, 800);
@@ -784,17 +805,15 @@ void main() {
       await tab('Spots', '机位');
       final target = store.saved.firstWhere((s) => s.name == 'Quito');
       final idx = store.saved.indexOf(target);
+      await scrollTo(find.text('Quito'));
       final row = find.ancestor(of: find.text('Quito'), matching: find.byType(Column)).first;
-      await t.ensureVisible(find.text('Quito'));
-      await settle(t, 400);
       await t.tap(find.descendant(of: row, matching: find.text(tx('Rename', '重命名'))));
       await settle(t, 1000);
       await t.enterText(find.byType(TextField).last, 'Quito · Panecillo');
       await tapText(tx('Save', '保存'), last: true);
       check(store.saved[idx].name == 'Quito · Panecillo', 'G5 rename a spot');
+      await scrollTo(find.text('Quito · Panecillo'));
       final row2 = find.ancestor(of: find.text('Quito · Panecillo'), matching: find.byType(Column)).first;
-      await t.ensureVisible(find.text('Quito · Panecillo'));
-      await settle(t, 400);
       await t.tap(find.descendant(of: row2, matching: find.text(tx('Delete', '删除'))));
       await settle(t, 1000);
       await tapText(tx('Delete', '删除'), last: true);
@@ -804,7 +823,7 @@ void main() {
       await t.tap(find.text(tx('Undo', '撤销')));
       await settle(t, 1000);
       check(store.saved.indexWhere((s) => s.name == 'Quito · Panecillo') == idx, 'G5 Undo puts the spot back in place');
-      await t.ensureVisible(find.text('Quito · Panecillo'));
+      await scrollTo(find.text('Quito · Panecillo'));
       await t.tap(find.text('Quito · Panecillo'));
       await settle(t, 1200);
       check(store.activeName == 'Quito · Panecillo' && find.text(tx('Shooting spots', '拍摄机位')).evaluate().isEmpty, 'G5 tapping a spot selects it and returns to Today');

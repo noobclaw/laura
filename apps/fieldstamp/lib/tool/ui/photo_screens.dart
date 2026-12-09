@@ -12,6 +12,15 @@ import 'ds_tokens.dart';
 import 'ds_widgets.dart';
 import 'gallery_screen.dart';
 
+/// Share one stamped photo; a failure is shown, never swallowed.
+Future<void> _shareOne(BuildContext context, FieldStampStore store, StampPhoto photo, Rect origin) async {
+  try {
+    await sharePhotos([photo], store, origin: origin);
+  } catch (e) {
+    if (context.mounted) dsToast(context, tr(zh: '分享失败：$e', en: 'Share failed: $e'), long: true);
+  }
+}
+
 /// Pixel size of a photo file, once decoded.
 class _PhotoSize extends StatefulWidget {
   const _PhotoSize({required this.file, required this.builder});
@@ -63,7 +72,7 @@ class StampedPhotoScreen extends StatelessWidget {
         trailing: Builder(
           builder: (btn) => IconButton(
             tooltip: tr(zh: '分享', en: 'Share'),
-            onPressed: () => sharePhotos([photo], store, origin: shareOriginOf(btn)),
+            onPressed: () => _shareOne(context, store, photo, shareOriginOf(btn)),
             icon: Icon(Icons.ios_share, color: c.ink),
           ),
         ),
@@ -237,7 +246,7 @@ class _PhotoScreenState extends State<PhotoScreen> {
               builder: (btn) => DsButton(
                 label: tr(zh: '分享照片', en: 'Share photo'),
                 icon: Icons.ios_share,
-                onPressed: () => sharePhotos([p], store, origin: shareOriginOf(btn)),
+                onPressed: () => _shareOne(context, store, p, shareOriginOf(btn)),
               ),
             ),
           ),

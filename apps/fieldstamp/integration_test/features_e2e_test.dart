@@ -309,6 +309,7 @@ void main() {
       debugPrint('FLUTTER ERROR: ${s.split('\n').first}');
     };
 
+    NavigatorState navRoot() => t.state<NavigatorState>(find.byType(Navigator).first);
     Future<void> section(String name, Future<void> Function() body) async {
       debugPrint('--- $name');
       try {
@@ -316,6 +317,11 @@ void main() {
       } catch (e, st) {
         check(false, '$name threw: $e');
         debugPrint('$st'.split('\n').take(8).join('\n'));
+        // Back to the camera so the next section starts from home.
+        for (var i = 0; i < 6 && navRoot().canPop(); i++) {
+          navRoot().pop();
+          await settle(t, 500);
+        }
       }
     }
 
@@ -326,6 +332,9 @@ void main() {
 
     NavigatorState navNow() => t.state<NavigatorState>(find.byType(Navigator).first);
     Future<void> tapText(String s, {bool last = false}) async {
+      if (find.text(s).evaluate().isEmpty) {
+        await t.scrollUntilVisible(find.text(s), 200, scrollable: find.byType(Scrollable).first);
+      }
       final f = last ? find.text(s).last : find.text(s).first;
       await t.ensureVisible(f);
       await t.tap(f);
@@ -547,9 +556,9 @@ void main() {
         return p;
       }
 
-      tzWest = await t.runAsync(() => copyAs('img-west', DateTime.utc(2026, 7, 4, 3, 30, 5), -480, '=SUM(A1:A9)'));
+      tzWest = await t.runAsync(() => copyAs('img-west', DateTime.utc(2026, 7, 4, 7, 30, 5), -480, '=SUM(A1:A9)'));
       tzIndia = await t.runAsync(() => copyAs('img-india', DateTime.utc(2026, 7, 4, 3, 30, 5), 330, 'Crack, 2 mm "hairline"\nsecond line'));
-      check(tzWest!.stampTime == '2026-07-03 20:30:05 -08:00', 'F14 −08:00 record reads 2026-07-03 20:30:05 -08:00 (${tzWest!.stampTime})');
+      check(tzWest!.stampTime == '2026-07-03 23:30:05 -08:00', 'F14 −08:00 record (07:30 UTC on 4 July) reads 2026-07-03 23:30:05 -08:00 (${tzWest!.stampTime})');
       check(tzIndia!.stampTime == '2026-07-04 09:00:05 +05:30', 'F14 +05:30 record reads 2026-07-04 09:00:05 +05:30 (${tzIndia!.stampTime})');
       await settle(t, 800);
     });
@@ -563,7 +572,7 @@ void main() {
       check(find.text(tx('3 July 2026', '2026年7月3日')).evaluate().isNotEmpty,
           'F8 the −08:00 photo is filed under its own day (3 July 2026, not the device day)');
       check(find.text(tx('4 July 2026', '2026年7月4日')).evaluate().isNotEmpty, 'F8 the +05:30 photo is filed under 4 July 2026');
-      check(find.text('20:30 · 0° N').evaluate().isNotEmpty, 'F8 tile shows the stamp clock and bearing (20:30 · 0° N)');
+      check(find.text('23:30 · 0° N').evaluate().isNotEmpty, 'F8 tile shows the stamp clock and bearing (23:30 · 0° N, heading 359.6°)');
       check(find.text('${two(captureTime.hour)}:${two(captureTime.minute)} · 214° SW').evaluate().isNotEmpty, 'F8 tile of the first capture reads time · 214° SW');
       await shot('e2e-03-gallery');
     });
@@ -572,8 +581,13 @@ void main() {
       await t.tap(find.text('${two(captureTime.hour)}:${two(captureTime.minute)} · 214° SW'));
       await settle(t, 2500);
       for (final v in ['37.745600', '-119.593600', '1219.2 m', '214° SW', '±4 m', expectStamp(captureTime, offMin), photoA!.fileName]) {
+        // The list builds lazily below the photo.
+        if (find.text(v).evaluate().isEmpty) {
+          await t.scrollUntilVisible(find.text(v), 150, scrollable: find.byType(Scrollable).first);
+        }
         check(find.text(v).evaluate().isNotEmpty, 'F9 detail shows "$v"');
       }
+      await t.scrollUntilVisible(find.byType(TextField), 150, scrollable: find.byType(Scrollable).first);
       await t.enterText(find.byType(TextField).first, 'Abutment B, north face — no cracks');
       await settle(t, 1800);
       check(photoA!.note == 'Abutment B, north face — no cracks', 'F9 note autosaves after typing stops');
@@ -774,16 +788,15 @@ void main() {
     await section('F20 background / foreground', () async {
       final s = app.tool.sensors;
       check(s.started, 'F20 sensors running in the foreground');
+      // No pumping while paused: the engine schedules no frames then.
       for (final st in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
         binding.handleAppLifecycleStateChanged(st);
-        await settle(t, 200);
       }
-      await settle(t, 800);
-      check(!s.started, 'F20 GPS and compass stop in the background');
+      final stoppedInBackground = !s.started;
       for (final st in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
         binding.handleAppLifecycleStateChanged(st);
-        await settle(t, 200);
       }
+      check(stoppedInBackground, 'F20 GPS and compass stop in the background');
       await settle(t, 2000);
       check(s.started, 'F20 GPS and compass restart on return');
       check(find.textContaining(tx('Gallery ·', '相册 ·')).evaluate().isNotEmpty, 'F20 home screen intact after the round trip');
@@ -800,7 +813,7 @@ void main() {
       final a = again.photos.firstWhere((p) => p.id == photoA!.id);
       check(a.note == 'Abutment B, north face — no cracks', 'F19 note survives');
       final w = again.photos.firstWhere((p) => p.id == 'img-west');
-      check(w.utcOffsetMinutes == -480 && w.stampTime == '2026-07-03 20:30:05 -08:00', 'F19 capture time zone survives');
+      check(w.utcOffsetMinutes == -480 && w.stampTime == '2026-07-03 23:30:05 -08:00', 'F19 capture time zone survives');
       check(File(again.photoPath(a.fileName)).existsSync(), 'F19 photo file still on disk');
     });
 
@@ -851,7 +864,7 @@ void main() {
       check(a['altitude_m'] == '1219.2' && a['accuracy_m'] == '4.0' && a['heading_deg'] == '214', 'F15 altitude, accuracy, heading');
       check(a['note'] == 'Abutment B, north face — no cracks', 'F15 note with comma and dash round-trips');
       final w = rowOf('img-west.jpg');
-      check(w['timestamp'] == '2026-07-03 20:30:05 -08:00', 'F14 CSV keeps the −08:00 capture zone (${w['timestamp']})');
+      check(w['timestamp'] == '2026-07-03 23:30:05 -08:00', 'F14 CSV keeps the −08:00 capture zone (${w['timestamp']})');
       check(w['note'] == "'=SUM(A1:A9)", 'F15 formula-looking note is defused (${w['note']})');
       check(w['heading_deg'] == '0', 'F15 heading 359.6° is written as 0 (${w['heading_deg']})');
       final ind = rowOf('img-india.jpg');
