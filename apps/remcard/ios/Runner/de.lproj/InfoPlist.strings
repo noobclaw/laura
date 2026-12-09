@@ -1,0 +1,4 @@
+/* Launcher name stays the English brand name in every language (factory rule 7). */
+"CFBundleDisplayName" = "Remcard";
+"NSPhotoLibraryUsageDescription" = "Nur, wenn du eine Stapeldatei aus deiner Mediathek wählst; Remcard durchsucht deine Fotos nie.";
+"NSCameraUsageDescription" = "Nur, wenn du eine Stapeldatei zum Importieren fotografierst; Remcard öffnet die Kamera nie von selbst.";

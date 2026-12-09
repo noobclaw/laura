@@ -64,7 +64,7 @@ class _WatermarkScreenState extends State<WatermarkScreen> {
 
   Future<void> _savePreset() async {
     if (!widget.store.pro) {
-      await showProSheet(context, reason: tr(zh: '保存水印预设是 Pro 功能。', en: 'Watermark presets are a Pro feature.'));
+      await showProSheet(context, reason: tr(zh: '保存水印预设是 Pro 功能。', en: 'Watermark presets are a Pro feature.', zht: '儲存浮水印預設是 Pro 功能。', ja: '透かしプリセットは Pro の機能です。', ko: '워터마크 프리셋은 Pro 기능입니다.', de: 'Wasserzeichen-Vorlagen sind eine Pro-Funktion.', fr: 'Les préréglages de filigrane sont une fonction Pro.', es: 'Los preajustes de marca de agua son una función Pro.', pt: 'Predefinições de marca d’água são um recurso Pro.', it: 'I preset di filigrana sono una funzione Pro.'));
       return;
     }
     final name = await showDialog<String>(
@@ -74,7 +74,7 @@ class _WatermarkScreenState extends State<WatermarkScreen> {
     if (name == null || name.isEmpty || !mounted) return;
     widget.store.addPreset(WatermarkPreset(name: name, spec: _spec));
     setState(() {});
-    showNotice(context, tr(zh: '已保存预设「$name」', en: 'Preset "$name" saved'));
+    showNotice(context, tr(zh: '已保存预设「$name」', en: 'Preset "$name" saved', zht: '已儲存預設「$name」', ja: 'プリセット「$name」を保存しました', ko: '프리셋 ‘$name’ 저장됨', de: 'Vorlage „$name“ gespeichert', fr: 'Préréglage « $name » enregistré', es: 'Preajuste «$name» guardado', pt: 'Predefinição “$name” salva', it: 'Preset «$name» salvato'));
   }
 
   Future<JobResult> _runOne(SourceImage src, RunContext ctx) async {
@@ -131,7 +131,7 @@ class _WatermarkScreenState extends State<WatermarkScreen> {
       store: widget.store,
       runOne: _runOne,
       onBeforeRun: _remember,
-      blocker: _spec.text.trim().isEmpty ? tr(zh: '请输入水印文字', en: 'Enter the watermark text') : null,
+      blocker: _spec.text.trim().isEmpty ? tr(zh: '请输入水印文字', en: 'Enter the watermark text', zht: '請輸入浮水印文字', ja: '透かしの文字を入力してください', ko: '워터마크 문구를 입력하세요', de: 'Text für das Wasserzeichen eingeben', fr: 'Saisissez le texte du filigrane', es: 'Escribe el texto de la marca de agua', pt: 'Digite o texto da marca d’água', it: 'Inserisci il testo della filigrana') : null,
       preview: (context, images) {
         final s = images.first;
         return ClipRRect(
@@ -166,11 +166,11 @@ class _WatermarkScreenState extends State<WatermarkScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionCard(
-            title: tr(zh: '文字', en: 'Text'),
+            title: tr(zh: '文字', en: 'Text', zht: '文字', ja: 'テキスト', ko: '문구', de: 'Text', fr: 'Texte', es: 'Texto', pt: 'Texto', it: 'Testo'),
             trailing: TextButton.icon(
               onPressed: _savePreset,
               icon: Icon(widget.store.pro ? Icons.bookmark_add_outlined : Icons.lock_outline, size: 18),
-              label: Text(tr(zh: '存为预设', en: 'Save preset')),
+              label: Text(tr(zh: '存为预设', en: 'Save preset', zht: '存為預設', ja: 'プリセット保存', ko: '프리셋 저장', de: 'Als Vorlage', fr: 'Enregistrer', es: 'Guardar ajuste', pt: 'Salvar predefinição', it: 'Salva preset')),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -179,7 +179,7 @@ class _WatermarkScreenState extends State<WatermarkScreen> {
                   controller: _text,
                   maxLength: 60,
                   decoration: InputDecoration(
-                    hintText: tr(zh: '例如 © 2026 我的名字', en: 'e.g. © 2026 My Name'),
+                    hintText: tr(zh: '例如 © 2026 我的名字', en: 'e.g. © 2026 My Name', zht: '例如 © 2026 我的名字', ja: '例: © 2026 My Name', ko: '예: © 2026 내 이름', de: 'z. B. © 2026 Mein Name', fr: 'ex. © 2026 Mon nom', es: 'p. ej., © 2026 Mi nombre', pt: 'ex.: © 2026 Meu nome', it: 'es. © 2026 Il mio nome'),
                     counterText: '',
                   ),
                   onChanged: (v) => _set(_spec.copyWith(text: v)),
@@ -208,7 +208,7 @@ class _WatermarkScreenState extends State<WatermarkScreen> {
                 ] else if (!widget.store.pro)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text(tr(zh: 'Pro 可保存常用水印,一键套用', en: 'Pro saves your usual marks for one-tap reuse'),
+                    child: Text(tr(zh: 'Pro 可保存常用水印,一键套用', en: 'Pro saves your usual marks for one-tap reuse', zht: 'Pro 可儲存常用浮水印,一鍵套用', ja: 'Pro ならよく使う透かしを保存してワンタップで使えます', ko: 'Pro는 자주 쓰는 워터마크를 저장해 한 번에 적용합니다', de: 'Pro speichert deine üblichen Zeichen zum Wiederverwenden', fr: 'Pro garde vos filigranes habituels, réutilisables d’un geste', es: 'Pro guarda tus marcas habituales para reutilizarlas con un toque', pt: 'O Pro salva suas marcas habituais para usar com um toque', it: 'Pro salva le tue filigrane abituali, da riusare con un tocco'),
                         style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
                   ),
               ],
@@ -216,14 +216,14 @@ class _WatermarkScreenState extends State<WatermarkScreen> {
           ),
           const SizedBox(height: 12),
           SectionCard(
-            title: tr(zh: '位置', en: 'Placement'),
+            title: tr(zh: '位置', en: 'Placement', zht: '位置', ja: '配置', ko: '배치', de: 'Platzierung', fr: 'Position', es: 'Posición', pt: 'Posição', it: 'Posizione'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SegmentedButton<bool>(
                   segments: [
-                    ButtonSegment(value: false, label: Text(tr(zh: '单个', en: 'Single')), icon: const Icon(Icons.crop_free_rounded)),
-                    ButtonSegment(value: true, label: Text(tr(zh: '平铺', en: 'Tiled')), icon: const Icon(Icons.grid_on_rounded)),
+                    ButtonSegment(value: false, label: Text(tr(zh: '单个', en: 'Single', zht: '單個', ja: '1か所', ko: '한 개', de: 'Einzeln', fr: 'Unique', es: 'Única', pt: 'Única', it: 'Singola')), icon: const Icon(Icons.crop_free_rounded)),
+                    ButtonSegment(value: true, label: Text(tr(zh: '平铺', en: 'Tiled', zht: '平鋪', ja: 'タイル', ko: '바둑판', de: 'Gekachelt', fr: 'Mosaïque', es: 'Mosaico', pt: 'Mosaico', it: 'Ripetuta')), icon: const Icon(Icons.grid_on_rounded)),
                   ],
                   selected: {_spec.tiled},
                   onSelectionChanged: (s) => _set(_spec.copyWith(tiled: s.first)),
@@ -233,7 +233,7 @@ class _WatermarkScreenState extends State<WatermarkScreen> {
                   Center(child: _AnchorGrid(value: _spec.anchor, onChanged: (a) => _set(_spec.copyWith(anchor: a))))
                 else
                   LabeledSlider(
-                    label: tr(zh: '倾斜角度', en: 'Angle'),
+                    label: tr(zh: '倾斜角度', en: 'Angle', zht: '傾斜角度', ja: '角度', ko: '각도', de: 'Winkel', fr: 'Angle', es: 'Ángulo', pt: 'Ângulo', it: 'Angolo'),
                     value: _spec.tileAngleDeg.toDouble(),
                     min: -90,
                     max: 90,
@@ -243,7 +243,7 @@ class _WatermarkScreenState extends State<WatermarkScreen> {
                   ),
                 if (!_spec.tiled)
                   LabeledSlider(
-                    label: tr(zh: '边距', en: 'Margin'),
+                    label: tr(zh: '边距', en: 'Margin', zht: '邊距', ja: '余白', ko: '여백', de: 'Rand', fr: 'Marge', es: 'Margen', pt: 'Margem', it: 'Margine'),
                     value: _spec.marginPercent.toDouble(),
                     min: 0,
                     max: 20,
@@ -256,12 +256,12 @@ class _WatermarkScreenState extends State<WatermarkScreen> {
           ),
           const SizedBox(height: 12),
           SectionCard(
-            title: tr(zh: '样式', en: 'Style'),
+            title: tr(zh: '样式', en: 'Style', zht: '樣式', ja: 'スタイル', ko: '스타일', de: 'Stil', fr: 'Style', es: 'Estilo', pt: 'Estilo', it: 'Stile'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 LabeledSlider(
-                  label: tr(zh: '大小', en: 'Size'),
+                  label: tr(zh: '大小', en: 'Size', zht: '大小', ja: 'サイズ', ko: '용량', de: 'Größe', fr: 'Taille', es: 'Tamaño', pt: 'Tamanho', it: 'Dimensione'),
                   value: _spec.sizePercent.toDouble(),
                   min: 1,
                   max: 20,
@@ -270,7 +270,7 @@ class _WatermarkScreenState extends State<WatermarkScreen> {
                   onChanged: (v) => _set(_spec.copyWith(sizePercent: v.round())),
                 ),
                 LabeledSlider(
-                  label: tr(zh: '不透明度', en: 'Opacity'),
+                  label: tr(zh: '不透明度', en: 'Opacity', zht: '不透明度', ja: '不透明度', ko: '불투명도', de: 'Deckkraft', fr: 'Opacité', es: 'Opacidad', pt: 'Opacidade', it: 'Opacità'),
                   value: _spec.opacity,
                   min: 0.05,
                   max: 1,
@@ -280,7 +280,7 @@ class _WatermarkScreenState extends State<WatermarkScreen> {
                 ),
                 Row(
                   children: [
-                    Text(tr(zh: '颜色', en: 'Colour'), style: text.bodyMedium),
+                    Text(tr(zh: '颜色', en: 'Colour', zht: '顏色', ja: '色', ko: '색상', de: 'Farbe', fr: 'Couleur', es: 'Color', pt: 'Cor', it: 'Colore'), style: text.bodyMedium),
                     const SizedBox(width: 12),
                     for (final (argb, _) in _colorChoices)
                       Padding(
@@ -304,14 +304,14 @@ class _WatermarkScreenState extends State<WatermarkScreen> {
                   ],
                 ),
                 SwitchRow(
-                  label: tr(zh: '文字投影', en: 'Text shadow'),
-                  subtitle: tr(zh: '浅色背景上更清楚', en: 'Keeps light text readable on light areas'),
+                  label: tr(zh: '文字投影', en: 'Text shadow', zht: '文字陰影', ja: '文字の影', ko: '글자 그림자', de: 'Textschatten', fr: 'Ombre du texte', es: 'Sombra del texto', pt: 'Sombra do texto', it: 'Ombra del testo'),
+                  subtitle: tr(zh: '浅色背景上更清楚', en: 'Keeps light text readable on light areas', zht: '在淺色背景上也清楚', ja: '明るい部分でも文字が読めます', ko: '밝은 배경에서도 글자가 잘 보입니다', de: 'Heller Text bleibt auf hellen Stellen lesbar', fr: 'Garde le texte clair lisible sur fond clair', es: 'Mantiene legible el texto claro sobre zonas claras', pt: 'Mantém o texto claro legível em áreas claras', it: 'Mantiene leggibile il testo chiaro su zone chiare'),
                   value: _spec.shadow,
                   onChanged: (v) => _set(_spec.copyWith(shadow: v)),
                 ),
                 SwitchRow(
-                  label: tr(zh: '保留拍摄信息 (EXIF)', en: 'Keep photo info (EXIF)'),
-                  subtitle: tr(zh: '默认关闭:加了水印的图通常是要发出去的', en: 'Off by default: watermarked pictures are usually meant for sharing'),
+                  label: tr(zh: '保留拍摄信息 (EXIF)', en: 'Keep photo info (EXIF)', zht: '保留拍攝資訊 (EXIF)', ja: '撮影情報を残す (EXIF)', ko: '촬영 정보 유지 (EXIF)', de: 'Fotoinfos behalten (EXIF)', fr: 'Garder les infos photo (EXIF)', es: 'Conservar datos de la foto (EXIF)', pt: 'Manter dados da foto (EXIF)', it: 'Mantieni info foto (EXIF)'),
+                  subtitle: tr(zh: '默认关闭:加了水印的图通常是要发出去的', en: 'Off by default: watermarked pictures are usually meant for sharing', zht: '預設關閉:加了浮水印的照片通常是要分享出去的', ja: '初期設定はオフ:透かしを入れた写真はたいてい共有用です', ko: '기본값은 꺼짐: 워터마크를 넣은 사진은 보통 공유용입니다', de: 'Standardmäßig aus: Bilder mit Wasserzeichen sind meist zum Teilen gedacht', fr: 'Désactivé par défaut : une image filigranée sert souvent à être partagée', es: 'Desactivado por defecto: las fotos con marca de agua suelen ser para compartir', pt: 'Desligado por padrão: fotos com marca d’água costumam ser para compartilhar', it: 'Disattivato di default: le foto con filigrana di solito si condividono'),
                   value: _keepExif,
                   onChanged: (v) => setState(() => _keepExif = v),
                 ),
@@ -346,16 +346,16 @@ class _PresetNameDialogState extends State<_PresetNameDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(tr(zh: '保存为预设', en: 'Save as preset')),
+        title: Text(tr(zh: '保存为预设', en: 'Save as preset', zht: '儲存為預設', ja: 'プリセットとして保存', ko: '프리셋으로 저장', de: 'Als Vorlage speichern', fr: 'Enregistrer comme préréglage', es: 'Guardar como preajuste', pt: 'Salvar como predefinição', it: 'Salva come preset')),
         content: TextField(
           controller: _ctrl,
           autofocus: true,
           maxLength: 24,
-          decoration: InputDecoration(labelText: tr(zh: '预设名称', en: 'Preset name')),
+          decoration: InputDecoration(labelText: tr(zh: '预设名称', en: 'Preset name', zht: '預設名稱', ja: 'プリセット名', ko: '프리셋 이름', de: 'Name der Vorlage', fr: 'Nom du préréglage', es: 'Nombre del preajuste', pt: 'Nome da predefinição', it: 'Nome del preset')),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr(zh: '取消', en: 'Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(context, _ctrl.text.trim()), child: Text(tr(zh: '保存', en: 'Save'))),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr(zh: '取消', en: 'Cancel', zht: '取消', ja: 'キャンセル', ko: '취소', de: 'Abbrechen', fr: 'Annuler', es: 'Cancelar', pt: 'Cancelar', it: 'Annulla'))),
+          FilledButton(onPressed: () => Navigator.pop(context, _ctrl.text.trim()), child: Text(tr(zh: '保存', en: 'Save', zht: '儲存', ja: '保存', ko: '저장', de: 'Speichern', fr: 'Enregistrer', es: 'Guardar', pt: 'Salvar', it: 'Salva'))),
         ],
       );
 }

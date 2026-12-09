@@ -1,0 +1,5 @@
+/* Launcher name stays the English brand name in every language (factory rule 7). */
+"CFBundleDisplayName" = "PicWorks";
+"NSPhotoLibraryUsageDescription" = "圧縮・リサイズ・変換・切り抜き・メタデータ削除・透かしを行う写真を、システムの写真ピッカーで選ぶために使います。写真はこの端末内だけで処理されます。";
+"NSPhotoLibraryAddUsageDescription" = "「写真に保存」をタップしたとき、処理した写真を写真ライブラリに保存するために使います。";
+"NSCameraUsageDescription" = "「写真を撮る」をタップして今のツールに新しい写真を追加するときだけカメラを使います。写真はこの端末に残ります。";

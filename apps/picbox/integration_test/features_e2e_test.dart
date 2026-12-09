@@ -92,8 +92,8 @@ import 'package:picbox/tool/ui/widgets.dart';
 import 'demo_photo.dart';
 
 const lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
-final bool zh = lang == 'zh';
-String tx(String zhText, String enText) => zh ? zhText : enText;
+// UI strings below go through the app's own tr(), so every SHOT_LANG value
+// (en, zh, zht, ja, ko, de, fr, es, pt, it) finds the text the app shows.
 
 Future<void> settle(WidgetTester t, [int ms = 1500]) async {
   for (var i = 0; i < ms ~/ 100; i++) {
@@ -254,7 +254,7 @@ void main() {
       final res = List<JobResult>.of(store.lastResults ?? const []);
       final okN = res.where((r) => r.ok).length;
       // F22: the headline names this tool; only size tools may say "saved".
-      final saved = find.textContaining(zh ? '省下' : 'saved.');
+      final saved = find.textContaining(tr(zh: '省下', en: 'saved.', zht: '省下', ja: '削減。', ko: '절약.', de: 'gespart.', fr: 'gagnés.', es: 'ahorrados.', pt: 'economizados.', it: 'risparmiati.'));
       if (!isSizeTool(kind)) {
         check(saved.evaluate().isEmpty, '$shot: no "saved" headline for ${kind.name}');
         check(find.text(doneHeadline(kind, okN)).evaluate().isNotEmpty, '$shot: headline "${doneHeadline(kind, okN)}"');
@@ -314,12 +314,12 @@ void main() {
     // ================================================================ F01
     for (final k in ToolKind.values) {
       final tile = switch (k) {
-        ToolKind.compress => tx('压缩到指定大小', 'Compress to size'),
-        ToolKind.resize => tx('缩放与转换', 'Resize & convert'),
-        ToolKind.convert => tx('HEIC 转 JPG', 'HEIC to JPG'),
-        ToolKind.crop => tx('裁剪与旋转', 'Crop & rotate'),
-        ToolKind.metadata => tx('去除 EXIF / GPS', 'Remove EXIF / GPS'),
-        ToolKind.watermark => tx('水印', 'Watermark'),
+        ToolKind.compress => tr(zh: '压缩到指定大小', en: 'Compress to size', zht: '壓縮到指定大小', ja: '容量を指定して圧縮', ko: '용량 지정 압축', de: 'Auf Zielgröße komprimieren', fr: 'Compresser à une taille', es: 'Comprimir a un tamaño', pt: 'Comprimir para um tamanho', it: 'Comprimi a una dimensione'),
+        ToolKind.resize => tr(zh: '缩放与转换', en: 'Resize & convert', zht: '縮放與轉換', ja: 'リサイズ・変換', ko: '크기 조정·변환', de: 'Skalieren & konvertieren', fr: 'Redimensionner et convertir', es: 'Redimensionar y convertir', pt: 'Redimensionar e converter', it: 'Ridimensiona e converti'),
+        ToolKind.convert => tr(zh: 'HEIC 转 JPG', en: 'HEIC to JPG', zht: 'HEIC 轉 JPG', ja: 'HEIC を JPG に', ko: 'HEIC를 JPG로', de: 'HEIC in JPG', fr: 'HEIC en JPG', es: 'HEIC a JPG', pt: 'HEIC para JPG', it: 'Da HEIC a JPG'),
+        ToolKind.crop => tr(zh: '裁剪与旋转', en: 'Crop & rotate', zht: '裁切與旋轉', ja: '切り抜き・回転', ko: '자르기·회전', de: 'Zuschneiden & drehen', fr: 'Recadrer et pivoter', es: 'Recortar y girar', pt: 'Cortar e girar', it: 'Ritaglia e ruota'),
+        ToolKind.metadata => tr(zh: '去除 EXIF / GPS', en: 'Remove EXIF / GPS', zht: '移除 EXIF / GPS', ja: 'EXIF / GPS を削除', ko: 'EXIF / GPS 제거', de: 'EXIF / GPS entfernen', fr: 'Supprimer EXIF / GPS', es: 'Quitar EXIF / GPS', pt: 'Remover EXIF / GPS', it: 'Rimuovi EXIF / GPS'),
+        ToolKind.watermark => tr(zh: '水印', en: 'Watermark', zht: '浮水印', ja: '透かし', ko: '워터마크', de: 'Wasserzeichen', fr: 'Filigrane', es: 'Marca de agua', pt: 'Marca d’água', it: 'Filigrana'),
       };
       await tapText(tile);
       await settle(t, 800);
@@ -364,11 +364,12 @@ void main() {
       final before = ok.fold<int>(0, (a, r) => a + r.source.bytes);
       final after = ok.fold<int>(0, (a, r) => a + File(r.outputPath!).lengthSync());
       final pct = ((before - after) / before * 100).round();
-      final head = zh ? '省下 ${formatBytes(before - after)}。' : '${formatBytes(before - after)} saved.';
+      final sv = formatBytes(before - after);
+      final head = tr(zh: '省下 $sv。', en: '$sv saved.', zht: '省下 $sv。', ja: '$sv 削減。', ko: '$sv 절약.', de: '$sv gespart.', fr: '$sv gagnés.', es: '$sv ahorrados.', pt: '$sv economizados.', it: '$sv risparmiati.');
       check(find.text(head).evaluate().isNotEmpty, 'F02 headline "$head" matches the files');
       check(find.text('−$pct%').evaluate().isNotEmpty, 'F02 badge −$pct% matches the files');
       // F25: the result link opens the paywall.
-      final link = find.text(tx('解锁 Pro,整批处理', 'Unlock Pro for whole batches'));
+      final link = find.text(tr(zh: '解锁 Pro,整批处理', en: 'Unlock Pro for whole batches', zht: '解鎖 Pro,整批處理', ja: 'Pro でまとめて全部処理', ko: 'Pro로 전체 일괄 처리', de: 'Pro für ganze Stapel', fr: 'Débloquez Pro pour tout le lot', es: 'Desbloquea Pro para lotes completos', pt: 'Desbloqueie o Pro para lotes inteiros', it: 'Sblocca Pro per lotti interi'));
       check(link.evaluate().isNotEmpty, 'F25 result offers "Unlock Pro for whole batches"');
       if (link.evaluate().isNotEmpty) {
         await t.ensureVisible(link);
@@ -377,16 +378,16 @@ void main() {
         check(paywallOpen(), 'F25 result link opens the paywall');
         await binding.takeScreenshot('e2e-25-paywall');
         // F26: paywall content.
-        check(find.text(tx('图片万能箱 Pro', 'PicWorks Pro')).evaluate().isNotEmpty, 'F26 paywall title');
+        check(find.text(tr(zh: '图片万能箱 Pro', en: 'PicWorks Pro', zht: 'PicWorks Pro', ja: 'PicWorks Pro', ko: 'PicWorks Pro', de: 'PicWorks Pro', fr: 'PicWorks Pro', es: 'PicWorks Pro', pt: 'PicWorks Pro', it: 'PicWorks Pro')).evaluate().isNotEmpty, 'F26 paywall title');
         check(find.textContaining(RegExp(r'[\$¥€£]\s?\d')).evaluate().isNotEmpty, 'F26 paywall shows a price');
-        check(find.text(tx('解锁 Pro', 'Unlock Pro')).evaluate().isNotEmpty, 'F26 paywall has Unlock Pro');
-        check(find.text(tx('恢复购买', 'Restore purchases')).evaluate().isNotEmpty, 'F26 paywall has Restore purchases');
-        await tapText(tx('使用条款', 'Terms of use'));
+        check(find.text(tr(zh: '解锁 Pro', en: 'Unlock Pro', zht: '解鎖 Pro', ja: 'Pro を解除', ko: 'Pro 잠금 해제', de: 'Pro freischalten', fr: 'Débloquer Pro', es: 'Desbloquear Pro', pt: 'Desbloquear Pro', it: 'Sblocca Pro')).evaluate().isNotEmpty, 'F26 paywall has Unlock Pro');
+        check(find.text(tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買', ja: '購入を復元', ko: '구매 복원', de: 'Käufe wiederherstellen', fr: 'Restaurer les achats', es: 'Restaurar compras', pt: 'Restaurar compras', it: 'Ripristina acquisti')).evaluate().isNotEmpty, 'F26 paywall has Restore purchases');
+        await tapText(tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Términos de uso', pt: 'Termos de uso', it: 'Termini d’uso'));
         check(find.textContaining('stdeula').evaluate().isNotEmpty, 'F26 Terms page opens with the EULA link');
         nav().pop();
         await settle(t, 800);
-        await tapText(tx('隐私政策', 'Privacy policy'));
-        check(find.textContaining(tx('不收集', 'does not collect')).evaluate().isNotEmpty, 'F26 Privacy page opens');
+        await tapText(tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'));
+        check(find.textContaining(tr(zh: '不收集', en: 'does not collect', zht: '不會收集', ja: '収集・保存・送信しません', ko: '수집, 저장, 전송하지 않습니다', de: 'erfasst, speichert', fr: 'ne collecte', es: 'no recopila', pt: 'não coleta', it: 'non raccoglie')).evaluate().isNotEmpty, 'F26 Privacy page opens');
         nav().pop();
         await settle(t, 800);
         await closePaywall();
@@ -396,15 +397,15 @@ void main() {
         final r = ok.first;
         await t.tap(find.text(r.source.name).first);
         await settle(t, 2000);
-        check(find.text(tx('原图 / 结果', 'Original / result')).evaluate().isNotEmpty, 'F23 compare screen opens from a row');
+        check(find.text(tr(zh: '原图 / 结果', en: 'Original / result', zht: '原圖 / 結果', ja: '元画像 / 結果', ko: '원본 / 결과', de: 'Original / Ergebnis', fr: 'Original / résultat', es: 'Original / resultado', pt: 'Original / resultado', it: 'Originale / risultato')).evaluate().isNotEmpty, 'F23 compare screen opens from a row');
         check(find.text('${formatBytes(r.source.bytes)} → ${formatBytes(r.outputBytes!)}').evaluate().isNotEmpty, 'F23 size row matches the files');
         check(find.text('4000×3000 → 4000×3000').evaluate().isNotEmpty, 'F23 pixel row matches the file');
         await binding.takeScreenshot('e2e-23-compare');
-        await tapText(tx('切换布局', 'Toggle layout'));
-        check(find.byIcon(Icons.tune).evaluate().isEmpty && find.text(tx('处理后', 'After')).evaluate().isNotEmpty,
+        await tapText(tr(zh: '切换布局', en: 'Toggle layout', zht: '切換版面', ja: 'レイアウト切替', ko: '레이아웃 전환', de: 'Ansicht wechseln', fr: 'Changer la disposition', es: 'Cambiar vista', pt: 'Alternar layout', it: 'Cambia layout'));
+        check(find.byIcon(Icons.tune).evaluate().isEmpty && find.text(tr(zh: '处理后', en: 'After', zht: '處理後', ja: '処理後', ko: '후', de: 'Nachher', fr: 'Après', es: 'Después', pt: 'Depois', it: 'Dopo')).evaluate().isNotEmpty,
             'F23 toggle switches the swipe divider to side-by-side');
         await binding.takeScreenshot('e2e-23-compare-side');
-        await tapText(tx('返回批处理结果', 'Back to batch results'));
+        await tapText(tr(zh: '返回批处理结果', en: 'Back to batch results', zht: '返回批次結果', ja: '一括結果に戻る', ko: '일괄 결과로 돌아가기', de: 'Zurück zu den Ergebnissen', fr: 'Retour aux résultats', es: 'Volver a los resultados', pt: 'Voltar aos resultados', it: 'Torna ai risultati'));
         check(find.byType(ResultScreen).evaluate().isNotEmpty, 'F23 back returns to the batch result');
       }
     }
@@ -414,9 +415,9 @@ void main() {
     // ================================================================ F03 + F04
     src = await bigs('cmpsize');
     res = await run(ToolKind.compress, CompressScreen(store: store), src, '03-compress-target', edit: () async {
-      await tapText(tx('指定大小', 'Target size'));
+      await tapText(tr(zh: '指定大小', en: 'Target size', zht: '指定大小', ja: 'サイズ指定', ko: '용량 지정', de: 'Zielgröße', fr: 'Taille cible', es: 'Tamaño objetivo', pt: 'Tamanho-alvo', it: 'Dimensione'));
       await tapText('500 KB');
-      await setSwitch(tx('保留拍摄信息 (EXIF)', 'Keep photo info (EXIF)'), false);
+      await setSwitch(tr(zh: '保留拍摄信息 (EXIF)', en: 'Keep photo info (EXIF)', zht: '保留拍攝資訊 (EXIF)', ja: '撮影情報を残す (EXIF)', ko: '촬영 정보 유지 (EXIF)', de: 'Fotoinfos behalten (EXIF)', fr: 'Garder les infos photo (EXIF)', es: 'Conservar datos de la foto (EXIF)', pt: 'Manter dados da foto (EXIF)', it: 'Mantieni info foto (EXIF)'), false);
     });
     for (final r in res.where((r) => r.ok)) {
       final b = File(r.outputPath!).readAsBytesSync();
@@ -436,7 +437,7 @@ void main() {
     }
     src = await bigs('rszpct', n: 1);
     res = await run(ToolKind.resize, ResizeScreen(store: store), src, '06-resize-percent', edit: () async {
-      await tapText(tx('百分比', 'Percent'));
+      await tapText(tr(zh: '百分比', en: 'Percent', zht: '百分比', ja: '割合', ko: '비율(%)', de: 'Prozent', fr: 'Pourcent.', es: 'Porcentaje', pt: 'Percentual', it: 'Percentuale'));
     });
     for (final r in res.where((r) => r.ok)) {
       final d = decode(r);
@@ -444,8 +445,8 @@ void main() {
     }
     src = await bigs('rszpx', n: 1);
     res = await run(ToolKind.resize, ResizeScreen(store: store), src, '07-resize-pixels', edit: () async {
-      await tapText(tx('像素', 'Pixels'));
-      await enterField(tx('宽', 'Width'), '800');
+      await tapText(tr(zh: '像素', en: 'Pixels', zht: '像素', ja: 'ピクセル', ko: '픽셀', de: 'Pixel', fr: 'Pixels', es: 'Píxeles', pt: 'Pixels', it: 'Pixel'));
+      await enterField(tr(zh: '宽', en: 'Width', zht: '寬', ja: '幅', ko: '너비', de: 'Breite', fr: 'Largeur', es: 'Ancho', pt: 'Largura', it: 'Larghezza'), '800');
     });
     for (final r in res.where((r) => r.ok)) {
       final d = decode(r);
@@ -453,10 +454,10 @@ void main() {
     }
     src = await mids('rszst', n: 1);
     res = await run(ToolKind.resize, ResizeScreen(store: store), src, '08-resize-stretch', edit: () async {
-      await tapText(tx('像素', 'Pixels'));
-      await enterField(tx('宽', 'Width'), '800');
-      await setSwitch(tx('保持宽高比', 'Keep aspect ratio'), false);
-      await enterField(tx('高', 'Height'), '800');
+      await tapText(tr(zh: '像素', en: 'Pixels', zht: '像素', ja: 'ピクセル', ko: '픽셀', de: 'Pixel', fr: 'Pixels', es: 'Píxeles', pt: 'Pixels', it: 'Pixel'));
+      await enterField(tr(zh: '宽', en: 'Width', zht: '寬', ja: '幅', ko: '너비', de: 'Breite', fr: 'Largeur', es: 'Ancho', pt: 'Largura', it: 'Larghezza'), '800');
+      await setSwitch(tr(zh: '保持宽高比', en: 'Keep aspect ratio', zht: '保持長寬比', ja: '縦横比を維持', ko: '가로세로 비율 유지', de: 'Seitenverhältnis beibehalten', fr: 'Conserver les proportions', es: 'Mantener proporción', pt: 'Manter proporção', it: 'Mantieni proporzioni'), false);
+      await enterField(tr(zh: '高', en: 'Height', zht: '高', ja: '高さ', ko: '높이', de: 'Höhe', fr: 'Hauteur', es: 'Alto', pt: 'Altura', it: 'Altezza'), '800');
     });
     for (final r in res.where((r) => r.ok)) {
       final d = decode(r);
@@ -474,7 +475,7 @@ void main() {
     src = await files('rszup2', smallPng, 1600, 1200, ImageFormat.png, n: 1);
     res = await run(ToolKind.resize, ResizeScreen(store: store), src, '09-resize-upscale', edit: () async {
       await tapText('2560');
-      await setSwitch(tx('允许放大', 'Allow upscaling'), true);
+      await setSwitch(tr(zh: '允许放大', en: 'Allow upscaling', zht: '允許放大', ja: '拡大を許可', ko: '확대 허용', de: 'Vergrößern erlauben', fr: 'Autoriser l’agrandissement', es: 'Permitir ampliar', pt: 'Permitir ampliar', it: 'Consenti ingrandimento'), true);
     });
     for (final r in res.where((r) => r.ok)) {
       final d = decode(r);
@@ -506,7 +507,7 @@ void main() {
       check(magic(r) == 'jpeg' && lp != null && lp.r > 240 && lp.g > 240 && lp.b > 240,
           'F11 transparent area is white: ${lp?.r},${lp?.g},${lp?.b}');
       check(rp != null && rp.b > 180 && rp.r < 70, 'F11 opaque area kept: ${rp?.r},${rp?.g},${rp?.b}');
-      check(find.textContaining(tx('透明区域已填白', 'Transparency filled with white')).evaluate().isNotEmpty, 'F11 row says transparency was filled white');
+      check(find.textContaining(tr(zh: '透明区域已填白', en: 'Transparency filled with white', zht: '透明區域已填白', ja: '透明部分は白で塗りつぶし', ko: '투명 영역을 흰색으로 채움', de: 'Transparenz weiß gefüllt', fr: 'Transparence remplie de blanc', es: 'Transparencia rellena de blanco', pt: 'Transparência preenchida de branco', it: 'Trasparenza riempita di bianco')).evaluate().isNotEmpty, 'F11 row says transparency was filled white');
     }
     nav().popUntil((r) => r.isFirst);
     await settle(t, 1000);
@@ -544,7 +545,7 @@ void main() {
     src = await mids('crp11');
     res = await run(ToolKind.crop, CropScreen(store: store), src, '13-crop-1x1', edit: () async {
       // F17: nothing edited yet → the start button is blocked.
-      check(find.text(tx('先选一个比例、拖动裁剪框,或旋转/翻转。', 'Pick a ratio, drag the crop box, or rotate or flip first.')).evaluate().isNotEmpty,
+      check(find.text(tr(zh: '先选一个比例、拖动裁剪框,或旋转/翻转。', en: 'Pick a ratio, drag the crop box, or rotate or flip first.', zht: '先選一個比例、拖曳裁切框,或旋轉/翻轉。', ja: '先に比率を選ぶか、枠をドラッグするか、回転・反転してください。', ko: '먼저 비율을 고르거나, 자르기 상자를 끌거나, 회전·뒤집기를 하세요.', de: 'Erst ein Format wählen, den Rahmen ziehen oder drehen bzw. spiegeln.', fr: 'Choisissez un format, déplacez le cadre, ou pivotez/retournez d’abord.', es: 'Elige una proporción, arrastra el marco o gira/voltea primero.', pt: 'Escolha uma proporção, arraste o quadro ou gire/espelhe primeiro.', it: 'Scegli un formato, trascina il riquadro o ruota/rifletti prima.')).evaluate().isNotEmpty,
           'F17 no edit: start is blocked with a reason');
       await binding.takeScreenshot('e2e-17-crop-blocked');
       await tapText('1:1');
@@ -571,7 +572,7 @@ void main() {
     }
     src = await mids('crpflip', n: 1);
     res = await run(ToolKind.crop, CropScreen(store: store), src, '15-crop-flip', edit: () async {
-      await tapText(tx('水平', 'Horiz.'));
+      await tapText(tr(zh: '水平', en: 'Horiz.', zht: '水平', ja: '左右', ko: '좌우', de: 'Horiz.', fr: 'Horiz.', es: 'Horiz.', pt: 'Horiz.', it: 'Orizz.'));
     });
     final flipRef = img.flipHorizontal(img.Image.from(midPix));
     for (final r in res.where((r) => r.ok)) {
@@ -606,8 +607,8 @@ void main() {
     nav().push(MaterialPageRoute(builder: (_) => CropScreen(store: store)));
     await settle(t, 2500);
     await tapText('+90°');
-    await tapText(tx('重置', 'Reset'));
-    check(find.text(tx('先选一个比例、拖动裁剪框,或旋转/翻转。', 'Pick a ratio, drag the crop box, or rotate or flip first.')).evaluate().isNotEmpty,
+    await tapText(tr(zh: '重置', en: 'Reset', zht: '重設', ja: 'リセット', ko: '초기화', de: 'Zurücksetzen', fr: 'Réinitialiser', es: 'Restablecer', pt: 'Redefinir', it: 'Reimposta'));
+    check(find.text(tr(zh: '先选一个比例、拖动裁剪框,或旋转/翻转。', en: 'Pick a ratio, drag the crop box, or rotate or flip first.', zht: '先選一個比例、拖曳裁切框,或旋轉/翻轉。', ja: '先に比率を選ぶか、枠をドラッグするか、回転・反転してください。', ko: '먼저 비율을 고르거나, 자르기 상자를 끌거나, 회전·뒤집기를 하세요.', de: 'Erst ein Format wählen, den Rahmen ziehen oder drehen bzw. spiegeln.', fr: 'Choisissez un format, déplacez le cadre, ou pivotez/retournez d’abord.', es: 'Elige una proporción, arrastra el marco o gira/voltea primero.', pt: 'Escolha uma proporção, arraste o quadro ou gire/espelhe primeiro.', it: 'Scegli un formato, trascina il riquadro o ruota/rifletti prima.')).evaluate().isNotEmpty,
         'F17 Reset clears the rotation on every photo (start blocked again)');
     nav().popUntil((r) => r.isFirst);
     await settle(t, 1000);
@@ -639,9 +640,9 @@ void main() {
     src = await bigs('meta');
     res = await run(ToolKind.metadata, MetadataScreen(store: store), src, '19-metadata', popAfter: false, edit: () async {
       await settle(t, 2500); // inspection runs in an isolate
-      final banner = zh ? '2 张图片带有拍摄地点' : '2 pictures carry a location';
+      final banner = tr(zh: '2 张图片带有拍摄地点', en: '2 pictures carry a location', zht: '2 張照片帶有拍攝地點', ja: '2枚に位置情報があります', ko: '2장에 위치 정보가 있습니다', de: '2 Bilder enthalten einen Ort', fr: '2 images contiennent un lieu', es: '2 imágenes tienen ubicación', pt: '2 imagens têm localização', it: '2 immagini contengono una posizione');
       check(find.text(banner).evaluate().isNotEmpty, 'F19 banner "$banner"');
-      check(find.text(tx('位置', 'Location')).evaluate().isNotEmpty, 'F19 card lists the location');
+      check(find.text(tr(zh: '位置', en: 'Location', zht: '位置', ja: '位置情報', ko: '위치', de: 'Ort', fr: 'Lieu', es: 'Ubicación', pt: 'Localização', it: 'Posizione')).evaluate().isNotEmpty, 'F19 card lists the location');
       await binding.takeScreenshot('e2e-19-metadata-inspect');
     });
     final bigPix = img.decodeJpg(bigJpg)!;
@@ -653,7 +654,7 @@ void main() {
       final d = img.decodeJpg(b);
       check(d != null && meanDiff(d, bigPix, step: 4) == 0, 'F19 pixels identical (no recompression)');
       check(r.outputBytes! < r.source.bytes, 'F19 file smaller by the metadata: ${r.source.bytes} -> ${r.outputBytes}');
-      check(r.note != null && r.note!.contains(zh ? 'GPS' : 'incl. GPS') && find.textContaining(r.note!).evaluate().isNotEmpty,
+      check(r.note != null && r.note!.contains(lang == 'en' ? 'incl. GPS' : 'GPS') && find.textContaining(r.note!).evaluate().isNotEmpty,
           'F19 row says what was removed: "${r.note}"');
     }
     nav().popUntil((r) => r.isFirst);
@@ -662,7 +663,7 @@ void main() {
     // ================================================================ F20-F21
     src = await mids('wm', n: 1);
     res = await run(ToolKind.watermark, WatermarkScreen(store: store), src, '20-watermark-single', edit: () async {
-      check(find.text(tx('请输入水印文字', 'Enter the watermark text')).evaluate().isNotEmpty, 'F20 empty text blocks the start button');
+      check(find.text(tr(zh: '请输入水印文字', en: 'Enter the watermark text', zht: '請輸入浮水印文字', ja: '透かしの文字を入力してください', ko: '워터마크 문구를 입력하세요', de: 'Text für das Wasserzeichen eingeben', fr: 'Saisissez le texte du filigrane', es: 'Escribe el texto de la marca de agua', pt: 'Digite o texto da marca d’água', it: 'Inserisci il testo della filigrana')).evaluate().isNotEmpty, 'F20 empty text blocks the start button');
       await t.enterText(find.byType(TextField).first, '© 2026 PicWorks');
       await settle(t, 600);
       FocusManager.instance.primaryFocus?.unfocus();
@@ -712,7 +713,7 @@ void main() {
       await settle(t, 600);
       FocusManager.instance.primaryFocus?.unfocus();
       await settle(t, 400);
-      await tapText(tx('平铺', 'Tiled'));
+      await tapText(tr(zh: '平铺', en: 'Tiled', zht: '平鋪', ja: 'タイル', ko: '바둑판', de: 'Gekachelt', fr: 'Mosaïque', es: 'Mosaico', pt: 'Mosaico', it: 'Ripetuta'));
     });
     for (final r in res.where((r) => r.ok)) {
       final d = decode(r);
@@ -729,7 +730,7 @@ void main() {
     await settle(t, 2500);
     await tapText('1:1');
     await t.tap(find.text(ToolMeta.of(ToolKind.crop).action(3)));
-    final stop = find.text(tx('完成当前这张后停止', 'Stop after this one'));
+    final stop = find.text(tr(zh: '完成当前这张后停止', en: 'Stop after this one', zht: '完成目前這張後停止', ja: 'この1枚で停止', ko: '이번 사진 후 중지', de: 'Nach diesem stoppen', fr: 'Arrêter après celle-ci', es: 'Parar tras esta', pt: 'Parar após esta', it: 'Ferma dopo questa'));
     if (await waitFor(t, stop, seconds: 10)) {
       await t.tap(stop);
     }
@@ -738,7 +739,7 @@ void main() {
     res = List.of(store.lastResults ?? const <JobResult>[]);
     final okStop = res.where((r) => r.ok).length;
     check(stopped && okStop >= 1 && okStop < 3, 'F24 stopped early: $okStop of 3 done');
-    check(find.textContaining(tx(' · 已取消', ' · cancelled')).evaluate().isNotEmpty, 'F24 result says cancelled');
+    check(find.textContaining(tr(zh: ' · 已取消', en: ' · cancelled', zht: ' · 已取消', ja: ' · 中止', ko: ' · 취소됨', de: ' · abgebrochen', fr: ' · annulé', es: ' · cancelado', pt: ' · cancelado', it: ' · annullato')).evaluate().isNotEmpty, 'F24 result says cancelled');
     check(find.text(doneHeadline(ToolKind.crop, okStop)).evaluate().isNotEmpty, 'F24 headline counts what finished: "${doneHeadline(ToolKind.crop, okStop)}"');
     await binding.takeScreenshot('e2e-24-stopped');
     nav().popUntil((r) => r.isFirst);
@@ -747,7 +748,7 @@ void main() {
     // ================================================================ F28
     // The last batch was a crop: the home card must say so, now and after a
     // restart (a fresh store read from disk).
-    check(find.text(tx('上一批', 'Last batch')).evaluate().isNotEmpty, 'F28 home shows the last batch');
+    check(find.text(tr(zh: '上一批', en: 'Last batch', zht: '上一批', ja: '前回の処理', ko: '지난 작업', de: 'Letzter Stapel', fr: 'Dernier lot', es: 'Último lote', pt: 'Último lote', it: 'Ultimo lotto')).evaluate().isNotEmpty, 'F28 home shows the last batch');
     check(find.text(doneHeadline(ToolKind.crop, okStop)).evaluate().isNotEmpty && find.textContaining(RegExp(r'^−\d')).evaluate().isEmpty,
         'F28 home card says "${doneHeadline(ToolKind.crop, okStop)}", not bytes saved');
     await binding.takeScreenshot('e2e-28-home-last-batch');
@@ -766,7 +767,7 @@ void main() {
     nav().push(MaterialPageRoute(builder: (_) => ConvertScreen(store: store)));
     await settle(t, 2000);
     await tapText('WebP · Pro');
-    check(paywallOpen() && find.text(tx('WebP 导出是 Pro 功能。', 'WebP export is a Pro feature.')).evaluate().isNotEmpty,
+    check(paywallOpen() && find.text(tr(zh: 'WebP 导出是 Pro 功能。', en: 'WebP export is a Pro feature.', zht: 'WebP 匯出是 Pro 功能。', ja: 'WebP 書き出しは Pro の機能です。', ko: 'WebP 내보내기는 Pro 기능입니다.', de: 'WebP-Export ist eine Pro-Funktion.', fr: 'L’export WebP est une fonction Pro.', es: 'Exportar a WebP es una función Pro.', pt: 'Exportar em WebP é um recurso Pro.', it: 'L’esportazione WebP è una funzione Pro.')).evaluate().isNotEmpty,
         'F25 WebP chip opens the paywall with the reason');
     await closePaywall();
     nav().popUntil((r) => r.isFirst);
@@ -774,8 +775,8 @@ void main() {
     store.setPendingImages(src);
     nav().push(MaterialPageRoute(builder: (_) => WatermarkScreen(store: store)));
     await settle(t, 2000);
-    await tapText(tx('存为预设', 'Save preset'));
-    check(paywallOpen() && find.text(tx('保存水印预设是 Pro 功能。', 'Watermark presets are a Pro feature.')).evaluate().isNotEmpty,
+    await tapText(tr(zh: '存为预设', en: 'Save preset', zht: '存為預設', ja: 'プリセット保存', ko: '프리셋 저장', de: 'Als Vorlage', fr: 'Enregistrer', es: 'Guardar ajuste', pt: 'Salvar predefinição', it: 'Salva preset'));
+    check(paywallOpen() && find.text(tr(zh: '保存水印预设是 Pro 功能。', en: 'Watermark presets are a Pro feature.', zht: '儲存浮水印預設是 Pro 功能。', ja: '透かしプリセットは Pro の機能です。', ko: '워터마크 프리셋은 Pro 기능입니다.', de: 'Wasserzeichen-Vorlagen sind eine Pro-Funktion.', fr: 'Les préréglages de filigrane sont une fonction Pro.', es: 'Los preajustes de marca de agua son una función Pro.', pt: 'Predefinições de marca d’água são um recurso Pro.', it: 'I preset di filigrana sono una funzione Pro.')).evaluate().isNotEmpty,
         'F25 Save preset opens the paywall with the reason');
     await closePaywall();
     nav().popUntil((r) => r.isFirst);
@@ -784,32 +785,32 @@ void main() {
     nav().push(MaterialPageRoute(builder: (_) => SettingsScreen(store: store)));
     await settle(t, 2000);
     await binding.takeScreenshot('e2e-29-settings');
-    await tapText(tx('了解 Pro', 'Explore Pro'));
+    await tapText(tr(zh: '了解 Pro', en: 'Explore Pro', zht: '了解 Pro', ja: 'Pro について', ko: 'Pro 알아보기', de: 'Pro ansehen', fr: 'Découvrir Pro', es: 'Ver Pro', pt: 'Conhecer o Pro', it: 'Scopri Pro'));
     check(paywallOpen(), 'F25 Settings "Explore Pro" opens the paywall');
     await closePaywall();
-    await tapText(tx('清理临时文件', 'Clear temporary files'));
-    check(await waitFor(t, find.text(tx('已清理', 'Cleared')), seconds: 5), 'F29 Clear temporary files confirms');
+    await tapText(tr(zh: '清理临时文件', en: 'Clear temporary files', zht: '清除暫存檔', ja: '一時ファイルを削除', ko: '임시 파일 지우기', de: 'Temporäre Dateien löschen', fr: 'Effacer les fichiers temporaires', es: 'Borrar archivos temporales', pt: 'Limpar arquivos temporários', it: 'Elimina file temporanei'));
+    check(await waitFor(t, find.text(tr(zh: '已清理', en: 'Cleared', zht: '已清除', ja: '削除しました', ko: '지웠습니다', de: 'Gelöscht', fr: 'Effacé', es: 'Borrado', pt: 'Limpo', it: 'Eliminati')), seconds: 5), 'F29 Clear temporary files confirms');
     await settle(t, 1500);
-    check(find.textContaining(zh ? '0 B · 原图不受影响' : '0 B · originals remain untouched').evaluate().isNotEmpty,
+    check(find.textContaining(tr(zh: '0 B · 原图不受影响', en: '0 B · originals remain untouched', zht: '0 B · 原圖不受影響', ja: '0 B · 元の写真はそのまま', ko: '0 B · 원본은 그대로', de: '0 B · Originale bleiben unberührt', fr: '0 B · originaux intacts', es: '0 B · los originales no se tocan', pt: '0 B · originais intactos', it: '0 B · originali intatti')).evaluate().isNotEmpty,
         'F29 temporary files now 0 B');
-    await tapText(tx('隐私政策', 'Privacy policy'));
-    check(find.textContaining(tx('不收集', 'does not collect')).evaluate().isNotEmpty, 'F29 Privacy policy opens');
+    await tapText(tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'));
+    check(find.textContaining(tr(zh: '不收集', en: 'does not collect', zht: '不會收集', ja: '収集・保存・送信しません', ko: '수집, 저장, 전송하지 않습니다', de: 'erfasst, speichert', fr: 'ne collecte', es: 'no recopila', pt: 'não coleta', it: 'non raccoglie')).evaluate().isNotEmpty, 'F29 Privacy policy opens');
     nav().pop();
     await settle(t, 800);
-    await tapText(tx('关于', 'About'));
+    await tapText(tr(zh: '关于', en: 'About', zht: '關於', ja: 'このアプリについて', ko: '정보', de: 'Über', fr: 'À propos', es: 'Acerca de', pt: 'Sobre', it: 'Info'));
     check(find.textContaining('ImageToolbox').evaluate().isNotEmpty, 'F29 About shows the Apache attribution');
     nav().pop();
     await settle(t, 800);
     t.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first).clearSnackBars();
     await settle(t, 600);
-    await tapText(tx('恢复购买', 'Restore purchases'), last: true);
+    await tapText(tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買', ja: '購入を復元', ko: '구매 복원', de: 'Käufe wiederherstellen', fr: 'Restaurer les achats', es: 'Restaurar compras', pt: 'Restaurar compras', it: 'Ripristina acquisti'), last: true);
     check(await waitFor(t, find.byType(SnackBar), seconds: 8), 'F29 Restore purchases gives visible feedback');
     await settle(t, 6500);
     await binding.takeScreenshot('e2e-29-restore');
     nav().popUntil((r) => r.isFirst);
     await settle(t, 1500);
     // Results were cleared: the home card can no longer open them.
-    check(find.text(tx('打开结果', 'Open results')).evaluate().isEmpty, 'F29 after clearing, "Open results" is gone');
+    check(find.text(tr(zh: '打开结果', en: 'Open results', zht: '開啟結果', ja: '結果を開く', ko: '결과 열기', de: 'Ergebnisse öffnen', fr: 'Voir les résultats', es: 'Ver resultados', pt: 'Ver resultados', it: 'Apri risultati')).evaluate().isEmpty, 'F29 after clearing, "Open results" is gone');
     check(find.text(doneHeadline(ToolKind.crop, okStop)).evaluate().isNotEmpty, 'F28 after clearing the card still names the crop');
 
     // ================================================================ F27 Pro
@@ -822,7 +823,7 @@ void main() {
       check(find.byIcon(Icons.lock_outline).evaluate().isEmpty, 'F27 Pro: no locked thumbnails');
       await tapText('WebP');
       check(!paywallOpen(), 'F27 Pro: WebP selectable');
-      await tapText(tx('指定大小', 'Target size'));
+      await tapText(tr(zh: '指定大小', en: 'Target size', zht: '指定大小', ja: 'サイズ指定', ko: '용량 지정', de: 'Zielgröße', fr: 'Taille cible', es: 'Tamaño objetivo', pt: 'Tamanho-alvo', it: 'Dimensione'));
       await tapText('200 KB');
     });
     check(res.length == 4 && res.every((r) => r.ok), 'F27 Pro processes the whole batch: ${res.where((r) => r.ok).length}/4');
@@ -833,8 +834,8 @@ void main() {
     // Remembered settings: reopen the tool, then read them back from disk.
     nav().push(MaterialPageRoute(builder: (_) => CompressScreen(store: store)));
     await settle(t, 1500);
-    check(find.widgetWithText(TextField, tx('每张不超过', 'Each image under')).evaluate().isNotEmpty &&
-            t.widget<TextField>(find.widgetWithText(TextField, tx('每张不超过', 'Each image under')).first).controller?.text == '200',
+    check(find.widgetWithText(TextField, tr(zh: '每张不超过', en: 'Each image under', zht: '每張不超過', ja: '1枚あたり最大', ko: '장당 최대', de: 'Jedes Bild unter', fr: 'Chaque image sous', es: 'Cada imagen por debajo de', pt: 'Cada imagem abaixo de', it: 'Ogni immagine sotto')).evaluate().isNotEmpty &&
+            t.widget<TextField>(find.widgetWithText(TextField, tr(zh: '每张不超过', en: 'Each image under', zht: '每張不超過', ja: '1枚あたり最大', ko: '장당 최대', de: 'Jedes Bild unter', fr: 'Chaque image sous', es: 'Cada imagen por debajo de', pt: 'Cada imagem abaixo de', it: 'Ogni immagine sotto')).first).controller?.text == '200',
         'F27 compress reopens on "Target size 200 KB"');
     nav().popUntil((r) => r.isFirst);
     await settle(t, 800);
@@ -846,11 +847,11 @@ void main() {
     await settle(t, 500);
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(t, 400);
-    await tapText(tx('存为预设', 'Save preset'));
+    await tapText(tr(zh: '存为预设', en: 'Save preset', zht: '存為預設', ja: 'プリセット保存', ko: '프리셋 저장', de: 'Als Vorlage', fr: 'Enregistrer', es: 'Guardar ajuste', pt: 'Salvar predefinição', it: 'Salva preset'));
     check(!paywallOpen() && find.byType(AlertDialog).evaluate().isNotEmpty, 'F27 Pro: Save preset asks for a name');
     if (find.byType(AlertDialog).evaluate().isNotEmpty) {
       await t.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'Studio');
-      await tapText(tx('保存', 'Save'), last: true);
+      await tapText(tr(zh: '保存', en: 'Save', zht: '儲存', ja: '保存', ko: '저장', de: 'Speichern', fr: 'Enregistrer', es: 'Guardar', pt: 'Salvar', it: 'Salva'), last: true);
       await settle(t, 1000);
     }
     check(find.widgetWithText(InputChip, 'Studio').evaluate().isNotEmpty, 'F27 preset chip "Studio" appears');
@@ -893,18 +894,22 @@ void main() {
     // ================================================================ F32
     nav().push(MaterialPageRoute(builder: (_) => SettingsScreen(store: store)));
     await settle(t, 1500);
-    await tapText(tx('语言', 'Language'));
-    await tapText(zh ? 'English' : '中文', last: true);
+    // Switch to the "other" language (English, or Simplified Chinese when
+    // the run is in English), check the home changed, then switch back to
+    // the run's own language by its native label.
+    final other = lang == 'en' ? 'zh' : 'en';
+    await tapText(tr(zh: '语言', en: 'Language', zht: '語言', ja: '言語', ko: '언어', de: 'Sprache', fr: 'Langue', es: 'Idioma', pt: 'Idioma', it: 'Lingua'));
+    await tapText(AppLanguage.label(other), last: true);
     await settle(t, 2000);
-    final otherHome = zh ? 'What do these photos need?' : '这些照片需要什么?';
+    final otherHome = other == 'zh' ? '这些照片需要什么?' : 'What do these photos need?';
     check(find.text(otherHome).evaluate().isNotEmpty, 'F32 switching language changes the whole app at once');
     await binding.takeScreenshot('e2e-32-language-switched');
     nav().push(MaterialPageRoute(builder: (_) => SettingsScreen(store: store)));
     await settle(t, 1500);
-    await tapText(zh ? 'Language' : '语言');
-    await tapText(zh ? '中文' : 'English', last: true);
+    await tapText(other == 'zh' ? '语言' : 'Language');
+    await tapText(AppLanguage.label(lang), last: true);
     await settle(t, 2000);
-    check(find.text(tx('这些照片需要什么?', 'What do these photos need?')).evaluate().isNotEmpty, 'F32 and back again');
+    check(find.text(tr(zh: '这些照片需要什么?', en: 'What do these photos need?', zht: '這些照片需要什麼處理?', ja: 'この写真をどうしますか?', ko: '이 사진들, 무엇을 할까요?', de: 'Was brauchen diese Fotos?', fr: 'Que faire de ces photos ?', es: '¿Qué necesitan estas fotos?', pt: 'Do que estas fotos precisam?', it: 'Cosa serve a queste foto?')).evaluate().isNotEmpty, 'F32 and back again');
 
     debugPrint('E2E SUMMARY: ${failures.isEmpty ? 'ALL PASS' : 'FAILED ${failures.length}: ${failures.join(' | ')}'}');
     expect(failures, isEmpty);

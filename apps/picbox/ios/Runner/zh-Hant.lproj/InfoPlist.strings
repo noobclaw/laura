@@ -1,0 +1,5 @@
+/* Launcher name stays the English brand name in every language (factory rule 7). */
+"CFBundleDisplayName" = "PicWorks";
+"NSPhotoLibraryUsageDescription" = "PicWorks 透過系統照片選擇器讓你挑選要壓縮、縮放、轉換、裁切、移除中繼資料或加浮水印的照片。照片只在這台裝置上處理。";
+"NSPhotoLibraryAddUsageDescription" = "當你點「儲存到相簿」時,PicWorks 會把處理好的照片存入你的相簿。";
+"NSCameraUsageDescription" = "只有在你點「拍照」把新照片加入目前的工具時,PicWorks 才會使用相機。照片只留在這台裝置上。";

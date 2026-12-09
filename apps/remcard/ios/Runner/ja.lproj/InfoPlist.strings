@@ -1,0 +1,4 @@
+/* Launcher name stays the English brand name in every language (factory rule 7). */
+"CFBundleDisplayName" = "Remcard";
+"NSPhotoLibraryUsageDescription" = "写真ライブラリからデッキファイルを選ぶときだけ使います。Remcard があなたの写真を閲覧することはありません。";
+"NSCameraUsageDescription" = "読み込むデッキファイルを撮影するときだけ使います。Remcard が勝手にカメラを起動することはありません。";

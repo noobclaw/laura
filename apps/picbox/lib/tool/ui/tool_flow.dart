@@ -146,7 +146,7 @@ class _ToolScaffoldState extends State<ToolScaffold> {
         r.error!,
         action: r.permissionDenied
             ? SnackBarAction(
-                label: tr(zh: '去设置', en: 'Settings'),
+                label: tr(zh: '去设置', en: 'Settings', zht: '前往設定', ja: '設定を開く', ko: '설정 열기', de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes', pt: 'Ajustes', it: 'Impostazioni'),
                 onPressed: openSystemSettings,
               )
             : null,
@@ -154,7 +154,7 @@ class _ToolScaffoldState extends State<ToolScaffold> {
     } else if (r.skipped.isNotEmpty) {
       showNotice(
         context,
-        '${tr(zh: '已跳过', en: 'Skipped')} ${r.skipped.length}: ${r.skipped.first}'
+        '${tr(zh: '已跳过', en: 'Skipped', zht: '已略過', ja: 'スキップ', ko: '건너뜀', de: 'Übersprungen', fr: 'Ignorées', es: 'Omitidas', pt: 'Ignoradas', it: 'Saltate')} ${r.skipped.length}: ${r.skipped.first}'
         '${r.skipped.length > 1 ? ' …' : ''}',
       );
     } else if (r.converted > 0) {
@@ -163,6 +163,14 @@ class _ToolScaffoldState extends State<ToolScaffold> {
         tr(
           zh: '${r.converted} 张 HEIC 已转成 JPEG,结果将以 JPEG 输出',
           en: '${r.converted} HEIC converted to JPEG; results will be JPEG',
+          zht: '${r.converted} 張 HEIC 已轉成 JPEG,結果將以 JPEG 輸出',
+          ja: 'HEIC ${r.converted}枚を JPEG に変換しました。結果は JPEG になります',
+          ko: 'HEIC ${r.converted}장을 JPEG로 변환했습니다. 결과는 JPEG입니다',
+          de: '${r.converted} HEIC in JPEG umgewandelt; Ergebnisse werden JPEG',
+          fr: '${r.converted} HEIC converti(s) en JPEG ; les résultats seront en JPEG',
+          es: '${r.converted} HEIC convertidas a JPEG; los resultados serán JPEG',
+          pt: '${r.converted} HEIC convertidas para JPEG; os resultados serão JPEG',
+          it: '${r.converted} HEIC convertite in JPEG; i risultati saranno JPEG',
         ),
       );
     }
@@ -307,7 +315,7 @@ class _ToolScaffoldState extends State<ToolScaffold> {
           ...widget.actions,
           if (_images.isNotEmpty)
             IconButton(
-              tooltip: tr(zh: '清空', en: 'Clear'),
+              tooltip: tr(zh: '清空', en: 'Clear', zht: '清空', ja: 'クリア', ko: '비우기', de: 'Leeren', fr: 'Vider', es: 'Vaciar', pt: 'Limpar', it: 'Svuota'),
               icon: const Icon(Icons.delete_sweep_outlined),
               onPressed: _clear,
             ),
@@ -353,10 +361,26 @@ class _ToolScaffoldState extends State<ToolScaffold> {
                         ? tr(
                             zh: '包含 $kFreeBatchLimit 张 · 其余需要 Pro · 点缩略图可移除',
                             en: '$kFreeBatchLimit included · the rest need Pro · tap × to change selection',
+                            zht: '包含 $kFreeBatchLimit 張 · 其餘需要 Pro · 點 × 可更改選擇',
+                            ja: '$kFreeBatchLimit枚まで対象 · 残りは Pro · × で選択を変更',
+                            ko: '$kFreeBatchLimit장 포함 · 나머지는 Pro 필요 · ×로 선택 변경',
+                            de: '$kFreeBatchLimit inklusive · Rest braucht Pro · × ändert die Auswahl',
+                            fr: '$kFreeBatchLimit incluses · le reste demande Pro · × pour modifier',
+                            es: '$kFreeBatchLimit incluidas · el resto requiere Pro · toca × para cambiar',
+                            pt: '$kFreeBatchLimit incluídas · o resto exige Pro · toque em × para mudar',
+                            it: '$kFreeBatchLimit incluse · le altre richiedono Pro · tocca × per cambiare',
                           )
                         : tr(
                             zh: '${_images.length} 张 · 共 ${formatBytes(total)}',
                             en: '${_images.length} photo${_images.length == 1 ? '' : 's'} · ${formatBytes(total)} total',
+                            zht: '${_images.length} 張 · 共 ${formatBytes(total)}',
+                            ja: '${_images.length}枚 · 合計 ${formatBytes(total)}',
+                            ko: '${_images.length}장 · 총 ${formatBytes(total)}',
+                            de: '${_images.length} ${_images.length == 1 ? 'Foto' : 'Fotos'} · ${formatBytes(total)} gesamt',
+                            fr: '${_images.length} ${_images.length <= 1 ? 'photo' : 'photos'} · ${formatBytes(total)} au total',
+                            es: '${_images.length} ${_images.length == 1 ? 'foto' : 'fotos'} · ${formatBytes(total)} en total',
+                            pt: '${_images.length} ${_images.length == 1 ? 'foto' : 'fotos'} · ${formatBytes(total)} no total',
+                            it: '${_images.length} foto · ${formatBytes(total)} in totale',
                           ),
                     style: sys(11, FontWeight.w400, color: DsColors.of(context).muted),
                   ),
@@ -436,7 +460,7 @@ class _ToolScaffoldState extends State<ToolScaffold> {
                                   child: CircularProgressIndicator(strokeWidth: 2.2, color: onFill),
                                 ),
                                 const SizedBox(width: 10),
-                                Text(tr(zh: '处理中…', en: 'Working…')),
+                                Text(tr(zh: '处理中…', en: 'Working…', zht: '處理中…', ja: '処理中…', ko: '처리 중…', de: 'Läuft …', fr: 'En cours…', es: 'Procesando…', pt: 'Processando…', it: 'In corso…')),
                               ],
                             )
                           : Row(
@@ -448,7 +472,7 @@ class _ToolScaffoldState extends State<ToolScaffold> {
                                 Flexible(
                                   child: Text(
                                     _images.isEmpty
-                                        ? tr(zh: '先选择图片', en: 'Pick photos first')
+                                        ? tr(zh: '先选择图片', en: 'Pick photos first', zht: '請先選擇照片', ja: '先に写真を選んでください', ko: '먼저 사진을 고르세요', de: 'Erst Fotos wählen', fr: 'Choisissez d’abord des photos', es: 'Primero elige fotos', pt: 'Escolha fotos primeiro', it: 'Prima scegli le foto')
                                         : meta.action(widget.store.pro ? _images.length : math.min(_images.length, kFreeBatchLimit)),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -505,7 +529,7 @@ class _EmptyPicker extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            tr(zh: '选几张图片开始', en: 'Pick some pictures to begin'),
+            tr(zh: '选几张图片开始', en: 'Pick some pictures to begin', zht: '選幾張照片開始', ja: '写真を選んで始めましょう', ko: '사진 몇 장을 골라 시작하세요', de: 'Wähle ein paar Bilder aus', fr: 'Choisissez quelques images pour commencer', es: 'Elige algunas imágenes para empezar', pt: 'Escolha algumas imagens para começar', it: 'Scegli qualche immagine per iniziare'),
             style: text.titleMedium,
           ),
           const SizedBox(height: 4),
@@ -513,6 +537,14 @@ class _EmptyPicker extends StatelessWidget {
             tr(
               zh: '可多选 · 免费版每次最多 $kFreeBatchLimit 张 · 图片不会离开手机',
               en: 'Multi-select · free: up to $kFreeBatchLimit per run · nothing leaves the phone',
+              zht: '可多選 · 免費版每次最多 $kFreeBatchLimit 張 · 照片不會離開手機',
+              ja: '複数選択可 · 無料版は1回$kFreeBatchLimit枚まで · 写真はスマホから出ません',
+              ko: '여러 장 선택 · 무료판은 1회 최대 $kFreeBatchLimit장 · 사진은 휴대폰 밖으로 나가지 않음',
+              de: 'Mehrfachauswahl · gratis bis $kFreeBatchLimit pro Durchgang · nichts verlässt das Handy',
+              fr: 'Sélection multiple · gratuit : $kFreeBatchLimit par lot · rien ne quitte le téléphone',
+              es: 'Selección múltiple · gratis: hasta $kFreeBatchLimit por lote · nada sale del móvil',
+              pt: 'Seleção múltipla · grátis: até $kFreeBatchLimit por vez · nada sai do celular',
+              it: 'Selezione multipla · gratis: fino a $kFreeBatchLimit per volta · niente lascia il telefono',
             ),
             textAlign: TextAlign.center,
             style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
@@ -530,7 +562,7 @@ class _EmptyPicker extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.photo_library_outlined),
-                  label: Text(tr(zh: '从相册选择', en: 'From library')),
+                  label: Text(tr(zh: '从相册选择', en: 'From library', zht: '從相簿選取', ja: 'ライブラリから', ko: '보관함에서', de: 'Aus Mediathek', fr: 'Depuis la photothèque', es: 'De la fototeca', pt: 'Da fototeca', it: 'Dalla libreria')),
                 ),
               ),
               const SizedBox(width: 10),
@@ -538,7 +570,7 @@ class _EmptyPicker extends StatelessWidget {
                 onPressed: busy ? null : onCamera,
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
                 icon: const Icon(Icons.photo_camera_outlined),
-                label: Text(tr(zh: '拍摄', en: 'Take photo')),
+                label: Text(tr(zh: '拍摄', en: 'Take photo', zht: '拍照', ja: '写真を撮る', ko: '사진 찍기', de: 'Foto aufnehmen', fr: 'Prendre une photo', es: 'Hacer foto', pt: 'Tirar foto', it: 'Scatta foto')),
               ),
             ],
           ),
@@ -653,13 +685,21 @@ class _StripTile extends StatelessWidget {
                   Positioned.fill(
                     child: Semantics(
                       button: true,
-                      label: tr(zh: '超出免费张数,解锁 Pro', en: 'Over the free limit, unlock Pro'),
+                      label: tr(zh: '超出免费张数,解锁 Pro', en: 'Over the free limit, unlock Pro', zht: '超出免費張數,解鎖 Pro', ja: '無料枠を超えています。Pro を解除', ko: '무료 한도 초과, Pro 잠금 해제', de: 'Über dem Gratis-Limit – Pro freischalten', fr: 'Limite gratuite dépassée, débloquez Pro', es: 'Supera el límite gratis, desbloquea Pro', pt: 'Acima do limite grátis, desbloqueie o Pro', it: 'Oltre il limite gratuito, sblocca Pro'),
                       child: GestureDetector(
                         onTap: () => showProSheet(
                           context,
                           reason: tr(
                             zh: '免费版每次处理 $kFreeBatchLimit 张;解锁 Pro 后整批一起处理。',
                             en: 'Free batches include $kFreeBatchLimit images. Pro processes the whole batch.',
+                            zht: '免費版每次處理 $kFreeBatchLimit 張;解鎖 Pro 後整批一起處理。',
+                            ja: '無料版は1回$kFreeBatchLimit枚まで。Pro ならまとめて全部処理します。',
+                            ko: '무료판은 1회 $kFreeBatchLimit장까지입니다. Pro는 전체를 한 번에 처리합니다.',
+                            de: 'Gratis sind $kFreeBatchLimit Bilder pro Durchgang. Pro bearbeitet den ganzen Stapel.',
+                            fr: 'La version gratuite traite $kFreeBatchLimit images par lot. Pro traite tout le lot.',
+                            es: 'Gratis se procesan $kFreeBatchLimit imágenes por lote. Pro procesa el lote completo.',
+                            pt: 'Grátis são $kFreeBatchLimit imagens por lote. O Pro processa o lote inteiro.',
+                            it: 'Gratis si elaborano $kFreeBatchLimit immagini per lotto. Pro elabora tutto il lotto.',
                           ),
                         ),
                         child: Container(
@@ -764,7 +804,7 @@ class _ProgressSheet extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          tr(zh: '正在处理…', en: 'Processing…'),
+                          tr(zh: '正在处理…', en: 'Processing…', zht: '正在處理…', ja: '処理しています…', ko: '처리하는 중…', de: 'Wird bearbeitet …', fr: 'Traitement…', es: 'Procesando…', pt: 'Processando…', it: 'Elaborazione…'),
                           style: text.titleMedium,
                         ),
                       ),
@@ -790,7 +830,7 @@ class _ProgressSheet extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     p.current.isEmpty
-                        ? tr(zh: '收尾中', en: 'Finishing')
+                        ? tr(zh: '收尾中', en: 'Finishing', zht: '收尾中', ja: '仕上げ中', ko: '마무리 중', de: 'Abschluss', fr: 'Finalisation', es: 'Terminando', pt: 'Finalizando', it: 'Conclusione')
                         : p.current,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -802,7 +842,7 @@ class _ProgressSheet extends StatelessWidget {
                     child: TextButton(
                       onPressed: onCancel,
                       child: Text(
-                        tr(zh: '完成当前这张后停止', en: 'Stop after this one'),
+                        tr(zh: '完成当前这张后停止', en: 'Stop after this one', zht: '完成目前這張後停止', ja: 'この1枚で停止', ko: '이번 사진 후 중지', de: 'Nach diesem stoppen', fr: 'Arrêter après celle-ci', es: 'Parar tras esta', pt: 'Parar após esta', it: 'Ferma dopo questa'),
                       ),
                     ),
                   ),
