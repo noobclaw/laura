@@ -562,15 +562,17 @@ class _EmptyPicker extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.photo_library_outlined),
-                  label: Text(tr(zh: '从相册选择', en: 'From library', zht: '從相簿選取', ja: 'ライブラリから', ko: '보관함에서', de: 'Aus Mediathek', fr: 'Depuis la photothèque', es: 'De la fototeca', pt: 'Da fototeca', it: 'Dalla libreria')),
+                  label: FittedBox(fit: BoxFit.scaleDown, child: Text(tr(zh: '从相册选择', en: 'From library', zht: '從相簿選取', ja: 'ライブラリ', ko: '보관함', de: 'Mediathek', fr: 'Photothèque', es: 'Fototeca', pt: 'Fototeca', it: 'Libreria'), maxLines: 1)),
                 ),
               ),
               const SizedBox(width: 10),
-              OutlinedButton.icon(
+              Expanded(
+                child: OutlinedButton.icon(
                 onPressed: busy ? null : onCamera,
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
                 icon: const Icon(Icons.photo_camera_outlined),
-                label: Text(tr(zh: '拍摄', en: 'Take photo', zht: '拍照', ja: '写真を撮る', ko: '사진 찍기', de: 'Foto aufnehmen', fr: 'Prendre une photo', es: 'Hacer foto', pt: 'Tirar foto', it: 'Scatta foto')),
+                label: FittedBox(fit: BoxFit.scaleDown, child: Text(tr(zh: '拍摄', en: 'Take photo', zht: '拍照', ja: '撮影', ko: '촬영', de: 'Foto aufnehmen', fr: 'Prendre une photo', es: 'Hacer foto', pt: 'Tirar foto', it: 'Scatta foto'), maxLines: 1)),
+                ),
               ),
             ],
           ),

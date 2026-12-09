@@ -454,7 +454,9 @@ Future<T?> dsSheet<T>(BuildContext context, {required String title, required Wid
             ),
           ]),
           const SizedBox(height: 12),
-          builder(ctx),
+          // Long content (the eleven-row language list on a small phone)
+          // scrolls instead of pushing its last rows off-screen.
+          Flexible(child: SingleChildScrollView(child: builder(ctx))),
         ],
       ),
     ),
