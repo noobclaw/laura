@@ -43,3 +43,23 @@ Do not edit any code, `Assets.xcassets`, `pubspec.yaml` or Android `res/` — Cl
 - Shrink every concept to 60 px and to a 29 px black silhouette: is it still the same idea? If not, simplify.
 - Put all ten chosen-looking concepts in one row: does any pair look like siblings from a template? Change one.
 - Would a stranger say "that looks expensive"? If the answer is "it looks like a free icon pack", redo it.
+
+## How to make the pictures
+
+The December icons were drawn as code (SVG / canvas) — that is why they came out as flat clip-art. **Do not draw these icons with code.** Use an image-generation model (e.g. `gpt-image-1` / the image tool in ChatGPT or Codex) with the prompts below, then clean up: crop to exactly 1024 × 1024, remove any rounded corners or drop shadow outside the square, make sure there is no text, and check the 60 px / 29 px silhouette test. Generate several takes per prompt and keep the best three different concepts.
+
+Shared suffix for every prompt:
+> premium iOS app icon, full-bleed square 1024x1024, no rounded corners, no text, no letters, single bold centered subject filling 70% of the frame, soft studio light from the top, subtle depth and soft contact shadow, refined materials, rich tonal background with gentle gradient and fine grain, modern minimal dimensional style like Halide or Flighty, crisp edges, readable at small size
+
+| App | Prompt (prepend to the shared suffix) |
+|---|---|
+| Remcard | a small stack of thick cream index cards fanned slightly on deep teal felt, the top card's corner gently lifting, one thin embossed teal arc on the top card |
+| Daybird | a cream tear-off desk calendar block with its top sheet curling away, a small stylised coral bird perched on top, warm coral background, paper texture and perforation |
+| EchoJot | a fountain-pen nib in violet enamel whose ink line flows out and becomes a smooth sound wave on warm off-white paper |
+| SiteStamp | a rugged matte dark-green camera lens ring with a compass bezel and a small crosshair in the glass, rubberised texture, high-visibility lime detail, olive background |
+| GoldenScout | a brass sun-compass disc with engraved hour ticks lit by low warm golden-hour light, long soft shadow from the gnomon, warm sand-to-amber background |
+| Orbit | a dark navy night-sky dome with faint stars and one elegant bright arc of a satellite pass crossing it, a tiny white glint at the top of the arc, deep blue background, no neon |
+| AstroPile | three slightly offset translucent glass photo plates of a star field converging into one sharp plate, cool teal-grey darkroom background, subtle Milky Way texture |
+| AutoSnore | a soft plush lilac pillow under a small crescent moon, a gentle sound-wave ridge drawn across the pillow, velvety plum night background, calm and cosy |
+| PixelLift | a vintage deckled-edge photo print of an anonymous silhouette, left half faded and blurry, right half crisp and vivid, a thin glowing magenta vertical line splitting them, warm grey darkroom background |
+| PicWorks | a sturdy workshop vice gently squeezing a stack of photo prints into a smaller neat stack, lime-green vice jaws, dark olive workbench background |
