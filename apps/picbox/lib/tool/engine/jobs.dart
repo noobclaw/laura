@@ -26,15 +26,23 @@ class JobError implements Exception {
 }
 
 String jobFailureMessage(JobFailure f) => switch (f) {
-      JobFailure.decode => tr(zh: '无法解码这张图片', en: 'Could not decode this image'),
+      JobFailure.decode => tr(zh: '无法解码这张图片', en: 'Could not decode this image', zht: '無法解碼這張圖片', ja: 'この画像をデコードできません', ko: '이 이미지를 디코딩할 수 없습니다', de: 'Bild konnte nicht dekodiert werden', fr: 'Impossible de décoder cette image', es: 'No se pudo decodificar esta imagen', pt: 'Não foi possível decodificar esta imagem', it: 'Impossibile decodificare questa immagine'),
       JobFailure.unsupportedFormat =>
-        tr(zh: '该格式暂不支持', en: 'This format is not supported yet'),
-      JobFailure.encode => tr(zh: '编码失败', en: 'Encoding failed'),
+        tr(zh: '该格式暂不支持', en: 'This format is not supported yet', zht: '目前不支援這個格式', ja: 'この形式にはまだ対応していません', ko: '아직 지원하지 않는 형식입니다', de: 'Dieses Format wird noch nicht unterstützt', fr: 'Ce format n’est pas encore pris en charge', es: 'Este formato aún no es compatible', pt: 'Este formato ainda não é compatível', it: 'Questo formato non è ancora supportato'),
+      JobFailure.encode => tr(zh: '编码失败', en: 'Encoding failed', zht: '編碼失敗', ja: 'エンコードに失敗しました', ko: '인코딩 실패', de: 'Kodierung fehlgeschlagen', fr: 'Échec de l’encodage', es: 'Error al codificar', pt: 'Falha na codificação', it: 'Codifica non riuscita'),
       JobFailure.nativeDecode =>
-        tr(zh: '系统解码失败,可能是不支持的格式', en: 'The system could not decode this file'),
+        tr(zh: '系统解码失败,可能是不支持的格式', en: 'The system could not decode this file', zht: '系統無法解碼這個檔案', ja: 'システムがこのファイルをデコードできません', ko: '시스템이 이 파일을 디코딩하지 못했습니다', de: 'Das System konnte die Datei nicht dekodieren', fr: 'Le système n’a pas pu décoder ce fichier', es: 'El sistema no pudo decodificar este archivo', pt: 'O sistema não conseguiu decodificar este arquivo', it: 'Il sistema non è riuscito a decodificare il file'),
       JobFailure.tooLarge => tr(
           zh: '图片像素太大,无法在本机处理,请先缩小后再试',
-          en: 'This image has too many pixels to process on this device; shrink it first'),
+          en: 'This image has too many pixels to process on this device; shrink it first',
+          zht: '這張圖片像素太多,無法在本機處理,請先縮小',
+          ja: '画素数が多すぎてこの端末では処理できません。先に縮小してください',
+          ko: '픽셀이 너무 많아 이 기기에서 처리할 수 없습니다. 먼저 줄여 주세요',
+          de: 'Zu viele Pixel für dieses Gerät; bitte zuerst verkleinern',
+          fr: 'Trop de pixels pour cet appareil ; réduisez-la d’abord',
+          es: 'Demasiados píxeles para este dispositivo; redúcela primero',
+          pt: 'Pixels demais para este aparelho; reduza-a primeiro',
+          it: 'Troppi pixel per questo dispositivo; riducila prima'),
     };
 
 /// Turn any worker exception into a user-facing line.
@@ -42,9 +50,9 @@ String describeJobError(Object e) {
   if (e is JobError) return jobFailureMessage(e.failure);
   final s = e.toString();
   if (s.contains('Out of Memory') || s.contains('OutOfMemory')) {
-    return tr(zh: '图片太大,内存不足', en: 'Image too large for available memory');
+    return tr(zh: '图片太大,内存不足', en: 'Image too large for available memory', zht: '圖片太大,記憶體不足', ja: '画像が大きすぎてメモリが足りません', ko: '이미지가 너무 커서 메모리가 부족합니다', de: 'Bild zu groß für den verfügbaren Speicher', fr: 'Image trop grande pour la mémoire disponible', es: 'Imagen demasiado grande para la memoria disponible', pt: 'Imagem grande demais para a memória disponível', it: 'Immagine troppo grande per la memoria disponibile');
   }
-  return '${tr(zh: '处理失败', en: 'Processing failed')}: $s';
+  return '${tr(zh: '处理失败', en: 'Processing failed', zht: '處理失敗', ja: '処理に失敗しました', ko: '처리 실패', de: 'Bearbeitung fehlgeschlagen', fr: 'Échec du traitement', es: 'Error al procesar', pt: 'Falha no processamento', it: 'Elaborazione non riuscita')}: $s';
 }
 
 // ---------------------------------------------------------------------------

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../core/l10n.dart';
+
 /// How the user expressed the target size for the resize tool.
 enum ResizeMode {
   /// Explicit width and/or height in pixels. A missing side follows the
@@ -103,10 +105,12 @@ class ResizeSpec {
       height: math.max(1, (h * s).round()),
     );
 
-/// Human-readable byte count, e.g. `1.2 MB`, `480 KB`, `12 B`.
+/// Human-readable byte count, e.g. `1.2 MB`, `480 KB`, `12 B`; the decimal
+/// separator follows the app language (`1,25 MB` in German). UI isolate only:
+/// it reads the language setting.
 String formatBytes(int bytes) {
   if (bytes < 1024) return '$bytes B';
   if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
   final mb = bytes / (1024 * 1024);
-  return '${mb.toStringAsFixed(mb < 10 ? 2 : 1)} MB';
+  return '${fmtDecimal(mb, mb < 10 ? 2 : 1)} MB';
 }

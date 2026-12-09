@@ -46,7 +46,7 @@ class ImageImporter {
     } on PlatformException catch (e) {
       return ImportResult(images: const [], skipped: const [], error: _pickerError(e), permissionDenied: _isDenied(e));
     } catch (e) {
-      return ImportResult(images: const [], skipped: const [], error: '${tr(zh: '无法打开相册', en: 'Could not open the photo library')}: $e');
+      return ImportResult(images: const [], skipped: const [], error: '${tr(zh: '无法打开相册', en: 'Could not open the photo library', zht: '無法開啟相簿', ja: '写真ライブラリを開けません', ko: '사진 보관함을 열 수 없습니다', de: 'Mediathek konnte nicht geöffnet werden', fr: 'Impossible d’ouvrir la photothèque', es: 'No se pudo abrir la fototeca', pt: 'Não foi possível abrir a fototeca', it: 'Impossibile aprire la libreria foto')}: $e');
     }
     return _ingest(files);
   }
@@ -58,7 +58,7 @@ class ImageImporter {
     } on PlatformException catch (e) {
       return ImportResult(images: const [], skipped: const [], error: _pickerError(e), permissionDenied: _isDenied(e));
     } catch (e) {
-      return ImportResult(images: const [], skipped: const [], error: '${tr(zh: '无法打开相机', en: 'Could not open the camera')}: $e');
+      return ImportResult(images: const [], skipped: const [], error: '${tr(zh: '无法打开相机', en: 'Could not open the camera', zht: '無法開啟相機', ja: 'カメラを起動できません', ko: '카메라를 열 수 없습니다', de: 'Kamera konnte nicht geöffnet werden', fr: 'Impossible d’ouvrir l’appareil photo', es: 'No se pudo abrir la cámara', pt: 'Não foi possível abrir a câmera', it: 'Impossibile aprire la fotocamera')}: $e');
     }
     if (file == null) return const ImportResult(images: [], skipped: []);
     return _ingest([file]);
@@ -76,12 +76,28 @@ class ImageImporter {
   String _pickerError(PlatformException e) => switch (e.code) {
         'camera_access_denied' => tr(
             zh: '没有相机权限。请在系统设置里允许本应用使用相机。',
-            en: 'Camera permission was denied. Allow camera access for this app in system settings.'),
+            en: 'Camera permission was denied. Allow camera access for this app in system settings.',
+            zht: '沒有相機權限。請在系統設定中允許這個 App 使用相機。',
+            ja: 'カメラへのアクセスが許可されていません。システム設定でこのアプリのカメラを許可してください。',
+            ko: '카메라 권한이 거부되었습니다. 시스템 설정에서 이 앱의 카메라 접근을 허용하세요.',
+            de: 'Kein Kamerazugriff. Erlaube ihn für diese App in den Systemeinstellungen.',
+            fr: 'Accès à l’appareil photo refusé. Autorisez-le pour cette app dans les réglages.',
+            es: 'Sin permiso de cámara. Permítelo para esta app en los ajustes del sistema.',
+            pt: 'Sem permissão de câmera. Permita o acesso para este app nos ajustes do sistema.',
+            it: 'Accesso alla fotocamera negato. Consentilo per questa app nelle impostazioni.'),
         'photo_access_denied' => tr(
             zh: '没有相册访问权限。请在系统设置里允许本应用访问照片。',
-            en: 'Photos permission was denied. Allow photo access for this app in system settings.'),
-        'no_available_camera' => tr(zh: '这台设备没有可用的相机', en: 'No camera is available on this device'),
-        _ => '${tr(zh: '选择图片失败', en: 'Could not pick images')}: ${e.message ?? e.code}',
+            en: 'Photos permission was denied. Allow photo access for this app in system settings.',
+            zht: '沒有照片存取權限。請在系統設定中允許這個 App 取用照片。',
+            ja: '写真へのアクセスが許可されていません。システム設定でこのアプリの写真へのアクセスを許可してください。',
+            ko: '사진 접근 권한이 거부되었습니다. 시스템 설정에서 이 앱의 사진 접근을 허용하세요.',
+            de: 'Kein Zugriff auf Fotos. Erlaube ihn für diese App in den Systemeinstellungen.',
+            fr: 'Accès aux photos refusé. Autorisez-le pour cette app dans les réglages.',
+            es: 'Sin permiso para las fotos. Permítelo para esta app en los ajustes del sistema.',
+            pt: 'Sem permissão para as fotos. Permita o acesso para este app nos ajustes do sistema.',
+            it: 'Accesso alle foto negato. Consentilo per questa app nelle impostazioni.'),
+        'no_available_camera' => tr(zh: '这台设备没有可用的相机', en: 'No camera is available on this device', zht: '這台裝置沒有可用的相機', ja: 'この端末にはカメラがありません', ko: '이 기기에는 사용할 수 있는 카메라가 없습니다', de: 'Auf diesem Gerät gibt es keine Kamera', fr: 'Aucun appareil photo disponible sur cet appareil', es: 'Este dispositivo no tiene cámara', pt: 'Nenhuma câmera disponível neste aparelho', it: 'Nessuna fotocamera disponibile su questo dispositivo'),
+        _ => '${tr(zh: '选择图片失败', en: 'Could not pick images', zht: '選取照片失敗', ja: '画像を選べませんでした', ko: '이미지를 고르지 못했습니다', de: 'Bilder konnten nicht gewählt werden', fr: 'Impossible de choisir les images', es: 'No se pudieron elegir las imágenes', pt: 'Não foi possível escolher as imagens', it: 'Impossibile scegliere le immagini')}: ${e.message ?? e.code}',
       };
 
   Future<ImportResult> _ingest(List<XFile> files) async {
@@ -121,7 +137,7 @@ class ImageImporter {
           if (out == null || out.isEmpty) {
             // The OS-version hint is Android-only: naming another platform in
             // text an iPhone user can see is an App Review 2.3.10 rejection.
-            skipped.add('$name: ${Platform.isAndroid ? tr(zh: '系统无法解码(HEIC 需要 Android 9 以上)', en: 'the system could not decode it (HEIC needs Android 9+)') : tr(zh: '系统无法解码这个文件', en: 'the system could not decode this file')}');
+            skipped.add('$name: ${Platform.isAndroid ? tr(zh: '系统无法解码(HEIC 需要 Android 9 以上)', en: 'the system could not decode it (HEIC needs Android 9+)', zht: '系統無法解碼(HEIC 需要 Android 9 以上)', ja: 'システムがデコードできません(HEIC は Android 9 以降が必要)', ko: '시스템이 디코딩하지 못했습니다(HEIC는 Android 9 이상 필요)', de: 'das System kann sie nicht dekodieren (HEIC braucht Android 9+)', fr: 'le système ne peut pas la décoder (HEIC requiert Android 9+)', es: 'el sistema no puede decodificarla (HEIC requiere Android 9+)', pt: 'o sistema não consegue decodificá-la (HEIC requer Android 9+)', it: 'il sistema non riesce a decodificarla (HEIC richiede Android 9+)') : tr(zh: '系统无法解码这个文件', en: 'the system could not decode this file', zht: '系統無法解碼這個檔案', ja: 'システムがこのファイルをデコードできません', ko: '시스템이 이 파일을 디코딩하지 못했습니다', de: 'das System kann die Datei nicht dekodieren', fr: 'le système ne peut pas décoder ce fichier', es: 'el sistema no puede decodificar este archivo', pt: 'o sistema não consegue decodificar este arquivo', it: 'il sistema non riesce a decodificare il file')}');
             continue;
           }
           final stem = name.contains('.') ? name.substring(0, name.lastIndexOf('.')) : name;
@@ -137,7 +153,7 @@ class ImageImporter {
           bytes = p2.bytes;
         }
         if (w <= 0 || h <= 0) {
-          skipped.add('$name: ${tr(zh: '不是可识别的图片', en: 'not a recognisable image')}');
+          skipped.add('$name: ${tr(zh: '不是可识别的图片', en: 'not a recognisable image', zht: '不是可辨識的圖片', ja: '画像として認識できません', ko: '인식할 수 없는 이미지', de: 'kein erkennbares Bild', fr: 'image non reconnue', es: 'no es una imagen reconocible', pt: 'não é uma imagem reconhecível', it: 'immagine non riconoscibile')}');
           continue;
         }
         _seq++;
@@ -154,7 +170,7 @@ class ImageImporter {
         ));
       } catch (e) {
         debugPrint('import failed for $name: $e');
-        skipped.add('$name: ${tr(zh: '读取失败', en: 'could not be read')}');
+        skipped.add('$name: ${tr(zh: '读取失败', en: 'could not be read', zht: '讀取失敗', ja: '読み込めませんでした', ko: '읽을 수 없음', de: 'konnte nicht gelesen werden', fr: 'lecture impossible', es: 'no se pudo leer', pt: 'não foi possível ler', it: 'impossibile leggerlo')}');
       }
     }
     return ImportResult(images: images, skipped: skipped, converted: converted);

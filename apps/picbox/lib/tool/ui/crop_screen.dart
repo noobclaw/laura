@@ -200,6 +200,14 @@ class _CropScreenState extends State<CropScreen> {
       tr(
         zh: '已应用到全部 ${_images.length} 张',
         en: 'Applied to all ${_images.length}',
+        zht: '已套用到全部 ${_images.length} 張',
+        ja: '全${_images.length}枚に適用',
+        ko: '${_images.length}장 모두에 적용',
+        de: 'Auf alle ${_images.length} angewendet',
+        fr: 'Appliqué aux ${_images.length}',
+        es: 'Aplicado a las ${_images.length}',
+        pt: 'Aplicado às ${_images.length}',
+        it: 'Applicato a tutte le ${_images.length}',
       ),
     );
   }
@@ -252,7 +260,7 @@ class _CropScreenState extends State<CropScreen> {
       outputHeight: out.height,
       outputFormat: fmt,
       note: e.isIdentity
-          ? tr(zh: '未做修改,已重新编码', en: 'No edits; re-encoded')
+          ? tr(zh: '未做修改,已重新编码', en: 'No edits; re-encoded', zht: '未做修改,已重新編碼', ja: '変更なし、再エンコードのみ', ko: '변경 없음, 다시 인코딩만 함', de: 'Keine Änderung; neu kodiert', fr: 'Aucune modification ; réencodé', es: 'Sin cambios; recodificado', pt: 'Sem edições; recodificado', it: 'Nessuna modifica; ricodificato')
           : null,
     );
   }
@@ -273,6 +281,14 @@ class _CropScreenState extends State<CropScreen> {
           ? tr(
               zh: '先选一个比例、拖动裁剪框,或旋转/翻转。',
               en: 'Pick a ratio, drag the crop box, or rotate or flip first.',
+              zht: '先選一個比例、拖曳裁切框,或旋轉/翻轉。',
+              ja: '先に比率を選ぶか、枠をドラッグするか、回転・反転してください。',
+              ko: '먼저 비율을 고르거나, 자르기 상자를 끌거나, 회전·뒤집기를 하세요.',
+              de: 'Erst ein Format wählen, den Rahmen ziehen oder drehen bzw. spiegeln.',
+              fr: 'Choisissez un format, déplacez le cadre, ou pivotez/retournez d’abord.',
+              es: 'Elige una proporción, arrastra el marco o gira/voltea primero.',
+              pt: 'Escolha uma proporção, arraste o quadro ou gire/espelhe primeiro.',
+              it: 'Scegli un formato, trascina il riquadro o ruota/rifletti prima.',
             )
           : null,
       preview: (context, images) {
@@ -334,7 +350,7 @@ class _CropScreenState extends State<CropScreen> {
                 Expanded(
                   child: Text(
                     '${(e.rect.width * dw).round()}×${(e.rect.height * dh).round()} px'
-                    '${images.length > 1 ? tr(zh: ' · 第 ${images.indexOf(s) + 1}/${images.length} 张', en: ' · ${images.indexOf(s) + 1} of ${images.length}') : ''}',
+                    '${images.length > 1 ? tr(zh: ' · 第 ${images.indexOf(s) + 1}/${images.length} 张', en: ' · ${images.indexOf(s) + 1} of ${images.length}', zht: ' · 第 ${images.indexOf(s) + 1}/${images.length} 張', ja: ' · ${images.indexOf(s) + 1}/${images.length}枚目', ko: ' · ${images.indexOf(s) + 1}/${images.length}', de: ' · ${images.indexOf(s) + 1} von ${images.length}', fr: ' · ${images.indexOf(s) + 1} sur ${images.length}', es: ' · ${images.indexOf(s) + 1} de ${images.length}', pt: ' · ${images.indexOf(s) + 1} de ${images.length}', it: ' · ${images.indexOf(s) + 1} di ${images.length}') : ''}',
                     style: text.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
                       fontFeatures: const [FontFeature.tabularFigures()],
@@ -345,7 +361,7 @@ class _CropScreenState extends State<CropScreen> {
                   TextButton.icon(
                     onPressed: () => _applyToAll(s),
                     icon: const Icon(Icons.copy_all_rounded, size: 18),
-                    label: Text(tr(zh: '应用到全部', en: 'Apply to all')),
+                    label: Text(tr(zh: '应用到全部', en: 'Apply to all', zht: '套用到全部', ja: 'すべてに適用', ko: '모두에 적용', de: 'Auf alle anwenden', fr: 'Appliquer à toutes', es: 'Aplicar a todas', pt: 'Aplicar a todas', it: 'Applica a tutte')),
                   ),
               ],
             ),
@@ -356,11 +372,19 @@ class _CropScreenState extends State<CropScreen> {
         final s = _current;
         if (s == null) {
           return SectionCard(
-            title: tr(zh: '这个工具做什么', en: 'What this does'),
+            title: tr(zh: '这个工具做什么', en: 'What this does', zht: '這個工具做什麼', ja: 'このツールでできること', ko: '이 도구로 할 수 있는 일', de: 'Was das macht', fr: 'À quoi ça sert', es: 'Qué hace', pt: 'O que faz', it: 'Cosa fa'),
             child: Text(
               tr(
                 zh: '拖动裁剪框或选一个比例预设,按 90° 旋转、水平/垂直翻转。手机拍的竖图会先按拍摄方向摆正再裁,不会歪。',
                 en: 'Drag the crop box or pick a ratio preset; rotate in 90° steps and flip. Phone photos are put upright from their EXIF orientation before cropping.',
+                zht: '拖曳裁切框或選一個比例預設,以 90° 旋轉、水平/垂直翻轉。手機拍的直式照片會先依拍攝方向轉正再裁切。',
+                ja: '枠をドラッグするか比率プリセットを選び、90° ずつ回転・反転できます。スマホの写真は EXIF の向きに合わせて正しい向きにしてから切り抜きます。',
+                ko: '자르기 상자를 끌거나 비율 프리셋을 고르고, 90°씩 회전하거나 뒤집을 수 있습니다. 휴대폰 사진은 EXIF 방향에 맞게 바로 세운 뒤 자릅니다.',
+                de: 'Rahmen ziehen oder ein Seitenverhältnis wählen; in 90°-Schritten drehen und spiegeln. Handyfotos werden vor dem Zuschneiden anhand ihrer EXIF-Ausrichtung aufgerichtet.',
+                fr: 'Déplacez le cadre ou choisissez un format ; pivotez par pas de 90° et retournez. Les photos du téléphone sont redressées selon leur orientation EXIF avant le recadrage.',
+                es: 'Arrastra el marco o elige una proporción; gira en pasos de 90° y voltea. Las fotos del móvil se enderezan según su orientación EXIF antes de recortar.',
+                pt: 'Arraste o quadro ou escolha uma proporção; gire em passos de 90° e espelhe. Fotos do celular são endireitadas pela orientação EXIF antes do corte.',
+                it: 'Trascina il riquadro o scegli un formato; ruota a passi di 90° e rifletti. Le foto del telefono vengono raddrizzate secondo l’orientamento EXIF prima del ritaglio.',
               ),
               style: text.bodyMedium?.copyWith(height: 1.45),
             ),
@@ -375,13 +399,21 @@ class _CropScreenState extends State<CropScreen> {
                 tr(
                   zh: '比例、旋转和翻转对全部 ${images.length} 张生效;拖动裁剪框只调整当前这张。',
                   en: 'Ratio, rotation and flips apply to all ${images.length} photos; dragging the box adjusts only this one.',
+                  zht: '比例、旋轉和翻轉會套用到全部 ${images.length} 張;拖曳裁切框只調整目前這張。',
+                  ja: '比率・回転・反転は全${images.length}枚に適用。枠のドラッグはこの1枚だけです。',
+                  ko: '비율·회전·뒤집기는 ${images.length}장 모두에 적용되고, 상자 끌기는 이 사진에만 적용됩니다.',
+                  de: 'Format, Drehen und Spiegeln gelten für alle ${images.length} Fotos; das Ziehen des Rahmens nur für dieses.',
+                  fr: 'Format, rotation et retournement s’appliquent aux ${images.length} photos ; déplacer le cadre ne change que celle-ci.',
+                  es: 'Proporción, giro y volteo se aplican a las ${images.length} fotos; arrastrar el marco solo ajusta esta.',
+                  pt: 'Proporção, giro e espelhamento valem para as ${images.length} fotos; arrastar o quadro ajusta só esta.',
+                  it: 'Formato, rotazione e riflessione valgono per tutte le ${images.length} foto; trascinare il riquadro cambia solo questa.',
                 ),
                 style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
               ),
               const SizedBox(height: 10),
             ],
             SectionCard(
-              title: tr(zh: '比例', en: 'Aspect ratio'),
+              title: tr(zh: '比例', en: 'Aspect ratio', zht: '比例', ja: '比率', ko: '비율', de: 'Seitenverhältnis', fr: 'Format', es: 'Proporción', pt: 'Proporção', it: 'Formato'),
               child: Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -390,9 +422,9 @@ class _CropScreenState extends State<CropScreen> {
                     ChoiceChip(
                       label: Text(
                         i == 0
-                            ? tr(zh: '自由', en: 'Free')
+                            ? tr(zh: '自由', en: 'Free', zht: '自由', ja: '自由', ko: '자유', de: 'Frei', fr: 'Libre', es: 'Libre', pt: 'Livre', it: 'Libero')
                             : i == 1
-                            ? tr(zh: '原图', en: 'Original')
+                            ? tr(zh: '原图', en: 'Original', zht: '原圖', ja: 'オリジナル', ko: '원본', de: 'Original', fr: 'Original', es: 'Original', pt: 'Original', it: 'Originale')
                             : p.$1,
                       ),
                       selected: e.presetIndex == i,
@@ -404,7 +436,7 @@ class _CropScreenState extends State<CropScreen> {
             ),
             const SizedBox(height: 12),
             SectionCard(
-              title: tr(zh: '旋转与翻转', en: 'Rotate & flip'),
+              title: tr(zh: '旋转与翻转', en: 'Rotate & flip', zht: '旋轉與翻轉', ja: '回転・反転', ko: '회전·뒤집기', de: 'Drehen & spiegeln', fr: 'Pivoter et retourner', es: 'Girar y voltear', pt: 'Girar e espelhar', it: 'Ruota e rifletti'),
               child: Row(
                 children: [
                   _IconAction(
@@ -419,7 +451,7 @@ class _CropScreenState extends State<CropScreen> {
                   ),
                   _IconAction(
                     icon: Icons.flip_rounded,
-                    label: tr(zh: '水平', en: 'Horiz.'),
+                    label: tr(zh: '水平', en: 'Horiz.', zht: '水平', ja: '左右', ko: '좌우', de: 'Horiz.', fr: 'Horiz.', es: 'Horiz.', pt: 'Horiz.', it: 'Orizz.'),
                     active: e.flipH,
                     onTap: () => setState(() {
                       final v = !e.flipH;
@@ -428,7 +460,7 @@ class _CropScreenState extends State<CropScreen> {
                   ),
                   _IconAction(
                     icon: Icons.flip_rounded,
-                    label: tr(zh: '垂直', en: 'Vert.'),
+                    label: tr(zh: '垂直', en: 'Vert.', zht: '垂直', ja: '上下', ko: '상하', de: 'Vert.', fr: 'Vert.', es: 'Vert.', pt: 'Vert.', it: 'Vert.'),
                     active: e.flipV,
                     rotateIcon: true,
                     onTap: () => setState(() {
@@ -438,7 +470,7 @@ class _CropScreenState extends State<CropScreen> {
                   ),
                   _IconAction(
                     icon: Icons.restart_alt_rounded,
-                    label: tr(zh: '重置', en: 'Reset'),
+                    label: tr(zh: '重置', en: 'Reset', zht: '重設', ja: 'リセット', ko: '초기화', de: 'Zurücksetzen', fr: 'Réinitialiser', es: 'Restablecer', pt: 'Redefinir', it: 'Reimposta'),
                     // Ratio, rotation and flips are batch-wide, so Reset is
                     // too: resetting only the photo on screen left the others
                     // rotated, and "Crop 2 photos" then turned them anyway.
@@ -453,12 +485,20 @@ class _CropScreenState extends State<CropScreen> {
             ),
             const SizedBox(height: 12),
             SectionCard(
-              title: tr(zh: '输出', en: 'Output'),
+              title: tr(zh: '输出', en: 'Output', zht: '輸出', ja: '出力', ko: '출력', de: 'Ausgabe', fr: 'Sortie', es: 'Salida', pt: 'Saída', it: 'Output'),
               child: SwitchRow(
-                label: tr(zh: '保留拍摄信息 (EXIF)', en: 'Keep photo info (EXIF)'),
+                label: tr(zh: '保留拍摄信息 (EXIF)', en: 'Keep photo info (EXIF)', zht: '保留拍攝資訊 (EXIF)', ja: '撮影情報を残す (EXIF)', ko: '촬영 정보 유지 (EXIF)', de: 'Fotoinfos behalten (EXIF)', fr: 'Garder les infos photo (EXIF)', es: 'Conservar datos de la foto (EXIF)', pt: 'Manter dados da foto (EXIF)', it: 'Mantieni info foto (EXIF)'),
                 subtitle: tr(
                   zh: '默认关闭,裁剪后的图通常是要发出去的',
                   en: 'Off by default: cropped pictures are usually meant for sharing',
+                  zht: '預設關閉:裁切後的照片通常是要分享出去的',
+                  ja: '初期設定はオフ:切り抜いた写真はたいてい共有用です',
+                  ko: '기본값은 꺼짐: 자른 사진은 보통 공유용입니다',
+                  de: 'Standardmäßig aus: Zugeschnittene Bilder sind meist zum Teilen gedacht',
+                  fr: 'Désactivé par défaut : une photo recadrée sert souvent à être partagée',
+                  es: 'Desactivado por defecto: las fotos recortadas suelen ser para compartir',
+                  pt: 'Desligado por padrão: fotos cortadas costumam ser para compartilhar',
+                  it: 'Disattivato di default: le foto ritagliate di solito si condividono',
                 ),
                 value: _keepExif,
                 onChanged: (v) => setState(() => _keepExif = v),

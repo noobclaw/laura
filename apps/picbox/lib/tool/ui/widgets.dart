@@ -18,31 +18,31 @@ class ToolMeta {
   final Color color;
 
   String get title => switch (kind) {
-        ToolKind.compress => tr(zh: '压缩到指定大小', en: 'Compress to size'),
-        ToolKind.resize => tr(zh: '缩放与转换', en: 'Resize & convert'),
-        ToolKind.convert => tr(zh: '转换格式', en: 'Convert format'),
-        ToolKind.crop => tr(zh: '裁剪与旋转', en: 'Crop & rotate'),
-        ToolKind.metadata => tr(zh: '去除照片元数据', en: 'Remove photo metadata'),
-        ToolKind.watermark => tr(zh: '水印', en: 'Watermark'),
+        ToolKind.compress => tr(zh: '压缩到指定大小', en: 'Compress to size', zht: '壓縮到指定大小', ja: '容量を指定して圧縮', ko: '용량 지정 압축', de: 'Auf Zielgröße komprimieren', fr: 'Compresser à une taille', es: 'Comprimir a un tamaño', pt: 'Comprimir para um tamanho', it: 'Comprimi a una dimensione'),
+        ToolKind.resize => tr(zh: '缩放与转换', en: 'Resize & convert', zht: '縮放與轉換', ja: 'リサイズ・変換', ko: '크기 조정·변환', de: 'Skalieren & konvertieren', fr: 'Redimensionner et convertir', es: 'Redimensionar y convertir', pt: 'Redimensionar e converter', it: 'Ridimensiona e converti'),
+        ToolKind.convert => tr(zh: '转换格式', en: 'Convert format', zht: '轉換格式', ja: '形式を変換', ko: '형식 변환', de: 'Format konvertieren', fr: 'Convertir le format', es: 'Convertir formato', pt: 'Converter formato', it: 'Converti formato'),
+        ToolKind.crop => tr(zh: '裁剪与旋转', en: 'Crop & rotate', zht: '裁切與旋轉', ja: '切り抜き・回転', ko: '자르기·회전', de: 'Zuschneiden & drehen', fr: 'Recadrer et pivoter', es: 'Recortar y girar', pt: 'Cortar e girar', it: 'Ritaglia e ruota'),
+        ToolKind.metadata => tr(zh: '去除照片元数据', en: 'Remove photo metadata', zht: '移除照片中繼資料', ja: 'メタデータを削除', ko: '메타데이터 제거', de: 'Metadaten entfernen', fr: 'Supprimer les métadonnées', es: 'Quitar metadatos', pt: 'Remover metadados', it: 'Rimuovi metadati'),
+        ToolKind.watermark => tr(zh: '水印', en: 'Watermark', zht: '浮水印', ja: '透かし', ko: '워터마크', de: 'Wasserzeichen', fr: 'Filigrane', es: 'Marca de agua', pt: 'Marca d’água', it: 'Filigrana'),
       };
 
   String get subtitle => switch (kind) {
-        ToolKind.compress => tr(zh: '指定大小或画质,批量减肥', en: 'Target size or quality, in batches'),
-        ToolKind.resize => tr(zh: '按像素、百分比或最长边', en: 'By pixels, percent or longest side'),
-        ToolKind.convert => tr(zh: 'JPEG · PNG · WebP · HEIC', en: 'JPEG · PNG · WebP · HEIC'),
-        ToolKind.crop => tr(zh: '比例预设,旋转翻转', en: 'Ratio presets, rotate & flip'),
-        ToolKind.metadata => tr(zh: '查看并清除 EXIF / GPS', en: 'Inspect & remove EXIF / GPS'),
-        ToolKind.watermark => tr(zh: '文字水印,单个或平铺', en: 'Text mark, single or tiled'),
+        ToolKind.compress => tr(zh: '指定大小或画质,批量减肥', en: 'Target size or quality, in batches', zht: '指定大小或畫質,批次瘦身', ja: 'サイズか画質を指定して一括で', ko: '용량이나 화질 지정, 일괄 처리', de: 'Zielgröße oder Qualität, im Stapel', fr: 'Taille cible ou qualité, par lots', es: 'Tamaño objetivo o calidad, por lotes', pt: 'Tamanho-alvo ou qualidade, em lote', it: 'Dimensione o qualità, in blocco'),
+        ToolKind.resize => tr(zh: '按像素、百分比或最长边', en: 'By pixels, percent or longest side', zht: '依像素、百分比或最長邊', ja: 'ピクセル・割合・長辺で', ko: '픽셀, 비율, 긴 변 기준', de: 'Nach Pixeln, Prozent oder langer Seite', fr: 'En pixels, en % ou côté long', es: 'Por píxeles, porcentaje o lado largo', pt: 'Por pixels, percentual ou lado maior', it: 'Per pixel, percentuale o lato lungo'),
+        ToolKind.convert => tr(zh: 'JPEG · PNG · WebP · HEIC', en: 'JPEG · PNG · WebP · HEIC', zht: 'JPEG · PNG · WebP · HEIC', ja: 'JPEG · PNG · WebP · HEIC', ko: 'JPEG · PNG · WebP · HEIC', de: 'JPEG · PNG · WebP · HEIC', fr: 'JPEG · PNG · WebP · HEIC', es: 'JPEG · PNG · WebP · HEIC', pt: 'JPEG · PNG · WebP · HEIC', it: 'JPEG · PNG · WebP · HEIC'),
+        ToolKind.crop => tr(zh: '比例预设,旋转翻转', en: 'Ratio presets, rotate & flip', zht: '比例預設、旋轉翻轉', ja: '比率プリセット・回転・反転', ko: '비율 프리셋, 회전·뒤집기', de: 'Formate, drehen & spiegeln', fr: 'Formats, rotation et miroir', es: 'Proporciones, girar y voltear', pt: 'Proporções, girar e espelhar', it: 'Formati, ruota e rifletti'),
+        ToolKind.metadata => tr(zh: '查看并清除 EXIF / GPS', en: 'Inspect & remove EXIF / GPS', zht: '查看並清除 EXIF / GPS', ja: 'EXIF / GPS を確認して削除', ko: 'EXIF / GPS 확인 및 제거', de: 'EXIF / GPS prüfen & entfernen', fr: 'Voir et supprimer EXIF / GPS', es: 'Ver y quitar EXIF / GPS', pt: 'Ver e remover EXIF / GPS', it: 'Vedi e rimuovi EXIF / GPS'),
+        ToolKind.watermark => tr(zh: '文字水印,单个或平铺', en: 'Text mark, single or tiled', zht: '文字浮水印,單個或平鋪', ja: '文字の透かし、1か所かタイル', ko: '문구 워터마크, 한 개 또는 바둑판', de: 'Text, einzeln oder gekachelt', fr: 'Texte, unique ou en mosaïque', es: 'Texto, único o en mosaico', pt: 'Texto, único ou em mosaico', it: 'Testo, singola o ripetuta'),
       };
 
   /// Primary-button label for a batch of [n].
   String action(int n) => switch (kind) {
-        ToolKind.compress => tr(zh: '压缩 $n 张', en: 'Compress $n ${n == 1 ? 'photo' : 'photos'}'),
-        ToolKind.resize => tr(zh: '缩放 $n 张', en: 'Resize $n ${n == 1 ? 'photo' : 'photos'}'),
-        ToolKind.convert => tr(zh: '转换 $n 张', en: 'Convert $n ${n == 1 ? 'photo' : 'photos'}'),
-        ToolKind.crop => tr(zh: '裁剪 $n 张', en: 'Crop $n ${n == 1 ? 'photo' : 'photos'}'),
-        ToolKind.metadata => tr(zh: '清除 $n 张的元数据', en: 'Remove from $n ${n == 1 ? 'photo' : 'photos'}'),
-        ToolKind.watermark => tr(zh: '给 $n 张加水印', en: 'Watermark $n ${n == 1 ? 'photo' : 'photos'}'),
+        ToolKind.compress => tr(zh: '压缩 $n 张', en: 'Compress $n ${n == 1 ? 'photo' : 'photos'}', zht: '壓縮 $n 張', ja: '$n枚を圧縮', ko: '$n장 압축', de: '$n ${n == 1 ? 'Foto' : 'Fotos'} komprimieren', fr: 'Compresser $n ${n <= 1 ? 'photo' : 'photos'}', es: 'Comprimir $n ${n == 1 ? 'foto' : 'fotos'}', pt: 'Comprimir $n ${n == 1 ? 'foto' : 'fotos'}', it: 'Comprimi $n foto'),
+        ToolKind.resize => tr(zh: '缩放 $n 张', en: 'Resize $n ${n == 1 ? 'photo' : 'photos'}', zht: '縮放 $n 張', ja: '$n枚をリサイズ', ko: '$n장 크기 조정', de: '$n ${n == 1 ? 'Foto' : 'Fotos'} skalieren', fr: 'Redimensionner $n ${n <= 1 ? 'photo' : 'photos'}', es: 'Redimensionar $n ${n == 1 ? 'foto' : 'fotos'}', pt: 'Redimensionar $n ${n == 1 ? 'foto' : 'fotos'}', it: 'Ridimensiona $n foto'),
+        ToolKind.convert => tr(zh: '转换 $n 张', en: 'Convert $n ${n == 1 ? 'photo' : 'photos'}', zht: '轉換 $n 張', ja: '$n枚を変換', ko: '$n장 변환', de: '$n ${n == 1 ? 'Foto' : 'Fotos'} konvertieren', fr: 'Convertir $n ${n <= 1 ? 'photo' : 'photos'}', es: 'Convertir $n ${n == 1 ? 'foto' : 'fotos'}', pt: 'Converter $n ${n == 1 ? 'foto' : 'fotos'}', it: 'Converti $n foto'),
+        ToolKind.crop => tr(zh: '裁剪 $n 张', en: 'Crop $n ${n == 1 ? 'photo' : 'photos'}', zht: '裁切 $n 張', ja: '$n枚を切り抜き', ko: '$n장 자르기', de: '$n ${n == 1 ? 'Foto' : 'Fotos'} zuschneiden', fr: 'Recadrer $n ${n <= 1 ? 'photo' : 'photos'}', es: 'Recortar $n ${n == 1 ? 'foto' : 'fotos'}', pt: 'Cortar $n ${n == 1 ? 'foto' : 'fotos'}', it: 'Ritaglia $n foto'),
+        ToolKind.metadata => tr(zh: '清除 $n 张的元数据', en: 'Remove from $n ${n == 1 ? 'photo' : 'photos'}', zht: '清除 $n 張的中繼資料', ja: '$n枚のメタデータを削除', ko: '$n장의 메타데이터 제거', de: 'Aus $n ${n == 1 ? 'Foto' : 'Fotos'} entfernen', fr: 'Nettoyer $n ${n <= 1 ? 'photo' : 'photos'}', es: 'Quitar de $n ${n == 1 ? 'foto' : 'fotos'}', pt: 'Remover de $n ${n == 1 ? 'foto' : 'fotos'}', it: 'Rimuovi da $n foto'),
+        ToolKind.watermark => tr(zh: '给 $n 张加水印', en: 'Watermark $n ${n == 1 ? 'photo' : 'photos'}', zht: '為 $n 張加浮水印', ja: '$n枚に透かしを入れる', ko: '$n장에 워터마크', de: 'Wasserzeichen setzen ($n)', fr: 'Filigraner $n ${n <= 1 ? 'photo' : 'photos'}', es: 'Marcar $n ${n == 1 ? 'foto' : 'fotos'}', pt: 'Marcar $n ${n == 1 ? 'foto' : 'fotos'}', it: 'Applica a $n foto'),
       };
 
   /// Output file suffix, ASCII.
@@ -348,7 +348,7 @@ class FormatChoice extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        if (allowSame) chip(null, tr(zh: '保持原格式', en: 'Keep format')),
+        if (allowSame) chip(null, tr(zh: '保持原格式', en: 'Keep format', zht: '保持原格式', ja: '形式を維持', ko: '원래 형식 유지', de: 'Format behalten', fr: 'Garder le format', es: 'Mantener formato', pt: 'Manter formato', it: 'Mantieni formato')),
         chip(ImageFormat.jpeg, 'JPEG'),
         chip(ImageFormat.png, 'PNG'),
         chip(ImageFormat.webp, 'WebP', locked: !pro),
@@ -371,7 +371,7 @@ class QualitySlider extends StatelessWidget {
       child: IgnorePointer(
         ignoring: !enabled,
         child: LabeledSlider(
-          label: tr(zh: '画质', en: 'Quality'),
+          label: tr(zh: '画质', en: 'Quality', zht: '畫質', ja: '画質', ko: '화질', de: 'Qualität', fr: 'Qualité', es: 'Calidad', pt: 'Qualidade', it: 'Qualità'),
           value: value.toDouble(),
           min: 10,
           max: 100,
@@ -439,14 +439,14 @@ class ByteBars extends StatelessWidget {
     final maxB = pairs.map((p) => p.$1).reduce((a, b) => a > b ? a : b).clamp(1, 1 << 62);
     final label = sys(compact ? 7 : 9, FontWeight.w400, color: c.muted, tabular: true);
     return Semantics(
-      label: tr(zh: '每张图处理前后的大小', en: 'Size before and after for each image'),
+      label: tr(zh: '每张图处理前后的大小', en: 'Size before and after for each image', zht: '每張照片處理前後的大小', ja: '各画像の処理前後のサイズ', ko: '이미지별 처리 전후 용량', de: 'Größe vorher und nachher je Bild', fr: 'Taille avant et après pour chaque image', es: 'Tamaño antes y después de cada imagen', pt: 'Tamanho antes e depois de cada imagem', it: 'Dimensione prima e dopo di ogni immagine'),
       child: ExcludeSemantics(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           for (var i = 0; i < pairs.length; i++)
             Padding(
               padding: EdgeInsets.only(bottom: compact ? 6 : 8),
               child: Row(children: [
-                SizedBox(width: compact ? 40 : 54, child: Text(tr(zh: '图 ${i + 1}', en: 'Image ${i + 1}'), style: label)),
+                SizedBox(width: compact ? 40 : 54, child: Text(tr(zh: '图 ${i + 1}', en: 'Image ${i + 1}', zht: '圖 ${i + 1}', ja: '画像 ${i + 1}', ko: '이미지 ${i + 1}', de: 'Bild ${i + 1}', fr: 'Image ${i + 1}', es: 'Imagen ${i + 1}', pt: 'Imagem ${i + 1}', it: 'Immagine ${i + 1}'), style: label)),
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, box) {
@@ -465,13 +465,13 @@ class ByteBars extends StatelessWidget {
                 ),
                 SizedBox(
                   width: compact ? 30 : 40,
-                  child: Text((pairs[i].$2 / (1024 * 1024)).toStringAsFixed(2), textAlign: TextAlign.right, style: label),
+                  child: Text(fmtDecimal(pairs[i].$2 / (1024 * 1024), 2), textAlign: TextAlign.right, style: label),
                 ),
               ]),
             ),
           Padding(
             padding: EdgeInsets.only(left: compact ? 40 : 54),
-            child: Text(tr(zh: '灰:处理前 · 绿:处理后 · MB', en: 'Grey: before · Green: after · MB'), style: label),
+            child: Text(tr(zh: '灰:处理前 · 绿:处理后 · MB', en: 'Grey: before · Green: after · MB', zht: '灰:處理前 · 綠:處理後 · MB', ja: 'グレー:処理前 · 緑:処理後 · MB', ko: '회색: 전 · 초록: 후 · MB', de: 'Grau: vorher · Grün: nachher · MB', fr: 'Gris : avant · Vert : après · Mo', es: 'Gris: antes · Verde: después · MB', pt: 'Cinza: antes · Verde: depois · MB', it: 'Grigio: prima · Verde: dopo · MB'), style: label),
           ),
         ]),
       ),
@@ -484,12 +484,12 @@ class ByteBars extends StatelessWidget {
 /// resizing are about file size; a crop, a format change, stripped metadata
 /// or a watermark must not be reported as "saved X MB".
 String doneHeadline(ToolKind kind, int n) => switch (kind) {
-      ToolKind.compress => tr(zh: '已压缩 $n 张。', en: 'Compressed $n ${n == 1 ? 'photo' : 'photos'}.'),
-      ToolKind.resize => tr(zh: '已缩放 $n 张。', en: 'Resized $n ${n == 1 ? 'photo' : 'photos'}.'),
-      ToolKind.convert => tr(zh: '已转换 $n 张。', en: 'Converted $n ${n == 1 ? 'photo' : 'photos'}.'),
-      ToolKind.crop => tr(zh: '已裁剪 $n 张。', en: 'Cropped $n ${n == 1 ? 'photo' : 'photos'}.'),
-      ToolKind.metadata => tr(zh: '已清除 $n 张的元数据。', en: 'Metadata removed from $n ${n == 1 ? 'photo' : 'photos'}.'),
-      ToolKind.watermark => tr(zh: '已加水印 $n 张。', en: 'Watermarked $n ${n == 1 ? 'photo' : 'photos'}.'),
+      ToolKind.compress => tr(zh: '已压缩 $n 张。', en: 'Compressed $n ${n == 1 ? 'photo' : 'photos'}.', zht: '已壓縮 $n 張。', ja: '$n枚を圧縮しました。', ko: '$n장을 압축했습니다.', de: '$n ${n == 1 ? 'Foto' : 'Fotos'} komprimiert.', fr: '$n ${n <= 1 ? 'photo compressée' : 'photos compressées'}.', es: '$n ${n == 1 ? 'foto comprimida' : 'fotos comprimidas'}.', pt: '$n ${n == 1 ? 'foto comprimida' : 'fotos comprimidas'}.', it: '$n foto ${n == 1 ? 'compressa' : 'compresse'}.'),
+      ToolKind.resize => tr(zh: '已缩放 $n 张。', en: 'Resized $n ${n == 1 ? 'photo' : 'photos'}.', zht: '已縮放 $n 張。', ja: '$n枚をリサイズしました。', ko: '$n장의 크기를 조정했습니다.', de: '$n ${n == 1 ? 'Foto' : 'Fotos'} skaliert.', fr: '$n ${n <= 1 ? 'photo redimensionnée' : 'photos redimensionnées'}.', es: '$n ${n == 1 ? 'foto redimensionada' : 'fotos redimensionadas'}.', pt: '$n ${n == 1 ? 'foto redimensionada' : 'fotos redimensionadas'}.', it: '$n foto ${n == 1 ? 'ridimensionata' : 'ridimensionate'}.'),
+      ToolKind.convert => tr(zh: '已转换 $n 张。', en: 'Converted $n ${n == 1 ? 'photo' : 'photos'}.', zht: '已轉換 $n 張。', ja: '$n枚を変換しました。', ko: '$n장을 변환했습니다.', de: '$n ${n == 1 ? 'Foto' : 'Fotos'} konvertiert.', fr: '$n ${n <= 1 ? 'photo convertie' : 'photos converties'}.', es: '$n ${n == 1 ? 'foto convertida' : 'fotos convertidas'}.', pt: '$n ${n == 1 ? 'foto convertida' : 'fotos convertidas'}.', it: '$n foto ${n == 1 ? 'convertita' : 'convertite'}.'),
+      ToolKind.crop => tr(zh: '已裁剪 $n 张。', en: 'Cropped $n ${n == 1 ? 'photo' : 'photos'}.', zht: '已裁切 $n 張。', ja: '$n枚を切り抜きました。', ko: '$n장을 잘랐습니다.', de: '$n ${n == 1 ? 'Foto' : 'Fotos'} zugeschnitten.', fr: '$n ${n <= 1 ? 'photo recadrée' : 'photos recadrées'}.', es: '$n ${n == 1 ? 'foto recortada' : 'fotos recortadas'}.', pt: '$n ${n == 1 ? 'foto cortada' : 'fotos cortadas'}.', it: '$n foto ${n == 1 ? 'ritagliata' : 'ritagliate'}.'),
+      ToolKind.metadata => tr(zh: '已清除 $n 张的元数据。', en: 'Metadata removed from $n ${n == 1 ? 'photo' : 'photos'}.', zht: '已清除 $n 張的中繼資料。', ja: '$n枚のメタデータを削除しました。', ko: '$n장의 메타데이터를 제거했습니다.', de: 'Metadaten aus $n ${n == 1 ? 'Foto' : 'Fotos'} entfernt.', fr: 'Métadonnées supprimées de $n ${n <= 1 ? 'photo' : 'photos'}.', es: 'Metadatos quitados de $n ${n == 1 ? 'foto' : 'fotos'}.', pt: 'Metadados removidos de $n ${n == 1 ? 'foto' : 'fotos'}.', it: 'Metadati rimossi da $n foto.'),
+      ToolKind.watermark => tr(zh: '已加水印 $n 张。', en: 'Watermarked $n ${n == 1 ? 'photo' : 'photos'}.', zht: '已為 $n 張加上浮水印。', ja: '$n枚に透かしを入れました。', ko: '$n장에 워터마크를 넣었습니다.', de: 'Wasserzeichen auf $n ${n == 1 ? 'Foto' : 'Fotos'}.', fr: 'Filigrane ajouté à $n ${n <= 1 ? 'photo' : 'photos'}.', es: 'Marca de agua en $n ${n == 1 ? 'foto' : 'fotos'}.', pt: 'Marca d’água em $n ${n == 1 ? 'foto' : 'fotos'}.', it: 'Filigrana applicata a $n foto.'),
     };
 
 /// Whether the result is judged by file size (bars, −% badge).

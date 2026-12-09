@@ -22,6 +22,7 @@ import 'package:picbox/tool/ui/resize_screen.dart';
 import 'package:picbox/tool/ui/result_screen.dart';
 import 'package:picbox/tool/ui/settings_screen.dart';
 import 'package:picbox/tool/ui/watermark_screen.dart';
+import 'package:picbox/tool/ui/widgets.dart';
 
 import 'demo_photo.dart';
 
@@ -44,7 +45,6 @@ void main() {
     for (var i = 0; i < 50 && !store.loaded; i++) {
       await settle(t, 200);
     }
-    final zh = lang == 'zh';
 
     // Four camera-sized demo files (the fourth shows the free batch limit).
     final dir = await getTemporaryDirectory();
@@ -87,7 +87,8 @@ void main() {
 
     await open(CompressScreen(store: store), '02-tool-compress');
     debugPrint('STEP compress start');
-    await t.tap(find.text(zh ? '压缩 3 张' : 'Compress 3 photos'));
+    // The app's own button label, so every SHOT_LANG value finds it.
+    await t.tap(find.text(ToolMeta.of(ToolKind.compress).action(3)));
     for (var i = 0; i < 600 && find.byType(ResultScreen).evaluate().isEmpty; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }

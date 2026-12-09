@@ -41,7 +41,10 @@ class PicboxApp extends StatelessWidget {
         title: Branding.appName,
         debugShowCheckedModeBanner: false,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        supportedLocales: const [Locale('en'), Locale('zh')],
+        supportedLocales: AppLanguage.supportedLocales,
+        // Follows the in-app choice, else the system language mapped onto
+        // one of the ten (zh_TW without a script subtag → zh-Hant).
+        localeResolutionCallback: (_, _) => AppLanguage.resolvedLocale,
         theme: buildAppTheme(Brightness.light),
         darkTheme: buildAppTheme(Brightness.dark),
         // Purchase results surface as snackbars on whatever screen is open.

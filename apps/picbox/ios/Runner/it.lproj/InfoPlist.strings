@@ -1,0 +1,5 @@
+/* Launcher name stays the English brand name in every language (factory rule 7). */
+"CFBundleDisplayName" = "PicWorks";
+"NSPhotoLibraryUsageDescription" = "PicWorks apre il selettore di foto di sistema per farti scegliere le immagini da comprimere, ridimensionare, convertire, ritagliare, ripulire o filigranare. Le immagini vengono elaborate solo su questo dispositivo.";
+"NSPhotoLibraryAddUsageDescription" = "PicWorks salva le immagini elaborate nella tua libreria Foto quando tocchi «Salva in Foto».";
+"NSCameraUsageDescription" = "PicWorks usa la fotocamera solo quando tocchi «Scatta foto» per aggiungere un’immagine allo strumento in uso. Le foto restano su questo dispositivo.";

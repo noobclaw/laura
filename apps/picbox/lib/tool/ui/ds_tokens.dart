@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
+
 /// picbox design tokens (design/ui/tokens.md, Codex redesign 2026-12-08).
 /// Workbench grid
 @immutable
@@ -73,8 +75,8 @@ TextStyle display(double size, FontWeight weight, {double? height, Color? color,
       fontVariations: [FontVariation('wght', weight.value.toDouble())],
       fontFeatures: tabular ? kTabular : null,
       color: color,
-      // Chinese falls back to the system face (PingFang / Noto).
-      fontFamilyFallback: const ['PingFang SC', 'Noto Sans CJK SC'],
+      // CJK falls back to the system face for the app language.
+      fontFamilyFallback: cjkFontFallback,
     );
 
 TextStyle sys(double size, FontWeight weight, {double? height, Color? color, bool tabular = false}) =>

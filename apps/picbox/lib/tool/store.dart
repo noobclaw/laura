@@ -18,6 +18,14 @@ int pickLimit(PicboxStore store) => store.pro ? 100 : 10;
 String freeLimitReason() => tr(
       zh: '免费版每次处理 $kFreeBatchLimit 张。更改选择或解锁 Pro。',
       en: 'The free batch limit is $kFreeBatchLimit. Change selection or unlock Pro.',
+      zht: '免費版每次處理 $kFreeBatchLimit 張。請更改選擇或解鎖 Pro。',
+      ja: '無料版は1回$kFreeBatchLimit枚までです。選択を変えるか Pro を解除してください。',
+      ko: '무료판은 1회 $kFreeBatchLimit장까지입니다. 선택을 바꾸거나 Pro를 잠금 해제하세요.',
+      de: 'Gratis sind $kFreeBatchLimit Bilder pro Durchgang. Auswahl ändern oder Pro freischalten.',
+      fr: 'La version gratuite traite $kFreeBatchLimit images par lot. Modifiez la sélection ou débloquez Pro.',
+      es: 'La versión gratis procesa $kFreeBatchLimit imágenes por lote. Cambia la selección o desbloquea Pro.',
+      pt: 'A versão grátis processa $kFreeBatchLimit imagens por lote. Mude a seleção ou desbloqueie o Pro.',
+      it: 'La versione gratuita elabora $kFreeBatchLimit immagini per lotto. Cambia selezione o sblocca Pro.',
     );
 
 /// Persistent state: the Pro flag, per-tool remembered settings (Pro) and

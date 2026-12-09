@@ -114,3 +114,22 @@
 - **位置**:`lib/tool/ui/tool_flow.dart:246` `_run()` 内 `widget.store.addProcessed(okCount)` 之后 `if (okCount > 0) unawaited(ReviewPrompt.noteCoreAction())`,紧接着 push `ResultScreen`。
 - **实现**:`lib/core/review_prompt.dart` 原样自壳拷贝(第 3 次核心操作触发、90 天冷却、状态在 `review.json`);依赖 `in_app_review: ^2.0.9`;iOS 无需权限/Info.plist,仓库仍走 SPM 无 Podfile。
 - **测试**:`test/review_prompt_test.dart` 用 `requestOverride` 注入计数器,验证第 3 次触发一次、第 4 次不触发。
+
+## 术语表 / Glossary(10 语言,2026-12-09,工厂铁律 7)
+
+App 内 `tr()`、权限说明、商店文案统一用下表;改词时全 App 一起改。
+
+| en | zh-Hans | zh-Hant | ja | ko | de | fr | es | pt-BR | it |
+|---|---|---|---|---|---|---|---|---|---|
+| Compress | 压缩 | 壓縮 | 圧縮 | 압축 | Komprimieren | Compresser | Comprimir | Comprimir | Comprimi |
+| Resize | 缩放 | 縮放 | リサイズ | 크기 조정 | Skalieren | Redimensionner | Redimensionar | Redimensionar | Ridimensiona |
+| Convert | 转换格式 | 轉換格式 | 形式を変換 | 형식 변환 | Konvertieren | Convertir | Convertir | Converter | Converti |
+| Crop & rotate | 裁剪与旋转 | 裁切與旋轉 | 切り抜き・回転 | 자르기·회전 | Zuschneiden & drehen | Recadrer et pivoter | Recortar y girar | Cortar e girar | Ritaglia e ruota |
+| Remove metadata | 去除元数据 | 移除中繼資料 | メタデータを削除 | 메타데이터 제거 | Metadaten entfernen | Supprimer les métadonnées | Quitar metadatos | Remover metadados | Rimuovi metadati |
+| Watermark | 水印 | 浮水印 | 透かし | 워터마크 | Wasserzeichen | Filigrane | Marca de agua | Marca d’água | Filigrana |
+| Photos (system app) | 相册 | 相簿 | 写真 | 사진 | Fotos | Photos | Fotos | Fotos | Foto |
+| Batch | 批量 | 批次 | 一括 | 일괄 | Stapel | Lot | Lote | Lote | Lotto |
+| Preset | 预设 | 預設 | プリセット | 프리셋 | Vorlage | Préréglage | Preajuste | Predefinição | Preset |
+| One-time purchase | 一次买断 | 一次買斷 | 買い切り | 한 번 구매 | Einmalkauf | Achat unique | Pago único | Compra única | Acquisto unico |
+
+实现:`lib/core/l10n.dart`(`tr()` 十语言、`AppLanguage` 十个选项、`fmtDecimal` 小数点随语言、`cjkFontFallback` 中日韩字体随语言);`formatBytes` 的小数点随语言(`1,25 MB`)。
