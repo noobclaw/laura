@@ -155,7 +155,7 @@ class ReportScreen extends StatelessWidget {
                   Expanded(child: Text(tr(zh: '检测到的事件', en: 'Detected events'), style: display(20, FontWeight.w600, color: c.ink))),
                   if (s.events.isNotEmpty)
                     DsLink(
-                      label: tr(zh: '${s.snoreCount} 次', en: '${s.snoreCount} events'),
+                      label: eventsWord(s.snoreCount),
                       trailingIcon: Icons.chevron_right,
                       onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => EventsScreen(session: s))),
                     ),
@@ -407,7 +407,7 @@ class ShareCard extends StatelessWidget {
             if (showEvents)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
-                child: Text(tr(zh: '${s.snoreCount} 次事件', en: '${s.snoreCount} events'), style: sys(14, FontWeight.w600, color: c.accent)),
+                child: Text(tr(zh: '${s.snoreCount} 次事件', en: eventsWord(s.snoreCount)), style: sys(14, FontWeight.w600, color: c.accent)),
               ),
           ]),
           const SizedBox(height: 14),

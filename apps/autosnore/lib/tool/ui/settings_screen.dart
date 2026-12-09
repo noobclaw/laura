@@ -115,7 +115,7 @@ class SettingsScreen extends StatelessWidget {
               ),
               DsRow(
                 title: tr(zh: '导出 CSV', en: 'Export CSV'),
-                subtitle: tr(zh: 'Pro · 每晚摘要数据', en: 'Pro · session and event data'),
+                subtitle: tr(zh: 'Pro · 每晚一行摘要', en: 'Pro · one summary row per night'),
                 trailing: icon(Icons.chevron_right),
                 onTap: () => _csv(context),
               ),

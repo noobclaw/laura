@@ -62,8 +62,16 @@ String hm(int ms) {
   return tr(zh: '$s秒', en: '${s}s');
 }
 
-/// Event length: "1m 08s" / "43s".
+/// "1 event" / "19 events" (English plural; Chinese has none).
+String eventsWord(int n) => tr(zh: '$n 次', en: '$n ${n == 1 ? 'event' : 'events'}');
+
+/// Event length: "1m 08s" / "43s" / "1.4s". Under ten seconds a tenth is
+/// shown — a 1.4 s snore used to read "1s", the same as a 1.0 s one.
 String eventLength(int ms) {
+  if (ms < 9950) {
+    final t = (ms / 1000).toStringAsFixed(1);
+    return tr(zh: '$t秒', en: '${t}s');
+  }
   final sec = (ms / 1000).round();
   final m = sec ~/ 60, s = sec % 60;
   if (m > 0) return tr(zh: '$m分${_two(s)}秒', en: '${m}m ${_two(s)}s');

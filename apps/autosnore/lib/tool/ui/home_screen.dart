@@ -231,7 +231,7 @@ class _LastNightCard extends StatelessWidget {
             child: Text(
               tr(
                 zh: '${session.snoreCount} 次 · ${hm(session.listenedMs)}',
-                en: '${session.snoreCount} events · ${hm(session.listenedMs)}',
+                en: '${eventsWord(session.snoreCount)} · ${hm(session.listenedMs)}',
               ),
               style: sys(14, FontWeight.w400, color: c.muted, tabular: true),
             ),

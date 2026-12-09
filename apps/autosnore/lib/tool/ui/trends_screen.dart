@@ -69,6 +69,12 @@ class _TrendsScreenState extends State<TrendsScreen> {
     final (pa, pb) = (a.subtract(Duration(days: span)), a);
     final prev = _in(pa, pb);
     final avg = _avg(nights), prevAvg = _avg(prev);
+    // Mornings with a recording: two recordings in one night (a test, then
+    // the real night) are one night, so the count never exceeds the span.
+    final nightsCovered = nights.map((s) {
+      final e = DateTime.fromMillisecondsSinceEpoch(s.endMs);
+      return DateTime(e.year, e.month, e.day);
+    }).toSet().length;
     final sens = nights.map((s) => (s.sensitivity * 100).round()).toSet();
     final allSens = {...sens, ...prev.map((s) => (s.sensitivity * 100).round())};
     final same = allSens.length <= 1;
@@ -171,7 +177,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
                 const SizedBox(height: 8),
                 Text(change(), style: sys(15, FontWeight.w400, color: c.muted)),
                 const SizedBox(height: 14),
-                row(tr(zh: '记录的夜晚', en: 'Nights recorded'), tr(zh: '${nights.length} / $span', en: '${nights.length} of $span')),
+                row(tr(zh: '记录的夜晚', en: 'Nights recorded'), tr(zh: '$nightsCovered / $span', en: '$nightsCovered of $span')),
                 row(tr(zh: '灵敏度', en: 'Sensitivity'), sensWord),
                 row(tr(zh: '对比口径', en: 'Comparison'),
                     same ? tr(zh: '相同检测设置', en: 'Same detection setting') : tr(zh: '设置不同 · 仅供参考', en: 'Different settings · compare with care')),

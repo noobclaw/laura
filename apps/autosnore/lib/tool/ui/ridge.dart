@@ -27,7 +27,7 @@ class NightRidge extends StatelessWidget {
     return Semantics(
       label: tr(
         zh: '整夜鼾声分布,${session.snoreCount} 次事件',
-        en: 'Snoring through the night, ${session.snoreCount} events',
+        en: 'Snoring through the night, ${eventsWord(session.snoreCount)}',
       ),
       child: ExcludeSemantics(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

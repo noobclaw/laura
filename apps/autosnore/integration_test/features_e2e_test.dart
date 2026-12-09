@@ -447,6 +447,8 @@ void main() {
         if (shown[i] < shown[i - 1]) ordered = false;
       }
       check(ordered && shown.first == sa.events.first.startMs, 'F7 events list is in time order from the first event');
+      await scrollTo(find.text(eventLength(1400)));
+      check(shows(eventLength(1400)) && eventLength(1400) != eventLength(1000), 'F7 a 1.4 s event reads ${eventLength(1400)}, not the same as 1.0 s (${eventLength(1000)})');
       check(shows(tr(zh: '按时间排序 · 峰值为设备相对 dBFS', en: 'In time order · peaks are device-relative dBFS')), 'F7 events list explains dBFS is device-relative');
       await shot('e2e-08-events-list');
       await back();
@@ -644,6 +646,7 @@ void main() {
     check(sb != null && sb.sensitivity == 1.0, 'F9 night B stored with High sensitivity');
     check(sb != null && sb.events.length == 1 && sb.events.first.startMs == bStart + 600000 && sb.events.first.durationMs == 1000,
         'F9 at High the faint -49 dBFS sound counts (1 event at +10:00, 1.0 s)');
+    check(shows(tr(zh: '1 次', en: '1 event')) && !shows('1 events'), 'F7 one event reads "1 event" on the report');
     final rvB = await disk('review.json');
     check(reviewAsks == 1 && rvB['count'] == 0, 'F20 a 20-min night does not count toward the rating prompt');
     await shot('e2e-22-report-B');
@@ -782,7 +785,11 @@ void main() {
                 : tr(zh: '比$prevWord的 ${pAvg.toStringAsFixed(1)} 上升 $pct%。', en: 'Up $pct% from ${pAvg.toStringAsFixed(1)} in $prevWord.');
       }
       check(shows(want), 'F16 $name: "$want"');
-      check(shows(tr(zh: '${ns.length} / $days', en: '${ns.length} of $days')), 'F16 $name: nights recorded ${ns.length} of $days');
+      final mornings = ns.map((s) {
+        final e = DateTime.fromMillisecondsSinceEpoch(s.endMs);
+        return '${e.year}-${e.month}-${e.day}';
+      }).toSet().length;
+      check(shows(tr(zh: '$mornings / $days', en: '$mornings of $days')), 'F16 $name: nights recorded $mornings of $days (${ns.length} recordings)');
       await shot(shotName);
     }
 
