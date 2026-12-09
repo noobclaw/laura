@@ -390,11 +390,18 @@ void main() {
     Future<void> typeSpot(String name, String lat, String lon) async {
       // The add form sits below the saved spots; bring it into the tree.
       await scrollTo(find.textContaining(tx('Enter coordinates or use', '输入坐标，或用')));
-      final fields = find.byType(TextField);
-      await t.enterText(fields.at(0), name);
-      await t.enterText(fields.at(1), lat);
-      await t.enterText(fields.at(2), lon);
-      await settle(t, 300);
+      // One field at a time, keyboard away in between: the number pad
+      // shrinks the list and the fields below the focused one unbuild.
+      final values = [name, lat, lon];
+      for (var i = 0; i < 3; i++) {
+        FocusManager.instance.primaryFocus?.unfocus();
+        await settle(t, 500);
+        if (find.byType(TextField).evaluate().length < 3) {
+          await scrollTo(find.textContaining(tx('Enter coordinates or use', '输入坐标，或用')));
+        }
+        await t.enterText(find.byType(TextField).at(i), values[i]);
+        await settle(t, 200);
+      }
       // Put the number pad away (it hides the button), as a user drags it off.
       FocusManager.instance.primaryFocus?.unfocus();
       await settle(t, 800);

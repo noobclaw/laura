@@ -40,14 +40,14 @@ abstract final class Branding {
         zh: '''
 本应用不收集、不存储、不传输任何个人数据。
 
-所有处理均在你的设备本地完成。应用不申请网络权限,不包含任何统计或广告 SDK,也不使用任何第三方服务。
+定位只用于在本机计算你所在地点的日出、日落和黄金时段;除非你把它保存为机位,否则不会被存储。所有处理均在你的设备本地完成。应用不申请网络权限,不包含任何统计或广告 SDK,也不使用任何第三方服务。
 
 你在应用内创建的数据仅保存在你的设备上,卸载应用即被删除。
 ''',
         en: '''
 This app does not collect, store, or transmit any personal data.
 
-All processing happens locally on your device. The app does not request network access, does not contain analytics or advertising SDKs, and does not use third-party services.
+Your location is used only to calculate sun and moon times for where you are, on this device; it is not stored unless you save it as a spot. All processing happens locally on your device. The app does not request network access, does not contain analytics or advertising SDKs, and does not use third-party services.
 
 Data you create in the app stays on your device and is removed when you uninstall the app.
 ''',
