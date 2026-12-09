@@ -166,6 +166,12 @@ class DictationController extends ChangeNotifier {
     if (_state != DictationState.idle) return false;
     _activeEngine = DictationEnginePref.current.value;
     _message = null;
+    // Forget the previous session's text before anything can fail: the home
+    // screen saves whatever stop() returns when a session ends, and a start
+    // that failed (permission, microphone busy) used to hand back the last
+    // note again — saving it a second time (2026-12-08 G8e).
+    _committed = '';
+    _partial = '';
     _state = DictationState.starting;
     notifyListeners();
 

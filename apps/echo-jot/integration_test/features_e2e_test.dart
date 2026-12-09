@@ -458,6 +458,7 @@ void main() {
     permStatus = 4; // PermissionStatus.permanentlyDenied
     await tapStart();
     check(!ctl.busy, 'F6 denied: dictation does not start');
+    check(store.notes.length == before5 + 1, 'F6 a failed start saves nothing (no copy of the last note)');
     check(await waitFor(() => snackShows(tr(zh: '请到系统设置里为 EchoJot 开启', en: 'in Settings'))), 'F6 says which permission and where');
     await snap('permission-denied');
     final settingsAction = find.descendant(of: find.byType(SnackBar), matching: find.text(tr(zh: '去设置', en: 'Settings')));
@@ -481,6 +482,8 @@ void main() {
     await snap('language-help');
     await tapText(tr(zh: '再检查一次', en: 'Check again'));
     check(await waitFor(() => snackShows(tr(zh: '还没就绪', en: 'is still not ready'))), 'F7 Check again says still not ready');
+    clearSnack();
+    await settle(t, 500);
     await tapText(tr(zh: '改用 Whisper 离线', en: 'Use Whisper offline instead'));
     check(DictationEnginePref.current.value == DictationEngine.whisper, 'F7 one tap switches to Whisper');
     check(await waitFor(() => snackShows(tr(zh: '已切换到 Whisper 离线', en: 'Switched to Whisper offline'))), 'F7 says it switched');
