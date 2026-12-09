@@ -305,6 +305,12 @@ void main() {
       await settle(t, 400);
     }
 
+    Future<void> openSettings() async {
+      final f = find.byTooltip(tr(zh: '设置', en: 'Settings'));
+      if (!exists(f)) await t.scrollUntilVisible(f, -300, scrollable: vScroll.first, maxScrolls: 30);
+      await t.tap(f);
+    }
+
     Future<void> tapText(String s, {bool scroll = false}) async {
       final f = find.text(s);
       if (scroll) await reveal(f);
@@ -705,7 +711,7 @@ void main() {
 
     // ================= F18 export (free) =================
     debugPrint('STEP F18');
-    await t.tap(find.byTooltip(tr(zh: '设置', en: 'Settings')));
+    await openSettings();
     await settle(t);
     check(store.notes.length > 3, 'F18 more than 3 notes (${store.notes.length})');
     await tapText(tr(zh: '导出全部笔记', en: 'Export all notes'), scroll: true);
@@ -746,7 +752,7 @@ void main() {
 
     // ================= F20 paywall =================
     debugPrint('STEP F20');
-    await t.tap(find.byTooltip(tr(zh: '设置', en: 'Settings')));
+    await openSettings();
     await settle(t);
     await tapText(tr(zh: '了解 Pro', en: 'Explore Pro'));
     check(shows(tr(zh: '每个念头都留下', en: 'Keep every spoken thought')) && shows(tr(zh: '整本导出', en: 'Export your complete notebook')),
@@ -786,7 +792,7 @@ void main() {
 
     // ================= F22 settings =================
     debugPrint('STEP F22');
-    await t.tap(find.byTooltip(tr(zh: '设置', en: 'Settings')));
+    await openSettings();
     await settle(t);
     check(shows(tr(zh: '回声笔记 · 版本 1.2.1', en: 'EchoJot · Version 1.2.1')), 'F22 About row shows version 1.2.1');
     check(shows(tr(zh: '给我们评分', en: 'Rate this app')), 'F22 Rate this app row present');
@@ -816,7 +822,7 @@ void main() {
     final countBefore2 = store.notes.length;
     final other = zh ? 'en' : 'zh';
     await popToHome();
-    await t.tap(find.byTooltip(tr(zh: '设置', en: 'Settings')));
+    await openSettings();
     await settle(t);
     await tapText(tr(zh: '语言', en: 'Language'));
     await tapText(AppLanguage.label(other));
