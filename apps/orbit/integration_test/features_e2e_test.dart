@@ -62,6 +62,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:orbit/core/l10n.dart';
+import 'package:orbit/core/purchase.dart';
 import 'package:orbit/main.dart' as app;
 import 'package:orbit/tool/catalog.dart';
 import 'package:orbit/tool/models.dart';
@@ -511,7 +512,9 @@ void main() {
       const minEl = 10.0;
       // A pass already under way when the search window opens (or still up
       // when it closes) is clipped at the window edge by design.
-      final riseEdge = jdOf(p.start) < winS + 90 / 86400.0, setEdge = jdOf(p.end) > winE - 90 / 86400.0;
+      // Rise/set are followed past the window edges, so only an end sitting
+      // exactly on an edge would be a clipped one.
+      final riseEdge = (jdOf(p.start) - winS).abs() < 2 / 86400.0, setEdge = (jdOf(p.end) - winE).abs() < 2 / 86400.0;
       final dRise = riseEdge ? 0.0 : (riseLook.el - minEl).abs(), dSet = setEdge ? 0.0 : (setLook.el - minEl).abs();
       worstRiseEl = math.max(worstRiseEl, math.max(dRise, dSet));
       final ok1 = dRise < 1.0 && dSet < 1.0;
@@ -700,17 +703,23 @@ void main() {
     check(find.text(l('Unlock Pro', '解锁 Pro')).evaluate().isNotEmpty && find.text(l('Restore purchases', '恢复购买')).evaluate().isNotEmpty, 'F11 paywall has Unlock Pro and Restore purchases');
     await shot('paywall');
     await tapOn(find.text(l('Unlock Pro', '解锁 Pro')), 500);
+    final notices = <String>[];
+    void onNotice() {
+      final v = PurchaseService.instance.notice.value;
+      if (v != null) notices.add(v);
+    }
+
+    PurchaseService.instance.notice.addListener(onNotice);
     final buyAnswered = await waitFor(t, () => find.byType(SnackBar).evaluate().isNotEmpty, seconds: 25);
     final buyText = buyAnswered ? find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)).evaluate().map((e) => (e.widget as Text).data).join(' ') : '';
     check(buyAnswered, 'F11 Unlock Pro answers visibly on the simulator: "$buyText"');
     await shot('paywall-buy-answer');
     hideSnack();
     await settle(t, 600);
+    notices.clear();
     await tapOn(find.text(l('Restore purchases', '恢复购买')), 500);
-    final restoreAnswered = await waitFor(t, () => find.byType(SnackBar).evaluate().isNotEmpty, seconds: 15);
-    await settle(t, 6000);
-    final restoreText = find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)).evaluate().map((e) => (e.widget as Text).data).join(' ');
-    check(restoreAnswered && restoreText.isNotEmpty, 'F11 Restore purchases answers visibly: "$restoreText"');
+    final restoreAnswered = await waitFor(t, () => notices.length >= 2 || notices.any((n) => !n.contains(l('Looking for', '正在查找'))), seconds: 40);
+    check(restoreAnswered, 'F11 Restore purchases ends with a visible answer: $notices');
     hideSnack();
     await tapOn(find.text(l('Terms of use', '使用条款')));
     check(find.textContaining('stdeula').evaluate().isNotEmpty, 'F11 terms page links Apple\'s EULA');
@@ -724,6 +733,8 @@ void main() {
     check(find.byType(PaywallScreen).evaluate().isEmpty && !store.pro, 'F11 closing the paywall changes nothing');
 
     // ===== F10 TLE import =====
+    toTop();
+    await settle(t, 500);
     await tapOn(find.text(l('Update data', '更新数据')));
     check(find.byType(ImportScreen).evaluate().isNotEmpty, 'F10 Update data opens the import screen');
     final importBtn = find.text(l('Check and import', '检查并导入'));
@@ -835,8 +846,9 @@ void main() {
     reviewCalls.clear();
     await tapOn(find.text(l('Rate this app', '给我们评分')));
     check(reviewCalls.any((c) => c.startsWith('openStoreListing') && c.contains('6806894318')), 'F12 Rate this app opens the App Store page for id 6806894318 ($reviewCalls)');
+    notices.clear();
     await tapOn(find.text(l('Restore purchases', '恢复购买')), 500);
-    check(await waitFor(t, () => find.byType(SnackBar).evaluate().isNotEmpty, seconds: 15), 'F12 Restore purchases in settings answers visibly');
+    check(await waitFor(t, () => notices.any((n) => !n.contains(l('Looking for', '正在查找'))), seconds: 40), 'F12 Restore purchases in settings ends with a visible answer: $notices');
     hideSnack();
     await tapOn(find.text(l('About', '关于')));
     check(find.textContaining(l('Orbit tells you when', 'Orbit 告诉你')).evaluate().isNotEmpty, 'F12 About page opens');

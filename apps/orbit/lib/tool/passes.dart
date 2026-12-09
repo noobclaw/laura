@@ -194,15 +194,19 @@ void _passesForSatellite({
     // the daylight skip walked us into the middle of one as the sky darkened.
     // Reporting the current instant as "rises" there would put a mid-sky bearing
     // under the word "rises" — right when dusk passes, the best ones, happen.
+    // A pass already under way when the window opens is followed back to its
+    // real rise (a low-orbit pass lasts well under half an hour): clipping it
+    // at the window edge showed "Rise 03:14 · 35°" for a satellite that had
+    // risen minutes earlier.
     final riseJd = previousOutsideJd == null
-        ? _backtrackToRise(fixAt, jd, startJd)
+        ? _backtrackToRise(fixAt, jd, startJd - _overhangDays)
         : _bisectMargin(fixAt, previousOutsideJd, jd);
 
     // Walk out of the pass to bracket the set, then bisect.
     var probe = jd;
     var lastInside = jd;
-    var setJd = endJd;
-    while (probe < endJd) {
+    var setJd = endJd + _overhangDays;
+    while (probe < endJd + _overhangDays) {
       probe += 0.5 * oneMinute;
       final f = fixAt(probe);
       if (f == null || f.margin < 0) {
@@ -232,6 +236,10 @@ void _passesForSatellite({
     previousOutsideJd = null;
   }
 }
+
+/// How far a pass straddling either end of the search window is followed
+/// past it, so its rise and set are real rather than the window edge.
+const double _overhangDays = 30 / 1440.0;
 
 /// Walks backwards from a point known to be inside a pass until it drops out of
 /// it, then bisects. Bounded by the start of the search window, so a pass that
