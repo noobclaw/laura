@@ -98,6 +98,8 @@ class _EditScreenState extends State<EditScreen> {
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(
             behavior: SnackBarBehavior.floating,
+            // An Undo toast must still time out (see ds_widgets.dart dsToast).
+            persist: false,
             backgroundColor: dark ? const Color(0xFF514A43) : const Color(0xFF322E2B),
             content: Text(tr(zh: '已保存修改', en: 'Changes saved'), style: sys(14, FontWeight.w500, color: Colors.white)),
             action: SnackBarAction(

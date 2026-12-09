@@ -64,6 +64,10 @@ class DetailScreen extends StatelessWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
+        // An Undo toast must still time out: Flutter keeps a snackbar with an
+        // action on screen until tapped, so a stale "Undo" followed the user
+        // across screens and covered the paywall's links.
+        persist: false,
         backgroundColor: dark ? const Color(0xFF514A43) : const Color(0xFF322E2B),
         content: Text(tr(zh: '已删除「$title」', en: 'Deleted “$title”'),
             style: sys(14, FontWeight.w500, color: Colors.white)),
