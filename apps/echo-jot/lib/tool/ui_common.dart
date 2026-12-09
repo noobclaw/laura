@@ -76,6 +76,9 @@ String noteDetailMeta(Note n, String text) => [
 String noteExcerpt(Note n) {
   final t = n.text.trim();
   final m = RegExp(r'^[^。！？!?.…\n]*[。！？!?.…]+\s*').firstMatch(t);
-  if (m == null) return n.title.endsWith('…') ? t : '';
-  return t.substring(m.end).trim();
+  final rest = m == null ? '' : t.substring(m.end).trim();
+  // A one-sentence note whose title was cut short: show it whole, or the
+  // end of the sentence is never visible on the timeline.
+  if (rest.isEmpty && n.title.endsWith('…')) return t;
+  return rest;
 }
