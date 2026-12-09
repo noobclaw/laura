@@ -204,7 +204,7 @@ class _ImportScreenState extends State<ImportScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: 10),
                         child: Text(
-                          tr(zh: '${p.result.skippedRows} 行缺正面或背面，会跳过。', en: '${p.result.skippedRows} rows have no front or back. They will be skipped.'),
+                          tr(zh: '${p.result.skippedRows} 行缺正面或背面，会跳过。', en: p.result.skippedRows == 1 ? '1 row has no front or back. It will be skipped.' : '${p.result.skippedRows} rows have no front or back. They will be skipped.'),
                           style: RcText.small(c).copyWith(fontSize: 14),
                         ),
                       ),
