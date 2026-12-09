@@ -396,7 +396,8 @@
    "pt": "• Restauração de rostos: rostos borrados voltam nítidos. «Natural» mantém a aparência da pessoa; em fotos de grupo toque num rosto para pular\n• Colorização de fotos em preto e branco\n• Modos Foto, Ilustração e Documento\n• 8×, restauração em lote, exportação PNG/HEIC (Pro)\n• Mantém data e local; mostra o tamanho de impressão nítida\n• Restaure pela edição do Fotos, pelo menu Compartilhar (Pro) e pelos Atalhos\n• Mais rápido com o Neural Engine",
    "de": "• Gesichtsrestaurierung: unscharfe Gesichter werden wieder klar. „Natürlich“ bewahrt das Aussehen; im Gruppenfoto Gesichter antippen zum Auslassen\n• Schwarzweißfotos kolorieren\n• Modi Foto, Grafik und Dokument\n• 8×, Stapel-Restaurierung, PNG/HEIC-Export (Pro)\n• Behält Datum und Ort; zeigt die scharfe Druckgröße\n• Restaurieren aus Fotos, dem Teilen-Menü (Pro) und Kurzbefehlen\n• Schneller dank Neural Engine",
    "fr": "• Restauration des visages : les visages flous redeviennent nets. « Naturel » garde l’air de la personne ; sur une photo de groupe, touchez un visage pour l’ignorer\n• Colorisation des photos noir et blanc\n• Modes Photo, Dessin et Document\n• 8×, restauration par lot, export PNG/HEIC (Pro)\n• Conserve date et lieu ; affiche la taille d’impression nette\n• Restaurez depuis Photos, le menu Partager (Pro) et Raccourcis\n• Plus rapide grâce au Neural Engine"
-  }
+  },
+  "build": "204"
  },
  "com.noobclaw.picbox": {
   "version": "1.0.1",
