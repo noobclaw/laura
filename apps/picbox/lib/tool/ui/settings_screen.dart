@@ -104,7 +104,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     await WorkDirs.clearAll();
                     store.forgetLastResults();
                     if (!mounted) return;
-                    setState(() => _temp = _tempBytes());
+                    setState(() {
+                      _temp = _tempBytes();
+                    });
                     dsToast(this.context, tr(zh: '已清理', en: 'Cleared'));
                   },
                 ),

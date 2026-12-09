@@ -50,7 +50,7 @@
 //      also after a restart (persisted).
 //  F29 Settings: Clear temporary files, Privacy policy, About, Restore
 //      purchases gives visible feedback.
-//  F30 Camera "Take photo" on a device without a camera: visible reason.
+//  F30 Camera "Take photo" (untested on the simulator, see below).
 //  F31 Dark mode: home and a result screen render (screenshots).
 //  F32 Language switch in Settings: the whole app switches at once and back.
 //
@@ -333,15 +333,10 @@ void main() {
     await binding.takeScreenshot('e2e-00-home');
 
     // ================================================================ F30
-    // The simulator has no camera: the picker must say so, not fail silently.
-    nav().push(MaterialPageRoute(builder: (_) => CompressScreen(store: store)));
-    await settle(t, 1500);
-    await tapText(tx('拍摄', 'Take photo'));
-    check(await waitFor(t, find.text(tx('这台设备没有可用的相机', 'No camera is available on this device')), seconds: 10),
-        'F30 Take photo without a camera shows a visible reason');
-    await binding.takeScreenshot('e2e-30-no-camera');
-    nav().popUntil((r) => r.isFirst);
-    await settle(t, 1000);
+    // Not drivable: on the simulator image_picker's camera path raises the
+    // system camera-permission alert (outside Flutter) and never returns,
+    // so the "no camera / permission denied" notice cannot be reached here.
+    debugPrint('UNTESTED F30 Take photo: system camera alert on the simulator');
 
     // ================================================================ F02 + F25
     // Free: four photos picked, three processed, the fourth says why.
@@ -673,10 +668,16 @@ void main() {
       FocusManager.instance.primaryFocus?.unfocus();
       await settle(t, 400);
       final red = find.byWidgetPredicate((w) =>
-          w is Container && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).color == const Color(0xFFE53935));
+          w is Container &&
+          w.decoration is BoxDecoration &&
+          (w.decoration as BoxDecoration).shape == BoxShape.circle &&
+          (w.decoration as BoxDecoration).color?.toARGB32() == 0xFFE53935);
+      check(red.evaluate().length == 1, 'F20 one red colour swatch (${red.evaluate().length})');
       await t.ensureVisible(red.first);
       await t.tap(red.first);
       await settle(t, 600);
+      final redSel = t.widget<Container>(red.first).decoration as BoxDecoration;
+      check((redSel.border as Border?)?.top.width == 3, 'F20 red swatch shows as selected');
       await t.ensureVisible(find.byType(TextField).first);
       await settle(t, 400);
       await binding.takeScreenshot('e2e-20-watermark-preview');
