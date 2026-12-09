@@ -871,6 +871,10 @@ void main() {
     await settle(t, 2000);
     await t.enterText(find.byType(TextField).first, '');
     await settle(t, 400);
+    FocusManager.instance.primaryFocus?.unfocus(); // the keyboard pushes the start button over the chips
+    await settle(t, 800);
+    await Scrollable.ensureVisible(t.element(find.widgetWithText(InputChip, 'Studio')), alignment: 0.5);
+    await settle(t, 600);
     await t.tap(find.widgetWithText(InputChip, 'Studio'));
     await settle(t, 800);
     check(t.widget<TextField>(find.byType(TextField).first).controller?.text == '© Studio Nine', 'F27 tapping the preset fills its text');
