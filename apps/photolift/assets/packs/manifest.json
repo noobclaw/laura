@@ -1,1 +1,47 @@
-{"version": 1, "packs": []}
+{
+ "version": 1,
+ "packs": [
+  {
+   "id": "color-ddcolor-tiny",
+   "bytes": 61748707,
+   "files": [
+    {
+     "path": "Manifest.json",
+     "bytes": 617,
+     "sha256": "3abb7ceaf93e4f141f0679093579d5473dad4e0728a0705955db85dd7ef7953d"
+    },
+    {
+     "path": "Data/com.apple.CoreML/model.mlmodel",
+     "bytes": 321090,
+     "sha256": "729611aa0bce7ecf7d6558db26cfdce477ea494181149403e0f0d44ab911882d"
+    },
+    {
+     "path": "Data/com.apple.CoreML/weights/weight.bin",
+     "bytes": 61427000,
+     "sha256": "e6b9930f41b90c389d8212e82df5041504b072d6ec91ab97debd3991ed16a7bf"
+    }
+   ]
+  },
+  {
+   "id": "faces-gfpgan-v14",
+   "bytes": 88271815,
+   "files": [
+    {
+     "path": "Manifest.json",
+     "bytes": 617,
+     "sha256": "be13d7396d36b55763653264fe36d6b2719aae4aedb0cbbd98b9c29dff557bc4"
+    },
+    {
+     "path": "Data/com.apple.CoreML/model.mlmodel",
+     "bytes": 266078,
+     "sha256": "18830b984e5d39455bea65686d1e11b0c6e878b77ff5488d4121a2c34284b212"
+    },
+    {
+     "path": "Data/com.apple.CoreML/weights/weight.bin",
+     "bytes": 88005120,
+     "sha256": "14723a067eee0eea35fb9fb169c720ee720c1fc5d296e3123c14f2318387751a"
+    }
+   ]
+  }
+ ]
+}
