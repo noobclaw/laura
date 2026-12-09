@@ -573,6 +573,8 @@ void main() {
       store.addDeck('Extra deck $i'); // synthetic: many decks for the scroll check
     }
     await settle(t, 800);
+    clearToasts(); // the "Imported 3 cards" toast floats over the home links for 4 s
+    await settle(t, 600);
     await tapText(tx('管理牌组', 'Manage decks'), last: true);
     final lastDeck = find.text('Extra deck 10');
     await t.ensureVisible(lastDeck);
