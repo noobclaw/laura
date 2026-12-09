@@ -283,7 +283,7 @@ class _ResultScreenState extends State<ResultScreen> {
                     tr(zh: '额外处理', en: 'Also done', zht: '額外處理', ja: 'その他の処理', es: 'Además', pt: 'Também', de: 'Außerdem', fr: 'Aussi', ko: '추가 처리', it: 'Inoltre'),
                     [
                       if (r.mode != LiftMode.photo) r.mode.label,
-                      if (r.faces > 0) tr(zh: '修复 ${r.faces} 张脸', en: '${r.faces} face${r.faces == 1 ? '' : 's'} restored', zht: '修復 ${r.faces} 張臉', ja: '顔 ${r.faces} 人を補正', es: '${r.faces} rostro(s)', pt: '${r.faces} rosto(s)', de: '${r.faces} Gesicht(er)', fr: '${r.faces} visage(s)', ko: '얼굴 ${r.faces}개 보정', it: '${r.faces == 1 ? '1 volto restaurato' : '${r.faces} volti restaurati'}'),
+                      if (r.faces > 0) tr(zh: '修复 ${r.faces} 张脸', en: '${r.faces} face${r.faces == 1 ? '' : 's'} restored', zht: '修復 ${r.faces} 張臉', ja: '顔 ${r.faces} 人を補正', es: '${r.faces} rostro(s)', pt: '${r.faces} rosto(s)', de: '${r.faces} Gesicht(er)', fr: '${r.faces} visage(s)', ko: '얼굴 ${r.faces}개 보정', it: r.faces == 1 ? '1 volto restaurato' : '${r.faces} volti restaurati'),
                       if (r.colorized) tr(zh: '已上色', en: 'colorized', zht: '已上色', ja: 'カラー化', es: 'coloreada', pt: 'colorida', de: 'koloriert', fr: 'colorisée', ko: '컬러화됨', it: 'colorata'),
                     ].join(' · '),
                   ),
