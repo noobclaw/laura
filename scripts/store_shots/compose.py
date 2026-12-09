@@ -30,7 +30,7 @@ LOCALES = {
     "zh": ["zh-Hans"],
     "zht": ["zh-Hant"],
     "ja": ["ja"],
-    "es": ["es-MX"],
+    "es": ["es-MX", "es-ES"],
     "pt": ["pt-BR"],
     "de": ["de-DE"],
     "fr": ["fr-FR"],
@@ -218,6 +218,15 @@ APPS = {
 }
 
 
+# Captions for the other eight languages live in captions_l10n.py.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from captions_l10n import EXTRA  # noqa: E402
+
+for _bundle, _extra in EXTRA.items():
+    for _name, _caps in APPS[_bundle][4]:
+        for _lang, _pair in _extra.get(_name, {}).items():
+            _caps.setdefault(_lang, _pair)
+
 def font(lang, size, bold=True):
     if lang in CJK_INDEX:
         return ImageFont.truetype(CJK_B if bold else CJK_R, size, index=CJK_INDEX[lang])
@@ -225,6 +234,15 @@ def font(lang, size, bold=True):
 
 
 def wrap(d, text, f, maxw, cjk):
+    if "|" in text:
+        # An explicit break hint (captions_l10n.py): CJK lines split there,
+        # so a word is never cut in half.
+        parts = [p for p in text.split("|") if p]
+        text = "".join(parts)
+        if d.textlength(text, font=f) <= maxw:
+            return [text]
+        if all(d.textlength(p, font=f) <= maxw for p in parts):
+            return parts
     if cjk:
         # CJK: break between characters only when the line is too wide.
         lines, cur = [], ""
