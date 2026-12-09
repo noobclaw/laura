@@ -44,6 +44,10 @@ void main() {
       final anchor = DateTime(1990, 12, 25);
       expect(nextYearlyOccurrence(anchor, today), DateTime(2026, 12, 25));
     });
+    test('a future anchor is its own first occurrence', () {
+      final anchor = DateTime(2028, 3, 1); // wedding, repeats yearly after
+      expect(nextYearlyOccurrence(anchor, today), DateTime(2028, 3, 1));
+    });
     test('today counts as this year (not next)', () {
       final anchor = DateTime(1990, 7, 18);
       expect(nextYearlyOccurrence(anchor, today), DateTime(2026, 7, 18));

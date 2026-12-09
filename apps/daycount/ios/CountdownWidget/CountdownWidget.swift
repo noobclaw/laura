@@ -107,6 +107,8 @@ private func nextYearly(anchor: Date, today: Date, calendar: Calendar) -> Date {
     c.day = min(a.day ?? 1, length)
     return calendar.date(from: c)!
   }
+  // A first occurrence still ahead is the next one (no anniversary yet).
+  if anchor > today { return anchor }
   let y = calendar.component(.year, from: today)
   let thisYear = clamp(year: y)
   return thisYear < today ? clamp(year: y + 1) : thisYear
