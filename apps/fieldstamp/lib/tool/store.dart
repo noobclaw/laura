@@ -32,17 +32,17 @@ class FieldStampStore extends ChangeNotifier {
   Project get currentProject => projects.firstWhere(
         (p) => p.id == currentProjectId,
         orElse: () =>
-            projects.isNotEmpty ? projects.first : Project(id: 'default', name: tr(zh: '默认项目', en: 'Default')),
+            projects.isNotEmpty ? projects.first : Project(id: 'default', name: tr(zh: '默认项目', en: 'Default', zht: '預設', ja: 'デフォルト', ko: '기본', de: 'Standard', fr: 'Par défaut', es: 'Predeterminado', pt: 'Padrão', it: 'Predefinito')),
       );
 
   String projectName(String id) => displayName(projects
-      .firstWhere((p) => p.id == id, orElse: () => Project(id: id, name: tr(zh: '默认项目', en: 'Default project'))));
+      .firstWhere((p) => p.id == id, orElse: () => Project(id: id, name: tr(zh: '默认项目', en: 'Default project', zht: '預設專案', ja: 'デフォルトのプロジェクト', ko: '기본 프로젝트', de: 'Standardprojekt', fr: 'Projet par défaut', es: 'Proyecto predeterminado', pt: 'Projeto padrão', it: 'Progetto predefinito'))));
 
   /// The built-in project is created with the name in the language of the
   /// first launch; until the user renames it, it follows the app language.
   static const _builtInNames = {'Default project', 'Default', '默认项目'};
   String displayName(Project p) => p.id == 'default' && _builtInNames.contains(p.name)
-      ? tr(zh: '默认项目', en: 'Default project')
+      ? tr(zh: '默认项目', en: 'Default project', zht: '預設專案', ja: 'デフォルトのプロジェクト', ko: '기본 프로젝트', de: 'Standardprojekt', fr: 'Projet par défaut', es: 'Proyecto predeterminado', pt: 'Projeto padrão', it: 'Progetto predefinito')
       : p.name;
 
   String photoPath(String fileName) => '${_photosDir?.path ?? ''}/$fileName';
@@ -93,7 +93,7 @@ class FieldStampStore extends ChangeNotifier {
       debugPrint('fieldstamp load skipped: $e');
     } finally {
       if (projects.isEmpty) {
-        projects.add(Project(id: 'default', name: tr(zh: '默认项目', en: 'Default project')));
+        projects.add(Project(id: 'default', name: tr(zh: '默认项目', en: 'Default project', zht: '預設專案', ja: 'デフォルトのプロジェクト', ko: '기본 프로젝트', de: 'Standardprojekt', fr: 'Projet par défaut', es: 'Proyecto predeterminado', pt: 'Projeto padrão', it: 'Progetto predefinito')));
         currentProjectId = 'default';
       }
       if (!projects.any((p) => p.id == currentProjectId)) {

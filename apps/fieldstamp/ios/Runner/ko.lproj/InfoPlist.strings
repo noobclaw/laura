@@ -1,0 +1,7 @@
+/* Localized launcher name and permission text. The app name stays
+   English in every language (factory rule 7); the Android launcher
+   label lives in res/values/strings.xml and its per-locale copies. */
+"CFBundleDisplayName" = "SiteStamp";
+"NSCameraUsageDescription" = "SiteStamp는 위치 스탬프가 찍힌 현장 사진을 촬영하기 위해 카메라를 사용합니다. 사진은 기기에만 저장됩니다.";
+"NSLocationWhenInUseUsageDescription" = "SiteStamp는 사진에 GPS 좌표와 고도를 새깁니다. 위치는 기기에만 남고 업로드되지 않습니다.";
+"NSPhotoLibraryAddUsageDescription" = "공유 시트에서 ‘이미지 저장’을 선택할 때만 스탬프 사진을 사진 보관함에 저장합니다.";

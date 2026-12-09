@@ -1,0 +1,7 @@
+/* Localized launcher name and permission text. The app name stays
+   English in every language (factory rule 7); the Android launcher
+   label lives in res/values/strings.xml and its per-locale copies. */
+"CFBundleDisplayName" = "SiteStamp";
+"NSCameraUsageDescription" = "SiteStamp usa la fotocamera per scattare foto sul campo con timbro di posizione. Le immagini restano sul tuo dispositivo.";
+"NSLocationWhenInUseUsageDescription" = "SiteStamp imprime coordinate GPS e altitudine nelle tue foto. La tua posizione resta sul dispositivo e non viene mai caricata.";
+"NSPhotoLibraryAddUsageDescription" = "SiteStamp salva una foto timbrata in Foto solo quando scegli “Salva immagine” nel menu di condivisione.";

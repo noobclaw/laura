@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/l10n.dart';
 import '../astro.dart';
@@ -33,26 +34,27 @@ String clock(DayLight day, DateTime? t) {
 String range(DayLight day, LightMoment a, LightMoment b) =>
     a.exists && b.exists ? '${clock(day, a.time)}–${clock(day, b.time)}' : '—';
 
-const _monthsLong = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-const _monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const _zhDays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+/// "9 December" / "12月9日" / "9. Dezember".
+String dayMonth(DateTime d) => fmtDate(d, DateFormat.MMMMd, en: 'd MMMM');
 
-String dayMonth(DateTime d) => tr(zh: '${d.month}月${d.day}日', en: '${d.day} ${_monthsLong[d.month - 1]}');
-String monthYear(DateTime d) => tr(zh: '${d.year}年${d.month}月', en: '${_monthsLong[d.month - 1]} ${d.year}');
-String shortDay(DateTime d) => tr(zh: '${d.month}月${d.day}日', en: '${_monthsShort[d.month - 1]} ${d.day}');
-String weekdayDay(DateTime d) =>
-    tr(zh: '${d.month}月${d.day}日 ${_zhDays[d.weekday - 1]}', en: '${_days[d.weekday - 1]}, ${d.day} ${_monthsShort[d.month - 1]}');
+/// "December 2026".
+String monthYear(DateTime d) => fmtDate(d, DateFormat.yMMMM, en: 'MMMM y');
+
+/// "Dec 9".
+String shortDay(DateTime d) => fmtDate(d, DateFormat.MMMd, en: 'MMM d');
+
+/// "Wed, 9 Dec".
+String weekdayDay(DateTime d) => fmtDate(d, DateFormat.MMMEd, en: 'EEE, d MMM');
+
+/// "9 December 2026".
+String fullDate(DateTime d) => fmtDate(d, DateFormat.yMMMMd, en: 'd MMMM y');
 
 /// "UTC−08:00", "(estimated)" when the zone comes from longitude.
 String zoneLabel(DayLight day) {
   final z = day.zone;
   final sign = z.isNegative ? '−' : '+';
   final h = two(z.inHours.abs()), m = two(z.inMinutes.abs() % 60);
-  return 'UTC$sign$h:$m${day.zoneEstimated ? tr(zh: '（按经度估算，无夏令时）', en: ' (estimated, no DST)') : ''}';
+  return 'UTC$sign$h:$m${day.zoneEstimated ? tr(zh: '（按经度估算，无夏令时）', en: ' (estimated, no DST)', zht: '（依經度估算，不含夏令時間）', ja: '（経度から推定・夏時間なし）', ko: ' (경도로 추정, 서머타임 없음)', de: ' (geschätzt, ohne Sommerzeit)', fr: ' (estimé, sans heure d’été)', es: ' (estimada, sin horario de verano)', pt: ' (estimado, sem horário de verão)', it: ' (stimato, senza ora legale)') : ''}';
 }
 
 /// The real instant for a wall-clock time on [day]'s calendar date.
@@ -95,7 +97,7 @@ class LightDial extends StatelessWidget {
     return Semantics(
       label: tr(
         zh: '${dayMonth(day.date)} $shownTime，太阳方位 ${sunAz.round()}°，高度 ${sunAlt.round()}°',
-        en: '${dayMonth(day.date)} $shownTime, sun at ${sunAz.round()}°, ${sunAlt.round()}° high',
+        en: '${dayMonth(day.date)} $shownTime, sun at ${sunAz.round()}°, ${sunAlt.round()}° high', zht: '${dayMonth(day.date)} $shownTime，太陽方位 ${sunAz.round()}°，高度 ${sunAlt.round()}°', ja: '${dayMonth(day.date)} $shownTime、太陽の方位 ${sunAz.round()}°、高度 ${sunAlt.round()}°', ko: '${dayMonth(day.date)} $shownTime, 해 방위 ${sunAz.round()}°, 고도 ${sunAlt.round()}°', de: '${dayMonth(day.date)} $shownTime, Sonne bei ${sunAz.round()}°, ${sunAlt.round()}° hoch', fr: '${dayMonth(day.date)} $shownTime, soleil à ${sunAz.round()}°, ${sunAlt.round()}° de hauteur', es: '${dayMonth(day.date)} $shownTime, sol a ${sunAz.round()}°, ${sunAlt.round()}° de altura', pt: '${dayMonth(day.date)} $shownTime, sol a ${sunAz.round()}°, ${sunAlt.round()}° de altura', it: '${dayMonth(day.date)} $shownTime, sole a ${sunAz.round()}°, alto ${sunAlt.round()}°',
       ),
       excludeSemantics: true,
       child: SizedBox(
@@ -121,7 +123,7 @@ class LightDial extends StatelessWidget {
               Text(dayMonth(day.date), style: sys(11 * s, FontWeight.w400, color: c.muted)),
               Text(shownTime, style: display(32 * s, FontWeight.w600, color: c.ink, tabular: true)),
               Text(
-                tr(zh: '太阳 ${sunAz.round()}° · 高 ${sunAlt.round()}°', en: 'Sun ${sunAz.round()}° · ${sunAlt.round()}° high'),
+                tr(zh: '太阳 ${sunAz.round()}° · 高 ${sunAlt.round()}°', en: 'Sun ${sunAz.round()}° · ${sunAlt.round()}° high', zht: '太陽 ${sunAz.round()}° · 高 ${sunAlt.round()}°', ja: '太陽 ${sunAz.round()}° · 高度 ${sunAlt.round()}°', ko: '해 ${sunAz.round()}° · 고도 ${sunAlt.round()}°', de: 'Sonne ${sunAz.round()}° · ${sunAlt.round()}° hoch', fr: 'Soleil ${sunAz.round()}° · ${sunAlt.round()}° haut', es: 'Sol ${sunAz.round()}° · ${sunAlt.round()}° alto', pt: 'Sol ${sunAz.round()}° · ${sunAlt.round()}° alto', it: 'Sole ${sunAz.round()}° · ${sunAlt.round()}° alto'),
                 style: sys(10 * s, FontWeight.w400, color: c.muted, tabular: true),
               ),
             ]),

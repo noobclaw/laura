@@ -60,21 +60,21 @@ class SensorHub extends ChangeNotifier {
     switch (_state) {
       case LocationState.ok:
         return fixIsStale
-            ? tr(zh: 'GPS 信号丢失', en: 'GPS signal lost')
+            ? tr(zh: 'GPS 信号丢失', en: 'GPS signal lost', zht: 'GPS 訊號中斷', ja: 'GPS 信号が途切れました', ko: 'GPS 신호 끊김', de: 'GPS-Signal verloren', fr: 'Signal GPS perdu', es: 'Señal GPS perdida', pt: 'Sinal de GPS perdido', it: 'Segnale GPS perso')
             : null;
       case LocationState.pending:
         return null;
       case LocationState.serviceOff:
-        return tr(zh: '定位服务已关闭', en: 'Location services are turned off');
+        return tr(zh: '定位服务已关闭', en: 'Location services are turned off', zht: '定位服務已關閉', ja: '位置情報サービスがオフです', ko: '위치 서비스가 꺼져 있습니다', de: 'Ortungsdienste sind aus', fr: 'Le service de localisation est désactivé', es: 'La ubicación está desactivada', pt: 'A localização está desativada', it: 'I servizi di localizzazione sono disattivati');
       case LocationState.denied:
-        return tr(zh: '未授予定位权限', en: 'Location permission not granted');
+        return tr(zh: '未授予定位权限', en: 'Location permission not granted', zht: '未取得定位權限', ja: '位置情報の許可がありません', ko: '위치 권한이 없습니다', de: 'Keine Standortberechtigung', fr: 'Accès à la position non autorisé', es: 'Sin permiso de ubicación', pt: 'Sem permissão de localização', it: 'Permesso di localizzazione non concesso');
       case LocationState.deniedForever:
         return tr(
           zh: '定位权限已被永久拒绝',
-          en: 'Location permission permanently denied',
+          en: 'Location permission permanently denied', zht: '定位權限已被永久拒絕', ja: '位置情報の許可が拒否されています', ko: '위치 권한이 영구적으로 거부됨', de: 'Standortberechtigung dauerhaft verweigert', fr: 'Accès à la position refusé définitivement', es: 'Permiso de ubicación denegado de forma permanente', pt: 'Permissão de localização negada permanentemente', it: 'Permesso di localizzazione negato in modo permanente',
         );
       case LocationState.error:
-        return tr(zh: 'GPS 不可用', en: 'GPS unavailable');
+        return tr(zh: 'GPS 不可用', en: 'GPS unavailable', zht: 'GPS 無法使用', ja: 'GPS を使用できません', ko: 'GPS를 사용할 수 없음', de: 'GPS nicht verfügbar', fr: 'GPS indisponible', es: 'GPS no disponible', pt: 'GPS indisponível', it: 'GPS non disponibile');
     }
   }
 

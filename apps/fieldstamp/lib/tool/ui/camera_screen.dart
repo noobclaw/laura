@@ -87,7 +87,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
     try {
       final cams = await availableCameras();
       if (cams.isEmpty) {
-        _fail(tr(zh: '此设备上未找到相机', en: 'No camera found on this device'));
+        _fail(tr(zh: '此设备上未找到相机', en: 'No camera found on this device', zht: '這台裝置上找不到相機', ja: 'この端末にカメラが見つかりません', ko: '이 기기에서 카메라를 찾을 수 없습니다', de: 'Keine Kamera auf diesem Gerät gefunden', fr: 'Aucun appareil photo sur cet appareil', es: 'No se encontró ninguna cámara en este dispositivo', pt: 'Nenhuma câmera encontrada neste aparelho', it: 'Nessuna fotocamera trovata su questo dispositivo'));
         return;
       }
       final back = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cams.first);
@@ -117,15 +117,15 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       const denied = {'CameraAccessDenied', 'CameraAccessDeniedWithoutPrompt', 'CameraAccessRestricted', 'cameraPermission'};
       if (denied.contains(e.code)) {
         _fail(
-          tr(zh: '没有相机权限。SiteStamp 需要相机才能拍摄带水印的照片。', en: 'Camera permission not granted. SiteStamp needs the camera to take stamped photos.'),
+          tr(zh: '没有相机权限。SiteStamp 需要相机才能拍摄带水印的照片。', en: 'Camera permission not granted. SiteStamp needs the camera to take stamped photos.', zht: '沒有相機權限。SiteStamp 需要相機才能拍攝帶浮水印的照片。', ja: 'カメラへのアクセスが許可されていません。SiteStamp でスタンプ付き写真を撮るにはカメラが必要です。', ko: '카메라 권한이 없습니다. SiteStamp는 스탬프 사진을 찍으려면 카메라가 필요합니다.', de: 'Keine Kameraberechtigung. SiteStamp braucht die Kamera für gestempelte Fotos.', fr: 'Accès à l’appareil photo refusé. SiteStamp en a besoin pour prendre des photos tamponnées.', es: 'Sin permiso de cámara. SiteStamp necesita la cámara para hacer fotos con sello.', pt: 'Sem permissão da câmera. O SiteStamp precisa dela para tirar fotos carimbadas.', it: 'Permesso fotocamera non concesso. SiteStamp ne ha bisogno per scattare foto timbrate.'),
           denied: true,
         );
       } else {
-        _fail(tr(zh: '相机不可用：${e.description ?? e.code}', en: 'Camera unavailable: ${e.description ?? e.code}'));
+        _fail(tr(zh: '相机不可用：${e.description ?? e.code}', en: 'Camera unavailable: ${e.description ?? e.code}', zht: '相機無法使用：${e.description ?? e.code}', ja: 'カメラを使用できません: ${e.description ?? e.code}', ko: '카메라를 사용할 수 없음: ${e.description ?? e.code}', de: 'Kamera nicht verfügbar: ${e.description ?? e.code}', fr: 'Appareil photo indisponible : ${e.description ?? e.code}', es: 'Cámara no disponible: ${e.description ?? e.code}', pt: 'Câmera indisponível: ${e.description ?? e.code}', it: 'Fotocamera non disponibile: ${e.description ?? e.code}'));
       }
     } catch (e) {
       if (gen != _initGen) return;
-      _fail(tr(zh: '相机不可用：$e', en: 'Camera unavailable: $e'));
+      _fail(tr(zh: '相机不可用：$e', en: 'Camera unavailable: $e', zht: '相機無法使用：$e', ja: 'カメラを使用できません: $e', ko: '카메라를 사용할 수 없음: $e', de: 'Kamera nicht verfügbar: $e', fr: 'Appareil photo indisponible : $e', es: 'Cámara no disponible: $e', pt: 'Câmera indisponível: $e', it: 'Fotocamera non disponibile: $e'));
     }
   }
 
@@ -200,12 +200,12 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       if (photo != null) {
         // G8b-7: a stamped photo that reached storage is the core action.
         unawaited(ReviewPrompt.noteCoreAction());
-        dsToast(context, reading.hasFix ? tr(zh: '已保存，含 GPS 水印', en: 'Saved with GPS stamp') : tr(zh: '已保存，还没有 GPS 定位', en: 'Saved, no GPS fix yet'));
+        dsToast(context, reading.hasFix ? tr(zh: '已保存，含 GPS 水印', en: 'Saved with GPS stamp', zht: '已儲存，含 GPS 浮水印', ja: 'GPS スタンプ付きで保存しました', ko: 'GPS 스탬프와 함께 저장됨', de: 'Mit GPS-Stempel gespeichert', fr: 'Enregistrée avec le tampon GPS', es: 'Guardada con sello GPS', pt: 'Salva com carimbo GPS', it: 'Salvata con timbro GPS') : tr(zh: '已保存，还没有 GPS 定位', en: 'Saved, no GPS fix yet', zht: '已儲存，尚未定位', ja: '保存しました（GPS 未測位）', ko: '저장됨, 아직 GPS 위치 없음', de: 'Gespeichert, noch kein GPS-Fix', fr: 'Enregistrée, pas encore de position GPS', es: 'Guardada, aún sin señal GPS', pt: 'Salva, ainda sem posição GPS', it: 'Salvata, ancora senza posizione GPS'));
       } else {
-        dsToast(context, tr(zh: '照片没能保存，请检查手机空间后再拍。', en: 'The photo could not be saved. Check free space and try again.'), long: true);
+        dsToast(context, tr(zh: '照片没能保存，请检查手机空间后再拍。', en: 'The photo could not be saved. Check free space and try again.', zht: '照片沒能儲存，請檢查手機空間後再拍。', ja: '写真を保存できませんでした。空き容量を確認してもう一度お試しください。', ko: '사진을 저장할 수 없습니다. 저장 공간을 확인한 뒤 다시 시도하세요.', de: 'Das Foto konnte nicht gespeichert werden. Prüfe den freien Speicher und versuch es erneut.', fr: 'La photo n’a pas pu être enregistrée. Vérifiez l’espace libre et réessayez.', es: 'No se pudo guardar la foto. Revisa el espacio libre e inténtalo de nuevo.', pt: 'Não foi possível salvar a foto. Verifique o espaço livre e tente de novo.', it: 'Impossibile salvare la foto. Controlla lo spazio libero e riprova.'), long: true);
       }
     } catch (e) {
-      if (mounted) dsToast(context, tr(zh: '拍摄失败：$e', en: 'Capture failed: $e'), long: true);
+      if (mounted) dsToast(context, tr(zh: '拍摄失败：$e', en: 'Capture failed: $e', zht: '拍攝失敗：$e', ja: '撮影できませんでした: $e', ko: '촬영 실패: $e', de: 'Aufnahme fehlgeschlagen: $e', fr: 'Échec de la prise de vue : $e', es: 'No se pudo hacer la foto: $e', pt: 'Falha na captura: $e', it: 'Scatto non riuscito: $e'), long: true);
     } finally {
       if (mounted) setState(() => _capturing = false);
     }
@@ -276,7 +276,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
                   listenable: widget.sensors,
                   builder: (context, _) => widget.sensors.locationError != null
                     ? _LocationIssue(sensors: widget.sensors)
-                    : Text(tr(zh: '实时水印会在拍摄时烧进照片像素。', en: 'The live stamp is burned into the photo at capture.'),
+                    : Text(tr(zh: '实时水印会在拍摄时烧进照片像素。', en: 'The live stamp is burned into the photo at capture.', zht: '即時浮水印會在拍攝時燒進照片像素。', ja: 'ライブスタンプは撮影時に写真へ焼き込まれます。', ko: '실시간 스탬프는 촬영할 때 사진에 새겨집니다.', de: 'Der Live-Stempel wird beim Auslösen ins Foto eingebrannt.', fr: 'Le tampon en direct est incrusté dans la photo à la prise de vue.', es: 'El sello en vivo se graba en la foto al disparar.', pt: 'O carimbo ao vivo é gravado na foto no momento do clique.', it: 'Il timbro dal vivo viene impresso nella foto allo scatto.'),
                         style: sys(12, FontWeight.w400, color: c.muted)),
                 ),
               ),
@@ -294,14 +294,14 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
           Expanded(
             child: Semantics(
               button: true,
-              label: tr(zh: '切换项目', en: 'Switch project'),
+              label: tr(zh: '切换项目', en: 'Switch project', zht: '切換專案', ja: 'プロジェクトを切り替え', ko: '프로젝트 전환', de: 'Projekt wechseln', fr: 'Changer de projet', es: 'Cambiar de proyecto', pt: 'Trocar de projeto', it: 'Cambia progetto'),
               child: InkWell(
                 onTap: () => pickProject(context, store),
                 borderRadius: BorderRadius.circular(DsRadius.control),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(tr(zh: '当前项目', en: 'Current project'), style: sys(12, FontWeight.w400, color: c.muted)),
+                    Text(tr(zh: '当前项目', en: 'Current project', zht: '目前專案', ja: '現在のプロジェクト', ko: '현재 프로젝트', de: 'Aktuelles Projekt', fr: 'Projet en cours', es: 'Proyecto actual', pt: 'Projeto atual', it: 'Progetto attuale'), style: sys(12, FontWeight.w400, color: c.muted)),
                     Row(children: [
                       Flexible(
                         child: Text(store.projectName(store.currentProjectId),
@@ -316,7 +316,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
             ),
           ),
           IconButton(
-            tooltip: tr(zh: '设置', en: 'Settings'),
+            tooltip: tr(zh: '设置', en: 'Settings', zht: '設定', ja: '設定', ko: '설정', de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes', pt: 'Ajustes', it: 'Impostazioni'),
             onPressed: () => _push(SettingsScreen(store: store)),
             icon: Icon(Icons.more_horiz, color: c.muted),
           ),
@@ -327,10 +327,10 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
     final r = widget.sensors.snapshot();
     final acc = formatAccuracy(r.accuracy);
     final label = r.hasFix
-        ? (acc == null ? tr(zh: 'GPS 已定位', en: 'GPS fix') : tr(zh: '定位精度 $acc', en: 'GPS fix $acc'))
+        ? (acc == null ? tr(zh: 'GPS 已定位', en: 'GPS fix', zht: 'GPS 已定位', ja: 'GPS 測位済み', ko: 'GPS 위치 확인', de: 'GPS-Fix', fr: 'Position GPS', es: 'GPS fijado', pt: 'GPS fixado', it: 'GPS agganciato') : tr(zh: '定位精度 $acc', en: 'GPS fix $acc', zht: '定位精度 $acc', ja: 'GPS 精度 $acc', ko: 'GPS 정확도 $acc', de: 'GPS-Fix $acc', fr: 'Position GPS $acc', es: 'GPS fijado $acc', pt: 'GPS fixado $acc', it: 'GPS agganciato $acc'))
         : widget.sensors.locationError != null
-            ? tr(zh: '定位不可用', en: 'Location unavailable')
-            : tr(zh: '正在搜索 GPS…', en: 'Searching for GPS…');
+            ? tr(zh: '定位不可用', en: 'Location unavailable', zht: '無法定位', ja: '位置情報を利用できません', ko: '위치를 사용할 수 없음', de: 'Standort nicht verfügbar', fr: 'Position indisponible', es: 'Ubicación no disponible', pt: 'Localização indisponível', it: 'Posizione non disponibile')
+            : tr(zh: '正在搜索 GPS…', en: 'Searching for GPS…', zht: '正在搜尋 GPS…', ja: 'GPS を検索中…', ko: 'GPS 찾는 중…', de: 'GPS wird gesucht …', fr: 'Recherche du GPS…', es: 'Buscando GPS…', pt: 'Procurando GPS…', it: 'Ricerca GPS…');
     return Container(
       color: const Color(0x8C16201A),
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
@@ -342,7 +342,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
           onPressed: () => newProject(context, store),
           style: TextButton.styleFrom(foregroundColor: Colors.white, minimumSize: const Size(44, 40)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(tr(zh: '新项目', en: 'New project'), style: sys(14, FontWeight.w500, color: Colors.white)),
+            Text(tr(zh: '新项目', en: 'New project', zht: '新專案', ja: '新規プロジェクト', ko: '새 프로젝트', de: 'Neues Projekt', fr: 'Nouveau projet', es: 'Nuevo proyecto', pt: 'Novo projeto', it: 'Nuovo progetto'), style: sys(14, FontWeight.w500, color: Colors.white)),
             const SizedBox(width: 4),
             const Icon(Icons.add, size: 18),
           ]),
@@ -366,9 +366,9 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
               if (_cameraDenied)
                 SizedBox(
                   width: 180,
-                  child: DsButton(label: tr(zh: '去系统设置', en: 'Open Settings'), height: 48, onPressed: SensorHub.openAppSettings),
+                  child: DsButton(label: tr(zh: '去系统设置', en: 'Open Settings', zht: '前往設定', ja: '設定を開く', ko: '설정 열기', de: 'Einstellungen öffnen', fr: 'Ouvrir les Réglages', es: 'Abrir Ajustes', pt: 'Abrir Ajustes', it: 'Apri Impostazioni'), height: 48, onPressed: SensorHub.openAppSettings),
                 ),
-              SizedBox(width: 140, child: DsButton(secondary: true, label: tr(zh: '重试', en: 'Retry'), height: 48, onPressed: _initCamera)),
+              SizedBox(width: 140, child: DsButton(secondary: true, label: tr(zh: '重试', en: 'Retry', zht: '重試', ja: '再試行', ko: '다시 시도', de: 'Erneut versuchen', fr: 'Réessayer', es: 'Reintentar', pt: 'Tentar de novo', it: 'Riprova'), height: 48, onPressed: _initCamera)),
             ]),
           ]),
         ),
@@ -400,7 +400,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
               alignment: Alignment.centerLeft,
               child: Semantics(
                 button: true,
-                label: tr(zh: '查看刚拍的照片', en: 'Open the latest photo'),
+                label: tr(zh: '查看刚拍的照片', en: 'Open the latest photo', zht: '查看剛拍的照片', ja: '最新の写真を開く', ko: '최근 사진 열기', de: 'Neuestes Foto öffnen', fr: 'Ouvrir la dernière photo', es: 'Abrir la última foto', pt: 'Abrir a última foto', it: 'Apri l’ultima foto'),
                 child: GestureDetector(
                   onTap: last == null ? null : () => _push(StampedPhotoScreen(store: store, photo: last)),
                   child: Container(
@@ -430,7 +430,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
               child: Semantics(
                 button: true,
                 toggled: _torch,
-                label: tr(zh: '闪光灯', en: 'Flash'),
+                label: tr(zh: '闪光灯', en: 'Flash', zht: '閃光燈', ja: 'フラッシュ', ko: '플래시', de: 'Blitz', fr: 'Flash', es: 'Flash', pt: 'Flash', it: 'Flash'),
                 child: InkWell(
                   onTap: _toggleFlash,
                   child: Container(
@@ -451,11 +451,11 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
         const SizedBox(height: 10),
         Row(children: [
           DsLink(
-            label: tr(zh: '相册 · $count 张', en: 'Gallery · $count ${count == 1 ? 'photo' : 'photos'}'),
+            label: tr(zh: '相册 · $count 张', en: 'Gallery · $count ${count == 1 ? 'photo' : 'photos'}', zht: '相簿 · $count 張', ja: 'ギャラリー · $count 枚', ko: '갤러리 · $count장', de: 'Galerie · $count ${count == 1 ? 'Foto' : 'Fotos'}', fr: 'Galerie · $count ${count == 1 ? 'photo' : 'photos'}', es: 'Galería · $count ${count == 1 ? 'foto' : 'fotos'}', pt: 'Galeria · $count ${count == 1 ? 'foto' : 'fotos'}', it: 'Galleria · $count foto'),
             onPressed: () => _push(GalleryScreen(store: store)),
           ),
           const Spacer(),
-          Text(_torch ? tr(zh: '闪光灯开', en: 'Flash on') : tr(zh: '闪光灯关', en: 'Flash off'), style: sys(13, FontWeight.w400, color: c.muted)),
+          Text(_torch ? tr(zh: '闪光灯开', en: 'Flash on', zht: '閃光燈開', ja: 'フラッシュ オン', ko: '플래시 켬', de: 'Blitz an', fr: 'Flash activé', es: 'Flash activado', pt: 'Flash ligado', it: 'Flash attivo') : tr(zh: '闪光灯关', en: 'Flash off', zht: '閃光燈關', ja: 'フラッシュ オフ', ko: '플래시 끔', de: 'Blitz aus', fr: 'Flash désactivé', es: 'Flash desactivado', pt: 'Flash desligado', it: 'Flash spento'), style: sys(13, FontWeight.w400, color: c.muted)),
           const SizedBox(width: 6),
         ]),
       ]),
@@ -483,7 +483,7 @@ class _ShutterState extends State<_Shutter> {
     return Semantics(
       button: true,
       enabled: widget.ready,
-      label: tr(zh: '拍照', en: 'Take photo'),
+      label: tr(zh: '拍照', en: 'Take photo', zht: '拍照', ja: '撮影', ko: '촬영', de: 'Foto aufnehmen', fr: 'Prendre une photo', es: 'Hacer foto', pt: 'Tirar foto', it: 'Scatta foto'),
       child: GestureDetector(
         onTapDown: widget.ready ? (_) => setState(() => _down = true) : null,
         onTapUp: (_) => setState(() => _down = false),
@@ -577,26 +577,26 @@ class _LocationIssue extends StatelessWidget {
     VoidCallback? onAction;
     switch (sensors.locationState) {
       case LocationState.serviceOff:
-        hint = tr(zh: '打开系统定位开关后会自动恢复。', en: 'Turn on location and it will resume.');
-        action = tr(zh: '定位设置', en: 'Location settings');
+        hint = tr(zh: '打开系统定位开关后会自动恢复。', en: 'Turn on location and it will resume.', zht: '打開系統定位開關後會自動恢復。', ja: '位置情報をオンにすると再開します。', ko: '위치를 켜면 다시 시작됩니다.', de: 'Schalte die Ortung ein, dann geht es weiter.', fr: 'Activez la localisation pour reprendre.', es: 'Activa la ubicación y se reanudará.', pt: 'Ative a localização para continuar.', it: 'Attiva la localizzazione per riprendere.');
+        action = tr(zh: '定位设置', en: 'Location settings', zht: '定位設定', ja: '位置情報の設定', ko: '위치 설정', de: 'Ortungseinstellungen', fr: 'Réglages de localisation', es: 'Ajustes de ubicación', pt: 'Ajustes de localização', it: 'Impostazioni posizione');
         onAction = SensorHub.openLocationSettings;
       case LocationState.deniedForever:
-        hint = tr(zh: '请在系统设置里允许 SiteStamp 使用定位。', en: 'Allow SiteStamp to use location in Settings.');
-        action = tr(zh: '去设置', en: 'Open Settings');
+        hint = tr(zh: '请在系统设置里允许 SiteStamp 使用定位。', en: 'Allow SiteStamp to use location in Settings.', zht: '請在系統設定裡允許 SiteStamp 使用定位。', ja: '設定で SiteStamp に位置情報の使用を許可してください。', ko: '설정에서 SiteStamp의 위치 사용을 허용하세요.', de: 'Erlaube SiteStamp in den Einstellungen den Standortzugriff.', fr: 'Autorisez SiteStamp à utiliser la position dans les Réglages.', es: 'Permite que SiteStamp use la ubicación en Ajustes.', pt: 'Permita que o SiteStamp use a localização em Ajustes.', it: 'Consenti a SiteStamp di usare la posizione nelle Impostazioni.');
+        action = tr(zh: '去设置', en: 'Open Settings', zht: '前往設定', ja: '設定を開く', ko: '설정 열기', de: 'Einstellungen öffnen', fr: 'Ouvrir les Réglages', es: 'Abrir Ajustes', pt: 'Abrir Ajustes', it: 'Apri Impostazioni');
         onAction = SensorHub.openAppSettings;
       case LocationState.denied:
-        hint = tr(zh: '没有定位，照片只会烧入时间。', en: 'Without it, photos carry only a timestamp.');
-        action = tr(zh: '重新申请', en: 'Ask again');
+        hint = tr(zh: '没有定位，照片只会烧入时间。', en: 'Without it, photos carry only a timestamp.', zht: '沒有定位，照片只會燒入時間。', ja: '位置情報がないと、写真には時刻だけが入ります。', ko: '위치가 없으면 사진에는 시간만 기록됩니다.', de: 'Ohne Ortung tragen Fotos nur einen Zeitstempel.', fr: 'Sans elle, les photos ne portent que l’heure.', es: 'Sin ella, las fotos solo llevan la hora.', pt: 'Sem ela, as fotos levam só a hora.', it: 'Senza, le foto riportano solo l’ora.');
+        action = tr(zh: '重新申请', en: 'Ask again', zht: '重新申請', ja: 'もう一度許可を求める', ko: '다시 요청', de: 'Erneut fragen', fr: 'Redemander', es: 'Volver a pedir', pt: 'Pedir de novo', it: 'Chiedi di nuovo');
         onAction = sensors.retryLocation;
       case LocationState.error:
         hint = sensors.locationDetail;
-        action = tr(zh: '重试', en: 'Retry');
+        action = tr(zh: '重试', en: 'Retry', zht: '重試', ja: '再試行', ko: '다시 시도', de: 'Erneut versuchen', fr: 'Réessayer', es: 'Reintentar', pt: 'Tentar de novo', it: 'Riprova');
         onAction = sensors.retryLocation;
       case LocationState.ok:
         final s = sensors.secondsSinceFix;
         hint = s == null
             ? null
-            : tr(zh: '上次定位在 ${s ~/ 60} 分钟前；现在拍的照片不会带坐标。', en: 'Last fix ${s ~/ 60} min ago; photos taken now carry no coordinates.');
+            : tr(zh: '上次定位在 ${s ~/ 60} 分钟前；现在拍的照片不会带坐标。', en: 'Last fix ${s ~/ 60} min ago; photos taken now carry no coordinates.', zht: '上次定位在 ${s ~/ 60} 分鐘前；現在拍的照片不會帶座標。', ja: '最後の測位は ${s ~/ 60} 分前です。今撮る写真には座標が入りません。', ko: '마지막 위치는 ${s ~/ 60}분 전입니다. 지금 찍는 사진에는 좌표가 없습니다.', de: 'Letzter Fix vor ${s ~/ 60} min; Fotos tragen jetzt keine Koordinaten.', fr: 'Dernière position il y a ${s ~/ 60} min ; les photos prises maintenant n’auront pas de coordonnées.', es: 'Última posición hace ${s ~/ 60} min; las fotos de ahora no llevan coordenadas.', pt: 'Última posição há ${s ~/ 60} min; fotos tiradas agora ficam sem coordenadas.', it: 'Ultima posizione ${s ~/ 60} min fa; le foto scattate ora non hanno coordinate.');
       case LocationState.pending:
         break;
     }
@@ -624,4 +624,4 @@ class _LocationIssue extends StatelessWidget {
 
 /// Format a reading's coordinates for on-screen text (not the stamp).
 String readingCoords(FieldStampStore store, double? lat, double? lon) =>
-    formatLatLon(lat, lon, store.coordFormat, noFix: tr(zh: '没有 GPS 定位', en: 'No GPS fix'));
+    formatLatLon(lat, lon, store.coordFormat, noFix: tr(zh: '没有 GPS 定位', en: 'No GPS fix', zht: '沒有 GPS 定位', ja: 'GPS 未測位', ko: 'GPS 위치 없음', de: 'Kein GPS-Fix', fr: 'Pas de position GPS', es: 'Sin señal GPS', pt: 'Sem posição GPS', it: 'Nessuna posizione GPS'));

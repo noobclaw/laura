@@ -1,14 +1,17 @@
+import '../core/l10n.dart';
 import 'models.dart';
 
 /// Pure formatting helpers for coordinates, altitude, bearing and time.
 /// Kept free of Flutter/plugin imports so they can be unit tested directly.
+/// Numbers follow the app language's decimal mark ([dec]); the CSV and EXIF
+/// writers do not use these and stay machine-readable.
 
 String formatLatLon(double? lat, double? lon, CoordFormat fmt,
     {String noFix = 'No GPS fix'}) {
   if (lat == null || lon == null) return noFix;
   switch (fmt) {
     case CoordFormat.decimal:
-      return '${lat.toStringAsFixed(6)}, ${lon.toStringAsFixed(6)}';
+      return '${dec(lat, 6)}${usesDecimalComma ? '; ' : ', '}${dec(lon, 6)}';
     case CoordFormat.dms:
       return '${_dms(lat, true)}  ${_dms(lon, false)}';
   }
@@ -24,7 +27,7 @@ String _dms(double value, bool isLat) {
   final deg = tenths ~/ 36000;
   final min = (tenths % 36000) ~/ 600;
   final sec = (tenths % 600) / 10;
-  return "$deg°${min.toString().padLeft(2, '0')}'${sec.toStringAsFixed(1).padLeft(4, '0')}\"$hemi";
+  return "$deg°${min.toString().padLeft(2, '0')}'${dec(sec, 1).padLeft(4, '0')}\"$hemi";
 }
 
 String formatAltitude(double? altMeters, AltUnit unit) {
@@ -85,14 +88,14 @@ String csvField(String s) {
 /// One coordinate for the stamp band's "Latitude …" / "Longitude …" lines.
 String formatCoord(double? v, {required bool isLat, required CoordFormat fmt}) {
   if (v == null) return '—';
-  return fmt == CoordFormat.dms ? _dms(v, isLat) : v.toStringAsFixed(6);
+  return fmt == CoordFormat.dms ? _dms(v, isLat) : dec(v, 6);
 }
 
 /// Altitude with one decimal in metres ("12.8 m"), whole feet ("42 ft").
 String formatAltitudeFine(double? altMeters, AltUnit unit) {
   if (altMeters == null) return '—';
   if (unit == AltUnit.feet) return '${(altMeters * 3.28084).toStringAsFixed(0)} ft';
-  return '${altMeters.toStringAsFixed(1)} m';
+  return '${dec(altMeters, 1)} m';
 }
 
 /// "±4 m", or null without an accuracy.

@@ -60,25 +60,25 @@ class PaywallScreen extends StatelessWidget {
             const SizedBox(height: 26),
             Text('GoldenScout Pro', style: display(32, FontWeight.w600, color: c.ink)),
             const SizedBox(height: 8),
-            Text(reason ?? tr(zh: '到现场之前，先知道光线。', en: 'Know the light before you arrive.'), style: sys(16, FontWeight.w400, height: 23, color: c.muted)),
+            Text(reason ?? tr(zh: '到现场之前，先知道光线。', en: 'Know the light before you arrive.', zht: '到現場之前，先知道光線。', ja: '現地に着く前に、光を知る。', ko: '도착하기 전에 빛을 알아두세요.', de: 'Kenne das Licht, bevor du ankommst.', fr: 'Connaissez la lumière avant d’arriver.', es: 'Conoce la luz antes de llegar.', pt: 'Conheça a luz antes de chegar.', it: 'Conosci la luce prima di arrivare.'), style: sys(16, FontWeight.w400, height: 23, color: c.muted)),
             const SizedBox(height: 26),
-            benefit(tr(zh: '规划任意日期', en: 'Plan any date'), tr(zh: '明天的光线，或几个月后的拍摄。', en: 'See tomorrow’s light or a shoot months away.')),
-            benefit(tr(zh: '保存每一个机位', en: 'Save every shooting spot'), tr(zh: '不止免费版的一个机位。', en: 'Keep more than the free single saved spot.')),
-            benefit(tr(zh: '了解月亮', en: 'Know the Moon'), tr(zh: '完整月相、月升月落和方向。', en: 'Unlock full phase, rise and set details.')),
+            benefit(tr(zh: '规划任意日期', en: 'Plan any date', zht: '規劃任何日期', ja: '好きな日を計画', ko: '어느 날짜든 계획', de: 'Jedes Datum planen', fr: 'Planifier n’importe quelle date', es: 'Planifica cualquier fecha', pt: 'Planeje qualquer data', it: 'Pianifica qualsiasi data'), tr(zh: '明天的光线，或几个月后的拍摄。', en: 'See tomorrow’s light or a shoot months away.', zht: '明天的光線，或幾個月後的拍攝。', ja: '明日の光も、数か月先の撮影も。', ko: '내일의 빛도, 몇 달 뒤 촬영도.', de: 'Das Licht von morgen oder ein Shooting in Monaten.', fr: 'La lumière de demain ou une séance dans plusieurs mois.', es: 'La luz de mañana o una sesión dentro de meses.', pt: 'A luz de amanhã ou uma sessão daqui a meses.', it: 'La luce di domani o uno scatto tra mesi.')),
+            benefit(tr(zh: '保存每一个机位', en: 'Save every shooting spot', zht: '儲存每一個機位', ja: 'すべてのスポットを保存', ko: '모든 촬영지 저장', de: 'Jeden Spot speichern', fr: 'Enregistrer tous vos spots', es: 'Guarda todos tus lugares', pt: 'Salve todos os locais', it: 'Salva ogni punto'), tr(zh: '不止免费版的一个机位。', en: 'Keep more than the free single saved spot.', zht: '不只免費版的一個機位。', ja: '無料版の 1 か所を超えて保存できます。', ko: '무료 버전의 1곳 이상 저장할 수 있습니다.', de: 'Mehr als der eine kostenlose Spot.', fr: 'Plus que l’unique spot gratuit.', es: 'Más que el único lugar gratuito.', pt: 'Mais do que o único local grátis.', it: 'Più dell’unico punto gratuito.')),
+            benefit(tr(zh: '了解月亮', en: 'Know the Moon', zht: '了解月亮', ja: '月を知る', ko: '달 알아보기', de: 'Den Mond kennen', fr: 'Connaître la lune', es: 'Conoce la luna', pt: 'Conheça a lua', it: 'Conosci la luna'), tr(zh: '完整月相、月升月落和方向。', en: 'Unlock full phase, rise and set details.', zht: '完整月相、月升月落和方向。', ja: '月齢、月の出・月の入り、方角まで。', ko: '위상, 월출·월몰, 방향까지 모두.', de: 'Phase, Auf- und Untergang samt Richtung.', fr: 'Phase, lever, coucher et direction.', es: 'Fase, salida, puesta y dirección.', pt: 'Fase, nascer, ocaso e direção.', it: 'Fase, sorgere, tramonto e direzione.')),
             const SizedBox(height: 8),
             Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tr(zh: '一次买断', en: 'One-time purchase'), style: sys(16, FontWeight.w400, color: c.ink)),
+                  Text(tr(zh: '一次买断', en: 'One-time purchase', zht: '一次買斷', ja: '買い切り', ko: '한 번 구매', de: 'Einmalkauf', fr: 'Achat unique', es: 'Compra única', pt: 'Compra única', it: 'Acquisto unico'), style: sys(16, FontWeight.w400, color: c.ink)),
                   const SizedBox(height: 2),
-                  Text(tr(zh: '不是订阅', en: 'No subscription'), style: sys(13, FontWeight.w400, color: c.muted)),
+                  Text(tr(zh: '不是订阅', en: 'No subscription', zht: '不是訂閱', ja: 'サブスクではありません', ko: '구독 아님', de: 'Kein Abo', fr: 'Sans abonnement', es: 'Sin suscripción', pt: 'Sem assinatura', it: 'Nessun abbonamento'), style: sys(13, FontWeight.w400, color: c.muted)),
                 ]),
               ),
               ProPriceText(fallback: r'$3.99', style: display(38, FontWeight.w600, color: c.ink, tabular: true)),
             ]),
             const SizedBox(height: 24),
             DsButton(
-              label: tr(zh: '解锁 Pro', en: 'Unlock Pro'),
+              label: tr(zh: '解锁 Pro', en: 'Unlock Pro', zht: '解鎖 Pro', ja: 'Pro を解除', ko: 'Pro 잠금 해제', de: 'Pro freischalten', fr: 'Débloquer Pro', es: 'Desbloquear Pro', pt: 'Desbloquear Pro', it: 'Sblocca Pro'),
               onPressed: () {
                 PurchaseService.instance.buyPro();
               },
@@ -86,7 +86,7 @@ class PaywallScreen extends StatelessWidget {
             const SizedBox(height: 10),
             Center(
               child: DsLink(
-                label: tr(zh: '恢复购买', en: 'Restore purchases'),
+                label: tr(zh: '恢复购买', en: 'Restore purchases', zht: '回復購買', ja: '購入を復元', ko: '구매 복원', de: 'Käufe wiederherstellen', fr: 'Restaurer les achats', es: 'Restaurar compras', pt: 'Restaurar compras', it: 'Ripristina acquisti'),
                 color: c.muted,
                 onPressed: () {
                   PurchaseService.instance.restore();
@@ -96,14 +96,14 @@ class PaywallScreen extends StatelessWidget {
             const SizedBox(height: 6),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               DsLink(
-                  label: tr(zh: '隐私政策', en: 'Privacy policy'),
+                  label: tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'),
                   color: c.muted,
-                  onPressed: () => openTextPage(context, tr(zh: '隐私政策', en: 'Privacy policy'), Branding.privacyPolicy)),
+                  onPressed: () => openTextPage(context, tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), Branding.privacyPolicy)),
               const SizedBox(width: 16),
               DsLink(
-                  label: tr(zh: '使用条款', en: 'Terms of use'),
+                  label: tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용 약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Condiciones de uso', pt: 'Termos de uso', it: 'Termini d’uso'),
                   color: c.muted,
-                  onPressed: () => openTextPage(context, tr(zh: '使用条款', en: 'Terms of use'), termsText())),
+                  onPressed: () => openTextPage(context, tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용 약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Condiciones de uso', pt: 'Termos de uso', it: 'Termini d’uso'), termsText())),
             ]),
           ],
         ),
@@ -118,7 +118,23 @@ String termsText() => tr(
           'Pro 为一次性购买，不是订阅；在同一 Apple 账号下可随时「恢复购买」。',
       en: 'Use of this app is governed by Apple’s Standard End User License Agreement (EULA):\n'
           'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\n'
-          'Pro is a one-time purchase, not a subscription. Use Restore purchases on the same Apple account at any time.',
+          'Pro is a one-time purchase, not a subscription. Use Restore purchases on the same Apple account at any time.', zht: '本 App 的使用受 Apple 標準終端使用者授權合約（EULA）約束：\n'
+          'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\n'
+          'Pro 為一次性購買，不是訂閱；在同一個 Apple 帳號下可隨時「回復購買」。', ja: '本 App の利用には Apple の標準使用許諾契約（EULA）が適用されます:\n'
+          'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\n'
+          'Pro は買い切りで、サブスクではありません。同じ Apple アカウントならいつでも「購入を復元」できます。', ko: '이 앱의 사용에는 Apple 표준 최종 사용자 사용권 계약(EULA)이 적용됩니다:\n'
+          'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\n'
+          'Pro는 구독이 아닌 한 번 구매입니다. 같은 Apple 계정에서 언제든 ‘구매 복원’을 사용할 수 있습니다.', de: 'Für die Nutzung dieser App gilt Apples Standard-Endbenutzer-Lizenzvertrag (EULA):\n'
+          'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\n'
+          'Pro ist ein Einmalkauf, kein Abo. „Käufe wiederherstellen“ funktioniert jederzeit mit derselben Apple-ID.', fr: 'L’utilisation de cette app est régie par le contrat de licence standard d’Apple (EULA) :\n'
+          'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\n'
+          'Pro est un achat unique, pas un abonnement. « Restaurer les achats » fonctionne à tout moment avec le même compte Apple.', es: 'El uso de esta app se rige por el contrato de licencia estándar de Apple (EULA):\n'
+          'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\n'
+          'Pro es una compra única, no una suscripción. Usa «Restaurar compras» con la misma cuenta de Apple cuando quieras.', pt: 'O uso deste app segue o Contrato de Licença padrão da Apple (EULA):\n'
+          'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\n'
+          'O Pro é uma compra única, não uma assinatura. Use “Restaurar compras” na mesma conta Apple quando quiser.', it: 'L’uso di questa app è regolato dal contratto di licenza standard di Apple (EULA):\n'
+          'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\n'
+          'Pro è un acquisto unico, non un abbonamento. Usa “Ripristina acquisti” con lo stesso account Apple quando vuoi.',
     );
 
 void openTextPage(BuildContext context, String title, String body) {

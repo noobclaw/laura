@@ -2,12 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../geo_format.dart';
 import '../models.dart';
 
-/// Everything printed on the stamp band. Labels and units are fixed English
-/// on purpose: the band is evidence and must read the same for every
-/// recipient, whatever language the app is in.
+/// Everything printed on the stamp band. Labels and number formats follow the
+/// app language (2026-12-09: ten languages); units stay m/ft and the
+/// timestamp stays ISO-like with its UTC offset.
 class StampData {
   const StampData({
     required this.project,
@@ -37,7 +38,9 @@ class StampData {
           {required String project, required CoordFormat fmt, required AltUnit unit, required bool pro}) =>
       StampData(
         project: project,
-        accuracy: r.hasFix ? (formatAccuracy(r.accuracy) ?? 'GPS fix') : 'No GPS fix',
+        accuracy: r.hasFix
+            ? (formatAccuracy(r.accuracy) ?? tr(zh: 'GPS 已定位', en: 'GPS fix', zht: 'GPS 已定位', ja: 'GPS 測位済み', ko: 'GPS 위치 확인', de: 'GPS-Fix', fr: 'Position GPS', es: 'GPS fijado', pt: 'GPS fixado', it: 'GPS agganciato'))
+            : tr(zh: '没有 GPS 定位', en: 'No GPS fix', zht: '沒有 GPS 定位', ja: 'GPS 未測位', ko: 'GPS 위치 없음', de: 'Kein GPS-Fix', fr: 'Pas de position GPS', es: 'Sin señal GPS', pt: 'Sem posição GPS', it: 'Nessuna posizione GPS'),
         latitude: formatCoord(r.latitude, isLat: true, fmt: fmt),
         longitude: formatCoord(r.longitude, isLat: false, fmt: fmt),
         altitude: formatAltitudeFine(r.altitude, unit),
@@ -145,14 +148,14 @@ void paintStampBand(Canvas canvas, Offset origin, double width, StampData d) {
   y = rulerTop + rulerH + 2.4 * u;
 
   // Line 3: the coordinates, large.
-  final lat = text('Latitude ${d.latitude}', 4.4 * u, _white, w: FontWeight.w500, maxW: rulerW * .49);
-  final lon = text('Longitude ${d.longitude}', 4.4 * u, _white, w: FontWeight.w500, maxW: rulerW * .49);
+  final lat = text('${tr(zh: '纬度', en: 'Latitude', zht: '緯度', ja: '緯度', ko: '위도', de: 'Breite', fr: 'Latitude', es: 'Latitud', pt: 'Latitude', it: 'Latitudine')} ${d.latitude}', 4.4 * u, _white, w: FontWeight.w500, maxW: rulerW * .49);
+  final lon = text('${tr(zh: '经度', en: 'Longitude', zht: '經度', ja: '経度', ko: '경도', de: 'Länge', fr: 'Longitude', es: 'Longitud', pt: 'Longitude', it: 'Longitudine')} ${d.longitude}', 4.4 * u, _white, w: FontWeight.w500, maxW: rulerW * .49);
   lat.paint(canvas, Offset(pad, y));
   lon.paint(canvas, Offset(width - pad - lon.width, y));
   y += lat.height + 1.0 * u;
 
   // Line 4: altitude · bearing.
-  final alt = text('Altitude ${d.altitude} · Bearing ${d.bearing}', 3.0 * u, _soft, w: FontWeight.w600);
+  final alt = text('${tr(zh: '海拔', en: 'Altitude', zht: '高度', ja: '高度', ko: '고도', de: 'Höhe', fr: 'Altitude', es: 'Altitud', pt: 'Altitude', it: 'Altitudine')} ${d.altitude} · ${tr(zh: '方位', en: 'Bearing', zht: '方位', ja: '方位', ko: '방위', de: 'Richtung', fr: 'Cap', es: 'Rumbo', pt: 'Direção', it: 'Direzione')} ${d.bearing}', 3.0 * u, _soft, w: FontWeight.w600);
   alt.paint(canvas, Offset(pad, y));
   y += alt.height + 1.0 * u;
 
