@@ -40,7 +40,10 @@
 
 Title(25/30): AutoSnore: Snore Recorder
 Subtitle(30/30): Snoring Tracker, Fully Offline
-Keywords: recorder,detector,monitor,log,night,audio,sounds,talking,offline,private,partner,noise,bedroom
+Keywords(100/100): sleep,detector,monitor,log,night,sounds,noise,private,partner,bedroom,loud,report,score,diary,trends
+
+> 2026-12-09: 关键词去掉与名称/副标题重复的 recorder、offline,去掉 talking 与 audio(App 不识别梦话、不保存音频)。
+> 10 种语言的副标题/关键词/描述/推广文本见 `store/listing.md` 与 `store-aso/spec.json`(名称各语言保持英文)。
 
 ## 三件套(zh-Hans)
 

@@ -109,7 +109,6 @@ void main() {
     for (var i = 0; i < 50 && !store.loaded; i++) {
       await settle(t, 200);
     }
-    final zh = lang == 'zh';
     store.markBriefingSeen();
     // Seven nights, oldest first; the newest is the 42-event demo night.
     const counts = [50, 60, 44, 55, 41, 42];
@@ -137,7 +136,7 @@ void main() {
     nav.pop();
     await settle(t);
 
-    await t.tap(find.text(zh ? '打开报告' : 'Open report'));
+    await t.tap(find.text(tr(zh: '打开报告', en: 'Open report', zht: '打開報告', ja: 'レポートを開く', ko: '리포트 열기', de: 'Bericht öffnen', fr: 'Ouvrir le rapport', es: 'Abrir informe', pt: 'Abrir relatório', it: 'Apri report')));
     await settle(t, 2000);
     await binding.takeScreenshot('03-report');
     nav.pop();

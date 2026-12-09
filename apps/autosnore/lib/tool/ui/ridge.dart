@@ -28,6 +28,14 @@ class NightRidge extends StatelessWidget {
       label: tr(
         zh: '整夜鼾声分布,${session.snoreCount} 次事件',
         en: 'Snoring through the night, ${eventsWord(session.snoreCount)}',
+        zht: '整夜鼾聲分布，${eventsWord(session.snoreCount)}',
+        ja: 'ひと晩のいびきの分布、${eventsWord(session.snoreCount)}',
+        ko: '밤사이 코골이 분포, ${eventsWord(session.snoreCount)}',
+        de: 'Schnarchen über die Nacht, ${eventsWord(session.snoreCount)}',
+        fr: 'Ronflements au fil de la nuit, ${eventsWord(session.snoreCount)}',
+        es: 'Ronquidos a lo largo de la noche, ${eventsWord(session.snoreCount)}',
+        pt: 'Roncos ao longo da noite, ${eventsWord(session.snoreCount)}',
+        it: 'Russamento durante la notte, ${eventsWord(session.snoreCount)}',
       ),
       child: ExcludeSemantics(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -109,7 +117,7 @@ class _RidgePainter extends CustomPainter {
     canvas.drawCircle(Offset(x, y), 3.6, Paint()..color = ink);
     final tp = TextPainter(
       text: TextSpan(
-        text: tr(zh: '最响 ${clock(loud.startMs)}', en: 'Loudest ${clock(loud.startMs)}'),
+        text: tr(zh: '最响 ${clock(loud.startMs)}', en: 'Loudest ${clock(loud.startMs)}', zht: '最響 ${clock(loud.startMs)}', ja: '最大 ${clock(loud.startMs)}', ko: '최대 ${clock(loud.startMs)}', de: 'Am lautesten ${clock(loud.startMs)}', fr: 'Pic ${clock(loud.startMs)}', es: 'Pico ${clock(loud.startMs)}', pt: 'Pico ${clock(loud.startMs)}', it: 'Picco ${clock(loud.startMs)}'),
         style: sys(labelSize - 1, FontWeight.w400, color: label),
       ),
       textDirection: TextDirection.ltr,

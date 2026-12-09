@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
+
 /// autosnore design tokens (design/ui/tokens.md, Codex redesign 2026-12-08).
 /// Soft Tactile morning report
 @immutable
@@ -73,9 +75,17 @@ TextStyle display(double size, FontWeight weight, {double? height, Color? color,
       fontVariations: [FontVariation('wght', weight.value.toDouble())],
       fontFeatures: tabular ? kTabular : null,
       color: color,
-      // Chinese falls back to the system face (PingFang / Noto).
-      fontFamilyFallback: const ['PingFang SC', 'Noto Sans CJK SC'],
+      // CJK falls back to the system face of the app's language, so kanji,
+      // hanzi and hangul get their own regional glyphs.
+      fontFamilyFallback: _cjkFallback(),
     );
+
+List<String> _cjkFallback() => switch (AppLanguage.effectiveCode) {
+      'zht' => const ['PingFang TC', 'Noto Sans CJK TC'],
+      'ja' => const ['Hiragino Sans', 'Noto Sans CJK JP'],
+      'ko' => const ['Apple SD Gothic Neo', 'Noto Sans CJK KR'],
+      _ => const ['PingFang SC', 'Noto Sans CJK SC'],
+    };
 
 TextStyle sys(double size, FontWeight weight, {double? height, Color? color, bool tabular = false}) =>
     TextStyle(

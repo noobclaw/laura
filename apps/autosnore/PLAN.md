@@ -137,3 +137,22 @@ BACKLOG 2026-07-27 决策门叙述建议本轮取 **#9 Orbit**,但 Orbit 的**�
 - **位置**:`lib/tool/recording_screen.dart:127` `_finish()` 内 `widget.store.addSession(s)` 之后 `unawaited(ReviewPrompt.noteCoreAction())`,随后 `_goReport()` 进晨间报告。
 - **实现**:`lib/core/review_prompt.dart` 原样自壳拷贝(第 3 次核心操作触发、90 天冷却、状态在 `review.json`);依赖 `in_app_review: ^2.0.9`;iOS 无需权限/Info.plist,仓库仍走 SPM 无 Podfile。
 - **测试**:`test/review_prompt_test.dart` 用 `requestOverride` 注入计数器,验证第 3 次触发一次、第 4 次不触发。
+
+## 多语言(铁律 7,2026-12-09)
+
+App 内全部文字、权限说明、显示名、商店文案覆盖 10 种语言:en(源)、zh-Hans、zh-Hant、ja、ko、de、fr、es、pt-BR、it。实现是 `lib/core/l10n.dart` 的内联 `tr(zh:, en:, zht:, ja:, ko:, de:, fr:, es:, pt:, it:)`;设置页第一行可切换,立即生效。App 名各语言都保持英文 AutoSnore。日期、小数点(de/fr/es/pt/it 用逗号)、百分号(de/fr/es 前加不换行空格)由 `lib/tool/ui/format.dart` 按当前语言输出;CSV 导出保持机器格式(点号小数)。
+
+术语表(全 App 统一):
+
+| en | zh-Hant | ja | ko | de | fr | es | pt-BR | it |
+|---|---|---|---|---|---|---|---|---|
+| snore event | 鼾聲事件 / 次 | いびき(回) | 코골이(회) | Schnarchereignis | épisode (de ronflement) | episodio (de ronquido) | episódio (de ronco) | episodio (di russamento) |
+| snore score | 鼾聲評分 | いびきスコア | 코골이 점수 | Schnarchwert | score de ronflement | puntuación de ronquido | pontuação de ronco | punteggio russamento |
+| snore index | 鼾聲指數 | いびき指数 | 코골이 지수 | Schnarchindex | indice de ronflement | índice de ronquido | índice de ronco | indice di russamento |
+| morning report | 晨間報告 | 朝のレポート | 아침 리포트 | Morgenbericht | rapport du matin | informe matutino | relatório da manhã | report del mattino |
+| night-to-night trends | 跨夜趨勢 | 夜ごとの推移 | 밤별 추이 | Verlauf über Nächte | tendances nuit après nuit | tendencias entre noches | tendências entre noites | andamento notte per notte |
+| time listened | 實際收音時長 | 収音時間 | 측정 시간 | erfasste Zeit | durée d’écoute | tiempo de escucha | tempo de escuta | tempo di ascolto |
+| sensitivity | 靈敏度 | 感度 | 감도 | Empfindlichkeit | sensibilité | sensibilidad | sensibilidade | sensibilità |
+| recording (a night) | 記錄 | 記録 | 기록 | Aufzeichnung | enregistrement | registro | registro | registrazione |
+
+不写医疗用语:任何语言都不出现 apnea / 呼吸暂停 / 诊断承诺,只保留「不是医疗诊断」的免责句。

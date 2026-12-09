@@ -1,4 +1,5 @@
-/* Localized launcher name. The Android side keeps the same pair in
-   res/values/strings.xml and res/values-zh/strings.xml. */
-"CFBundleDisplayName" = "鼾声记录";
-"NSMicrophoneUsageDescription" = "鼾声记录整夜通过麦克风测量响度来识别和统计打鼾。声音只在这台 iPhone 上分析,不保存、不上传任何音频。";
+/* Localized launcher name and permission text. The app name stays
+   English in every language (factory rule 7); the Android launcher
+   label lives in res/values/strings.xml and its per-locale copies. */
+"CFBundleDisplayName" = "AutoSnore";
+"NSMicrophoneUsageDescription" = "AutoSnore 整夜通过麦克风测量响度,用来识别和统计打鼾。声音只在这台 iPhone 上分析,不保存、不上传任何音频。";

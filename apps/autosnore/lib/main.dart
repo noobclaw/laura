@@ -49,7 +49,7 @@ class AutoSnoreApp extends StatelessWidget {
         // System widgets (date/time pickers, tooltips…) follow the device
         // language; our own strings do too via core/l10n.dart `tr()`.
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        supportedLocales: const [Locale('en'), Locale('zh')],
+        supportedLocales: AppLanguage.supportedLocales,
         theme: buildAppTheme(Brightness.light),
         darkTheme: buildAppTheme(Brightness.dark),
         // Purchase results surface as snackbars on whatever screen is open.
@@ -88,6 +88,14 @@ class _SaveFailureNoticesState extends State<SaveFailureNotices> {
         content: Text(tr(
           zh: '无法保存到这台手机(存储空间可能已满)。请清理一些空间,否则新的记录可能会丢失。',
           en: 'Could not save to this phone (storage may be full). Free up some space, or new nights may be lost.',
+          zht: '無法儲存到這支手機（儲存空間可能已滿）。請清出一些空間，否則新的記錄可能會遺失。',
+          ja: 'この端末に保存できませんでした（空き容量が不足している可能性があります）。空き容量を確保しないと、新しい記録が失われることがあります。',
+          ko: '이 휴대폰에 저장하지 못했습니다(저장 공간이 부족할 수 있습니다). 공간을 확보하지 않으면 새 기록이 사라질 수 있습니다.',
+          de: 'Konnte nicht auf diesem Telefon speichern (Speicher evtl. voll). Gib Speicher frei, sonst können neue Nächte verloren gehen.',
+          fr: 'Impossible d’enregistrer sur ce téléphone (stockage peut-être plein). Libérez de l’espace, sinon les nouvelles nuits risquent d’être perdues.',
+          es: 'No se pudo guardar en este teléfono (puede que el almacenamiento esté lleno). Libera espacio o podrías perder las próximas noches.',
+          pt: 'Não foi possível salvar neste celular (o armazenamento pode estar cheio). Libere espaço ou as próximas noites podem se perder.',
+          it: 'Impossibile salvare su questo telefono (la memoria potrebbe essere piena). Libera spazio o le prossime notti potrebbero andare perse.',
         )),
       ));
   }

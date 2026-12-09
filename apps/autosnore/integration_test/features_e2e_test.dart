@@ -200,7 +200,6 @@ void main() {
     for (var i = 0; i < 50 && !store.loaded; i++) {
       await settle(t, 200);
     }
-    final zh = lang == 'zh';
     final failures = <String>[];
     var checks = 0;
     void check(bool ok, String what) {
@@ -306,8 +305,8 @@ void main() {
     }
     await settle(t, 1200);
 
-    final startLabel = tr(zh: '开始记录今晚', en: 'Start night recording');
-    final stopLabel = tr(zh: '停止并看报告', en: 'Stop & see report');
+    final startLabel = tr(zh: '开始记录今晚', en: 'Start night recording', zht: '開始記錄今晚', ja: '今夜の記録を開始', ko: '오늘 밤 기록 시작', de: 'Nachtaufzeichnung starten', fr: 'Démarrer l’enregistrement', es: 'Iniciar registro nocturno', pt: 'Iniciar registro noturno', it: 'Avvia registrazione notturna');
+    final stopLabel = tr(zh: '停止并看报告', en: 'Stop & see report', zht: '停止並查看報告', ja: '停止してレポートを見る', ko: '중지하고 리포트 보기', de: 'Beenden & Bericht ansehen', fr: 'Arrêter et voir le rapport', es: 'Detener y ver informe', pt: 'Parar e ver relatório', it: 'Ferma e vedi il report');
     final now0 = DateTime.now().millisecondsSinceEpoch;
 
     // ===================================================== Night A (71 min)
@@ -338,17 +337,17 @@ void main() {
 
     // F1 briefing
     await tapText(startLabel, wait: 1500);
-    check(shows(tr(zh: '睡前三件事', en: 'Three things before you sleep')), 'F1 first start shows the bedtime briefing');
-    check(shows(tr(zh: '可以锁屏', en: 'You can lock the screen')), 'F1 briefing on iOS says the screen may lock (background audio mode)');
+    check(shows(tr(zh: '睡前三件事', en: 'Three things before you sleep', zht: '睡前三件事', ja: '寝る前の3つのこと', ko: '잠들기 전 세 가지', de: 'Drei Dinge vor dem Schlafen', fr: 'Trois choses avant de dormir', es: 'Tres cosas antes de dormir', pt: 'Três coisas antes de dormir', it: 'Tre cose prima di dormire')), 'F1 first start shows the bedtime briefing');
+    check(shows(tr(zh: '可以锁屏', en: 'You can lock the screen', zht: '可以鎖定螢幕', ja: '画面をロックしてOK', ko: '화면을 잠가도 됩니다', de: 'Du kannst sperren', fr: 'Vous pouvez verrouiller', es: 'Puedes bloquear la pantalla', pt: 'Pode bloquear a tela', it: 'Puoi bloccare lo schermo')), 'F1 briefing on iOS says the screen may lock (background audio mode)');
     await shot('e2e-01-briefing');
-    await tapText(tr(zh: '知道了,开始记录', en: 'Got it, start recording'), wait: 1500);
+    await tapText(tr(zh: '知道了,开始记录', en: 'Got it, start recording', zht: '知道了，開始記錄', ja: 'OK、記録を開始', ko: '확인, 기록 시작', de: 'Verstanden, los geht’s', fr: 'Compris, c’est parti', es: 'Entendido, empezar', pt: 'Entendi, começar', it: 'Ok, inizia'), wait: 1500);
     check(store.briefingSeen, 'F1 briefing is remembered');
 
     // F2 denied -> grant
-    check(showsPart(tr(zh: '需要麦克风权限才能记录鼾声', en: 'Microphone access is needed to record snoring')), 'F2 denied microphone shows a visible explanation');
+    check(showsPart(tr(zh: '需要麦克风权限才能记录鼾声', en: 'Microphone access is needed to record snoring', zht: '需要麥克風權限才能記錄鼾聲', ja: 'いびきを記録するにはマイクへのアクセスが必要です', ko: '코골이를 기록하려면 마이크 접근 권한이 필요합니다', de: 'Zum Aufzeichnen des Schnarchens wird Mikrofonzugriff benötigt', fr: 'L’accès au micro est nécessaire pour enregistrer les ronflements', es: 'Se necesita acceso al micrófono para registrar los ronquidos', pt: 'É preciso acesso ao microfone para registrar os roncos', it: 'Serve l’accesso al microfono per registrare il russare')), 'F2 denied microphone shows a visible explanation');
     await shot('e2e-02-mic-denied');
     live!.permission = MicPermission.granted;
-    await tapText(tr(zh: '重新授权', en: 'Grant access'), wait: 1500);
+    await tapText(tr(zh: '重新授权', en: 'Grant access', zht: '重新授權', ja: 'アクセスを許可', ko: '권한 허용', de: 'Zugriff erlauben', fr: 'Autoriser', es: 'Permitir acceso', pt: 'Permitir acesso', it: 'Consenti accesso'), wait: 1500);
     final a = live!;
     check(a.running, 'F2 Grant access after a denial starts the night');
 
@@ -356,19 +355,19 @@ void main() {
     await feed(a, 0, gapAtMs, nightA);
     await settle(t, 1200);
     await wake();
-    check(shows(tr(zh: '正在这台手机上收音', en: 'Listening on this phone')), 'F3 live status says listening');
+    check(shows(tr(zh: '正在这台手机上收音', en: 'Listening on this phone', zht: '正在這支手機上收音', ja: 'この端末で収音中', ko: '이 휴대폰으로 듣는 중', de: 'Hört auf diesem Telefon zu', fr: 'Écoute sur ce téléphone', es: 'Escuchando en este teléfono', pt: 'Ouvindo neste celular', it: 'In ascolto su questo telefono')), 'F3 live status says listening');
     check(shows('00:30:00'), 'F3 elapsed clock reads 00:30:00 after 30 min of audio');
     check(a.eventCount == 10, 'F6 10 events after the first cluster; click and faint sound ignored (got ${a.eventCount})');
-    check(showsPart(tr(zh: '目前 10 次鼾声', en: '10 snore events so far')), 'F3 live counter shows 10 events');
-    check(showsPart(tr(zh: '可以锁屏,记录会在后台继续', en: 'You can lock your phone; recording continues in the background')), 'F3 iOS hint: locking is fine');
+    check(showsPart(tr(zh: '目前 10 次鼾声', en: '10 snore events so far', zht: '目前 10 次鼾聲', ja: 'いびき 10 回', ko: '지금까지 코골이 10회', de: 'bisher 10 Schnarchereignisse', fr: '10 ronflements jusqu’ici', es: '10 ronquidos hasta ahora', pt: '10 roncos até agora', it: 'finora 10 episodi di russamento')), 'F3 live counter shows 10 events');
+    check(showsPart(tr(zh: '可以锁屏,记录会在后台继续', en: 'You can lock your phone; recording continues in the background', zht: '可以鎖定螢幕，記錄會在背景繼續', ja: '画面をロックしても、記録はバックグラウンドで続きます', ko: '화면을 잠가도 기록은 백그라운드에서 계속됩니다', de: 'Du kannst es sperren; die Aufzeichnung läuft im Hintergrund weiter', fr: 'Vous pouvez le verrouiller\u00A0; l’enregistrement continue en arrière-plan', es: 'Puedes bloquearlo; el registro continúa en segundo plano', pt: 'Você pode bloqueá-lo; o registro continua em segundo plano', it: 'Puoi bloccarlo; la registrazione continua in background')), 'F3 iOS hint: locking is fine');
     await shot('e2e-03-live');
 
     // F4 back gesture asks; Keep recording keeps going
     await t.binding.handlePopRoute();
     await settle(t, 1200);
-    check(shows(tr(zh: '结束今晚的记录?', en: 'End tonight’s recording?')), 'F4 back gesture asks before ending the night');
+    check(shows(tr(zh: '结束今晚的记录?', en: 'End tonight’s recording?', zht: '結束今晚的記錄？', ja: '今夜の記録を終了しますか？', ko: '오늘 밤 기록을 끝낼까요?', de: 'Heutige Aufzeichnung beenden?', fr: 'Terminer l’enregistrement de cette nuit\u00A0?', es: '¿Terminar el registro de esta noche?', pt: 'Encerrar o registro desta noite?', it: 'Terminare la registrazione di stanotte?')), 'F4 back gesture asks before ending the night');
     await shot('e2e-04-stop-confirm');
-    await tapText(tr(zh: '继续记录', en: 'Keep recording'));
+    await tapText(tr(zh: '继续记录', en: 'Keep recording', zht: '繼續記錄', ja: '記録を続ける', ko: '계속 기록', de: 'Weiter aufzeichnen', fr: 'Continuer', es: 'Seguir registrando', pt: 'Continuar registrando', it: 'Continua a registrare'));
     check(a.running && !store.sessions.any((s) => s.id == 'night-$aStart'), 'F4 Keep recording: still recording, nothing saved');
 
     // F5 interruption
@@ -376,7 +375,7 @@ void main() {
     await settle(t, 1800);
     await wake();
     check(a.stalled, 'F5 watchdog notices the silent microphone');
-    check(shows(tr(zh: '麦克风被打断,正在恢复…', en: 'Microphone interrupted, resuming…')), 'F5 live screen warns about the interruption');
+    check(shows(tr(zh: '麦克风被打断,正在恢复…', en: 'Microphone interrupted, resuming…', zht: '麥克風被中斷，正在恢復…', ja: 'マイクが中断されました。再開しています…', ko: '마이크가 중단되었습니다. 다시 시작하는 중…', de: 'Mikrofon unterbrochen, wird fortgesetzt …', fr: 'Micro interrompu, reprise en cours…', es: 'Micrófono interrumpido, reanudando…', pt: 'Microfone interrompido, retomando…', it: 'Microfono interrotto, ripresa in corso…')), 'F5 live screen warns about the interruption');
     check(shows('00:45:00'), 'F5 elapsed clock keeps running through the gap (00:45:00)');
     await shot('e2e-05-interrupted');
     await feed(a, gapAtMs, endAMs, nightA);
@@ -386,7 +385,7 @@ void main() {
     // Stop
     await wake();
     await tapText(stopLabel, wait: 1200);
-    check(showsPart(tr(zh: '1 小时 26 分', en: '1 h 26 min')), 'F4 stop sheet states the time so far (1 h 26 min)');
+    check(showsPart(tr(zh: '1 小时 26 分', en: '1 h 26 min', zht: '1 小時 26 分', ja: '1時間26分', ko: '1시간 26분', de: '1 Std. 26 Min.', fr: '1 h 26 min', es: '1 h 26 min', pt: '1 h 26 min', it: '1 h 26 min')), 'F4 stop sheet states the time so far (1 h 26 min)');
     await tapText(stopLabel, last: true, wait: 2500);
     final sa = store.sessions.where((s) => s.id == 'night-$aStart').firstOrNull;
     check(sa != null, 'F10 night A saved');
@@ -420,27 +419,27 @@ void main() {
       check(sa.totalSnoreMs == snoreMsTruth, 'F7 time snoring ${sa.totalSnoreMs} ms = $snoreMsTruth ms');
       check(sa.score == scoreTruth, 'F7 score ${sa.score} = $scoreTruth');
       check(sa.sensitivity == 0.5 && !sa.endedEarly, 'F9 night A stored at Medium, not ended early');
-      await scrollTo(find.text(tr(zh: '实际收音时长', en: 'Time listened')));
+      await scrollTo(find.text(tr(zh: '实际收音时长', en: 'Time listened', zht: '實際收音時長', ja: '収音時間', ko: '측정 시간', de: 'Erfasste Zeit', fr: 'Durée d’écoute', es: 'Tiempo de escucha', pt: 'Tempo de escuta', it: 'Tempo di ascolto')));
       check(shows(hm(listenedTruth)), 'F7 report shows time listened ${hm(listenedTruth)}');
-      check(shows(tr(zh: '19 / 每小时 ${indexTruth.toStringAsFixed(1)}', en: '19 / ${indexTruth.toStringAsFixed(1)} per h')),
+      check(shows(tr(zh: '19 / 每小时 ${dec(indexTruth)}', en: '19 / ${dec(indexTruth)} per h', zht: '19 / 每小時 ${dec(indexTruth)}', ja: '19 / 1時間あたり ${dec(indexTruth)}', ko: '19 / 시간당 ${dec(indexTruth)}', de: '19 / ${dec(indexTruth)} pro Std.', fr: '19 / ${dec(indexTruth)} par h', es: '19 / ${dec(indexTruth)} por h', pt: '19 / ${dec(indexTruth)} por h', it: '19 / ${dec(indexTruth)} all’ora')),
           'F7 report shows 19 events / ${indexTruth.toStringAsFixed(1)} per hour');
-      check(shows('${hm(snoreMsTruth)} · ${pctTruth.toStringAsFixed(1)}%'), 'F7 report shows time snoring ${hm(snoreMsTruth)} · ${pctTruth.toStringAsFixed(1)}%');
+      check(shows('${hm(snoreMsTruth)} · ${pct(pctTruth, 1)}'), 'F7 report shows time snoring ${hm(snoreMsTruth)} · ${pctTruth.toStringAsFixed(1)}%');
       final loudStamp = stamp(expectedA.last);
       check(shows('${clock(loudStamp)} · ${dbfs(withRoom(-14))}') || shows('${clock(loudStamp + chunkMs)} · ${dbfs(withRoom(-14))}'),
           'F7 report shows loudest moment ${clock(loudStamp)} · ${dbfs(withRoom(-14))}');
       check(shows('$scoreTruth') && shows(bandWord(sa.band)), 'F7 score ring $scoreTruth with band ${bandWord(sa.band)}');
-      check(showsPart(tr(zh: '有 ${hm(sa.interruptedMs)} 麦克风没有收到声音', en: 'The microphone heard nothing for ${hm(sa.interruptedMs)}')),
+      check(showsPart(tr(zh: '有 ${hm(sa.interruptedMs)} 麦克风没有收到声音', en: 'The microphone heard nothing for ${hm(sa.interruptedMs)}', zht: '有 ${hm(sa.interruptedMs)} 麥克風沒有收到聲音', ja: '${hm(sa.interruptedMs)} の間、マイクに音が入りませんでした', ko: '${hm(sa.interruptedMs)} 동안 마이크에 소리가 들어오지 않았습니다', de: '${hm(sa.interruptedMs)} lang hat das Mikrofon nichts gehört', fr: 'Le micro n’a rien entendu pendant ${hm(sa.interruptedMs)}', es: 'El micrófono no oyó nada durante ${hm(sa.interruptedMs)}', pt: 'O microfone não ouviu nada por ${hm(sa.interruptedMs)}', it: 'Il microfono non ha sentito nulla per ${hm(sa.interruptedMs)}')),
           'F7 report states the 15 min gap');
       await shot('e2e-06-report-A-top');
-      await scrollTo(find.textContaining(tr(zh: '19 次中 18 次成节律', en: '18 of 19 in rhythm')));
-      check(showsPart(tr(zh: '19 次中 18 次成节律', en: '18 of 19 in rhythm')), 'F7 rhythm note: 18 of 19 rhythmic (lone loudest burst is not)');
-      await scrollTo(find.text(tr(zh: '删除这一晚', en: 'Delete this night')));
+      await scrollTo(find.textContaining(tr(zh: '19 次中 18 次成节律', en: '18 of 19 in rhythm', zht: '19 次中 18 次成節律', ja: '19回中18回が規則的', ko: '19회 중 18회 규칙적', de: '18 von 19 im Rhythmus', fr: '18 sur 19 en rythme', es: '18 de 19 con ritmo', pt: '18 de 19 em ritmo', it: '18 su 19 ritmici')));
+      check(showsPart(tr(zh: '19 次中 18 次成节律', en: '18 of 19 in rhythm', zht: '19 次中 18 次成節律', ja: '19回中18回が規則的', ko: '19회 중 18회 규칙적', de: '18 von 19 im Rhythmus', fr: '18 sur 19 en rythme', es: '18 de 19 con ritmo', pt: '18 de 19 em ritmo', it: '18 su 19 ritmici')), 'F7 rhythm note: 18 of 19 rhythmic (lone loudest burst is not)');
+      await scrollTo(find.text(tr(zh: '删除这一晚', en: 'Delete this night', zht: '刪除這一晚', ja: 'この夜を削除', ko: '이 밤 삭제', de: 'Diese Nacht löschen', fr: 'Supprimer cette nuit', es: 'Eliminar esta noche', pt: 'Excluir esta noite', it: 'Elimina questa notte')));
       final lines = find.byType(EventLine);
       final firstLine = lines.evaluate().isEmpty ? null : (lines.first.evaluate().single.widget as EventLine).event;
       check(lines.evaluate().length == 3 && firstLine != null && (firstLine.peakDb - withRoom(-14)).abs() < 0.1,
           'F7 report lists the 3 loudest events, loudest first');
       await shot('e2e-07-report-A-bottom');
-      await tapText(tr(zh: '19 次', en: '19 events'), wait: 1500);
+      await tapText(tr(zh: '19 次', en: '19 events', zht: '19 次', ja: '19回', ko: '19회', de: '19 Ereignisse', fr: '19 épisodes', es: '19 episodios', pt: '19 episódios', it: '19 episodi'), wait: 1500);
       final shown = find.byType(EventLine).evaluate().map((e) => (e.widget as EventLine).event.startMs).toList();
       var ordered = shown.isNotEmpty;
       for (var i = 1; i < shown.length; i++) {
@@ -449,7 +448,7 @@ void main() {
       check(ordered && shown.first == sa.events.first.startMs, 'F7 events list is in time order from the first event');
       await scrollTo(find.text(eventLength(1400)));
       check(shows(eventLength(1400)) && eventLength(1400) != eventLength(1000), 'F7 a 1.4 s event reads ${eventLength(1400)}, not the same as 1.0 s (${eventLength(1000)})');
-      check(shows(tr(zh: '按时间排序 · 峰值为设备相对 dBFS', en: 'In time order · peaks are device-relative dBFS')), 'F7 events list explains dBFS is device-relative');
+      check(shows(tr(zh: '按时间排序 · 峰值为设备相对 dBFS', en: 'In time order · peaks are device-relative dBFS', zht: '依時間排序 · 峰值為裝置相對 dBFS', ja: '時刻順 · ピークは端末相対の dBFS', ko: '시간순 · 최댓값은 기기 기준 dBFS', de: 'Zeitlich sortiert · Spitzen sind gerätebezogene dBFS', fr: 'Par ordre chronologique · pics en dBFS relatifs à l’appareil', es: 'En orden cronológico · picos en dBFS relativos al dispositivo', pt: 'Em ordem cronológica · picos em dBFS relativos ao aparelho', it: 'In ordine di tempo · picchi in dBFS relativi al dispositivo')), 'F7 events list explains dBFS is device-relative');
       await shot('e2e-08-events-list');
       await back();
 
@@ -462,19 +461,19 @@ void main() {
       check(reviewAsks == 1 && rv['count'] == 0, 'F20 a 71-min night counts and the 3rd night asks for a rating (asks $reviewAsks, count ${rv['count']})');
 
       // F14 share image: defaults hide the date
-      final shareLabel = tr(zh: '分享报告', en: 'Share report');
+      final shareLabel = tr(zh: '分享报告', en: 'Share report', zht: '分享報告', ja: 'レポートを共有', ko: '리포트 공유', de: 'Bericht teilen', fr: 'Partager', es: 'Compartir', pt: 'Compartilhar', it: 'Condividi');
       await tapText(shareLabel, last: true, wait: 1500);
       final card = find.byType(ShareCard);
       check(card.evaluate().isNotEmpty, 'F14 share sheet shows the card preview');
       check(find.descendant(of: card, matching: find.text(windowLine(sa))).evaluate().isEmpty &&
-              find.descendant(of: card, matching: find.text(tr(zh: '一夜的样子', en: 'One night’s pattern'))).evaluate().isNotEmpty,
+              find.descendant(of: card, matching: find.text(tr(zh: '一夜的样子', en: 'One night’s pattern', zht: '一夜的樣子', ja: 'ひと晩のパターン', ko: '하룻밤의 패턴', de: 'Muster einer Nacht', fr: 'Le profil d’une nuit', es: 'El patrón de una noche', pt: 'O padrão de uma noite', it: 'L’andamento di una notte'))).evaluate().isNotEmpty,
           'F14 date and times hidden by default');
-      check(find.descendant(of: card, matching: find.text(tr(zh: '19 次事件', en: '19 events'))).evaluate().isNotEmpty &&
+      check(find.descendant(of: card, matching: find.text(tr(zh: '19 次事件', en: '19 events', zht: '19 次事件', ja: '19回', ko: '19회', de: '19 Ereignisse', fr: '19 épisodes', es: '19 episodios', pt: '19 episódios', it: '19 episodi'))).evaluate().isNotEmpty &&
               find.descendant(of: card, matching: find.text('$scoreTruth')).evaluate().isNotEmpty,
           'F14 card shows score and event count by default');
       await shot('e2e-09-share-sheet');
       final before = shared.length;
-      await tapText(tr(zh: '分享图片', en: 'Share image'), wait: 2500);
+      await tapText(tr(zh: '分享图片', en: 'Share image', zht: '分享圖片', ja: '画像を共有', ko: '이미지 공유', de: 'Bild teilen', fr: 'Partager l’image', es: 'Compartir imagen', pt: 'Compartilhar imagem', it: 'Condividi immagine'), wait: 2500);
       Future<(int, int, int)?> png(ShareParams p) async {
         final path = p.files?.firstOrNull?.path;
         if (path == null) return null;
@@ -486,83 +485,83 @@ void main() {
       final img1 = shared.length > before ? await png(shared.last) : null;
       check(img1 != null && img1.$1 == 1080 && img1.$2 == 1350, 'F14 shared image is a 1080x1350 PNG (${img1?.$1}x${img1?.$2})');
       await tapText(shareLabel, last: true, wait: 1500);
-      await tapText(tr(zh: '显示日期和时间', en: 'Show date and times'), wait: 800);
-      await tapText(tr(zh: '显示评分', en: 'Show score'), wait: 800);
+      await tapText(tr(zh: '显示日期和时间', en: 'Show date and times', zht: '顯示日期和時間', ja: '日付と時刻を表示', ko: '날짜와 시간 표시', de: 'Datum und Uhrzeit zeigen', fr: 'Afficher date et heures', es: 'Mostrar fecha y horas', pt: 'Mostrar data e horários', it: 'Mostra data e orari'), wait: 800);
+      await tapText(tr(zh: '显示评分', en: 'Show score', zht: '顯示評分', ja: 'スコアを表示', ko: '점수 표시', de: 'Wert zeigen', fr: 'Afficher le score', es: 'Mostrar puntuación', pt: 'Mostrar pontuação', it: 'Mostra punteggio'), wait: 800);
       final card2 = find.byType(ShareCard);
       check(find.descendant(of: card2, matching: find.text(windowLine(sa))).evaluate().isNotEmpty, 'F14 toggle on: card shows date and times');
       check(find.descendant(of: card2, matching: find.text('$scoreTruth')).evaluate().isEmpty, 'F14 toggle off: score left out of the card');
       await shot('e2e-10-share-sheet-date-on');
       final before2 = shared.length;
-      await tapText(tr(zh: '分享图片', en: 'Share image'), wait: 2500);
+      await tapText(tr(zh: '分享图片', en: 'Share image', zht: '分享圖片', ja: '画像を共有', ko: '이미지 공유', de: 'Bild teilen', fr: 'Partager l’image', es: 'Compartir imagen', pt: 'Compartilhar imagem', it: 'Condividi immagine'), wait: 2500);
       final img2 = shared.length > before2 ? await png(shared.last) : null;
       check(img2 != null && img2.$1 == 1080 && img2.$2 == 1350, 'F14 second image also 1080x1350');
 
       // F15 CSV as free -> paywall
       final sharedBeforeCsv = shared.length;
-      await tapText(tr(zh: '导出 CSV', en: 'Export CSV'), wait: 1500);
-      check(shows(tr(zh: 'CSV 导出是 Pro 功能。', en: 'CSV export is part of Pro.')), 'F15 free CSV export opens the paywall with the reason');
+      await tapText(tr(zh: '导出 CSV', en: 'Export CSV', zht: '匯出 CSV', ja: 'CSV 書き出し', ko: 'CSV 내보내기', de: 'CSV-Export', fr: 'Exporter CSV', es: 'Exportar CSV', pt: 'Exportar CSV', it: 'Esporta CSV'), wait: 1500);
+      check(shows(tr(zh: 'CSV 导出是 Pro 功能。', en: 'CSV export is part of Pro.', zht: 'CSV 匯出是 Pro 功能。', ja: 'CSV 書き出しは Pro の機能です。', ko: 'CSV 내보내기는 Pro 기능입니다.', de: 'Der CSV-Export gehört zu Pro.', fr: 'L’export CSV fait partie de Pro.', es: 'La exportación CSV es parte de Pro.', pt: 'A exportação CSV faz parte do Pro.', it: 'L’esportazione CSV fa parte di Pro.')), 'F15 free CSV export opens the paywall with the reason');
       check(shared.length == sharedBeforeCsv, 'F15 free: no CSV leaves the app');
       // F18 paywall
-      check(shows(tr(zh: '保留不止三晚', en: 'Keep more than three nights')) &&
-              shows(tr(zh: '看清每晚的变化', en: 'See changes across nights')) &&
-              shows(tr(zh: '导出你的记录', en: 'Export your records')),
+      check(shows(tr(zh: '保留不止三晚', en: 'Keep more than three nights', zht: '保留不只三晚', ja: '3夜より前も残す', ko: '3일 넘게 보관', de: 'Mehr als drei Nächte behalten', fr: 'Gardez plus de trois nuits', es: 'Guarda más de tres noches', pt: 'Guarde mais de três noites', it: 'Conserva più di tre notti')) &&
+              shows(tr(zh: '看清每晚的变化', en: 'See changes across nights', zht: '看清每晚的變化', ja: '夜ごとの変化を見る', ko: '밤별 변화 보기', de: 'Veränderungen sehen', fr: 'Voyez l’évolution', es: 'Ve los cambios entre noches', pt: 'Veja a mudança entre noites', it: 'Vedi i cambiamenti')) &&
+              shows(tr(zh: '导出你的记录', en: 'Export your records', zht: '匯出你的記錄', ja: '記録を書き出す', ko: '기록 내보내기', de: 'Daten exportieren', fr: 'Exportez vos données', es: 'Exporta tus registros', pt: 'Exporte seus registros', it: 'Esporta i tuoi dati')),
           'F18 paywall lists the three Pro benefits');
       final priceText = find.descendant(of: find.byType(ProPriceText), matching: find.byType(Text));
       final price = priceText.evaluate().isEmpty ? '' : ((priceText.evaluate().first.widget as Text).data ?? '');
       check(RegExp(r'\d').hasMatch(price), 'F18 paywall shows a price ("$price")');
-      check(shows(tr(zh: '一次买断', en: 'One-time purchase')) && shows(tr(zh: '不是订阅', en: 'No subscription')), 'F18 one-time, not a subscription');
+      check(shows(tr(zh: '一次买断', en: 'One-time purchase', zht: '一次買斷', ja: '買い切り', ko: '한 번 구매', de: 'Einmalkauf', fr: 'Achat unique', es: 'Pago único', pt: 'Compra única', it: 'Acquisto unico')) && shows(tr(zh: '不是订阅', en: 'No subscription', zht: '不是訂閱', ja: 'サブスクではありません', ko: '구독 아님', de: 'Kein Abo', fr: 'Sans abonnement', es: 'Sin suscripción', pt: 'Sem assinatura', it: 'Nessun abbonamento')), 'F18 one-time, not a subscription');
       await shot('e2e-11-paywall-csv');
       final storeMsgs = [
-        tr(zh: '应用商店不可用(请确认已登录 App Store)', en: 'Store unavailable (make sure you are signed in to the App Store)'),
-        tr(zh: '商品暂不可用,请稍后重试', en: 'Product not available yet, please try again later'),
-        tr(zh: '购买失败,请稍后重试', en: 'Purchase failed, please try again'),
-        tr(zh: '正在查找已购记录…', en: 'Looking for past purchases…'),
-        tr(zh: '这个商店账号下没有找到可恢复的购买', en: 'No previous purchase was found for this store account'),
-        tr(zh: '恢复购买失败', en: 'Could not restore purchases'),
+        tr(zh: '应用商店不可用(请确认已登录 App Store)', en: 'Store unavailable (make sure you are signed in to the App Store)', zht: 'App Store 無法使用（請確認已登入 App Store）', ja: 'ストアを利用できません（App Store にサインインしているか確認してください）', ko: '스토어를 사용할 수 없습니다(App Store에 로그인되어 있는지 확인하세요)', de: 'Store nicht verfügbar (prüfe, ob du im App Store angemeldet bist)', fr: 'Store indisponible (vérifiez que vous êtes connecté à l’App Store)', es: 'Tienda no disponible (comprueba que has iniciado sesión en el App Store)', pt: 'Loja indisponível (verifique se você está conectado à App Store)', it: 'Store non disponibile (verifica di aver effettuato l’accesso all’App Store)'),
+        tr(zh: '商品暂不可用,请稍后重试', en: 'Product not available yet, please try again later', zht: '商品暫時無法使用，請稍後再試', ja: 'この商品はまだ利用できません。しばらくしてからお試しください', ko: '아직 상품을 사용할 수 없습니다. 잠시 후 다시 시도하세요', de: 'Produkt noch nicht verfügbar, bitte später erneut versuchen', fr: 'Produit pas encore disponible, réessayez plus tard', es: 'El producto aún no está disponible; inténtalo más tarde', pt: 'Produto ainda indisponível. Tente novamente mais tarde', it: 'Prodotto non ancora disponibile, riprova più tardi'),
+        tr(zh: '购买失败,请稍后重试', en: 'Purchase failed, please try again', zht: '購買失敗，請稍後再試', ja: '購入できませんでした。もう一度お試しください', ko: '구매하지 못했습니다. 다시 시도하세요', de: 'Kauf fehlgeschlagen, bitte erneut versuchen', fr: 'Échec de l’achat, veuillez réessayer', es: 'No se pudo completar la compra; inténtalo de nuevo', pt: 'Falha na compra. Tente novamente', it: 'Acquisto non riuscito, riprova'),
+        tr(zh: '正在查找已购记录…', en: 'Looking for past purchases…', zht: '正在尋找購買記錄…', ja: '過去の購入を確認しています…', ko: '이전 구매 내역을 찾는 중…', de: 'Suche nach früheren Käufen …', fr: 'Recherche des achats précédents…', es: 'Buscando compras anteriores…', pt: 'Procurando compras anteriores…', it: 'Ricerca degli acquisti precedenti…'),
+        tr(zh: '这个商店账号下没有找到可恢复的购买', en: 'No previous purchase was found for this store account', zht: '這個商店帳號下找不到可恢復的購買', ja: 'このストアアカウントには復元できる購入がありません', ko: '이 스토어 계정에서 복원할 구매를 찾지 못했습니다', de: 'Für dieses Store-Konto wurde kein früherer Kauf gefunden', fr: 'Aucun achat précédent trouvé pour ce compte', es: 'No se encontró ninguna compra anterior en esta cuenta', pt: 'Nenhuma compra anterior encontrada nesta conta', it: 'Nessun acquisto precedente trovato per questo account'),
+        tr(zh: '恢复购买失败', en: 'Could not restore purchases', zht: '無法恢復購買', ja: '購入を復元できませんでした', ko: '구매를 복원하지 못했습니다', de: 'Käufe konnten nicht wiederhergestellt werden', fr: 'Impossible de restaurer les achats', es: 'No se pudieron restaurar las compras', pt: 'Não foi possível restaurar as compras', it: 'Impossibile ripristinare gli acquisti'),
       ];
       bool storeAnswered() => storeMsgs.any(shows);
-      await tapText(tr(zh: '解锁 Pro', en: 'Unlock Pro'), wait: 300);
+      await tapText(tr(zh: '解锁 Pro', en: 'Unlock Pro', zht: '解鎖 Pro', ja: 'Pro を解除', ko: 'Pro 잠금 해제', de: 'Pro freischalten', fr: 'Débloquer Pro', es: 'Desbloquear Pro', pt: 'Desbloquear Pro', it: 'Sblocca Pro'), wait: 300);
       check(await waitFor(storeAnswered) && !store.pro, 'F18 Unlock Pro gives a visible answer on a device without the product (no silent tap)');
       await shot('e2e-12-paywall-unlock-answer');
       clearSnacks();
       await settle(t, 600);
-      await tapText(tr(zh: '恢复购买', en: 'Restore purchases'), wait: 300);
+      await tapText(tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買', ja: '購入を復元', ko: '구매 복원', de: 'Käufe wiederherstellen', fr: 'Restaurer les achats', es: 'Restaurar compras', pt: 'Restaurar compras', it: 'Ripristina acquisti'), wait: 300);
       check(await waitFor(storeAnswered), 'F18 Restore purchases gives a visible answer');
       await settle(t, 6000);
       clearSnacks();
       await settle(t, 600);
-      await tapText(tr(zh: '隐私政策', en: 'Privacy policy'), wait: 1200);
-      check(showsPart(tr(zh: '本应用不收集、不存储、不传输任何个人数据', en: 'does not collect, store, or transmit any personal data')), 'F18 privacy policy opens');
+      await tapText(tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), wait: 1200);
+      check(showsPart(tr(zh: '本应用不收集、不存储、不传输任何个人数据', en: 'does not collect, store, or transmit any personal data', zht: '本 App 不收集、不儲存、不傳輸任何個人資料', ja: 'このアプリは個人データを収集・保存・送信しません', ko: '이 앱은 어떠한 개인 데이터도 수집, 저장, 전송하지 않습니다', de: 'erhebt, speichert und überträgt keine personenbezogenen Daten', fr: 'ne collecte, ne stocke et ne transmet aucune donnée personnelle', es: 'no recopila, almacena ni transmite ningún dato personal', pt: 'não coleta, não armazena e não transmite nenhum dado pessoal', it: 'non raccoglie, non conserva e non trasmette alcun dato personale')), 'F18 privacy policy opens');
       await back();
-      await tapText(tr(zh: '使用条款', en: 'Terms of use'), wait: 1200);
-      check(showsPart('EULA') && showsPart(tr(zh: '不是医疗诊断', en: 'not a medical diagnosis')), 'F18 terms open (EULA, not a medical diagnosis)');
+      await tapText(tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용 약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Condiciones de uso', pt: 'Termos de uso', it: 'Termini d’uso'), wait: 1200);
+      check(showsPart('EULA') && showsPart(tr(zh: '不是医疗诊断', en: 'not a medical diagnosis', zht: '也不是醫療診斷', ja: '医療診断でもありません', ko: '의료 진단도 아닙니다', de: 'keine medizinische Diagnose', fr: 'ne constituent pas un diagnostic médical', es: 'ni un diagnóstico médico', pt: 'nem um diagnóstico médico', it: 'né una diagnosi medica')), 'F18 terms open (EULA, not a medical diagnosis)');
       await shot('e2e-13-terms');
       await back();
       await tapFinder(find.byIcon(Icons.close), 'paywall close');
-      check(!shows(tr(zh: 'CSV 导出是 Pro 功能。', en: 'CSV export is part of Pro.')), 'F18 paywall closes');
+      check(!shows(tr(zh: 'CSV 导出是 Pro 功能。', en: 'CSV export is part of Pro.', zht: 'CSV 匯出是 Pro 功能。', ja: 'CSV 書き出しは Pro の機能です。', ko: 'CSV 내보내기는 Pro 기능입니다.', de: 'Der CSV-Export gehört zu Pro.', fr: 'L’export CSV fait partie de Pro.', es: 'La exportación CSV es parte de Pro.', pt: 'A exportação CSV faz parte do Pro.', it: 'L’esportazione CSV fa parte di Pro.')), 'F18 paywall closes');
       await back();
     }
 
     // F11 home
-    check(shows(tr(zh: '昨晚', en: 'Last night')), 'F11 home shows the last-night card');
+    check(shows(tr(zh: '昨晚', en: 'Last night', zht: '昨晚', ja: '昨夜', ko: '지난밤', de: 'Letzte Nacht', fr: 'Dernière nuit', es: 'Última noche', pt: 'Última noite', it: 'Ultima notte')), 'F11 home shows the last-night card');
     if (sa != null) {
-      check(shows(tr(zh: '19 次 · ${hm(sa.listenedMs)}', en: '19 events · ${hm(sa.listenedMs)}')), 'F11 last-night card: 19 events · ${hm(sa.listenedMs)}');
+      check(shows(tr(zh: '19 次 · ${hm(sa.listenedMs)}', en: '19 events · ${hm(sa.listenedMs)}', zht: '${eventsWord(19)} · ${hm(sa.listenedMs)}', ja: '${eventsWord(19)} · ${hm(sa.listenedMs)}', ko: '${eventsWord(19)} · ${hm(sa.listenedMs)}', de: '${eventsWord(19)} · ${hm(sa.listenedMs)}', fr: '${eventsWord(19)} · ${hm(sa.listenedMs)}', es: '${eventsWord(19)} · ${hm(sa.listenedMs)}', pt: '${eventsWord(19)} · ${hm(sa.listenedMs)}', it: '${eventsWord(19)} · ${hm(sa.listenedMs)}')), 'F11 last-night card: 19 events · ${hm(sa.listenedMs)}');
     }
-    check(shows(tr(zh: '免费版显示最近 3 晚。不保存任何音频。', en: 'Free shows 3 nights. No audio is kept.')), 'F11 free note on home');
+    check(shows(tr(zh: '免费版显示最近 3 晚。不保存任何音频。', en: 'Free shows 3 nights. No audio is kept.', zht: '免費版顯示最近 3 晚。不儲存任何音訊。', ja: '無料版では直近3夜を表示します。音声は保存しません。', ko: '무료 버전은 최근 3일을 보여 줍니다. 오디오는 저장하지 않습니다.', de: 'Gratisversion: letzte 3 Nächte. Es wird kein Audio gespeichert.', fr: 'Version gratuite\u00A0: 3 dernières nuits. Aucun audio n’est conservé.', es: 'Versión gratuita: últimas 3 noches. No se guarda audio.', pt: 'Versão grátis: últimas 3 noites. Nenhum áudio é salvo.', it: 'Versione gratuita: ultime 3 notti. Nessun audio viene salvato.')), 'F11 free note on home');
     await shot('e2e-14-home');
 
     // ===================================================== Settings
     Future<void> openSettings() async {
       await tapFinder(find.byIcon(Icons.more_horiz), 'more');
-      await tapText(tr(zh: '设置', en: 'Settings'), last: true, wait: 1500);
+      await tapText(tr(zh: '设置', en: 'Settings', zht: '設定', ja: '設定', ko: '설정', de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes', pt: 'Ajustes', it: 'Impostazioni'), last: true, wait: 1500);
     }
 
     await openSettings();
-    check(shows(tr(zh: '鼾声记录 Pro', en: 'AutoSnore Pro')), 'F19 settings opens with the Pro card first');
+    check(shows('AutoSnore Pro'), 'F19 settings opens with the Pro card first');
     await shot('e2e-15-settings');
     // F19 free CSV from settings -> paywall
-    await tapText(tr(zh: '导出 CSV', en: 'Export CSV'), wait: 1500);
-    check(shows(tr(zh: 'CSV 导出是 Pro 功能。', en: 'CSV export is part of Pro.')), 'F17 free all-nights CSV opens the paywall');
+    await tapText(tr(zh: '导出 CSV', en: 'Export CSV', zht: '匯出 CSV', ja: 'CSV 書き出し', ko: 'CSV 내보내기', de: 'CSV-Export', fr: 'Exporter CSV', es: 'Exportar CSV', pt: 'Exportar CSV', it: 'Esporta CSV'), wait: 1500);
+    check(shows(tr(zh: 'CSV 导出是 Pro 功能。', en: 'CSV export is part of Pro.', zht: 'CSV 匯出是 Pro 功能。', ja: 'CSV 書き出しは Pro の機能です。', ko: 'CSV 내보내기는 Pro 기능입니다.', de: 'Der CSV-Export gehört zu Pro.', fr: 'L’export CSV fait partie de Pro.', es: 'La exportación CSV es parte de Pro.', pt: 'A exportação CSV faz parte do Pro.', it: 'L’esportazione CSV fa parte di Pro.')), 'F17 free all-nights CSV opens the paywall');
     await tapFinder(find.byIcon(Icons.close), 'paywall close');
     // F9 sensitivity
     final slider = find.byType(Slider);
@@ -570,7 +569,7 @@ void main() {
     await t.drag(slider, const Offset(800, 0));
     await settle(t, 1200);
     check(store.sensitivity == 1.0, 'F9 slider to the right sets High (${store.sensitivity})');
-    check(shows(tr(zh: '高 · 100%', en: 'High · 100%')), 'F9 slider label reads High · 100%');
+    check(shows('${sensitivityWord(1.0)} · ${pct(100)}'), 'F9 slider label reads High · 100%');
     check((await disk('autosnore.json'))['sensitivity'] == 1.0, 'F9 sensitivity saved to disk');
     await shot('e2e-16-settings-sensitivity');
     // F21 a failed save is visible: block the temp file the atomic write uses.
@@ -580,7 +579,7 @@ void main() {
     await t.drag(slider, const Offset(-800, 0));
     await settle(t, 1500);
     check(JsonFileStore.writeFailures.value > fails0, 'F21 the failed save is detected');
-    check(showsPart(tr(zh: '无法保存到这台手机', en: 'Could not save to this phone')), 'F21 the user is told the save failed');
+    check(showsPart(tr(zh: '无法保存到这台手机', en: 'Could not save to this phone', zht: '無法儲存到這支手機', ja: 'この端末に保存できませんでした', ko: '이 휴대폰에 저장하지 못했습니다', de: 'Konnte nicht auf diesem Telefon speichern', fr: 'Impossible d’enregistrer sur ce téléphone', es: 'No se pudo guardar en este teléfono', pt: 'Não foi possível salvar neste celular', it: 'Impossibile salvare su questo telefono')), 'F21 the user is told the save failed');
     await shot('e2e-17-save-failed');
     clearSnacks();
     await blocker.delete();
@@ -589,45 +588,49 @@ void main() {
     await settle(t, 1500);
     check(JsonFileStore.writeFailures.value == fails1 && (await disk('autosnore.json'))['sensitivity'] == 1.0, 'F21 saving works again once space is back');
     // F19 how it works / privacy / licences / about / restore
-    await tapText(tr(zh: '检测原理', en: 'How detection works'), wait: 1200);
-    check(showsPart(tr(zh: '不用于任何医疗诊断', en: 'not for any medical diagnosis')) && showsPart(tr(zh: '不保存任何音频', en: 'no audio is ever saved')),
+    await tapText(tr(zh: '检测原理', en: 'How detection works', zht: '偵測原理', ja: '検出のしくみ', ko: '감지 방식', de: 'So funktioniert die Erkennung', fr: 'Comment fonctionne la détection', es: 'Cómo funciona la detección', pt: 'Como funciona a detecção', it: 'Come funziona il rilevamento'), wait: 1200);
+    check(showsPart(tr(zh: '不用于任何医疗诊断', en: 'not for any medical diagnosis', zht: '不用於任何醫療診斷', ja: '医療診断には使用できません', ko: '어떠한 의료 진단에도 사용할 수 없습니다', de: 'nicht für medizinische Diagnosen jeglicher Art', fr: 'pas pour un quelconque diagnostic médical', es: 'no sirve para ningún diagnóstico médico', pt: 'não serve para nenhum diagnóstico médico', it: 'non per alcuna diagnosi medica')) && showsPart(tr(zh: '不保存任何音频', en: 'no audio is ever saved', zht: '不會儲存任何音訊', ja: '音声は一切保存しません', ko: '오디오는 절대 저장하지 않습니다', de: 'es wird nie Audio gespeichert', fr: 'aucun audio n’est jamais conservé', es: 'nunca se guarda audio', pt: 'nenhum áudio é salvo', it: 'nessun audio viene mai salvato')),
         'F19 how detection works: no audio saved, not a diagnosis');
     await shot('e2e-18-how-it-works');
     await back();
-    await tapText(tr(zh: '隐私政策', en: 'Privacy policy'), wait: 1200);
-    check(showsPart(tr(zh: '应用不申请网络权限', en: 'does not request network access')), 'F19 privacy policy page');
+    await tapText(tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), wait: 1200);
+    check(showsPart(tr(zh: '应用不申请网络权限', en: 'does not request network access', zht: 'App 不要求網路權限', ja: 'アプリはネットワークへのアクセスを求めず', ko: '앱은 네트워크 접근을 요청하지 않으며', de: 'Die App fordert keinen Netzwerkzugriff an', fr: 'L’app ne demande pas d’accès au réseau', es: 'La app no solicita acceso a la red', pt: 'O app não solicita acesso à rede', it: 'L’app non richiede l’accesso alla rete')), 'F19 privacy policy page');
     await back();
-    await tapText(tr(zh: '恢复购买', en: 'Restore purchases'), wait: 300);
+    await tapText(tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買', ja: '購入を復元', ko: '구매 복원', de: 'Käufe wiederherstellen', fr: 'Restaurer les achats', es: 'Restaurar compras', pt: 'Restaurar compras', it: 'Ripristina acquisti'), wait: 300);
     final restoreMsgs = [
-      tr(zh: '应用商店不可用(请确认已登录 App Store)', en: 'Store unavailable (make sure you are signed in to the App Store)'),
-      tr(zh: '正在查找已购记录…', en: 'Looking for past purchases…'),
-      tr(zh: '恢复购买失败', en: 'Could not restore purchases'),
+      tr(zh: '应用商店不可用(请确认已登录 App Store)', en: 'Store unavailable (make sure you are signed in to the App Store)', zht: 'App Store 無法使用（請確認已登入 App Store）', ja: 'ストアを利用できません（App Store にサインインしているか確認してください）', ko: '스토어를 사용할 수 없습니다(App Store에 로그인되어 있는지 확인하세요)', de: 'Store nicht verfügbar (prüfe, ob du im App Store angemeldet bist)', fr: 'Store indisponible (vérifiez que vous êtes connecté à l’App Store)', es: 'Tienda no disponible (comprueba que has iniciado sesión en el App Store)', pt: 'Loja indisponível (verifique se você está conectado à App Store)', it: 'Store non disponibile (verifica di aver effettuato l’accesso all’App Store)'),
+      tr(zh: '正在查找已购记录…', en: 'Looking for past purchases…', zht: '正在尋找購買記錄…', ja: '過去の購入を確認しています…', ko: '이전 구매 내역을 찾는 중…', de: 'Suche nach früheren Käufen …', fr: 'Recherche des achats précédents…', es: 'Buscando compras anteriores…', pt: 'Procurando compras anteriores…', it: 'Ricerca degli acquisti precedenti…'),
+      tr(zh: '恢复购买失败', en: 'Could not restore purchases', zht: '無法恢復購買', ja: '購入を復元できませんでした', ko: '구매를 복원하지 못했습니다', de: 'Käufe konnten nicht wiederhergestellt werden', fr: 'Impossible de restaurer les achats', es: 'No se pudieron restaurar las compras', pt: 'Não foi possível restaurar as compras', it: 'Impossibile ripristinare gli acquisti'),
     ];
     check(await waitFor(() => restoreMsgs.any(shows)), 'F19 restore in settings answers visibly');
     await settle(t, 6000);
     clearSnacks();
     await settle(t, 600);
-    await tapText(tr(zh: '开源许可', en: 'Open-source licences'), wait: 2000);
+    await tapText(tr(zh: '开源许可', en: 'Open-source licences', zht: '開放原始碼授權', ja: 'オープンソースライセンス', ko: '오픈 소스 라이선스', de: 'Open-Source-Lizenzen', fr: 'Licences open source', es: 'Licencias de código abierto', pt: 'Licenças de código aberto', it: 'Licenze open source'), wait: 2000);
     await scrollTo(find.text('Lexend (font)'));
     check(shows('Lexend (font)'), 'F19 licences list the bundled Lexend font');
     await shot('e2e-19-licences');
     await t.binding.handlePopRoute();
     await settle(t, 1000);
-    await tapText(tr(zh: '关于', en: 'About'), wait: 1200);
-    check(showsPart(tr(zh: '不用于医疗诊断', en: 'not for medical diagnosis')), 'F19 about page');
+    await tapText(tr(zh: '关于', en: 'About', zht: '關於', ja: 'このアプリについて', ko: '정보', de: 'Über', fr: 'À propos', es: 'Acerca de', pt: 'Sobre', it: 'Informazioni'), wait: 1200);
+    check(showsPart(tr(zh: '不用于医疗诊断', en: 'not for medical diagnosis', zht: '不用於醫療診斷', ja: '医療診断には使用できません', ko: '의료 진단용이 아닙니다', de: 'nicht für medizinische Diagnosen', fr: 'pas pour un diagnostic médical', es: 'no para diagnóstico médico', pt: 'não para diagnóstico médico', it: 'non per diagnosi mediche')), 'F19 about page');
     await back();
     // F19 language: switch, immediate, persisted, and back
-    final otherCode = zh ? 'en' : 'zh';
-    await tapText(tr(zh: '语言', en: 'Language'), wait: 1200);
+    // Any language other than English switches to English; English
+    // switches to Simplified Chinese. Each language is listed in itself.
+    final otherCode = lang == 'en' ? 'zh' : 'en';
+    await tapText(tr(zh: '语言', en: 'Language', zht: '語言', ja: '言語', ko: '언어', de: 'Sprache', fr: 'Langue', es: 'Idioma', pt: 'Idioma', it: 'Lingua'), wait: 1200);
     await shot('e2e-20-language-sheet');
-    await tapText(otherCode == 'zh' ? '中文' : 'English', last: true, wait: 2500);
+    check(AppLanguage.choices.length == 10 && AppLanguage.choices.every((c) => find.text(AppLanguage.label(c)).evaluate().isNotEmpty),
+        'F19 the language list offers all 10 languages, each named in itself');
+    await tapText(AppLanguage.label(otherCode), last: true, wait: 2500);
     check(AppLanguage.override.value == otherCode && shows(otherCode == 'zh' ? '开始记录今晚' : 'Start night recording'),
         'F19 language switches at once (home now in ${otherCode == 'zh' ? 'Chinese' : 'English'})');
     check((await disk('language.json'))['code'] == otherCode, 'F19 language choice saved');
     await shot('e2e-21-other-language');
     await openSettings();
-    await tapText(tr(zh: '语言', en: 'Language'), wait: 1200);
-    await tapText(zh ? '中文' : 'English', last: true, wait: 2500);
+    await tapText(tr(zh: '语言', en: 'Language', zht: '語言', ja: '言語', ko: '언어', de: 'Sprache', fr: 'Langue', es: 'Idioma', pt: 'Idioma', it: 'Lingua'), wait: 1200);
+    await tapText(AppLanguage.label(lang), last: true, wait: 2500);
     check(AppLanguage.override.value == lang && shows(startLabel), 'F19 language switched back');
 
     // ===================================================== Night B (20 min, High)
@@ -640,13 +643,13 @@ void main() {
     await settle(t, 1000);
     await wake();
     await tapText(stopLabel, wait: 1200);
-    check(showsPart(tr(zh: '目前只记录了 20 分钟', en: 'Only 20 min recorded so far')), 'F4 short night: stop sheet warns 20 min');
+    check(showsPart(tr(zh: '目前只记录了 20 分钟', en: 'Only 20 min recorded so far', zht: '目前只記錄了 20 分鐘', ja: 'まだ 20分 しか記録していません', ko: '지금까지 20분만 기록했습니다', de: 'Bisher erst 20 Min. aufgezeichnet', fr: 'Seulement 20 min enregistrées pour l’instant', es: 'Solo se han registrado 20 min hasta ahora', pt: 'Apenas 20 min registrados até agora', it: 'Finora solo 20 min registrati')), 'F4 short night: stop sheet warns 20 min');
     await tapText(stopLabel, last: true, wait: 2500);
     final sb = store.sessions.where((s) => s.id == 'night-$bStart').firstOrNull;
     check(sb != null && sb.sensitivity == 1.0, 'F9 night B stored with High sensitivity');
     check(sb != null && sb.events.length == 1 && sb.events.first.startMs == bStart + 600000 && sb.events.first.durationMs == 1000,
         'F9 at High the faint -49 dBFS sound counts (1 event at +10:00, 1.0 s)');
-    check(shows(tr(zh: '1 次', en: '1 event')) && !shows('1 events'), 'F7 one event reads "1 event" on the report');
+    check(shows(tr(zh: '1 次', en: '1 event', zht: '1 次', ja: '1回', ko: '1회', de: '1 Ereignis', fr: '1 épisode', es: '1 episodio', pt: '1 episódio', it: '1 episodio')) && !shows('1 events'), 'F7 one event reads "1 event" on the report');
     final rvB = await disk('review.json');
     check(reviewAsks == 1 && rvB['count'] == 0, 'F20 a 20-min night does not count toward the rating prompt');
     await shot('e2e-22-report-B');
@@ -664,19 +667,19 @@ void main() {
     await tapText(stopLabel, last: true, wait: 2500);
     final sc = store.sessions.where((s) => s.id == 'night-$cStart').firstOrNull;
     check(sc != null && sc.events.isEmpty && sc.score == 0, 'F8 quiet room: no events, score 0');
-    check(shows(tr(zh: '没有记录到明显的鼾声。安静的一夜。', en: 'No clear snoring was detected. A quiet night.')), 'F8 report says it was a quiet night');
+    check(shows(tr(zh: '没有记录到明显的鼾声。安静的一夜。', en: 'No clear snoring was detected. A quiet night.', zht: '沒有記錄到明顯的鼾聲。安靜的一夜。', ja: 'はっきりしたいびきは検出されませんでした。静かな夜です。', ko: '뚜렷한 코골이가 감지되지 않았습니다. 조용한 밤이었습니다.', de: 'Kein deutliches Schnarchen erkannt. Eine ruhige Nacht.', fr: 'Aucun ronflement net détecté. Une nuit calme.', es: 'No se detectaron ronquidos claros. Una noche tranquila.', pt: 'Nenhum ronco claro foi detectado. Uma noite tranquila.', it: 'Nessun russamento evidente rilevato. Una notte tranquilla.')), 'F8 report says it was a quiet night');
     await shot('e2e-23-report-C-quiet');
     check((await disk('review.json'))['count'] == 0, 'F20 a 3-min night does not count either');
 
     // F13 delete + undo
-    await scrollTo(find.text(tr(zh: '删除这一晚', en: 'Delete this night')));
-    await tapText(tr(zh: '删除这一晚', en: 'Delete this night'), wait: 1200);
+    await scrollTo(find.text(tr(zh: '删除这一晚', en: 'Delete this night', zht: '刪除這一晚', ja: 'この夜を削除', ko: '이 밤 삭제', de: 'Diese Nacht löschen', fr: 'Supprimer cette nuit', es: 'Eliminar esta noche', pt: 'Excluir esta noite', it: 'Elimina questa notte')));
+    await tapText(tr(zh: '删除这一晚', en: 'Delete this night', zht: '刪除這一晚', ja: 'この夜を削除', ko: '이 밤 삭제', de: 'Diese Nacht löschen', fr: 'Supprimer cette nuit', es: 'Eliminar esta noche', pt: 'Excluir esta noite', it: 'Elimina questa notte'), wait: 1200);
     await shot('e2e-24-delete-sheet');
-    await tapText(tr(zh: '删除', en: 'Delete'), last: true, wait: 1500);
+    await tapText(tr(zh: '删除', en: 'Delete', zht: '刪除', ja: '削除', ko: '삭제', de: 'Löschen', fr: 'Supprimer', es: 'Eliminar', pt: 'Excluir', it: 'Elimina'), last: true, wait: 1500);
     check(!store.sessions.any((s) => s.id == 'night-$cStart') && await diskNight('night-$cStart') == null, 'F13 deleted from the list and from disk');
-    check(shows(tr(zh: '已删除这一晚', en: 'Night deleted')), 'F13 "Night deleted" with Undo');
+    check(shows(tr(zh: '已删除这一晚', en: 'Night deleted', zht: '已刪除這一晚', ja: 'この夜を削除しました', ko: '이 밤을 삭제했습니다', de: 'Nacht gelöscht', fr: 'Nuit supprimée', es: 'Noche eliminada', pt: 'Noite excluída', it: 'Notte eliminata')), 'F13 "Night deleted" with Undo');
     await shot('e2e-25-deleted-undo');
-    await tapText(tr(zh: '撤销', en: 'Undo'), wait: 1500);
+    await tapText(tr(zh: '撤销', en: 'Undo', zht: '復原', ja: '元に戻す', ko: '실행 취소', de: 'Rückgängig', fr: 'Annuler', es: 'Deshacer', pt: 'Desfazer', it: 'Annulla'), wait: 1500);
     check(store.sessions.any((s) => s.id == 'night-$cStart') && await diskNight('night-$cStart') != null, 'F13 Undo restores it (memory and disk)');
 
     // F2 permanently denied, recorder failure
@@ -684,31 +687,31 @@ void main() {
     nextPermission = MicPermission.permanentlyDenied;
     final count0 = store.sessions.length;
     await tapText(startLabel, wait: 1500);
-    check(shows(tr(zh: '去系统设置', en: 'Open settings')) && showsPart(tr(zh: '永久拒绝', en: 'permanently denied')), 'F2 permanently denied: settings way out');
+    check(shows(tr(zh: '去系统设置', en: 'Open settings', zht: '前往系統設定', ja: '設定を開く', ko: '설정 열기', de: 'Einstellungen öffnen', fr: 'Ouvrir les réglages', es: 'Abrir ajustes', pt: 'Abrir ajustes', it: 'Apri impostazioni')) && showsPart(tr(zh: '永久拒绝', en: 'permanently denied', zht: '永久拒絕', ja: '永久に拒否', ko: '영구적으로 거부', de: 'dauerhaft verweigert', fr: 'refusé définitivement', es: 'de forma permanente', pt: 'negado permanentemente', it: 'negato in modo permanente')), 'F2 permanently denied: settings way out');
     await shot('e2e-26-mic-permanently-denied');
-    await tapText(tr(zh: '取消', en: 'Cancel'));
+    await tapText(tr(zh: '取消', en: 'Cancel', zht: '取消', ja: 'キャンセル', ko: '취소', de: 'Abbrechen', fr: 'Annuler', es: 'Cancelar', pt: 'Cancelar', it: 'Annulla'));
     nextPermission = MicPermission.granted;
     nextFail = true;
     await tapText(startLabel, wait: 1500);
-    check(showsPart(tr(zh: '无法启动麦克风录音', en: 'Could not start microphone recording')) && shows(tr(zh: '重试', en: 'Retry')), 'F2 recorder failure is visible with Retry');
+    check(showsPart(tr(zh: '无法启动麦克风录音', en: 'Could not start microphone recording', zht: '無法啟動麥克風錄音', ja: 'マイクの録音を開始できませんでした', ko: '마이크 녹음을 시작할 수 없습니다', de: 'Die Mikrofonaufnahme konnte nicht starten', fr: 'Impossible de démarrer l’enregistrement du micro', es: 'No se pudo iniciar la grabación del micrófono', pt: 'Não foi possível iniciar a gravação do microfone', it: 'Impossibile avviare la registrazione dal microfono')) && shows(tr(zh: '重试', en: 'Retry', zht: '重試', ja: '再試行', ko: '다시 시도', de: 'Erneut versuchen', fr: 'Réessayer', es: 'Reintentar', pt: 'Tentar de novo', it: 'Riprova')), 'F2 recorder failure is visible with Retry');
     await shot('e2e-27-mic-error');
-    await tapText(tr(zh: '取消', en: 'Cancel'));
+    await tapText(tr(zh: '取消', en: 'Cancel', zht: '取消', ja: 'キャンセル', ko: '취소', de: 'Abbrechen', fr: 'Annuler', es: 'Cancelar', pt: 'Cancelar', it: 'Annulla'));
     nextFail = false;
     check(store.sessions.length == count0, 'F2 failed starts save nothing');
 
     // ===================================================== History (free)
-    await tapText(tr(zh: '历史', en: 'History'), wait: 1500);
+    await tapText(tr(zh: '历史', en: 'History', zht: '歷史', ja: '履歴', ko: '기록', de: 'Verlauf', fr: 'Historique', es: 'Historial', pt: 'Histórico', it: 'Cronologia'), wait: 1500);
     final hidden = store.sessions.length - 3;
     check(store.visibleSessions.length == 3 && find.byType(NightRow).evaluate().length == 3, 'F12 free history shows the latest 3 nights');
-    check(showsPart(tr(zh: '另外 $hidden 晚仍在本机', en: '$hidden older nights are still on this device')), 'F12 free history says $hidden older nights are kept');
+    check(showsPart(tr(zh: '另外 $hidden 晚仍在本机', en: '$hidden older nights are still on this device', zht: '另外 $hidden 晚仍在本機', ja: 'ほかに$hidden夜分がこの端末に保存されており', ko: '이전 기록 $hidden일분이 이 기기에 남아 있으며', de: '$hidden ältere Nächte sind noch auf diesem Gerät', fr: '$hidden nuits plus anciennes sont encore sur cet appareil', es: '$hidden noches anteriores siguen en este dispositivo', pt: '$hidden noites mais antigas continuam neste aparelho', it: '$hidden notti precedenti sono ancora su questo dispositivo')), 'F12 free history says $hidden older nights are kept');
     await shot('e2e-28-history-free');
-    await tapText(tr(zh: '免费 · 最近 3 晚', en: 'Free · last 3 nights'), wait: 1500);
-    check(shows(tr(zh: '解锁 Pro', en: 'Unlock Pro')), 'F18 history chip opens the paywall');
+    await tapText(tr(zh: '免费 · 最近 3 晚', en: 'Free · last 3 nights', zht: '免費 · 最近 3 晚', ja: '無料 · 直近3夜', ko: '무료 · 최근 3일', de: 'Gratis · letzte 3 Nächte', fr: 'Gratuit · 3 dernières nuits', es: 'Gratis · últimas 3 noches', pt: 'Grátis · últimas 3 noites', it: 'Gratis · ultime 3 notti'), wait: 1500);
+    check(shows(tr(zh: '解锁 Pro', en: 'Unlock Pro', zht: '解鎖 Pro', ja: 'Pro を解除', ko: 'Pro 잠금 해제', de: 'Pro freischalten', fr: 'Débloquer Pro', es: 'Desbloquear Pro', pt: 'Desbloquear Pro', it: 'Sblocca Pro')), 'F18 history chip opens the paywall');
     // A completed store purchase fires exactly this (purchase.dart).
     store.unlockPro();
     PurchaseService.instance.unlocked.value++;
     await settle(t, 1500);
-    check(store.pro && shows(tr(zh: 'Pro · 完整历史', en: 'Pro · full history')), 'F18 Pro unlocked: paywall closed itself, history now full');
+    check(store.pro && shows(tr(zh: 'Pro · 完整历史', en: 'Pro · full history', zht: 'Pro · 完整歷史', ja: 'Pro · 全履歴', ko: 'Pro · 전체 기록', de: 'Pro · ganzer Verlauf', fr: 'Pro · historique complet', es: 'Pro · historial completo', pt: 'Pro · histórico completo', it: 'Pro · cronologia completa')), 'F18 Pro unlocked: paywall closed itself, history now full');
     check(store.visibleSessions.length == store.sessions.length && find.byType(NightRow).evaluate().length >= 5, 'F18 older nights revealed (${find.byType(NightRow).evaluate().length} rows on screen)');
     await shot('e2e-29-history-pro');
 
@@ -716,7 +719,7 @@ void main() {
     if (sa != null) {
       await tapFinder(find.byType(NightRow).at(2), 'night A row', wait: 1500);
       final s0 = shared.length;
-      await tapText(tr(zh: '导出 CSV', en: 'Export CSV'), wait: 2000);
+      await tapText(tr(zh: '导出 CSV', en: 'Export CSV', zht: '匯出 CSV', ja: 'CSV 書き出し', ko: 'CSV 내보내기', de: 'CSV-Export', fr: 'Exporter CSV', es: 'Exportar CSV', pt: 'Exportar CSV', it: 'Esporta CSV'), wait: 2000);
       final csvPath = shared.length > s0 ? shared.last.files?.firstOrNull?.path : null;
       final rows = csvPath == null ? <String>[] : (await File(csvPath).readAsString()).trim().split('\n');
       check(rows.isNotEmpty && rows.first == 'index,start_time,duration_ms,peak_dbfs,avg_dbfs', 'F15 night CSV has the documented header');
@@ -734,7 +737,7 @@ void main() {
     }
 
     // ===================================================== Trends (Pro)
-    await tapText(tr(zh: '查看趋势', en: 'See trends'), wait: 2000);
+    await tapText(tr(zh: '查看趋势', en: 'See trends', zht: '查看趨勢', ja: '推移を見る', ko: '추이 보기', de: 'Verlauf ansehen', fr: 'Voir les tendances', es: 'Ver tendencias', pt: 'Ver tendências', it: 'Vedi andamento'), wait: 2000);
     final today = DateTime.now();
     final end = DateTime(today.year, today.month, today.day + 1);
     bool inRange(SleepSession s, DateTime from, DateTime to) {
@@ -770,37 +773,37 @@ void main() {
       final ns = store.sessions.where((s) => inRange(s, from, to)).toList();
       final prev = store.sessions.where((s) => inRange(s, from.subtract(Duration(days: days)), from)).toList();
       final avg = avgOf(ns), pAvg = avgOf(prev);
-      check(shows(tr(zh: '平均每小时 ${avg.toStringAsFixed(1)} 次', en: '${avg.toStringAsFixed(1)} events per hour')),
+      check(shows(tr(zh: '平均每小时 ${dec(avg)} 次', en: '${dec(avg)} events per hour', zht: '平均每小時 ${dec(avg)} 次', ja: '1時間あたり平均 ${dec(avg)} 回', ko: '시간당 평균 ${dec(avg)}회', de: '${dec(avg)} Ereignisse pro Stunde', fr: '${dec(avg)} épisodes par heure', es: '${dec(avg)} episodios por hora', pt: '${dec(avg)} episódios por hora', it: '${dec(avg)} episodi all’ora')),
           'F16 $name: hour-weighted average ${avg.toStringAsFixed(1)}/h over ${ns.length} nights');
-      final prevWord = days == 30 ? tr(zh: '上个 30 天', en: 'the 30 days before') : tr(zh: '前一周', en: 'the week before');
+      final prevWord = days == 30 ? tr(zh: '上个 30 天', en: 'the 30 days before', zht: '前 30 天', ja: 'その前の30日間', ko: '이전 30일', de: 'den 30 Tagen davor', fr: 'les 30 jours précédents', es: 'los 30 días anteriores', pt: 'nos 30 dias anteriores', it: 'nei 30 giorni precedenti') : tr(zh: '前一周', en: 'the week before', zht: '前一週', ja: '前の週', ko: '지난주', de: 'der Vorwoche', fr: 'la semaine précédente', es: 'la semana anterior', pt: 'na semana anterior', it: 'nella settimana precedente');
       String want;
       if (prev.isEmpty || pAvg == 0) {
-        want = tr(zh: '$prevWord没有可比的记录。', en: 'No nights to compare in $prevWord.');
+        want = tr(zh: '$prevWord没有可比的记录。', en: 'No nights to compare in $prevWord.', zht: '$prevWord沒有可比較的記錄。', ja: '$prevWordには比較できる記録がありません。', ko: '$prevWord에는 비교할 기록이 없습니다.', de: 'Keine Nächte zum Vergleich in $prevWord.', fr: 'Aucune nuit à comparer sur $prevWord.', es: 'No hay noches para comparar en $prevWord.', pt: 'Sem noites para comparar $prevWord.', it: 'Nessuna notte da confrontare $prevWord.');
       } else {
         final pct = ((avg - pAvg) / pAvg * 100).round();
         want = pct == 0
-            ? tr(zh: '与$prevWord持平(${pAvg.toStringAsFixed(1)})。', en: 'Level with ${pAvg.toStringAsFixed(1)} in $prevWord.')
+            ? tr(zh: '与$prevWord持平(${dec(pAvg)})。', en: 'Level with ${dec(pAvg)} in $prevWord.', zht: '與$prevWord持平（${dec(pAvg)}）。', ja: '$prevWord（${dec(pAvg)}）と同じです。', ko: '$prevWord 대비 변화 없음(${dec(pAvg)}).', de: 'Gleich wie in $prevWord (${dec(pAvg)}).', fr: 'Stable\u00A0: ${dec(pAvg)} sur $prevWord.', es: 'Igual que en $prevWord (${dec(pAvg)}).', pt: 'Igual ao registrado $prevWord (${dec(pAvg)}).', it: 'Stabile rispetto a ${dec(pAvg)} $prevWord.')
             : pct < 0
-                ? tr(zh: '比$prevWord的 ${pAvg.toStringAsFixed(1)} 下降 ${-pct}%。', en: 'Down ${-pct}% from ${pAvg.toStringAsFixed(1)} in $prevWord.')
-                : tr(zh: '比$prevWord的 ${pAvg.toStringAsFixed(1)} 上升 $pct%。', en: 'Up $pct% from ${pAvg.toStringAsFixed(1)} in $prevWord.');
+                ? tr(zh: '比$prevWord的 ${dec(pAvg)} 下降 ${-pct}%。', en: 'Down ${-pct}% from ${dec(pAvg)} in $prevWord.', zht: '比$prevWord的 ${dec(pAvg)} 下降 ${-pct}%。', ja: '$prevWordの ${dec(pAvg)} から ${-pct}% 減少。', ko: '$prevWord ${dec(pAvg)} 대비 ${-pct}% 감소.', de: '${-pct}\u00A0% weniger als in $prevWord (${dec(pAvg)}).', fr: 'En baisse de ${-pct}\u00A0% (${dec(pAvg)} sur $prevWord).', es: '${-pct}\u00A0% menos que en $prevWord (${dec(pAvg)}).', pt: '${-pct}% a menos que $prevWord (${dec(pAvg)}).', it: '−${-pct}% rispetto a ${dec(pAvg)} $prevWord.')
+                : tr(zh: '比$prevWord的 ${dec(pAvg)} 上升 $pct%。', en: 'Up $pct% from ${dec(pAvg)} in $prevWord.', zht: '比$prevWord的 ${dec(pAvg)} 上升 $pct%。', ja: '$prevWordの ${dec(pAvg)} から $pct% 増加。', ko: '$prevWord ${dec(pAvg)} 대비 $pct% 증가.', de: '$pct\u00A0% mehr als in $prevWord (${dec(pAvg)}).', fr: 'En hausse de $pct\u00A0% (${dec(pAvg)} sur $prevWord).', es: '$pct\u00A0% más que en $prevWord (${dec(pAvg)}).', pt: '$pct% a mais que $prevWord (${dec(pAvg)}).', it: '+$pct% rispetto a ${dec(pAvg)} $prevWord.');
       }
       check(shows(want), 'F16 $name: "$want"');
       final mornings = ns.map((s) {
         final e = DateTime.fromMillisecondsSinceEpoch(s.endMs);
         return '${e.year}-${e.month}-${e.day}';
       }).toSet().length;
-      check(shows(tr(zh: '$mornings / $days', en: '$mornings of $days')), 'F16 $name: nights recorded $mornings of $days (${ns.length} recordings)');
+      check(shows(tr(zh: '$mornings / $days', en: '$mornings of $days', zht: '$mornings / $days', ja: '$mornings / $days', ko: '$mornings / $days', de: '$mornings von $days', fr: '$mornings sur $days', es: '$mornings de $days', pt: '$mornings de $days', it: '$mornings su $days')), 'F16 $name: nights recorded $mornings of $days (${ns.length} recordings)');
       await shot(shotName);
     }
 
     await checkPeriod('this week', 7, 0, 'e2e-30-trends-week');
-    check(shows(tr(zh: '期间改动过', en: 'Changed in this period')) && shows(tr(zh: '设置不同 · 仅供参考', en: 'Different settings · compare with care')),
+    check(shows(tr(zh: '期间改动过', en: 'Changed in this period', zht: '期間內有變更', ja: '期間中に変更あり', ko: '기간 중 변경됨', de: 'Im Zeitraum geändert', fr: 'Modifiée sur la période', es: 'Cambió en este periodo', pt: 'Mudou no período', it: 'Cambiata nel periodo')) && shows(tr(zh: '设置不同 · 仅供参考', en: 'Different settings · compare with care', zht: '設定不同 · 僅供參考', ja: '設定が異なる · 参考程度に', ko: '설정이 다름 · 참고용', de: 'Andere Einstellungen · mit Vorsicht vergleichen', fr: 'Réglages différents · à comparer avec prudence', es: 'Ajustes distintos · compara con cuidado', pt: 'Ajustes diferentes · compare com cuidado', it: 'Impostazioni diverse · confronta con cautela')),
         'F16 this week mixes Medium and High: flagged as not comparable');
     final naive = store.sessions.where((s) => inRange(s, end.subtract(const Duration(days: 7)), end)).map((s) => s.snoreIndexPerHour);
     debugPrint('  (unweighted mean of nightly rates would be ${(naive.fold<double>(0, (p, v) => p + v) / naive.length).toStringAsFixed(2)})');
     // F17 trend CSV of this week
     final s1 = shared.length;
-    await tapText(tr(zh: '导出趋势 CSV', en: 'Export trend CSV'), last: true, wait: 2000);
+    await tapText(tr(zh: '导出趋势 CSV', en: 'Export trend CSV', zht: '匯出趨勢 CSV', ja: '推移を CSV で書き出し', ko: '추이 CSV 내보내기', de: 'Verlauf als CSV', fr: 'Exporter les tendances (CSV)', es: 'Exportar tendencias CSV', pt: 'Exportar tendências CSV', it: 'Esporta andamento CSV'), last: true, wait: 2000);
     final tPath = shared.length > s1 ? shared.last.files?.firstOrNull?.path : null;
     final tRows = tPath == null ? <String>[] : (await File(tPath).readAsString()).trim().split('\n');
     String iso(int ms) => DateTime.fromMillisecondsSinceEpoch(ms).toIso8601String().substring(0, 16);
@@ -808,21 +811,21 @@ void main() {
     check(tRows.length == 1 + store.sessions.where((s) => inRange(s, end.subtract(const Duration(days: 7)), end)).length, 'F17 trend CSV has one row per night of the week (${tRows.length - 1})');
     check(aRow != null && aRow[2] == '71' && aRow[3] == '15' && aRow[4] == '19' && aRow[5] == '16.00' && aRow[10] == 'false',
         'F17 trend CSV row for night A: 71 min listened, 15 min gap, 19 events, 16.00/h (${aRow?.join(',')})');
-    await tapText(tr(zh: '上周', en: 'Previous week'), wait: 1200);
+    await tapText(tr(zh: '上周', en: 'Previous week', zht: '上週', ja: '先週', ko: '지난주', de: 'Vorwoche', fr: 'Semaine précédente', es: 'Semana anterior', pt: 'Semana anterior', it: 'Settimana prima'), wait: 1200);
     await checkPeriod('previous week', 7, 7, 'e2e-31-trends-prev-week');
-    await tapText(tr(zh: '30 天', en: 'Month'), wait: 1200);
+    await tapText(tr(zh: '30 天', en: 'Month', zht: '30 天', ja: '30日間', ko: '30일', de: '30 Tage', fr: '30 jours', es: '30 días', pt: '30 dias', it: '30 giorni'), wait: 1200);
     await checkPeriod('month', 30, 0, 'e2e-32-trends-month');
     await back();
 
     // F17 all nights CSV from settings
     await openSettings();
     final s2 = shared.length;
-    await tapText(tr(zh: '导出 CSV', en: 'Export CSV'), wait: 2000);
+    await tapText(tr(zh: '导出 CSV', en: 'Export CSV', zht: '匯出 CSV', ja: 'CSV 書き出し', ko: 'CSV 내보내기', de: 'CSV-Export', fr: 'Exporter CSV', es: 'Exportar CSV', pt: 'Exportar CSV', it: 'Esporta CSV'), wait: 2000);
     final allPath = shared.length > s2 ? shared.last.files?.firstOrNull?.path : null;
     final allRows = allPath == null ? <String>[] : (await File(allPath).readAsString()).trim().split('\n');
     check(allRows.length == 1 + store.sessions.length && allRows[1].startsWith(iso(store.sessions.last.startMs)),
         'F17 settings CSV: all ${store.sessions.length} nights, oldest first');
-    check(shows(tr(zh: '已解锁', en: 'Unlocked')), 'F19 Pro card says Unlocked');
+    check(shows(tr(zh: '已解锁', en: 'Unlocked', zht: '已解鎖', ja: '解除済み', ko: '잠금 해제됨', de: 'Freigeschaltet', fr: 'Débloqué', es: 'Desbloqueado', pt: 'Desbloqueado', it: 'Sbloccato')), 'F19 Pro card says Unlocked');
     await shot('e2e-33-settings-pro');
     await back();
 
@@ -852,16 +855,16 @@ void main() {
         'F10 recovered night written to history, checkpoint cleared');
     nav().push(MaterialPageRoute(builder: (_) => HomeScreen(store: relaunched)));
     await settle(t, 2000);
-    check(showsPart(tr(zh: '上次记录没有正常结束', en: 'Last night did not end normally')), 'F10 home tells the user the night was restored');
+    check(showsPart(tr(zh: '上次记录没有正常结束', en: 'Last night did not end normally', zht: '上次記錄沒有正常結束', ja: '前回の記録は正常に終了しませんでした', ko: '지난 기록이 정상적으로 끝나지 않았습니다', de: 'Die letzte Nacht wurde nicht normal beendet', fr: 'La dernière nuit ne s’est pas terminée normalement', es: 'La última noche no terminó con normalidad', pt: 'A última noite não terminou normalmente', it: 'L’ultima notte non è terminata normalmente')), 'F10 home tells the user the night was restored');
     await shot('e2e-35-recovered-home');
-    await tapText(tr(zh: '打开报告', en: 'Open report'), wait: 1500);
-    check(showsPart(tr(zh: '这一晚没有正常结束', en: 'This night did not end normally')), 'F10 recovered report says it ended early');
+    await tapText(tr(zh: '打开报告', en: 'Open report', zht: '打開報告', ja: 'レポートを開く', ko: '리포트 열기', de: 'Bericht öffnen', fr: 'Ouvrir le rapport', es: 'Abrir informe', pt: 'Abrir relatório', it: 'Apri report'), wait: 1500);
+    check(showsPart(tr(zh: '这一晚没有正常结束', en: 'This night did not end normally', zht: '這一晚沒有正常結束', ja: 'この夜は正常に終了しませんでした', ko: '이 밤은 정상적으로 끝나지 않았습니다', de: 'Diese Nacht wurde nicht normal beendet', fr: 'Cette nuit ne s’est pas terminée normalement', es: 'Esta noche no terminó con normalidad', pt: 'Esta noite não terminou normalmente', it: 'Questa notte non è terminata normalmente')), 'F10 recovered report says it ended early');
     await shot('e2e-36-recovered-report');
 
     // F19 Rate this app (last: it may leave the app for the store)
     nav().push(MaterialPageRoute(builder: (_) => SettingsScreen(store: app.tool.store)));
     await settle(t, 1200);
-    await tapText(tr(zh: '给我们评分', en: 'Rate this app'), wait: 2500);
+    await tapText(tr(zh: '给我们评分', en: 'Rate this app', zht: '為我們評分', ja: 'このアプリを評価', ko: '앱 평가하기', de: 'App bewerten', fr: 'Noter l’app', es: 'Valorar la app', pt: 'Avaliar o app', it: 'Valuta l’app'), wait: 2500);
     check(t.takeException() == null, 'F19 Rate this app opens the store listing without an error');
 
     debugPrint('E2E SUMMARY: ${checks - failures.length}/$checks PASS (${failures.length} FAIL) lang=$lang');
