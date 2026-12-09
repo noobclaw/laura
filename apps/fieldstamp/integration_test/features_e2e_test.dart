@@ -399,7 +399,7 @@ void main() {
 
     await section('F3 capture with GPS fix (free plan)', () async {
       final r = StampReading(latitude: lat, longitude: lon, altitude: 1219.2, accuracy: 4, heading: 214, time: captureTime);
-      photoA = await t.runAsync(() => shutter(r, srcA));
+      photoA = await t.runAsync<StampPhoto?>(() => shutter(r, srcA));
       final p = photoA!;
       final f = File(store.photoPath(p.fileName));
       check(f.existsSync() && f.path.startsWith(docs.path), 'F3 stamped JPEG saved in the app sandbox (${f.lengthSync()} bytes)');
@@ -474,7 +474,7 @@ void main() {
 
     await section('F4 capture without a GPS fix', () async {
       final r = StampReading(heading: 30, time: captureTime.add(const Duration(minutes: 1)));
-      photoB = await t.runAsync(() => shutter(r, srcA));
+      photoB = await t.runAsync<StampPhoto?>(() => shutter(r, srcA));
       final p = photoB!;
       check(!p.hasFix && p.latitude == null, 'F4 no-fix photo saved without coordinates');
       final bytes = File(store.photoPath(p.fileName)).readAsBytesSync();
@@ -500,7 +500,7 @@ void main() {
 
     await section('F5 landscape photo band', () async {
       final r = StampReading(latitude: lat, longitude: lon, altitude: 1219.2, accuracy: 4, heading: 90, time: captureTime.add(const Duration(minutes: 2)));
-      photoC = await t.runAsync(() => shutter(r, srcC));
+      photoC = await t.runAsync<StampPhoto?>(() => shutter(r, srcC));
       final saved = (await t.runAsync(() async => img.decodeJpg(File(store.photoPath(photoC!.fileName)).readAsBytesSync())))!;
       check(saved.width == 1600 && saved.height == 1200, 'F5 landscape photo keeps 1600×1200');
       final bh = (1200 * 0.75 * 0.335).round();
@@ -708,7 +708,7 @@ void main() {
       check(store.coordFormat == CoordFormat.dms, 'F13 Pro: DMS selected without a paywall');
       await backTo();
       final r = StampReading(latitude: lat, longitude: lon, altitude: 1219.2, accuracy: 4, heading: 214, time: captureTime.add(const Duration(minutes: 3)));
-      photoD = await t.runAsync(() => shutter(r, srcA));
+      photoD = await t.runAsync<StampPhoto?>(() => shutter(r, srcA));
       final saved = (await t.runAsync(() async => img.decodeJpg(File(store.photoPath(photoD!.fileName)).readAsBytesSync())))!;
       final bandTop = 1600 - (1200 * 0.335).round();
       StampData sd(String? tag) => StampData(

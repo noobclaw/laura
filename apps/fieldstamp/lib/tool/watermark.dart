@@ -91,14 +91,23 @@ class _EncodeReq {
   final ExifStamp? exif;
 }
 
+/// A multi-value RATIONAL from (numerator, denominator) pairs.
+img.IfdValueRational _rationals(List<(int, int)> parts) {
+  final v = img.IfdValueRational(parts.first.$1, parts.first.$2);
+  for (final p in parts.skip(1)) {
+    v.value.addAll(img.IfdValueRational(p.$1, p.$2).value);
+  }
+  return v;
+}
+
 /// Degrees as EXIF's three rationals: whole degrees, whole minutes and
 /// seconds to 1/1000.
-List<img.Rational> _dmsRationals(double value) {
+img.IfdValueRational _dmsRationals(double value) {
   final milli = (value.abs() * 3600 * 1000).round();
   final deg = milli ~/ 3600000;
   final min = (milli % 3600000) ~/ 60000;
   final sec = milli % 60000;
-  return [img.Rational(deg, 1), img.Rational(min, 1), img.Rational(sec, 1000)];
+  return _rationals([(deg, 1), (min, 1), (sec, 1000)]);
 }
 
 void _writeExif(img.Image image, ExifStamp e) {
@@ -117,9 +126,9 @@ void _writeExif(img.Image image, ExifStamp e) {
   final gps = image.exif.gpsIfd;
   gps[0x0000] = img.IfdByteValue.list(Uint8List.fromList([2, 3, 0, 0])); // GPSVersionID
   gps[0x0001] = img.IfdValueAscii(lat >= 0 ? 'N' : 'S');
-  gps[0x0002] = img.IfdValueRational.list(_dmsRationals(lat));
+  gps[0x0002] = _dmsRationals(lat);
   gps[0x0003] = img.IfdValueAscii(lon >= 0 ? 'E' : 'W');
-  gps[0x0004] = img.IfdValueRational.list(_dmsRationals(lon));
+  gps[0x0004] = _dmsRationals(lon);
   final alt = e.altitude;
   if (alt != null) {
     gps[0x0005] = img.IfdByteValue(alt < 0 ? 1 : 0); // above / below sea level
@@ -127,7 +136,7 @@ void _writeExif(img.Image image, ExifStamp e) {
   }
   // Tags in ascending order, as TIFF readers expect.
   final u = e.utc;
-  gps[0x0007] = img.IfdValueRational.list([img.Rational(u.hour, 1), img.Rational(u.minute, 1), img.Rational(u.second, 1)]);
+  gps[0x0007] = _rationals([(u.hour, 1), (u.minute, 1), (u.second, 1)]);
   final hd = e.heading;
   if (hd != null) {
     gps[0x0010] = img.IfdValueAscii('M'); // magnetic north, like the band
