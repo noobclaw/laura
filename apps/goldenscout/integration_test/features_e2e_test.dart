@@ -487,6 +487,9 @@ void main() {
           final heroHas = find.textContaining('· ${parts.first}').evaluate().isNotEmpty ||
               find.textContaining('· ${parts.last}').evaluate().isNotEmpty;
           check(heroHas, '[$name] hero points at the next golden window (${rows[row].value})');
+        } else if ((amOk || pmOk) && (ref.polarNight || ref.polarDay)) {
+          check(find.textContaining(tx(ref.polarNight ? 'Polar night' : 'Midnight sun', ref.polarNight ? '极夜' : '极昼')).evaluate().length >= 2,
+              '[$name] after today\'s golden light the hero explains the polar day/night');
         } else if (amOk || pmOk) {
           check(find.textContaining(tx('golden hours have passed', '黄金时段已经过去')).evaluate().isNotEmpty,
               '[$name] hero says today\'s golden hours have passed');
@@ -817,14 +820,15 @@ void main() {
       final target = store.saved.firstWhere((s) => s.name == 'Quito');
       final idx = store.saved.indexOf(target);
       await scrollTo(find.text('Quito'));
-      final row = find.ancestor(of: find.text('Quito'), matching: find.byType(Column)).first;
+      // The spot's outer column (name block, then Rename / Delete).
+      final row = find.ancestor(of: find.text('Quito'), matching: find.byType(Column)).at(1);
       await t.tap(find.descendant(of: row, matching: find.text(tx('Rename', '重命名'))));
       await settle(t, 1000);
       await t.enterText(find.byType(TextField).last, 'Quito · Panecillo');
       await tapText(tx('Save', '保存'), last: true);
       check(store.saved[idx].name == 'Quito · Panecillo', 'G5 rename a spot');
       await scrollTo(find.text('Quito · Panecillo'));
-      final row2 = find.ancestor(of: find.text('Quito · Panecillo'), matching: find.byType(Column)).first;
+      final row2 = find.ancestor(of: find.text('Quito · Panecillo'), matching: find.byType(Column)).at(1);
       await t.tap(find.descendant(of: row2, matching: find.text(tx('Delete', '删除'))));
       await settle(t, 1000);
       await tapText(tx('Delete', '删除'), last: true);
