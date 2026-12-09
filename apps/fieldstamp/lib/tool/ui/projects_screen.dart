@@ -99,14 +99,14 @@ Future<void> pickProject(BuildContext context, FieldStampStore store) async {
   store.selectProject(action);
 }
 
-String _lastCaptured(FieldStampStore store, Project p) {
+String _lastCaptured(FieldStampStore store, Project p, {bool lead = true}) {
   final list = store.photosForProject(p.id);
   if (list.isEmpty) return tr(zh: '还没有照片', en: 'No photos yet');
   final t = list.first.capturedAt;
   final now = DateTime.now();
   final today = t.year == now.year && t.month == now.month && t.day == now.day;
   return today
-      ? tr(zh: '最近拍摄：今天', en: 'last captured today')
+      ? tr(zh: '最近拍摄：今天', en: lead ? 'Last captured today' : 'last captured today')
       : tr(zh: '最近拍摄：${t.month}月${t.day}日', en: 'Last captured ${dayTitle(t).replaceAll(RegExp(r' \d{4}$'), '')}');
 }
 
@@ -190,7 +190,7 @@ class ProjectsScreen extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 8),
-            Text(current ? '${photoCount(n)} · ${_lastCaptured(store, p)}' : _lastCaptured(store, p),
+            Text(current ? '${photoCount(n)} · ${_lastCaptured(store, p, lead: false)}' : _lastCaptured(store, p),
                 style: sys(13, FontWeight.w400, color: c.muted)),
             const SizedBox(height: 4),
             Row(children: [

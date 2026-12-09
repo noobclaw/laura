@@ -188,7 +188,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       final bytes = await xfile.readAsBytes();
       final StampPhoto? photo;
       try {
-        final stamped = await burnWatermark(bytes, data);
+        final stamped = await burnWatermark(bytes, data, reading: reading);
         photo = await store.saveCapture(stamped, reading, store.currentProjectId);
       } finally {
         // The plugin leaves the unstamped original in the cache directory; an

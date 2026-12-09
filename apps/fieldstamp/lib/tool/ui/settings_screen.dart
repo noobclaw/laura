@@ -225,7 +225,7 @@ SiteStamp 把每张照片都变成一份小小的现场证据。
 
 按下快门时,应用会读取设备的 GPS(经纬度、海拔和精度)、磁力计方位和当前时间,连同项目名一起直接烧入照片的像素里。因为水印是在拍摄瞬间合成的(不是事后叠加),照片本身就承载着这份记录。
 
-这些数值也会随每张照片一起保存,之后可以导出 PDF 巡检报告或 CSV 台账。
+这些数值也会随每张照片一起保存,之后可以导出 PDF 巡检报告或 CSV 台账。拍摄时间(含时区)和 GPS 位置还会写进照片的 EXIF 信息,相册和地图应用可以直接读出拍摄地点。
 
 拍出好水印的小技巧:
 • 在户外给 GPS 几秒钟时间,让精度(显示为 ±米)达到理想值。
@@ -239,7 +239,7 @@ SiteStamp turns every photo into a small piece of field evidence.
 
 When you tap the shutter, the app reads your device's GPS (latitude, longitude, altitude and accuracy), the magnetometer bearing, and the current time — then burns them, together with the project name, directly into the photo's pixels. Because the stamp is composited at the moment of capture (not added afterward), the image itself carries the record.
 
-The same values are also saved alongside each photo so you can export a PDF inspection report or a CSV ledger later.
+The same values are also saved alongside each photo so you can export a PDF inspection report or a CSV ledger later. The capture time (with its time zone) and the GPS position are also written into the photo's EXIF data, so photo and map apps can place it.
 
 Tips for good stamps:
 • Give the GPS a few seconds outdoors to reach good accuracy (shown as ±metres).

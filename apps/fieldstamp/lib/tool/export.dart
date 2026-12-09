@@ -27,7 +27,7 @@ String buildCsv(List<StampPhoto> photos, FieldStampStore store) {
       p.longitude?.toStringAsFixed(6) ?? '',
       p.altitude?.toStringAsFixed(1) ?? '',
       p.accuracy?.toStringAsFixed(1) ?? '',
-      p.heading?.toStringAsFixed(0) ?? '',
+      p.heading == null ? '' : '${(((p.heading! % 360) + 360) % 360).round() % 360}',
       csvField(p.note),
     ].join(','));
   }
