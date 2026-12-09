@@ -1,0 +1,251 @@
+Resolving dependencies...
+Downloading packages...
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cross_file 0.3.5+4 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  dbus 0.7.14 (0.8.1 available)
+  hooks 2.0.2 (2.2.0 available)
+  in_app_purchase 3.3.0 (3.3.1 available)
+  in_app_purchase_android 0.5.2 (0.5.5 available)
+  in_app_purchase_storekit 0.4.11 (0.4.17 available)
+  intl 0.20.2 (0.20.3 available)
+! jni 1.0.0 (overridden) (1.2.1 available)
+  jni_flutter 1.0.1 (1.1.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mime 2.0.0 (2.1.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  package_config 2.2.0 (3.0.0 available)
+  package_info_plus 9.0.1 (10.2.2 available)
+  package_info_plus_platform_interface 3.2.1 (4.1.0 available)
+  permission_handler 11.4.0 (13.1.1 available)
+  permission_handler_android 12.1.0 (14.2.1 available)
+  permission_handler_apple 9.4.10 (9.7.0 available)
+  permission_handler_html 0.1.3+5 (0.1.5 available)
+  permission_handler_platform_interface 4.3.0 (4.5.0 available)
+  permission_handler_windows 0.2.1 (0.2.8 available)
+  petitparser 7.0.2 (7.3.0 available)
+  platform 3.1.6 (3.2.0 available)
+  pub_semver 2.2.0 (2.2.1 available)
+  record 7.1.1 (7.2.0 available)
+  record_android 2.1.2 (2.3.0 available)
+  record_linux 2.1.1 (2.2.0 available)
+  record_platform_interface 2.1.0 (2.2.0 available)
+  record_use 0.6.0 (1.1.1 available)
+  record_web 2.1.1 (2.2.0 available)
+  record_windows 2.2.2 (2.4.0 available)
+  share_plus 11.1.0 (13.3.1 available)
+  share_plus_platform_interface 6.1.0 (7.2.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_linux 3.2.2 (3.2.3 available)
+  url_launcher_windows 3.1.5 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.2.0 (15.4.0 available)
+  wakelock_plus 1.5.2 (1.8.2 available)
+  wakelock_plus_platform_interface 1.6.0 (1.7.0 available)
+  web 1.1.1 (1.1.2 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 6.6.1 (7.2.0 available)
+  yaml 3.1.3 (3.1.4 available)
+Got dependencies!
+54 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Xcode build...                                          
+Xcode build done.                                           114.7s
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:57836/wL6rBYSLbpA=/
+VMServiceFlutterDriver: Isolate found with number: 4696499116932003
+VMServiceFlutterDriver: Isolate 4696499116932003 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+flutter: 00:00 +0: AutoSnore every feature
+VMServiceFlutterDriver: Connected to Flutter application.
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+flutter: PASS F1 first start shows the bedtime briefing
+flutter: PASS F1 briefing on iOS says the screen may lock (background audio mode)
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F1 briefing is remembered
+flutter: PASS F2 denied microphone shows a visible explanation
+flutter: PASS F2 Grant access after a denial starts the night
+flutter: PASS F3 live status says listening
+flutter: PASS F3 elapsed clock reads 00:30:00 after 30 min of audio
+flutter: PASS F6 10 events after the first cluster; click and faint sound ignored (got 10)
+flutter: PASS F3 live counter shows 10 events
+flutter: PASS F3 iOS hint: locking is fine
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F4 back gesture asks before ending the night
+flutter: PASS F4 Keep recording: still recording, nothing saved
+flutter: PASS F5 watchdog notices the silent microphone
+flutter: PASS F5 live screen warns about the interruption
+flutter: PASS F5 elapsed clock keeps running through the gap (00:45:00)
+flutter: PASS F5 audio back: warning cleared
+flutter: PASS F4 stop sheet states the time so far (1 h 26 min)
+flutter: PASS F10 night A saved
+flutter: PASS F6 detected 19 events, timeline has 19
+flutter: PASS F6 every event starts where the timeline put it (±100 ms)
+flutter: PASS F6 every event length equals the burst length (1.0 / 1.4 / 2.0 s)
+flutter: PASS F6 every peak equals the burst level (±0.1 dB)
+flutter: PASS F7 night window 5175000 ms = 5175000 ms
+flutter: PASS F5 interrupted time 900100 ms ≈ 15 min
+flutter: PASS F7 time listened 4274900 ms ≈ 4275000 ms
+flutter: PASS F7 time snoring 23200 ms = 23200 ms
+flutter: PASS F7 score 9 = 9
+flutter: PASS F9 night A stored at Medium, not ended early
+flutter: PASS F7 report shows time listened 1時間11分
+flutter: PASS F7 report shows 19 events / 16.0 per hour
+flutter: PASS F7 report shows time snoring 23秒 · 0.5%
+flutter: PASS F7 report shows loudest moment 21:29 · −14.0 dBFS
+flutter: PASS F7 score ring 9 with band 静か
+flutter: PASS F7 report states the 15 min gap
+flutter: PASS F7 rhythm note: 18 of 19 rhythmic (lone loudest burst is not)
+flutter: PASS F7 report lists the 3 loudest events, loudest first
+flutter: PASS F7 events list is in time order from the first event
+flutter: PASS F7 a 1.4 s event reads 1.4秒, not the same as 1.0 s (1.0秒)
+flutter: PASS F7 events list explains dBFS is device-relative
+flutter: PASS F10 night A is on disk with 19 events and its gap
+flutter: PASS F20 a 71-min night counts and the 3rd night asks for a rating (asks 1, count 0)
+flutter: PASS F14 share sheet shows the card preview
+flutter: PASS F14 date and times hidden by default
+flutter: PASS F14 card shows score and event count by default
+flutter: PASS F14 shared image is a 1080x1350 PNG (1080x1350)
+flutter: PASS F14 toggle on: card shows date and times
+flutter: PASS F14 toggle off: score left out of the card
+flutter: PASS F14 second image also 1080x1350
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F15 free CSV export opens the paywall with the reason
+flutter: PASS F15 free: no CSV leaves the app
+flutter: PASS F18 paywall lists the three Pro benefits
+flutter: PASS F18 paywall shows a price ("$3.99")
+flutter: PASS F18 one-time, not a subscription
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F18 Unlock Pro gives a visible answer on a device without the product (no silent tap)
+flutter: PASS F18 Restore purchases gives a visible answer
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F18 privacy policy opens
+flutter: PASS F18 terms open (EULA, not a medical diagnosis)
+flutter: PASS F18 paywall closes
+flutter: PASS F11 home shows the last-night card
+flutter: PASS F11 last-night card: 19 events · 1時間11分
+flutter: PASS F11 free note on home
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F19 settings opens with the Pro card first
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F17 free all-nights CSV opens the paywall
+flutter: PASS F9 slider to the right sets High (1.0)
+flutter: PASS F9 slider label reads High · 100%
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F9 sensitivity saved to disk
+flutter: autosnore.json save failed: FileSystemException: Cannot open file, path = '/Users/runner/Library/Developer/CoreSimulator/Devices/9001C34B-37BD-4A20-9862-F35846808C34/data/Containers/Data/Application/C6E64C35-7CCD-429D-BBBB-AE4B9C3CC070/Documents/autosnore.json.tmp' (OS Error: Is a directory, errno = 21)
+flutter: PASS F21 the failed save is detected
+flutter: PASS F21 the user is told the save failed
+flutter: PASS F21 saving works again once space is back
+flutter: PASS F19 how detection works: no audio saved, not a diagnosis
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F19 privacy policy page
+flutter: PASS F19 restore in settings answers visibly
+flutter: PASS F19 licences list the bundled Lexend font
+flutter: PASS F19 about page
+flutter: PASS F19 the language list offers all 10 languages, each named in itself
+flutter: PASS F19 language switches at once (home now in English)
+flutter: PASS F19 language choice saved
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F19 language switched back
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F4 short night: stop sheet warns 20 min
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F9 night B stored with High sensitivity
+flutter: PASS F9 at High the faint -49 dBFS sound counts (1 event at +10:00, 1.0 s)
+flutter: PASS F7 one event reads "1 event" on the report
+flutter: PASS F20 a 20-min night does not count toward the rating prompt
+flutter: PASS F8 quiet room: no events, score 0
+flutter: PASS F8 report says it was a quiet night
+flutter: PASS F20 a 3-min night does not count either
+flutter: PASS F13 deleted from the list and from disk
+flutter: PASS F13 "Night deleted" with Undo
+flutter: PASS F13 Undo restores it (memory and disk)
+flutter: PASS F2 permanently denied: settings way out
+flutter: RecordingController.start failed: Bad state: synthetic: microphone unavailable
+flutter: PASS F2 recorder failure is visible with Retry
+flutter: PASS F2 failed starts save nothing
+flutter: PASS F12 free history shows the latest 3 nights
+flutter: PASS F12 free history says 4 older nights are kept
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F18 history chip opens the paywall
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F18 Pro unlocked: paywall closed itself, history now full
+flutter: PASS F18 older nights revealed (7 rows on screen)
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F15 night CSV has the documented header
+flutter: PASS F15 night CSV: 19 rows, lengths and peaks match the timeline
+flutter: PASS F16 this week: hour-weighted average 5.8/h over 5 nights
+flutter: PASS F16 this week: "前の週の 5.7 から 2% 増加。"
+flutter: PASS F16 this week: nights recorded 3 of 7 (5 recordings)
+flutter: PASS F16 this week mixes Medium and High: flagged as not comparable
+flutter:   (unweighted mean of nightly rates would be 5.85)
+flutter: PASS F17 trend CSV has one row per night of the week (5)
+flutter: PASS F17 trend CSV row for night A: 71 min listened, 15 min gap, 19 events, 16.00/h (2026-12-09T20:19,2026-12-09T21:45,71,15,19,16.00,0.4,0.5,9,0.50,false)
+flutter: price lookup: product not found ([com.noobclaw.autosnore.pro_unlock])
+flutter: PASS F16 previous week: hour-weighted average 5.7/h over 2 nights
+flutter: PASS F16 previous week: "前の週には比較できる記録がありません。"
+flutter: PASS F16 previous week: nights recorded 2 of 7 (2 recordings)
+flutter: PASS F16 month: hour-weighted average 5.8/h over 7 nights
+flutter: PASS F16 month: "その前の30日間には比較できる記録がありません。"
+flutter: PASS F16 month: nights recorded 5 of 30 (7 recordings)
+flutter: PASS F17 settings CSV: all 7 nights, oldest first
+flutter: PASS F19 Pro card says Unlocked
+flutter: PASS F10 minute checkpoint on disk while recording (2 events so far)
+flutter: PASS F10 next launch recovers the cut-off night (2 events, 2 min, ended early)
+flutter: PASS F10 recovered night written to history, checkpoint cleared
+flutter: PASS F10 home tells the user the night was restored
+flutter: PASS F10 recovered report says it ended early
+flutter: PASS F19 Rate this app opens the store listing without an error
+flutter: E2E SUMMARY: 119/119 PASS (0 FAIL) lang=ja
+flutter: 05:07 +1: (tearDownAll)
+flutter: 05:10 +2: All tests passed!
+shot e2e-01-briefing 297645 bytes
+shot e2e-02-mic-denied 152490 bytes
+shot e2e-03-live 212496 bytes
+shot e2e-04-stop-confirm 200119 bytes
+shot e2e-05-interrupted 218697 bytes
+shot e2e-06-report-A-top 314766 bytes
+shot e2e-07-report-A-bottom 260784 bytes
+shot e2e-08-events-list 252232 bytes
+shot e2e-09-share-sheet 236679 bytes
+shot e2e-10-share-sheet-date-on 237147 bytes
+shot e2e-11-paywall-csv 244857 bytes
+shot e2e-12-paywall-unlock-answer 271050 bytes
+shot e2e-13-terms 234663 bytes
+shot e2e-14-home 254264 bytes
+shot e2e-15-settings 256727 bytes
+shot e2e-16-settings-sensitivity 256057 bytes
+shot e2e-17-save-failed 301953 bytes
+shot e2e-18-how-it-works 384157 bytes
+shot e2e-19-licences 115194 bytes
+shot e2e-20-language-sheet 163092 bytes
+shot e2e-21-other-language 235699 bytes
+shot e2e-22-report-B 244644 bytes
+shot e2e-23-report-C-quiet 246549 bytes
+shot e2e-24-delete-sheet 229980 bytes
+shot e2e-25-deleted-undo 263309 bytes
+shot e2e-26-mic-permanently-denied 137764 bytes
+shot e2e-27-mic-error 151084 bytes
+shot e2e-28-history-free 204267 bytes
+shot e2e-29-history-pro 273637 bytes
+shot e2e-30-trends-week 257251 bytes
+shot e2e-31-trends-prev-week 252965 bytes
+shot e2e-32-trends-month 268333 bytes
+shot e2e-33-settings-pro 269263 bytes
+shot e2e-34-live-D 210774 bytes
+shot e2e-35-recovered-home 267881 bytes
+shot e2e-36-recovered-report 320239 bytes
+All tests passed.
