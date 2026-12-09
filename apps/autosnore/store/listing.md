@@ -316,7 +316,7 @@ Leg dein iPhone ans Bett und lass es laden. Du kannst den Bildschirm sperren; da
 
 ■ Gratis und Pro
 Gratis: jede Nacht aufzeichnen und den vollständigen Morgenbericht sehen; die letzten 3 Nächte werden angezeigt.
-Pro (Einmalkauf): unbegrenzter Verlauf, Verlauf über Nächte (diese Woche, Vorwoche, 30 Tage) und CSV-Export.
+Pro (Einmalkauf): unbegrenzter Verlauf, Trends über Nächte (diese Woche, Vorwoche, 30 Tage) und CSV-Export.
 
 Verfügbar auf English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Português und Italiano.
 
@@ -324,7 +324,7 @@ AutoSnore ist ein Werkzeug zum Aufzeichnen und Selbstbeobachten. Es ist kein Med
 
 ### What's New (1.1.3)
 • Jetzt in 10 Sprachen: Englisch, Chinesisch (vereinfacht und traditionell), Japanisch, Koreanisch, Deutsch, Französisch, Spanisch, Portugiesisch und Italienisch.
-• Ein neuer, ruhigerer Look für Nachtbildschirm, Morgenbericht und Verlauf.
+• Ein neuer, ruhigerer Look für Nachtbildschirm, Morgenbericht und Trends.
 • Der Morgenbericht hat jetzt eine Teilen-Karte (Datum und Uhrzeiten standardmäßig ausgeblendet).
 • Wochenmittel werden nach erfasster Zeit gewichtet, ein kurzer Test verzerrt sie nicht mehr.
 • Fehlerbehebungen und Feinschliff.

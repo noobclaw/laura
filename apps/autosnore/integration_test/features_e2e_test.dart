@@ -281,6 +281,21 @@ void main() {
       }
     }
 
+    // A restore ends with one of these; the answer can arrive well after the
+    // first "Looking for past purchases…" and would then cover the bottom of
+    // the next screen.
+    final restoreDone = <String>[
+      tr(zh: '应用商店不可用(请确认已登录 App Store)', en: 'Store unavailable (make sure you are signed in to the App Store)', zht: 'App Store 無法使用（請確認已登入 App Store）', ja: 'ストアを利用できません（App Store にサインインしているか確認してください）', ko: '스토어를 사용할 수 없습니다(App Store에 로그인되어 있는지 확인하세요)', de: 'Store nicht verfügbar (prüfe, ob du im App Store angemeldet bist)', fr: 'Store indisponible (vérifiez que vous êtes connecté à l’App Store)', es: 'Tienda no disponible (comprueba que has iniciado sesión en el App Store)', pt: 'Loja indisponível (verifique se você está conectado à App Store)', it: 'Store non disponibile (verifica di aver effettuato l’accesso all’App Store)'),
+      tr(zh: '这个商店账号下没有找到可恢复的购买', en: 'No previous purchase was found for this store account', zht: '這個商店帳號下找不到可恢復的購買', ja: 'このストアアカウントには復元できる購入がありません', ko: '이 스토어 계정에서 복원할 구매를 찾지 못했습니다', de: 'Für dieses Store-Konto wurde kein früherer Kauf gefunden', fr: 'Aucun achat précédent trouvé pour ce compte', es: 'No se encontró ninguna compra anterior en esta cuenta', pt: 'Nenhuma compra anterior encontrada nesta conta', it: 'Nessun acquisto precedente trovato per questo account'),
+      tr(zh: '恢复购买失败', en: 'Could not restore purchases', zht: '無法恢復購買', ja: '購入を復元できませんでした', ko: '구매를 복원하지 못했습니다', de: 'Käufe konnten nicht wiederhergestellt werden', fr: 'Impossible de restaurer les achats', es: 'No se pudieron restaurar las compras', pt: 'Não foi possível restaurar as compras', it: 'Impossibile ripristinare gli acquisti'),
+    ];
+    Future<void> waitRestoreDone() async {
+      await waitFor(() => restoreDone.any(shows), 20000);
+      await settle(t, 800);
+      clearSnacks();
+      await settle(t, 600);
+    }
+
     NavigatorState nav() => t.state<NavigatorState>(find.byType(Navigator).first);
     Future<void> shot(String name) async {
       await settle(t, 400);
@@ -535,7 +550,7 @@ void main() {
       await settle(t, 600);
       await tapText(tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買', ja: '購入を復元', ko: '구매 복원', de: 'Käufe wiederherstellen', fr: 'Restaurer les achats', es: 'Restaurar compras', pt: 'Restaurar compras', it: 'Ripristina acquisti'), wait: 300);
       check(await waitFor(storeAnswered), 'F18 Restore purchases gives a visible answer');
-      await settle(t, 6000);
+      await waitRestoreDone();
       clearSnacks();
       await settle(t, 600);
       await tapText(tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), wait: 1200);
@@ -611,7 +626,7 @@ void main() {
       tr(zh: '恢复购买失败', en: 'Could not restore purchases', zht: '無法恢復購買', ja: '購入を復元できませんでした', ko: '구매를 복원하지 못했습니다', de: 'Käufe konnten nicht wiederhergestellt werden', fr: 'Impossible de restaurer les achats', es: 'No se pudieron restaurar las compras', pt: 'Não foi possível restaurar as compras', it: 'Impossibile ripristinare gli acquisti'),
     ];
     check(await waitFor(() => restoreMsgs.any(shows)), 'F19 restore in settings answers visibly');
-    await settle(t, 6000);
+    await waitRestoreDone();
     clearSnacks();
     await settle(t, 600);
     await tapText(tr(zh: '开源许可', en: 'Open-source licences', zht: '開放原始碼授權', ja: 'オープンソースライセンス', ko: '오픈 소스 라이선스', de: 'Open-Source-Lizenzen', fr: 'Licences open source', es: 'Licencias de código abierto', pt: 'Licenças de código aberto', it: 'Licenze open source'), wait: 2000);
