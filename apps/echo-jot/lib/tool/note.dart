@@ -32,7 +32,7 @@ class Note {
 
   String get title => firstSentenceTitle(
         text,
-        emptyLabel: tr(zh: '(空白笔记)', en: '(empty note)'),
+        emptyLabel: tr(zh: '（空白笔记）', en: '(empty note)', zht: '（空白筆記）', ja: '（空のメモ）', ko: '(빈 메모)', de: '(leere Notiz)', fr: '(note vide)', es: '(nota vacía)', pt: '(nota vazia)', it: '(nota vuota)'),
       );
 
   Map<String, dynamic> toJson() => {

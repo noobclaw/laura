@@ -1,0 +1,4 @@
+/* Localized launcher name and permission texts. */
+"CFBundleDisplayName" = "EchoJot";
+"NSMicrophoneUsageDescription" = "EchoJot はマイクで声を聞き取り、この端末内で文字に変換します。アップロードはしません。Whisper オフラインエンジンは文字起こしが終わるまでだけ録音を一時保存し、その後削除します。";
+"NSSpeechRecognitionUsageDescription" = "EchoJot はオンデバイス音声認識で音声メモを文字にします。音声がこの端末の外に出ることはありません。";
