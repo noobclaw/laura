@@ -75,8 +75,14 @@ class _SpotsScreenState extends State<SpotsScreen> {
       if (!mounted || store.atSavedLimit) return;
     }
     final name = _name.text.trim();
-    final lat = double.tryParse(_lat.text.trim().replaceAll('−', '-'));
-    final lon = double.tryParse(_lon.text.trim().replaceAll('−', '-'));
+    // iOS shows a decimal comma on the number pad in many regions, and
+    // "NaN"/"Infinity" parse as doubles but are not coordinates.
+    double? parse(String raw) {
+      final v = double.tryParse(raw.trim().replaceAll('−', '-').replaceAll(',', '.'));
+      return v != null && v.isFinite ? v : null;
+    }
+    final lat = parse(_lat.text);
+    final lon = parse(_lon.text);
     setState(() {
       _nameErr = name.isEmpty ? tr(zh: '给机位起个名字，比如「贝克海滩」。', en: 'Add a name, like “Baker Beach”.') : null;
       _latErr = lat == null || lat < -90 || lat > 90 ? tr(zh: '纬度要在 −90 到 90 之间。', en: 'Latitude must be between −90 and 90.') : null;

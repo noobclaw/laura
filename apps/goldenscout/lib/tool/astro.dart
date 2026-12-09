@@ -417,6 +417,26 @@ DayLight computeDayLight(DateTime localDate, double lat, double lon,
   final polarDay = minAlt > SunAltitudes.sunrise;
   final polarNight = noonAltitude < SunAltitudes.sunrise;
 
+  var goldenStartAm = cross(SunAltitudes.goldenLow, rising: true);
+  var goldenEndAm = cross(SunAltitudes.goldenHigh, rising: true);
+  var goldenStartPm = cross(SunAltitudes.goldenHigh, rising: false);
+  var goldenEndPm = cross(SunAltitudes.goldenLow, rising: false);
+  // High-latitude winter (Reykjavík, Tromsø, Anchorage in December): the
+  // sun peaks inside the golden band, so the whole short day is one golden
+  // window. Split it at solar noon rather than reporting "no golden hour".
+  if (!goldenEndAm.exists && !goldenStartPm.exists &&
+      noonAltitude >= SunAltitudes.goldenLow && noonAltitude < SunAltitudes.goldenHigh) {
+    goldenEndAm = goldenStartPm = LightMoment(solarNoon, azis[maxIdx]);
+  }
+  // High-latitude summer: the sun never sinks below the band's lower edge,
+  // so the evening window runs into the night and the morning one starts
+  // from it. Bound them by the solar midnights at either end of the day.
+  if (!goldenStartAm.exists && !goldenEndPm.exists &&
+      minAlt >= SunAltitudes.goldenLow && minAlt < SunAltitudes.goldenHigh) {
+    if (goldenEndAm.exists) goldenStartAm = LightMoment(times.first, azis.first);
+    if (goldenStartPm.exists) goldenEndPm = LightMoment(times.last, azis.last);
+  }
+
   return DayLight(
     date: date,
     lat: lat,
@@ -424,14 +444,14 @@ DayLight computeDayLight(DateTime localDate, double lat, double lon,
     zone: zone,
     zoneEstimated: z.estimated,
     dawnCivil: cross(SunAltitudes.civil, rising: true),
-    goldenStartAm: cross(SunAltitudes.goldenLow, rising: true),
+    goldenStartAm: goldenStartAm,
     sunrise: cross(SunAltitudes.sunrise, rising: true),
-    goldenEndAm: cross(SunAltitudes.goldenHigh, rising: true),
+    goldenEndAm: goldenEndAm,
     solarNoon: solarNoon,
     noonAltitude: noonAltitude,
-    goldenStartPm: cross(SunAltitudes.goldenHigh, rising: false),
+    goldenStartPm: goldenStartPm,
     sunset: cross(SunAltitudes.sunrise, rising: false),
-    goldenEndPm: cross(SunAltitudes.goldenLow, rising: false),
+    goldenEndPm: goldenEndPm,
     duskCivil: cross(SunAltitudes.civil, rising: false),
     polarDay: polarDay,
     polarNight: polarNight,
