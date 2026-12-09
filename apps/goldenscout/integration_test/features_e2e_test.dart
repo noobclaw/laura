@@ -230,7 +230,7 @@ class RefDay {
   late final Duration zone;
   late final DateTime start, end, noonAt;
   late final double noonAlt;
-  late final double minAlt;
+  late double minAlt;
   late final DateTime? dawn6, am4, rise, am6, pm6, set, pm4, dusk6;
 
   bool get polarDay => minAlt > -0.833;
@@ -395,9 +395,11 @@ void main() {
       await t.enterText(fields.at(1), lat);
       await t.enterText(fields.at(2), lon);
       await settle(t, 300);
-      final save = find.text(tx('Save spot', '保存机位')).evaluate().isNotEmpty
-          ? find.text(tx('Save spot', '保存机位'))
-          : find.text(tx('Save spot with Pro', '用 Pro 保存机位'));
+      // Put the number pad away (it hides the button), as a user drags it off.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await settle(t, 800);
+      final save = find.text(store.atSavedLimit ? tx('Save spot with Pro', '用 Pro 保存机位') : tx('Save spot', '保存机位'));
+      if (save.evaluate().isEmpty) await t.scrollUntilVisible(save, 150, scrollable: find.byType(Scrollable).first);
       await t.ensureVisible(save.last);
       await settle(t, 300);
       await t.tap(save.last);
@@ -677,6 +679,7 @@ void main() {
 
     // ---------------------------------------------------------- Moon
     await section('G8 moon details', () async {
+      await tab('Today', '今日');
       await tapText(tx('Moon details', '月亮详情'));
       check(!paywallShown(), 'G8 Pro: moon details open without the paywall');
       final rows = {for (final r in t.widgetList<ScheduleRow>(find.byType(ScheduleRow))) r.label: r.value};
@@ -722,6 +725,7 @@ void main() {
 
     // -------------------------------------------------------- Compass
     await section('G7 compass', () async {
+      await tab('Today', '今日');
       await t.tap(find.byType(LightDial).first);
       await settle(t, 2000);
       check(find.text(tx('Sun & moon direction', '太阳和月亮的方向')).evaluate().isNotEmpty, 'G7 tapping the dial opens the compass');
@@ -831,6 +835,7 @@ void main() {
 
     // --------------------------------------------------------- Settings
     await section('G10 settings', () async {
+      await tab('Today', '今日');
       await t.tap(find.byIcon(Icons.more_horiz).first);
       await settle(t);
       check(find.text(tx('Unlocked', '已解锁')).evaluate().isNotEmpty, 'G10 Pro card says Unlocked');
@@ -877,6 +882,7 @@ void main() {
 
     // ------------------------------------------- Share (sheet stays: last)
     await section('G9 share image', () async {
+      await tab('Today', '今日');
       final lisbon = store.saved.firstWhere((s) => s.name.startsWith('Lisbon'));
       store.selectSaved(lisbon);
       await settle(t, 800);
