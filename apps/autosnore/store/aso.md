@@ -69,3 +69,23 @@ Keywords: 鼾声,打鼾,睡眠录音,梦话,呼噜声,鼾声记录,打呼噜,离
 3. **撞名风险未解且已被实打坐实**:在位者 `AutoSnore: Snoring Recorder`(Tantsissa,$4.99,现 1,291 条,id 6746705608)本次在 `snore` 一词排 #9——它的标题词形 `Snoring Recorder` 和我们的 `Snore Recorder` 只差一个词尾,ASC 名称审核大概率按 4.1 Copycats 拦。本文按任务书给定的 `AutoSnore` 写,**名字改了三件套只换品牌段**;若改名,`Snore Recorder` 主词照旧。
 4. ~~关键词放竞品名与 `apnea`~~ —— 2026-12-08 审计删除:竞品名违反 2.3.7,`apnea` 有医疗暗示(1.4.1)。以 store-aso/spec.json 为准。
 5. 中区 6 个词也全部放弃(潮汐 15 万、小睡眠 10 万、蜗牛睡眠 3.8 万都在前 3),中文三件套只求品类可见。
+
+## 10 语言关键词依据(2026-12-09)
+
+数据:keywords.yml 工作流(iTunes Search API,kr/jp/cn/tw/de/fr/es/mx/br/it,每词前 25 名)。看的是各区头部同类 app 标题里**实际在用的词**,据此定各语言关键词(`store-aso/spec.json`):
+
+| 区 | 头部标题里的高频词 | 选入关键词 |
+|---|---|---|
+| kr | 코골이 녹음 / 수면 분석 / 코골이 측정 / 수면 녹음 | 녹음, 녹음기, 수면, 분석, 측정 |
+| jp | いびき録音 / 睡眠 / 計測 / 測定 | 録音, レコーダー, 計測, 測定, イビキ |
+| cn | 打鼾 / 打呼噜 / 鼾声 / 睡眠监测 / 睡眠录音 | 鼾声, 打呼噜, 监测, 录音, 鼾声分析 |
+| tw | 打呼 / 鼾聲 / 睡眠監測・偵測 / 睡眠錄音 | 打呼, 鼾聲, 監測, 偵測, 錄音 |
+| de | Schnarchen aufnehmen / Schnarch App / Schlaftracker / Schlaf aufnahme | schnarch, aufnehmen, aufnahme, schlaftracker, schnarchanalyse |
+| fr | ronflement / ronfler / Enregistreur de sommeil | ronfler, enregistreur, enregistrement, sommeil |
+| es/mx | Graba tus ronquidos / Grabadora de sueño / Monitor sueño | grabar, grabadora, sueño, monitor |
+| br | Grave seu ronco / Gravador de sono / Rastreador | gravar, gravador, sono, rastreador |
+| it | Monitora il russare / Registratore del russamento | russamento, registratore, registrare, sonno |
+
+不选:寝言/잠꼬대/梦话/sleep talk(App 不识别梦话)、いびき対策 等治疗暗示词、apnea 类、竞品名。
+
+> ⚠️ 同一批搜索结果里,**另一家开发者(TANTSISSA HOLDINGS PTY LTD,app id 6746705608)已在上述 10 个区以「AutoSnore: …」为名上架**(如 jp「AutoSnore: いびきレコーダー」707 评、de「AutoSnore: Schnarch-Rekorder」506 评)。我们的 app id 是 6806894495。品牌撞名会让用户搜「AutoSnore」先看到对方,也有名称纠纷风险,提审前需要人来决定是否改名。

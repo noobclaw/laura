@@ -79,8 +79,8 @@ AutoSnore: Snore Recorder
 ### Subtitle (≤30) — 11
 整夜记录打鼾，完全离线
 
-### Keywords (≤100) — 51
-鼾声,打呼噜,呼噜声,睡眠,监测,检测,夜间,噪音,隐私,无订阅,伴侣,卧室,晨间报告,趋势,鼾声评分
+### Keywords (≤100) — 50
+鼾声,打呼噜,呼噜,睡眠,监测,录音,检测,鼾声分析,夜间,噪音,隐私,无订阅,晨间报告,趋势,评分
 
 ### Promotional text (≤170) — 61
 想知道自己打不打鼾，又不想让夜里的声音离开手机？完全离线、不保存音频、无需账号，每天一份清楚的晨间报告。Pro 一次买断。
@@ -131,8 +131,8 @@ AutoSnore: Snore Recorder
 ### Subtitle (≤30) — 11
 整夜記錄打鼾，完全離線
 
-### Keywords (≤100) — 49
-鼾聲,打呼,呼嚕,睡眠,監測,偵測,夜間,噪音,隱私,無訂閱,伴侶,臥室,晨間報告,趨勢,鼾聲評分
+### Keywords (≤100) — 44
+鼾聲,打呼,呼嚕,睡眠,監測,偵測,錄音,夜間,噪音,隱私,無訂閱,晨間報告,趨勢,評分
 
 ### Promotional text (≤170) — 62
 想知道自己會不會打呼，又不想讓夜裡的聲音離開手機？完全離線、不儲存音訊、不需帳號，每天一份清楚的晨間報告。Pro 一次買斷。
@@ -184,7 +184,7 @@ AutoSnore: Snore Recorder
 いびきを一晩記録・完全オフライン
 
 ### Keywords (≤100) — 58
-イビキ,睡眠,チェック,計測,検出,夜間,騒音,プライバシー,サブスクなし,パートナー,寝室,レポート,推移,スコア
+録音,レコーダー,睡眠,計測,測定,チェック,イビキ,睡眠ログ,騒音,夜間,寝室,プライバシー,サブスクなし,スコア
 
 ### Promotional text (≤170) — 71
 夜の音をスマホの外に出さずに、いびきをチェック。完全オフライン、音声は保存せず、アカウント不要。毎朝わかりやすいレポート。Pro は買い切り。
@@ -235,8 +235,8 @@ AutoSnore: Snore Recorder
 ### Subtitle (≤30) — 18
 밤새 코골이 기록, 완전 오프라인
 
-### Keywords (≤100) — 48
-수면,측정,체크,감지,야간,소음,개인정보,구독없음,배우자,침실,리포트,추이,점수,잠버릇
+### Keywords (≤100) — 50
+녹음,녹음기,수면,분석,측정,모니터,야간,소음,수면일지,리포트,추이,점수,구독없음,개인정보
 
 ### Promotional text (≤170) — 89
 밤의 소리를 휴대폰 밖으로 보내지 않고 코골이를 확인하세요. 완전 오프라인, 오디오 저장 없음, 계정 불필요. 매일 아침 명확한 리포트. Pro는 한 번 구매.
@@ -287,8 +287,8 @@ AutoSnore: Snore Recorder
 ### Subtitle (≤30) — 29
 Schnarchen erfassen – offline
 
-### Keywords (≤100) — 99
-schnarcher,schlaf,tracker,monitor,nacht,geräusche,lärm,privat,partner,schlafzimmer,bericht,ohne abo
+### Keywords (≤100) — 98
+schnarch,aufnehmen,aufnahme,schlaftracker,schlaf,schnarchanalyse,rekorder,nacht,geräusche,ohne abo
 
 ### Promotional text (≤170) — 155
 Finde heraus, ob du schnarchst, ohne dass deine Nächte das Telefon verlassen: komplett offline, kein Audio gespeichert, kein Konto. Pro ist ein Einmalkauf.
@@ -339,8 +339,8 @@ AutoSnore: Snore Recorder
 ### Subtitle (≤30) — 30
 Suivi du ronflement hors ligne
 
-### Keywords (≤100) — 94
-ronfler,ronfleur,sommeil,nuit,bruit,détecteur,privé,partenaire,chambre,rapport,sans abonnement
+### Keywords (≤100) — 95
+ronfler,ronfleur,enregistreur,enregistrement,sommeil,nuit,bruit,détecteur,privé,sans abonnement
 
 ### Promotional text (≤170) — 144
 Savoir si vous ronflez sans que vos nuits quittent le téléphone : hors ligne, aucun audio conservé, aucun compte. Un rapport clair chaque matin.
@@ -391,8 +391,8 @@ AutoSnore: Snore Recorder
 ### Subtitle (≤30) — 29
 Registro de ronquidos offline
 
-### Keywords (≤100) — 99
-roncar,roncador,sueño,dormir,noche,ruido,detector,privado,pareja,dormitorio,informe,sin suscripción
+### Keywords (≤100) — 96
+roncar,grabar,grabadora,sueño,monitor,dormir,noche,ruido,roncador,pareja,privado,sin suscripción
 
 ### Promotional text (≤170) — 167
 Descubre si roncas sin que tus noches salgan del teléfono: totalmente sin conexión, sin guardar audio y sin cuenta. Un informe claro cada mañana. Pro es un pago único.
@@ -443,8 +443,8 @@ AutoSnore: Snore Recorder
 ### Subtitle (≤30) — 29
 Registro de ronquidos offline
 
-### Keywords (≤100) — 97
-roncar,roncador,sueño,dormir,noche,ruido,detector,privado,pareja,recámara,informe,sin suscripción
+### Keywords (≤100) — 96
+roncar,grabar,grabadora,sueño,monitor,dormir,noche,ruido,roncador,pareja,privado,sin suscripción
 
 ### Promotional text (≤170) — 167
 Descubre si roncas sin que tus noches salgan del teléfono: totalmente sin conexión, sin guardar audio y sin cuenta. Un informe claro cada mañana. Pro es un pago único.
@@ -495,8 +495,8 @@ AutoSnore: Snore Recorder
 ### Subtitle (≤30) — 30
 Monitor de ronco, 100% offline
 
-### Keywords (≤100) — 97
-roncar,roncador,sono,dormir,noite,ruído,detector,privado,parceiro,quarto,relatório,sem assinatura
+### Keywords (≤100) — 98
+roncar,gravar,gravador,sono,rastreador,dormir,noite,ruído,roncador,parceiro,privado,sem assinatura
 
 ### Promotional text (≤170) — 162
 Descubra se você ronca sem que suas noites saiam do celular: totalmente offline, nenhum áudio salvo, sem conta. Um relatório claro toda manhã. Pro é compra única.
@@ -547,8 +547,8 @@ AutoSnore: Snore Recorder
 ### Subtitle (≤30) — 27
 Diario del russare, offline
 
-### Keywords (≤100) — 100
-russamento,russa,sonno,dormire,notte,rumore,privato,partner,camera da letto,report,senza abbonamento
+### Keywords (≤100) — 95
+russamento,registratore,registrare,sonno,dormire,notte,rumore,monitor,privato,senza abbonamento
 
 ### Promotional text (≤170) — 151
 Scopri se russi senza che le tue notti lascino il telefono: completamente offline, nessun audio salvato, nessun account. Un report chiaro ogni mattina.
