@@ -11,7 +11,7 @@
 //  R03 New deck: empty name and duplicate name are refused with a reason.
 //  R04 Free tier: a 3rd deck opens the paywall (never a purchase).
 //  R05 Add cards: empty sides refused; Save keeps the editor open for the
-//      next card; cards are new and due today.
+//      next card and confirms inline; cards are new and due today.
 //  R06 Edit a card: text changes, schedule unchanged.
 //  R07 Delete a card, Undo puts it back in place.
 //  R08 Search cards (front or back); no-match message.
@@ -228,7 +228,9 @@ void main() {
     final editors = find.byType(TextField);
     check(editors.evaluate().length >= 2 && t.widget<TextField>(editors.at(0)).controller!.text.isEmpty,
         'R05 editor stays open and empty for the next card');
-    check(find.text(tx('已保存在本机', 'Saved on this device')).evaluate().isNotEmpty, 'R05 "Saved on this device" toast');
+    check(find.textContaining(tx('已保存在本机 · 这次加了 3 张', 'Saved on this device · 3 added')).evaluate().isNotEmpty,
+        'R05 editor confirms "Saved on this device · 3 added"');
+    await binding.takeScreenshot('e2e-05-card-editor');
     await back();
     final bioDeck = deckNamed(bio);
     check(bioDeck.cards.length == 3 && bioDeck.cards.every((c) => c.isNew && c.dueDay == today()),

@@ -266,6 +266,11 @@ class _CardEditScreenState extends State<CardEditScreen> {
   late final _back = TextEditingController(text: widget.card?.back ?? '');
   String? _frontErr, _backErr;
 
+  /// Cards saved in this editor session. Shown inline next to the Save
+  /// button: a toast floated over the button itself, so a quick second
+  /// "Save card" hit the toast and the card was silently not saved.
+  int _saved = 0;
+
   @override
   void dispose() {
     _front.dispose();
@@ -283,10 +288,9 @@ class _CardEditScreenState extends State<CardEditScreen> {
     if (f.isEmpty || b.isEmpty) return;
     if (widget.card == null) {
       widget.store.addCard(widget.deck, f, b);
-      rcToast(context, tr(zh: '已保存在本机', en: 'Saved on this device'));
       _front.clear();
       _back.clear();
-      setState(() {});
+      setState(() => _saved++);
     } else {
       widget.store.updateCard(widget.card!, f, b);
       Navigator.of(context).pop();
@@ -317,8 +321,13 @@ class _CardEditScreenState extends State<CardEditScreen> {
                 Text(
                   editing
                       ? tr(zh: '修改只改这张卡的文字，复习进度保持不变。', en: 'Changes apply to this card. Its review schedule stays as it is.')
-                      : tr(zh: '保存后可以接着写下一张。', en: 'After saving you can write the next card right away.'),
-                  style: RcText.small(c),
+                      : _saved > 0
+                          ? tr(
+                              zh: '已保存在本机 · 这次加了 $_saved 张，牌组共 ${widget.deck.cards.length} 张。接着写下一张。',
+                              en: 'Saved on this device · $_saved added, ${widget.deck.cards.length} in this deck. Write the next one.',
+                            )
+                          : tr(zh: '保存后可以接着写下一张。', en: 'After saving you can write the next card right away.'),
+                  style: _saved > 0 && !editing ? RcText.small(c).copyWith(color: c.accent, fontWeight: FontWeight.w600) : RcText.small(c),
                 ),
               ],
             ),
