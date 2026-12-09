@@ -358,13 +358,16 @@ void main() {
 
     Finder pageScroll() => find.descendant(of: find.byType(ListView).last, matching: find.byType(Scrollable)).first;
     Future<void> reveal(Finder f) async {
-      if (f.evaluate().isEmpty) {
+      for (final dir in [200.0, -200.0]) {
+        if (f.evaluate().isNotEmpty) break;
         try {
-          await t.scrollUntilVisible(f, 200, scrollable: pageScroll(), maxScrolls: 60);
+          await t.scrollUntilVisible(f, dir, scrollable: pageScroll(), maxScrolls: 60);
         } catch (_) {}
       }
       if (f.evaluate().isNotEmpty) {
-        await t.ensureVisible(f.first);
+        try {
+          await t.ensureVisible(f.first);
+        } catch (_) {}
         await settle(t, 300);
       }
     }
@@ -471,7 +474,7 @@ void main() {
     await reveal(find.text(aNames[8]));
     check(inRow(aNames[8], find.text(l('Size differs', '尺寸不符'))).evaluate().isNotEmpty, 'F2 the 800×600 photo is marked "Size differs"');
     await tapOn(inRow(aNames[8], find.byType(IconButton)), 800);
-    check(onScreen(l('6 frames', '6 张')), 'F2 a different-size photo cannot be ticked');
+    check(onScreen(l('Stack 6 photos', '叠加 6 张')), 'F2 a different-size photo cannot be ticked');
     await reveal(find.text(aNames[3]));
     check(inRow(aNames[3], find.text(l('Exposure differs', '曝光不同'))).evaluate().isNotEmpty, 'F2 the ISO 3200 frame is flagged "Exposure differs"');
     check(inRow(aNames[0], find.textContaining('ISO 1600')).evaluate().isNotEmpty, 'F2 EXIF exposure is listed (ISO 1600 · 1/4 s · 26mm)');
