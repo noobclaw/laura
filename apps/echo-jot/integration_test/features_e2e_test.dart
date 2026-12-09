@@ -639,6 +639,8 @@ void main() {
 
     // ================= F15 share card / plain text =================
     debugPrint('STEP F15');
+    clearSnack();
+    await settle(t, 500);
     await tapText(tr(zh: '分享笔记', en: 'Share note'));
     check(shows(tr(zh: '包含笔记文字', en: 'Include the text')), 'F15 share sheet opens');
     final sw = find.byType(Switch);
@@ -806,6 +808,8 @@ void main() {
     await settle(t);
     await tapText(tr(zh: '恢复购买', en: 'Restore purchases'), scroll: true);
     check(await waitFor(() => find.byType(SnackBar).evaluate().isNotEmpty, ms: 8000), 'F22 Restore purchases gives a visible answer');
+    await settle(t, 6500); // the "nothing found" follow-up arrives 5 s later
+    clearSnack();
 
     // Language switch (rebuilds the app; F2 rides on the rebuilt home's launch check).
     final leftover2 = File('${tmp.path}/echojot_rec_2000.wav');
@@ -825,6 +829,8 @@ void main() {
     final title2 = other == 'zh' ? '有录音还没转成文字' : 'A recording was not transcribed';
     check(await waitFor(() => shows(title2)), 'F2 rebuilt home offers the new leftover recording');
     await snap('language-switched-recovery');
+    clearSnack();
+    await settle(t, 400);
     await t.tap(find.text(other == 'zh' ? '删除录音' : 'Delete recording'));
     await settle(t, 1200);
     check(!leftover2.existsSync(), 'F2 Delete recording deletes the file');
