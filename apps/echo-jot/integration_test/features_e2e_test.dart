@@ -204,8 +204,10 @@ void main() {
     }
     check(speech.length > 16000 && longSpeech.length > 32000 * 66, 'speech fixtures served (${speech.length} / ${longSpeech.length} bytes)');
     final speechMs = ((speech.length - 44) / 32).round();
-    final keywords = zh ? ['房东', '厨房', '窗'] : ['landlord', 'kitchen', 'window'];
-    bool heard(String text) => keywords.where((k) => text.toLowerCase().contains(k)).length >= 2;
+    // Whisper may answer Mandarin in traditional characters; either is right.
+    final keywords = zh ? ['房东|房東', '厨房|廚房', '窗'] : ['landlord', 'kitchen', 'window'];
+    bool heard(String text) =>
+        keywords.where((k) => k.split('|').any((v) => text.toLowerCase().contains(v))).length >= 2;
 
     final tmp = await getTemporaryDirectory();
     List<File> recordings() => tmp
@@ -531,6 +533,8 @@ void main() {
     // ================= F10 End early & save =================
     final before10 = store.notes.length;
     rec.next = longSpeech;
+    // The long fixture is English speech in both runs.
+    await DictationLanguage.set('en-US');
     await tapStart();
     await settle(t, 600);
     clearSnack();
@@ -557,7 +561,11 @@ void main() {
     check(recordings().isEmpty, 'F10 long recording deleted');
     await snap('ended-early');
 
+    await DictationLanguage.set(null);
+    ctl.setLanguage(DictationLanguage.effectiveTag);
     // ================= F11 dictation preferences =================
+    clearSnack();
+    await settle(t, 500);
     await t.tap(find.text(tr(zh: 'Whisper 离线', en: 'Whisper offline')).last);
     await settle(t);
     check(shows(tr(zh: '听写偏好', en: 'Dictation preferences')), 'F11 dock opens Dictation preferences');
