@@ -42,6 +42,7 @@
 //  F26 Edge dates (leap years, year end, DST weekends) against the
 //      independent calculation
 //  F27 Everything survives a reload (fresh store reading the saved file)
+//  F28 A save that fails (temp path blocked) is announced, not silent
 //
 // Not drivable here: the real home-screen widget rendering (WidgetKit
 // extension), the App Store purchase sheet, the system rating sheet and the
@@ -51,6 +52,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:integration_test/integration_test.dart';
@@ -139,8 +141,10 @@ void main() {
     final origOnError = FlutterError.onError;
     FlutterError.onError = (details) {
       final msg = details.exceptionAsString();
-      debugPrint('FLUTTER ERROR: $msg');
+      debugPrint('FLUTTER ERROR: $msg\n${details.stack}');
       failures.add('Flutter error: ${msg.split('\n').first}');
+      debugPrint('E2E SUMMARY: ABORTED after ${failures.length} FAIL ($lang)');
+      origOnError?.call(details);
     };
 
     final now = DateTime.now();
@@ -150,8 +154,16 @@ void main() {
 
     NavigatorState nav() => t.state<NavigatorState>(find.byType(Navigator).first);
     final vScroll = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+    bool exists(Finder f) {
+      try {
+        return f.evaluate().isNotEmpty;
+      } catch (_) {
+        return false; // a `.first` over nothing
+      }
+    }
+
     Future<void> reveal(Finder f) async {
-      if (f.evaluate().isEmpty) {
+      if (!exists(f)) {
         await t.scrollUntilVisible(f, 120, scrollable: vScroll.first, maxScrolls: 60);
       }
       await t.ensureVisible(f.first);
@@ -168,7 +180,7 @@ void main() {
     bool shows(String s) => find.text(s).evaluate().isNotEmpty;
     bool showsPart(String s) => find.textContaining(s, findRichText: true).evaluate().isNotEmpty;
     Finder switchFor(String label) => find.descendant(
-        of: find.ancestor(of: find.text(label), matching: find.byType(Row)).first,
+        of: find.ancestor(of: find.text(label), matching: find.byType(Row)),
         matching: find.byType(CupertinoSwitch));
     Finder ink(int i) => find.byWidgetPredicate((w) =>
         w is AnimatedContainer &&
@@ -239,13 +251,13 @@ void main() {
       final dateLine = tr(zh: '${date.year}年${date.month}月${date.day}日', en: '${date.day} ${monthName(date.month)} ${date.year}');
       check(shows(dateLine), 'date field shows the picked day ($dateLine)');
       if (yearly) {
-        await reveal(switchFor(tr(zh: '每年重复', en: 'Repeat yearly')));
-        await t.tap(switchFor(tr(zh: '每年重复', en: 'Repeat yearly')));
+        await reveal(find.text(tr(zh: '每年重复', en: 'Repeat yearly')));
+        await t.tap(switchFor(tr(zh: '每年重复', en: 'Repeat yearly')).first);
         await settle(t, 300);
       }
       if (pin) {
-        await reveal(switchFor(tr(zh: '置顶到首页和小组件', en: 'Pin to home & widget')));
-        await t.tap(switchFor(tr(zh: '置顶到首页和小组件', en: 'Pin to home & widget')));
+        await reveal(find.text(tr(zh: '置顶到首页和小组件', en: 'Pin to home & widget')));
+        await t.tap(switchFor(tr(zh: '置顶到首页和小组件', en: 'Pin to home & widget')).first);
         await settle(t, 300);
       }
       if (emoji != null) {
@@ -273,7 +285,7 @@ void main() {
 
     Future<void> openDetailOf(String title) async {
       final f = find.text(title);
-      if (f.evaluate().isEmpty) {
+      if (!exists(f)) {
         final rich = find.textContaining(title, findRichText: true);
         if (rich.evaluate().isEmpty) await reveal(f);
       }
@@ -726,6 +738,20 @@ void main() {
     }
     debugPrint('INFO simulator time zone: ${now.timeZoneName} (offset ${now.timeZoneOffset})');
 
+    // ---------------- F28 a save that does not reach the disk is announced ----------------
+    // Real failure: the atomic write's temp path is made a directory.
+    final docs = await getApplicationDocumentsDirectory();
+    final blocker = Directory('${docs.path}/daycount.json.tmp');
+    await blocker.create();
+    await openDetailOf(moved);
+    await tapText(tr(zh: '置顶', en: 'Pin day'));
+    check(await waitFor(() => snackShows(tr(zh: '没能保存刚才的改动', en: 'could not be saved'))), 'F28 a failed save says so');
+    await snap('save-failed');
+    await blocker.delete();
+    await tapText(tr(zh: '取消置顶', en: 'Unpin day'));
+    nav().pop();
+    await settle(t);
+
     // ---------------- F27 reload: everything on disk ----------------
     final r = await reload();
     check(r.events.length == store.events.length, 'F27 same number of days after reload (${r.events.length})');
@@ -766,14 +792,26 @@ void main() {
             find.descendant(of: card, matching: find.text(trip)).evaluate().isNotEmpty,
         'F25 card shows $tripDays and the title');
     await snap('share-preview');
-    await t.tap(switchFor(tr(zh: '包含备注', en: 'Include note')));
+    await reveal(find.text(tr(zh: '包含备注', en: 'Include note')));
+    await t.tap(switchFor(tr(zh: '包含备注', en: 'Include note')).first);
     await settle(t, 600);
     check(find.descendant(of: card, matching: find.text(tripNote)).evaluate().isNotEmpty, 'F25 note appears when switched on');
     await snap('share-preview-note');
     final tmp = await getTemporaryDirectory();
     final beforeFiles = tmp.listSync().whereType<File>().map((f) => f.path).toSet();
+    // SYNTHETIC: the system share sheet is replaced by a mock of share_plus's
+    // channel, so what the app hands over can be opened and checked.
+    final shared = <Object?>[];
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('dev.fluttercommunity.plus/share'),
+        (call) async {
+      debugPrint('INFO share call ${call.method} ${call.arguments}');
+      shared.add(call.arguments);
+      return 'dev.fluttercommunity.plus/share/unavailable';
+    });
     await t.tap(find.text(tr(zh: '分享图片', en: 'Share image')).last);
     await settle(t, 4000);
+    check(shared.length == 1 && '${shared.first}'.contains('daybird-') && '${shared.first}'.contains('.png'),
+        'F25 the PNG is handed to the share sheet');
     final pngs = tmp
         .listSync()
         .whereType<File>()

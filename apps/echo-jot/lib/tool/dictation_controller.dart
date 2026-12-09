@@ -345,6 +345,9 @@ class DictationController extends ChangeNotifier {
   Future<String> transcribeRecovered(String path) {
     if (_state != DictationState.idle) return Future.value('');
     _cancelRequested = false;
+    // The controller is built before the saved dictation language is loaded
+    // (main.dart), so take the user's choice now rather than the device's.
+    _language = DictationLanguage.effectiveTag;
     return _transcribeAt(path, keepUnlessText: true);
   }
 
