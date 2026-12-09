@@ -30,6 +30,11 @@ class JsonFileStore {
 
   Future<void> _chain = Future<void>.value();
 
+  /// The last write that failed (disk full, sandbox I/O error), as
+  /// `file: reason`. main.dart shows it as a snackbar on whatever screen
+  /// is open: a save that fails silently is data the user thinks they have.
+  static final ValueNotifier<String?> writeError = ValueNotifier<String?>(null);
+
   Future<File> _file() async {
     final dir = await getApplicationDocumentsDirectory();
     return File('${dir.path}/$fileName');
@@ -80,7 +85,10 @@ class JsonFileStore {
       await tmp.writeAsString(payload, flush: true);
       await tmp.rename(f.path);
     } catch (e) {
-      debugPrint('$fileName save skipped: $e');
+      debugPrint('$fileName save failed: $e');
+      // The OS reason ("No space left on device"), not a sandbox path.
+      final reason = e is FileSystemException ? (e.osError?.message ?? e.message) : '$e';
+      writeError.value = '$fileName: $reason';
     }
   }
 }

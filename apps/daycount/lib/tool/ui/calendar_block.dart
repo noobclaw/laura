@@ -74,7 +74,7 @@ class BigCount extends StatelessWidget {
     if (status.isToday) {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: size * .18),
-        child: Text(tr(zh: '今天', en: 'Today'),
+        child: Text(tr(zh: '今天', en: 'Today', zht: '今天', ja: '今日', ko: '오늘', de: 'Heute', fr: 'Aujourd’hui', es: 'Hoy', pt: 'Hoje', it: 'Oggi'),
             style: display(size * .58, FontWeight.w400, color: c.accent, height: size * .7)),
       );
     }
@@ -124,7 +124,7 @@ class CalendarBlock extends StatelessWidget {
                   if (event.pinned) ...[
                     Icon(Icons.push_pin_outlined, size: 16, color: c.accent),
                     const SizedBox(width: 8),
-                    Text(tr(zh: '已置顶', en: 'Pinned'), style: sys(14, FontWeight.w500, color: c.accent)),
+                    Text(tr(zh: '已置顶', en: 'Pinned', zht: '已置頂', ja: '固定中', ko: '고정됨', de: 'Angeheftet', fr: 'Épinglé', es: 'Fijado', pt: 'Fixado', it: 'Fissato'), style: sys(14, FontWeight.w500, color: c.accent)),
                   ],
                 ]),
               ),

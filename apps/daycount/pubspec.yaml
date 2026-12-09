@@ -14,6 +14,9 @@ dependencies:
   # strings are localized inline via core/l10n.dart `tr()`.
   flutter_localizations:
     sdk: flutter
+  # Date names and patterns for the ten app languages (version pinned by
+  # flutter_localizations).
+  intl: any
 
   cupertino_icons: ^1.0.8
   # Local storage of the event list as a JSON file in the app sandbox.
