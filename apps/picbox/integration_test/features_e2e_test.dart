@@ -673,7 +673,9 @@ void main() {
           (w.decoration as BoxDecoration).shape == BoxShape.circle &&
           (w.decoration as BoxDecoration).color?.toARGB32() == 0xFFE53935);
       check(red.evaluate().length == 1, 'F20 one red colour swatch (${red.evaluate().length})');
-      await t.ensureVisible(red.first);
+      // Centre it: aligned to the bottom edge the tap landed off-screen.
+      await Scrollable.ensureVisible(t.element(red.first), alignment: 0.5);
+      await settle(t, 600);
       await t.tap(red.first);
       await settle(t, 600);
       final redSel = t.widget<Container>(red.first).decoration as BoxDecoration;

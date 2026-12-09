@@ -67,24 +67,10 @@ class _WatermarkScreenState extends State<WatermarkScreen> {
       await showProSheet(context, reason: tr(zh: '保存水印预设是 Pro 功能。', en: 'Watermark presets are a Pro feature.'));
       return;
     }
-    final ctrl = TextEditingController(text: _spec.text.length > 12 ? _spec.text.substring(0, 12) : _spec.text);
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr(zh: '保存为预设', en: 'Save as preset')),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          maxLength: 24,
-          decoration: InputDecoration(labelText: tr(zh: '预设名称', en: 'Preset name')),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr(zh: '取消', en: 'Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: Text(tr(zh: '保存', en: 'Save'))),
-        ],
-      ),
+      builder: (ctx) => _PresetNameDialog(initial: _spec.text.length > 12 ? _spec.text.substring(0, 12) : _spec.text),
     );
-    ctrl.dispose();
     if (name == null || name.isEmpty || !mounted) return;
     widget.store.addPreset(WatermarkPreset(name: name, spec: _spec));
     setState(() {});
@@ -336,6 +322,42 @@ class _WatermarkScreenState extends State<WatermarkScreen> {
       ),
     );
   }
+}
+
+/// Name field for a new preset. Owns its controller: disposing it right
+/// after `showDialog` returned crashed the dialog's closing animation, which
+/// still builds the field ("TextEditingController used after being disposed").
+class _PresetNameDialog extends StatefulWidget {
+  const _PresetNameDialog({required this.initial});
+  final String initial;
+
+  @override
+  State<_PresetNameDialog> createState() => _PresetNameDialogState();
+}
+
+class _PresetNameDialogState extends State<_PresetNameDialog> {
+  late final TextEditingController _ctrl = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(tr(zh: '保存为预设', en: 'Save as preset')),
+        content: TextField(
+          controller: _ctrl,
+          autofocus: true,
+          maxLength: 24,
+          decoration: InputDecoration(labelText: tr(zh: '预设名称', en: 'Preset name')),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr(zh: '取消', en: 'Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(context, _ctrl.text.trim()), child: Text(tr(zh: '保存', en: 'Save'))),
+        ],
+      );
 }
 
 class _AnchorGrid extends StatelessWidget {
