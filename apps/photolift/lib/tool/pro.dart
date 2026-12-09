@@ -102,6 +102,17 @@ class PaywallScreen extends StatelessWidget {
               tr(zh: '画面保持干净', en: 'Keep the image clean', zht: '畫面保持乾淨', ja: '画像をきれいなままに', es: 'Imagen sin marca', pt: 'Imagem sem marca', de: 'Bild ohne Zeichen', fr: 'Image sans marque'),
               tr(zh: '去掉 PixelLift 角标。', en: 'Remove the PixelLift corner tag.', zht: '去掉 PixelLift 角標。', ja: '隅の PixelLift ロゴを外します。', es: 'Quita la marca PixelLift de la esquina.', pt: 'Remove a marca PixelLift do canto.', de: 'Entfernt das PixelLift-Zeichen in der Ecke.', fr: 'Retire la marque PixelLift du coin.'),
             ),
+            // iOS only: the 8x pass, batch and PNG / HEIC live in the iOS bridge.
+            if (Platform.isIOS)
+              benefit(
+                tr(zh: '8 倍、批量、无损导出', en: '8×, batches and lossless export', zht: '8 倍、批次、無損匯出', ja: '8倍・一括処理・ロスレス書き出し', es: '8×, lotes y exportación sin pérdida', pt: '8×, lotes e exportação sem perdas', de: '8×, Stapel und verlustfreier Export', fr: '8×, lots et export sans perte'),
+                tr(zh: '很小的老照片也能放大 8 倍;一次修复最多 50 张;输出 PNG 或 HEIC。', en: 'Take tiny old photos up to 8×, restore up to 50 at once, save as PNG or HEIC.', zht: '很小的老照片也能放大 8 倍；一次修復最多 50 張；輸出 PNG 或 HEIC。', ja: '小さな昔の写真も 8 倍に。最大 50 枚を一括で復元し、PNG や HEIC で保存できます。', es: 'Lleva fotos antiguas diminutas hasta 8×, restaura hasta 50 a la vez y guarda en PNG o HEIC.', pt: 'Leve fotos antigas minúsculas até 8×, restaure até 50 de uma vez e salve em PNG ou HEIC.', de: 'Winzige alte Fotos bis 8×, bis zu 50 auf einmal, als PNG oder HEIC sichern.', fr: 'Agrandissez les toutes petites photos jusqu’à 8×, restaurez-en 50 d’un coup, enregistrez en PNG ou HEIC.'),
+              ),
+            if (Platform.isIOS)
+              benefit(
+                tr(zh: '在「照片」里直接修复', en: 'Restore right inside Photos', zht: '在「照片」裡直接修復', ja: '「写真」アプリ内で直接復元', es: 'Restaura dentro de Fotos', pt: 'Restaure dentro do Fotos', de: 'Direkt in Fotos restaurieren', fr: 'Restaurer directement dans Photos'),
+                tr(zh: '在「照片」的编辑菜单或分享菜单里用 PixelLift,不必先打开 App。', en: 'Use PixelLift from the Photos edit menu or the share sheet, without opening the app first.', zht: '在「照片」的編輯選單或分享選單裡用 PixelLift，不必先打開 App。', ja: '「写真」の編集メニューや共有メニューから、アプリを開かずに使えます。', es: 'Usa PixelLift desde el menú de edición de Fotos o el menú Compartir, sin abrir la app.', pt: 'Use o PixelLift pelo menu de edição do Fotos ou pelo menu Compartilhar, sem abrir o app.', de: 'PixelLift im Bearbeiten-Menü von Fotos oder im Teilen-Menü nutzen, ohne die App zu öffnen.', fr: 'Utilisez PixelLift depuis le menu Modifier de Photos ou le menu Partager, sans ouvrir l’app.'),
+              ),
             const SizedBox(height: 14),
             Row(children: [
               Expanded(

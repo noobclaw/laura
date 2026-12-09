@@ -93,8 +93,18 @@ void main() {
     nav.push(MaterialPageRoute(builder: (_) => LiftScreen(photo: face, store: store, runner: runner)));
     await settle(t, 3000);
     await binding.takeScreenshot('e2e-01-setup-before-packs');
-    final facesSwitch = find.byType(Switch).first;
-    await t.ensureVisible(facesSwitch);
+    Finder switchFor(String title) => find.descendant(
+        of: find.ancestor(of: find.text(title), matching: find.byType(Row)).first, matching: find.byType(Switch));
+    Future<void> reveal(Finder f) async {
+      await t.scrollUntilVisible(f, 150, scrollable: find.byType(Scrollable).first);
+      await Scrollable.ensureVisible(t.element(f), alignment: 0.4);
+      await settle(t, 600);
+    }
+
+    final facesTitle = tr(zh: '修复人脸', en: 'Restore faces', zht: '修復人臉');
+    final colorTitle = tr(zh: '黑白照片上色', en: 'Colorize black & white', zht: '黑白照片上色');
+    final facesSwitch = switchFor(facesTitle);
+    await reveal(find.text(facesTitle));
     await t.tap(facesSwitch);
     await settle(t, 1500);
     final size = formatMB(packs.spec(PackFeature.faces)!.bytes);
@@ -105,6 +115,7 @@ void main() {
     await settle(t, 1200);
     check(!packs.installed(PackFeature.faces) && packs.active == null, 'Not now: no download started');
 
+    await reveal(find.text(facesTitle));
     await t.tap(facesSwitch);
     await settle(t, 1200);
     await t.tap(find.textContaining(tr(zh: '下载 ·', en: 'Download ·', zht: '下載 ·')));
@@ -121,6 +132,8 @@ void main() {
     check(!packs.installed(PackFeature.faces) && packs.active == null && !stagingLeft,
         'Cancel stops the download and removes the partial files');
 
+    await reveal(find.text(facesTitle));
+    await reveal(find.text(facesTitle));
     await t.tap(facesSwitch);
     await settle(t, 1200);
     await t.tap(find.textContaining(tr(zh: '下载 ·', en: 'Download ·', zht: '下載 ·')));
@@ -130,8 +143,8 @@ void main() {
     await settle(t, 1500);
     check(packs.installed(PackFeature.faces), 'faces pack downloaded, verified and installed');
     // Colour pack through the same sheet.
-    final colorSwitch = find.byType(Switch).at(1);
-    await t.ensureVisible(colorSwitch);
+    final colorSwitch = switchFor(colorTitle);
+    await reveal(find.text(colorTitle));
     await t.tap(colorSwitch);
     await settle(t, 1200);
     await t.tap(find.textContaining(tr(zh: '下载 ·', en: 'Download ·', zht: '下載 ·')));

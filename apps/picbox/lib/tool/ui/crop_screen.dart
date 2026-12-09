@@ -177,6 +177,15 @@ class _CropScreenState extends State<CropScreen> {
     _applyPreset(s, e, e.presetIndex);
   }
 
+  /// Ratio, rotation and flips are batch settings: a tap applies them to
+  /// every photo, so "Crop 2 photos" crops both. Only dragging the box is
+  /// per photo.
+  void _forAll(void Function(SourceImage s, _Edit e) f) {
+    for (final img in _images) {
+      f(img, _editFor(img));
+    }
+  }
+
   void _applyToAll(SourceImage from) {
     final src = _editFor(from);
     for (final s in _images) {
@@ -353,6 +362,16 @@ class _CropScreenState extends State<CropScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (images.length > 1) ...[
+              Text(
+                tr(
+                  zh: '比例、旋转和翻转对全部 ${images.length} 张生效;拖动裁剪框只调整当前这张。',
+                  en: 'Ratio, rotation and flips apply to all ${images.length} photos; dragging the box adjusts only this one.',
+                ),
+                style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
+              ),
+              const SizedBox(height: 10),
+            ],
             SectionCard(
               title: tr(zh: '比例', en: 'Aspect ratio'),
               child: Wrap(
@@ -370,7 +389,7 @@ class _CropScreenState extends State<CropScreen> {
                       ),
                       selected: e.presetIndex == i,
                       showCheckmark: false,
-                      onSelected: (_) => setState(() => _applyPreset(s, e, i)),
+                      onSelected: (_) => setState(() => _forAll((x, xe) => _applyPreset(x, xe, i))),
                     ),
                 ],
               ),
@@ -383,25 +402,31 @@ class _CropScreenState extends State<CropScreen> {
                   _IconAction(
                     icon: Icons.rotate_left_rounded,
                     label: '−90°',
-                    onTap: () => setState(() => _rotate(s, e, -90)),
+                    onTap: () => setState(() => _forAll((x, xe) => _rotate(x, xe, -90))),
                   ),
                   _IconAction(
                     icon: Icons.rotate_right_rounded,
                     label: '+90°',
-                    onTap: () => setState(() => _rotate(s, e, 90)),
+                    onTap: () => setState(() => _forAll((x, xe) => _rotate(x, xe, 90))),
                   ),
                   _IconAction(
                     icon: Icons.flip_rounded,
                     label: tr(zh: '水平', en: 'Horiz.'),
                     active: e.flipH,
-                    onTap: () => setState(() => e.flipH = !e.flipH),
+                    onTap: () => setState(() {
+                      final v = !e.flipH;
+                      _forAll((_, xe) => xe.flipH = v);
+                    }),
                   ),
                   _IconAction(
                     icon: Icons.flip_rounded,
                     label: tr(zh: '垂直', en: 'Vert.'),
                     active: e.flipV,
                     rotateIcon: true,
-                    onTap: () => setState(() => e.flipV = !e.flipV),
+                    onTap: () => setState(() {
+                      final v = !e.flipV;
+                      _forAll((_, xe) => xe.flipV = v);
+                    }),
                   ),
                   _IconAction(
                     icon: Icons.restart_alt_rounded,

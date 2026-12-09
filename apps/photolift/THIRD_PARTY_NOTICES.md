@@ -11,6 +11,18 @@ license; none of them is modified except as noted.
   `general-x4v3-dn05` is a 50/50 weight-space blend of the two originals, the
   same interpolation Real-ESRGAN performs for `--denoise_strength 0.5`.
 
+## Real-ESRGAN animevideov3 — illustration model (`assets/models/coreml/anime-x4v3.mlpackage`)
+
+BSD-3-Clause, Copyright (c) 2021 Xintao Wang (xinntao/Real-ESRGAN). Converted to Core ML by `scripts/convert_coreml.py`.
+
+## GFPGAN v1.4 — face restoration pack (downloaded on demand, not in the app binary)
+
+Apache-2.0, Copyright (c) 2021 TencentARC (TencentARC/GFPGAN). Architecture files `gfpganv1_clean_arch.py` / `stylegan2_clean_arch.py` are fetched at conversion time; the modulated convolution is rewritten with constant weights and weights are stored 8-bit (`scripts/convert_packs.py`). Hosted at `noobclaw.oss-ap-northeast-1.aliyuncs.com/pixellift/packs/v1/`.
+
+## DDColor tiny — colorization pack (downloaded on demand, not in the app binary)
+
+Apache-2.0, piddnad/DDColor (weights `piddnad/ddcolor_paper_tiny`). Converted by `scripts/convert_packs.py`, weights stored 8-bit.
+
 ## ncnn — inference runtime (downloaded at build time, not committed)
 - Source: https://github.com/Tencent/ncnn (release 20260526)
 - License: BSD 3-Clause, Copyright (C) 2017 THL A29 Limited, a Tencent company

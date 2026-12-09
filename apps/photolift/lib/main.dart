@@ -89,7 +89,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 /// the BSD notices for the bundled weights and runtime ship in the binary.
 final List<LicenseEntry> _thirdPartyLicenses = [
   const LicenseEntryWithLineBreaks(
-    ['Real-ESRGAN (model weights: realesr-general-x4v3, realesr-general-wdn-x4v3)'],
+    ['Real-ESRGAN (model weights: realesr-general-x4v3, realesr-general-wdn-x4v3, realesr-animevideov3)'],
     'BSD 3-Clause License\n\nCopyright (c) 2021 Xintao Wang\n\n$_bsd3Body',
   ),
   const LicenseEntryWithLineBreaks(
@@ -97,5 +97,18 @@ final List<LicenseEntry> _thirdPartyLicenses = [
     'BSD 3-Clause License\n\nCopyright (C) 2017 THL A29 Limited, a Tencent company. '
     'All rights reserved.\n\n$_bsd3Body\n\nglslang: BSD-3-Clause / Apache-2.0 / MIT. '
     'LLVM OpenMP runtime: Apache-2.0 with LLVM exception.',
+  ),
+  const LicenseEntryWithLineBreaks(
+    ['GFPGAN v1.4 (face restoration model, downloadable pack)'],
+    'Apache License 2.0\n\nCopyright (c) 2021 TencentARC. '
+    'Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0. '
+    'Converted to Core ML (modulated convolution rewritten with constant weights; '
+    'weights stored as 8-bit) — see scripts/convert_packs.py.',
+  ),
+  const LicenseEntryWithLineBreaks(
+    ['DDColor tiny (colorization model, downloadable pack)'],
+    'Apache License 2.0\n\nCopyright (c) 2023 Xiaoyang Kang et al. (piddnad/DDColor). '
+    'Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0. '
+    'Converted to Core ML with weights stored as 8-bit — see scripts/convert_packs.py.',
   ),
 ];

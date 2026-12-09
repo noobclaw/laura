@@ -44,7 +44,23 @@ abstract final class Branding {
   static String get _storeName =>
       Platform.isIOS || Platform.isMacOS ? 'App Store' : 'Google Play';
 
-  static String get privacyPolicy => tr(
+  /// iOS only: the one-time model download is the app's only network use.
+  static String get _packsNote => !Platform.isIOS
+      ? ''
+      : tr(
+          zh: '\n唯一的联网:人脸修复和黑白上色要用的 AI 模型,在你第一次打开这两个功能、并确认下载后,从我们的文件服务器(noobclaw.oss-ap-northeast-1.aliyuncs.com,阿里云东京)下载一次。只下载模型文件,不发送任何照片或个人数据;和任何下载一样,服务器的访问日志会记录发出请求的 IP 地址。模型可在设置里删除。\n',
+          en: '\nThe only network use: the face-restoration and colorization models are downloaded once from our file server (noobclaw.oss-ap-northeast-1.aliyuncs.com, Alibaba Cloud Tokyo), only after you turn one of those features on and confirm the download. Only the model files come down; no photo or personal data is sent. As with any download, the server\'s access log records the requesting IP address. You can delete the models in Settings.\n',
+          zht: '\n唯一的連網：人臉修復和黑白上色要用的 AI 模型，在你第一次開啟這兩個功能、並確認下載後，從我們的檔案伺服器（noobclaw.oss-ap-northeast-1.aliyuncs.com，阿里雲東京）下載一次。只下載模型檔案，不傳送任何照片或個人資料；和任何下載一樣，伺服器的存取記錄會記下發出請求的 IP 位址。模型可在設定裡刪除。\n',
+          ja: '\n唯一の通信：顔補正とカラー化の AI モデルは、どちらかの機能を初めてオンにしてダウンロードを確認したときに、当社のファイルサーバー（noobclaw.oss-ap-northeast-1.aliyuncs.com、Alibaba Cloud 東京）から一度だけダウンロードします。ダウンロードするのはモデルファイルだけで、写真や個人データは送信しません。一般的なダウンロードと同様、サーバーのアクセスログには要求元の IP アドレスが記録されます。モデルは設定から削除できます。\n',
+          es: '\nEl único uso de la red: los modelos de restauración de rostros y de coloreado se descargan una sola vez desde nuestro servidor de archivos (noobclaw.oss-ap-northeast-1.aliyuncs.com, Alibaba Cloud Tokio), solo después de que actives una de esas funciones y confirmes la descarga. Solo se descargan los archivos del modelo; no se envía ninguna foto ni dato personal. Como en cualquier descarga, el registro del servidor anota la dirección IP que hace la solicitud. Puedes borrar los modelos en Ajustes.\n',
+          pt: '\nO único uso da rede: os modelos de restauração de rostos e de colorização são baixados uma única vez do nosso servidor de arquivos (noobclaw.oss-ap-northeast-1.aliyuncs.com, Alibaba Cloud Tóquio), só depois que você ativa um desses recursos e confirma o download. Só os arquivos do modelo são baixados; nenhuma foto ou dado pessoal é enviado. Como em qualquer download, o registro do servidor anota o endereço IP que fez o pedido. Você pode apagar os modelos em Ajustes.\n',
+          de: '\nDie einzige Netzwerknutzung: Die Modelle für Gesichtsrestaurierung und Kolorieren werden einmal von unserem Dateiserver geladen (noobclaw.oss-ap-northeast-1.aliyuncs.com, Alibaba Cloud Tokio), erst nachdem du eine dieser Funktionen einschaltest und den Download bestätigst. Nur die Modelldateien werden geladen; es werden keine Fotos oder persönlichen Daten gesendet. Wie bei jedem Download protokolliert der Server die anfragende IP-Adresse. Die Modelle lassen sich in den Einstellungen löschen.\n',
+          fr: '\nLa seule utilisation du réseau : les modèles de restauration des visages et de colorisation sont téléchargés une seule fois depuis notre serveur de fichiers (noobclaw.oss-ap-northeast-1.aliyuncs.com, Alibaba Cloud Tokyo), seulement après que vous activez l’une de ces fonctions et confirmez le téléchargement. Seuls les fichiers du modèle sont téléchargés ; aucune photo ni donnée personnelle n’est envoyée. Comme pour tout téléchargement, le journal du serveur enregistre l’adresse IP qui fait la demande. Vous pouvez supprimer les modèles dans Réglages.\n',
+        );
+
+  static String get privacyPolicy => _privacyBase + _packsNote;
+
+  static String get _privacyBase => tr(
         zh: '''
 本应用不收集、不存储、不传输任何个人数据。
 

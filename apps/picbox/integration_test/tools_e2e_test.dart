@@ -86,6 +86,7 @@ void main() {
 
     Future<List<JobResult>> run(ToolKind kind, Widget page, List<SourceImage> src,
         {Future<void> Function()? edit}) async {
+      store.lastResults = null; // never judge a tool by the previous tool's files
       store.setPendingImages(src);
       nav.push(MaterialPageRoute(builder: (_) => page));
       await settle(t, 2500);
@@ -107,6 +108,8 @@ void main() {
       }
       final res = List<JobResult>.of(store.lastResults ?? const []);
       check(res.length == src.length && res.every((r) => r.ok), '${kind.name}: ${res.where((r) => r.ok).length}/${src.length} ok');
+      final suffix = ToolMeta.of(kind).suffix;
+      check(res.every((r) => r.outputPath?.contains(suffix) ?? false), '${kind.name}: outputs come from this tool (*$suffix*)');
       nav.popUntil((r) => r.isFirst);
       await settle(t, 1200);
       return res;
@@ -156,7 +159,10 @@ void main() {
     }
 
     // Watermark: pixels changed somewhere.
-    res = await run(ToolKind.watermark, WatermarkScreen(store: store), await files('wm'));
+    res = await run(ToolKind.watermark, WatermarkScreen(store: store), await files('wm'), edit: () async {
+      await t.enterText(find.byType(TextField).first, '© 2026 PicWorks test');
+      await settle(t, 800);
+    });
     for (final r in res.where((r) => r.ok)) {
       final d = decode(r);
       var diff = 0.0;
