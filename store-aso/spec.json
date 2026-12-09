@@ -192,26 +192,26 @@
    "en-US": {
     "keywords": "tracker,space,station,tiangong,hubble,stargazing,visible,overhead,predict,offline,night,sky,flyby",
     "whatsNew": "• A complete redesign of the pass list, pass detail and sky-alignment screens.\n• Fresh orbital data for every naked-eye-visible satellite.\n• Clearer messages when importing element sets, including deep-space objects.\n• Fixes and polish.",
-    "name": "Orbit: Satellite Pass Alerts",
-    "subtitle": "ISS & Starlink flyover times"
+    "name": "Orbit: Satellite Pass Tracker",
+    "subtitle": "ISS & Space Station Spotter"
    },
    "en-GB": {
     "keywords": "tracker,space,station,tiangong,hubble,stargazing,visible,overhead,predict,offline,night,sky",
     "whatsNew": "• A complete redesign of the pass list, pass detail and sky-alignment screens.\n• Fresh orbital data for every naked-eye-visible satellite.\n• Clearer messages when importing element sets, including deep-space objects.\n• Fixes and polish.",
-    "name": "Orbit: Satellite Pass Alerts",
-    "subtitle": "ISS & Starlink flyover times"
+    "name": "Orbit: Satellite Pass Tracker",
+    "subtitle": "ISS & Space Station Spotter"
    },
    "en-AU": {
     "keywords": "tracker,space,station,tiangong,hubble,stargazing,visible,overhead,predict,offline,night,sky",
     "whatsNew": "• A complete redesign of the pass list, pass detail and sky-alignment screens.\n• Fresh orbital data for every naked-eye-visible satellite.\n• Clearer messages when importing element sets, including deep-space objects.\n• Fixes and polish.",
-    "name": "Orbit: Satellite Pass Alerts",
-    "subtitle": "ISS & Starlink flyover times"
+    "name": "Orbit: Satellite Pass Tracker",
+    "subtitle": "ISS & Space Station Spotter"
    },
    "en-CA": {
     "keywords": "tracker,space,station,tiangong,hubble,stargazing,visible,overhead,predict,offline,night,sky",
     "whatsNew": "• A complete redesign of the pass list, pass detail and sky-alignment screens.\n• Fresh orbital data for every naked-eye-visible satellite.\n• Clearer messages when importing element sets, including deep-space objects.\n• Fixes and polish.",
-    "name": "Orbit: Satellite Pass Alerts",
-    "subtitle": "ISS & Starlink flyover times"
+    "name": "Orbit: Satellite Pass Tracker",
+    "subtitle": "ISS & Space Station Spotter"
    }
   },
   "whatsNewOther": {

@@ -29,8 +29,8 @@ Orbit 卫星过境预报 · 离线
 **■ 只报你真能看见的**
 一次过境要同时满足三个条件才值得出门:卫星被太阳照着、你这边天已经黑了、高度够高不被楼挡住。Orbit 三个条件全查,看不见的过境不会混进列表里骗你下楼。
 
-**■ 完全离线,没有网络权限**
-不是「我们承诺不上传」,是这个 App 根本没有联网权限,你可以在系统里自己核对。没有账号、没有广告、没有统计 SDK。定位权限也是可选的——不给也能用,手动输入经纬度即可。
+**■ 完全离线**
+不是「我们承诺不上传」,是这个 App 根本不联网:除了购买本身,预报、导入和其余一切在飞行模式下照常可用。没有账号、没有广告、没有统计 SDK。定位权限也是可选的——不给也能用,手动输入经纬度即可。
 
 **■ 轨道数据有多新,明明白白告诉你**
 轨道根数会随时间失准,别的 App 对此闭口不谈。Orbit 在每一条预报旁边标出数据的天数和精度等级,超过 30 天会主动提醒你更新——更新方式是复制一段公开文本粘贴进来,三十秒的事,依然不联网。
@@ -38,7 +38,7 @@ Orbit 卫星过境预报 · 离线
 **免费版包含**
 · 8 个精选目标:国际空间站、中国空间站天和、哈勃望远镜、Terra、Aqua、Envisat、阳光卫星、AST 蓝鸟
 · 未来 48 小时全部可见过境
-· 天空穹顶轨迹图、逐点方位/仰角/距离
+· 天空穹顶轨迹图、逐点方位/仰角
 · 罗盘 + 仰角实时对齐
 · 轨道数据粘贴更新
 
@@ -80,8 +80,8 @@ A full SGP4 propagator runs on your phone — the same model the published eleme
 **■ Only the passes you can actually see**
 A pass is worth walking outside for only when three things line up: the satellite is in sunlight, your own sky is dark, and it climbs high enough to clear the rooftops. Orbit checks all three, so nothing in the list sends you out for a satellite you could never have seen.
 
-**■ Genuinely offline — no network permission at all**
-Not "we promise not to upload": this app does not hold the INTERNET permission, and you can verify that yourself in system settings. No account, no ads, no analytics SDK. Even location is optional — skip the permission and type your coordinates instead.
+**■ Genuinely offline**
+Not "we promise not to upload": Orbit never goes online. Apart from the purchase itself, predictions, imports and everything else work in airplane mode. No account, no ads, no analytics SDK. Even location is optional — skip the permission and type your coordinates instead.
 
 **■ Honest about how fresh the orbital data is**
 Element sets drift out of date, and most apps say nothing about it. Orbit labels every prediction with the age of the data and what that means for accuracy, and prompts you to refresh past 30 days. Refreshing means pasting in a block of public text — thirty seconds, and still no network connection.
