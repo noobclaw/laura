@@ -89,35 +89,35 @@ class PaywallScreen extends StatelessWidget {
                 const FrameBars(values: [0.2, 0.6, 0.7, 0.62, 0.8, 0.55], dropped: {3}),
                 const SizedBox(height: 6),
                 Row(children: [
-                  Expanded(child: Text(tr(zh: '示例 · 对齐 5 张 · 丢弃 1 张', en: 'Example · 5 aligned · 1 dropped'), style: sys(10, FontWeight.w400, color: c.muted))),
-                  Text(tr(zh: 'RMS 残差 · 像素', en: 'RMS residual · px'), style: sys(10, FontWeight.w400, color: c.muted)),
+                  Expanded(child: Text(tr(zh: '示例 · 对齐 5 张 · 丢弃 1 张', en: 'Example · 5 aligned · 1 dropped', zht: '示例 · 對齊 5 張 · 丟棄 1 張', ja: '例 · 5 枚合わせ · 1 枚除外', ko: '예시 · 5장 정렬 · 1장 제외', de: 'Beispiel · 5 ausgerichtet · 1 verworfen', fr: 'Exemple · 5 alignées · 1 écartée', es: 'Ejemplo · 5 alineadas · 1 descartada', pt: 'Exemplo · 5 alinhadas · 1 descartada', it: 'Esempio · 5 allineate · 1 scartata'), style: sys(10, FontWeight.w400, color: c.muted))),
+                  Text(tr(zh: 'RMS 残差 · 像素', en: 'RMS residual · px', zht: 'RMS 殘差 · 像素', ja: 'RMS 残差 · px', ko: 'RMS 잔차 · px', de: 'RMS-Restfehler · px', fr: 'Résidu RMS · px', es: 'Residuo RMS · px', pt: 'Resíduo RMS · px', it: 'Residuo RMS · px'), style: sys(10, FontWeight.w400, color: c.muted)),
                 ]),
               ]),
             ),
             const SizedBox(height: 34),
             Text('AstroPile Pro', style: display(44, FontWeight.w600, color: c.ink)),
             const SizedBox(height: 6),
-            Text(reason ?? tr(zh: '从你已经拍下的照片里，取出更多信号。', en: 'More signal from the photos you already took.'),
+            Text(reason ?? tr(zh: '从你已经拍下的照片里，取出更多信号。', en: 'More signal from the photos you already took.', zht: '從你已經拍下的照片裡，取出更多訊號。', ja: '撮った写真から、もっと多くの光を引き出す。', ko: '이미 찍은 사진에서 더 많은 신호를.', de: 'Mehr Signal aus deinen vorhandenen Fotos.', fr: 'Plus de signal à partir de vos photos.', es: 'Más señal de las fotos que ya hiciste.', pt: 'Mais sinal das fotos que você já tirou.', it: 'Più segnale dalle foto che hai già scattato.'),
                 style: sys(16, FontWeight.w400, height: 23, color: c.muted)),
             const SizedBox(height: 26),
-            benefit(tr(zh: '最多叠加 $kProFrameLimit 张', en: 'Stack up to $kProFrameLimit frames'),
-                tr(zh: '免费版一次叠 $kFreeFrameLimit 张。', en: 'The free tier stacks $kFreeFrameLimit at a time.')),
-            benefit(tr(zh: '剔除一闪而过的像素', en: 'Reject transient pixels'), tr(zh: '中值和 κ-σ 叠加，飞机、卫星的轨迹会被去掉。', en: 'Median and kappa-sigma stacking.')),
-            benefit(tr(zh: '校准传感器', en: 'Calibrate the sensor'), tr(zh: '可选暗场和平场。星轨模式一直免费。', en: 'Optional dark and flat frames. Star trails remain free.')),
+            benefit(tr(zh: '最多叠加 $kProFrameLimit 张', en: 'Stack up to $kProFrameLimit frames', zht: '最多疊加 $kProFrameLimit 張', ja: '最大 $kProFrameLimit 枚を重ねる', ko: '최대 $kProFrameLimit장 합성', de: 'Bis zu $kProFrameLimit Bilder stapeln', fr: 'Jusqu’à $kProFrameLimit images', es: 'Apila hasta $kProFrameLimit fotogramas', pt: 'Empilhe até $kProFrameLimit quadros', it: 'Fino a $kProFrameLimit fotogrammi'),
+                tr(zh: '免费版一次叠 $kFreeFrameLimit 张。', en: 'The free tier stacks $kFreeFrameLimit at a time.', zht: '免費版一次疊 $kFreeFrameLimit 張。', ja: '無料版は一度に $kFreeFrameLimit 枚まで。', ko: '무료 버전은 한 번에 $kFreeFrameLimit장.', de: 'Kostenlos sind es $kFreeFrameLimit auf einmal.', fr: 'La version gratuite en empile $kFreeFrameLimit à la fois.', es: 'La versión gratuita apila $kFreeFrameLimit a la vez.', pt: 'A versão grátis empilha $kFreeFrameLimit por vez.', it: 'La versione gratuita ne impila $kFreeFrameLimit alla volta.')),
+            benefit(tr(zh: '剔除一闪而过的像素', en: 'Reject transient pixels', zht: '剔除一閃而過的像素', ja: '一瞬だけ写ったものを除去', ko: '잠깐 지나간 픽셀 제거', de: 'Flüchtige Pixel verwerfen', fr: 'Rejeter les pixels passagers', es: 'Descarta píxeles pasajeros', pt: 'Descarte pixels passageiros', it: 'Scarta i pixel di passaggio'), tr(zh: '中值和 κ-σ 叠加，飞机、卫星的轨迹会被去掉。', en: 'Median and kappa-sigma stacking.', zht: '中值與 κ-σ 疊加，飛機、衛星的軌跡會被去掉。', ja: '中央値と κ-σ 合成。飛行機や人工衛星の軌跡が消えます。', ko: '중앙값과 κ-σ 합성으로 비행기·위성 궤적을 지웁니다.', de: 'Median- und Kappa-Sigma-Stapeln entfernen Flugzeuge und Satelliten.', fr: 'Empilement médiane et kappa-sigma : avions et satellites disparaissent.', es: 'Apilado por mediana y kappa-sigma: desaparecen aviones y satélites.', pt: 'Empilhamento por mediana e kappa-sigma: aviões e satélites somem.', it: 'Impilamento mediana e kappa-sigma: aerei e satelliti spariscono.')),
+            benefit(tr(zh: '校准传感器', en: 'Calibrate the sensor', zht: '校正感光元件', ja: 'センサーを補正', ko: '센서 보정', de: 'Sensor kalibrieren', fr: 'Calibrer le capteur', es: 'Calibra el sensor', pt: 'Calibre o sensor', it: 'Calibra il sensore'), tr(zh: '可选暗场和平场。星轨模式一直免费。', en: 'Optional dark and flat frames. Star trails remain free.', zht: '可選暗場與平場。星軌模式一直免費。', ja: 'ダーク・フラットフレームを任意で。星の軌跡モードはずっと無料。', ko: '다크·플랫 프레임 선택 가능. 별 궤적 모드는 계속 무료.', de: 'Optionale Dark- und Flat-Bilder. Strichspuren bleiben kostenlos.', fr: 'Darks et flats facultatifs. Les filés d’étoiles restent gratuits.', es: 'Darks y flats opcionales. Las trazas de estrellas siguen gratis.', pt: 'Darks e flats opcionais. Rastros de estrelas continuam grátis.', it: 'Dark e flat facoltativi. Le scie stellari restano gratis.')),
             const SizedBox(height: 8),
             Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tr(zh: '一次买断', en: 'One-time purchase'), style: sys(16, FontWeight.w400, color: c.ink)),
+                  Text(tr(zh: '一次买断', en: 'One-time purchase', zht: '一次買斷', ja: '買い切り', ko: '한 번 구매', de: 'Einmalkauf', fr: 'Achat unique', es: 'Pago único', pt: 'Compra única', it: 'Acquisto unico'), style: sys(16, FontWeight.w400, color: c.ink)),
                   const SizedBox(height: 2),
-                  Text(tr(zh: '不是订阅', en: 'No subscription'), style: sys(13, FontWeight.w400, color: c.muted)),
+                  Text(tr(zh: '不是订阅', en: 'No subscription', zht: '不是訂閱', ja: 'サブスクリプションではありません', ko: '구독 아님', de: 'Kein Abo', fr: 'Sans abonnement', es: 'Sin suscripción', pt: 'Sem assinatura', it: 'Nessun abbonamento'), style: sys(13, FontWeight.w400, color: c.muted)),
                 ]),
               ),
               ProPriceText(fallback: kProFallbackPrice, style: display(44, FontWeight.w600, color: c.ink, tabular: true)),
             ]),
             const SizedBox(height: 22),
             DsButton(
-              label: tr(zh: '解锁 Pro', en: 'Unlock Pro'),
+              label: tr(zh: '解锁 Pro', en: 'Unlock Pro', zht: '解鎖 Pro', ja: 'Pro を解除', ko: 'Pro 잠금 해제', de: 'Pro freischalten', fr: 'Débloquer Pro', es: 'Desbloquear Pro', pt: 'Desbloquear Pro', it: 'Sblocca Pro'),
               onPressed: () {
                 PurchaseService.instance.buyPro();
               },
@@ -125,7 +125,7 @@ class PaywallScreen extends StatelessWidget {
             const SizedBox(height: 10),
             Center(
               child: DsLink(
-                label: tr(zh: '恢复购买', en: 'Restore purchases'),
+                label: tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買', ja: '購入を復元', ko: '구매 복원', de: 'Käufe wiederherstellen', fr: 'Restaurer les achats', es: 'Restaurar compras', pt: 'Restaurar compras', it: 'Ripristina acquisti'),
                 color: c.muted,
                 onPressed: () {
                   PurchaseService.instance.restore();
@@ -134,9 +134,9 @@ class PaywallScreen extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              DsLink(label: tr(zh: '隐私政策', en: 'Privacy policy'), color: c.muted, onPressed: () => openTextPage(context, tr(zh: '隐私政策', en: 'Privacy policy'), Branding.privacyPolicy)),
+              DsLink(label: tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), color: c.muted, onPressed: () => openTextPage(context, tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), Branding.privacyPolicy)),
               const SizedBox(width: 16),
-              DsLink(label: tr(zh: '使用条款', en: 'Terms of use'), color: c.muted, onPressed: () => openTextPage(context, tr(zh: '使用条款', en: 'Terms of use'), termsText())),
+              DsLink(label: tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용 약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Condiciones de uso', pt: 'Termos de uso', it: 'Condizioni d’uso'), color: c.muted, onPressed: () => openTextPage(context, tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용 약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Condiciones de uso', pt: 'Termos de uso', it: 'Condizioni d’uso'), termsText())),
             ]),
           ],
         ),
@@ -151,7 +151,7 @@ String termsText() => tr(
           'Pro 为一次性购买，不是订阅；在同一 Apple 账号下可随时「恢复购买」。',
       en: 'Use of this app is governed by Apple’s Standard End User License Agreement (EULA):\n'
           'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\n'
-          'Pro is a one-time purchase, not a subscription. Use Restore purchases on the same Apple account at any time.',
+          'Pro is a one-time purchase, not a subscription. Use Restore purchases on the same Apple account at any time.', zht: '本 App 的使用受 Apple 標準終端使用者授權合約（EULA）約束：\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro 為一次性購買，不是訂閱；在同一個 Apple 帳號下可隨時「恢復購買」。', ja: '本アプリの利用には Apple 標準使用許諾契約(EULA)が適用されます:\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro は買い切りでサブスクリプションではありません。同じ Apple アカウントならいつでも「購入を復元」できます。', ko: '이 앱의 사용에는 Apple 표준 최종 사용자 라이선스 계약(EULA)이 적용됩니다:\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro는 한 번 구매이며 구독이 아닙니다. 같은 Apple 계정에서 언제든 ‘구매 복원’할 수 있습니다.', de: 'Für die Nutzung dieser App gilt Apples Standard-Endbenutzer-Lizenzvertrag (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro ist ein Einmalkauf, kein Abo. Mit „Käufe wiederherstellen“ holst du ihn auf demselben Apple-Account jederzeit zurück.', fr: 'L’utilisation de cette app est régie par le contrat de licence standard d’Apple (EULA) :\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro est un achat unique, pas un abonnement. Utilisez « Restaurer les achats » avec le même compte Apple à tout moment.', es: 'El uso de esta app se rige por el Acuerdo de licencia de usuario final estándar de Apple (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro es un pago único, no una suscripción. Usa «Restaurar compras» con la misma cuenta de Apple cuando quieras.', pt: 'O uso deste app é regido pelo Contrato de Licença de Usuário Final padrão da Apple (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nO Pro é uma compra única, não uma assinatura. Use “Restaurar compras” com a mesma conta Apple a qualquer momento.', it: 'L’uso di questa app è regolato dal Contratto di licenza standard di Apple (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro è un acquisto unico, non un abbonamento. Usa «Ripristina acquisti» con lo stesso account Apple quando vuoi.',
     );
 
 void openTextPage(BuildContext context, String title, String body) {

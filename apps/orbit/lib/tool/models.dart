@@ -31,7 +31,7 @@ class SatEntry {
   final bool imported;
 
   String get id => tle.satnum;
-  String get displayName => nameZh == null ? tle.name : tr(zh: nameZh!, en: tle.name);
+  String get displayName => nameZh == null ? tle.name : tr(zh: nameZh!, en: tle.name, zht: zhtSat(nameZh!));
   String get subtitle {
     // Do not repeat the name back at the user when the curated name and the
     // catalogue name resolve to the same string (English locale, mostly).
@@ -59,6 +59,23 @@ const Map<String, ({String zh, double? mag, bool featured})> curatedSatellites =
   '57800': (zh: 'XRISM X 射线望远镜', mag: null, featured: false),
   '49044': (zh: '国际空间站 · 科学号', mag: null, featured: false),
 };
+
+/// Traditional-Chinese forms of the curated names (Taiwan usage).
+const Map<String, String> _zhtNames = {
+  '国际空间站': '國際太空站',
+  '中国空间站 · 天和': '中國太空站 · 天和',
+  '哈勃空间望远镜': '哈伯太空望遠鏡',
+  'Terra 对地观测卫星': 'Terra 地球觀測衛星',
+  'Aqua 对地观测卫星': 'Aqua 地球觀測衛星',
+  'Envisat 环境卫星': 'Envisat 環境衛星',
+  '阳光卫星 Ajisai': '陽光衛星 Ajisai',
+  'AST 蓝鸟 001': 'AST 藍鳥 001',
+  'ALOS-2 大地 2 号': 'ALOS-2 大地 2 號',
+  'XRISM X 射线望远镜': 'XRISM X 射線望遠鏡',
+  '国际空间站 · 科学号': '國際太空站 · 科學號',
+};
+
+String zhtSat(String zhName) => _zhtNames[zhName] ?? zhName;
 
 /// One sampled instant along a pass — a point on the sky-dome curve.
 class PassSample {
@@ -148,7 +165,7 @@ class SatPass {
   final List<PassSample> track;
 
   String get displayName =>
-      satNameZh == null ? satName : tr(zh: satNameZh!, en: satName);
+      satNameZh == null ? satName : tr(zh: satNameZh!, en: satName, zht: zhtSat(satNameZh!));
 
   Duration get duration => end.difference(start);
 
@@ -255,10 +272,10 @@ ElementFreshness freshnessOf(double ageDays) {
 String freshnessLabel(ElementFreshness f) {
   switch (f) {
     case ElementFreshness.fresh:
-      return tr(zh: '秒级精度', en: 'Accurate to seconds');
+      return tr(zh: '秒级精度', en: 'Accurate to seconds', zht: '秒級精度', ja: '秒単位の精度', ko: '초 단위 정확도', de: 'Sekundengenau', fr: 'Précis à la seconde', es: 'Precisión de segundos', pt: 'Precisão de segundos', it: 'Preciso al secondo');
     case ElementFreshness.aging:
-      return tr(zh: '分钟级精度', en: 'Accurate to minutes');
+      return tr(zh: '分钟级精度', en: 'Accurate to minutes', zht: '分鐘級精度', ja: '分単位の精度', ko: '분 단위 정확도', de: 'Minutengenau', fr: 'Précis à la minute', es: 'Precisión de minutos', pt: 'Precisão de minutos', it: 'Preciso al minuto');
     case ElementFreshness.stale:
-      return tr(zh: '建议更新', en: 'Update recommended');
+      return tr(zh: '建议更新', en: 'Update recommended', zht: '建議更新', ja: '更新をおすすめします', ko: '업데이트 권장', de: 'Aktualisierung empfohlen', fr: 'Mise à jour conseillée', es: 'Conviene actualizar', pt: 'Atualização recomendada', it: 'Aggiornamento consigliato');
   }
 }

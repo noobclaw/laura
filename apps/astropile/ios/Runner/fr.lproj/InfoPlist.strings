@@ -1,0 +1,6 @@
+/* Localized launcher name (kept English) and permission text. */
+"CFBundleDisplayName" = "AstroPile";
+"NSCameraUsageDescription" = "AstroPile utilise l’appareil photo pour son mode rafale : il prend plusieurs images du ciel nocturne d’affilée, mise au point et exposition verrouillées, pour les aligner et les empiler. Les photos restent sur cet appareil.";
+"NSMicrophoneUsageDescription" = "Le mode rafale ouvre une session de capture du système, et iOS initialise aussi sa partie audio. AstroPile ne prend que des photos : aucun son n’est enregistré et rien ne quitte cet appareil.";
+"NSPhotoLibraryUsageDescription" = "AstroPile ouvre le sélecteur de photos du système pour que vous choisissiez les images du ciel à aligner et empiler. Les photos sont lues et traitées sur cet appareil uniquement.";
+"NSPhotoLibraryAddUsageDescription" = "AstroPile enregistre l’image empilée dans votre photothèque lorsque vous touchez Enregistrer.";

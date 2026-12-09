@@ -74,7 +74,7 @@ class FrameImporter {
       return ImportResult(
           frames: const [],
           skipped: const [],
-          error: '${tr(zh: '无法打开相册', en: 'Could not open the photo library')}: $e');
+          error: '${tr(zh: '无法打开相册', en: 'Could not open the photo library', zht: '無法開啟照片圖庫', ja: '写真ライブラリを開けません', ko: '사진 보관함을 열 수 없습니다', de: 'Mediathek ließ sich nicht öffnen', fr: 'Impossible d’ouvrir la photothèque', es: 'No se pudo abrir la fototeca', pt: 'Não foi possível abrir a biblioteca', it: 'Impossibile aprire la libreria')}: $e');
     }
     return _ingest(files);
   }
@@ -82,8 +82,8 @@ class FrameImporter {
   String _pickerError(PlatformException e) => switch (e.code) {
         'photo_access_denied' => tr(
             zh: '没有相册访问权限。请在系统设置里允许本应用访问照片。',
-            en: 'Photos permission was denied. Allow photo access for this app in system settings.'),
-        _ => '${tr(zh: '选择照片失败', en: 'Could not pick photos')}: ${e.message ?? e.code}',
+            en: 'Photos permission was denied. Allow photo access for this app in system settings.', zht: '沒有照片存取權限。請在系統設定中允許本應用程式存取照片。', ja: '写真へのアクセスが許可されていません。設定でこのアプリに写真へのアクセスを許可してください。', ko: '사진 접근 권한이 없습니다. 설정에서 이 앱의 사진 접근을 허용하세요.', de: 'Kein Zugriff auf Fotos. Erlaube dieser App den Fotozugriff in den Einstellungen.', fr: 'Accès aux Photos refusé. Autorisez l’accès aux photos pour cette app dans Réglages.', es: 'Se denegó el acceso a Fotos. Permítelo para esta app en Ajustes.', pt: 'O acesso a Fotos foi negado. Permita o acesso para este app em Ajustes.', it: 'Accesso a Foto negato. Consentilo per questa app in Impostazioni.'),
+        _ => '${tr(zh: '选择照片失败', en: 'Could not pick photos', zht: '無法選取照片', ja: '写真を選べませんでした', ko: '사진을 고르지 못했습니다', de: 'Fotos konnten nicht gewählt werden', fr: 'Impossible de choisir les photos', es: 'No se pudieron elegir las fotos', pt: 'Não foi possível escolher as fotos', it: 'Impossibile scegliere le foto')}: ${e.message ?? e.code}',
       };
 
   /// Ingest files this app just wrote itself — the in-app burst.
@@ -132,8 +132,8 @@ class FrameImporter {
             // Only a file that really is HEIC gets the HEIC advice; anything
             // else the system could not decode either is simply not an image.
             skipped.add(probe.format == SourceFormat.heic
-                ? '$name: ${tr(zh: '系统无法解码这张 HEIC 照片,请改用 JPEG 导出后再试', en: 'the system could not decode this HEIC photo — export it as JPEG and try again')}'
-                : '$name: ${tr(zh: '不是可识别的图片', en: 'not a recognisable image')}');
+                ? '$name: ${tr(zh: '系统无法解码这张 HEIC 照片,请改用 JPEG 导出后再试', en: 'the system could not decode this HEIC photo — export it as JPEG and try again', zht: '系統無法解碼這張 HEIC 照片，請改用 JPEG 匯出後再試', ja: 'この HEIC 写真をシステムが読み込めません。JPEG で書き出してからお試しください', ko: '시스템이 이 HEIC 사진을 해독하지 못합니다. JPEG로 내보낸 뒤 다시 시도하세요', de: 'das System kann dieses HEIC-Foto nicht lesen – als JPEG exportieren und erneut versuchen', fr: 'le système ne peut pas décoder cette photo HEIC – exportez-la en JPEG et réessayez', es: 'el sistema no puede decodificar esta foto HEIC; expórtala como JPEG e inténtalo de nuevo', pt: 'o sistema não conseguiu decodificar esta foto HEIC; exporte como JPEG e tente de novo', it: 'il sistema non riesce a decodificare questa foto HEIC: esportala in JPEG e riprova')}'
+                : '$name: ${tr(zh: '不是可识别的图片', en: 'not a recognisable image', zht: '不是可辨識的圖片', ja: '画像として認識できません', ko: '인식할 수 없는 이미지입니다', de: 'kein erkennbares Bild', fr: 'image non reconnue', es: 'no es una imagen reconocible', pt: 'não é uma imagem reconhecível', it: 'non è un’immagine riconoscibile')}');
             continue;
           }
           _seq++;
@@ -144,7 +144,7 @@ class FrameImporter {
           baked = true;
         }
         if (probe.width <= 0 || probe.height <= 0) {
-          skipped.add('$name: ${tr(zh: '不是可识别的图片', en: 'not a recognisable image')}');
+          skipped.add('$name: ${tr(zh: '不是可识别的图片', en: 'not a recognisable image', zht: '不是可辨識的圖片', ja: '画像として認識できません', ko: '인식할 수 없는 이미지입니다', de: 'kein erkennbares Bild', fr: 'image non reconnue', es: 'no es una imagen reconocible', pt: 'não é uma imagem reconhecível', it: 'non è un’immagine riconoscibile')}');
           continue;
         }
         _seq++;
@@ -163,7 +163,7 @@ class FrameImporter {
         ));
       } catch (e) {
         debugPrint('import failed for $name: $e');
-        skipped.add('$name: ${tr(zh: '读取失败', en: 'could not be read')}');
+        skipped.add('$name: ${tr(zh: '读取失败', en: 'could not be read', zht: '讀取失敗', ja: '読み込めませんでした', ko: '읽지 못했습니다', de: 'konnte nicht gelesen werden', fr: 'illisible', es: 'no se pudo leer', pt: 'não pôde ser lida', it: 'impossibile da leggere')}');
       }
     }
     return ImportResult(frames: frames, skipped: skipped, scratchDir: convDir?.path);

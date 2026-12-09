@@ -9,7 +9,19 @@ import 'package:orbit/main.dart' as app;
 import 'package:orbit/tool/models.dart';
 import 'package:orbit/tool/ui/paywall_screen.dart';
 
+import 'expect_l10n.dart';
+
 const lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
+
+/// Button text in the running language (see expect_l10n.dart).
+String l(String en, String zh) =>
+    lang == 'en' ? en : lang == 'zh' ? zh : kExpect[en]?[lang] ?? en;
+
+/// Demo site name, localised like a user would type it.
+const _lisbon = {
+  'en': 'Lisbon', 'zh': '里斯本', 'zht': '里斯本', 'ja': 'リスボン', 'ko': '리스본',
+  'de': 'Lissabon', 'fr': 'Lisbonne', 'es': 'Lisboa', 'pt': 'Lisboa', 'it': 'Lisbona',
+};
 
 Future<void> settle(WidgetTester t, [int ms = 1500]) async {
   for (var i = 0; i < ms ~/ 100; i++) {
@@ -28,12 +40,11 @@ void main() {
     for (var i = 0; i < 50 && !store.loaded; i++) {
       await settle(t, 200);
     }
-    final zh = lang == 'zh';
     await store.setSite(ObserverSite(
       latitude: 38.7223,
       longitude: -9.1393,
       altitudeKm: 0.05,
-      name: zh ? '里斯本' : 'Lisbon',
+      name: _lisbon[lang] ?? 'Lisbon',
     ));
     await settle(t, 1000);
     for (var i = 0; i < 120 && store.searching; i++) {
@@ -43,12 +54,12 @@ void main() {
     await binding.takeScreenshot('01-passes');
 
     final nav = t.state<NavigatorState>(find.byType(Navigator).first);
-    final open = find.text(zh ? '打开过境与指向' : 'Open pass & pointing');
+    final open = find.text(l('Open pass & pointing', '打开过境与指向'));
     if (open.evaluate().isNotEmpty) {
       await t.tap(open);
       await settle(t, 2500);
       await binding.takeScreenshot('02-pass');
-      await t.tap(find.text(zh ? '带我对准它' : 'Point me to the pass'));
+      await t.tap(find.text(l('Point me to the pass', '带我对准它')));
       await settle(t, 2000);
       await binding.takeScreenshot('03-align');
       nav.pop();
@@ -57,10 +68,10 @@ void main() {
       await settle(t);
     }
 
-    await t.tap(find.text(zh ? '目标' : 'Targets').first);
+    await t.tap(find.text(l('Targets', '目标')).first);
     await settle(t, 2000);
     await binding.takeScreenshot('04-targets');
-    await t.tap(find.text(zh ? '更新数据' : 'Update data'));
+    await t.tap(find.text(l('Update data', '更新数据')));
     await settle(t);
     await binding.takeScreenshot('05-update-data');
     nav.pop();

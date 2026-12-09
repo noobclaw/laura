@@ -23,8 +23,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
 
+import 'expect_l10n.dart';
+
 const lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
-String l(String en, String zh) => lang == 'zh' ? zh : en;
+/// Button text in the running language (see expect_l10n.dart).
+String l(String en, String zh) =>
+    lang == 'en' ? en : lang == 'zh' ? zh : kExpect[en]?[lang] ?? en;
 
 Future<void> settle(WidgetTester t, [int ms = 1500]) async {
   for (var i = 0; i < ms ~/ 100; i++) {

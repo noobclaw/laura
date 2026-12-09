@@ -80,8 +80,22 @@ import 'package:orbit/tool/ui/site_screen.dart';
 import 'package:orbit/tool/ui/targets_screen.dart';
 import 'package:orbit/tool/ui_common.dart';
 
+import 'expect_l10n.dart';
+
 const lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
-String l(String en, String zh) => lang == 'zh' ? zh : en;
+/// Expected UI text for the running language. en/zh are given at the call
+/// site; the other eight come from the named overrides (for strings built
+/// from test values) or from [kExpect], generated from the app's tr() calls.
+String l(String en, String zh, {String? zht, String? ja, String? de}) {
+  if (lang == 'en') return en;
+  if (lang == 'zh') return zh;
+  final named = <String, String?>{'zht': zht, 'ja': ja, 'de': de}[lang];
+  return named ?? kExpect[en]?[lang] ?? en;
+}
+
+/// The language the switch test flips to and back from.
+const otherLang = lang == 'en' ? 'zh' : 'en';
+String lo(String en, String zh) => otherLang == 'zh' ? zh : en;
 
 Future<void> settle(WidgetTester t, [int ms = 1500]) async {
   for (var i = 0; i < ms ~/ 100; i++) {
@@ -436,9 +450,9 @@ void main() {
       check(store.site == null, 'F2 GPS $mode leaves no site behind');
     }
 
-    await gpsCase('deniedForever', l('permanently denied', '永久拒绝'), l('Settings', '去设置'), 'openAppSettings', 'gps-denied-forever');
-    await gpsCase('denied', l('Location permission denied', '定位权限被拒绝'), l('Ask again', '重新申请'), null, 'gps-denied');
-    await gpsCase('serviceOff', l('Location services are off', '定位服务未开启'), l('Location settings', '定位设置'), 'openLocationSettings', 'gps-service-off');
+    await gpsCase('deniedForever', l('permanently denied', '永久拒绝', zht: '永久拒絕', ja: '完全に拒否', de: 'dauerhaft abgelehnt'), l('Settings', '去设置'), 'openAppSettings', 'gps-denied-forever');
+    await gpsCase('denied', l('Location permission denied', '定位权限被拒绝', zht: '定位權限被拒絕', ja: '位置情報の許可が拒否されました', de: 'Standortzugriff abgelehnt'), l('Ask again', '重新申请'), null, 'gps-denied');
+    await gpsCase('serviceOff', l('Location services are off', '定位服务未开启', zht: '定位服務未開啟', ja: '位置情報サービスがオフです', de: 'Ortungsdienste sind aus'), l('Location settings', '定位设置'), 'openLocationSettings', 'gps-service-off');
     geoMode = 'granted';
     await tapOn(find.text(gpsLabel), 2500);
     final gs = store.site;
@@ -451,7 +465,7 @@ void main() {
     hideSnack();
 
     // ===== F3 manual site with validation =====
-    await t.enterText(field(l('Site name', '观测点名称')), l('Lisbon', '里斯本'));
+    await t.enterText(field(l('Site name', '观测点名称')), l('Lisbon', '里斯本', zht: '里斯本', ja: 'リスボン', de: 'Lissabon'));
     await t.enterText(field(l('Latitude', '纬度')), '95');
     await t.enterText(field(l('Longitude', '经度')), '200');
     await t.enterText(field(l('Magnetic declination (optional)', '磁偏角（可选）')), 'abc');
@@ -473,7 +487,7 @@ void main() {
     final savedAt = DateTime.now();
     await tapOn(find.text(l('Use this observing site', '使用这个观测点')), 1500);
     final ms = store.site;
-    check(ms != null && ms.latitude == 38.7223 && ms.longitude == -9.1393 && ms.magneticDeclinationDeg == -1.5 && ms.name == l('Lisbon', '里斯本'),
+    check(ms != null && ms.latitude == 38.7223 && ms.longitude == -9.1393 && ms.magneticDeclinationDeg == -1.5 && ms.name == l('Lisbon', '里斯本', zht: '里斯本', ja: 'リスボン', de: 'Lissabon'),
         'F3 manual site saved: ${ms?.latitude}, ${ms?.longitude}, decl ${ms?.magneticDeclinationDeg}, "${ms?.name}"');
     check(find.byType(SiteScreen).evaluate().isEmpty, 'F3 saving returns to the forecast');
     await waitFor(t, () => !store.searching && store.lastSearchAt != null && store.lastSearchAt!.isAfter(savedAt), seconds: 90);
@@ -576,7 +590,7 @@ void main() {
       }
       final noMag = next.brightestMagnitude == null && curatedSatellites[next.satId]?.mag == null;
       check(noMag || next.brightestMagnitude != null, 'F5 magnitude shown only where a standard magnitude is known');
-      check(find.textContaining(l('Epoch', '轨道')).evaluate().isNotEmpty, 'F5 hero shows the element age');
+      check(find.textContaining(l('Epoch', '轨道', zht: '軌道', ja: '軌道', de: 'Epoche')).evaluate().isNotEmpty, 'F5 hero shows the element age');
     }
     await shot('home-forecast');
     if (passes.length > 1) {
@@ -628,8 +642,8 @@ void main() {
       final inProgress = DateTime.now().isAfter(next.start);
       check(find.byType(AlignScreen).evaluate().isNotEmpty, 'F7 pointing screen opens');
       if (!inProgress) {
-        check(find.text(l('Preview: rise point at ${formatClock(next.start)}', '预览：升起点 ${formatClock(next.start)}')).evaluate().isNotEmpty, 'F7 before the pass the screen is labelled a preview');
-        check(find.text(l('Target bearing ${next.startAzimuth.round()}° · elevation 0°', '目标方位 ${next.startAzimuth.round()}° · 仰角 0°')).evaluate().isNotEmpty,
+        check(find.text(l('Preview: rise point at ${formatClock(next.start)}', '预览：升起点 ${formatClock(next.start)}', zht: '預覽：升起點 ${formatClock(next.start)}', ja: 'プレビュー:出現 ${formatClock(next.start)}', de: 'Vorschau: Aufgang ${formatClock(next.start)}')).evaluate().isNotEmpty, 'F7 before the pass the screen is labelled a preview');
+        check(find.text(l('Target bearing ${next.startAzimuth.round()}° · elevation 0°', '目标方位 ${next.startAzimuth.round()}° · 仰角 0°', zht: '目標方位 ${next.startAzimuth.round()}° · 仰角 0°', ja: '目標の方位 ${next.startAzimuth.round()}° · 高度 0°', de: 'Ziel: Azimut ${next.startAzimuth.round()}° · Höhe 0°')).evaluate().isNotEmpty,
             'F7 preview points at the rise bearing ${next.startAzimuth.round()}°');
       }
       await shot('align-preview');
@@ -653,7 +667,7 @@ void main() {
       final issSat = Sgp4Satellite(iss.tle);
       final at = site.look(satEcef(issSat, jdOf(DateTime.now()))!);
       check(find.text(l('Live guidance', '实时引导')).evaluate().isNotEmpty, 'F7 during a pass the screen says live guidance');
-      final targetLine = find.textContaining(l('Target bearing ', '目标方位 '));
+      final targetLine = find.textContaining(l('Target bearing ', '目标方位 ', zht: '目標方位 ', ja: '目標の方位 ', de: 'Ziel: Azimut '));
       final tl = targetLine.evaluate().isEmpty ? '' : (targetLine.evaluate().first.widget as Text).data ?? '';
       final m = RegExp(r'(-?\d+)°.*?(-?\d+)°').firstMatch(tl);
       final shownAz = m == null ? -999 : int.parse(m.group(1)!), shownEl = m == null ? -999 : int.parse(m.group(2)!);
@@ -662,12 +676,12 @@ void main() {
       // The phone reads magnetic north; the site's declination is −1.5°.
       fake.feed((at.az + 1.5 - 40) % 360, at.el - 25);
       await settle(t, 800);
-      final right = l('40° right', '右 40°'), up = l('25° up', '上 25°');
-      final head = find.textContaining(l('° right', '右 '));
+      final right = l('40° right', '右 40°', zht: '右 40°', ja: '右へ 40°', de: '40° rechts'), up = l('25° up', '上 25°', zht: '上 25°', ja: '上へ 25°', de: '25° hoch');
+      final head = find.textContaining(l('° right', '右 ', zht: '右 ', ja: '右へ ', de: '° rechts'));
       final ht = head.evaluate().isEmpty ? '' : (head.evaluate().first.widget as Text).data ?? '';
       check(ht.contains(RegExp(l(r'(39|40|41)° right', r'右 (39|40|41)°'))) && ht.contains(RegExp(l(r'(24|25|26)° up', r'上 (24|25|26)°'))),
           'F7 off-target instruction reads "$ht" (want about "$right · $up", declination applied)');
-      check(find.textContaining(l('No magnetic declination set', '观测点还没填磁偏角')).evaluate().isEmpty, 'F7 with a declination set, the magnetic-north warning is gone');
+      check(find.textContaining(l('No magnetic declination set', '观测点还没填磁偏角', zht: '觀測點還沒填磁偏角', ja: '磁気偏角が未設定', de: 'keine Missweisung eingetragen')).evaluate().isEmpty, 'F7 with a declination set, the magnetic-north warning is gone');
       await shot('align-live-off-target');
       final now2 = site.look(satEcef(issSat, jdOf(DateTime.now()))!);
       fake.feed((now2.az + 1.5) % 360, now2.el);
@@ -692,7 +706,7 @@ void main() {
     // ===== F9 targets (free) + F11 paywall =====
     await tapOn(find.text(l('Targets', '目标')));
     check(find.byType(TargetsScreen).evaluate().isNotEmpty, 'F9 Targets opens');
-    check(find.text(l('8 featured targets free · full catalogue with Pro', '免费追踪 8 个精选目标 · Pro 追踪完整目录')).evaluate().isNotEmpty, 'F9 says 8 free, full catalogue with Pro');
+    check(find.text(l('8 featured targets free · full catalogue with Pro', '免费追踪 8 个精选目标 · Pro 追踪完整目录', zht: '免費追蹤 8 個精選目標 · Pro 追蹤完整目錄', ja: '無料で注目の 8 対象 · Pro で全カタログ', de: '8 Top-Ziele kostenlos · ganzer Katalog mit Pro')).evaluate().isNotEmpty, 'F9 says 8 free, full catalogue with Pro');
     check(find.text(l('Tracked', '追踪中')).evaluate().length == 8, 'F9 eight rows are tracked on the free tier (${find.text(l('Tracked', '追踪中')).evaluate().length})');
     final issAge = store.catalog.firstWhere((e) => e.id == '25544').tle.ageInDays(DateTime.now());
     check(find.textContaining('#25544 · ${epochAge(issAge)}').evaluate().isNotEmpty, 'F9 ISS row shows its element age (${epochAge(issAge)})');
@@ -721,7 +735,7 @@ void main() {
     await settle(t, 600);
     notices.clear();
     await tapOn(find.text(l('Restore purchases', '恢复购买')), 500);
-    final restoreAnswered = await waitNotice(() => notices.any((n) => !n.contains(l('Looking for', '正在查找'))));
+    final restoreAnswered = await waitNotice(() => notices.any((n) => !n.contains(l('Looking for', '正在查找', zht: '正在尋找', ja: '過去の購入を確認', de: 'Suche nach'))));
     check(restoreAnswered, 'F11 Restore purchases ends with a visible answer: $notices');
     hideSnack();
     await tapOn(find.text(l('Terms of use', '使用条款')));
@@ -729,7 +743,7 @@ void main() {
     nav.pop();
     await settle(t, 800);
     await tapOn(find.text(l('Privacy policy', '隐私政策')));
-    check(find.textContaining(l('does not collect', '不收集')).evaluate().isNotEmpty, 'F11 privacy policy page opens from the paywall');
+    check(find.textContaining(l('does not collect', '不收集', zht: '不收集', ja: '収集・保存・送信しません', de: 'erhebt, speichert und überträgt keine')).evaluate().isNotEmpty, 'F11 privacy policy page opens from the paywall');
     nav.pop();
     await settle(t, 800);
     await tapOn(find.byIcon(Icons.close).last);
@@ -764,16 +778,16 @@ void main() {
     var r = await runImport(null);
     check(r.contains(l('Paste some element-set text first.', '先粘贴一段轨道根数文本。')), 'F10 empty import explains what to paste');
     r = await runImport('hello world\nthis is not a TLE\n1 2 3');
-    check(r.contains(l('No element sets recognised.', '没认出任何轨道根数。')), 'F10 garbage text: "no element sets recognised"');
+    check(r.contains(l('No element sets recognised.', '没认出任何轨道根数。', zht: '沒有認出任何軌道根數。', ja: '軌道要素が見つかりません。', de: 'Keine Bahnelemente erkannt.')), 'F10 garbage text: "no element sets recognised"');
     await shot('import-garbage');
     final g1 = withChecksum('1 24876U 97035A   26340.50000000  .00000000  00000+0  00000+0 0  9990');
     final g2 = withChecksum('2 24876  55.5000 100.0000 0050000 100.0000 260.0000  2.00560000200000');
     r = await runImport('NAVSTAR 43 (USA 132)\n$g1\n$g2');
-    check(r.contains(l('All 1 sets are deep-space objects', '这 1 组都是高轨目标')), 'F10 deep-space only set is refused with the reason');
+    check(r.contains(l('All 1 sets are deep-space objects', '这 1 组都是高轨目标', zht: '這 1 組都是高軌目標', ja: '1 件すべてが深宇宙の天体', de: 'Alle 1 Sätze sind Objekte im tiefen Raum')), 'F10 deep-space only set is refused with the reason');
     await shot('import-deep-space');
     final bad2 = '${issText.line2.substring(0, 68)}${(int.parse(issText.line2[68]) + 1) % 10}';
     r = await runImport('$issBlock\nISS CORRUPTED\n${issText.line1}\n$bad2');
-    check(r.contains(l('1 updated · 1 failed the check', '1 个已更新 · 1 组校验失败')), 'F10 good + bad-checksum sets: "1 updated · 1 failed the check" ($r)');
+    check(r.contains(l('1 updated · 1 failed the check', '1 个已更新 · 1 组校验失败', zht: '1 個已更新 · 1 組驗證失敗', ja: '1 件を更新 · 1 件がチェックに失敗', de: '1 aktualisiert · 1 ohne gültige Prüfsumme')), 'F10 good + bad-checksum sets: "1 updated · 1 failed the check" ($r)');
     await shot('import-checksum');
     final c1 = withChecksum(issText.line1.replaceFirst('25544U', '99999U'));
     final c2 = withChecksum(issText.line2.replaceFirst('2 25544', '2 99999'));
@@ -781,7 +795,7 @@ void main() {
     await tapOn(find.text(l('Paste', '粘贴')), 800);
     check(find.text('  TEST TWIN\n  $c1\n\t$c2\n').evaluate().isNotEmpty || (t.widget<TextField>(box).controller?.text.contains('99999') ?? false), 'F10 Paste fills the box from the clipboard');
     r = await runImport(null);
-    check(r.contains(l('1 need Pro to enter the forecast (kept)', '1 个需要 Pro 才进入预报（已保存）')) && r.contains(l('1 new', '其中新增 1')),
+    check(r.contains(l('1 need Pro to enter the forecast (kept)', '1 个需要 Pro 才进入预报（已保存）', zht: '1 個需要 Pro 才會加入預報（已儲存）', ja: '1 件は Pro で予報に加わります(保存済み)', de: '1 brauchen Pro für die Vorhersage (gespeichert)')) && r.contains(l('1 new', '其中新增 1', zht: '其中新增 1', ja: 'うち新規 1', de: 'davon 1 neu')),
         'F10 free tier: new object kept, needs Pro ($r)');
     await shot('import-needs-pro');
     check(store.importedTleText.contains('99999') && store.importedTleText.contains('25544'), 'F10 imported sets are stored (ISS update + TEST TWIN)');
@@ -789,7 +803,7 @@ void main() {
     await waitFor(t, () => !store.searching, seconds: 60);
     check(store.passes.every((p) => p.satId != '99999'), 'F10 free forecast does not track the imported object');
     final big = store.importTle('x' * (OrbitStore.maxImportBytes + 10));
-    check(big.error != null && big.error!.contains(l('too large', '太大')), 'F10 over-1 MB text is refused with a reason (store call; a 1 MB TextField is impractical to type)');
+    check(big.error != null && big.error!.contains(l('too large', '太大', zht: '太大', ja: '大きすぎます', de: 'zu groß')), 'F10 over-1 MB text is refused with a reason (store call; a 1 MB TextField is impractical to type)');
     nav.popUntil((r) => r.isFirst);
     await settle(t);
 
@@ -838,32 +852,32 @@ void main() {
     await tapOn(find.byIcon(Icons.close).last);
     check(!store.includeDarkPasses, 'F12 dark passes stay off without Pro');
     await tapOn(find.text(l('Forecast window', '预报范围')));
-    await tapOn(find.text(l('7 days', '7 天')), 1500);
-    check(find.text(l('Forecasts longer than 2 days are part of Pro.', '超过 2 天的预报是 Pro 功能。')).evaluate().isNotEmpty, 'F12 a 7-day window opens the paywall with the reason');
+    await tapOn(find.text(l('7 days', '7 天', zht: '7 天', ja: '7 日', de: '7 Tage')), 1500);
+    check(find.text(l('Forecasts longer than 2 days are part of Pro.', '超过 2 天的预报是 Pro 功能。', zht: '超過 2 天的預報是 Pro 功能。', ja: '2 日を超える予報は Pro の機能です。', de: 'Vorhersagen über 2 Tage gehören zu Pro.')).evaluate().isNotEmpty, 'F12 a 7-day window opens the paywall with the reason');
     await shot('paywall-window');
     await tapOn(find.byIcon(Icons.close).last);
     check(store.windowDays == 2, 'F12 window stays at 2 days without Pro');
     await tapOn(find.text(l('Forecast window', '预报范围')));
-    await tapOn(find.text(l('1 day', '1 天')), 1500);
+    await tapOn(find.text(l('1 day', '1 天', zht: '1 天', ja: '1 日', de: '1 Tag')), 1500);
     await waitFor(t, () => !store.searching, seconds: 60);
     final oneDayEnd = DateTime.now().add(const Duration(days: 1, minutes: 2));
     check(store.windowDays == 1 && store.passes.every((p) => p.start.isBefore(oneDayEnd)), 'F12 a 1-day window is free and the forecast shrinks to it (${store.passes.length} passes)');
     await tapOn(find.text(l('Forecast window', '预报范围')));
-    await tapOn(find.text(l('2 days', '2 天')), 1500);
+    await tapOn(find.text(l('2 days', '2 天', zht: '2 天', ja: '2 日', de: '2 Tage')), 1500);
     await waitFor(t, () => !store.searching, seconds: 60);
     reviewCalls.clear();
     await tapOn(find.text(l('Rate this app', '给我们评分')));
     check(reviewCalls.any((c) => c.startsWith('openStoreListing') && c.contains('6806894318')), 'F12 Rate this app opens the App Store page for id 6806894318 ($reviewCalls)');
     notices.clear();
     await tapOn(find.text(l('Restore purchases', '恢复购买')), 500);
-    check(await waitNotice(() => notices.any((n) => !n.contains(l('Looking for', '正在查找')))), 'F12 Restore purchases in settings ends with a visible answer: $notices');
+    check(await waitNotice(() => notices.any((n) => !n.contains(l('Looking for', '正在查找', zht: '正在尋找', ja: '過去の購入を確認', de: 'Suche nach')))), 'F12 Restore purchases in settings ends with a visible answer: $notices');
     hideSnack();
     await tapOn(find.text(l('About', '关于')));
-    check(find.textContaining(l('Orbit tells you when', 'Orbit 告诉你')).evaluate().isNotEmpty, 'F12 About page opens');
+    check(find.textContaining(l('Orbit tells you when', 'Orbit 告诉你', zht: 'Orbit 告訴你', ja: 'Orbit は、頭上を通る', de: 'Orbit sagt dir')).evaluate().isNotEmpty, 'F12 About page opens');
     nav.pop();
     await settle(t, 800);
     await tapOn(find.text(l('Privacy policy', '隐私政策')));
-    check(find.textContaining(l('does not collect', '不收集')).evaluate().isNotEmpty, 'F12 privacy policy page opens');
+    check(find.textContaining(l('does not collect', '不收集', zht: '不收集', ja: '収集・保存・送信しません', de: 'erhebt, speichert und überträgt keine')).evaluate().isNotEmpty, 'F12 privacy policy page opens');
     nav.pop();
     await settle(t, 800);
     await tapOn(find.text(l('Orbital data', '轨道数据')));
@@ -873,15 +887,15 @@ void main() {
 
     // Language: switch to the other language and back.
     await tapOn(find.text(l('Language', '语言')));
-    await tapOn(find.text(lang == 'zh' ? 'English' : '中文'), 2500);
-    final otherHome = lang == 'zh' ? 'Coming up' : '接下来';
-    final switched = find.text(otherHome).evaluate().isNotEmpty || find.text(lang == 'zh' ? 'Settings' : '设置').evaluate().isNotEmpty;
+    await tapOn(find.text(AppLanguage.label(otherLang)), 2500);
+    final otherHome = lo('Coming up', '接下来');
+    final switched = find.text(otherHome).evaluate().isNotEmpty || find.text(lo('Settings', '设置')).evaluate().isNotEmpty;
     check(switched, 'F12 language switch applies at once (now showing "$otherHome" or the settings title)');
     await shot('language-switched');
     note('after the language switch the app shows ${find.byType(SettingsScreen).evaluate().isEmpty ? 'the home screen (the navigation stack resets)' : 'settings'}');
     if (find.byType(SettingsScreen).evaluate().isEmpty) await tapOn(find.byIcon(Icons.more_horiz).first);
-    await tapOn(find.text(lang == 'zh' ? 'Language' : '语言'));
-    await tapOn(find.text(lang == 'zh' ? '中文' : 'English'), 2500);
+    await tapOn(find.text(lo('Language', '语言')));
+    await tapOn(find.text(AppLanguage.label(lang)), 2500);
     check(AppLanguage.override.value == lang, 'F12 language switched back to $lang');
     final nav2 = t.state<NavigatorState>(find.byType(Navigator).first);
     nav2.popUntil((r) => r.isFirst);
@@ -901,14 +915,14 @@ void main() {
     check(twinOk, 'F13 TEST TWIN (ISS elements, new number) predicts exactly the ISS passes (${twins.length})');
     await tapOn(find.text(l('Targets', '目标')));
     final restCount = store.catalog.where((e) => !e.featured).length;
-    check(find.text(l('$restCount bright objects, all tracked', '$restCount 个亮目标，全部在追踪')).evaluate().isNotEmpty, 'F9/F13 Pro tracks the full catalogue ($restCount more)');
+    check(find.text(l('$restCount bright objects, all tracked', '$restCount 个亮目标，全部在追踪', zht: '$restCount 個亮目標，全部追蹤中', ja: '明るい $restCount 対象をすべて追跡中', de: '$restCount helle Objekte, alle verfolgt')).evaluate().isNotEmpty, 'F9/F13 Pro tracks the full catalogue ($restCount more)');
     await shot('targets-pro');
     nav2.popUntil((r) => r.isFirst);
     await settle(t);
     await tapOn(find.byIcon(Icons.more_horiz));
     check(find.text(l('Unlocked', '已解锁')).evaluate().isNotEmpty, 'F13 settings shows Pro unlocked');
     await tapOn(find.text(l('Forecast window', '预报范围')));
-    await tapOn(find.text(l('10 days', '10 天')), 1500);
+    await tapOn(find.text(l('10 days', '10 天', zht: '10 天', ja: '10 日', de: '10 Tage')), 1500);
     check(store.windowDays == 10, 'F13 Pro can pick a 10-day window');
     await tapOn(find.byType(Switch), 1000);
     check(store.includeDarkPasses, 'F13 Pro can include passes you can\'t see');
@@ -922,7 +936,7 @@ void main() {
     final farthest = pp.isEmpty ? DateTime.now() : pp.last.start;
     check(store.passesTruncated || farthest.isAfter(DateTime.now().add(const Duration(days: 5))), 'F13 the 10-day window reaches ${farthest.toUtc()}${store.passesTruncated ? ' (list capped)' : ''}');
     if (store.passesTruncated) {
-      final capped = find.textContaining(l('The list is capped at ${pp.length} entries', '列表已满 ${pp.length} 条'));
+      final capped = find.textContaining(l('The list is capped at ${pp.length} entries', '列表已满 ${pp.length} 条', zht: '清單已滿 ${pp.length} 筆', ja: '一覧は ${pp.length} 件まで', de: 'Die Liste ist auf ${pp.length} Einträge begrenzt'));
       await reveal(capped, maxScrolls: 260);
       check(capped.evaluate().isNotEmpty, 'F13 a capped list says where it stops');
       await shot('pro-capped-list');

@@ -1,0 +1,6 @@
+/* Localized launcher name (kept English) and permission text. */
+"CFBundleDisplayName" = "AstroPile";
+"NSCameraUsageDescription" = "AstroPile 的連拍模式會使用相機：鎖定對焦與曝光後連續拍攝多張夜空照片，供後續對齊疊加。照片只留在本機。";
+"NSMicrophoneUsageDescription" = "連拍模式會開啟系統相機的擷取工作階段，iOS 會連帶初始化其中的音訊部分。AstroPile 只拍攝靜態照片，不錄音，也不會把任何內容傳出本機。";
+"NSPhotoLibraryUsageDescription" = "AstroPile 透過系統照片挑選器讓你選擇要對齊疊加的夜空照片。照片只在本機讀取與處理。";
+"NSPhotoLibraryAddUsageDescription" = "當你點「儲存到相簿」時，AstroPile 會把疊好的成品存入你的相簿。";

@@ -130,7 +130,7 @@ class OrbitStore extends ChangeNotifier {
       catalog = const [];
       loadError = tr(
         zh: '内置轨道目录加载失败,预报暂时无法计算。重装应用通常可以修复。',
-        en: 'The bundled orbital catalogue could not be loaded, so no forecast can be computed. Reinstalling usually fixes this.',
+        en: 'The bundled orbital catalogue could not be loaded, so no forecast can be computed. Reinstalling usually fixes this.', zht: '內建軌道目錄載入失敗，暫時無法計算預報。重新安裝應用程式通常可以修復。', ja: '内蔵の軌道カタログを読み込めず、予報を計算できません。再インストールで直ることがほとんどです。', ko: '내장 궤도 목록을 불러오지 못해 예보를 계산할 수 없습니다. 앱을 다시 설치하면 대부분 해결됩니다.', de: 'Der eingebaute Bahnkatalog ließ sich nicht laden, daher ist keine Vorhersage möglich. Eine Neuinstallation behebt das meist.', fr: 'Le catalogue orbital intégré n’a pas pu être chargé : aucune prévision n’est possible. Une réinstallation règle généralement le problème.', es: 'No se pudo cargar el catálogo orbital incluido, así que no hay previsión. Reinstalar la app suele solucionarlo.', pt: 'Não foi possível carregar o catálogo orbital incluído, então não há previsão. Reinstalar o app costuma resolver.', it: 'Impossibile caricare il catalogo orbitale integrato: nessuna previsione disponibile. Di solito basta reinstallare l’app.',
       );
     } finally {
       loaded = true;
@@ -229,7 +229,7 @@ class OrbitStore extends ChangeNotifier {
         needPro: 0,
         error: tr(
           zh: '这段文本太大了(${(text.length / 1024).round()} KB)。请只粘贴肉眼可见卫星那一组,不要整份目录。',
-          en: 'That text is too large (${(text.length / 1024).round()} KB). Paste the visible-satellite group rather than a whole catalogue.',
+          en: 'That text is too large (${(text.length / 1024).round()} KB). Paste the visible-satellite group rather than a whole catalogue.', zht: '這段文字太大了（${(text.length / 1024).round()} KB）。請只貼上肉眼可見衛星那一組，不要整份目錄。', ja: 'テキストが大きすぎます(${(text.length / 1024).round()} KB)。カタログ全体ではなく、肉眼で見える衛星のグループだけを貼り付けてください。', ko: '텍스트가 너무 큽니다(${(text.length / 1024).round()} KB). 전체 목록이 아니라 맨눈으로 보이는 위성 그룹만 붙여 넣으세요.', de: 'Der Text ist zu groß (${(text.length / 1024).round()} KB). Füge nur die Gruppe der sichtbaren Satelliten ein, nicht einen ganzen Katalog.', fr: 'Ce texte est trop volumineux (${(text.length / 1024).round()} Ko). Collez le groupe des satellites visibles plutôt qu’un catalogue entier.', es: 'El texto es demasiado grande (${(text.length / 1024).round()} KB). Pega el grupo de satélites visibles, no un catálogo completo.', pt: 'O texto é grande demais (${(text.length / 1024).round()} KB). Cole o grupo de satélites visíveis, não um catálogo inteiro.', it: 'Il testo è troppo grande (${(text.length / 1024).round()} KB). Incolla il gruppo dei satelliti visibili, non un catalogo intero.',
         )
       );
     }
@@ -314,7 +314,7 @@ class OrbitStore extends ChangeNotifier {
       if (token != _catalogToken) return;
       loadError = tr(
         zh: '导入的数据没能装载进目录,预报仍在用之前的数据。',
-        en: 'The imported data could not be loaded into the catalogue; the forecast is still using the previous elements.',
+        en: 'The imported data could not be loaded into the catalogue; the forecast is still using the previous elements.', zht: '匯入的資料沒能載入目錄，預報仍使用先前的資料。', ja: '読み込んだデータをカタログに反映できませんでした。予報は以前の要素のままです。', ko: '가져온 데이터를 목록에 반영하지 못했습니다. 예보는 이전 데이터를 그대로 사용합니다.', de: 'Die importierten Daten ließen sich nicht übernehmen; die Vorhersage nutzt weiter die bisherigen Elemente.', fr: 'Les données importées n’ont pas pu être chargées ; la prévision utilise encore les éléments précédents.', es: 'No se pudieron cargar los datos importados; la previsión sigue usando los elementos anteriores.', pt: 'Não foi possível carregar os dados importados; a previsão continua com os elementos anteriores.', it: 'Impossibile caricare i dati importati: la previsione usa ancora gli elementi precedenti.',
       );
     }
     notifyListeners();
@@ -374,7 +374,7 @@ class OrbitStore extends ChangeNotifier {
       debugPrint('orbit search failed: $e');
       searchError = tr(
         zh: '过境计算失败了。可以下拉重试,或换一个观测点。',
-        en: 'The pass computation failed. Pull down to retry, or try a different site.',
+        en: 'The pass computation failed. Pull down to retry, or try a different site.', zht: '過境計算失敗。可以下拉重試，或換一個觀測點。', ja: '通過の計算に失敗しました。下に引いて再試行するか、別の観測地を試してください。', ko: '통과 계산에 실패했습니다. 아래로 당겨 다시 시도하거나 다른 관측지를 선택하세요.', de: 'Die Berechnung ist fehlgeschlagen. Zum Wiederholen nach unten ziehen oder einen anderen Standort wählen.', fr: 'Le calcul des passages a échoué. Tirez vers le bas pour réessayer ou choisissez un autre lieu.', es: 'Falló el cálculo de pasos. Desliza hacia abajo para reintentar o prueba otro lugar.', pt: 'O cálculo das passagens falhou. Puxe para baixo para tentar de novo ou escolha outro local.', it: 'Il calcolo dei passaggi non è riuscito. Trascina verso il basso per riprovare o scegli un altro luogo.',
       );
       passes = const [];
       passesTruncated = false;

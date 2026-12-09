@@ -17,7 +17,7 @@ library;
 
 import 'dart:math' as math;
 
-import '../core/l10n.dart';
+import '../core/locale_format.dart';
 import 'astro.dart';
 import 'models.dart';
 import 'sgp4.dart';
@@ -401,17 +401,4 @@ SatPass? _buildPass({
 
 /// Compass point for an azimuth, in the user's language. Sixteen points is the
 /// resolution people can actually act on when told where to look.
-String compassPoint(double azimuthDeg) {
-  const zh = [
-    '北', '北东北', '东北', '东东北', '东', '东东南', '东南', '南东南',
-    '南', '南西南', '西南', '西西南', '西', '西西北', '西北', '北西北',
-  ];
-  const en = [
-    'N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE',
-    'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW',
-  ];
-  var a = azimuthDeg % 360.0;
-  if (a < 0) a += 360.0;
-  final index = ((a + 11.25) ~/ 22.5) % 16;
-  return isZhLocale ? zh[index] : en[index];
-}
+String compassPoint(double azimuthDeg) => compass16(azimuthDeg);
