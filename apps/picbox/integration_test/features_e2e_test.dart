@@ -75,6 +75,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:picbox/core/l10n.dart';
 import 'package:picbox/main.dart' as app;
 import 'package:picbox/tool/engine/picker.dart';
+import 'package:picbox/tool/engine/resize_math.dart';
 import 'package:picbox/tool/models.dart';
 import 'package:picbox/tool/pro.dart';
 import 'package:picbox/tool/store.dart';
