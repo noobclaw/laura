@@ -69,7 +69,7 @@ Future<void> pickProject(BuildContext context, FieldStampStore store) async {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             for (final p in store.projects)
               DsRow(
-                title: p.name,
+                title: store.displayName(p),
                 subtitle: photoCount(store.photosForProject(p.id).length),
                 trailing: p.id == store.currentProjectId ? Icon(Icons.check, color: c.accent) : null,
                 onTap: () => Navigator.pop(ctx, p.id),
@@ -99,14 +99,14 @@ Future<void> pickProject(BuildContext context, FieldStampStore store) async {
   store.selectProject(action);
 }
 
-String _lastCaptured(FieldStampStore store, Project p) {
+String _lastCaptured(FieldStampStore store, Project p, {bool lead = true}) {
   final list = store.photosForProject(p.id);
   if (list.isEmpty) return tr(zh: '还没有照片', en: 'No photos yet');
   final t = list.first.capturedAt;
   final now = DateTime.now();
   final today = t.year == now.year && t.month == now.month && t.day == now.day;
   return today
-      ? tr(zh: '最近拍摄：今天', en: 'last captured today')
+      ? tr(zh: '最近拍摄：今天', en: lead ? 'Last captured today' : 'last captured today')
       : tr(zh: '最近拍摄：${t.month}月${t.day}日', en: 'Last captured ${dayTitle(t).replaceAll(RegExp(r' \d{4}$'), '')}');
 }
 
@@ -123,7 +123,7 @@ class ProjectsScreen extends StatelessWidget {
     final n = store.photosForProject(p.id).length;
     final ok = await confirmDelete(
       context,
-      title: tr(zh: '删除「${p.name}」？', en: 'Delete “${p.name}”?'),
+      title: tr(zh: '删除「${store.displayName(p)}」？', en: 'Delete “${store.displayName(p)}”?'),
       body: tr(zh: '这个项目和它的 $n 张照片会从这台手机上永久删除，无法恢复。', en: 'The project and its ${photoCount(n)} are removed from this device for good. This cannot be undone.'),
     );
     if (ok) await store.deleteProject(p);
@@ -183,14 +183,14 @@ class ProjectsScreen extends StatelessWidget {
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: Text(p.name, style: display(21, FontWeight.w700, color: c.ink))),
+              Expanded(child: Text(store.displayName(p), style: display(21, FontWeight.w700, color: c.ink))),
               Padding(
                 padding: const EdgeInsets.only(right: 8, top: 2),
                 child: current ? Icon(Icons.check, color: c.accent) : Text(photoCount(n), style: sys(13, FontWeight.w400, color: c.muted)),
               ),
             ]),
             const SizedBox(height: 8),
-            Text(current ? '${photoCount(n)} · ${_lastCaptured(store, p)}' : _lastCaptured(store, p),
+            Text(current ? '${photoCount(n)} · ${_lastCaptured(store, p, lead: false)}' : _lastCaptured(store, p),
                 style: sys(13, FontWeight.w400, color: c.muted)),
             const SizedBox(height: 4),
             Row(children: [
@@ -199,7 +199,7 @@ class ProjectsScreen extends StatelessWidget {
                 child: DsLink(
                   label: tr(zh: '重命名', en: 'Rename'),
                   onPressed: () async {
-                    final name = await askProjectName(context, title: tr(zh: '重命名项目', en: 'Rename project'), initial: p.name);
+                    final name = await askProjectName(context, title: tr(zh: '重命名项目', en: 'Rename project'), initial: store.displayName(p));
                     if (name != null) store.renameProject(p, name);
                   },
                 ),

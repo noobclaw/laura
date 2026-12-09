@@ -39,9 +39,10 @@ const List<String> _compass8 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
 String formatHeading(double? deg) {
   if (deg == null) return '—';
-  final d = ((deg % 360) + 360) % 360;
-  final idx = (((d + 22.5) ~/ 45) % 8).toInt();
-  return '${d.toStringAsFixed(0)}° ${_compass8[idx]}';
+  // Round first: 359.6° is "0° N", never "360° N".
+  final d = (((deg % 360) + 360) % 360).round() % 360;
+  final idx = ((d + 22.5) ~/ 45) % 8;
+  return '$d° ${_compass8[idx]}';
 }
 
 String formatTimestamp(DateTime t) {
@@ -75,7 +76,7 @@ String formatDateHeader(DateTime t) {
 String csvField(String s) {
   // A note starting with = + - @ would run as a formula in Excel/Sheets.
   if (s.isNotEmpty && '=+-@\t\r'.contains(s[0])) s = "'$s";
-  if (s.contains(',') || s.contains('"') || s.contains('\n')) {
+  if (s.contains(',') || s.contains('"') || s.contains('\n') || s.contains('\r')) {
     return '"${s.replaceAll('"', '""')}"';
   }
   return s;

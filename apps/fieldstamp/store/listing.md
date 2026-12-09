@@ -22,7 +22,7 @@ SiteStamp 是一款纯离线的 GPS 现场取证相机。按下快门的一瞬�
 无论是工地巡检、勘测放线、保险定损、物业维修还是执法取证,拍一张就带齐坐标和时间戳,再也不用另外记录「这张是在哪儿、什么时候拍的」。
 
 ■ 为什么选 SiteStamp
-• 所拍即所见:坐标/方位/时间在拍摄瞬间烧入画面,取证可信
+• 所拍即所见:坐标/方位/时间在拍摄瞬间烧入画面,同时写入照片 EXIF
 • 真离线:不申请网络权限,你的照片和坐标永远不出这台手机(商店可验证)
 • 无订阅:一次买断,不像别的取证相机按月收费
 • 干净不啰嗦:清爽高对比界面,打开就拍,支持深色模式
@@ -68,7 +68,7 @@ SiteStamp is a fully offline GPS field-evidence camera. The moment you tap the s
 Whether you're doing site inspections, surveying, insurance claims, property maintenance, or field documentation, one tap captures the location and timestamp with the photo — no more scribbling down "where and when was this taken."
 
 ■ Why SiteStamp
-• What you shoot is what you get: coordinates, bearing and time are burned in at capture — evidence you can trust
+• What you shoot is what you get: coordinates, bearing and time are burned in at capture, and also saved in the photo's EXIF
 • Truly offline: the app requests no network permission, so your photos and coordinates never leave your phone (verifiable at review)
 • No subscription: a one-time purchase — unlike other field cameras that charge monthly
 • Clean and fast: a tidy, high-contrast UI with dark mode; open and shoot

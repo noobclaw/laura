@@ -45,8 +45,12 @@ String photoLabel(FieldStampStore store, StampPhoto p) {
 String _two(int n) => n.toString().padLeft(2, '0');
 
 /// "10:32 · 214° SW" under a thumbnail.
-String tileCaption(StampPhoto p) =>
-    '${_two(p.capturedAt.hour)}:${_two(p.capturedAt.minute)}${p.heading == null ? '' : ' · ${formatHeading(p.heading)}'}';
+/// The time is the stamp's own clock, so a photo taken in another time zone
+/// reads here as it does on the photo and in the exports.
+String tileCaption(StampPhoto p) {
+  final t = p.stampWallClock;
+  return '${_two(t.hour)}:${_two(t.minute)}${p.heading == null ? '' : ' · ${formatHeading(p.heading)}'}';
+}
 
 /// The project's photos grouped by capture day; Select turns the grid into a
 /// picker with Share / PDF report / Export CSV / Delete.
@@ -154,7 +158,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
         final photos = store.photosForProject(store.currentProjectId);
         final groups = <DateTime, List<StampPhoto>>{};
         for (final p in photos) {
-          final d = DateTime(p.capturedAt.year, p.capturedAt.month, p.capturedAt.day);
+          final w = p.stampWallClock;
+          final d = DateTime(w.year, w.month, w.day);
           groups.putIfAbsent(d, () => []).add(p);
         }
         final n = _selected.length;
