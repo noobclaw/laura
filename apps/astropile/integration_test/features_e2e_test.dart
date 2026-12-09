@@ -505,6 +505,9 @@ void main() {
       final btn = find.byWidgetPredicate((w) => w is Text && (w.data ?? '').startsWith(l('Stack ', '叠加 ')) && (w.data ?? '').endsWith(l('photos', '张')));
       if (!await tapOn(btn, 1000)) note('stack button not found');
       final ok = await waitFor(t, () => find.byType(ResultScreen).evaluate().isNotEmpty || onScreen(l('Back', '返回')), seconds: 300);
+      // A finished run shows "Done" (with its Back button) for the frame in
+      // which the result route is pushed offstage; give the push a moment.
+      if (ok) await waitFor(t, () => find.byType(ResultScreen).evaluate().isNotEmpty, seconds: 8);
       if (!ok || find.byType(ResultScreen).evaluate().isEmpty) return null;
       await settle(t, 2500);
       return t.widget<ResultScreen>(find.byType(ResultScreen)).outcome;
@@ -517,6 +520,7 @@ void main() {
     await shot('run-progress');
     check(find.byType(RunScreen).evaluate().isNotEmpty, 'F4 stacking starts on this device (run screen)');
     await waitFor(t, () => find.byType(ResultScreen).evaluate().isNotEmpty || onScreen(l('Back', '返回')), seconds: 300);
+    await waitFor(t, () => find.byType(ResultScreen).evaluate().isNotEmpty, seconds: 8);
     await settle(t, 2500);
     note('run A took ${DateTime.now().difference(tapRunAt).inSeconds} s');
     final oa = find.byType(ResultScreen).evaluate().isEmpty ? null : t.widget<ResultScreen>(find.byType(ResultScreen)).outcome;
@@ -661,6 +665,7 @@ void main() {
           'F9 Photos refused: "${snackText()}" with Settings, nothing saved');
       await shot('save-denied');
       hideSnack();
+      await settle(t, 1000); // the snack bar covers the Save button while it slides out
       galAccess = true;
       await tapOn(find.text(l('Save to Photos', '保存到相册')), 500);
       await waitFor(t, () => galPuts.isNotEmpty && find.byType(SnackBar).evaluate().isNotEmpty, seconds: 120);
