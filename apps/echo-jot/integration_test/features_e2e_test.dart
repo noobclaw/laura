@@ -484,21 +484,20 @@ void main() {
     check(await waitFor(() => snackShows(tr(zh: '还没就绪', en: 'is still not ready'))), 'F7 Check again says still not ready');
     clearSnack();
     await settle(t, 500);
+    final before8 = store.notes.length;
+    rec.next = speech;
     await tapText(tr(zh: '改用 Whisper 离线', en: 'Use Whisper offline instead'));
     check(DictationEnginePref.current.value == DictationEngine.whisper, 'F7 one tap switches to Whisper');
     check(await waitFor(() => snackShows(tr(zh: '已切换到 Whisper 离线', en: 'Switched to Whisper offline'))), 'F7 says it switched');
-    check(!ctl.busy, 'F7 dictation did not start behind the help page');
+    // The Start that led here goes on, now with Whisper (F8 continues it).
+    check(ctl.listening && ctl.engine == DictationEngine.whisper, 'F7 the Start continues as a Whisper recording');
     await settle(t, 600);
     check((await JsonFileStore('dictation_engine.json').read())?['engine'] == 'whisper', 'F7 engine choice saved');
-    check(shows(tr(zh: 'Whisper 离线', en: 'Whisper offline')), 'F7 dock shows Whisper offline');
     onDevice = true;
     await ctl.probe();
 
     // ================= F8 Whisper dictation =================
     debugPrint('STEP F8');
-    final before8 = store.notes.length;
-    rec.next = speech;
-    await tapStart();
     check(rec.starts == 1 && ctl.listening, 'F8 Whisper recording started');
     check(shows(tr(zh: '录音中', en: 'Recording')) && showsPart(tr(zh: '停止后开始转写', en: 'Transcribes after you stop')),
         'F8 status says Recording; text comes after stop');

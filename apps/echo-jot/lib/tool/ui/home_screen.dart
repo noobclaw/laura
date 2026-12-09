@@ -144,7 +144,10 @@ class _EchoJotHomeState extends State<EchoJotHome> with WidgetsBindingObserver {
     setState(() {});
     // Whisper's transcribing state counts as live: the session is not over
     // until the text exists.
-    final live = _controller.busy;
+    // A start that never reached listening is not a session to finish: the
+    // controller already explains why it failed, and finishing it here used
+    // to replace that message with "Nothing was heard" (2026-12-08 G8e).
+    final live = _controller.busy && _controller.state != DictationState.starting;
     if (_wasLive && !live && !_finishing) {
       _wasLive = false;
       unawaited(_finishSession());
