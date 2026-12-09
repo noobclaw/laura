@@ -47,7 +47,7 @@ pure on-device calculation; GPS and the compass are local sensors. Nothing is
 uploaded, tracked, or shared. Times are shown in your device's time zone; for spots far away the zone is estimated from longitude (no daylight saving).
 
 FREE VS PRO
-Free: today's light for your current location.
+Free: today's light for your current location, and one saved spot.
 Pro (one-time $3.99): plan any date, save unlimited shooting spots, and full
 moon details. No subscription — buy it once, keep it.
 
@@ -95,7 +95,7 @@ GoldenScout 出厂就不带 INTERNET 权限。日月历法是纯本地计算，G
 器。不上传、不追踪、不分享。时间按你设备所在时区显示。
 
 免费 vs Pro
-免费：查看当前定位的今日光线。
+免费：查看当前定位的今日光线，并可保存一个机位。
 Pro（一次性买断 ¥12 / $3.99）：规划任意日期、保存无限机位、查看完整月亮详情。
 不是订阅——买一次，永久用。
 

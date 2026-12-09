@@ -150,9 +150,9 @@ class _PlanScreenState extends State<PlanScreen> {
   Widget _weekRow(DsColors c, DateTime d) {
     final isHere = store.activeName == LocationStore.currentLocationKey;
     final day = computeDayLight(d, store.activeLat!, store.activeLon!, deviceZone: isHere);
-    final golden = day.polarDay || day.polarNight
-        ? tr(zh: '无', en: 'None')
-        : range(day, day.goldenStartPm, day.goldenEndPm);
+    // Polar night can still have a golden window (the sun peaks between
+    // −4° and +6°); range() shows "—" when there is none.
+    final golden = range(day, day.goldenStartPm, day.goldenEndPm);
     final sunset = day.polarDay || day.polarNight ? tr(zh: '无日落', en: 'No sunset') : clock(day, day.sunset.time);
     return Container(
       constraints: const BoxConstraints(minHeight: 38),

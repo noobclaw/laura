@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/branding.dart';
 import 'core/l10n.dart';
@@ -12,6 +13,8 @@ final GoldenscoutTool tool = GoldenscoutTool();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // iPhone, portrait only (the dial, compass and tab bar are laid out for it).
+  await SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
   // Real IAP: a purchase or restore of `pro_unlock` flips the persisted Pro
   // flag. Safe on devices without a store — the service degrades silently.
   PurchaseService.instance.init(onUnlocked: () => tool.store.unlockPro());

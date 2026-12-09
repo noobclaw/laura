@@ -48,8 +48,27 @@ void main() {
     expect(d.dayOffset(d.sunset.time!), 1);
     // The Sun only dips to about −2.4° that night, so the evening blue hour
     // (−4°) genuinely never starts — and the app must say so, not invent it.
-    expect(d.goldenEndPm.exists, isFalse);
     expect(d.duskCivil.exists, isFalse);
+    expect(d.dawnCivil.exists, isFalse);
+    // The golden light runs through the night instead: the evening window
+    // ends, and the morning one starts, at the solar midnights that bound
+    // the day, so neither reads as "no golden hour".
+    expect(d.goldenStartPm.exists && d.goldenEndPm.exists, isTrue);
+    expect(d.goldenStartAm.exists && d.goldenEndAm.exists, isTrue);
+    expect(d.goldenEndPm.time!.isAfter(d.sunset.time!), isTrue);
+    expect(d.goldenStartAm.time!.isBefore(d.sunrise.time!), isTrue);
+  });
+
+  test('Reykjavik, 2026-12-09: the short day is one golden window split at noon', () {
+    final d = computeDayLight(DateTime(2026, 12, 9), 64.1355, -21.8954,
+        zoneOverride: Duration.zero);
+    // Peak ≈ +2.9°: never reaches +6°, so the +6° crossings do not exist.
+    expect(d.noonAltitude!, inInclusiveRange(2.0, 4.0));
+    expect(d.goldenStartAm.exists && d.goldenEndPm.exists, isTrue);
+    expect(d.goldenEndAm.time, d.solarNoon);
+    expect(d.goldenStartPm.time, d.solarNoon);
+    expect(d.goldenStartAm.time!.isBefore(d.sunrise.time!), isTrue);
+    expect(d.goldenEndPm.time!.isAfter(d.sunset.time!), isTrue);
   });
 
   test('London, 2026-06-21 (UTC+1 est.): sunset side present', () {
