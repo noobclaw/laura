@@ -97,7 +97,7 @@ class _ResultScreenState extends State<ResultScreen> {
           onTap: () => Navigator.pop(ctx, 1),
         ),
         DsRow(
-          title: tr(zh: '处理好的 ${ok.length} 张照片', en: 'The ${ok.length} processed ${ok.length == 1 ? 'photo' : 'photos'}', zht: '處理好的 ${ok.length} 張照片', ja: '処理済みの写真${ok.length}枚', ko: '처리한 사진 ${ok.length}장', de: '${ok.length == 1 ? 'Das bearbeitete Foto' : 'Die ${ok.length} bearbeiteten Fotos'}', fr: '${ok.length <= 1 ? 'La photo traitée' : 'Les ${ok.length} photos traitées'}', es: '${ok.length == 1 ? 'La foto procesada' : 'Las ${ok.length} fotos procesadas'}', pt: '${ok.length == 1 ? 'A foto processada' : 'As ${ok.length} fotos processadas'}', it: '${ok.length == 1 ? 'La foto elaborata' : 'Le ${ok.length} foto elaborate'}'),
+          title: tr(zh: '处理好的 ${ok.length} 张照片', en: 'The ${ok.length} processed ${ok.length == 1 ? 'photo' : 'photos'}', zht: '處理好的 ${ok.length} 張照片', ja: '処理済みの写真${ok.length}枚', ko: '처리한 사진 ${ok.length}장', de: ok.length == 1 ? 'Das bearbeitete Foto' : 'Die ${ok.length} bearbeiteten Fotos', fr: ok.length <= 1 ? 'La photo traitée' : 'Les ${ok.length} photos traitées', es: ok.length == 1 ? 'La foto procesada' : 'Las ${ok.length} fotos procesadas', pt: ok.length == 1 ? 'A foto processada' : 'As ${ok.length} fotos processadas', it: ok.length == 1 ? 'La foto elaborata' : 'Le ${ok.length} foto elaborate'),
           trailing: Icon(Icons.chevron_right, color: c.muted),
           onTap: () => Navigator.pop(ctx, 2),
         ),
