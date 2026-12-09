@@ -66,7 +66,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Widget icon(IconData i) => Icon(i, color: c.ink, size: 22);
     return Scaffold(
       backgroundColor: c.bg,
-      appBar: DsTopBar(title: tr(zh: '设置', en: 'Settings', zht: '前往設定', ja: '設定を開く', ko: '설정 열기', de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes', pt: 'Ajustes', it: 'Impostazioni')),
+      appBar: DsTopBar(title: tr(zh: '设置', en: 'Settings', zht: '設定', ja: '設定', ko: '설정', de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes', pt: 'Ajustes', it: 'Impostazioni')),
       body: SafeArea(
         top: false,
         child: ListenableBuilder(

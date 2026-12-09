@@ -246,6 +246,12 @@ void main() {
         await settle(t);
         return const [];
       }
+      // A notice left over from an earlier step (e.g. "no previous purchase"
+      // after Restore) can sit over the start button; clear it first.
+      for (final m in t.stateList<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))) {
+        m.clearSnackBars();
+      }
+      await settle(t, 600);
       await t.tap(btn);
       final shown = await waitFor(t, find.byType(ResultScreen), seconds: 240);
       await settle(t, 1500);

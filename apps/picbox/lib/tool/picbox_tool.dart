@@ -124,7 +124,7 @@ class _HomeState extends State<_Home> {
                 const SizedBox(width: 24),
                 Expanded(child: Text(Branding.appName, style: display(20, FontWeight.w600, color: c.ink))),
                 IconButton(
-                  tooltip: tr(zh: '设置', en: 'Settings', zht: '前往設定', ja: '設定を開く', ko: '설정 열기', de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes', pt: 'Ajustes', it: 'Impostazioni'),
+                  tooltip: tr(zh: '设置', en: 'Settings', zht: '設定', ja: '設定', ko: '설정', de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes', pt: 'Ajustes', it: 'Impostazioni'),
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SettingsScreen(store: store))),
                   icon: Icon(Icons.more_horiz, color: c.muted),
                 ),
