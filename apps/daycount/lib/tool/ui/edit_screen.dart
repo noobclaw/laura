@@ -20,6 +20,14 @@ Future<void> addDay(BuildContext context, EventStore store) async {
         reason: tr(
           zh: '免费版最多记 ${EventStore.freeLimit} 个日子，你已经记满了。',
           en: 'The free plan keeps ${EventStore.freeLimit} days, and yours are all in use.',
+          zht: '免費版最多記 ${EventStore.freeLimit} 個日子，你已經記滿了。',
+          ja: '無料版で記録できるのは ${EventStore.freeLimit} 件までで、すべて使っています。',
+          ko: '무료 버전은 ${EventStore.freeLimit}개까지 저장할 수 있고 모두 사용 중입니다.',
+          de: 'Die Gratisversion speichert ${EventStore.freeLimit} Tage, und alle sind belegt.',
+          fr: 'La version gratuite garde ${EventStore.freeLimit} jours, et ils sont tous utilisés.',
+          es: 'El plan gratuito guarda ${EventStore.freeLimit} días y ya los usas todos.',
+          pt: 'O plano gratuito guarda ${EventStore.freeLimit} dias e todos estão em uso.',
+          it: 'Il piano gratuito conserva ${EventStore.freeLimit} giorni e sono tutti occupati.',
         ));
     if (!store.pro || !context.mounted) return;
   }
@@ -71,7 +79,7 @@ class _EditScreenState extends State<EditScreen> {
 
   void _save() {
     if (_title.text.trim().isEmpty) {
-      setState(() => _titleError = tr(zh: '给这个日子起个名字，比如「妈妈的生日」。', en: 'Give the day a name, like “Mum’s birthday”.'));
+      setState(() => _titleError = tr(zh: '给这个日子起个名字，比如「妈妈的生日」。', en: 'Give the day a name, like “Mum’s birthday”.', zht: '幫這個日子取個名字，例如「媽媽的生日」。', ja: 'この日に名前を付けてください（例：「母の誕生日」）。', ko: '이 날의 이름을 정해 주세요. 예: ‘엄마 생신’', de: 'Gib dem Tag einen Namen, z. B. „Mamas Geburtstag“.', fr: 'Donnez un nom à ce jour, par exemple « Anniversaire de maman ».', es: 'Ponle un nombre al día, como «Cumpleaños de mamá».', pt: 'Dê um nome ao dia, como “Aniversário da mãe”.', it: 'Dai un nome al giorno, ad esempio «Compleanno della mamma».'));
       return;
     }
     final e = widget.initial;
@@ -101,9 +109,9 @@ class _EditScreenState extends State<EditScreen> {
             // An Undo toast must still time out (see ds_widgets.dart dsToast).
             persist: false,
             backgroundColor: dark ? const Color(0xFF514A43) : const Color(0xFF322E2B),
-            content: Text(tr(zh: '已保存修改', en: 'Changes saved'), style: sys(14, FontWeight.w500, color: Colors.white)),
+            content: Text(tr(zh: '已保存修改', en: 'Changes saved', zht: '已儲存修改', ja: '変更を保存しました', ko: '변경 내용을 저장했습니다', de: 'Änderungen gespeichert', fr: 'Modifications enregistrées', es: 'Cambios guardados', pt: 'Alterações salvas', it: 'Modifiche salvate'), style: sys(14, FontWeight.w500, color: Colors.white)),
             action: SnackBarAction(
-              label: tr(zh: '撤销', en: 'Undo'),
+              label: tr(zh: '撤销', en: 'Undo', zht: '復原', ja: '取り消す', ko: '실행 취소', de: 'Rückgängig', fr: 'Annuler', es: 'Deshacer', pt: 'Desfazer', it: 'Annulla'),
               textColor: c.soft,
               onPressed: () {
                 e
@@ -136,7 +144,7 @@ class _EditScreenState extends State<EditScreen> {
     final value = kEventColors[i];
     if (i >= kFreeColorCount && !store.pro) {
       await showPaywall(context, store,
-          reason: tr(zh: '前两种墨色免费，其余六种随 Pro 解锁。', en: 'Two inks are free. Pro unlocks the other six.'));
+          reason: tr(zh: '前两种墨色免费，其余六种随 Pro 解锁。', en: 'Two inks are free. Pro unlocks the other six.', zht: '前兩種墨色免費，其餘六種隨 Pro 解鎖。', ja: '2 色は無料。残りの 6 色は Pro で使えます。', ko: '2가지 색은 무료이고 나머지 6가지는 Pro에서 열립니다.', de: 'Zwei Farben sind gratis. Pro schaltet die anderen sechs frei.', fr: 'Deux encres sont gratuites. Pro débloque les six autres.', es: 'Dos tintas son gratis. Pro desbloquea las otras seis.', pt: 'Duas tintas são grátis. O Pro libera as outras seis.', it: 'Due inchiostri sono gratis. Pro sblocca gli altri sei.'));
       if (!store.pro || !mounted) return;
     }
     setState(() => _color = value);
@@ -181,11 +189,11 @@ class _EditScreenState extends State<EditScreen> {
     return Scaffold(
       backgroundColor: c.bg,
       appBar: DsTopBar(
-        title: widget.initial == null ? tr(zh: '新的日子', en: 'New day') : tr(zh: '编辑日子', en: 'Edit day'),
+        title: widget.initial == null ? tr(zh: '新的日子', en: 'New day', zht: '新的日子', ja: '新しい日', ko: '새로운 날', de: 'Neuer Tag', fr: 'Nouveau jour', es: 'Nuevo día', pt: 'Novo dia', it: 'Nuovo giorno') : tr(zh: '编辑日子', en: 'Edit day', zht: '編輯', ja: '編集', ko: '편집', de: 'Bearbeiten', fr: 'Modifier', es: 'Editar', pt: 'Editar', it: 'Modifica'),
         trailing: TextButton(
           onPressed: _save,
           style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(48, 44)),
-          child: Text(tr(zh: '保存', en: 'Save'), style: sys(17, FontWeight.w600, color: c.accent)),
+          child: Text(tr(zh: '保存', en: 'Save', zht: '儲存', ja: '保存', ko: '저장', de: 'Sichern', fr: 'Enregistrer', es: 'Guardar', pt: 'Salvar', it: 'Salva'), style: sys(17, FontWeight.w600, color: c.accent)),
         ),
       ),
       body: SafeArea(
@@ -195,7 +203,7 @@ class _EditScreenState extends State<EditScreen> {
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
           children: [
             DsField(
-              label: tr(zh: '名称', en: 'Title'),
+              label: tr(zh: '名称', en: 'Title', zht: '名稱', ja: 'タイトル', ko: '제목', de: 'Titel', fr: 'Titre', es: 'Título', pt: 'Título', it: 'Titolo'),
               controller: _title,
               error: _titleError,
               textInputAction: TextInputAction.done,
@@ -206,9 +214,9 @@ class _EditScreenState extends State<EditScreen> {
             const SizedBox(height: 16),
             MonthCalendar(selected: _date, onSelect: (d) => setState(() => _date = d), onTitleTap: _jumpDate),
             const SizedBox(height: 8),
-            toggle(tr(zh: '每年重复', en: 'Repeat yearly'), _yearly, (v) => setState(() => _yearly = v)),
-            toggle(tr(zh: '置顶到首页和小组件', en: 'Pin to home & widget'), _pinned, (v) => setState(() => _pinned = v)),
-            sectionHead(tr(zh: '标记', en: 'Symbol'), tr(zh: '这一天的记号', en: 'Your day’s mark')),
+            toggle(tr(zh: '每年重复', en: 'Repeat yearly', zht: '每年重複', ja: '毎年繰り返す', ko: '매년 반복', de: 'Jährlich wiederholen', fr: 'Répéter chaque année', es: 'Repetir cada año', pt: 'Repetir todo ano', it: 'Ripeti ogni anno'), _yearly, (v) => setState(() => _yearly = v)),
+            toggle(tr(zh: '置顶到首页和小组件', en: 'Pin to home & widget', zht: '置頂到首頁和小工具', ja: 'ホームとウィジェットに固定', ko: '홈과 위젯에 고정', de: 'Auf Start & Widget anheften', fr: 'Épingler à l’accueil et au widget', es: 'Fijar en inicio y widget', pt: 'Fixar no início e no widget', it: 'Fissa in home e nel widget'), _pinned, (v) => setState(() => _pinned = v)),
+            sectionHead(tr(zh: '标记', en: 'Symbol', zht: '標記', ja: 'マーク', ko: '표시', de: 'Symbol', fr: 'Symbole', es: 'Símbolo', pt: 'Símbolo', it: 'Simbolo'), tr(zh: '这一天的记号', en: 'Your day’s mark', zht: '這一天的記號', ja: 'この日のしるし', ko: '이 날의 표시', de: 'Das Zeichen deines Tages', fr: 'La marque de votre jour', es: 'La marca de tu día', pt: 'A marca do seu dia', it: 'Il segno del tuo giorno')),
             SizedBox(
               height: 46,
               child: ListView.separated(
@@ -239,7 +247,7 @@ class _EditScreenState extends State<EditScreen> {
                 },
               ),
             ),
-            sectionHead(tr(zh: '颜色', en: 'Color'), tr(zh: '八种墨色', en: '8 ink colors')),
+            sectionHead(tr(zh: '颜色', en: 'Color', zht: '顏色', ja: '色', ko: '색상', de: 'Farbe', fr: 'Couleur', es: 'Color', pt: 'Cor', it: 'Colore'), tr(zh: '八种墨色', en: '8 ink colors', zht: '八種墨色', ja: 'インク 8 色', ko: '잉크 8가지', de: '8 Tintenfarben', fr: '8 encres', es: '8 tintas', pt: '8 tintas', it: '8 inchiostri')),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -254,7 +262,7 @@ class _EditScreenState extends State<EditScreen> {
             ),
             const SizedBox(height: 24),
             DsField(
-              label: tr(zh: '备注', en: 'Note'),
+              label: tr(zh: '备注', en: 'Note', zht: '備註', ja: 'メモ', ko: '메모', de: 'Notiz', fr: 'Note', es: 'Nota', pt: 'Nota', it: 'Nota'),
               controller: _note,
               maxLines: 4,
               minLines: 1,
@@ -290,10 +298,10 @@ class _DateField extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(tr(zh: '日期', en: 'Date'), style: DsText.small(c, w: FontWeight.w500)),
+                Text(tr(zh: '日期', en: 'Date', zht: '日期', ja: '日付', ko: '날짜', de: 'Datum', fr: 'Date', es: 'Fecha', pt: 'Data', it: 'Data'), style: DsText.small(c, w: FontWeight.w500)),
                 const SizedBox(height: 4),
                 Text(
-                  tr(zh: '${date.year}年${date.month}月${date.day}日', en: '${date.day} ${monthName(date.month)} ${date.year}'),
+                  longDate(date),
                   style: DsText.body(c).copyWith(fontSize: 17),
                 ),
               ]),
@@ -319,7 +327,7 @@ class _InkDot extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: locked ? tr(zh: 'Pro 墨色', en: 'Pro ink') : tr(zh: '墨色', en: 'Ink'),
+      label: locked ? tr(zh: 'Pro 墨色', en: 'Pro ink', zht: 'Pro 墨色', ja: 'Pro のインク', ko: 'Pro 잉크', de: 'Pro-Tinte', fr: 'Encre Pro', es: 'Tinta Pro', pt: 'Tinta Pro', it: 'Inchiostro Pro') : tr(zh: '墨色', en: 'Ink', zht: '墨色', ja: 'インク', ko: '잉크', de: 'Tinte', fr: 'Encre', es: 'Tinta', pt: 'Tinta', it: 'Inchiostro'),
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
@@ -399,18 +407,18 @@ class _MonthCalendarState extends State<MonthCalendar> {
             child: GestureDetector(
               onTap: widget.onTitleTap,
               child: Text(
-                tr(zh: '${first.year}年${first.month}月', en: '${monthName(first.month)} ${first.year}'),
+                monthTitle(first),
                 style: sys(14, FontWeight.w500, color: c.muted),
               ),
             ),
           ),
           IconButton(
-            tooltip: tr(zh: '上个月', en: 'Previous month'),
+            tooltip: tr(zh: '上个月', en: 'Previous month', zht: '上個月', ja: '前の月', ko: '이전 달', de: 'Vorheriger Monat', fr: 'Mois précédent', es: 'Mes anterior', pt: 'Mês anterior', it: 'Mese precedente'),
             onPressed: () => setState(() => _month = DateTime(first.year, first.month - 1)),
             icon: Icon(Icons.chevron_left, color: c.muted),
           ),
           IconButton(
-            tooltip: tr(zh: '下个月', en: 'Next month'),
+            tooltip: tr(zh: '下个月', en: 'Next month', zht: '下個月', ja: '次の月', ko: '다음 달', de: 'Nächster Monat', fr: 'Mois suivant', es: 'Mes siguiente', pt: 'Próximo mês', it: 'Mese successivo'),
             onPressed: () => setState(() => _month = DateTime(first.year, first.month + 1)),
             icon: Icon(Icons.chevron_right, color: c.muted),
           ),

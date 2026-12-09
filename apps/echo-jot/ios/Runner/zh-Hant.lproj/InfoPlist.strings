@@ -1,0 +1,4 @@
+/* Localized launcher name and permission texts. */
+"CFBundleDisplayName" = "EchoJot";
+"NSMicrophoneUsageDescription" = "回聲筆記透過麥克風，在這台裝置上把你說的話轉成文字。不會上傳；離線 Whisper 引擎只在轉寫期間暫存錄音，轉完即刪除。";
+"NSSpeechRecognitionUsageDescription" = "回聲筆記使用裝置端語音辨識，把你的語音筆記轉成文字。聲音不會離開這台裝置。";

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'core/branding.dart';
 import 'core/l10n.dart';
@@ -32,6 +33,8 @@ Future<void> main() async {
   );
   // The saved language must be known before the first frame.
   await AppLanguage.load();
+  // Date names and patterns for every language the app speaks.
+  await initializeDateFormatting();
   await DictationLanguage.load();
   await DictationEnginePref.load();
   runApp(const EchoJotApp());
@@ -55,7 +58,7 @@ class EchoJotApp extends StatelessWidget {
         // strings do too via core/l10n.dart `tr()`. Only zh/en are declared —
         // every string in this app exists in exactly those two.
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        supportedLocales: const [Locale('en'), Locale('zh')],
+        supportedLocales: AppLanguage.supportedLocales,
         theme: buildAppTheme(Brightness.light),
         darkTheme: buildAppTheme(Brightness.dark),
         // Purchase results surface as snackbars on whatever screen is open.

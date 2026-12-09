@@ -191,6 +191,14 @@ class DictationController extends ChangeNotifier {
               zh: '这台设备不支持设备端语音识别；可在设置里改用「Whisper 离线」引擎。',
               en: 'This device has no on-device speech recognition — switch to '
                   'the Whisper offline engine in Settings.',
+              zht: '這台裝置不支援裝置端語音辨識；可在設定裡改用「Whisper 離線」引擎。',
+              ja: 'この端末はオンデバイス音声認識に対応していません。設定で「Whisper オフライン」に切り替えてください。',
+              ko: '이 기기는 온디바이스 음성 인식을 지원하지 않습니다. 설정에서 ‘Whisper 오프라인’으로 바꾸세요.',
+              de: 'Dieses Gerät hat keine On-Device-Spracherkennung – wechsle in den Einstellungen zu Whisper offline.',
+              fr: 'Cet appareil n’a pas de reconnaissance vocale intégrée — passez à Whisper hors ligne dans les réglages.',
+              es: 'Este dispositivo no tiene reconocimiento de voz integrado; cambia a Whisper sin conexión en Ajustes.',
+              pt: 'Este aparelho não tem reconhecimento de voz no dispositivo — mude para o Whisper offline nos Ajustes.',
+              it: 'Questo dispositivo non ha il riconoscimento vocale integrato: passa a Whisper offline nelle impostazioni.',
             ));
       return false;
     }
@@ -249,6 +257,14 @@ class DictationController extends ChangeNotifier {
           zh: '麦克风没能启动，请确认没被其它应用占用后重试。',
           en: 'The microphone could not be started — check that no other app '
               'is using it, then try again.',
+          zht: '麥克風無法啟動，請確認沒有被其他 App 佔用後再試。',
+          ja: 'マイクを起動できませんでした。ほかのアプリが使っていないか確認して、もう一度お試しください。',
+          ko: '마이크를 시작하지 못했습니다. 다른 앱이 사용 중인지 확인한 뒤 다시 시도하세요.',
+          de: 'Das Mikrofon konnte nicht gestartet werden – prüfe, ob eine andere App es nutzt, und versuche es erneut.',
+          fr: 'Le micro n’a pas pu démarrer — vérifiez qu’aucune autre app ne l’utilise, puis réessayez.',
+          es: 'No se pudo activar el micrófono; comprueba que ninguna otra app lo esté usando e inténtalo de nuevo.',
+          pt: 'Não foi possível iniciar o microfone — verifique se outro app não o está usando e tente de novo.',
+          it: 'Impossibile avviare il microfono: verifica che nessun’altra app lo stia usando e riprova.',
         ),
         '$e',
       ));
@@ -386,7 +402,7 @@ class DictationController extends ChangeNotifier {
         languageTag: _language,
         // The plugin cannot auto-detect (see whisperRequestLanguage); the
         // app's UI language is the best guess for an unmapped tag.
-        fallbackLanguageTag: AppLanguage.override.value ?? 'en',
+        fallbackLanguageTag: DictationLanguage.forAppLanguage(AppLanguage.effectiveCode) ?? 'en',
         onProgress: (p, c, n) {
           _progress = p;
           _chunk = c;
@@ -401,6 +417,14 @@ class DictationController extends ChangeNotifier {
           zh: '已提前结束转写，保留了已转好的部分。',
           en: 'Transcription was ended early; the part already transcribed '
               'was kept.',
+          zht: '已提前結束轉寫，保留了已轉好的部分。',
+          ja: '文字起こしを途中で終了しました。変換済みの部分は残してあります。',
+          ko: '변환을 일찍 끝냈습니다. 이미 변환된 부분은 저장했어요.',
+          de: 'Die Transkription wurde früher beendet; der fertige Teil wurde behalten.',
+          fr: 'La transcription a été arrêtée plus tôt ; la partie déjà transcrite est conservée.',
+          es: 'La transcripción terminó antes; se conservó la parte ya transcrita.',
+          pt: 'A transcrição foi encerrada antes; a parte já transcrita foi mantida.',
+          it: 'Trascrizione terminata in anticipo; la parte già trascritta è stata conservata.',
         );
       }
     } on WhisperEngineException catch (e) {
@@ -411,7 +435,7 @@ class DictationController extends ChangeNotifier {
       debugPrint('whisper transcription failed: $e');
       _needsSettings = false;
       _message = _withDetail(
-          tr(zh: 'Whisper 转写失败，请重试。', en: 'Whisper transcription failed — please try again.'),
+          tr(zh: 'Whisper 转写失败，请重试。', en: 'Whisper transcription failed — please try again.', zht: 'Whisper 轉寫失敗，請再試一次。', ja: 'Whisper の文字起こしに失敗しました。もう一度お試しください。', ko: 'Whisper 변환에 실패했습니다. 다시 시도해 주세요.', de: 'Whisper-Transkription fehlgeschlagen – bitte erneut versuchen.', fr: 'La transcription Whisper a échoué — veuillez réessayer.', es: 'Falló la transcripción con Whisper; inténtalo de nuevo.', pt: 'A transcrição do Whisper falhou — tente novamente.', it: 'Trascrizione Whisper non riuscita: riprova.'),
           '$e');
     } finally {
       // The recording is a temp file for the engine only — never kept.
@@ -455,6 +479,14 @@ class DictationController extends ChangeNotifier {
     _message = tr(
       zh: '应用切到后台，听写已结束并保存。',
       en: 'App left the foreground — dictation ended and was saved.',
+      zht: 'App 切到背景，聽寫已結束並儲存。',
+      ja: 'アプリがバックグラウンドに移ったため、音声入力を終了して保存しました。',
+      ko: '앱이 백그라운드로 전환되어 받아쓰기를 끝내고 저장했습니다.',
+      de: 'App im Hintergrund – Diktat beendet und gespeichert.',
+      fr: 'L’app est passée en arrière-plan — dictée terminée et enregistrée.',
+      es: 'La app pasó a segundo plano: dictado terminado y guardado.',
+      pt: 'O app foi para segundo plano — o ditado terminou e foi salvo.',
+      it: 'L’app è andata in background: dettatura terminata e salvata.',
     );
     notifyListeners();
     return text;
@@ -551,6 +583,14 @@ class DictationController extends ChangeNotifier {
         zh: '无法检查麦克风权限，请在系统设置中确认。',
         en: 'Could not check the microphone permission — please check system '
             'settings.',
+        zht: '無法檢查麥克風權限，請在系統設定中確認。',
+        ja: 'マイクの許可を確認できませんでした。システムの設定を確認してください。',
+        ko: '마이크 권한을 확인하지 못했습니다. 시스템 설정을 확인해 주세요.',
+        de: 'Die Mikrofonberechtigung ließ sich nicht prüfen – bitte in den Systemeinstellungen nachsehen.',
+        fr: 'Impossible de vérifier l’autorisation du micro — consultez les réglages du système.',
+        es: 'No se pudo comprobar el permiso del micrófono; revisa los ajustes del sistema.',
+        pt: 'Não foi possível verificar a permissão do microfone — confira os ajustes do sistema.',
+        it: 'Impossibile verificare il permesso del microfono: controlla le impostazioni di sistema.',
       ));
       return false;
     }
@@ -569,15 +609,39 @@ class DictationController extends ChangeNotifier {
                 zh: '需要「麦克风」和「语音识别」两项权限才能听写，请到系统设置里为 EchoJot 开启。',
                 en: 'Dictation needs both Microphone and Speech Recognition — '
                     'enable them for EchoJot in Settings.',
+                zht: '聽寫需要「麥克風」和「語音辨識」兩項權限，請到系統設定為 EchoJot 開啟。',
+                ja: '音声入力には「マイク」と「音声認識」の両方が必要です。設定で EchoJot に許可してください。',
+                ko: '받아쓰기에는 ‘마이크’와 ‘음성 인식’ 권한이 모두 필요합니다. 설정에서 EchoJot에 허용해 주세요.',
+                de: 'Für das Diktat werden Mikrofon und Spracherkennung benötigt – erlaube beides für EchoJot in den Einstellungen.',
+                fr: 'La dictée a besoin du micro et de la reconnaissance vocale — autorisez-les pour EchoJot dans les Réglages.',
+                es: 'El dictado necesita el micrófono y el reconocimiento de voz; actívalos para EchoJot en Ajustes.',
+                pt: 'O ditado precisa do microfone e do reconhecimento de fala — ative os dois para o EchoJot nos Ajustes.',
+                it: 'La dettatura richiede microfono e riconoscimento vocale: attivali per EchoJot nelle Impostazioni.',
               )
             : tr(
                 zh: '需要麦克风权限才能听写，请到系统设置里为 EchoJot 开启。',
                 en: 'Dictation needs the microphone — enable it for EchoJot '
                     'in Settings.',
+                zht: '聽寫需要麥克風權限，請到系統設定為 EchoJot 開啟。',
+                ja: '音声入力にはマイクが必要です。設定で EchoJot に許可してください。',
+                ko: '받아쓰기에는 마이크가 필요합니다. 설정에서 EchoJot에 허용해 주세요.',
+                de: 'Für das Diktat wird das Mikrofon benötigt – erlaube es für EchoJot in den Einstellungen.',
+                fr: 'La dictée a besoin du micro — autorisez-le pour EchoJot dans les Réglages.',
+                es: 'El dictado necesita el micrófono; actívalo para EchoJot en Ajustes.',
+                pt: 'O ditado precisa do microfone — ative-o para o EchoJot nos Ajustes.',
+                it: 'La dettatura richiede il microfono: attivalo per EchoJot nelle Impostazioni.',
               ))
         : tr(
             zh: '需要麦克风权限才能听写。',
             en: 'Dictation needs the microphone permission.',
+            zht: '聽寫需要麥克風權限。',
+            ja: '音声入力にはマイクの許可が必要です。',
+            ko: '받아쓰기에는 마이크 권한이 필요합니다.',
+            de: 'Für das Diktat wird die Mikrofonberechtigung benötigt.',
+            fr: 'La dictée a besoin de l’autorisation du micro.',
+            es: 'El dictado necesita permiso para usar el micrófono.',
+            pt: 'O ditado precisa da permissão do microfone.',
+            it: 'La dettatura richiede il permesso del microfono.',
           ));
     return false;
   }
@@ -622,6 +686,14 @@ class DictationController extends ChangeNotifier {
               'offline engine — it ships its own model and needs none of those '
               'settings. This app will not switch to online recognition, so your '
               'voice stays on the phone.',
+          zht: 'iPhone 上的系統離線辨識還沒準備好。請打開「設定 → 一般 → 鍵盤 → 啟用聽寫」，並確認目前語言支援離線聽寫（中文、English、日本語、한국어 等；第一次啟用會下載一次語言資源）。或改用「Whisper 離線」引擎——它內附自己的模型，不需要這些系統設定。為了讓聲音不離開手機，本 App 不會改用連網辨識。',
+          ja: 'この iPhone ではシステムのオフライン認識がまだ使えません。「設定 → 一般 → キーボード → 音声入力」をオンにし、現在の言語がオフライン音声入力に対応しているか確認してください（日本語、English、中文、한국어 など。初回は言語データを一度ダウンロードします）。または「Whisper オフライン」に切り替えてください。独自のモデルを内蔵しているので、これらの設定は不要です。声を端末の外に出さないため、オンライン認識には切り替えません。',
+          ko: '이 iPhone에서는 시스템 오프라인 인식이 아직 준비되지 않았습니다. ‘설정 → 일반 → 키보드 → 받아쓰기 활성화’를 켜고 현재 언어가 오프라인 받아쓰기를 지원하는지 확인하세요(한국어, English, 日本語, 中文 등. 처음 켤 때 언어 데이터를 한 번 내려받습니다). 또는 ‘Whisper 오프라인’ 엔진으로 바꾸세요. 자체 모델이 들어 있어 이런 설정이 필요 없습니다. 목소리가 휴대폰 밖으로 나가지 않도록 온라인 인식으로는 바꾸지 않습니다.',
+          de: 'Die Offline-Erkennung des Systems ist auf diesem iPhone noch nicht bereit. Aktiviere Einstellungen → Allgemein → Tastatur → Diktierfunktion und prüfe, ob die aktuelle Sprache Offline-Diktat unterstützt (Deutsch, English, Français, Español …; beim ersten Aktivieren wird die Sprache einmal geladen). Oder wechsle zu Whisper offline – es bringt sein eigenes Modell mit und braucht keine dieser Einstellungen. Die App wechselt nie zur Online-Erkennung, damit deine Stimme auf dem Telefon bleibt.',
+          fr: 'La reconnaissance hors ligne du système n’est pas prête sur cet iPhone. Activez Réglages → Général → Clavier → Activer la dictée et vérifiez que la langue actuelle prend en charge la dictée hors ligne (français, English, Deutsch, Español… ; la première activation télécharge la langue une fois). Ou passez à Whisper hors ligne : il embarque son propre modèle et n’a besoin d’aucun de ces réglages. L’app ne passe jamais à la reconnaissance en ligne, pour que votre voix reste sur le téléphone.',
+          es: 'El reconocimiento sin conexión del sistema aún no está listo en este iPhone. Activa Ajustes → General → Teclado → Activar Dictado y comprueba que el idioma actual admite dictado sin conexión (español, English, Français, Deutsch…; al activarlo por primera vez se descarga el idioma una vez). O cambia a Whisper sin conexión: trae su propio modelo y no necesita nada de esto. La app nunca pasa al reconocimiento en línea, así tu voz se queda en el teléfono.',
+          pt: 'O reconhecimento offline do sistema ainda não está pronto neste iPhone. Ative Ajustes → Geral → Teclado → Ativar Ditado e confira se o idioma atual tem ditado offline (português, English, Español, Français…; ao ativar pela primeira vez o idioma é baixado uma vez). Ou mude para o Whisper offline — ele traz o próprio modelo e não precisa de nada disso. O app nunca muda para reconhecimento online, para que sua voz fique no celular.',
+          it: 'Il riconoscimento offline del sistema non è ancora pronto su questo iPhone. Attiva Impostazioni → Generali → Tastiera → Abilita dettatura e verifica che la lingua attuale supporti la dettatura offline (italiano, English, Français, Deutsch…; la prima attivazione scarica la lingua una volta). Oppure passa a Whisper offline: ha il suo modello e non richiede queste impostazioni. L’app non passa mai al riconoscimento online, così la tua voce resta sul telefono.',
         )
       : tr(
           zh: '系统还没有可用的设备端语音识别语言包。请到「系统设置 → 系统 → 语言与输入法 → '
@@ -633,12 +705,28 @@ class DictationController extends ChangeNotifier {
               'engine, which ships its own model and needs no language pack. '
               'This app will not switch to online recognition, so your voice '
               'stays on the phone.',
+          zht: '系統還沒有可用的裝置端語音辨識語言包。請到「系統設定 → 系統 → 語言與輸入法 → 裝置端語音辨識」下載語言包後再回來；或改用「Whisper 離線」引擎——它內附自己的模型，不需要系統語言包。為了讓聲音不離開手機，本 App 不會改用連網辨識。',
+          ja: 'システムにオンデバイス音声認識の言語パックがまだありません。「設定 → システム → 言語と入力 → オンデバイス音声認識」で追加してから戻ってください。または、独自のモデルを内蔵し言語パック不要の「Whisper オフライン」に切り替えてください。声を端末の外に出さないため、オンライン認識には切り替えません。',
+          ko: '시스템에 온디바이스 음성 인식 언어 팩이 아직 없습니다. ‘설정 → 시스템 → 언어 및 입력 → 온디바이스 음성 인식’에서 추가한 뒤 돌아오거나, 자체 모델이 있어 언어 팩이 필요 없는 ‘Whisper 오프라인’ 엔진으로 바꾸세요. 목소리가 휴대폰 밖으로 나가지 않도록 온라인 인식으로는 바꾸지 않습니다.',
+          de: 'Das System hat noch kein Sprachpaket für die On-Device-Erkennung. Füge eines unter Einstellungen → System → Sprachen & Eingabe → On-Device-Spracherkennung hinzu und komm zurück – oder wechsle zu Whisper offline, das sein eigenes Modell mitbringt und kein Sprachpaket braucht. Die App wechselt nie zur Online-Erkennung, damit deine Stimme auf dem Telefon bleibt.',
+          fr: 'Le système n’a pas encore de pack de langue pour la reconnaissance sur l’appareil. Ajoutez-en un dans Paramètres → Système → Langues et saisie → Reconnaissance vocale sur l’appareil, puis revenez — ou passez à Whisper hors ligne, qui embarque son propre modèle et n’a besoin d’aucun pack. L’app ne passe jamais à la reconnaissance en ligne, pour que votre voix reste sur le téléphone.',
+          es: 'El sistema aún no tiene un paquete de idioma para el reconocimiento en el dispositivo. Añade uno en Ajustes → Sistema → Idiomas e introducción de texto → Reconocimiento de voz en el dispositivo y vuelve, o cambia a Whisper sin conexión, que trae su propio modelo y no necesita paquetes. La app nunca pasa al reconocimiento en línea, así tu voz se queda en el teléfono.',
+          pt: 'O sistema ainda não tem um pacote de idioma para reconhecimento no aparelho. Adicione um em Configurações → Sistema → Idiomas e entrada → Reconhecimento de fala no dispositivo e volte — ou mude para o Whisper offline, que traz o próprio modelo e não precisa de pacote. O app nunca muda para reconhecimento online, para que sua voz fique no celular.',
+          it: 'Il sistema non ha ancora un pacchetto lingua per il riconoscimento sul dispositivo. Aggiungine uno in Impostazioni → Sistema → Lingue e immissione → Riconoscimento vocale sul dispositivo e torna qui, oppure passa a Whisper offline, che ha il suo modello e non richiede pacchetti. L’app non passa mai al riconoscimento online, così la tua voce resta sul telefono.',
         );
 
   static String _messageFor(DictationError e) => switch (e) {
         DictationError.permission => tr(
             zh: '需要麦克风权限才能听写。',
             en: 'Dictation needs the microphone permission.',
+            zht: '聽寫需要麥克風權限。',
+            ja: '音声入力にはマイクの許可が必要です。',
+            ko: '받아쓰기에는 마이크 권한이 필요합니다.',
+            de: 'Für das Diktat wird die Mikrofonberechtigung benötigt.',
+            fr: 'La dictée a besoin de l’autorisation du micro.',
+            es: 'El dictado necesita permiso para usar el micrófono.',
+            pt: 'O ditado precisa da permissão do microfone.',
+            it: 'La dettatura richiede il permesso del microfono.',
           ),
         DictationError.onDeviceUnavailable => _msgNoOnDevice,
         DictationError.siriDisabled => tr(
@@ -650,17 +738,41 @@ class DictationController extends ChangeNotifier {
                 'Intelligence & Siri → Siri and try again, or switch to the '
                 'Whisper offline engine in Settings; your speech is still '
                 'processed on the phone only.',
+            zht: '這支 iPhone 的 Siri 是關閉的，而 iOS 的離線聽寫引擎依賴它。請打開「設定 → Apple Intelligence 與 Siri → Siri」後再試，或在設定裡改用「Whisper 離線」引擎；聽寫內容仍只在本機處理。',
+            ja: 'この iPhone では Siri がオフになっていますが、iOS のオフライン音声入力は Siri を通じて動きます。「設定 → Apple Intelligence と Siri → Siri」をオンにして再度お試しいただくか、設定で「Whisper オフライン」に切り替えてください。音声は引き続き端末内だけで処理されます。',
+            ko: '이 iPhone에서 Siri가 꺼져 있는데, iOS 오프라인 받아쓰기는 Siri를 통해 작동합니다. ‘설정 → Apple Intelligence 및 Siri → Siri’를 켠 뒤 다시 시도하거나 설정에서 ‘Whisper 오프라인’으로 바꾸세요. 음성은 여전히 휴대폰 안에서만 처리됩니다.',
+            de: 'Siri ist auf diesem iPhone ausgeschaltet, und iOS betreibt sein Offline-Diktat darüber. Aktiviere Einstellungen → Apple Intelligence & Siri → Siri und versuche es erneut, oder wechsle in den Einstellungen zu Whisper offline; deine Sprache wird weiterhin nur auf dem Telefon verarbeitet.',
+            fr: 'Siri est désactivé sur cet iPhone, et iOS fait passer sa dictée hors ligne par Siri. Activez Réglages → Apple Intelligence et Siri → Siri et réessayez, ou passez à Whisper hors ligne dans les réglages ; votre voix reste traitée uniquement sur le téléphone.',
+            es: 'Siri está desactivado en este iPhone, e iOS hace funcionar su dictado sin conexión a través de Siri. Activa Ajustes → Apple Intelligence y Siri → Siri y vuelve a intentarlo, o cambia a Whisper sin conexión en Ajustes; tu voz se sigue procesando solo en el teléfono.',
+            pt: 'A Siri está desativada neste iPhone, e o iOS executa o ditado offline por meio dela. Ative Ajustes → Apple Intelligence e Siri → Siri e tente de novo, ou mude para o Whisper offline nos ajustes; sua fala continua sendo processada só no celular.',
+            it: 'Siri è disattivato su questo iPhone e iOS esegue la dettatura offline tramite Siri. Attiva Impostazioni → Apple Intelligence e Siri → Siri e riprova, oppure passa a Whisper offline nelle impostazioni; la tua voce resta elaborata solo sul telefono.',
           ),
         DictationError.recognizerFailed => tr(
             zh: '系统语音识别中断了，请重试；反复出现可在设置里改用「Whisper 离线」引擎。',
             en: 'The system recognizer stopped — please try again. If it keeps '
                 'happening, switch to the Whisper offline engine in Settings.',
+            zht: '系統語音辨識中斷了，請再試一次；如果反覆發生，可在設定裡改用「Whisper 離線」引擎。',
+            ja: 'システムの音声認識が止まりました。もう一度お試しください。繰り返す場合は設定で「Whisper オフライン」に切り替えてください。',
+            ko: '시스템 음성 인식이 멈췄습니다. 다시 시도해 주세요. 계속되면 설정에서 ‘Whisper 오프라인’으로 바꾸세요.',
+            de: 'Die Systemerkennung wurde unterbrochen – bitte erneut versuchen. Passiert es öfter, wechsle in den Einstellungen zu Whisper offline.',
+            fr: 'La reconnaissance du système s’est arrêtée — réessayez. Si cela se répète, passez à Whisper hors ligne dans les réglages.',
+            es: 'El reconocimiento del sistema se detuvo; inténtalo de nuevo. Si se repite, cambia a Whisper sin conexión en Ajustes.',
+            pt: 'O reconhecimento do sistema parou — tente novamente. Se continuar, mude para o Whisper offline nos ajustes.',
+            it: 'Il riconoscimento di sistema si è interrotto: riprova. Se succede spesso, passa a Whisper offline nelle impostazioni.',
           ),
         DictationError.noSpeech => tr(
             zh: '一直没听到语音，已结束听写。请确认麦克风没被其它应用占用、'
                 '或换个安静一点的环境再试。',
             en: 'No speech was recognised, so dictation ended. Check that no other '
                 'app is holding the microphone, then try again.',
+            zht: '一直沒有聽到語音，已結束聽寫。請確認麥克風沒有被其他 App 佔用、或換個安靜一點的環境再試。',
+            ja: '音声が認識されなかったため、音声入力を終了しました。ほかのアプリがマイクを使っていないか確認して、もう一度お試しください。',
+            ko: '음성이 인식되지 않아 받아쓰기를 끝냈습니다. 다른 앱이 마이크를 쓰고 있지 않은지 확인한 뒤 다시 시도하세요.',
+            de: 'Es wurde keine Sprache erkannt, daher wurde das Diktat beendet. Prüfe, ob eine andere App das Mikrofon belegt, und versuche es erneut.',
+            fr: 'Aucune parole n’a été reconnue, la dictée s’est arrêtée. Vérifiez qu’aucune autre app n’utilise le micro, puis réessayez.',
+            es: 'No se reconoció ninguna voz, así que el dictado terminó. Comprueba que ninguna otra app esté usando el micrófono y vuelve a intentarlo.',
+            pt: 'Nenhuma fala foi reconhecida, então o ditado terminou. Verifique se outro app não está usando o microfone e tente de novo.',
+            it: 'Nessuna voce riconosciuta, quindi la dettatura è terminata. Verifica che nessun’altra app usi il microfono e riprova.',
           ),
         DictationError.unimplemented => tr(
             zh: '这个版本没装上系统听写模块（设备端识别桥接缺失），请重新安装应用，'
@@ -668,10 +780,26 @@ class DictationController extends ChangeNotifier {
             en: 'This build is missing the system dictation module (the on-device '
                 'recognizer bridge is not registered) — reinstall, or switch to '
                 'the Whisper offline engine in Settings.',
+            zht: '這個版本缺少系統聽寫模組（裝置端辨識橋接未註冊），請重新安裝 App，或在設定裡改用「Whisper 離線」引擎。',
+            ja: 'このビルドにはシステム音声入力モジュールがありません（オンデバイス認識のブリッジが未登録）。再インストールするか、設定で「Whisper オフライン」に切り替えてください。',
+            ko: '이 빌드에는 시스템 받아쓰기 모듈이 없습니다(온디바이스 인식 브리지가 등록되지 않음). 다시 설치하거나 설정에서 ‘Whisper 오프라인’으로 바꾸세요.',
+            de: 'Diesem Build fehlt das Systemdiktat-Modul (die On-Device-Brücke ist nicht registriert) – installiere neu oder wechsle in den Einstellungen zu Whisper offline.',
+            fr: 'Il manque le module de dictée système dans cette version (le pont de reconnaissance n’est pas enregistré) — réinstallez, ou passez à Whisper hors ligne dans les réglages.',
+            es: 'A esta versión le falta el módulo de dictado del sistema (el puente de reconocimiento no está registrado); reinstala o cambia a Whisper sin conexión en Ajustes.',
+            pt: 'Falta o módulo de ditado do sistema nesta versão (a ponte de reconhecimento não está registrada) — reinstale ou mude para o Whisper offline nos ajustes.',
+            it: 'In questa build manca il modulo di dettatura di sistema (il bridge di riconoscimento non è registrato): reinstalla o passa a Whisper offline nelle impostazioni.',
           ),
         DictationError.unknown => tr(
             zh: '听写失败，请重试。',
             en: 'Dictation failed — please try again.',
+            zht: '聽寫失敗，請再試一次。',
+            ja: '音声入力に失敗しました。もう一度お試しください。',
+            ko: '받아쓰기에 실패했습니다. 다시 시도해 주세요.',
+            de: 'Diktat fehlgeschlagen – bitte erneut versuchen.',
+            fr: 'La dictée a échoué — veuillez réessayer.',
+            es: 'El dictado falló; inténtalo de nuevo.',
+            pt: 'O ditado falhou — tente novamente.',
+            it: 'Dettatura non riuscita: riprova.',
           ),
       };
 
@@ -682,19 +810,51 @@ class DictationController extends ChangeNotifier {
             en: 'The Whisper model could not be loaded (the app package may be '
                 'incomplete). Please reinstall; until then, switch to the '
                 'System recognizer engine in Settings.',
+            zht: 'Whisper 模型無法載入（App 安裝檔可能不完整）。請重新安裝 App；在此之前可在設定裡改用「系統辨識」引擎。',
+            ja: 'Whisper モデルを読み込めませんでした（アプリのパッケージが不完全な可能性があります）。再インストールしてください。それまでは設定で「システム認識」に切り替えられます。',
+            ko: 'Whisper 모델을 불러오지 못했습니다(앱 패키지가 불완전할 수 있음). 다시 설치해 주세요. 그 전까지는 설정에서 ‘시스템 인식’으로 바꿀 수 있습니다.',
+            de: 'Das Whisper-Modell konnte nicht geladen werden (das App-Paket ist evtl. unvollständig). Bitte neu installieren; bis dahin in den Einstellungen zur Systemerkennung wechseln.',
+            fr: 'Le modèle Whisper n’a pas pu être chargé (le paquet de l’app est peut-être incomplet). Réinstallez ; en attendant, passez à la reconnaissance système dans les réglages.',
+            es: 'No se pudo cargar el modelo Whisper (puede que el paquete de la app esté incompleto). Reinstala; mientras tanto, cambia al reconocimiento del sistema en Ajustes.',
+            pt: 'Não foi possível carregar o modelo Whisper (o pacote do app pode estar incompleto). Reinstale; até lá, mude para o reconhecimento do sistema nos ajustes.',
+            it: 'Impossibile caricare il modello Whisper (il pacchetto dell’app potrebbe essere incompleto). Reinstalla; nel frattempo passa al riconoscimento di sistema nelle impostazioni.',
           ),
         WhisperFailure.audioTooShort => tr(
             zh: '录音太短（不到 1 秒），这条没有保存。',
             en: 'The recording was too short (under 1 second) — no note saved.',
+            zht: '錄音太短（不到 1 秒），這則沒有儲存。',
+            ja: '録音が短すぎます（1 秒未満）。メモは保存されていません。',
+            ko: '녹음이 너무 짧습니다(1초 미만). 메모를 저장하지 않았어요.',
+            de: 'Die Aufnahme war zu kurz (unter 1 Sekunde) – keine Notiz gespeichert.',
+            fr: 'L’enregistrement était trop court (moins d’une seconde) — aucune note enregistrée.',
+            es: 'La grabación fue demasiado corta (menos de 1 segundo); no se guardó ninguna nota.',
+            pt: 'A gravação foi curta demais (menos de 1 segundo) — nenhuma nota salva.',
+            it: 'La registrazione era troppo breve (meno di 1 secondo): nessuna nota salvata.',
           ),
         WhisperFailure.audioUnreadable => tr(
             zh: '录音文件读不出来，这条没有保存。请确认手机有剩余空间后重试。',
             en: 'The recording could not be read — no note saved. Check free '
                 'space on the phone and try again.',
+            zht: '錄音檔讀不出來，這則沒有儲存。請確認手機還有剩餘空間後再試。',
+            ja: '録音を読み込めませんでした。メモは保存されていません。空き容量を確認して、もう一度お試しください。',
+            ko: '녹음을 읽지 못해 메모를 저장하지 않았습니다. 저장 공간을 확인한 뒤 다시 시도하세요.',
+            de: 'Die Aufnahme ließ sich nicht lesen – keine Notiz gespeichert. Prüfe den freien Speicher und versuche es erneut.',
+            fr: 'L’enregistrement n’a pas pu être lu — aucune note enregistrée. Vérifiez l’espace libre et réessayez.',
+            es: 'No se pudo leer la grabación; no se guardó ninguna nota. Revisa el espacio libre e inténtalo de nuevo.',
+            pt: 'Não foi possível ler a gravação — nenhuma nota salva. Verifique o espaço livre e tente de novo.',
+            it: 'Impossibile leggere la registrazione: nessuna nota salvata. Controlla lo spazio libero e riprova.',
           ),
         WhisperFailure.transcriptionFailed => tr(
             zh: 'Whisper 转写失败，请重试。',
             en: 'Whisper transcription failed — please try again.',
+            zht: 'Whisper 轉寫失敗，請再試一次。',
+            ja: 'Whisper の文字起こしに失敗しました。もう一度お試しください。',
+            ko: 'Whisper 변환에 실패했습니다. 다시 시도해 주세요.',
+            de: 'Whisper-Transkription fehlgeschlagen – bitte erneut versuchen.',
+            fr: 'La transcription Whisper a échoué — veuillez réessayer.',
+            es: 'Falló la transcripción con Whisper; inténtalo de nuevo.',
+            pt: 'A transcrição do Whisper falhou — tente novamente.',
+            it: 'Trascrizione Whisper non riuscita: riprova.',
           ),
       };
 

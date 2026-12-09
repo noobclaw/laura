@@ -1,0 +1,4 @@
+/* Localized launcher name and permission texts. */
+"CFBundleDisplayName" = "EchoJot";
+"NSMicrophoneUsageDescription" = "O EchoJot ouve pelo microfone para transformar sua fala em texto neste aparelho. Nada é enviado; o motor offline Whisper guarda uma gravação temporária só até transcrevê-la e depois a apaga.";
+"NSSpeechRecognitionUsageDescription" = "O EchoJot transforma suas notas de voz em texto com o reconhecimento de fala no aparelho. O áudio nunca sai deste aparelho.";

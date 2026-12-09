@@ -16,6 +16,9 @@ dependencies:
   # inline via core/l10n.dart `tr()`.
   flutter_localizations:
     sdk: flutter
+  # Date names and patterns for the ten app languages (version pinned by
+  # flutter_localizations).
+  intl: any
   # Play Billing / StoreKit for the single Pro unlock (core/purchase.dart).
   # Billing goes through the store app's process — no INTERNET permission
   # needed, so the zero-network claim holds.

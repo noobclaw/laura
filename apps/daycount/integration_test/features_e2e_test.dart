@@ -171,7 +171,7 @@ void main() {
     }
 
     Future<void> openSettings() async {
-      final f = find.byTooltip(tr(zh: '设置', en: 'Settings'));
+      final f = find.byTooltip(tr(zh: '设置', en: 'Settings', zht: '設定', ja: '設定', ko: '설정', de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes', pt: 'Ajustes', it: 'Impostazioni'));
       if (!exists(f)) await t.scrollUntilVisible(f, -300, scrollable: vScroll.first, maxScrolls: 30);
       await t.tap(f);
     }
@@ -224,20 +224,20 @@ void main() {
     // month it shows now ([shown]).
     Future<void> pickDate(DateTime shown, DateTime d) async {
       final steps = (d.year * 12 + d.month) - (shown.year * 12 + shown.month);
-      final tip = steps > 0 ? tr(zh: '下个月', en: 'Next month') : tr(zh: '上个月', en: 'Previous month');
+      final tip = steps > 0 ? tr(zh: '下个月', en: 'Next month', zht: '下個月', ja: '次の月', ko: '다음 달', de: 'Nächster Monat', fr: 'Mois suivant', es: 'Mes siguiente', pt: 'Próximo mês', it: 'Mese successivo') : tr(zh: '上个月', en: 'Previous month', zht: '上個月', ja: '前の月', ko: '이전 달', de: 'Vorheriger Monat', fr: 'Mois précédent', es: 'Mes anterior', pt: 'Mês anterior', it: 'Mese precedente');
       for (var i = 0; i < steps.abs(); i++) {
         await t.tap(find.byTooltip(tip));
         await t.pump(const Duration(milliseconds: 60));
       }
       await settle(t, 400);
-      final header = tr(zh: '${d.year}年${d.month}月', en: '${monthName(d.month)} ${d.year}');
+      final header = monthTitle(d);
       check(shows(header), 'calendar navigated to $header');
       await t.tap(find.descendant(of: find.byType(MonthCalendar), matching: find.text('${d.day}')).first);
       await settle(t, 400);
     }
 
-    final saveLabel = tr(zh: '保存', en: 'Save');
-    final addLabel = tr(zh: '添加重要日子', en: 'Add a day');
+    final saveLabel = tr(zh: '保存', en: 'Save', zht: '儲存', ja: '保存', ko: '저장', de: 'Sichern', fr: 'Enregistrer', es: 'Guardar', pt: 'Salvar', it: 'Salva');
+    final addLabel = tr(zh: '添加重要日子', en: 'Add a day', zht: '新增重要日子', ja: '日を追加', ko: '날 추가하기', de: 'Tag hinzufügen', fr: 'Ajouter un jour', es: 'Añadir un día', pt: 'Adicionar dia', it: 'Aggiungi un giorno');
 
     Future<void> addViaUi({
       required String title,
@@ -255,16 +255,16 @@ void main() {
       await t.enterText(find.byType(TextField).first, title);
       await settle(t, 300);
       await pickDate(today, date);
-      final dateLine = tr(zh: '${date.year}年${date.month}月${date.day}日', en: '${date.day} ${monthName(date.month)} ${date.year}');
+      final dateLine = longDate(date);
       check(shows(dateLine), 'date field shows the picked day ($dateLine)');
       if (yearly) {
-        await reveal(find.text(tr(zh: '每年重复', en: 'Repeat yearly')));
-        await t.tap(switchFor(tr(zh: '每年重复', en: 'Repeat yearly')).first);
+        await reveal(find.text(tr(zh: '每年重复', en: 'Repeat yearly', zht: '每年重複', ja: '毎年繰り返す', ko: '매년 반복', de: 'Jährlich wiederholen', fr: 'Répéter chaque année', es: 'Repetir cada año', pt: 'Repetir todo ano', it: 'Ripeti ogni anno')));
+        await t.tap(switchFor(tr(zh: '每年重复', en: 'Repeat yearly', zht: '每年重複', ja: '毎年繰り返す', ko: '매년 반복', de: 'Jährlich wiederholen', fr: 'Répéter chaque année', es: 'Repetir cada año', pt: 'Repetir todo ano', it: 'Ripeti ogni anno')).first);
         await settle(t, 300);
       }
       if (pin) {
-        await reveal(find.text(tr(zh: '置顶到首页和小组件', en: 'Pin to home & widget')));
-        await t.tap(switchFor(tr(zh: '置顶到首页和小组件', en: 'Pin to home & widget')).first);
+        await reveal(find.text(tr(zh: '置顶到首页和小组件', en: 'Pin to home & widget', zht: '置頂到首頁和小工具', ja: 'ホームとウィジェットに固定', ko: '홈과 위젯에 고정', de: 'Auf Start & Widget anheften', fr: 'Épingler à l’accueil et au widget', es: 'Fijar en inicio y widget', pt: 'Fixar no início e no widget', it: 'Fissa in home e nel widget')));
+        await t.tap(switchFor(tr(zh: '置顶到首页和小组件', en: 'Pin to home & widget', zht: '置頂到首頁和小工具', ja: 'ホームとウィジェットに固定', ko: '홈과 위젯에 고정', de: 'Auf Start & Widget anheften', fr: 'Épingler à l’accueil et au widget', es: 'Fijar en inicio y widget', pt: 'Fixar no início e no widget', it: 'Fissa in home e nel widget')).first);
         await settle(t, 300);
       }
       if (emoji != null) {
@@ -281,7 +281,7 @@ void main() {
         await settle(t, 500);
       }
       if (note.isNotEmpty) {
-        await reveal(find.text(tr(zh: '备注', en: 'Note')));
+        await reveal(find.text(tr(zh: '备注', en: 'Note', zht: '備註', ja: 'メモ', ko: '메모', de: 'Notiz', fr: 'Note', es: 'Nota', pt: 'Nota', it: 'Nota')));
         await t.enterText(find.byType(TextField).last, note);
         await settle(t, 300);
       }
@@ -307,7 +307,7 @@ void main() {
 
     /// The detail page shows [days] (or "Today") and the target's full date.
     void detailShows(String what, int days, (int, int, int) target) {
-      final count = days == 0 ? tr(zh: '今天', en: 'Today') : '${days.abs()}';
+      final count = days == 0 ? tr(zh: '今天', en: 'Today', zht: '今天', ja: '今日', ko: '오늘', de: 'Heute', fr: 'Aujourd’hui', es: 'Hoy', pt: 'Hoje', it: 'Oggi') : '${days.abs()}';
       check(shows(count), '$what: detail shows $count');
       final full = fullDate(DateTime(target.$1, target.$2, target.$3));
       check(shows(full), '$what: detail shows target date $full');
@@ -315,7 +315,7 @@ void main() {
 
     // ---------------- F1 empty state ----------------
     check(store.events.isEmpty, 'F1 fresh install starts with no days');
-    check(shows(tr(zh: '还没有日子', en: 'No days yet')), 'F1 empty page says No days yet');
+    check(shows(tr(zh: '还没有日子', en: 'No days yet', zht: '還沒有日子', ja: 'まだ日がありません', ko: '아직 날이 없어요', de: 'Noch keine Tage', fr: 'Aucun jour pour l’instant', es: 'Aún no hay días', pt: 'Nenhum dia ainda', it: 'Ancora nessun giorno')), 'F1 empty page says No days yet');
     check(shows(addLabel), 'F1 Add a day button on the first screen');
     check(shows(todayLine(today)), 'F1 home shows today ${todayLine(today)}');
     await snap('empty');
@@ -324,7 +324,7 @@ void main() {
     await tapText(addLabel);
     await t.tap(find.text(saveLabel));
     await settle(t, 800);
-    check(showsPart(tr(zh: '给这个日子起个名字', en: 'Give the day a name')), 'F2 empty title shows a visible error');
+    check(showsPart(tr(zh: '给这个日子起个名字', en: 'Give the day a name', zht: '幫這個日子取個名字', ja: 'この日に名前を付けてください', ko: '이 날의 이름을 정해 주세요', de: 'Gib dem Tag einen Namen', fr: 'Donnez un nom à ce jour', es: 'Ponle un nombre al día', pt: 'Dê um nome ao dia', it: 'Dai un nome al giorno')), 'F2 empty title shows a visible error');
     check(store.events.isEmpty, 'F2 nothing saved without a title');
     await snap('title-required');
     nav().pop();
@@ -344,9 +344,9 @@ void main() {
     check(tripDays == 40, 'F3 independent count is 40 days');
     check(find.descendant(of: find.byType(CalendarBlock), matching: find.text('$tripDays')).evaluate().isNotEmpty,
         'F3 home calendar block shows $tripDays');
-    check(find.descendant(of: find.byType(CalendarBlock), matching: find.text(tr(zh: '天后', en: 'days until'))).evaluate().isNotEmpty,
+    check(find.descendant(of: find.byType(CalendarBlock), matching: find.text(tr(zh: '天后', en: 'days until', zht: '天後', ja: '日後', ko: '일 남음', de: 'Tage bis', fr: 'jours avant', es: 'días para', pt: 'dias até', it: 'giorni a'))).evaluate().isNotEmpty,
         'F3 block says days until');
-    check(find.descendant(of: find.byType(CalendarBlock), matching: find.text(tr(zh: '已置顶', en: 'Pinned'))).evaluate().isNotEmpty,
+    check(find.descendant(of: find.byType(CalendarBlock), matching: find.text(tr(zh: '已置顶', en: 'Pinned', zht: '已置頂', ja: '固定中', ko: '고정됨', de: 'Angeheftet', fr: 'Épinglé', es: 'Fijado', pt: 'Fixado', it: 'Fissato'))).evaluate().isNotEmpty,
         'F3 block shows the Pinned tag');
     await snap('home-one-day');
 
@@ -358,13 +358,13 @@ void main() {
     check(movedDays == -47, 'F4 independent count is -47');
     check(find.descendant(of: find.widgetWithText(DayRow, moved), matching: find.text('47')).evaluate().isNotEmpty,
         'F4 home row shows 47');
-    check(find.descendant(of: find.widgetWithText(DayRow, moved), matching: find.text(tr(zh: '天前', en: 'days since'))).evaluate().isNotEmpty,
+    check(find.descendant(of: find.widgetWithText(DayRow, moved), matching: find.text(tr(zh: '天前', en: 'days since', zht: '天前', ja: '日前', ko: '일 지남', de: 'Tage seit', fr: 'jours depuis', es: 'días desde', pt: 'dias desde', it: 'giorni da'))).evaluate().isNotEmpty,
         'F4 home row says days since');
 
     // ---------------- F5 today ----------------
     final dentist = tr(zh: '看牙医', en: 'Dentist');
     await addViaUi(title: dentist, date: today);
-    check(find.descendant(of: find.widgetWithText(DayRow, dentist), matching: find.text(tr(zh: '今天', en: 'Today'))).evaluate().isNotEmpty,
+    check(find.descendant(of: find.widgetWithText(DayRow, dentist), matching: find.text(tr(zh: '今天', en: 'Today', zht: '今天', ja: '今日', ko: '오늘', de: 'Heute', fr: 'Aujourd’hui', es: 'Hoy', pt: 'Hoje', it: 'Oggi'))).evaluate().isNotEmpty,
         'F5 home row for today says Today');
     await settle(t, 1500);
     // ---------------- F22 rating prompt after the third saved day ----------------
@@ -380,7 +380,7 @@ void main() {
     final mumRow = find.widgetWithText(DayRow, mum);
     await reveal(mumRow);
     check(find.descendant(of: mumRow, matching: find.text('$mumDays')).evaluate().isNotEmpty, 'F6 row shows $mumDays');
-    check(find.descendant(of: mumRow, matching: find.textContaining(tr(zh: '每年重复', en: 'repeats yearly'))).evaluate().isNotEmpty,
+    check(find.descendant(of: mumRow, matching: find.textContaining(tr(zh: '每年重复', en: 'repeats yearly', zht: '每年重複', ja: '毎年', ko: '매년 반복', de: 'jährlich', fr: 'chaque année', es: 'cada año', pt: 'todo ano', it: 'ogni anno'))).evaluate().isNotEmpty,
         'F6 row says repeats yearly');
 
     // ---------------- F8 leap day (29 Feb 2024, yearly) ----------------
@@ -394,7 +394,7 @@ void main() {
     await snap('home-five-days');
     await openDetailOf(leapTitle);
     detailShows('F8 leap day', leapDays, leapTarget);
-    check(shows(tr(zh: '开', en: 'On')), 'F17 detail says Repeats yearly On');
+    check(shows(tr(zh: '开', en: 'On', zht: '開', ja: 'オン', ko: '켬', de: 'An', fr: 'Oui', es: 'Sí', pt: 'Sim', it: 'Sì')), 'F17 detail says Repeats yearly On');
     await snap('detail-leap-day');
     nav().pop();
     await settle(t);
@@ -403,18 +403,18 @@ void main() {
     await openDetailOf(trip);
     detailShows('F17 trip', tripDays, ymd(tripDate));
     check(shows(tripNote), 'F17 detail shows the note');
-    check(shows(tr(zh: '关', en: 'Off')), 'F17 detail says Repeats yearly Off');
-    check(shows(tr(zh: '已置顶到首页和小组件', en: 'Pinned to home & widget')), 'F17 detail says pinned');
+    check(shows(tr(zh: '关', en: 'Off', zht: '關', ja: 'オフ', ko: '끔', de: 'Aus', fr: 'Non', es: 'No', pt: 'Não', it: 'No')), 'F17 detail says Repeats yearly Off');
+    check(shows(tr(zh: '已置顶到首页和小组件', en: 'Pinned to home & widget', zht: '已置頂到首頁和小工具', ja: 'ホームとウィジェットに固定', ko: '홈과 위젯에 고정됨', de: 'Auf Start & Widget angeheftet', fr: 'Épinglé à l’accueil et au widget', es: 'Fijado en inicio y widget', pt: 'Fixado no início e no widget', it: 'Fissato in home e nel widget')), 'F17 detail says pinned');
     await snap('detail-trip');
 
     // ---------------- F11 locked inks open the paywall ----------------
-    await tapText(tr(zh: '编辑', en: 'Edit day'));
+    await tapText(tr(zh: '编辑', en: 'Edit day', zht: '編輯', ja: '編集', ko: '편집', de: 'Bearbeiten', fr: 'Modifier', es: 'Editar', pt: 'Editar', it: 'Modifica'));
     await reveal(ink(4));
     check(find.descendant(of: find.byType(EditScreen), matching: find.byIcon(Icons.lock_outline)).evaluate().length == 6,
         'F11 six inks show a lock on the free plan');
     await t.tap(ink(4));
     await settle(t, 1500);
-    check(showsPart(tr(zh: '前两种墨色免费', en: 'Two inks are free')), 'F11 locked ink opens the paywall with the reason');
+    check(showsPart(tr(zh: '前两种墨色免费', en: 'Two inks are free', zht: '前兩種墨色免費', ja: '2 色は無料', ko: '2가지 색은 무료', de: 'Zwei Farben sind gratis', fr: 'Deux encres sont gratuites', es: 'Dos tintas son gratis', pt: 'Duas tintas são grátis', it: 'Due inchiostri sono gratis')), 'F11 locked ink opens the paywall with the reason');
     await snap('paywall-ink');
     await t.tap(find.byIcon(Icons.close).last);
     await settle(t);
@@ -423,42 +423,42 @@ void main() {
     check(byTitle(trip).colorValue == kEventColors[1], 'F11 color unchanged after closing the paywall');
 
     // ---------------- F12 edit + Changes saved + Undo ----------------
-    await tapText(tr(zh: '编辑', en: 'Edit day'));
+    await tapText(tr(zh: '编辑', en: 'Edit day', zht: '編輯', ja: '編集', ko: '편집', de: 'Bearbeiten', fr: 'Modifier', es: 'Editar', pt: 'Editar', it: 'Modifica'));
     final trip2 = '$trip 2027';
     await t.enterText(find.byType(TextField).first, trip2);
     await settle(t, 300);
     FocusManager.instance.primaryFocus?.unfocus();
     await tapText(saveLabel);
     check(byTitle(trip2).id == e1.id, 'F12 title edited in place');
-    check(await waitFor(() => snackShows(tr(zh: '已保存修改', en: 'Changes saved'))), 'F12 toast says Changes saved');
+    check(await waitFor(() => snackShows(tr(zh: '已保存修改', en: 'Changes saved', zht: '已儲存修改', ja: '変更を保存しました', ko: '변경 내용을 저장했습니다', de: 'Änderungen gespeichert', fr: 'Modifications enregistrées', es: 'Cambios guardados', pt: 'Alterações salvas', it: 'Modifiche salvate'))), 'F12 toast says Changes saved');
     check(shows(trip2), 'F12 detail shows the new title');
     await snap('edit-saved-toast');
-    await t.tap(find.descendant(of: find.byType(SnackBar), matching: find.text(tr(zh: '撤销', en: 'Undo'))));
+    await t.tap(find.descendant(of: find.byType(SnackBar), matching: find.text(tr(zh: '撤销', en: 'Undo', zht: '復原', ja: '取り消す', ko: '실행 취소', de: 'Rückgängig', fr: 'Annuler', es: 'Deshacer', pt: 'Desfazer', it: 'Annulla'))).last);
     await settle(t, 1200);
     check(store.events.any((e) => e.title == trip) && !store.events.any((e) => e.title == trip2), 'F12 Undo restores the old title');
     check((await reload()).events.any((e) => e.title == trip), 'F12 undone title is what is saved on disk');
 
     // ---------------- F15 pin / unpin with Undo ----------------
-    await tapText(tr(zh: '取消置顶', en: 'Unpin day'));
+    await tapText(tr(zh: '取消置顶', en: 'Unpin day', zht: '取消置頂', ja: '固定を解除', ko: '고정 해제', de: 'Lösen', fr: 'Désépingler', es: 'No fijar', pt: 'Desafixar', it: 'Sblocca'));
     check(!byTitle(trip).pinned, 'F15 Unpin day unpins');
-    check(await waitFor(() => snackShows(tr(zh: '已取消置顶', en: 'Unpinned'))), 'F15 toast says Unpinned');
-    await t.tap(find.descendant(of: find.byType(SnackBar), matching: find.text(tr(zh: '撤销', en: 'Undo'))));
+    check(await waitFor(() => snackShows(tr(zh: '已取消置顶', en: 'Unpinned', zht: '已取消置頂', ja: '固定を解除しました', ko: '고정 해제됨', de: 'Nicht mehr angeheftet', fr: 'Désépinglé', es: 'Ya no está fijado', pt: 'Desafixado', it: 'Non più fissato'))), 'F15 toast says Unpinned');
+    await t.tap(find.descendant(of: find.byType(SnackBar), matching: find.text(tr(zh: '撤销', en: 'Undo', zht: '復原', ja: '取り消す', ko: '실행 취소', de: 'Rückgängig', fr: 'Annuler', es: 'Deshacer', pt: 'Desfazer', it: 'Annulla'))).last);
     await settle(t, 1000);
     check(byTitle(trip).pinned, 'F15 Undo pins it again');
     nav().pop();
     await settle(t);
     // Pin the past day too: pinned days lead, upcoming before past.
     await openDetailOf(moved);
-    await tapText(tr(zh: '置顶', en: 'Pin day'));
+    await tapText(tr(zh: '置顶', en: 'Pin day', zht: '置頂', ja: '固定する', ko: '고정', de: 'Anheften', fr: 'Épingler', es: 'Fijar', pt: 'Fixar', it: 'Fissa'));
     check(byTitle(moved).pinned, 'F15 Pin day pins');
-    check(await waitFor(() => snackShows(tr(zh: '已置顶到首页和小组件', en: 'Pinned to home & widget'))), 'F15 toast says Pinned');
+    check(await waitFor(() => snackShows(tr(zh: '已置顶到首页和小组件', en: 'Pinned to home & widget', zht: '已置頂到首頁和小工具', ja: 'ホームとウィジェットに固定', ko: '홈과 위젯에 고정됨', de: 'Auf Start & Widget angeheftet', fr: 'Épinglé à l’accueil et au widget', es: 'Fijado en inicio y widget', pt: 'Fixado no início e no widget', it: 'Fissato in home e nel widget'))), 'F15 toast says Pinned');
     nav().pop();
     await settle(t);
     check(find.descendant(of: find.byType(CalendarBlock), matching: find.textContaining(trip, findRichText: true)).evaluate().isNotEmpty,
         'F15 with two pinned days the upcoming one leads home');
     // Unpin the trip: the pinned past day must now lead.
     await openDetailOf(trip);
-    await tapText(tr(zh: '取消置顶', en: 'Unpin day'));
+    await tapText(tr(zh: '取消置顶', en: 'Unpin day', zht: '取消置頂', ja: '固定を解除', ko: '고정 해제', de: 'Lösen', fr: 'Désépingler', es: 'No fijar', pt: 'Desafixar', it: 'Sblocca'));
     nav().pop();
     await settle(t);
     check(find.descendant(of: find.byType(CalendarBlock), matching: find.textContaining(moved, findRichText: true)).evaluate().isNotEmpty,
@@ -466,11 +466,11 @@ void main() {
     await snap('home-pinned-past');
     // Back to: trip pinned, moved not pinned.
     await openDetailOf(moved);
-    await tapText(tr(zh: '取消置顶', en: 'Unpin day'));
+    await tapText(tr(zh: '取消置顶', en: 'Unpin day', zht: '取消置頂', ja: '固定を解除', ko: '고정 해제', de: 'Lösen', fr: 'Désépingler', es: 'No fijar', pt: 'Desafixar', it: 'Sblocca'));
     nav().pop();
     await settle(t);
     await openDetailOf(trip);
-    await tapText(tr(zh: '置顶', en: 'Pin day'));
+    await tapText(tr(zh: '置顶', en: 'Pin day', zht: '置頂', ja: '固定する', ko: '고정', de: 'Anheften', fr: 'Épingler', es: 'Fijar', pt: 'Fixar', it: 'Fissa'));
     nav().pop();
     await settle(t);
     check(byTitle(trip).pinned && !byTitle(moved).pinned, 'F15 state back to: trip pinned only');
@@ -479,7 +479,7 @@ void main() {
     check(store.events.length == 5 && !store.pro, 'F10 five days on the free plan');
     await tapText(addLabel);
     check(find.byType(EditScreen).evaluate().isEmpty, 'F10 6th Add does not open the editor');
-    check(showsPart(tr(zh: '免费版最多记 5 个日子', en: 'The free plan keeps 5 days')), 'F10 paywall explains the 5-day limit');
+    check(showsPart(tr(zh: '免费版最多记 5 个日子', en: 'The free plan keeps 5 days', zht: '免費版最多記 5 個日子', ja: '無料版で記録できるのは 5 件まで', ko: '무료 버전은 5개까지 저장할 수 있고', de: 'Die Gratisversion speichert 5 Tage', fr: 'La version gratuite garde 5 jours', es: 'El plan gratuito guarda 5 días', pt: 'O plano gratuito guarda 5 dias', it: 'Il piano gratuito conserva 5 giorni')), 'F10 paywall explains the 5-day limit');
     check(showsPart(r'$') || showsPart('¥') || showsPart('€') || showsPart('£'), 'F20 paywall shows a price');
     await snap('paywall-limit');
     await t.tap(find.byIcon(Icons.close).last);
@@ -488,38 +488,38 @@ void main() {
 
     // ---------------- F13 delete: Keep it, Delete, Undo ----------------
     await openDetailOf(dentist);
-    await tapText(tr(zh: '删除这个日子', en: 'Delete this day'), scroll: true);
-    check(showsPart(tr(zh: '删除「$dentist」', en: 'Delete “$dentist”')), 'F13 confirm dialog names the day');
+    await tapText(tr(zh: '删除这个日子', en: 'Delete this day', zht: '刪除這個日子', ja: 'この日を削除', ko: '이 날 삭제', de: 'Diesen Tag löschen', fr: 'Supprimer ce jour', es: 'Eliminar este día', pt: 'Excluir este dia', it: 'Elimina questo giorno'), scroll: true);
+    check(showsPart(tr(zh: '删除「$dentist」', en: 'Delete “$dentist”', zht: '刪除「$dentist」', ja: '「$dentist」を削除', ko: '‘$dentist’을(를) 삭제', de: '„$dentist“ löschen', fr: 'Supprimer « $dentist »', es: '¿Eliminar «$dentist»', pt: 'Excluir “$dentist”', it: 'Eliminare «$dentist»')), 'F13 confirm dialog names the day');
     await snap('delete-confirm');
-    await tapText(tr(zh: '保留', en: 'Keep it'));
+    await tapText(tr(zh: '保留', en: 'Keep it', zht: '保留', ja: '残す', ko: '유지', de: 'Behalten', fr: 'Garder', es: 'Conservar', pt: 'Manter', it: 'Tieni'));
     check(store.events.any((e) => e.title == dentist), 'F13 Keep it keeps the day');
-    await tapText(tr(zh: '删除这个日子', en: 'Delete this day'), scroll: true);
-    await t.tap(find.text(tr(zh: '删除', en: 'Delete')).last);
-    check(await waitFor(() => snackShows(tr(zh: '已删除「$dentist」', en: 'Deleted “$dentist”'))), 'F13 toast says Deleted “$dentist”');
+    await tapText(tr(zh: '删除这个日子', en: 'Delete this day', zht: '刪除這個日子', ja: 'この日を削除', ko: '이 날 삭제', de: 'Diesen Tag löschen', fr: 'Supprimer ce jour', es: 'Eliminar este día', pt: 'Excluir este dia', it: 'Elimina questo giorno'), scroll: true);
+    await t.tap(find.text(tr(zh: '删除', en: 'Delete', zht: '刪除', ja: '削除', ko: '삭제', de: 'Löschen', fr: 'Supprimer', es: 'Eliminar', pt: 'Excluir', it: 'Elimina')).last);
+    check(await waitFor(() => snackShows(tr(zh: '已删除「$dentist」', en: 'Deleted “$dentist”', zht: '已刪除「$dentist」', ja: '「$dentist」を削除しました', ko: '‘$dentist’ 삭제됨', de: '„$dentist“ gelöscht', fr: '« $dentist » supprimé', es: '«$dentist» eliminado', pt: '“$dentist” excluído', it: '«$dentist» eliminato'))), 'F13 toast says Deleted “$dentist”');
     check(!store.events.any((e) => e.title == dentist), 'F13 Delete removes the day');
     await snap('deleted-toast');
     await t.pump(const Duration(milliseconds: 200));
     final onDisk = (await JsonFileStore('daycount.json').read())?['events'] as List<dynamic>? ?? [];
     check(!onDisk.any((e) => (e as Map)['title'] == dentist), 'F13 deletion saved on disk');
-    await t.tap(find.descendant(of: find.byType(SnackBar), matching: find.text(tr(zh: '撤销', en: 'Undo'))));
+    await t.tap(find.descendant(of: find.byType(SnackBar), matching: find.text(tr(zh: '撤销', en: 'Undo', zht: '復原', ja: '取り消す', ko: '실행 취소', de: 'Rückgängig', fr: 'Annuler', es: 'Deshacer', pt: 'Desfazer', it: 'Annulla'))).last);
     await settle(t, 1000);
     check(store.events.any((e) => e.title == dentist), 'F13 Undo brings the day back');
     check((await reload()).events.any((e) => e.title == dentist), 'F13 restored day saved on disk');
 
     // ---------------- F14 undo refused when the free plan filled up meanwhile ----------------
     await openDetailOf(dentist);
-    await tapText(tr(zh: '删除这个日子', en: 'Delete this day'), scroll: true);
-    await t.tap(find.text(tr(zh: '删除', en: 'Delete')).last);
-    await waitFor(() => snackShows(tr(zh: '已删除「$dentist」', en: 'Deleted “$dentist”')));
+    await tapText(tr(zh: '删除这个日子', en: 'Delete this day', zht: '刪除這個日子', ja: 'この日を削除', ko: '이 날 삭제', de: 'Diesen Tag löschen', fr: 'Supprimer ce jour', es: 'Eliminar este día', pt: 'Excluir este dia', it: 'Elimina questo giorno'), scroll: true);
+    await t.tap(find.text(tr(zh: '删除', en: 'Delete', zht: '刪除', ja: '削除', ko: '삭제', de: 'Löschen', fr: 'Supprimer', es: 'Eliminar', pt: 'Excluir', it: 'Elimina')).last);
+    await waitFor(() => snackShows(tr(zh: '已删除「$dentist」', en: 'Deleted “$dentist”', zht: '已刪除「$dentist」', ja: '「$dentist」を削除しました', ko: '‘$dentist’ 삭제됨', de: '„$dentist“ gelöscht', fr: '« $dentist » supprimé', es: '«$dentist» eliminado', pt: '“$dentist” excluído', it: '«$dentist» eliminato')));
     // A day added while the toast is up (added directly: the editor would hide the toast).
     final filler = tr(zh: '补位', en: 'Filler');
     store.add(title: filler, date: plus(3));
     await settle(t, 300);
-    await t.tap(find.descendant(of: find.byType(SnackBar), matching: find.text(tr(zh: '撤销', en: 'Undo'))));
+    await t.tap(find.descendant(of: find.byType(SnackBar), matching: find.text(tr(zh: '撤销', en: 'Undo', zht: '復原', ja: '取り消す', ko: '실행 취소', de: 'Rückgängig', fr: 'Annuler', es: 'Deshacer', pt: 'Desfazer', it: 'Annulla'))).last);
     await settle(t, 1200);
     check(!store.events.any((e) => e.title == dentist) && store.events.length == EventStore.freeLimit,
         'F14 undo did not make a sixth free day');
-    check(await waitFor(() => snackShows(tr(zh: '没能撤销', en: 'could not be undone'))), 'F14 says why the undo failed');
+    check(await waitFor(() => snackShows(tr(zh: '没能撤销', en: 'could not be undone', zht: '無法復原', ja: '取り消せませんでした', ko: '되돌릴 수 없습니다', de: 'ließ sich nicht rückgängig machen', fr: 'impossible d’annuler', es: 'no se pudo deshacer', pt: 'não foi possível desfazer', it: 'impossibile annullare'))), 'F14 says why the undo failed');
     await snap('undo-refused');
     store.delete(byTitle(filler));
     await settle(t, 500);
@@ -534,23 +534,23 @@ void main() {
           for (final el in find.byType(DayRow).evaluate()) (el.widget as DayRow).event.title,
         ];
     Future<void> pickSort(String label) async {
-      await reveal(find.text(tr(zh: '排序', en: 'Sort')));
-      await tapText(tr(zh: '排序', en: 'Sort'));
+      await reveal(find.text(tr(zh: '排序', en: 'Sort', zht: '排序', ja: '並べ替え', ko: '정렬', de: 'Sortieren', fr: 'Trier', es: 'Ordenar', pt: 'Ordenar', it: 'Ordina')));
+      await tapText(tr(zh: '排序', en: 'Sort', zht: '排序', ja: '並べ替え', ko: '정렬', de: 'Sortieren', fr: 'Trier', es: 'Ordenar', pt: 'Ordenar', it: 'Ordina'));
       await tapText(label);
     }
 
-    await pickSort(tr(zh: '按名称', en: 'Title A–Z'));
+    await pickSort(tr(zh: '按名称', en: 'Title A–Z', zht: '依名稱', ja: 'タイトル順', ko: '제목순', de: 'Titel A–Z', fr: 'Titre A–Z', es: 'Título A–Z', pt: 'Título A–Z', it: 'Titolo A–Z'));
     final az = await rowTitles();
     final azExpect = [...az]..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
     check(store.sortMode == 'az' && az.join('|') == azExpect.join('|'), 'F16 Title A–Z orders rows ${az.join(', ')}');
     check(onScreenRows().join('|') == az.take(onScreenRows().length).join('|'), 'F16 rows on screen follow A–Z');
     await snap('sort-az');
-    await pickSort(tr(zh: '最近添加', en: 'Newest added'));
+    await pickSort(tr(zh: '最近添加', en: 'Newest added', zht: '最近新增', ja: '追加の新しい順', ko: '최근 추가순', de: 'Zuletzt hinzugefügt', fr: 'Ajout récent', es: 'Añadidos recientes', pt: 'Adicionados recentes', it: 'Aggiunti di recente'));
     final added = await rowTitles();
     final order = [for (final e in store.events) e.title].reversed.where((x) => x != byTitle(trip).title).toList();
     check(added.join('|') == order.join('|'), 'F16 Newest added orders rows ${added.join(', ')}');
     check((await reload()).sortMode == 'added', 'F16 sort choice saved on disk');
-    await pickSort(tr(zh: '最近的日子在前', en: 'Soonest first'));
+    await pickSort(tr(zh: '最近的日子在前', en: 'Soonest first', zht: '最近的日子在前', ja: '近い日から', ko: '가까운 날짜순', de: 'Nächste zuerst', fr: 'Les plus proches', es: 'Los más próximos', pt: 'Mais próximos', it: 'I più vicini'));
     final soon = await rowTitles();
     final soonDays = [for (final x in soon) statusOf(byTitle(x), today).days];
     var ordered = true;
@@ -563,12 +563,12 @@ void main() {
     check(ordered, 'F16 Soonest first: upcoming soonest first, then most recent past ($soonDays)');
 
     // ---------------- F18 widgets page ----------------
-    await reveal(find.text(tr(zh: '桌面小组件', en: 'Home-screen widgets')));
-    await tapText(tr(zh: '桌面小组件', en: 'Home-screen widgets'));
+    await reveal(find.text(tr(zh: '桌面小组件', en: 'Home-screen widgets', zht: '桌面小工具', ja: 'ホーム画面ウィジェット', ko: '홈 화면 위젯', de: 'Home-Bildschirm-Widgets', fr: 'Widgets d’écran d’accueil', es: 'Widgets de inicio', pt: 'Widgets da tela inicial', it: 'Widget della schermata Home')));
+    await tapText(tr(zh: '桌面小组件', en: 'Home-screen widgets', zht: '桌面小工具', ja: 'ホーム画面ウィジェット', ko: '홈 화면 위젯', de: 'Home-Bildschirm-Widgets', fr: 'Widgets d’écran d’accueil', es: 'Widgets de inicio', pt: 'Widgets da tela inicial', it: 'Widget della schermata Home'));
     check(find.text('$tripDays').evaluate().length >= 2, 'F18 small widget previews show the pinned day count $tripDays');
     await snap('widgets');
-    await tapText(tr(zh: '刷新小组件', en: 'Refresh widget'), scroll: true);
-    check(await waitFor(() => snackShows(tr(zh: '小组件已刷新', en: 'Widget refreshed'))), 'F18 toast says Widget refreshed');
+    await tapText(tr(zh: '刷新小组件', en: 'Refresh widget', zht: '重新整理小工具', ja: 'ウィジェットを更新', ko: '위젯 새로고침', de: 'Widget aktualisieren', fr: 'Actualiser le widget', es: 'Actualizar widget', pt: 'Atualizar widget', it: 'Aggiorna widget'), scroll: true);
+    check(await waitFor(() => snackShows(tr(zh: '小组件已刷新', en: 'Widget refreshed', zht: '小工具已重新整理', ja: 'ウィジェットを更新しました', ko: '위젯을 새로고침했습니다', de: 'Widget aktualisiert', fr: 'Widget actualisé', es: 'Widget actualizado', pt: 'Widget atualizado', it: 'Widget aggiornato'))), 'F18 toast says Widget refreshed');
     try {
       final wTitle = await HomeWidget.getWidgetData<String>('dc_title');
       final wDate = await HomeWidget.getWidgetData<String>('dc_date_iso');
@@ -584,26 +584,26 @@ void main() {
     // ---------------- F19 settings ----------------
     await openSettings();
     await settle(t);
-    check(shows(tr(zh: '倒数日 Pro', en: 'Daybird Pro')), 'F19 settings starts with the Pro card');
-    check(shows(tr(zh: '语言', en: 'Language')), 'F19 language row present');
-    check(shows(tr(zh: '给我们评分', en: 'Rate this app')), 'F19 Rate this app row present');
-    check(shows(tr(zh: '倒数日 · 版本 1.1.4', en: 'Daybird · Version 1.1.4')), 'F19 About shows version 1.1.4');
+    check(shows(tr(zh: '倒数日 Pro', en: 'Daybird Pro', zht: '倒數日 Pro', ja: 'Daybird Pro', ko: 'Daybird Pro', de: 'Daybird Pro', fr: 'Daybird Pro', es: 'Daybird Pro', pt: 'Daybird Pro', it: 'Daybird Pro')), 'F19 settings starts with the Pro card');
+    check(shows(tr(zh: '语言', en: 'Language', zht: '語言', ja: '言語', ko: '언어', de: 'Sprache', fr: 'Langue', es: 'Idioma', pt: 'Idioma', it: 'Lingua')), 'F19 language row present');
+    check(shows(tr(zh: '给我们评分', en: 'Rate this app', zht: '為我們評分', ja: 'このアプリを評価', ko: '앱 평가하기', de: 'App bewerten', fr: 'Noter l’app', es: 'Valorar la app', pt: 'Avaliar o app', it: 'Valuta l’app')), 'F19 Rate this app row present');
+    check(shows(tr(zh: '倒数日 · 版本 1.1.4', en: 'Daybird · Version 1.1.4', zht: 'Daybird · 版本 1.1.4', ja: 'Daybird · バージョン 1.1.4', ko: 'Daybird · 버전 1.1.4', de: 'Daybird · Version 1.1.4', fr: 'Daybird · Version 1.1.4', es: 'Daybird · Versión 1.1.4', pt: 'Daybird · Versão 1.1.4', it: 'Daybird · Versione 1.1.4')), 'F19 About shows version 1.1.4');
     await snap('settings');
-    await tapText(tr(zh: '隐私政策', en: 'Privacy policy'));
-    check(showsPart(tr(zh: '不收集、不存储、也不传输任何个人数据', en: 'does not collect, store, or transmit any personal data')),
+    await tapText(tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'));
+    check(showsPart(tr(zh: '不收集、不存储、也不传输任何个人数据', en: 'does not collect, store, or transmit any personal data', zht: '不收集、不儲存，也不傳輸任何個人資料', ja: '個人データを収集、保存、送信しません', ko: '어떤 개인 데이터도 수집·저장·전송하지 않습니다', de: 'erhebt, speichert und überträgt keine personenbezogenen Daten', fr: 'ne collecte, ne stocke et ne transmet aucune donnée personnelle', es: 'no recopila, almacena ni transmite ningún dato personal', pt: 'não coleta, armazena nem transmite nenhum dado pessoal', it: 'non raccoglie, conserva né trasmette alcun dato personale')),
         'F19 privacy policy page opens');
     nav().pop();
     await settle(t);
-    await tapText(tr(zh: '关于', en: 'About'));
-    check(showsPart(tr(zh: '全部在本机运行', en: 'all on your device')), 'F19 About page opens');
+    await tapText(tr(zh: '关于', en: 'About', zht: '關於', ja: 'このアプリについて', ko: '정보', de: 'Über', fr: 'À propos', es: 'Acerca de', pt: 'Sobre', it: 'Informazioni'));
+    check(showsPart(tr(zh: '全部在本机运行', en: 'all on your device', zht: '全部在本機運行', ja: 'すべて端末内で', ko: '모두 기기 안에서', de: 'komplett auf deinem Gerät', fr: 'entièrement sur votre appareil', es: 'todo en tu dispositivo', pt: 'tudo no seu aparelho', it: 'tutto sul tuo dispositivo')), 'F19 About page opens');
     nav().pop();
     await settle(t);
-    await tapText(tr(zh: '刷新小组件', en: 'Refresh widget'));
-    check(await waitFor(() => snackShows(tr(zh: '小组件已刷新', en: 'Widget refreshed'))), 'F19 settings Refresh widget answers');
+    await tapText(tr(zh: '刷新小组件', en: 'Refresh widget', zht: '重新整理小工具', ja: 'ウィジェットを更新', ko: '위젯 새로고침', de: 'Widget aktualisieren', fr: 'Actualiser le widget', es: 'Actualizar widget', pt: 'Atualizar widget', it: 'Aggiorna widget'));
+    check(await waitFor(() => snackShows(tr(zh: '小组件已刷新', en: 'Widget refreshed', zht: '小工具已重新整理', ja: 'ウィジェットを更新しました', ko: '위젯을 새로고침했습니다', de: 'Widget aktualisiert', fr: 'Widget actualisé', es: 'Widget actualizado', pt: 'Widget atualizado', it: 'Widget aggiornato'))), 'F19 settings Refresh widget answers');
 
     // Language: switch to the other one, immediately, and persisted.
     final other = lang == 'zh' ? 'en' : 'zh';
-    await tapText(tr(zh: '语言', en: 'Language'));
+    await tapText(tr(zh: '语言', en: 'Language', zht: '語言', ja: '言語', ko: '언어', de: 'Sprache', fr: 'Langue', es: 'Idioma', pt: 'Idioma', it: 'Lingua'));
     await tapText(AppLanguage.label(other));
     await settle(t, 2000);
     check(AppLanguage.effectiveCode == other, 'F19 language switched to $other');
@@ -622,13 +622,13 @@ void main() {
     // ---------------- F20 paywall from settings ----------------
     await openSettings();
     await settle(t);
-    await tapText(tr(zh: '了解 Pro', en: 'Explore Pro'));
-    check(shows(tr(zh: '记下每一个重要日子', en: 'Keep every important date')) &&
-            shows(tr(zh: '八种墨色随便选', en: 'Choose all eight ink colors')),
+    await tapText(tr(zh: '了解 Pro', en: 'Explore Pro', zht: '了解 Pro', ja: 'Pro を見る', ko: 'Pro 알아보기', de: 'Pro ansehen', fr: 'Découvrir Pro', es: 'Ver Pro', pt: 'Conhecer o Pro', it: 'Scopri Pro'));
+    check(shows(tr(zh: '记下每一个重要日子', en: 'Keep every important date', zht: '記下每一個重要日子', ja: '大切な日をすべて記録', ko: '소중한 날을 모두 기록', de: 'Jedes wichtige Datum behalten', fr: 'Gardez chaque date importante', es: 'Guarda cada fecha importante', pt: 'Guarde cada data importante', it: 'Conserva ogni data importante')) &&
+            shows(tr(zh: '八种墨色随便选', en: 'Choose all eight ink colors', zht: '八種墨色隨你選', ja: 'インク 8 色すべて', ko: '잉크 8가지 모두 사용', de: 'Alle acht Tintenfarben', fr: 'Les huit encres', es: 'Las ocho tintas', pt: 'Todas as oito tintas', it: 'Tutti gli otto inchiostri')),
         'F20 paywall lists the Pro benefits');
-    check(shows(tr(zh: '恢复购买', en: 'Restore purchases')), 'F20 paywall has Restore purchases');
+    check(shows(tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買', ja: '購入を復元', ko: '구매 복원', de: 'Käufe wiederherstellen', fr: 'Restaurer les achats', es: 'Restaurar compras', pt: 'Restaurar compras', it: 'Ripristina acquisti')), 'F20 paywall has Restore purchases');
     await snap('paywall');
-    await tapText(tr(zh: '解锁 Pro', en: 'Unlock Pro'));
+    await tapText(tr(zh: '解锁 Pro', en: 'Unlock Pro', zht: '解鎖 Pro', ja: 'Pro を解除', ko: 'Pro 잠금 해제', de: 'Pro freischalten', fr: 'Débloquer Pro', es: 'Desbloquear Pro', pt: 'Desbloquear Pro', it: 'Sblocca Pro'));
     check(await waitFor(() => find.byType(SnackBar).evaluate().isNotEmpty, ms: 20000),
         'F20 Unlock Pro gives a visible answer on the simulator');
     final snackText = [
@@ -639,7 +639,7 @@ void main() {
     await snap('unlock-answer');
     clearSnack();
     await settle(t, 600);
-    await tapText(tr(zh: '使用条款', en: 'Terms of use'), scroll: true);
+    await tapText(tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용 약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Condiciones de uso', pt: 'Termos de uso', it: 'Condizioni d’uso'), scroll: true);
     check(showsPart('apple.com/legal/internet-services/itunes/dev/stdeula'), 'F20 Terms of use shows the EULA link');
     nav().pop();
     await settle(t);
@@ -649,9 +649,9 @@ void main() {
     PurchaseService.instance.unlocked.value++;
     await settle(t, 1500);
     check(store.pro, 'F21 Pro flag on');
-    check(find.byType(PaywallScreen).evaluate().isEmpty && shows(tr(zh: '已解锁', en: 'Unlocked')),
+    check(find.byType(PaywallScreen).evaluate().isEmpty && shows(tr(zh: '已解锁', en: 'Unlocked', zht: '已解鎖', ja: '解除済み', ko: '해제됨', de: 'Freigeschaltet', fr: 'Débloqué', es: 'Desbloqueado', pt: 'Desbloqueado', it: 'Sbloccato')),
         'F21 paywall closed itself, Settings says Unlocked');
-    check(shows(tr(zh: 'Pro 已解锁', en: 'Pro is unlocked')), 'F21 Restore row says Pro is unlocked');
+    check(shows(tr(zh: 'Pro 已解锁', en: 'Pro is unlocked', zht: 'Pro 已解鎖', ja: 'Pro は解除済み', ko: 'Pro 잠금 해제됨', de: 'Pro ist freigeschaltet', fr: 'Pro est débloqué', es: 'Pro está desbloqueado', pt: 'Pro desbloqueado', it: 'Pro è sbloccato')), 'F21 Restore row says Pro is unlocked');
     await snap('settings-pro');
     check((await reload()).pro, 'F21 Pro saved on disk');
     nav().pop();
@@ -756,11 +756,11 @@ void main() {
     final blocker = Directory('${docs.path}/daycount.json.tmp');
     await blocker.create();
     await openDetailOf(moved);
-    await tapText(tr(zh: '置顶', en: 'Pin day'));
-    check(await waitFor(() => snackShows(tr(zh: '没能保存刚才的改动', en: 'could not be saved'))), 'F28 a failed save says so');
+    await tapText(tr(zh: '置顶', en: 'Pin day', zht: '置頂', ja: '固定する', ko: '고정', de: 'Anheften', fr: 'Épingler', es: 'Fijar', pt: 'Fixar', it: 'Fissa'));
+    check(await waitFor(() => snackShows(tr(zh: '没能保存刚才的改动', en: 'could not be saved', zht: '剛才的修改沒能儲存', ja: '直前の変更を保存できませんでした', ko: '방금 변경한 내용을 저장하지 못했습니다', de: 'konnte nicht gespeichert werden', fr: 'n’a pas pu être enregistrée', es: 'No se pudo guardar tu último cambio', pt: 'Não foi possível salvar sua última alteração', it: 'Impossibile salvare l’ultima modifica'))), 'F28 a failed save says so');
     await snap('save-failed');
     await blocker.delete();
-    await tapText(tr(zh: '取消置顶', en: 'Unpin day'));
+    await tapText(tr(zh: '取消置顶', en: 'Unpin day', zht: '取消置頂', ja: '固定を解除', ko: '고정 해제', de: 'Lösen', fr: 'Désépingler', es: 'No fijar', pt: 'Desafixar', it: 'Sblocca'));
     nav().pop();
     await settle(t);
 
@@ -788,7 +788,7 @@ void main() {
     // ---------------- F19 restore purchases (visible answer) ----------------
     await openSettings();
     await settle(t);
-    await tapText(tr(zh: '恢复购买', en: 'Restore purchases'));
+    await tapText(tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買', ja: '購入を復元', ko: '구매 복원', de: 'Käufe wiederherstellen', fr: 'Restaurer les achats', es: 'Restaurar compras', pt: 'Restaurar compras', it: 'Ripristina acquisti'));
     check(await waitFor(() => find.byType(SnackBar).evaluate().isNotEmpty, ms: 8000), 'F19 Restore purchases gives a visible answer');
     await snap('restore-answer');
     nav().pop();
@@ -796,7 +796,7 @@ void main() {
 
     // ---------------- F25 share (last: the system share sheet stays up) ----------------
     await openDetailOf(trip);
-    await tapText(tr(zh: '分享这一天', en: 'Share this day'));
+    await tapText(tr(zh: '分享这一天', en: 'Share this day', zht: '分享這一天', ja: 'この日を共有', ko: '이 날 공유하기', de: 'Diesen Tag teilen', fr: 'Partager ce jour', es: 'Compartir este día', pt: 'Compartilhar este dia', it: 'Condividi questo giorno'));
     final card = find.byType(ShareCard);
     check(card.evaluate().isNotEmpty, 'F25 share preview opens');
     check(find.descendant(of: card, matching: find.text(tripNote)).evaluate().isEmpty, 'F25 note hidden by default');
@@ -804,8 +804,8 @@ void main() {
             find.descendant(of: card, matching: find.text(trip)).evaluate().isNotEmpty,
         'F25 card shows $tripDays and the title');
     await snap('share-preview');
-    await reveal(find.text(tr(zh: '包含备注', en: 'Include note')));
-    await t.tap(switchFor(tr(zh: '包含备注', en: 'Include note')).first);
+    await reveal(find.text(tr(zh: '包含备注', en: 'Include note', zht: '包含備註', ja: 'メモを入れる', ko: '메모 포함', de: 'Notiz einfügen', fr: 'Inclure la note', es: 'Incluir la nota', pt: 'Incluir a nota', it: 'Includi la nota')));
+    await t.tap(switchFor(tr(zh: '包含备注', en: 'Include note', zht: '包含備註', ja: 'メモを入れる', ko: '메모 포함', de: 'Notiz einfügen', fr: 'Inclure la note', es: 'Incluir la nota', pt: 'Incluir a nota', it: 'Includi la nota')).first);
     await settle(t, 600);
     check(find.descendant(of: card, matching: find.text(tripNote)).evaluate().isNotEmpty, 'F25 note appears when switched on');
     await snap('share-preview-note');
@@ -820,7 +820,7 @@ void main() {
       shared.add(call.arguments);
       return 'dev.fluttercommunity.plus/share/unavailable';
     });
-    await t.tap(find.text(tr(zh: '分享图片', en: 'Share image')).last);
+    await t.tap(find.text(tr(zh: '分享图片', en: 'Share image', zht: '分享圖片', ja: '画像を共有', ko: '이미지 공유', de: 'Bild teilen', fr: 'Partager l’image', es: 'Compartir imagen', pt: 'Compartilhar imagem', it: 'Condividi immagine')).last);
     await settle(t, 4000);
     check(shared.length == 1 && '${shared.first}'.contains('daybird-') && '${shared.first}'.contains('.png'),
         'F25 the PNG is handed to the share sheet');

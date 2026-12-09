@@ -46,6 +46,8 @@ private struct SharedData {
   let dateIso2: String
   let yearly2: Bool
   let zh: Bool
+  /// The app language as a locale id ("de", "pt-BR"); empty for en / zh.
+  let locale: String
   let wordFuture: String
   let wordFuture1: String
   let wordPast: String
@@ -73,6 +75,7 @@ private struct SharedData {
       dateIso2: s("dc2_date_iso"),
       yearly2: s("dc2_yearly") == "true",
       zh: zh,
+      locale: s("dc_locale"),
       wordFuture: s("dc_word_future", zh ? "天后" : "days until"),
       wordFuture1: s("dc_word_future_1", zh ? "天后" : "day until"),
       wordPast: s("dc_word_past", zh ? "天前" : "days since"),
@@ -114,12 +117,18 @@ private func nextYearly(anchor: Date, today: Date, calendar: Calendar) -> Date {
   return thisYear < today ? clamp(year: y + 1) : thisYear
 }
 
-private func shortDateText(_ d: Date, zh: Bool) -> String {
+private func shortDateText(_ d: Date, zh: Bool, locale: String) -> String {
   let f = DateFormatter()
   f.calendar = Calendar(identifier: .gregorian)
-  f.locale = Locale(identifier: zh ? "zh_CN" : "en_GB")
   f.timeZone = TimeZone.current
-  f.dateFormat = zh ? "M月d日" : "d MMM"
+  if !locale.isEmpty {
+    // The app's other languages: the locale's own short day-and-month form.
+    f.locale = Locale(identifier: locale)
+    f.setLocalizedDateFormatFromTemplate("dMMM")
+  } else {
+    f.locale = Locale(identifier: zh ? "zh_CN" : "en_GB")
+    f.dateFormat = zh ? "M月d日" : "d MMM"
+  }
   return f.string(from: d)
 }
 
@@ -141,7 +150,7 @@ private func makeSlot(title: String, iso: String, yearly: Bool, data: SharedData
   }
   return DaySlot(
     title: title, number: days == 0 ? data.wordToday : String(abs(days)), word: word,
-    shortDate: shortDateText(target, zh: data.zh))
+    shortDate: shortDateText(target, zh: data.zh, locale: data.locale))
 }
 
 func makeEntry(at now: Date) -> CountdownEntry {
