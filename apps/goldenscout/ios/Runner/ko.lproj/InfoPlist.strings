@@ -1,0 +1,6 @@
+/* Localized launcher name and permission text. The app name stays
+   English in every language (factory rule 7); the Android launcher
+   label lives in res/values/strings.xml and its per-locale copies. */
+"CFBundleDisplayName" = "GoldenScout";
+"NSLocationWhenInUseUsageDescription" = "GoldenScout는 현재 위치의 일출, 일몰, 골든아워 시각을 계산하기 위해 위치를 사용합니다. 위치는 이 기기를 벗어나지 않습니다.";
+"NSPhotoLibraryAddUsageDescription" = "공유하기로 선택한 빛 카드를 사진 보관함에 저장합니다.";

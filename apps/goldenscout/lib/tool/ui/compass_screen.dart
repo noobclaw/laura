@@ -64,7 +64,7 @@ class _CompassScreenState extends State<CompassScreen> with WidgetsBindingObserv
     final a = Almanac.of(widget.store);
     return Scaffold(
       backgroundColor: c.bg,
-      appBar: DsTopBar(title: tr(zh: '太阳和月亮的方向', en: 'Sun & moon direction')),
+      appBar: DsTopBar(title: tr(zh: '太阳和月亮的方向', en: 'Sun & moon direction', zht: '太陽和月亮的方向', ja: '太陽と月の方角', ko: '해와 달의 방향', de: 'Sonne & Mond', fr: 'Soleil et lune', es: 'Sol y luna', pt: 'Sol e lua', it: 'Sole e luna')),
       body: SafeArea(
         top: false,
         child: a == null
@@ -76,17 +76,17 @@ class _CompassScreenState extends State<CompassScreen> with WidgetsBindingObserv
                   final sunAz = a.sun.azimuth;
                   final diff = heading == null ? null : ((sunAz - heading + 540) % 360) - 180;
                   final turn = diff == null
-                      ? tr(zh: '太阳方位 ${sunAz.round()}°', en: 'Sun at ${sunAz.round()}°')
+                      ? tr(zh: '太阳方位 ${sunAz.round()}°', en: 'Sun at ${sunAz.round()}°', zht: '太陽方位 ${sunAz.round()}°', ja: '太陽の方位 ${sunAz.round()}°', ko: '해 방위 ${sunAz.round()}°', de: 'Sonne bei ${sunAz.round()}°', fr: 'Soleil à ${sunAz.round()}°', es: 'Sol a ${sunAz.round()}°', pt: 'Sol a ${sunAz.round()}°', it: 'Sole a ${sunAz.round()}°')
                       : diff.abs() < 3
-                          ? tr(zh: '正对太阳', en: 'Facing the sun')
+                          ? tr(zh: '正对太阳', en: 'Facing the sun', zht: '正對太陽', ja: '太陽の方を向いています', ko: '해를 마주 봄', de: 'Blick zur Sonne', fr: 'Face au soleil', es: 'De cara al sol', pt: 'De frente para o sol', it: 'Rivolto al sole')
                           : diff > 0
-                              ? tr(zh: '向右转 ${diff.round()}°', en: 'Turn ${diff.round()}° right')
-                              : tr(zh: '向左转 ${(-diff).round()}°', en: 'Turn ${(-diff).round()}° left');
+                              ? tr(zh: '向右转 ${diff.round()}°', en: 'Turn ${diff.round()}° right', zht: '向右轉 ${diff.round()}°', ja: '右へ ${diff.round()}°', ko: '오른쪽으로 ${diff.round()}°', de: '${diff.round()}° nach rechts', fr: 'Tournez de ${diff.round()}° à droite', es: 'Gira ${diff.round()}° a la derecha', pt: 'Vire ${diff.round()}° à direita', it: 'Gira di ${diff.round()}° a destra')
+                              : tr(zh: '向左转 ${(-diff).round()}°', en: 'Turn ${(-diff).round()}° left', zht: '向左轉 ${(-diff).round()}°', ja: '左へ ${(-diff).round()}°', ko: '왼쪽으로 ${(-diff).round()}°', de: '${(-diff).round()}° nach links', fr: 'Tournez de ${(-diff).round()}° à gauche', es: 'Gira ${(-diff).round()}° a la izquierda', pt: 'Vire ${(-diff).round()}° à esquerda', it: 'Gira di ${(-diff).round()}° a sinistra');
                   final day = a.day;
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     children: [
-                      Text('${placeName(widget.store)} · ${tr(zh: '现在', en: 'Now')}, ${two(a.minute ~/ 60)}:${two(a.minute % 60)}',
+                      Text('${placeName(widget.store)} · ${tr(zh: '现在', en: 'Now', zht: '現在', ja: '現在', ko: '지금', de: 'Jetzt', fr: 'Maintenant', es: 'Ahora', pt: 'Agora', it: 'Ora')}, ${two(a.minute ~/ 60)}:${two(a.minute % 60)}',
                           style: sys(13, FontWeight.w400, color: c.muted)),
                       const SizedBox(height: 16),
                       Center(
@@ -118,25 +118,24 @@ class _CompassScreenState extends State<CompassScreen> with WidgetsBindingObserv
                       Center(
                         child: Text(
                           heading == null
-                              ? tr(zh: '暂无指南针读数。iPhone 需要允许定位后才给出方位;没有磁力计的设备也会这样。', en: 'No compass reading yet. iPhone gives a bearing only after location access is allowed; devices without a magnetometer show this too.')
-                              : tr(zh: '手机放平。手机朝向 ${heading.round()}°，太阳方位 ${sunAz.round()}°。', en: 'Keep the phone level. Phone bearing ${heading.round()}°, sun direction ${sunAz.round()}°.'),
+                              ? tr(zh: '暂无指南针读数。iPhone 需要允许定位后才给出方位;没有磁力计的设备也会这样。', en: 'No compass reading yet. iPhone gives a bearing only after location access is allowed; devices without a magnetometer show this too.', zht: '暫無指南針讀數。iPhone 要允許定位後才提供方位；沒有磁力計的裝置也會這樣。', ja: 'まだ方位が取れていません。iPhone は位置情報を許可すると方位を出します。磁気センサーのない端末でもこう表示されます。', ko: '아직 나침반 값이 없습니다. iPhone은 위치 접근을 허용해야 방위를 알려 줍니다. 자력계가 없는 기기도 이렇게 표시됩니다.', de: 'Noch kein Kompasswert. Das iPhone liefert eine Richtung erst mit Standortzugriff; Geräte ohne Magnetometer zeigen das ebenfalls.', fr: 'Pas encore de cap. L’iPhone ne donne un cap qu’avec l’accès à la position ; les appareils sans magnétomètre affichent aussi ceci.', es: 'Aún no hay lectura de brújula. El iPhone solo da el rumbo con acceso a la ubicación; los dispositivos sin magnetómetro también muestran esto.', pt: 'Ainda sem leitura da bússola. O iPhone só informa a direção com acesso à localização; aparelhos sem magnetômetro também mostram isto.', it: 'Nessuna lettura della bussola. L’iPhone fornisce la direzione solo con l’accesso alla posizione; anche i dispositivi senza magnetometro mostrano questo.')
+                              : tr(zh: '手机放平。手机朝向 ${heading.round()}°，太阳方位 ${sunAz.round()}°。', en: 'Keep the phone level. Phone bearing ${heading.round()}°, sun direction ${sunAz.round()}°.', zht: '手機放平。手機朝向 ${heading.round()}°，太陽方位 ${sunAz.round()}°。', ja: 'スマホを水平に。端末の向き ${heading.round()}°、太陽の方位 ${sunAz.round()}°。', ko: '휴대폰을 수평으로 드세요. 휴대폰 방위 ${heading.round()}°, 해 방위 ${sunAz.round()}°.', de: 'Telefon waagrecht halten. Telefon ${heading.round()}°, Sonne ${sunAz.round()}°.', fr: 'Tenez le téléphone à plat. Téléphone ${heading.round()}°, soleil ${sunAz.round()}°.', es: 'Mantén el teléfono plano. Teléfono ${heading.round()}°, sol ${sunAz.round()}°.', pt: 'Mantenha o celular nivelado. Celular ${heading.round()}°, sol ${sunAz.round()}°.', it: 'Tieni il telefono in piano. Telefono ${heading.round()}°, sole ${sunAz.round()}°.'),
                           textAlign: TextAlign.center,
                           style: sys(13, FontWeight.w400, color: c.muted),
                         ),
                       ),
                       const SizedBox(height: 18),
-                      _Body(tr(zh: '太阳现在', en: 'Sun now'), tr(zh: '高度 ${a.sun.altitude.toStringAsFixed(1)}°', en: 'Altitude ${a.sun.altitude.toStringAsFixed(1)}°'),
+                      _Body(tr(zh: '太阳现在', en: 'Sun now', zht: '太陽現在', ja: '現在の太陽', ko: '지금의 해', de: 'Sonne jetzt', fr: 'Soleil maintenant', es: 'Sol ahora', pt: 'Sol agora', it: 'Sole ora'), '${tr(zh: '高度', en: 'Altitude', zht: '高度', ja: '高度', ko: '고도', de: 'Höhe', fr: 'Hauteur', es: 'Altura', pt: 'Altura', it: 'Altezza')} ${dec(a.sun.altitude, 1)}°',
                           '${sunAz.round()}°', Icons.wb_sunny_outlined),
                       _Body(
-                          tr(zh: '月亮现在', en: 'Moon now'),
-                          tr(zh: '高度 ${a.moon.altitude.toStringAsFixed(1)}°${a.moon.altitude < 0 ? ' · 在地平线下' : ''}',
-                              en: 'Altitude ${a.moon.altitude.toStringAsFixed(1)}°${a.moon.altitude < 0 ? ' · below horizon' : ''}'),
+                          tr(zh: '月亮现在', en: 'Moon now', zht: '月亮現在', ja: '現在の月', ko: '지금의 달', de: 'Mond jetzt', fr: 'Lune maintenant', es: 'Luna ahora', pt: 'Lua agora', it: 'Luna ora'),
+                          '${tr(zh: '高度', en: 'Altitude', zht: '高度', ja: '高度', ko: '고도', de: 'Höhe', fr: 'Hauteur', es: 'Altura', pt: 'Altura', it: 'Altezza')} ${dec(a.moon.altitude, 1)}°${a.moon.altitude < 0 ? ' · ${tr(zh: '在地平线下', en: 'below horizon', zht: '在地平線下', ja: '地平線の下', ko: '지평선 아래', de: 'unter dem Horizont', fr: 'sous l’horizon', es: 'bajo el horizonte', pt: 'abaixo do horizonte', it: 'sotto l’orizzonte')}' : ''}',
                           '${a.moon.azimuth.round()}°',
                           Icons.dark_mode_outlined),
                       if (day.sunset.exists)
                         _Body(
-                            tr(zh: '日落时的太阳', en: 'Sun at sunset'),
-                            '${clock(day, day.sunset.time)} · ${tr(zh: '高度', en: 'altitude')} ${SunAltitudes.sunrise.toStringAsFixed(1)}°',
+                            tr(zh: '日落时的太阳', en: 'Sun at sunset', zht: '日落時的太陽', ja: '日の入りの太陽', ko: '일몰 때의 해', de: 'Sonne bei Sonnenuntergang', fr: 'Soleil au coucher', es: 'Sol en la puesta', pt: 'Sol no pôr do sol', it: 'Sole al tramonto'),
+                            '${clock(day, day.sunset.time)} · ${tr(zh: '高度', en: 'altitude', zht: '高度', ja: '高度', ko: '고도', de: 'Höhe', fr: 'altitude', es: 'altura', pt: 'altura', it: 'altezza')} ${dec(SunAltitudes.sunrise, 1)}°',
                             '${day.sunset.azimuth!.round()}°',
                             Icons.wb_twilight_outlined),
                       const SizedBox(height: 16),
@@ -144,11 +143,11 @@ class _CompassScreenState extends State<CompassScreen> with WidgetsBindingObserv
                         text: Platform.isAndroid
                             ? tr(
                                 zh: '安卓手机的指南针指向磁北，方位可能和正北差几度（视所在地的磁偏角）。指南针不可用时，用上面的方位数字配合实体指南针。',
-                                en: 'Android compasses point to magnetic north, which can differ from true north by a few degrees where you are. If the compass is unavailable, use the bearing values with a physical compass.')
-                            : tr(zh: '指南针不可用时，用上面的方位数字配合实体指南针。', en: 'If the compass is unavailable, use the bearing values with a physical compass.'),
+                                en: 'Android compasses point to magnetic north, which can differ from true north by a few degrees where you are. If the compass is unavailable, use the bearing values with a physical compass.', zht: 'Android 手機的指南針指向磁北，方位可能和正北差幾度（視所在地的磁偏角）。指南針無法使用時，用上面的方位數字配合實體指南針。', ja: 'Android のコンパスは磁北を指すため、場所によっては真北と数度ずれます。コンパスが使えないときは、上の方位を手持ちのコンパスと合わせてください。', ko: 'Android 나침반은 자북을 가리켜 지역에 따라 진북과 몇 도 차이가 날 수 있습니다. 나침반을 쓸 수 없으면 위의 방위 값을 실제 나침반과 함께 쓰세요.', de: 'Android-Kompasse zeigen nach magnetisch Nord, das je nach Ort einige Grad von geografisch Nord abweicht. Ohne Kompass nutze die Werte mit einem echten Kompass.', fr: 'Les boussoles Android indiquent le nord magnétique, qui peut différer de quelques degrés du nord géographique. Sans boussole, utilisez ces caps avec une vraie boussole.', es: 'Las brújulas de Android apuntan al norte magnético, que puede diferir unos grados del norte geográfico. Sin brújula, usa estos valores con una brújula física.', pt: 'As bússolas do Android apontam para o norte magnético, que pode diferir alguns graus do norte verdadeiro. Sem bússola, use estes valores com uma bússola física.', it: 'Le bussole Android puntano al nord magnetico, che può differire di alcuni gradi dal nord geografico. Senza bussola, usa questi valori con una bussola fisica.')
+                            : tr(zh: '指南针不可用时，用上面的方位数字配合实体指南针。', en: 'If the compass is unavailable, use the bearing values with a physical compass.', zht: '指南針無法使用時，用上面的方位數字配合實體指南針。', ja: 'コンパスが使えないときは、上の方位を手持ちのコンパスと合わせてください。', ko: '나침반을 쓸 수 없으면 위의 방위 값을 실제 나침반과 함께 쓰세요.', de: 'Ohne Kompass nutze die Werte oben mit einem echten Kompass.', fr: 'Sans boussole, utilisez ces caps avec une vraie boussole.', es: 'Sin brújula, usa estos valores con una brújula física.', pt: 'Sem bússola, use estes valores com uma bússola física.', it: 'Senza bussola, usa questi valori con una bussola fisica.'),
                       ),
                       const SizedBox(height: 12),
-                      DsButton(secondary: true, label: tr(zh: '回到今日', en: 'Back to today'), onPressed: () => Navigator.of(context).pop()),
+                      DsButton(secondary: true, label: tr(zh: '回到今日', en: 'Back to today', zht: '回到今日', ja: '今日に戻る', ko: '오늘로 돌아가기', de: 'Zurück zu Heute', fr: 'Retour à aujourd’hui', es: 'Volver a hoy', pt: 'Voltar para hoje', it: 'Torna a oggi'), onPressed: () => Navigator.of(context).pop()),
                     ],
                   );
                 },

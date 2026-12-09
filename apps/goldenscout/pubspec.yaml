@@ -37,6 +37,8 @@ dependencies:
   # strings are localized inline via core/l10n.dart `tr()`.
   flutter_localizations:
     sdk: flutter
+  # Month and weekday names in the ten app languages.
+  intl: any
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.

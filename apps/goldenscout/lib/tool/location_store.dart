@@ -56,7 +56,7 @@ class LocationStore extends ChangeNotifier {
           activeLat = al.toDouble();
           activeLon = ao.toDouble();
           activeName =
-              raw['activeName'] as String? ?? tr(zh: '已存位置', en: 'Saved location');
+              raw['activeName'] as String? ?? tr(zh: '已存位置', en: 'Saved location', zht: '已存位置', ja: '保存した場所', ko: '저장된 위치', de: 'Gespeicherter Ort', fr: 'Lieu enregistré', es: 'Lugar guardado', pt: 'Local salvo', it: 'Luogo salvato');
         }
       }
     } catch (e) {
@@ -102,7 +102,7 @@ class LocationStore extends ChangeNotifier {
     if (atSavedLimit) return null;
     final loc = SavedLocation(
       id: _newId(),
-      name: name.trim().isEmpty ? tr(zh: '未命名机位', en: 'Saved spot') : name.trim(),
+      name: name.trim().isEmpty ? tr(zh: '未命名机位', en: 'Saved spot', zht: '未命名機位', ja: '保存したスポット', ko: '저장된 촬영지', de: 'Gespeicherter Spot', fr: 'Spot enregistré', es: 'Lugar guardado', pt: 'Local salvo', it: 'Punto salvato') : name.trim(),
       lat: lat,
       lon: lon,
     );

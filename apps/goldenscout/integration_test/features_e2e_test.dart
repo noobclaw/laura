@@ -56,12 +56,46 @@ import 'package:goldenscout/core/l10n.dart';
 import 'package:goldenscout/core/purchase.dart';
 import 'package:goldenscout/main.dart' as app;
 import 'package:goldenscout/tool/location_store.dart';
+import 'package:goldenscout/tool/models.dart';
+import 'package:goldenscout/tool/ui/almanac.dart';
 import 'package:goldenscout/tool/ui/dial.dart';
 import 'package:goldenscout/tool/ui/home_shell.dart';
 
+import 'l10n_expect.dart';
+
 const lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
 final zh = lang == 'zh';
-String tx(String en, String zhText) => zh ? zhText : en;
+/// Expected UI text in the run language: en and zh are written here, the
+/// other eight come from the app's translation table (l10n_expect.dart).
+String tx(String en, String zhText) => switch (lang) {
+      'en' => en,
+      'zh' => zhText,
+      _ => kTr[en]?[lang] ?? en,
+    };
+
+/// A decimal number as the app shows it (3.5 or 3,5).
+double num1(String s) => double.parse(s.replaceAll(',', '.'));
+
+/// "Turn 40° right" in the run language.
+String turnLabel(int n, bool right) => switch (lang) {
+      'zh' => right ? '向右转 $n°' : '向左转 $n°',
+      'zht' => right ? '向右轉 $n°' : '向左轉 $n°',
+      'ja' => right ? '右へ $n°' : '左へ $n°',
+      'ko' => right ? '오른쪽으로 $n°' : '왼쪽으로 $n°',
+      'de' => right ? '$n° nach rechts' : '$n° nach links',
+      'fr' => right ? 'Tournez de $n° à droite' : 'Tournez de $n° à gauche',
+      'es' => right ? 'Gira $n° a la derecha' : 'Gira $n° a la izquierda',
+      'pt' => right ? 'Vire $n° à direita' : 'Vire $n° à esquerda',
+      'it' => right ? 'Gira di $n° a destra' : 'Gira di $n° a sinistra',
+      _ => right ? 'Turn $n° right' : 'Turn $n° left',
+    };
+
+/// "Phone bearing 147°" fragment in the run language.
+String phoneBearing(int h) => switch (lang) {
+      'zh' => '手机朝向 $h°', 'zht' => '手機朝向 $h°', 'ja' => '端末の向き $h°', 'ko' => '휴대폰 방위 $h°',
+      'de' => 'Telefon $h°', 'fr' => 'Téléphone $h°', 'es' => 'Teléfono $h°', 'pt' => 'Celular $h°', 'it' => 'Telefono $h°',
+      _ => 'Phone bearing $h°',
+    };
 
 Future<void> settle(WidgetTester t, [int ms = 1500]) async {
   for (var i = 0; i < ms ~/ 100; i++) {
@@ -461,10 +495,10 @@ void main() {
       }
       // Solar noon and peak altitude.
       final noon = parseClocks(rows[3].value, today);
-      final peak = RegExp(r'(-?\d+\.\d)°').firstMatch(rows[3].label);
+      final peak = RegExp(r'(-?\d+[.,]\d)°').firstMatch(rows[3].label);
       final dn = noon.isEmpty ? 99.0 : noon.first.difference(ref.wall(ref.noonAt)).inSeconds / 60.0;
       check(dn >= -2.5 && dn <= 1.5, '[$name] solar noon "${rows[3].value}" vs NOAA (Δ ${dn.toStringAsFixed(1)} min)');
-      check(peak != null && (double.parse(peak.group(1)!) - ref.noonAlt).abs() <= 0.15,
+      check(peak != null && (num1(peak.group(1)!) - ref.noonAlt).abs() <= 0.15,
           '[$name] peak altitude "${rows[3].label}" vs NOAA ${ref.noonAlt.toStringAsFixed(2)}°');
       // Polar explanations.
       final nightNote = find.textContaining(tx('Polar night', '极夜'));
@@ -704,15 +738,14 @@ void main() {
       final lit = phase.contains('<1%') ? 0 : (pct == null ? -100 : int.parse(pct.group(1)!));
       check((lit - illum).abs() <= 2, 'G8 "$phase" vs reference ${illum.toStringAsFixed(1)}% lit');
       const names = ['New Moon', 'Waxing Crescent', 'First Quarter', 'Waxing Gibbous', 'Full Moon', 'Waning Gibbous', 'Last Quarter', 'Waning Crescent'];
-      const zhNames = ['新月', '娥眉月', '上弦月', '盈凸月', '满月', '亏凸月', '下弦月', '残月'];
       final idx = (((elong + 11.25) % 360) ~/ 45);
       final edge = [11.25, 78.75, 101.25, 168.75, 191.25, 258.75, 281.25, 348.75].any((b) => (elong - b).abs() < 2);
-      final expName = zh ? zhNames[idx] : names[idx];
+      final expName = phaseLabel(names[idx]);
       check(edge || phase.startsWith(expName), 'G8 phase name "$phase" (elongation ${elong.toStringAsFixed(1)}°, expected $expName)');
       final dir = rows[tx('Direction now', '现在的方向')] ?? '';
-      final m = RegExp(r'(\d+)° · (-?\d+\.\d)°').firstMatch(dir);
+      final m = RegExp(r'(\d+)° · (-?\d+[.,]\d)°').firstMatch(dir);
       final daz = m == null ? 999.0 : ((int.parse(m.group(1)!) - moon.az + 540) % 360 - 180).abs();
-      check(m != null && daz <= 2 && (double.parse(m.group(2)!) - moon.alt).abs() <= 1.0,
+      check(m != null && daz <= 2 && (num1(m.group(2)!) - moon.alt).abs() <= 1.0,
           'G8 moon direction "$dir" vs reference ${moon.az.toStringAsFixed(1)}° · ${moon.alt.toStringAsFixed(1)}°');
       final ref = RefDay(today, lisbon.lat, lisbon.lon, forceDevice: false);
       double mAlt(DateTime x) => lowPrecisionMoon(x, lisbon.lat, lisbon.lon).alt;
@@ -753,9 +786,9 @@ void main() {
       final sunRow = rowTexts(tx('Sun now', '太阳现在'));
       final ref = noaaSun(DateTime.now(), lisbon.lat, lisbon.lon);
       final az = sunRow.length == 3 ? int.tryParse(sunRow[2].replaceAll('°', '')) : null;
-      final altM = sunRow.length == 3 ? RegExp(r'(-?\d+\.\d)°').firstMatch(sunRow[1]) : null;
+      final altM = sunRow.length == 3 ? RegExp(r'(-?\d+[.,]\d)°').firstMatch(sunRow[1]) : null;
       check(az != null && ((az - ref.az + 540) % 360 - 180).abs() <= 1.5, 'G7 sun azimuth now ${sunRow.join(' | ')} vs NOAA ${ref.az.toStringAsFixed(1)}°');
-      check(altM != null && (double.parse(altM.group(1)!) - ref.alt).abs() <= 0.5, 'G7 sun altitude now vs NOAA ${ref.alt.toStringAsFixed(2)}°');
+      check(altM != null && (num1(altM.group(1)!) - ref.alt).abs() <= 0.5, 'G7 sun altitude now vs NOAA ${ref.alt.toStringAsFixed(2)}°');
       final moonRow = rowTexts(tx('Moon now', '月亮现在'));
       final mref = lowPrecisionMoon(DateTime.now(), lisbon.lat, lisbon.lon);
       final maz = moonRow.length == 3 ? int.tryParse(moonRow[2].replaceAll('°', '')) : null;
@@ -774,13 +807,13 @@ void main() {
       await settle(t, 1200);
       final sunAzNow = noaaSun(DateTime.now(), lisbon.lat, lisbon.lon).az;
       final expDiff = ((sunAzNow - heading + 540) % 360) - 180;
-      final turn = find.textContaining(RegExp(tx(r'Turn (\d+)° (right|left)', r'向(右|左)转 (\d+)°')));
-      final turnText = turn.evaluate().isEmpty ? '' : (t.widget<Text>(turn.first).data ?? '');
-      final nm = RegExp(r'(\d+)°').firstMatch(turnText);
-      final right = turnText.contains(tx('right', '右'));
-      check(nm != null && right == (expDiff > 0) && (int.parse(nm.group(1)!) - expDiff.abs()).abs() <= 1.5,
-          'G7 heading $heading° → "$turnText" (NOAA says ${expDiff.toStringAsFixed(1)}°)');
-      check(find.textContaining(tx('Phone bearing $heading°', '手机朝向 $heading°')).evaluate().isNotEmpty, 'G7 the phone bearing is shown');
+      // The app rounds its own sun azimuth; allow one degree either way.
+      final n0 = expDiff.abs().round();
+      final shown = [for (final n in [n0 - 1, n0, n0 + 1]) turnLabel(n, expDiff > 0)]
+          .where((x) => find.text(x).evaluate().isNotEmpty)
+          .toList();
+      check(shown.isNotEmpty, 'G7 heading $heading° → "${shown.firstOrNull ?? '?'}" (NOAA says ${expDiff.toStringAsFixed(1)}°, expected ${turnLabel(n0, expDiff > 0)})');
+      check(find.textContaining(phoneBearing(heading)).evaluate().isNotEmpty, 'G7 the phone bearing is shown');
       await shot('e2e-19-compass-turn');
       // Facing the sun.
       final facing = sunAzNow.round() % 360;
@@ -867,7 +900,7 @@ void main() {
       navNow().pop();
       await settle(t);
       await tapText(tx('Language', '语言'));
-      await tapText(zh ? 'English' : '中文', last: true);
+      await tapText(AppLanguage.label(zh ? 'en' : 'zh'), last: true);
       await settle(t, 2000);
       check(AppLanguage.effectiveCode == (zh ? 'en' : 'zh'), 'G10 language switches in the app');
       check(find.text(zh ? 'Today' : '今日').evaluate().isNotEmpty, 'G10 the app redraws in the new language at once');
@@ -875,7 +908,7 @@ void main() {
       await t.tap(find.byIcon(Icons.more_horiz).first);
       await settle(t);
       await tapText(zh ? 'Language' : '语言');
-      await tapText(zh ? '中文' : 'English', last: true);
+      await tapText(AppLanguage.label(lang), last: true);
       await settle(t, 2000);
       check(AppLanguage.effectiveCode == lang, 'G10 language back to $lang');
     });
@@ -901,7 +934,7 @@ void main() {
       await settle(t, 2000);
       check(find.text(tx('Share the light', '分享这段光线')).evaluate().isNotEmpty, 'G9 share screen opens');
       check(find.text('1080 × 1350').evaluate().isNotEmpty, 'G9 says 1080 × 1350');
-      const coords = '38.71160, -9.13000';
+      final coords = coordPair(38.7116, -9.13);
       check(find.text(coords).evaluate().isEmpty, 'G9 exact coordinates hidden by default');
       await shot('e2e-23-share-preview');
       await t.tap(find.byType(CupertinoSwitch));
