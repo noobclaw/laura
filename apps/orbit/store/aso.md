@@ -66,3 +66,7 @@ Keywords(50/100): 空间站,看卫星,天宫,ISS,哈勃,星链,观星,天文,过
 3. `satellite`(Google Earth)、`starlink tracker`(Starlink 官方 11.5 万)、`gosatwatch`(前 10 有 Apple TV)、`heavens above`(Stellarium)放弃,只进关键词。
 4. 楔子 `offline` 从副标题挤出去了(ISS/空间站更值钱),放关键词第 5 位。
 5. 中区:`卫星过境` 9 个命中、头部 2 条 = 真空位(主攻);中区当前名 `Orbit：卫星追踪与 ISS`(中区独立 id 6772174570)在 `卫星追踪` 已排 #2、`卫星过境` #6(0 评价也能进,因为词空)。新中文标题首词改 `卫星过境预报`,`国际空间站` 放标题末段(18 万头部但 11 支付费,付费面厚)。
+
+## Store localizations (2026-12-09)
+
+The app UI ships in 10 languages (en, zh-Hans, zh-Hant, ja, ko, de, fr, es, pt-BR, it). App Store metadata for every locale (subtitle, keywords, promo text, description, what's new) lives in `store-aso/spec.json` under `com.noobclaw.orbit`, mirrored in `store/appstore-localizations.json`. The app name stays English outside existing localized names. Keywords were picked from common local search terms for the category; no per-market ranking data was measured for these locales (iTunes Search was not reachable from the build sandbox), so re-measure after the first week live.

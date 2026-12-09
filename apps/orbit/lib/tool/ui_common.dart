@@ -149,7 +149,7 @@ class FreshnessChip extends StatelessWidget {
       ElementFreshness.stale => scheme.error,
     };
     final days = ageDays.isFinite ? ageDays.round() : 0;
-    final age = tr(zh: '$days 天前', en: '${days}d old', zht: '${days} 天前', ja: '${days}日前', ko: '${days}일 전', de: '${days} T alt', fr: 'il y a ${days} j', es: 'hace ${days} d', pt: 'há ${days} d', it: '${days} g fa');
+    final age = tr(zh: '$days 天前', en: '${days}d old', zht: '$days 天前', ja: '$days日前', ko: '$days일 전', de: '$days T alt', fr: 'il y a $days j', es: 'hace $days d', pt: 'há $days d', it: '$days g fa');
     return Container(
       padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 10, vertical: 4),
       decoration: BoxDecoration(
