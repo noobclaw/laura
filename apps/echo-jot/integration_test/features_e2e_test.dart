@@ -351,7 +351,7 @@ void main() {
 
     Future<void> lifecycle(AppLifecycleState s) async {
       await messenger.handlePlatformMessage('flutter/lifecycle', const StringCodec().encodeMessage(s.toString()), (_) {});
-      await t.pump(const Duration(milliseconds: 200));
+      if (s == AppLifecycleState.resumed) await t.pump(const Duration(milliseconds: 200));
     }
 
     final startLabel = tr(zh: '开始听写', en: 'Start dictation');
@@ -437,8 +437,10 @@ void main() {
     await tapStart();
     final seg5 = zh ? '记得买牛奶' : 'remember to buy milk';
     await emit({'type': 'final', 'text': seg5});
+    // While paused the engine schedules no frames, so nothing may pump until
+    // resumed: let real time pass instead (the app's stop path uses timers).
     await lifecycle(AppLifecycleState.paused);
-    await settle(t, 2500);
+    await Future<void>.delayed(const Duration(milliseconds: 2500));
     await lifecycle(AppLifecycleState.resumed);
     await settle(t, 1000);
     check(store.notes.length == before5 + 1 && store.notes.first.text == (zh ? '记得买牛奶。' : 'Remember to buy milk.'),
