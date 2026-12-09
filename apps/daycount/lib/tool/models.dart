@@ -77,8 +77,13 @@ DateTime clampToMonth(int year, int month, int day) {
 }
 
 /// Next yearly occurrence of [anchor]'s month/day on or after [today].
+/// An anchor still in the future is itself the next occurrence: a wedding on
+/// 1 March 2028 marked "repeat yearly" counts down to 2028, not to 1 March
+/// 2027 (a day that is not an anniversary of anything yet).
 DateTime nextYearlyOccurrence(DateTime anchor, DateTime today) {
   final t = dateOnly(today);
+  final a = dateOnly(anchor);
+  if (a.isAfter(t)) return a;
   var candidate = clampToMonth(t.year, anchor.month, anchor.day);
   if (candidate.isBefore(t)) {
     candidate = clampToMonth(t.year + 1, anchor.month, anchor.day);
@@ -121,6 +126,8 @@ EventStatus statusOf(CountdownEvent e, DateTime today) {
 /// keep growing without a ceiling), so they return null and skip the viz.
 double? progressOf(CountdownEvent e, DateTime today) {
   if (!e.yearlyRepeat) return null;
+  // Before the first occurrence there is no previous one to measure from.
+  if (dateOnly(e.date).isAfter(dateOnly(today))) return null;
   final target = nextYearlyOccurrence(e.date, today);
   final prev = clampToMonth(target.year - 1, e.date.month, e.date.day);
   final total = daysBetween(prev, target);

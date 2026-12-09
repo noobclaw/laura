@@ -120,6 +120,8 @@ class CountdownWidgetProvider : AppWidgetProvider() {
             val ym = YearMonth.of(year, anchor.monthValue)
             return ym.atDay(minOf(anchor.dayOfMonth, ym.lengthOfMonth()))
         }
+        // A first occurrence still ahead is the next one (no anniversary yet).
+        if (anchor.isAfter(today)) return anchor
         val thisYear = clamp(today.year)
         return if (thisYear.isBefore(today)) clamp(today.year + 1) else thisYear
     }
