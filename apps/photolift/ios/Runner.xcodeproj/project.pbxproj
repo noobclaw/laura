@@ -45,6 +45,7 @@
 		PX0000000000000000000061 /* SharedPro.swift in Sources */ = {isa = PBXBuildFile; fileRef = PX0000000000000000000060 /* SharedPro.swift */; };
 		PX0000000000000000000062 /* SharedPro.swift in Sources */ = {isa = PBXBuildFile; fileRef = PX0000000000000000000060 /* SharedPro.swift */; };
 		PX0000000000000000000063 /* SharedPro.swift in Sources */ = {isa = PBXBuildFile; fileRef = PX0000000000000000000060 /* SharedPro.swift */; };
+		PX00000000000000000000A0 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = PX00000000000000000000A1 /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -152,6 +153,14 @@
 		PX0000000000000000000010 /* PixelLiftEdit.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PixelLiftEdit.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		PX0000000000000000000011 /* PixelLiftShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PixelLiftShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		PX0000000000000000000060 /* SharedPro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedPro.swift; sourceTree = "<group>"; };
+		PX00000000000000000000A2 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		PX00000000000000000000A3 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		PX00000000000000000000A4 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		PX00000000000000000000A5 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		PX00000000000000000000A6 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		PX00000000000000000000A7 /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		PX00000000000000000000A8 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		PX00000000000000000000A9 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -302,6 +311,7 @@
 				PX000000000000000000000D /* Info.plist */,
 				PX000000000000000000000E /* PixelLiftShare.entitlements */,
 				PX000000000000000000000F /* PrivacyInfo.xcprivacy */,
+				PX00000000000000000000A1 /* InfoPlist.strings */,
 			);
 			path = PixelLiftShare;
 			sourceTree = "<group>";
@@ -488,6 +498,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				PX000000000000000000002B /* PrivacyInfo.xcprivacy in Resources */,
+				PX00000000000000000000A0 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -644,6 +655,21 @@
 				PL0000000000000000000033 /* pt-BR */,
 				PL0000000000000000000034 /* de */,
 				PL0000000000000000000035 /* fr */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+		PX00000000000000000000A1 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				PX00000000000000000000A2 /* en */,
+				PX00000000000000000000A3 /* zh-Hans */,
+				PX00000000000000000000A4 /* zh-Hant */,
+				PX00000000000000000000A5 /* ja */,
+				PX00000000000000000000A6 /* es */,
+				PX00000000000000000000A7 /* pt-BR */,
+				PX00000000000000000000A8 /* de */,
+				PX00000000000000000000A9 /* fr */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

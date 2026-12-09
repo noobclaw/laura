@@ -1,0 +1,3 @@
+/* Share extension: name in the share sheet and the add-to-Photos permission text. */
+"CFBundleDisplayName" = "PixelLift";
+"NSPhotoLibraryAddUsageDescription" = "「保存」をタップしたときだけ、復元した写真を写真ライブラリに保存します。ライブラリの内容を読み取ったり、写真をアップロードしたりすることはありません。";

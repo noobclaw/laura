@@ -38,6 +38,8 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
+  # Independent SHA-256 of the downloaded model packs in the acceptance test.
+  crypto: ^3.0.0
 
   flutter_lints: ^6.0.0
   # Lets review_prompt_test.dart point the JSON store at a temp directory.

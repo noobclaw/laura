@@ -126,7 +126,12 @@ final class ExtensionUpscaler {
 /// progress and Cancel. The host (Photos or the share sheet) decides what
 /// happens with the result through [onRestored].
 final class RestorePanelViewController: UIViewController {
-  var source: CGImage? { didSet { if isViewLoaded { imageView.image = source.map { UIImage(cgImage: $0) } } } }
+  /// Once a result is on screen a late-arriving source must not replace it.
+  var source: CGImage? { didSet { if isViewLoaded && result == nil { imageView.image = source.map { UIImage(cgImage: $0) } } } }
+  /// True while only a screen-sized preview is loaded (Photos hands the
+  /// extension a placeholder first): Restore waits for the full-size photo so
+  /// the edit is never made from the small preview.
+  var waitingForFullImage = false { didSet { if isViewLoaded { button.isEnabled = !waitingForFullImage } } }
   private(set) var result: CGImage?
   var onRestored: ((CGImage) -> Void)?
   /// Share extension: an extra primary action after restoring.
@@ -166,6 +171,7 @@ final class RestorePanelViewController: UIViewController {
     cfg.title = L.restore
     button.configuration = cfg
     button.addTarget(self, action: #selector(tap), for: .touchUpInside)
+    button.isEnabled = !waitingForFullImage
 
     let scaleLabel = label(L.scale), denoiseLabel = label(L.denoise)
     let stack = UIStackView(arrangedSubviews: [imageView, scaleLabel, scaleControl, denoiseLabel, denoiseControl, progress, status, button])
@@ -207,7 +213,7 @@ final class RestorePanelViewController: UIViewController {
   @objc private func tap() {
     if running { upscaler.cancel(); return }
     if let r = result, let finish = onFinish { finish(r); return }
-    guard let src = source else { return }
+    guard !waitingForFullImage, let src = source else { return }
     running = true
     result = nil
     progress.isHidden = false

@@ -120,6 +120,7 @@ class _BatchScreenState extends State<BatchScreen> {
       _saved = 0;
     });
     var failed = 0;
+    Object? lastError;
     for (final it in _items) {
       final r = it.record;
       if (r == null) continue;
@@ -128,16 +129,29 @@ class _BatchScreenState extends State<BatchScreen> {
         if (mounted) setState(() => _saved++);
       } catch (e) {
         failed++;
+        lastError = e;
         if (e is MediaException && e.code == 'permission_denied') break;
       }
     }
     if (!mounted) return;
     setState(() => _saving = false);
+    // No access to Photos: say so and offer the way out, as the single save does.
+    if (lastError is MediaException && lastError.code == 'permission_denied') {
+      dsToast(
+        context,
+        tr(zh: '没有写入相册的权限,请在系统设置里允许「添加照片」。',
+            en: 'Permission to add to Photos was denied — allow "Add Photos" in Settings.', zht: '沒有寫入相簿的權限，請在系統設定裡允許「加入照片」。', ja: '写真への追加が許可されていません。設定で「写真を追加」を許可してください。', es: 'Se denegó el permiso para añadir a Fotos: permite "Añadir fotos" en Ajustes.', pt: 'A permissão para adicionar a Fotos foi negada — permita "Adicionar fotos" em Ajustes.', de: 'Die Berechtigung zum Hinzufügen zu Fotos wurde verweigert – erlaube „Fotos hinzufügen“ in den Einstellungen.', fr: 'L\'autorisation d\'ajouter à Photos a été refusée — autorisez « Ajouter des photos » dans Réglages.'),
+        action: tr(zh: '去设置', en: 'Settings', zht: '設定', ja: '設定', es: 'Ajustes', pt: 'Ajustes', de: 'Einstellungen', fr: 'Réglages'),
+        onAction: MediaBridge.openSettings,
+        long: true,
+      );
+      return;
+    }
     dsToast(
       context,
       failed == 0
           ? tr(zh: '已保存 $_saved 张到相册', en: 'Saved $_saved photos to Photos', zht: '已儲存 $_saved 張到相簿', ja: '$_saved 枚を写真に保存しました', es: '$_saved fotos guardadas en Fotos', pt: '$_saved fotos salvas no Fotos', de: '$_saved Fotos in Fotos gesichert', fr: '$_saved photos enregistrées dans Photos')
-          : tr(zh: '已保存 $_saved 张,$failed 张没保存成功', en: 'Saved $_saved; $failed could not be saved', zht: '已儲存 $_saved 張，$failed 張沒儲存成功', ja: '$_saved 枚を保存、$failed 枚は保存できませんでした', es: '$_saved guardadas; $failed no se pudieron guardar', pt: '$_saved salvas; $failed não puderam ser salvas', de: '$_saved gesichert; $failed nicht', fr: '$_saved enregistrées ; $failed n’ont pas pu l’être'),
+          : '${tr(zh: '已保存 $_saved 张,$failed 张没保存成功', en: 'Saved $_saved; $failed could not be saved', zht: '已儲存 $_saved 張，$failed 張沒儲存成功', ja: '$_saved 枚を保存、$failed 枚は保存できませんでした', es: '$_saved guardadas; $failed no se pudieron guardar', pt: '$_saved salvas; $failed não puderam ser salvas', de: '$_saved gesichert; $failed nicht', fr: '$_saved enregistrées ; $failed n’ont pas pu l’être')} · ${describeUpscaleError(lastError!)}',
       long: failed > 0,
     );
   }

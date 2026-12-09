@@ -126,7 +126,7 @@ class SettingsScreen extends StatelessWidget {
               FutureBuilder<int>(
                 future: store.libraryBytes(),
                 builder: (context, snap) {
-                  final mb = ((snap.data ?? 0) / (1024 * 1024)).toStringAsFixed(1);
+                  final mb = ((snap.data ?? 0) / 1000000).toStringAsFixed(1);
                   final n = store.history.length;
                   return DsRow(
                     title: tr(zh: '清空修复记录', en: 'Clear restorations', zht: '清空修復紀錄', ja: '復元履歴を消去', es: 'Borrar restauraciones', pt: 'Limpar restaurações', de: 'Restaurierungen löschen', fr: 'Effacer les restaurations'),

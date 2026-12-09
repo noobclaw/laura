@@ -91,7 +91,11 @@ class _ResultScreenState extends State<ResultScreen> {
           ? box.localToGlobal(Offset.zero) & box.size
           : null;
       await SharePlus.instance.share(ShareParams(
-        files: [XFile(_out.path, mimeType: 'image/jpeg')],
+        files: [XFile(_out.path, mimeType: switch (r.format) {
+          OutputFormat.png => 'image/png',
+          OutputFormat.heic => 'image/heic',
+          OutputFormat.jpeg => 'image/jpeg',
+        })],
         sharePositionOrigin: origin,
       ));
     } catch (e) {

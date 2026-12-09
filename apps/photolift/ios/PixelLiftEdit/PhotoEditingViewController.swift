@@ -31,9 +31,14 @@ final class PhotoEditingViewController: UIViewController, PHContentEditingContro
     input = contentEditingInput
     panel.source = placeholderImage.cgImage
     if let url = contentEditingInput.fullSizeImageURL {
+      panel.waitingForFullImage = true
       DispatchQueue.global(qos: .userInitiated).async { [weak self] in
         let full = ExtensionUpscaler.loadUpright(url)
-        DispatchQueue.main.async { if let full = full { self?.panel.source = full } }
+        DispatchQueue.main.async {
+          if let full = full { self?.panel.source = full }
+          // Unreadable full-size file: fall back to the preview Photos gave us.
+          self?.panel.waitingForFullImage = false
+        }
       }
     }
   }

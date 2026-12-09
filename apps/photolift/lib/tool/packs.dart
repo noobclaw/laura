@@ -95,8 +95,10 @@ class PackException implements Exception {
   String toString() => 'PackException($code${message == null ? '' : ': $message'})';
 }
 
+/// Decimal megabytes, as iOS shows sizes everywhere (Settings > Storage, the
+/// App Store) and as the store listing quotes the packs (88 MB / 62 MB).
 String formatMB(int bytes) {
-  final mb = bytes / (1024 * 1024);
+  final mb = bytes / 1000000;
   return mb >= 100 ? '${mb.round()} MB' : '${mb.toStringAsFixed(1)} MB';
 }
 
@@ -125,6 +127,10 @@ class PackManager extends ChangeNotifier {
   /// bridge). Android and tests hide the features.
   bool get supported => _supported;
   bool get ready => _ready;
+
+  /// Where the packs are fetched from; tests point it at a local server.
+  @visibleForTesting
+  String baseUrl = kPackBaseUrl;
   PackFeature? get active => _active;
 
   PackState state(PackFeature f) => _state[f] ?? const PackState(PackPhase.absent);
@@ -251,7 +257,7 @@ class PackManager extends ChangeNotifier {
       for (final file in s.files) {
         final dest = File('${staging.path}/${file.path}');
         await dest.parent.create(recursive: true);
-        await _fetch(Uri.parse('$kPackBaseUrl${s.id}.mlpackage/${file.path.split('/').map(Uri.encodeComponent).join('/')}'),
+        await _fetch(Uri.parse('$baseUrl${s.id}.mlpackage/${file.path.split('/').map(Uri.encodeComponent).join('/')}'),
             dest, file.bytes, (n) {
           received += n;
           _set(f, PackState(PackPhase.downloading, received: received, total: s.bytes));
