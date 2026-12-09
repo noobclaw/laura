@@ -27,6 +27,11 @@ class RecordingScreen extends StatefulWidget {
 
   final AutoSnoreStore store;
 
+  /// End-to-end test seam: builds the engine instead of the real
+  /// microphone-backed one. Never set by the app.
+  @visibleForTesting
+  static RecordingController Function(double sensitivity)? debugControllerFactory;
+
   @override
   State<RecordingScreen> createState() => _RecordingScreenState();
 }
@@ -45,7 +50,10 @@ class _RecordingScreenState extends State<RecordingScreen>
   @override
   void initState() {
     super.initState();
-    controller = RecordingController(sensitivity: widget.store.sensitivity);
+    final make = RecordingScreen.debugControllerFactory;
+    controller = make != null
+        ? make(widget.store.sensitivity)
+        : RecordingController(sensitivity: widget.store.sensitivity);
     WidgetsBinding.instance.addObserver(this);
     _begin();
   }

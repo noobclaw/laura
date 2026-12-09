@@ -74,9 +74,23 @@ void main() {
         for (int t = 2200; t <= 3000; t += 200) (t, -55.0), // quiet
       ];
       final events = runDetector(d, samples);
+      // Six 200 ms windows (1000..2000 inclusive) = 1.2 s of loud audio.
       expect(events.length, 1);
-      expect(events.first.durationMs, 1000);
+      expect(events.first.durationMs, 1200);
       expect(events.first.peakDb, closeTo(-30.0, 0.1));
+    });
+
+    test('a 1 s burst (five windows) measures exactly 1000 ms', () {
+      final d = SnoreDetector();
+      final samples = <(int, double)>[
+        for (int t = 0; t < 1000; t += 200) (t, -55.0),
+        for (int t = 1000; t < 2000; t += 200) (t, -30.0),
+        for (int t = 2000; t < 3000; t += 200) (t, -55.0),
+      ];
+      final events = runDetector(d, samples);
+      expect(events.length, 1);
+      expect(events.first.startMs, 1000);
+      expect(events.first.durationMs, 1000);
     });
 
     test('a pure quiet night produces no events', () {

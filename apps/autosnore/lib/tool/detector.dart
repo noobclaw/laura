@@ -13,7 +13,14 @@ class SnoreConfig {
     this.maxEventMs = 20000,
     this.baselineAlpha = 0.05,
     this.sensitivity = 0.5,
+    this.windowMs = 200,
   });
+
+  /// Audio each sample stands for: a sample stamped t measures the window
+  /// [t, t + windowMs). An event therefore lasts until the END of its last
+  /// loud window — measuring to the window's start under-reported every
+  /// event by one window (a 1.0 s snore came out as 0.8 s).
+  final int windowMs;
 
   /// How far a sample must rise above the adaptive noise baseline to count.
   final double baseThresholdDb;
@@ -86,7 +93,7 @@ class SnoreDetector {
       _lastAbove = tMs;
       // Steady-noise guard: a run this long is not a snore — close it and
       // recalibrate the baseline to the sustained level so it stops firing.
-      if (tMs - _evtStart >= _cfg.maxEventMs) {
+      if (tMs + _cfg.windowMs - _evtStart >= _cfg.maxEventMs) {
         final SnoreEvent? evt = _closeEvent();
         _baseline = db;
         return evt;
@@ -117,7 +124,7 @@ class SnoreDetector {
   }
 
   SnoreEvent? _closeEvent() {
-    final int dur = _lastAbove - _evtStart;
+    final int dur = _lastAbove + _cfg.windowMs - _evtStart;
     final SnoreEvent? evt = dur >= _cfg.minEventMs
         ? SnoreEvent(
             startMs: _evtStart,

@@ -112,10 +112,11 @@ class RecordingController extends ChangeNotifier {
   Future<bool> start() async {
     if (running) return true;
     try {
-      _detector = SnoreDetector(config: SnoreConfig(sensitivity: sensitivity));
+      _detector = SnoreDetector(
+          config: SnoreConfig(sensitivity: sensitivity, windowMs: _windowMs));
       _events.clear();
       _buf = BytesBuilder(copy: false);
-      _startMs = DateTime.now().millisecondsSinceEpoch;
+      _startMs = wallNowMs();
       _clock
         ..reset()
         ..start();
@@ -134,7 +135,7 @@ class RecordingController extends ChangeNotifier {
       // iOS: interruptions (calls, alarms) are OS-level; let the plugin
       // resume the session automatically when they end. mixWithOthers keeps
       // the user's sleep sounds playing.
-      final stream = await _recorder.startStream(_config());
+      final stream = await openStream();
       _sub = stream.listen(_onChunk, onError: (Object e) {
         debugPrint('record stream error: $e');
       });
@@ -156,24 +157,42 @@ class RecordingController extends ChangeNotifier {
     }
   }
 
+  /// Wall-clock now (session start/end stamps). Overridden only by the
+  /// end-to-end test, which drives a synthetic night on its own clock.
+  @protected
+  int wallNowMs() => DateTime.now().millisecondsSinceEpoch;
+
+  /// Monotonic ms since [start] (elapsed time and the stall watchdog).
+  @protected
+  int monoNowMs() => _clock.elapsedMilliseconds;
+
+  /// Opens the microphone PCM stream. The end-to-end test overrides it to
+  /// feed synthetic PCM through the same windowing and detection path.
+  @protected
+  Future<Stream<Uint8List>> openStream() => _recorder.startStream(_config());
+
+  /// Brings a stalled stream back (see [_tryResume]).
+  @protected
+  Future<void> recoverStream() => _tryResume();
+
   void _tick() {
-    final now = _clock.elapsedMilliseconds;
+    final now = monoNowMs();
     elapsedMs = now;
     final gap = now - _lastChunkWallMs;
     if (!stalled && gap > stallAfter.inMilliseconds) {
       stalled = true;
       _stallStartWallMs = _lastChunkWallMs;
-      _tryResume();
+      recoverStream();
     } else if (stalled) {
       // Keep nudging; the plugin's own resume may need the interruption to end.
-      _tryResume();
+      recoverStream();
     }
     notifyListeners();
   }
 
   void _onState(RecordState s) {
     if (!running) return;
-    if (s == RecordState.pause || s == RecordState.stop) _tryResume();
+    if (s == RecordState.pause || s == RecordState.stop) recoverStream();
   }
 
   /// Bring the stream back: resume a paused recorder, or — when the platform
@@ -184,7 +203,7 @@ class RecordingController extends ChangeNotifier {
     if (_resuming || !running) return;
     _resuming = true;
     try {
-      final stalledFor = stalled ? _clock.elapsedMilliseconds - _stallStartWallMs : 0;
+      final stalledFor = stalled ? monoNowMs() - _stallStartWallMs : 0;
       final needRestart = stalled && stalledFor > forceRestartAfter.inMilliseconds;
       final paused = await _recorder.isPaused();
       if (paused && _resumeFailures < maxResumeFailures && !needRestart) {
@@ -217,13 +236,13 @@ class RecordingController extends ChangeNotifier {
         } catch (e) {
           debugPrint('stop before restart failed: $e');
         }
-        final stream = await _recorder.startStream(_config());
+        final stream = await openStream();
         _sub = stream.listen(_onChunk, onError: (Object e) {
           debugPrint('record stream error: $e');
         });
       } else if (!await _recorder.isRecording()) {
         await _sub?.cancel();
-        final stream = await _recorder.startStream(_config());
+        final stream = await openStream();
         _sub = stream.listen(_onChunk, onError: (Object e) {
           debugPrint('record stream error: $e');
         });
@@ -248,7 +267,7 @@ class RecordingController extends ChangeNotifier {
       );
 
   void _onChunk(Uint8List chunk) {
-    final now = _clock.elapsedMilliseconds;
+    final now = monoNowMs();
     if (stalled) {
       // Book the hole honestly and move the detector's clock past it so the
       // next window is not stamped inside the gap.
@@ -276,7 +295,7 @@ class RecordingController extends ChangeNotifier {
     final int tAudio = _startMs + _audioMs;
     _audioMs += _windowMs;
     currentDb = db;
-    elapsedMs = DateTime.now().millisecondsSinceEpoch - _startMs;
+    elapsedMs = wallNowMs() - _startMs;
     final SnoreEvent? evt = _detector?.addSample(tAudio, db);
     if (evt != null) {
       _events.add(evt);
@@ -291,7 +310,7 @@ class RecordingController extends ChangeNotifier {
   SleepSession snapshotSession() => SleepSession(
         id: 'night-$_startMs',
         startMs: _startMs,
-        endMs: DateTime.now().millisecondsSinceEpoch,
+        endMs: wallNowMs(),
         sensitivity: sensitivity,
         endedEarly: true,
         interruptedMs: interruptedMs,
@@ -302,8 +321,8 @@ class RecordingController extends ChangeNotifier {
   /// [endedEarly] marks a session cut short by losing the foreground.
   Future<SleepSession?> stop({bool endedEarly = false}) async {
     if (!running) return null;
-    final int endMs = DateTime.now().millisecondsSinceEpoch;
-    if (stalled) interruptedMs += _clock.elapsedMilliseconds - _stallStartWallMs;
+    final int endMs = wallNowMs();
+    if (stalled) interruptedMs += monoNowMs() - _stallStartWallMs;
     _clock.stop();
     final SnoreEvent? tail = _detector?.finish();
     if (tail != null) _events.add(tail);

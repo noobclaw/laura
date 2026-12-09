@@ -81,12 +81,18 @@ class AutoSnoreStore extends ChangeNotifier {
       final applyPro = _proPending;
       _proPending = false;
       if (applyPro) pro = true;
-      if (recoveredOnLaunch) _checkpoint.write({});
       // Persist the recovery / late Pro right away.
       if (recoveredOnLaunch || applyPro) {
         _save();
       } else {
         notifyListeners();
+      }
+      // The rescued night is in the history file: only now drop the
+      // checkpoint (a failed save keeps it for the next launch).
+      if (recoveredOnLaunch) {
+        _file.flush().then((_) {
+          if (_file.lastWriteOk) _checkpoint.write({});
+        });
       }
     }
   }
@@ -123,11 +129,19 @@ class AutoSnoreStore extends ChangeNotifier {
   bool get atFreeLimit => !pro && sessions.length >= freeSessionLimit;
 
   void addSession(SleepSession s) {
-    clearInProgress();
     sessions.removeWhere((x) => x.id == s.id);
     sessions.add(s);
     _sortAndPrune();
     _save();
+    // Drop the minute checkpoint only once the night is safely in the
+    // history file: clearing it first left a window (and, with a full
+    // disk, a certainty) in which a crash lost the whole night.
+    if (inProgress != null) {
+      inProgress = null;
+      _file.flush().then((_) {
+        if (_file.lastWriteOk && inProgress == null) _checkpoint.write({});
+      });
+    }
   }
 
   /// Checkpoint the night being recorded (see [inProgress]). Only the

@@ -5,6 +5,12 @@
 
 ---
 
+> App Store copy must not name other platforms (Guideline 2.3.10). The long
+> descriptions below are the iOS text. For Google Play replace the lock-screen
+> sentence with: "On Android the screen stays on while it records; pressing the
+> power button or switching apps ends the night (what was recorded is kept)." /
+> 「Android 上记录期间屏幕保持常亮;按电源键锁屏或切到别的 App 会结束当晚记录(已录部分保留)。」
+
 ## English
 
 ### Title (≤30 chars)
@@ -39,9 +45,9 @@ YOUR MORNING REPORT
   scattered ones as ambient noise.
 
 HOW IT WORKS
-Put your phone on the nightstand and keep it charging. On Android the screen
-stays on while it records; on iOS you can lock the phone and recording carries
-on in the background. AutoSnore continuously measures how loud the room is.
+Put your phone on the nightstand and keep it charging. You can lock the phone;
+recording carries on in the background. AutoSnore continuously measures how
+loud the room is.
 When the sound rises clearly
 above the background for a moment, it logs a snore / noise event. Adjustable
 sensitivity lets you catch faint sounds or only clear, loud snoring.
@@ -102,8 +108,7 @@ detector, offline, private, no subscription, sleep tracker, snore monitor
 • 节律判断——规律出现的响声更可能是持续打鼾,零散的更像偶发环境噪音。
 
 如何使用
-把手机放在床头并接通电源。Android 上记录期间屏幕保持常亮;iOS 上可以直接锁屏,
-记录会在后台继续。鼾声记录持续测量房间的响度;当声音明显高于背景并持续一小段时
+把手机放在床头并接通电源。可以直接锁屏,记录会在后台继续。鼾声记录持续测量房间的响度;当声音明显高于背景并持续一小段时
 间,就记为一次「鼾声/响声」。灵敏度可调,既能捕捉轻微响声,也能只记录明显的大声
 打鼾。
 

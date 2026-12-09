@@ -104,7 +104,9 @@ class ReportScreen extends StatelessWidget {
                         : tr(zh: '记录提前结束了(App 离开了前台),报告只覆盖到那一刻。', en: 'Recording ended early (the app left the foreground). The report covers up to that moment.'),
                   ),
                 ],
-                if (s.interruptedMs >= 60000) ...[
+                // Any booked gap is a real one (the watchdog only books
+                // stalls of 5 s or more): say so, even for a short call.
+                if (s.interruptedMs > 0) ...[
                   const SizedBox(height: 12),
                   DsNote(
                     icon: Icons.mic_off_outlined,
@@ -325,7 +327,7 @@ class _ShareBodyState extends State<_ShareBody> {
       final dir = await getTemporaryDirectory();
       final f = File('${dir.path}/autosnore-night.png');
       await f.writeAsBytes(bytes!.buffer.asUint8List(), flush: true);
-      await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: 'image/png')]));
+      await shareFiles(ShareParams(files: [XFile(f.path, mimeType: 'image/png')]));
       if (mounted) Navigator.pop(context);
     } catch (_) {
       if (mounted) dsToast(context, tr(zh: '分享失败,请重试。', en: 'Could not share. Please try again.'), long: true);

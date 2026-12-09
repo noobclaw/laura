@@ -122,7 +122,15 @@ class SettingsScreen extends StatelessWidget {
               DsRow(
                 title: tr(zh: '给我们评分', en: 'Rate this app'),
                 trailing: icon(Icons.star_outline),
-                onTap: () => InAppReview.instance.openStoreListing(appStoreId: Branding.appStoreId),
+                onTap: () async {
+                  try {
+                    await InAppReview.instance.openStoreListing(appStoreId: Branding.appStoreId);
+                  } catch (e) {
+                    if (context.mounted) {
+                      dsToast(context, tr(zh: '无法打开 App Store,请稍后再试。', en: 'Could not open the App Store. Please try again later.'), long: true);
+                    }
+                  }
+                },
               ),
               DsRow(
                 title: tr(zh: '恢复购买', en: 'Restore purchases'),

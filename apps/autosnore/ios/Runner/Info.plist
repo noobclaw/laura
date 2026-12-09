@@ -72,6 +72,6 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>AutoSnore records audio overnight to detect and count snoring. Recordings never leave this device.</string>
+	<string>AutoSnore listens through the microphone overnight to detect and count snoring. Loudness is analysed on this iPhone; no audio is saved or sent anywhere.</string>
 </dict>
 </plist>

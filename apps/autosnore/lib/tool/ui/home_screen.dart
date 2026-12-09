@@ -41,18 +41,27 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   AutoSnoreStore get store => widget.store;
 
+  /// A double tap used to open two recording screens, each grabbing the mic.
+  bool _starting = false;
+
   Future<void> _start() async {
-    if (!store.briefingSeen) {
-      final go = await dsSheet<bool>(
-        context,
-        title: tr(zh: '睡前三件事', en: 'Three things before you sleep'),
-        builder: (ctx) => const _Briefing(),
-      );
-      if (go != true || !mounted) return;
-      store.markBriefingSeen();
+    if (_starting) return;
+    _starting = true;
+    try {
+      if (!store.briefingSeen) {
+        final go = await dsSheet<bool>(
+          context,
+          title: tr(zh: '睡前三件事', en: 'Three things before you sleep'),
+          builder: (ctx) => const _Briefing(),
+        );
+        if (go != true || !mounted) return;
+        store.markBriefingSeen();
+      }
+      if (!mounted) return;
+      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => RecordingScreen(store: store)));
+    } finally {
+      _starting = false;
     }
-    if (!mounted) return;
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => RecordingScreen(store: store)));
   }
 
   void _more() {

@@ -7,6 +7,18 @@ import 'package:share_plus/share_plus.dart';
 import 'models.dart';
 import 'ui_common.dart';
 
+/// Hands files to the system share sheet. The end-to-end test swaps in
+/// [debugShareOverride] to open the exact files the user would share (the
+/// native sheet cannot be dismissed from a test).
+@visibleForTesting
+Future<void> Function(ShareParams params)? debugShareOverride;
+
+Future<void> shareFiles(ShareParams params) async {
+  final o = debugShareOverride;
+  if (o != null) return o(params);
+  await SharePlus.instance.share(params);
+}
+
 /// Build a CSV of one night's events and hand it to the system share sheet.
 /// Written to the cache dir (not the sandbox) since it is a transient export;
 /// no network is involved — the OS share sheet routes it wherever the user picks.
@@ -23,7 +35,7 @@ Future<bool> shareSessionCsv(SleepSession s) async {
     final dir = await getTemporaryDirectory();
     final f = File('${dir.path}/${s.id}.csv');
     await f.writeAsString(buf.toString(), flush: true);
-    await SharePlus.instance.share(ShareParams(
+    await shareFiles(ShareParams(
       files: [XFile(f.path)],
       text: 'AutoSnore ${formatShortDate(s.startMs)}',
     ));
@@ -50,7 +62,7 @@ Future<bool> shareTrendCsv(List<SleepSession> nights) async {
     final dir = await getTemporaryDirectory();
     final f = File('${dir.path}/autosnore-trend.csv');
     await f.writeAsString(buf.toString(), flush: true);
-    await SharePlus.instance.share(ShareParams(files: [XFile(f.path)], text: 'AutoSnore'));
+    await shareFiles(ShareParams(files: [XFile(f.path)], text: 'AutoSnore'));
     return true;
   } catch (e) {
     debugPrint('shareTrendCsv failed: $e');

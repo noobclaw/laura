@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/branding.dart';
+import 'core/json_file_store.dart';
 import 'core/l10n.dart';
 import 'core/purchase.dart';
 import 'tool/app_theme.dart';
@@ -52,7 +53,8 @@ class AutoSnoreApp extends StatelessWidget {
         theme: buildAppTheme(Brightness.light),
         darkTheme: buildAppTheme(Brightness.dark),
         // Purchase results surface as snackbars on whatever screen is open.
-        builder: (_, child) => PurchaseNotices(child: child),
+        // So do failed saves (disk full): never silent.
+        builder: (_, child) => PurchaseNotices(child: SaveFailureNotices(child: child)),
         home: const _HomeScaffold(),
       ),
     );
@@ -64,4 +66,44 @@ class _HomeScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => tool.buildHome(context);
+}
+
+/// Tells the user when a save did not reach the disk (storage full, file
+/// locked). Mounted once above every route, like [PurchaseNotices].
+class SaveFailureNotices extends StatefulWidget {
+  const SaveFailureNotices({super.key, this.child});
+  final Widget? child;
+
+  @override
+  State<SaveFailureNotices> createState() => _SaveFailureNoticesState();
+}
+
+class _SaveFailureNoticesState extends State<SaveFailureNotices> {
+  void _show() {
+    if (!mounted) return;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        duration: const Duration(seconds: 10),
+        content: Text(tr(
+          zh: '无法保存到这台手机(存储空间可能已满)。请清理一些空间,否则新的记录可能会丢失。',
+          en: 'Could not save to this phone (storage may be full). Free up some space, or new nights may be lost.',
+        )),
+      ));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    JsonFileStore.writeFailures.addListener(_show);
+  }
+
+  @override
+  void dispose() {
+    JsonFileStore.writeFailures.removeListener(_show);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child ?? const SizedBox.shrink();
 }

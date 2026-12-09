@@ -30,6 +30,14 @@ class JsonFileStore {
 
   Future<void> _chain = Future<void>.value();
 
+  /// Bumped on every failed write, app-wide (disk full, file locked). The
+  /// app listens and tells the user: a failed save must never be silent,
+  /// it is the user's only copy of the data.
+  static final ValueNotifier<int> writeFailures = ValueNotifier<int>(0);
+
+  /// Whether the most recent write of this file reached the disk.
+  bool lastWriteOk = true;
+
   Future<File> _file() async {
     final dir = await getApplicationDocumentsDirectory();
     return File('${dir.path}/$fileName');
@@ -79,8 +87,11 @@ class JsonFileStore {
       final tmp = File('${f.path}.tmp');
       await tmp.writeAsString(payload, flush: true);
       await tmp.rename(f.path);
+      lastWriteOk = true;
     } catch (e) {
-      debugPrint('$fileName save skipped: $e');
+      debugPrint('$fileName save failed: $e');
+      lastWriteOk = false;
+      writeFailures.value++;
     }
   }
 }
