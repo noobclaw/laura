@@ -202,7 +202,7 @@ void main() {
     } catch (e) {
       debugPrint('INFO speech fixtures unavailable: $e');
     }
-    check(speech.length > 16000 && longSpeech.length > 32000 * 61, 'speech fixtures served (${speech.length} / ${longSpeech.length} bytes)');
+    check(speech.length > 16000 && longSpeech.length > 32000 * 66, 'speech fixtures served (${speech.length} / ${longSpeech.length} bytes)');
     final speechMs = ((speech.length - 44) / 32).round();
     final keywords = zh ? ['房东', '厨房', '窗'] : ['landlord', 'kitchen', 'window'];
     bool heard(String text) => keywords.where((k) => text.toLowerCase().contains(k)).length >= 2;
@@ -358,6 +358,12 @@ void main() {
     final stopLabel = tr(zh: '停止并保存', en: 'Stop & save note');
     final savedToast = tr(zh: '已保存', en: 'Note saved');
 
+    Future<void> tapStart() async {
+      clearSnack();
+      await settle(t, 500);
+      await tapText(startLabel);
+    }
+
     Future<bool> waitIdle({int seconds = 240}) => waitFor(() => !ctl.busy, ms: seconds * 1000);
 
     // ================= F1 recovery: Transcribe now =================
@@ -386,7 +392,7 @@ void main() {
 
     // ================= F3 system engine: live text =================
     final before3 = store.notes.length;
-    await tapText(startLabel);
+    await tapStart();
     check(ctl.listening && bridgeStarts == 1, 'F3 Start dictation starts the on-device recognizer');
     check(shows(tr(zh: '正在听', en: 'Listening')), 'F3 status says Listening');
     for (final db in [1.0, 6.0, 9.0, 3.0, 7.0]) {
@@ -396,13 +402,16 @@ void main() {
     final seg2 = zh ? '厨房窗户坏了' : 'the kitchen window is broken';
     await emit({'type': 'partial', 'text': zh ? '明天上午' : 'remind me to'});
     await settle(t, 300);
-    check(showsPart(zh ? '明天上午' : 'Remind me to'), 'F3 partial text appears while speaking');
+    check(ctl.previewText == (zh ? '明天上午' : 'Remind me to') && showsPart(zh ? '明天上午' : 'Remind me to'),
+        'F3 partial text appears while speaking');
+    check(ctl.levels.any((v) => v > 0), 'F3 the voice line moves with the level events');
     await emit({'type': 'final', 'text': seg1});
     await emit({'type': 'partial', 'text': zh ? '厨房' : 'the kitchen'});
     await settle(t, 300);
     await snap('system-live-text');
     await emit({'type': 'final', 'text': seg2});
     await settle(t, 300);
+    clearSnack();
     await t.tap(find.text(stopLabel));
     check(await waitFor(() => store.notes.length == before3 + 1, ms: 6000), 'F3 Stop & save note saves one note');
     final want3 = zh ? '明天上午给房东打电话。厨房窗户坏了。' : 'Remind me to call the landlord. The kitchen window is broken.';
@@ -414,8 +423,9 @@ void main() {
 
     // ================= F4 silence =================
     final before4 = store.notes.length;
-    await tapText(startLabel);
+    await tapStart();
     await settle(t, 500);
+    clearSnack();
     await t.tap(find.text(stopLabel));
     await settle(t, 2000);
     check(store.notes.length == before4, 'F4 silence makes no note');
@@ -424,7 +434,7 @@ void main() {
 
     // ================= F5 background mid-dictation =================
     final before5 = store.notes.length;
-    await tapText(startLabel);
+    await tapStart();
     final seg5 = zh ? '记得买牛奶' : 'remember to buy milk';
     await emit({'type': 'final', 'text': seg5});
     await lifecycle(AppLifecycleState.paused);
@@ -440,7 +450,7 @@ void main() {
 
     // ================= F6 permission permanently denied =================
     permStatus = 4; // PermissionStatus.permanentlyDenied
-    await tapText(startLabel);
+    await tapStart();
     check(!ctl.busy, 'F6 denied: dictation does not start');
     check(await waitFor(() => snackShows(tr(zh: '请到系统设置里为 EchoJot 开启', en: 'in Settings'))), 'F6 says which permission and where');
     await snap('permission-denied');
@@ -459,7 +469,7 @@ void main() {
     await settle(t, 800);
     check(showsPart(tr(zh: '的离线识别还没就绪', en: 'isn’t ready offline yet')), 'F7 home says the language is not ready offline');
     await snap('not-ready-notice');
-    await tapText(startLabel);
+    await tapStart();
     check(find.byType(LanguageHelpScreen).evaluate().isNotEmpty, 'F7 Start opens the Language not ready page');
     await snap('language-help');
     await tapText(tr(zh: '再检查一次', en: 'Check again'));
@@ -477,12 +487,13 @@ void main() {
     // ================= F8 Whisper dictation =================
     final before8 = store.notes.length;
     rec.next = speech;
-    await tapText(startLabel);
+    await tapStart();
     check(rec.starts == 1 && ctl.listening, 'F8 Whisper recording started');
     check(shows(tr(zh: '录音中', en: 'Recording')) && showsPart(tr(zh: '停止后开始转写', en: 'Transcribes after you stop')),
         'F8 status says Recording; text comes after stop');
     await settle(t, 1500);
     await snap('whisper-recording');
+    clearSnack();
     await t.tap(find.text(stopLabel));
     check(await waitFor(() => ctl.transcribing, ms: 3000), 'F8 Stop starts the transcription');
     await settle(t, 400);
@@ -504,8 +515,9 @@ void main() {
     // ================= F9 too short =================
     final before9 = store.notes.length;
     rec.next = silenceWav(400);
-    await tapText(startLabel);
+    await tapStart();
     await settle(t, 400);
+    clearSnack();
     await t.tap(find.text(stopLabel));
     await waitIdle(seconds: 30);
     await settle(t, 800);
@@ -517,8 +529,9 @@ void main() {
     // ================= F10 End early & save =================
     final before10 = store.notes.length;
     rec.next = longSpeech;
-    await tapText(startLabel);
+    await tapStart();
     await settle(t, 600);
+    clearSnack();
     await t.tap(find.text(stopLabel));
     check(await waitFor(() => ctl.transcribing, ms: 3000), 'F10 long recording is being transcribed');
     await settle(t, 300);
@@ -686,12 +699,13 @@ void main() {
     }
     await settle(t, 600);
     await DictationEnginePref.set(DictationEngine.system);
-    await tapText(startLabel);
+    await tapStart();
     await emit({'type': 'final', 'text': zh ? '第三十条' : 'note thirty'});
+    clearSnack();
     await t.tap(find.text(stopLabel));
     check(await waitFor(() => store.notes.length == freeNoteLimit), 'F19 the 30th note saves on the free plan');
     await settle(t, 1200);
-    await tapText(startLabel);
+    await tapStart();
     check(!ctl.busy, 'F19 the 31st does not start dictating');
     check(showsPart(tr(zh: '免费版可保存 30 条笔记', en: 'The free plan keeps 30 notes')), 'F19 paywall explains the 30-note limit');
     check(showsPart(r'$') || showsPart('¥') || showsPart('€') || showsPart('£'), 'F20 paywall shows a price');
@@ -731,8 +745,9 @@ void main() {
     final all = shared.isEmpty ? '' : '${shared.last['text']}';
     check('## '.allMatches(all).length == store.notes.length, 'F18 Pro export has all ${store.notes.length} notes');
     await popToHome();
-    await tapText(startLabel);
+    await tapStart();
     await emit({'type': 'final', 'text': zh ? '第三十一条' : 'note thirty one'});
+    clearSnack();
     await t.tap(find.text(stopLabel));
     check(await waitFor(() => store.notes.length == freeNoteLimit + 1), 'F21 a 31st note with Pro');
     await settle(t, 1000);
@@ -794,10 +809,11 @@ void main() {
     await snap('note-dark');
     nav().pop();
     await settle(t);
-    await tapText(startLabel);
+    await tapStart();
     await emit({'type': 'partial', 'text': zh ? '深色模式下的听写' : 'dictating in dark mode'});
     await settle(t, 400);
     await snap('dictating-dark');
+    clearSnack();
     await t.tap(find.text(stopLabel));
     await waitIdle(seconds: 10);
     await settle(t, 1200);

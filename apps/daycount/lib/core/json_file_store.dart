@@ -31,7 +31,7 @@ class JsonFileStore {
   Future<void> _chain = Future<void>.value();
 
   /// The last write that failed (disk full, sandbox I/O error), as
-  /// "<file>: <reason>". main.dart shows it as a snackbar on whatever screen
+  /// `file: reason`. main.dart shows it as a snackbar on whatever screen
   /// is open: a save that fails silently is data the user thinks they have.
   static final ValueNotifier<String?> writeError = ValueNotifier<String?>(null);
 

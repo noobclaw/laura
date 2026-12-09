@@ -14,7 +14,7 @@ cd "$SRV/echojot"
 EN_TEXT="Remind me to call the landlord tomorrow morning about the kitchen window."
 ZH_TEXT="明天上午给房东打电话，说一下厨房窗户的事。"
 PARA="The harbor was quiet that morning, and the boats rocked gently against the old wooden pier. Fishermen carried their nets along the stone path while gulls circled above the water."
-LONG_TEXT="$PARA $PARA $PARA $PARA $PARA $PARA $PARA $PARA. Finally, the last word of this story is lighthouse."
+LONG_TEXT="$PARA $PARA $PARA $PARA $PARA $PARA $PARA $PARA $PARA $PARA. Finally, the last word of this story is lighthouse."
 
 ZH_VOICE=Tingting
 say -v '?' | grep -q '^Tingting' || ZH_VOICE=$(say -v '?' | grep -E 'zh_CN' | head -1 | awk '{print $1}')
@@ -22,7 +22,7 @@ echo "zh voice: ${ZH_VOICE:-none}"
 
 say -o en.aiff "$EN_TEXT"
 say -v "${ZH_VOICE:-Tingting}" -o zh.aiff "$ZH_TEXT" || say -o zh.aiff "$EN_TEXT"
-say -r 190 -o long.aiff "$LONG_TEXT"
+say -o long.aiff "$LONG_TEXT"
 for n in en zh long; do
   afconvert -f WAVE -d LEI16@16000 -c 1 "$n.aiff" "$n.raw.wav"
 done
