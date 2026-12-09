@@ -78,19 +78,26 @@ Future<ParsedImport?> pickAndParse() async {
   final file = picked.files.single;
   final path = file.path;
   if (path == null) throw ImportException(ImportProblem.unreadable);
+  return parseImportFile(path, file.name);
+}
+
+/// Parses a picked file ([name] decides CSV/TSV versus .apkg). Also the
+/// entry point of the on-device feature test, which cannot drive the system
+/// document picker. Throws [ImportException] on unusable files.
+Future<ParsedImport> parseImportFile(String path, String name) async {
   final fallback = tr(zh: '导入的牌组', en: 'Imported deck');
   try {
-    if (file.name.toLowerCase().endsWith('.apkg')) {
+    if (name.toLowerCase().endsWith('.apkg')) {
       final apkg = await _readApkgOffMain(path, (await getTemporaryDirectory()).path);
       return ParsedImport(
-        fileName: file.name,
+        fileName: name,
         result: apkg.result,
-        suggestedName: apkg.suggestedName ?? deckNameFromFileName(file.name, fallback),
+        suggestedName: apkg.suggestedName ?? deckNameFromFileName(name, fallback),
         deckCount: apkg.deckCount,
       );
     }
     final result = await _parseTextOffMain(path);
-    return ParsedImport(fileName: file.name, result: result, suggestedName: deckNameFromFileName(file.name, fallback));
+    return ParsedImport(fileName: name, result: result, suggestedName: deckNameFromFileName(name, fallback));
   } on ImportException {
     rethrow;
   } catch (e) {

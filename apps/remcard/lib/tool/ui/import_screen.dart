@@ -15,9 +15,13 @@ import 'rc_widgets.dart';
 /// existing deck, or Pro opens to add another — the import never silently
 /// disappears behind a paywall.
 class ImportScreen extends StatefulWidget {
-  const ImportScreen({super.key, required this.store});
+  const ImportScreen({super.key, required this.store, this.pick = pickAndParse});
 
   final RemcardStore store;
+
+  /// Opens the system document picker and parses the file. Replaceable only
+  /// so the on-device feature test can hand in a file without the system UI.
+  final Future<ParsedImport?> Function() pick;
 
   @override
   State<ImportScreen> createState() => _ImportScreenState();
@@ -43,7 +47,7 @@ class _ImportScreenState extends State<ImportScreen> {
       _error = null;
     });
     try {
-      final p = await pickAndParse();
+      final p = await widget.pick();
       if (!mounted) return;
       if (p != null) {
         setState(() {
