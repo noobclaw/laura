@@ -597,6 +597,7 @@ void main() {
       final sliders = find.byType(Slider);
       check(sliders.evaluate().length == 3, 'F8 three tone sliders');
       final brightBefore = t.widget<Slider>(sliders.at(1)).value;
+      final satBefore = t.widget<Slider>(sliders.at(2)).value;
       shares.clear();
       await tapOn(find.text(l('Share result', '分享结果')), 500);
       await waitFor(t, () => shares.isNotEmpty, seconds: 120);
@@ -642,7 +643,7 @@ void main() {
       await settle(t, 800);
       check(t.widget<Slider>(sliders.at(2)).value < 0.6, 'F8 saturation slider moves');
       await tapOn(find.text(l('Reset to auto', '恢复自动值')), 1000);
-      check((t.widget<Slider>(sliders.at(1)).value - brightBefore).abs() < 1e-9 && (t.widget<Slider>(sliders.at(2)).value - 1).abs() < 1e-9, 'F8 Reset to auto restores the automatic values');
+      check((t.widget<Slider>(sliders.at(1)).value - brightBefore).abs() < 1e-9 && (t.widget<Slider>(sliders.at(2)).value - satBefore).abs() < 1e-9, 'F8 Reset to auto restores the automatic values');
       // Save: refused, then allowed.
       galAccess = false;
       galPuts.clear();

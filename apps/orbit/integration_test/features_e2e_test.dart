@@ -62,7 +62,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:orbit/core/l10n.dart';
-import 'package:orbit/core/purchase.dart';
 import 'package:orbit/main.dart' as app;
 import 'package:orbit/tool/catalog.dart';
 import 'package:orbit/tool/models.dart';
@@ -370,9 +369,10 @@ void main() {
     Finder pageScroll() => find.descendant(of: find.byType(ListView).last, matching: find.byType(Scrollable)).first;
     void toTop() => t.state<ScrollableState>(pageScroll()).position.jumpTo(0);
     Future<void> reveal(Finder f, {int maxScrolls = 80}) async {
-      if (f.evaluate().isEmpty) {
+      for (final dir in [250.0, -250.0]) {
+        if (f.evaluate().isNotEmpty) break;
         try {
-          await t.scrollUntilVisible(f, 250, scrollable: pageScroll(), maxScrolls: maxScrolls);
+          await t.scrollUntilVisible(f, dir, scrollable: pageScroll(), maxScrolls: maxScrolls);
         } catch (_) {}
       }
       if (f.evaluate().isNotEmpty) {
@@ -703,13 +703,16 @@ void main() {
     check(find.text(l('Unlock Pro', '解锁 Pro')).evaluate().isNotEmpty && find.text(l('Restore purchases', '恢复购买')).evaluate().isNotEmpty, 'F11 paywall has Unlock Pro and Restore purchases');
     await shot('paywall');
     await tapOn(find.text(l('Unlock Pro', '解锁 Pro')), 500);
+    // Every snackbar text seen while waiting (purchase answers arrive as a
+    // "looking…" notice first, then the outcome).
     final notices = <String>[];
-    void onNotice() {
-      final v = PurchaseService.instance.notice.value;
-      if (v != null) notices.add(v);
-    }
-
-    PurchaseService.instance.notice.addListener(onNotice);
+    Future<bool> waitNotice(bool Function() done, {int seconds = 40}) => waitFor(t, () {
+          for (final e in find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)).evaluate()) {
+            final s = (e.widget as Text).data ?? '';
+            if (s.isNotEmpty && !notices.contains(s)) notices.add(s);
+          }
+          return done();
+        }, seconds: seconds);
     final buyAnswered = await waitFor(t, () => find.byType(SnackBar).evaluate().isNotEmpty, seconds: 25);
     final buyText = buyAnswered ? find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)).evaluate().map((e) => (e.widget as Text).data).join(' ') : '';
     check(buyAnswered, 'F11 Unlock Pro answers visibly on the simulator: "$buyText"');
@@ -718,7 +721,7 @@ void main() {
     await settle(t, 600);
     notices.clear();
     await tapOn(find.text(l('Restore purchases', '恢复购买')), 500);
-    final restoreAnswered = await waitFor(t, () => notices.length >= 2 || notices.any((n) => !n.contains(l('Looking for', '正在查找'))), seconds: 40);
+    final restoreAnswered = await waitNotice(() => notices.any((n) => !n.contains(l('Looking for', '正在查找'))));
     check(restoreAnswered, 'F11 Restore purchases ends with a visible answer: $notices');
     hideSnack();
     await tapOn(find.text(l('Terms of use', '使用条款')));
@@ -739,8 +742,13 @@ void main() {
     check(find.byType(ImportScreen).evaluate().isNotEmpty, 'F10 Update data opens the import screen');
     final importBtn = find.text(l('Check and import', '检查并导入'));
     final box = find.byType(TextField);
+    // Text goes in the way most users bring it: copied elsewhere, then the
+    // Paste button (typing a TLE by hand is not a real use).
     Future<String> runImport(String? text) async {
-      if (text != null) await t.enterText(box, text);
+      if (text != null) {
+        await Clipboard.setData(ClipboardData(text: text));
+        await tapOn(find.text(l('Paste', '粘贴')), 800);
+      }
       FocusManager.instance.primaryFocus?.unfocus();
       await settle(t, 300);
       await tapOn(importBtn, 900);
@@ -848,7 +856,7 @@ void main() {
     check(reviewCalls.any((c) => c.startsWith('openStoreListing') && c.contains('6806894318')), 'F12 Rate this app opens the App Store page for id 6806894318 ($reviewCalls)');
     notices.clear();
     await tapOn(find.text(l('Restore purchases', '恢复购买')), 500);
-    check(await waitFor(t, () => notices.any((n) => !n.contains(l('Looking for', '正在查找'))), seconds: 40), 'F12 Restore purchases in settings ends with a visible answer: $notices');
+    check(await waitNotice(() => notices.any((n) => !n.contains(l('Looking for', '正在查找')))), 'F12 Restore purchases in settings ends with a visible answer: $notices');
     hideSnack();
     await tapOn(find.text(l('About', '关于')));
     check(find.textContaining(l('Orbit tells you when', 'Orbit 告诉你')).evaluate().isNotEmpty, 'F12 About page opens');
