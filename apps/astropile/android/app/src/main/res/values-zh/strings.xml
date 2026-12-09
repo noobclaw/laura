@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher label shown on Chinese-language devices. -->
+<!-- The launcher label stays English in every language (iron rule 7). -->
 <resources>
-    <string name="app_name">星野叠加</string>
+    <string name="app_name">AstroPile</string>
 </resources>

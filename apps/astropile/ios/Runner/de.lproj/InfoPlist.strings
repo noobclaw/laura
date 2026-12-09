@@ -1,0 +1,6 @@
+/* Localized launcher name (kept English) and permission text. */
+"CFBundleDisplayName" = "AstroPile";
+"NSCameraUsageDescription" = "AstroPile nutzt die Kamera für den Serienmodus: Mit fixiertem Fokus und fixierter Belichtung entstehen mehrere Nachthimmelbilder hintereinander, die anschließend ausgerichtet und gestapelt werden. Die Fotos bleiben auf diesem Gerät.";
+"NSMicrophoneUsageDescription" = "Der Serienmodus öffnet eine Kamerasitzung des Systems, und iOS initialisiert dabei auch deren Audioteil. AstroPile nimmt nur Fotos auf – kein Ton, und nichts verlässt dieses Gerät.";
+"NSPhotoLibraryUsageDescription" = "AstroPile öffnet die Fotoauswahl des Systems, damit du die Nachthimmelbilder zum Ausrichten und Stapeln wählen kannst. Die Fotos werden nur auf diesem Gerät gelesen und verarbeitet.";
+"NSPhotoLibraryAddUsageDescription" = "AstroPile sichert das fertige Bild in deiner Mediathek, wenn du auf „In Fotos sichern“ tippst.";

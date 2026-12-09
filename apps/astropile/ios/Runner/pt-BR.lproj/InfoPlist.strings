@@ -1,0 +1,6 @@
+/* Localized launcher name (kept English) and permission text. */
+"CFBundleDisplayName" = "AstroPile";
+"NSCameraUsageDescription" = "O AstroPile usa a câmera no modo sequência: tira várias fotos seguidas do céu noturno com foco e exposição travados, para alinhá-las e empilhá-las. As fotos ficam neste aparelho.";
+"NSMicrophoneUsageDescription" = "O modo sequência abre uma sessão de captura do sistema, e o iOS inicializa também a parte de áudio dela. O AstroPile só tira fotos: não grava áudio e nada sai deste aparelho.";
+"NSPhotoLibraryUsageDescription" = "O AstroPile abre o seletor de fotos do sistema para você escolher as fotos do céu a alinhar e empilhar. As fotos são lidas e processadas só neste aparelho.";
+"NSPhotoLibraryAddUsageDescription" = "O AstroPile salva a imagem empilhada na sua biblioteca quando você toca em Salvar em Fotos.";

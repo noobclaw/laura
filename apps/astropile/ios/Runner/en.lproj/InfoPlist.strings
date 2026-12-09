@@ -1,3 +1,6 @@
-/* Localized launcher name. The Android side keeps the same pair in
-   res/values/strings.xml and res/values-zh/strings.xml. */
+/* Localized launcher name (kept English) and permission text. */
 "CFBundleDisplayName" = "AstroPile";
+"NSCameraUsageDescription" = "AstroPile uses the camera for its burst mode: it takes several night-sky frames in a row with focus and exposure locked, so they can be aligned and stacked. The photos stay on this device.";
+"NSMicrophoneUsageDescription" = "Burst mode opens a system camera capture session, and iOS initialises the audio side of that session along with it. AstroPile captures still photographs only — it records no audio, and nothing leaves this device.";
+"NSPhotoLibraryUsageDescription" = "AstroPile opens the system photo picker so you can choose the night-sky frames to align and stack. The photos are read and processed on this device only.";
+"NSPhotoLibraryAddUsageDescription" = "AstroPile saves the finished stacked picture to your Photos library when you tap Save to Photos.";

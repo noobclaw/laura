@@ -73,8 +73,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
 
+import 'expect_l10n.dart';
+
 const lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
-String l(String en, String zh) => lang == 'zh' ? zh : en;
+/// Expected UI text for the running language. en/zh are given at the call
+/// site; the other eight come from the named overrides (for strings built
+/// from test values) or from [kExpect], generated from the app's tr() calls.
+String l(String en, String zh, {String? zht, String? ja, String? de}) {
+  if (lang == 'en') return en;
+  if (lang == 'zh') return zh;
+  final named = <String, String?>{'zht': zht, 'ja': ja, 'de': de}[lang];
+  return named ?? kExpect[en]?[lang] ?? en;
+}
+
+/// The language the switch test flips to and back from.
+const otherLang = lang == 'en' ? 'zh' : 'en';
+String lo(String en, String zh) => otherLang == 'zh' ? zh : en;
 
 Future<void> settle(WidgetTester t, [int ms = 1500]) async {
   for (var i = 0; i < ms ~/ 100; i++) {
@@ -441,7 +455,7 @@ void main() {
     pickerReply = const ['photo_access_denied', 'The user did not allow photo access.', null];
     await tapOn(pickBtn, 1500);
     final deniedText = snackText();
-    check(deniedText.contains(l('Photos permission was denied', '没有相册访问权限')) && find.descendant(of: find.byType(SnackBar), matching: find.text(l('Settings', '去设置'))).evaluate().isNotEmpty,
+    check(deniedText.contains(l('Photos permission was denied', '没有相册访问权限', zht: '沒有照片存取權限', ja: '写真へのアクセスが許可されていません', de: 'Kein Zugriff auf Fotos')) && find.descendant(of: find.byType(SnackBar), matching: find.text(l('Settings', '去设置'))).evaluate().isNotEmpty,
         'F1 picker refused: "$deniedText" with Settings');
     await shot('pick-denied');
     await tapOn(find.descendant(of: find.byType(SnackBar), matching: find.text(l('Settings', '去设置'))), 600);
@@ -449,12 +463,12 @@ void main() {
     hideSnack();
     pickerReply = [<String>[aPaths[0]]];
     await tapOn(pickBtn, 2000);
-    check(snackText().contains(l('Stacking needs at least two photos', '叠加至少需要 2 张')) && find.byType(FramesScreen).evaluate().isEmpty, 'F1 one photo: "needs at least two", no frame list');
+    check(snackText().contains(l('Stacking needs at least two photos', '叠加至少需要 2 张', zht: '疊加至少需要 2 張', ja: '重ねるには同じ場面の写真が 2 枚以上', de: 'Zum Stapeln braucht es mindestens zwei Fotos')) && find.byType(FramesScreen).evaluate().isEmpty, 'F1 one photo: "needs at least two", no frame list');
     hideSnack();
     pickerReply = [<String>[notImage, bPaths[0], bPaths[1]]];
     await tapOn(pickBtn, 3000);
     check(snackText().contains('notes.txt') && snackText().contains(l('not a recognisable image', '不是可识别的图片')), 'F1 a non-image file is skipped with its reason ("${snackText()}")');
-    check(find.byType(FramesScreen).evaluate().isNotEmpty && onScreen(l('2 frames', '2 张')), 'F1 the two good photos open the frame list');
+    check(find.byType(FramesScreen).evaluate().isNotEmpty && onScreen(l('2 frames', '2 张', zht: '2 張', ja: '2 枚', de: '2 Bilder')), 'F1 the two good photos open the frame list');
     hideSnack();
     nav.popUntil((r) => r.isFirst);
     await settle(t);
@@ -463,18 +477,18 @@ void main() {
     pickerReply = [aPaths];
     await tapOn(pickBtn, 4000);
     check(find.byType(PaywallScreen).evaluate().isNotEmpty, 'F2 picking 8 usable photos on the free tier opens the paywall');
-    check(find.textContaining(l('you picked 9', '你选了 9 张')).evaluate().isNotEmpty || find.textContaining(l('The first 6 are kept', '已为你保留前 6 张')).evaluate().isNotEmpty,
+    check(find.textContaining(l('you picked 9', '你选了 9 张', zht: '你選了 9 張', ja: '9 枚選ばれています', de: 'gewählt hast du 9')).evaluate().isNotEmpty || find.textContaining(l('The first 6 are kept', '已为你保留前 6 张', zht: '已為你保留前 6 張', ja: '最初の 6 枚を残し', de: 'Die ersten 6 bleiben')).evaluate().isNotEmpty,
         'F2 the paywall says the first six were kept');
     await shot('frames-cap-paywall');
     await tapOn(find.byIcon(Icons.close).last);
-    check(onScreen(l('6 frames', '6 张')), 'F2 six frames are included after the cap');
+    check(onScreen(l('6 frames', '6 张', zht: '6 張', ja: '6 枚', de: '6 Bilder')), 'F2 six frames are included after the cap');
     await shot('frames-list');
     Finder rowOf(String name) => find.ancestor(of: find.text(name), matching: find.byType(Row)).first;
     Finder inRow(String name, Finder f) => find.descendant(of: rowOf(name), matching: f);
     await reveal(find.text(aNames[8]));
     check(inRow(aNames[8], find.text(l('Size differs', '尺寸不符'))).evaluate().isNotEmpty, 'F2 the 800×600 photo is marked "Size differs"');
     await tapOn(inRow(aNames[8], find.byType(IconButton)), 800);
-    check(onScreen(l('Stack 6 photos', '叠加 6 张')), 'F2 a different-size photo cannot be ticked');
+    check(onScreen(l('Stack 6 photos', '叠加 6 张', zht: '疊加 6 張', ja: '6 枚を重ねる', de: '6 Fotos stapeln')), 'F2 a different-size photo cannot be ticked');
     await reveal(find.text(aNames[3]));
     check(inRow(aNames[3], find.text(l('Exposure differs', '曝光不同'))).evaluate().isNotEmpty, 'F2 the ISO 3200 frame is flagged "Exposure differs"');
     check(inRow(aNames[0], find.textContaining('ISO 1600')).evaluate().isNotEmpty, 'F2 EXIF exposure is listed (ISO 1600 · 1/4 s · 26mm)');
@@ -482,7 +496,7 @@ void main() {
     await tapOn(inRow(aNames[6], find.byIcon(Icons.add)), 1500);
     check(find.byType(PaywallScreen).evaluate().isNotEmpty, 'F2 ticking a 7th frame on the free tier opens the paywall');
     await tapOn(find.byIcon(Icons.close).last);
-    for (final (label, what) in [(l('Median · Pro', '中值叠加 · Pro'), 'median'), (l('Kappa-sigma · Pro', 'κ-σ 剪切 · Pro'), 'kappa-sigma')]) {
+    for (final (label, what) in [(l('Median · Pro', '中值叠加 · Pro', zht: '中值疊加 · Pro', ja: '中央値 · Pro', de: 'Median · Pro'), 'median'), (l('Kappa-sigma · Pro', 'κ-σ 剪切 · Pro', zht: 'κ-σ 剪裁 · Pro', ja: 'κ-σ クリップ · Pro', de: 'Kappa-Sigma · Pro'), 'kappa-sigma')]) {
       await tapOn(find.text(label), 1500);
       check(find.byType(PaywallScreen).evaluate().isNotEmpty, 'F11 $what on the free tier opens the paywall');
       await tapOn(find.byIcon(Icons.close).last);
@@ -502,7 +516,7 @@ void main() {
 
     // ===== F4 run A =====
     Future<StackOutcome?> runStack() async {
-      final btn = find.byWidgetPredicate((w) => w is Text && (w.data ?? '').startsWith(l('Stack ', '叠加 ')) && (w.data ?? '').endsWith(l('photos', '张')));
+      final btn = find.byWidgetPredicate((w) => w is Text && (w.data ?? '').startsWith(l('Stack ', '叠加 ', zht: '疊加 ', ja: '', de: '')) && (w.data ?? '').endsWith(l('photos', '张', zht: '張', ja: '枚を重ねる', de: ' Fotos stapeln')));
       if (!await tapOn(btn, 1000)) note('stack button not found');
       final ok = await waitFor(t, () => find.byType(ResultScreen).evaluate().isNotEmpty || onScreen(l('Back', '返回')), seconds: 300);
       // A finished run shows "Done" (with its Back button) for the frame in
@@ -514,8 +528,8 @@ void main() {
     }
 
     final tapRunAt = DateTime.now();
-    await tapOn(find.byWidgetPredicate((w) => w is Text && (w.data ?? '') == l('Stack 6 photos', '叠加 6 张')), 300);
-    await waitFor(t, () => find.textContaining(l('Frame 3 of', '第 3 / ')).evaluate().isNotEmpty, seconds: 60);
+    await tapOn(find.byWidgetPredicate((w) => w is Text && (w.data ?? '') == l('Stack 6 photos', '叠加 6 张', zht: '疊加 6 張', ja: '6 枚を重ねる', de: '6 Fotos stapeln')), 300);
+    await waitFor(t, () => find.textContaining(l('Frame 3 of', '第 3 / ', zht: '第 3 / ', ja: '3 / ', de: 'Bild 3 von')).evaluate().isNotEmpty, seconds: 60);
     await settle(t, 300);
     await shot('run-progress');
     check(find.byType(RunScreen).evaluate().isNotEmpty, 'F4 stacking starts on this device (run screen)');
@@ -533,7 +547,7 @@ void main() {
       check(byName[aNames[1]]?.failure == AlignFailure.blurry, 'F4 defocused frame 2 dropped as blurry (${byName[aNames[1]]?.failure})');
       check(byName[aNames[5]]?.failure == AlignFailure.tooFewStars, 'F4 starless frame 6 dropped: too few stars (${byName[aNames[5]]?.failure})');
       check(oa.usedFrames == 4 && oa.failedFrames == 2, 'F4 4 stacked, 2 dropped (${oa.usedFrames}/${oa.failedFrames})');
-      check(onScreen(l('4 stacked · 2 dropped', '叠加 4 张 · 丢弃 2 张')), 'F4 result headline "4 stacked · 2 dropped"');
+      check(onScreen(l('4 stacked · 2 dropped', '叠加 4 张 · 丢弃 2 张', zht: '疊加 4 張 · 丟棄 2 張', ja: '4 枚合成 · 2 枚除外', de: '4 gestapelt · 2 verworfen')), 'F4 result headline "4 stacked · 2 dropped"');
       check(oa.width == kW && oa.height == kH && oa.mode == StackMode.mean, 'F4 output ${oa.width}×${oa.height} mean');
       final ref = aSpecs[2];
       for (final i in [0, 3]) {
@@ -584,7 +598,7 @@ void main() {
     // ===== F5 report =====
     await tapOn(find.text(l('View report', '查看报告')), 1500);
     check(find.byType(ReportScreen).evaluate().isNotEmpty, 'F5 View report opens the per-frame report');
-    check(find.textContaining(l('Frame 02: ', '02:')).evaluate().isNotEmpty && find.textContaining(l('Stars are more than twice as fat', '星点比参考帧粗一倍以上')).evaluate().isNotEmpty,
+    check(find.textContaining(l('Frame 02: ', '02:', zht: '02:', ja: '02:', de: 'Bild 02: ')).evaluate().isNotEmpty && find.textContaining(l('Stars are more than twice as fat', '星点比参考帧粗一倍以上', zht: '星點比參考幀粗一倍以上', ja: '星像が基準の 2 倍以上太い', de: 'Sterne mehr als doppelt so dick')).evaluate().isNotEmpty,
         'F5 the report names frame 02 as dropped: stars twice as fat');
     final rowTexts = find.descendant(of: find.byType(ReportScreen), matching: find.byType(Text)).evaluate().map((e) => (e.widget as Text).data ?? '').toList();
     if (oa != null) {
@@ -593,12 +607,12 @@ void main() {
     }
     final bars = find.descendant(of: find.byType(ResidualBars), matching: find.byType(AnimatedContainer));
     check(bars.evaluate().length == 6, 'F5 residual bars: one per frame (${bars.evaluate().length})');
-    check(find.descendant(of: find.byType(ResidualBars), matching: find.text(l('4 aligned · 2 dropped', '可用 4 · 丢弃 2'))).evaluate().isNotEmpty, 'F5 residual bars caption "4 aligned · 2 dropped"');
+    check(find.descendant(of: find.byType(ResidualBars), matching: find.text(l('4 aligned · 2 dropped', '可用 4 · 丢弃 2', zht: '可用 4 · 丟棄 2', ja: '使用 4 · 除外 2', de: '4 ausgerichtet · 2 verworfen'))).evaluate().isNotEmpty, 'F5 residual bars caption "4 aligned · 2 dropped"');
     await shot('report-A');
     await tapOn(find.text(l('Change frame', '换一帧')), 1200);
     check(onScreen('01 · ${aNames[0]}') && onScreen('03 · ${aNames[2]}'), 'F5 "Choose a frame" lists 01 · ${aNames[0]} … 03 · ${aNames[2]}');
     await tapOn(find.text('05 · ${aNames[4]}'), 1000);
-    check(find.textContaining(l('Frame 05 details', '第 05 帧详情')).evaluate().isNotEmpty && find.textContaining(l('Rotation', '旋转')).evaluate().isNotEmpty, 'F5 frame 05 details show shift and rotation');
+    check(find.textContaining(l('Frame 05 details', '第 05 帧详情', zht: '第 05 幀詳情', ja: 'フレーム 05 の詳細', de: 'Bild 05 im Detail')).evaluate().isNotEmpty && find.textContaining(l('Rotation', '旋转')).evaluate().isNotEmpty, 'F5 frame 05 details show shift and rotation');
     await shot('report-frame-05');
     nav.pop();
     await settle(t);
@@ -661,7 +675,7 @@ void main() {
       await tapOn(find.text(l('Save to Photos', '保存到相册')), 500);
       await waitFor(t, () => find.byType(SnackBar).evaluate().isNotEmpty, seconds: 120);
       await settle(t, 500);
-      check(snackText().contains(l('Photos permission was denied', '没有相册写入权限')) && find.descendant(of: find.byType(SnackBar), matching: find.text(l('Settings', '去设置'))).evaluate().isNotEmpty && galPuts.isEmpty,
+      check(snackText().contains(l('Photos permission was denied', '没有相册写入权限', zht: '沒有相簿寫入權限', ja: '写真への追加が許可されてい', de: 'Kein Zugriff auf Fotos')) && find.descendant(of: find.byType(SnackBar), matching: find.text(l('Settings', '去设置'))).evaluate().isNotEmpty && galPuts.isEmpty,
           'F9 Photos refused: "${snackText()}" with Settings, nothing saved');
       await shot('save-denied');
       hideSnack();
@@ -695,7 +709,7 @@ void main() {
     await settle(t, 2500);
 
     // ===== F5 home shows the latest stack =====
-    check(onScreen(l('Latest stack', '最近一次叠加')) && onScreen(l('4 stacked · 0 dropped', '叠加 4 张 · 丢弃 0 张')), 'F5 home shows the latest stack and its figures');
+    check(onScreen(l('Latest stack', '最近一次叠加')) && onScreen(l('4 stacked · 0 dropped', '叠加 4 张 · 丢弃 0 张', zht: '疊加 4 張 · 丟棄 0 張', ja: '4 枚合成 · 0 枚除外', de: '4 gestapelt · 0 verworfen')), 'F5 home shows the latest stack and its figures');
     check(find.byType(ResidualBars).evaluate().isNotEmpty, 'F5 home shows the latest residual strip');
     await shot('home-latest');
 
@@ -772,18 +786,18 @@ void main() {
     // ===== F14 camera burst screen =====
     await tapOn(find.text(l('Shoot a camera burst', '用相机连拍一组')), 3000);
     check(find.byType(CaptureScreen).evaluate().isNotEmpty, 'F14 the burst screen opens');
-    check(find.textContaining(l('No usable camera was found', '找不到可用的相机')).evaluate().isNotEmpty || find.textContaining(l('The camera could not be opened', '相机打不开')).evaluate().isNotEmpty,
+    check(find.textContaining(l('No usable camera was found', '找不到可用的相机', zht: '找不到可用的相機', ja: '使えるカメラが見つかりません', de: 'keine nutzbare Kamera gefunden')).evaluate().isNotEmpty || find.textContaining(l('The camera could not be opened', '相机打不开')).evaluate().isNotEmpty,
         'F14 without a camera the screen says why');
     check(onScreen(l('Try again', '再试一次')), 'F14 "Try again" is offered');
-    await reveal(find.textContaining(l('cannot set a long exposure', '不能设置长曝光')));
-    check(find.textContaining(l('cannot set a long exposure', '不能设置长曝光')).evaluate().isNotEmpty, 'F14 the screen says it cannot set a long exposure');
+    await reveal(find.textContaining(l('cannot set a long exposure', '不能设置长曝光', zht: '不能設定長曝光', ja: '長時間露光を設定できません', de: 'Langzeitbelichtung lässt sich hier nicht einstellen')));
+    check(find.textContaining(l('cannot set a long exposure', '不能设置长曝光', zht: '不能設定長曝光', ja: '長時間露光を設定できません', de: 'Langzeitbelichtung lässt sich hier nicht einstellen')).evaluate().isNotEmpty, 'F14 the screen says it cannot set a long exposure');
     await shot('burst-no-camera');
     await tapOn(find.text('16 · Pro'), 1500);
     check(find.byType(PaywallScreen).evaluate().isNotEmpty, 'F14 16 frames on the free tier opens the paywall');
     await tapOn(find.byIcon(Icons.close).last);
     await tapOn(find.byType(Switch), 800);
-    await reveal(find.textContaining(l('deleted afterwards', '叠完就删除')));
-    check(find.textContaining(l('deleted afterwards', '叠完就删除')).evaluate().isNotEmpty, 'F14 turning originals off explains they are deleted after the stack');
+    await reveal(find.textContaining(l('deleted afterwards', '叠完就删除', zht: '疊完就刪除', ja: '終わったら削除されます', de: 'danach gelöscht')));
+    check(find.textContaining(l('deleted afterwards', '叠完就删除', zht: '疊完就刪除', ja: '終わったら削除されます', de: 'danach gelöscht')).evaluate().isNotEmpty, 'F14 turning originals off explains they are deleted after the stack');
     pickerReply = [<String>[bPaths[0], bPaths[1]]];
     await tapOn(find.text(l('Pick from Photos instead', '改为从相册选择')), 3000);
     check(find.byType(FramesScreen).evaluate().isNotEmpty, 'F14 "Pick from Photos instead" goes to the picker and on to the frame list');
@@ -821,7 +835,7 @@ void main() {
     nav.pop();
     await settle(t, 800);
     await tapOn(find.text(l('Privacy policy', '隐私政策')));
-    check(find.textContaining(l('does not collect', '不收集')).evaluate().isNotEmpty, 'F15 privacy policy opens');
+    check(find.textContaining(l('does not collect', '不收集', zht: '不收集', ja: '収集・保存・送信しません', de: 'erhebt, speichert und überträgt keine')).evaluate().isNotEmpty, 'F15 privacy policy opens');
     nav.pop();
     await settle(t, 800);
     await tapOn(find.text(l('Explore Pro', '了解 Pro')), 1500);
@@ -838,12 +852,12 @@ void main() {
     await tapOn(find.byIcon(Icons.close).last);
     // Language.
     await tapOn(find.text(l('Language', '语言')));
-    await tapOn(find.text(lang == 'zh' ? 'English' : '中文'), 2500);
-    check(onScreen(lang == 'zh' ? 'Pick photos to stack' : '选择照片开始叠加') || onScreen(lang == 'zh' ? 'Settings' : '设置'), 'F15 language switch applies at once');
+    await tapOn(find.text(AppLanguage.label(otherLang)), 2500);
+    check(onScreen(lo('Pick photos to stack', '选择照片开始叠加')) || onScreen(lo('Settings', '设置')), 'F15 language switch applies at once');
     await shot('language-switched');
     if (find.byType(SettingsScreen).evaluate().isEmpty) await tapOn(find.byIcon(Icons.more_horiz).first);
-    await tapOn(find.text(lang == 'zh' ? 'Language' : '语言'));
-    await tapOn(find.text(lang == 'zh' ? '中文' : 'English'), 2500);
+    await tapOn(find.text(lo('Language', '语言')));
+    await tapOn(find.text(AppLanguage.label(lang)), 2500);
     check(AppLanguage.override.value == lang, 'F15 language switched back to $lang');
     nav = t.state<NavigatorState>(find.byType(Navigator).first);
     nav.popUntil((r) => r.isFirst);
@@ -854,7 +868,7 @@ void main() {
     await settle(t, 800);
     pickerReply = [cPaths];
     await tapOn(pickBtn, 4000);
-    check(find.byType(PaywallScreen).evaluate().isEmpty && onScreen(l('8 frames', '8 张')), 'F12 Pro takes all 8 frames, no paywall');
+    check(find.byType(PaywallScreen).evaluate().isEmpty && onScreen(l('8 frames', '8 张', zht: '8 張', ja: '8 枚', de: '8 Bilder')), 'F12 Pro takes all 8 frames, no paywall');
     final cRef = cSpecs[0];
     final trailMask = <int>[];
     {
@@ -907,14 +921,14 @@ void main() {
     await settle(t, 1500);
     // ===== F13 stop =====
     await tapOn(find.text(l('Full resolution', '全分辨率')), 600);
-    await tapOn(find.byWidgetPredicate((w) => w is Text && (w.data ?? '') == l('Stack 8 photos', '叠加 8 张')), 200);
-    await waitFor(t, () => find.textContaining(l('Frame 2 of', '第 2 / ')).evaluate().isNotEmpty, seconds: 60);
+    await tapOn(find.byWidgetPredicate((w) => w is Text && (w.data ?? '') == l('Stack 8 photos', '叠加 8 张', zht: '疊加 8 張', ja: '8 枚を重ねる', de: '8 Fotos stapeln')), 200);
+    await waitFor(t, () => find.textContaining(l('Frame 2 of', '第 2 / ', zht: '第 2 / ', ja: '2 / ', de: 'Bild 2 von')).evaluate().isNotEmpty, seconds: 60);
     await tapOn(find.text(l('Stop stacking', '停止叠加')), 300);
     check(onScreen(l('Stopping…', '正在停止…')) || onScreen(l('Stopped', '已停止')), 'F13 Stop answers at once ("Stopping…")');
     await waitFor(t, () => onScreen(l('Back', '返回')), seconds: 120);
     await settle(t, 800);
     check(onScreen(l('Stopped', '已停止')) && find.byType(ResultScreen).evaluate().isEmpty, 'F13 the run stops and says "Stopped"');
-    check(find.descendant(of: find.byType(ResidualBars), matching: find.textContaining(l('pending', '待处理'))).evaluate().isNotEmpty, 'F13 frames already processed stay on screen, the rest marked pending');
+    check(find.descendant(of: find.byType(ResidualBars), matching: find.textContaining(l('pending', '待处理', zht: '待處理', ja: '待機', de: 'offen'))).evaluate().isNotEmpty, 'F13 frames already processed stay on screen, the rest marked pending');
     await shot('run-stopped');
     await tapOn(find.text(l('Back', '返回')), 1200);
     check(find.byType(FramesScreen).evaluate().isNotEmpty, 'F13 Back returns to the frame list');
@@ -934,10 +948,10 @@ void main() {
     await tapOn(find.text(l('Pick', '选择')).first, 3000);
     pickerReply = [flatPaths];
     await tapOn(find.text(l('Pick', '选择')).last, 3000);
-    check(find.text(l('3 selected · 960 × 720', '已选 3 张 · 960 × 720')).evaluate().length == 2, 'F12 3 darks and 3 flats selected');
+    check(find.text(l('3 selected · 960 × 720', '已选 3 张 · 960 × 720', zht: '已選 3 張 · 960 × 720', ja: '3 枚選択 · 960 × 720', de: '3 gewählt · 960 × 720')).evaluate().length == 2, 'F12 3 darks and 3 flats selected');
     await shot('calibration');
     await tapOn(find.text(l('Use these calibration frames', '使用这些校准帧')));
-    check(onScreen(l('Calibration · 3 dark · 3 flat', '校准 · 暗场 3 · 平场 3')), 'F12 the frame list shows the calibration sets');
+    check(onScreen(l('Calibration · 3 dark · 3 flat', '校准 · 暗场 3 · 平场 3', zht: '校正 · 暗場 3 · 平場 3', ja: '補正 · ダーク 3 · フラット 3', de: 'Kalibrierung · 3 Dark · 3 Flat')), 'F12 the frame list shows the calibration sets');
     final oc = await runStack();
     if (oc != null) {
       final raw = File(oc.rawPath).readAsBytesSync();
@@ -979,7 +993,7 @@ void main() {
           'F12 flat calibration evens out the vignetting: corner/centre ${(corner / centre).toStringAsFixed(3)} (uncalibrated ${(vignette(80, 65) / vignette(kW / 2, kH / 2)).toStringAsFixed(3)})');
       check(oc.darkFrames == 3 && oc.flatFrames == 3, 'F12 outcome records 3 darks and 3 flats');
       await tapOn(find.text(l('View report', '查看报告')), 1500);
-      check(find.textContaining(l('Calibrated with 3 dark and 3 flat frames', '暗场 3 张、平场 3 张')).evaluate().isNotEmpty, 'F12 the report says it was calibrated with 3 darks and 3 flats');
+      check(find.textContaining(l('Calibrated with 3 dark and 3 flat frames', '暗场 3 张、平场 3 张', zht: '暗場 3 張、平場 3 張', ja: 'ダーク 3 枚とフラット 3 枚で補正', de: 'Kalibriert mit 3 Darks und 3 Flats')).evaluate().isNotEmpty, 'F12 the report says it was calibrated with 3 darks and 3 flats');
       await shot('report-calibrated');
       nav.pop();
       await settle(t);

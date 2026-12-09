@@ -156,7 +156,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
       if (cameras.isEmpty) {
         _fail(tr(
           zh: '这台设备上找不到可用的相机。',
-          en: 'No usable camera was found on this device.',
+          en: 'No usable camera was found on this device.', zht: '這台裝置上找不到可用的相機。', ja: 'この端末に使えるカメラが見つかりません。', ko: '이 기기에서 사용할 수 있는 카메라를 찾지 못했습니다.', de: 'Auf diesem Gerät wurde keine nutzbare Kamera gefunden.', fr: 'Aucun appareil photo utilisable sur cet appareil.', es: 'No se encontró ninguna cámara utilizable en este dispositivo.', pt: 'Nenhuma câmera utilizável foi encontrada neste aparelho.', it: 'Nessuna fotocamera utilizzabile su questo dispositivo.',
         ));
         return;
       }
@@ -192,7 +192,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
       _fail(_cameraMessage(e), permanent: _isDenied(e));
     } catch (e) {
       if (generation != _openGeneration) return;
-      _fail('${tr(zh: '相机打不开', en: 'The camera could not be opened')}: $e');
+      _fail('${tr(zh: '相机打不开', en: 'The camera could not be opened', zht: '相機無法開啟', ja: 'カメラを開けませんでした', ko: '카메라를 열지 못했습니다', de: 'Die Kamera ließ sich nicht öffnen', fr: 'Impossible d’ouvrir l’appareil photo', es: 'No se pudo abrir la cámara', pt: 'Não foi possível abrir a câmera', it: 'Impossibile aprire la fotocamera')}: $e');
     }
   }
 
@@ -214,10 +214,10 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
     if (_isDenied(e)) {
       return tr(
         zh: '没有相机权限,无法连拍。你可以在系统设置里允许本应用使用相机,或者改用「从相册选择」。',
-        en: 'Camera permission was denied, so the burst cannot run. Allow camera access for this app in system settings, or pick photos from the library instead.',
+        en: 'Camera permission was denied, so the burst cannot run. Allow camera access for this app in system settings, or pick photos from the library instead.', zht: '沒有相機權限，無法連拍。你可以在系統設定中允許本應用程式使用相機，或改用「從相簿選擇」。', ja: 'カメラが許可されていないため、連写できません。設定でカメラを許可するか、ライブラリから写真を選んでください。', ko: '카메라 권한이 없어 연사를 할 수 없습니다. 설정에서 카메라를 허용하거나 보관함에서 사진을 고르세요.', de: 'Kein Kamerazugriff, daher keine Serienaufnahme. Erlaube den Kamerazugriff in den Einstellungen oder wähle Fotos aus der Mediathek.', fr: 'Accès à l’appareil photo refusé : la rafale est impossible. Autorisez-le dans Réglages ou choisissez des photos dans la photothèque.', es: 'Se denegó el permiso de cámara, así que no puede hacerse la ráfaga. Permite la cámara en Ajustes o elige fotos de la fototeca.', pt: 'A permissão de câmera foi negada, então a sequência não pode ser feita. Permita a câmera em Ajustes ou escolha fotos da biblioteca.', it: 'Permesso fotocamera negato: la raffica non può partire. Consenti la fotocamera in Impostazioni o scegli le foto dalla libreria.',
       );
     }
-    return '${tr(zh: '相机打不开', en: 'The camera could not be opened')}: ${e.description ?? e.code}';
+    return '${tr(zh: '相机打不开', en: 'The camera could not be opened', zht: '相機無法開啟', ja: 'カメラを開けませんでした', ko: '카메라를 열지 못했습니다', de: 'Die Kamera ließ sich nicht öffnen', fr: 'Impossible d’ouvrir l’appareil photo', es: 'No se pudo abrir la cámara', pt: 'Não foi possível abrir a câmera', it: 'Impossibile aprire la fotocamera')}: ${e.description ?? e.code}';
   }
 
   /// Lock focus and exposure, then take [_count] shots into a scratch folder.
@@ -263,7 +263,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
     } catch (e) {
       if (mounted) {
         showNotice(context,
-            '${tr(zh: '连拍中断', en: 'The burst stopped')}: $e');
+            '${tr(zh: '连拍中断', en: 'The burst stopped', zht: '連拍中斷', ja: '連写が止まりました', ko: '연사가 중단되었습니다', de: 'Die Serie wurde abgebrochen', fr: 'La rafale s’est arrêtée', es: 'La ráfaga se detuvo', pt: 'A sequência parou', it: 'La raffica si è fermata')}: $e');
       }
     } finally {
       // Hand the metering back, so leaving the screen does not leave the
@@ -289,7 +289,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
           saved.error!,
           action: saved.permanentlyDenied
               ? SnackBarAction(
-                  label: tr(zh: '去设置', en: 'Settings'),
+                  label: tr(zh: '去设置', en: 'Settings', zht: '設定', ja: '設定', ko: '설정', de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes', pt: 'Ajustes', it: 'Impostazioni'),
                   onPressed: openSystemSettings)
               : null,
         );
@@ -304,7 +304,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
           context,
           tr(
             zh: '只拍到 ${files.length} 张,叠加至少需要 2 张。',
-            en: 'Only ${files.length} frame(s) were captured; stacking needs at least two.',
+            en: 'Only ${files.length} frame(s) were captured; stacking needs at least two.', zht: '只拍到 ${files.length} 張，疊加至少需要 2 張。', ja: '撮れたのは ${files.length} 枚だけです。重ねるには 2 枚以上必要です。', ko: '${files.length}장만 찍혔습니다. 합성에는 2장 이상 필요합니다.', de: 'Nur ${files.length} Bild(er) aufgenommen; zum Stapeln braucht es mindestens zwei.', fr: 'Seulement ${files.length} image(s) prise(s) ; il en faut au moins deux pour empiler.', es: 'Solo se tomaron ${files.length} fotograma(s); se necesitan al menos dos.', pt: 'Só ${files.length} quadro(s) foram capturados; são necessários pelo menos dois.', it: 'Solo ${files.length} fotogramma/i scattati: ne servono almeno due.',
           ));
       return;
     }
@@ -317,7 +317,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
           context,
           tr(
             zh: '拍下的照片读不出来,请改用「从相册选择」。',
-            en: 'The captured photos could not be read — pick photos from the library instead.',
+            en: 'The captured photos could not be read — pick photos from the library instead.', zht: '拍下的照片無法讀取——請改從相簿選擇。', ja: '撮影した写真を読み込めません。ライブラリから選んでください。', ko: '찍은 사진을 읽을 수 없습니다. 보관함에서 고르세요.', de: 'Die Aufnahmen ließen sich nicht lesen – wähle Fotos aus der Mediathek.', fr: 'Les photos prises sont illisibles – choisissez-les dans la photothèque.', es: 'No se pudieron leer las fotos tomadas; elige fotos de la fototeca.', pt: 'Não foi possível ler as fotos tiradas; escolha fotos da biblioteca.', it: 'Impossibile leggere le foto scattate: scegli le foto dalla libreria.',
           ));
       return;
     }
@@ -348,7 +348,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
       child: Scaffold(
         backgroundColor: ds.bg,
         appBar: DsTopBar(
-          title: tr(zh: '连拍一组', en: 'Capture a burst'),
+          title: tr(zh: '连拍一组', en: 'Capture a burst', zht: '連拍一組', ja: '連写する', ko: '연사 촬영', de: 'Serie aufnehmen', fr: 'Prendre une rafale', es: 'Hacer una ráfaga', pt: 'Fazer uma sequência', it: 'Scatta una raffica'),
           onBack: _shooting ? () => setState(() => _stopRequested = true) : null,
         ),
         body: SafeArea(
@@ -371,7 +371,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                               decoration: BoxDecoration(color: ds.accent, borderRadius: BorderRadius.circular(DsRadius.control)),
-                              child: Text(tr(zh: '实时相机预览', en: 'Live camera preview'), style: sys(10, FontWeight.w600, color: ds.onAccent)),
+                              child: Text(tr(zh: '实时相机预览', en: 'Live camera preview', zht: '即時相機預覽', ja: 'カメラのライブ映像', ko: '실시간 카메라 미리보기', de: 'Live-Kamerabild', fr: 'Aperçu caméra en direct', es: 'Vista previa en directo', pt: 'Prévia ao vivo', it: 'Anteprima dal vivo'), style: sys(10, FontWeight.w600, color: ds.onAccent)),
                             ),
                           ),
                       ]),
@@ -379,10 +379,10 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
                   ),
                   const SizedBox(height: 22),
                   Row(children: [
-                    Expanded(child: Text(tr(zh: '拍几张?', en: 'How many frames?'), style: display(24, FontWeight.w600, color: ds.ink))),
+                    Expanded(child: Text(tr(zh: '拍几张?', en: 'How many frames?', zht: '拍幾張？', ja: '何枚撮りますか?', ko: '몇 장 찍을까요?', de: 'Wie viele Bilder?', fr: 'Combien d’images ?', es: '¿Cuántos fotogramas?', pt: 'Quantos quadros?', it: 'Quanti fotogrammi?'), style: display(24, FontWeight.w600, color: ds.ink))),
                     DsTag(widget.store.pro
-                        ? tr(zh: 'Pro · 最多 $kProFrameLimit', en: 'Pro · up to $kProFrameLimit')
-                        : tr(zh: '免费最多 $kFreeFrameLimit', en: 'Free up to $kFreeFrameLimit')),
+                        ? tr(zh: 'Pro · 最多 $kProFrameLimit', en: 'Pro · up to $kProFrameLimit', zht: 'Pro · 最多 $kProFrameLimit', ja: 'Pro · 最大 $kProFrameLimit', ko: 'Pro · 최대 $kProFrameLimit', de: 'Pro · bis $kProFrameLimit', fr: 'Pro · jusqu’à $kProFrameLimit', es: 'Pro · hasta $kProFrameLimit', pt: 'Pro · até $kProFrameLimit', it: 'Pro · fino a $kProFrameLimit')
+                        : tr(zh: '免费最多 $kFreeFrameLimit', en: 'Free up to $kFreeFrameLimit', zht: '免費最多 $kFreeFrameLimit', ja: '無料は最大 $kFreeFrameLimit', ko: '무료 최대 $kFreeFrameLimit', de: 'Gratis bis $kFreeFrameLimit', fr: 'Gratuit jusqu’à $kFreeFrameLimit', es: 'Gratis hasta $kFreeFrameLimit', pt: 'Grátis até $kFreeFrameLimit', it: 'Gratis fino a $kFreeFrameLimit')),
                   ]),
                   const SizedBox(height: 12),
                   // Counts above the tier limit stay on screen marked Pro,
@@ -399,7 +399,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
                                   showProSheet(context,
                                       reason: tr(
                                         zh: '免费版一次最多叠 $kFreeFrameLimit 张,所以连拍也停在这里。Pro 之后一次可以连拍并叠加 $kProFrameLimit 张。',
-                                        en: 'The free tier stacks $kFreeFrameLimit frames at a time, so the burst stops there too. With Pro you can shoot and stack $kProFrameLimit.',
+                                        en: 'The free tier stacks $kFreeFrameLimit frames at a time, so the burst stops there too. With Pro you can shoot and stack $kProFrameLimit.', zht: '免費版一次最多疊 $kFreeFrameLimit 張，所以連拍也停在這裡。升級 Pro 後一次可以連拍並疊加 $kProFrameLimit 張。', ja: '無料版は一度に $kFreeFrameLimit 枚まで重ねられるので、連写もそこまでです。Pro なら $kProFrameLimit 枚まで撮って重ねられます。', ko: '무료 버전은 한 번에 $kFreeFrameLimit장까지 합성하므로 연사도 거기까지입니다. Pro는 $kProFrameLimit장까지 찍고 합성합니다.', de: 'Kostenlos werden $kFreeFrameLimit Bilder auf einmal gestapelt, daher endet auch die Serie dort. Mit Pro sind $kProFrameLimit möglich.', fr: 'La version gratuite empile $kFreeFrameLimit images à la fois, la rafale s’arrête donc là. Avec Pro, vous pouvez en prendre et empiler $kProFrameLimit.', es: 'La versión gratuita apila $kFreeFrameLimit fotogramas a la vez, así que la ráfaga se detiene ahí. Con Pro puedes tomar y apilar $kProFrameLimit.', pt: 'A versão grátis empilha $kFreeFrameLimit quadros por vez, então a sequência para aí. Com o Pro você tira e empilha $kProFrameLimit.', it: 'La versione gratuita impila $kFreeFrameLimit fotogrammi alla volta, quindi anche la raffica si ferma lì. Con Pro puoi scattarne e impilarne $kProFrameLimit.',
                                       ));
                                   return;
                                 }
@@ -412,7 +412,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
                     constraints: const BoxConstraints(minHeight: 52),
                     decoration: BoxDecoration(border: Border(bottom: BorderSide(color: ds.line))),
                     child: Row(children: [
-                      Expanded(child: Text(tr(zh: '把原片存进相册', en: 'Keep originals in Photos'), style: sys(14, FontWeight.w400, color: ds.ink))),
+                      Expanded(child: Text(tr(zh: '把原片存进相册', en: 'Keep originals in Photos', zht: '把原片存進相簿', ja: '元の写真を写真アプリに残す', ko: '원본을 사진에 보관', de: 'Originale in Fotos behalten', fr: 'Garder les originaux dans Photos', es: 'Guardar originales en Fotos', pt: 'Manter originais em Fotos', it: 'Conserva gli originali in Foto'), style: sys(14, FontWeight.w400, color: ds.ink))),
                       Switch.adaptive(value: _keepOriginals, onChanged: _shooting ? null : (v) => setState(() => _keepOriginals = v)),
                     ]),
                   ),
@@ -420,7 +420,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
                   Text(
                     tr(
                       zh: '把手机架稳。开始后对焦和曝光会锁住,$_count 张全部用同一组参数拍。快门时长由系统决定,这里不能设置长曝光。',
-                      en: 'Brace the phone. Focus and exposure lock when the burst starts, so all $_count frames share one setting. The system chooses the shutter speed; this screen cannot set a long exposure.',
+                      en: 'Brace the phone. Focus and exposure lock when the burst starts, so all $_count frames share one setting. The system chooses the shutter speed; this screen cannot set a long exposure.', zht: '把手機架穩。開始後對焦與曝光會鎖定，$_count 張全部用同一組參數拍。快門時間由系統決定，這裡不能設定長曝光。', ja: 'スマホを固定してください。開始するとピントと露出が固定され、$_count 枚すべて同じ設定で撮ります。シャッター速度はシステムが決め、この画面では長時間露光を設定できません。', ko: '휴대폰을 고정하세요. 시작하면 초점과 노출이 고정되어 $_count장 모두 같은 설정으로 찍습니다. 셔터 속도는 시스템이 정하며 이 화면에서는 장노출을 설정할 수 없습니다.', de: 'Telefon abstützen. Fokus und Belichtung werden beim Start fixiert, alle $_count Bilder haben dieselbe Einstellung. Die Verschlusszeit wählt das System; eine Langzeitbelichtung lässt sich hier nicht einstellen.', fr: 'Calez le téléphone. La mise au point et l’exposition se verrouillent au départ : les $_count images ont le même réglage. Le système choisit la vitesse ; cet écran ne peut pas régler de pose longue.', es: 'Apoya el teléfono. El enfoque y la exposición se bloquean al empezar, así que los $_count fotogramas comparten ajuste. El sistema elige la velocidad; aquí no se puede fijar una exposición larga.', pt: 'Apoie o celular. Foco e exposição travam no início, então os $_count quadros usam o mesmo ajuste. O sistema escolhe a velocidade; esta tela não define longa exposição.', it: 'Tieni fermo il telefono. Messa a fuoco ed esposizione si bloccano all’avvio: tutti i $_count fotogrammi hanno la stessa impostazione. Il tempo di scatto lo sceglie il sistema; qui non si può impostare una posa lunga.',
                     ),
                     style: sys(12, FontWeight.w400, height: 18, color: ds.muted),
                   ),
@@ -429,7 +429,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
                     DsNote(
                       text: tr(
                         zh: '关掉「存进相册」时,这组照片只属于这次叠加,叠完就删除。',
-                        en: 'When originals are off, burst files belong only to this stack and are deleted afterwards.',
+                        en: 'When originals are off, burst files belong only to this stack and are deleted afterwards.', zht: '關掉「存進相簿」時，這組照片只屬於這次疊加，疊完就刪除。', ja: 'オフにすると、連写したファイルはこの合成専用になり、終わったら削除されます。', ko: '끄면 연사 파일은 이번 합성에만 쓰이고 끝나면 삭제됩니다.', de: 'Ohne Originale gehören die Serienbilder nur zu diesem Stapel und werden danach gelöscht.', fr: 'Sans originaux, les fichiers de la rafale ne servent qu’à cet empilement et sont supprimés ensuite.', es: 'Sin originales, los archivos de la ráfaga solo sirven para este apilado y se borran después.', pt: 'Sem originais, os arquivos da sequência só servem a este empilhamento e são apagados depois.', it: 'Senza originali, i file della raffica servono solo a questo impilamento e poi vengono eliminati.',
                       ),
                     ),
                   ],
@@ -440,19 +440,19 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
               child: _shooting
                   ? DsButton(
-                      label: _stopRequested ? tr(zh: '正在停止…', en: 'Stopping…') : tr(zh: '停止 · 已拍 $_shot/$_count', en: 'Stop · $_shot of $_count shot'),
+                      label: _stopRequested ? tr(zh: '正在停止…', en: 'Stopping…', zht: '正在停止…', ja: '停止中…', ko: '중지하는 중…', de: 'Wird gestoppt …', fr: 'Arrêt…', es: 'Deteniendo…', pt: 'Parando…', it: 'Arresto…') : tr(zh: '停止 · 已拍 $_shot/$_count', en: 'Stop · $_shot of $_count shot', zht: '停止 · 已拍 $_shot/$_count', ja: '停止 · $_shot/$_count 枚', ko: '중지 · $_shot/$_count장', de: 'Stopp · $_shot von $_count', fr: 'Arrêter · $_shot sur $_count', es: 'Detener · $_shot de $_count', pt: 'Parar · $_shot de $_count', it: 'Ferma · $_shot di $_count'),
                       icon: Icons.stop_outlined,
                       secondary: true,
                       onPressed: _stopRequested ? null : () => setState(() => _stopRequested = true),
                     )
                   : DsButton(
-                      label: tr(zh: '开始连拍 $_count 张', en: 'Start $_count-frame burst'),
+                      label: tr(zh: '开始连拍 $_count 张', en: 'Start $_count-frame burst', zht: '開始連拍 $_count 張', ja: '$_count 枚の連写を開始', ko: '$_count장 연사 시작', de: 'Serie mit $_count Bildern', fr: 'Rafale de $_count images', es: 'Ráfaga de $_count fotogramas', pt: 'Sequência de $_count quadros', it: 'Raffica di $_count fotogrammi'),
                       icon: Icons.photo_camera_outlined,
                       onPressed: c == null ? null : _shoot,
                     ),
             ),
             DsLink(
-              label: tr(zh: '改为从相册选择', en: 'Pick from Photos instead'),
+              label: tr(zh: '改为从相册选择', en: 'Pick from Photos instead', zht: '改為從相簿選擇', ja: '写真から選ぶ', ko: '사진에서 고르기', de: 'Stattdessen aus Fotos wählen', fr: 'Choisir dans Photos', es: 'Elegir de Fotos', pt: 'Escolher em Fotos', it: 'Scegli da Foto'),
               onPressed: _shooting ? null : () => Navigator.of(context).pop('pick'),
             ),
           ]),
@@ -488,12 +488,12 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
                   FilledButton.tonal(
                     style: FilledButton.styleFrom(minimumSize: const Size(96, 40)),
                     onPressed: openSystemSettings,
-                    child: Text(tr(zh: '去系统设置', en: 'Open settings')),
+                    child: Text(tr(zh: '去系统设置', en: 'Open settings', zht: '開啟系統設定', ja: '設定を開く', ko: '설정 열기', de: 'Einstellungen öffnen', fr: 'Ouvrir Réglages', es: 'Abrir Ajustes', pt: 'Abrir Ajustes', it: 'Apri Impostazioni')),
                   ),
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(minimumSize: const Size(96, 40)),
                   onPressed: _open,
-                  child: Text(tr(zh: '再试一次', en: 'Try again')),
+                  child: Text(tr(zh: '再试一次', en: 'Try again', zht: '再試一次', ja: 'もう一度試す', ko: '다시 시도', de: 'Erneut versuchen', fr: 'Réessayer', es: 'Reintentar', pt: 'Tentar de novo', it: 'Riprova')),
                 ),
               ],
             ),

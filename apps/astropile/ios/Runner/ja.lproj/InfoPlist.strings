@@ -1,0 +1,6 @@
+/* Localized launcher name (kept English) and permission text. */
+"CFBundleDisplayName" = "AstroPile";
+"NSCameraUsageDescription" = "AstroPile は連写モードでカメラを使います。ピントと露出を固定して夜空を続けて撮影し、位置合わせと合成に使います。写真はこの端末に残ります。";
+"NSMicrophoneUsageDescription" = "連写モードはシステムのカメラセッションを開き、iOS はその音声部分も一緒に初期化します。AstroPile は静止画のみを撮影し、録音はせず、何も端末の外に送りません。";
+"NSPhotoLibraryUsageDescription" = "AstroPile はシステムの写真ピッカーを開き、位置合わせと合成に使う夜空の写真を選べるようにします。写真はこの端末内でのみ読み込み・処理します。";
+"NSPhotoLibraryAddUsageDescription" = "「写真に保存」をタップすると、AstroPile は合成した画像を写真ライブラリに保存します。";

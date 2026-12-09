@@ -76,3 +76,7 @@ Keywords(52/100): 星野,银河,星空相机,长曝光,降噪,星轨,深空,对�
 4. 副标题 `Long Exposure & Frame Report`:主攻词 + 楔子(逐帧对齐报告,PLAN 唯一「强」楔子)。
 5. 中区:`星空叠加` 只有 2 个命中(真空位,主攻),`天文摄影` 次攻(Sky Guide 3.6 万);`星野` 被同名 AI 陪聊 app 47 万条占死,不进标题只进关键词。
 6. ~~关键词里带竞品 `astroshader`~~ —— 2026-12-08 审计删除:竞品名进关键词违反 2.3.7。
+
+## Store localizations (2026-12-09)
+
+The app UI ships in 10 languages (en, zh-Hans, zh-Hant, ja, ko, de, fr, es, pt-BR, it). App Store metadata for every locale (subtitle, keywords, promo text, description, what's new) lives in `store-aso/spec.json` under `com.noobclaw.astropile`, mirrored in `store/appstore-localizations.json`. The app name stays English outside existing localized names. Keywords were picked from common local search terms for the category; no per-market ranking data was measured for these locales (iTunes Search was not reachable from the build sandbox), so re-measure after the first week live.
