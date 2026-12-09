@@ -64,6 +64,12 @@ class ImageImporter {
     return _ingest([file]);
   }
 
+  /// The import step after the system picker (probe, HEIC rendition, EXIF
+  /// orientation), for the on-device feature test, which cannot drive the
+  /// system picker UI.
+  @visibleForTesting
+  Future<ImportResult> ingestPaths(List<String> paths) => _ingest([for (final p in paths) XFile(p)]);
+
   bool _isDenied(PlatformException e) =>
       e.code == 'camera_access_denied' || e.code == 'photo_access_denied';
 

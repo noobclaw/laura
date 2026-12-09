@@ -1,0 +1,912 @@
+// G8e feature acceptance for PicWorks: every user-facing feature, driven
+// through the UI on the simulator, then checked against the real output
+// (file format, pixel size, pixels, EXIF, persisted state) and against the
+// wording on the result screen. Run by store-shots.yml with
+// target=features_e2e_test.dart; one PASS/FAIL line per check, then
+// "E2E SUMMARY:".
+//
+// FEATURES (from PLAN.md, store/listing.md, store-aso/spec.json and the UI)
+//  F01 Home: six tool tiles open the matching tool.
+//  F02 Compress by quality: smaller JPEG, same pixel size, "X saved." and
+//      −% equal to an independent sum of the file sizes.
+//  F03 Compress to a target size (500 KB): every output ≤ 500 KB.
+//  F04 Compress "Keep photo info (EXIF)" off: GPS and camera make gone.
+//  F05 Resize, longest side 1920: exactly 1920×1440 (independent maths).
+//  F06 Resize by percent (50 %): half the pixel size.
+//  F07 Resize by pixels, keep aspect (width 800): 800×600.
+//  F08 Resize by pixels, stretch (800×800): 800×800.
+//  F09 Resize never upscales by default; "Allow upscaling" does.
+//  F10 Convert PNG → JPEG; JPEG → PNG (same pixels).
+//  F11 Convert transparent PNG → JPEG: transparency filled with white, and
+//      the row says so.
+//  F12 HEIC import (Files-style HEIC) → JPEG working copy; HEIC → JPG
+//      result says "HEIC → JPEG".
+//  F13 Crop 1:1 applies to the whole batch (both photos square).
+//  F14 Crop rotate +90° applies to the whole batch; pixels = rotated source.
+//  F15 Crop flip horizontal: pixels = mirrored source.
+//  F16 Crop: dragging the box changes only the photo on screen.
+//  F17 Crop Reset clears the edit on every photo; with no edit the start
+//      button is blocked (nothing would be cropped).
+//  F18 Phone photos with EXIF orientation 6 are put upright before cropping.
+//  F19 Remove metadata: banner counts photos with a location; output has no
+//      EXIF/GPS and identical pixels (no recompression); row says how many
+//      tags were removed.
+//  F20 Watermark single, bottom-right, red: change only in the bottom-right,
+//      and the changed pixels are red.
+//  F21 Watermark tiled: change in all four quadrants.
+//  F22 Result screen wording: every non-size tool names what it did and
+//      never says "saved"; screenshot of every result screen.
+//  F23 Compare screen: before/after opens from a result row, layout toggle,
+//      size/pixel/format rows match the files.
+//  F24 Stop after this one: the run stops early and says "cancelled".
+//  F25 Free tier: 4 photos → 3 processed, the 4th row says why, and every
+//      free gate (locked thumbnail, result link, WebP chip, Save preset,
+//      Settings "Explore Pro") opens the paywall, never a purchase.
+//  F26 Paywall: price, Unlock, Restore, Terms and Privacy pages.
+//  F27 Pro (unlocked synthetically: no StoreKit sandbox on CI): whole batch
+//      of 4, WebP export (real WebP file), watermark preset saved and
+//      persisted, each tool remembers its last settings across a reload.
+//  F28 Home "Last batch" describes the tool that ran (a crop is not "−X MB"),
+//      also after a restart (persisted).
+//  F29 Settings: Clear temporary files, Privacy policy, About, Restore
+//      purchases gives visible feedback.
+//  F30 Camera "Take photo" on a device without a camera: visible reason.
+//  F31 Dark mode: home and a result screen render (screenshots).
+//  F32 Language switch in Settings: the whole app switches at once and back.
+//
+// NOT DRIVABLE HERE (said in the audit report): the system photo picker UI
+// (its follow-up import step is exercised through ImageImporter.ingestPaths),
+// Save to Photos (system permission alert), the share sheet, the StoreKit
+// purchase sheet, the system review prompt and "Rate this app".
+//
+// Inputs are synthetic: an illustrative demo photo (demo_photo.dart) resized
+// to camera-like sizes with camera-like EXIF/GPS written by package:image;
+// a transparent PNG drawn here; a HEIC encoded by the system codec.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:integration_test/integration_test.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:picbox/core/l10n.dart';
+import 'package:picbox/main.dart' as app;
+import 'package:picbox/tool/engine/picker.dart';
+import 'package:picbox/tool/models.dart';
+import 'package:picbox/tool/pro.dart';
+import 'package:picbox/tool/store.dart';
+import 'package:picbox/tool/ui/compress_screen.dart';
+import 'package:picbox/tool/ui/convert_screen.dart';
+import 'package:picbox/tool/ui/crop_screen.dart';
+import 'package:picbox/tool/ui/metadata_screen.dart';
+import 'package:picbox/tool/ui/resize_screen.dart';
+import 'package:picbox/tool/ui/result_screen.dart';
+import 'package:picbox/tool/ui/settings_screen.dart';
+import 'package:picbox/tool/ui/watermark_screen.dart';
+import 'package:picbox/tool/ui/widgets.dart';
+
+import 'demo_photo.dart';
+
+const lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
+final bool zh = lang == 'zh';
+String tx(String zhText, String enText) => zh ? zhText : enText;
+
+Future<void> settle(WidgetTester t, [int ms = 1500]) async {
+  for (var i = 0; i < ms ~/ 100; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// Wait (pumping) until [f] finds something, up to [seconds].
+Future<bool> waitFor(WidgetTester t, Finder f, {int seconds = 20}) async {
+  for (var i = 0; i < seconds * 10; i++) {
+    if (f.evaluate().isNotEmpty) return true;
+    await t.pump(const Duration(milliseconds: 100));
+  }
+  return f.evaluate().isNotEmpty;
+}
+
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('PicWorks: every feature does what it says', timeout: const Timeout(Duration(minutes: 45)), (t) async {
+    await AppLanguage.set(lang);
+    app.main();
+    await settle(t, 3000);
+    final store = app.tool.store;
+    for (var i = 0; i < 50 && !store.loaded; i++) {
+      await settle(t, 200);
+    }
+
+    final failures = <String>[];
+    void check(bool ok, String what) {
+      debugPrint('${ok ? 'PASS' : 'FAIL'} $what');
+      if (!ok) failures.add(what);
+    }
+
+    // ---------------------------------------------------------------- inputs
+    final dir = await getTemporaryDirectory();
+    final base = img.decodeJpg(base64Decode(demoPhotoBase64))!;
+    img.Image camera(int w, int h) {
+      final m = img.copyResize(base, width: w, height: h, interpolation: img.Interpolation.cubic);
+      m.exif.imageIfd['Make'] = img.IfdValueAscii('Apple');
+      m.exif.imageIfd['Model'] = img.IfdValueAscii('iPhone 15');
+      m.exif.imageIfd['DateTime'] = img.IfdValueAscii('2026:08:14 18:42:07');
+      m.exif.gpsIfd[0x0001] = img.IfdValueAscii('N');
+      m.exif.gpsIfd[0x0002] = _rat3(46, 1, 33, 1, 1800, 100);
+      m.exif.gpsIfd[0x0003] = img.IfdValueAscii('E');
+      m.exif.gpsIfd[0x0004] = _rat3(8, 1, 1, 1, 4200, 100);
+      return m;
+    }
+
+    final big = camera(4000, 3000); // 12 MP camera-sized
+    final bigJpg = img.encodeJpg(big, quality: 96);
+    final mid = camera(2400, 1800);
+    final midJpg = img.encodeJpg(mid, quality: 96);
+    final midPix = img.decodeJpg(midJpg)!; // what the app decodes
+    final small = img.copyResize(base, width: 1600, height: 1200);
+    final smallPng = img.encodePng(small);
+    // Transparent left half, opaque blue right half.
+    final clear = img.Image(width: 800, height: 600, numChannels: 4);
+    for (final p in clear) {
+      if (p.x < 400) {
+        p
+          ..r = 0
+          ..g = 0
+          ..b = 0
+          ..a = 0;
+      } else {
+        p
+          ..r = 20
+          ..g = 60
+          ..b = 220
+          ..a = 255;
+      }
+    }
+    final clearPng = img.encodePng(clear);
+
+    var seq = 0;
+    Future<List<SourceImage>> files(String tag, List<int> bytes, int w, int h, ImageFormat f, {int n = 2}) async {
+      final out = <SourceImage>[];
+      for (var i = 0; i < n; i++) {
+        final file = File('${dir.path}/${tag}_${seq++}.${f.extension}');
+        await file.writeAsBytes(bytes, flush: true);
+        out.add(SourceImage(
+          id: '$tag${seq}_$i',
+          path: file.path,
+          name: 'IMG_${tag.toUpperCase()}_$i.${f.extension.toUpperCase()}',
+          bytes: bytes.length,
+          width: w,
+          height: h,
+          format: f,
+        ));
+      }
+      return out;
+    }
+
+    Future<List<SourceImage>> bigs(String tag, {int n = 2}) => files(tag, bigJpg, 4000, 3000, ImageFormat.jpeg, n: n);
+    Future<List<SourceImage>> mids(String tag, {int n = 2}) => files(tag, midJpg, 2400, 1800, ImageFormat.jpeg, n: n);
+
+    NavigatorState nav() => t.state<NavigatorState>(find.byType(Navigator).first);
+
+    Future<void> tapText(String s, {bool last = false}) async {
+      final f = last ? find.text(s).last : find.text(s).first;
+      await t.ensureVisible(f);
+      await t.pump();
+      await t.tap(f);
+      await settle(t, 700);
+    }
+
+    Future<void> setSwitch(String label, bool value) async {
+      final sw = find.descendant(of: find.widgetWithText(SwitchRow, label), matching: find.byType(Switch));
+      await t.ensureVisible(sw.first);
+      final cur = t.widget<Switch>(sw.first).value;
+      if (cur != value) {
+        await t.tap(sw.first);
+        await settle(t, 500);
+      }
+    }
+
+    Future<void> enterField(String label, String value) async {
+      final f = find.widgetWithText(TextField, label);
+      await t.ensureVisible(f.first);
+      await t.enterText(f.first, value);
+      await settle(t, 400);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await settle(t, 400);
+    }
+
+    bool paywallOpen() => find.byType(PaywallScreen).evaluate().isNotEmpty;
+    Future<void> closePaywall() async {
+      if (!paywallOpen()) return;
+      await t.tap(find.descendant(of: find.byType(PaywallScreen), matching: find.byIcon(Icons.close)).first);
+      await settle(t, 1000);
+    }
+
+    /// Open [page] with [src] pending, apply [edit], tap the start button and
+    /// wait for the result screen. Returns this run's results (empty when no
+    /// result screen appeared).
+    Future<List<JobResult>> run(ToolKind kind, Widget page, List<SourceImage> src, String shot,
+        {Future<void> Function()? edit, int? expectN, bool popAfter = true}) async {
+      store.lastResults = null; // never judge a tool by the previous tool's files
+      store.setPendingImages(src);
+      nav().push(MaterialPageRoute(builder: (_) => page));
+      await settle(t, 2500);
+      if (edit != null) await edit();
+      final n = expectN ?? (store.pro ? src.length : (src.length > kFreeBatchLimit ? kFreeBatchLimit : src.length));
+      final action = ToolMeta.of(kind).action(n);
+      final btn = find.text(action);
+      check(btn.evaluate().isNotEmpty, '$shot: start button reads "$action"');
+      if (btn.evaluate().isEmpty) {
+        nav().popUntil((r) => r.isFirst);
+        await settle(t);
+        return const [];
+      }
+      await t.tap(btn);
+      final shown = await waitFor(t, find.byType(ResultScreen), seconds: 240);
+      await settle(t, 1500);
+      check(shown, '$shot: result screen shown');
+      await binding.takeScreenshot('e2e-$shot');
+      final res = List<JobResult>.of(store.lastResults ?? const []);
+      final okN = res.where((r) => r.ok).length;
+      // F22: the headline names this tool; only size tools may say "saved".
+      final saved = find.textContaining(zh ? '省下' : 'saved.');
+      if (!isSizeTool(kind)) {
+        check(saved.evaluate().isEmpty, '$shot: no "saved" headline for ${kind.name}');
+        check(find.text(doneHeadline(kind, okN)).evaluate().isNotEmpty, '$shot: headline "${doneHeadline(kind, okN)}"');
+      }
+      final suffix = ToolMeta.of(kind).suffix;
+      check(res.where((r) => r.ok).every((r) => r.outputPath!.contains('_$suffix')), '$shot: outputs named *_$suffix*');
+      for (final r in res.where((r) => r.ok)) {
+        final f = File(r.outputPath!);
+        check(f.existsSync() && f.lengthSync() == r.outputBytes, '$shot: ${r.source.name} file exists, ${r.outputBytes} bytes as shown');
+      }
+      if (popAfter) {
+        nav().popUntil((r) => r.isFirst);
+        await settle(t, 1200);
+      }
+      return res;
+    }
+
+    img.Image? decode(JobResult r) => img.decodeImage(File(r.outputPath!).readAsBytesSync());
+    String magic(JobResult r) {
+      final b = File(r.outputPath!).readAsBytesSync();
+      if (b.length > 3 && b[0] == 0xFF && b[1] == 0xD8) return 'jpeg';
+      if (b.length > 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47) return 'png';
+      if (b.length > 12 && ascii.decode(b.sublist(0, 4)) == 'RIFF' && ascii.decode(b.sublist(8, 12)) == 'WEBP') return 'webp';
+      return 'other';
+    }
+
+    /// Mean absolute RGB difference on a grid (both images same size).
+    double meanDiff(img.Image a, img.Image b, {int step = 8}) {
+      if (a.width != b.width || a.height != b.height) return 999;
+      var d = 0.0;
+      var n = 0;
+      for (var y = 0; y < a.height; y += step) {
+        for (var x = 0; x < a.width; x += step) {
+          final p = a.getPixel(x, y), q = b.getPixel(x, y);
+          d += ((p.r - q.r).abs() + (p.g - q.g).abs() + (p.b - q.b).abs()) / 3;
+          n++;
+        }
+      }
+      return d / n;
+    }
+
+    /// Fraction of sampled pixels in a quadrant (0 TL, 1 TR, 2 BL, 3 BR)
+    /// whose summed RGB change exceeds [thr].
+    double strong(img.Image out, img.Image src, int quad, {int thr = 90}) {
+      final x0 = (quad % 2) * out.width ~/ 2, y0 = (quad ~/ 2) * out.height ~/ 2;
+      var hit = 0, n = 0;
+      for (var y = y0; y < y0 + out.height ~/ 2; y += 4) {
+        for (var x = x0; x < x0 + out.width ~/ 2; x += 4) {
+          final p = out.getPixel(x, y), q = src.getPixel(x, y);
+          if ((p.r - q.r).abs() + (p.g - q.g).abs() + (p.b - q.b).abs() > thr) hit++;
+          n++;
+        }
+      }
+      return hit / n;
+    }
+
+    // ================================================================ F01
+    for (final k in ToolKind.values) {
+      final tile = switch (k) {
+        ToolKind.compress => tx('压缩到指定大小', 'Compress to size'),
+        ToolKind.resize => tx('缩放与转换', 'Resize & convert'),
+        ToolKind.convert => tx('HEIC 转 JPG', 'HEIC to JPG'),
+        ToolKind.crop => tx('裁剪与旋转', 'Crop & rotate'),
+        ToolKind.metadata => tx('去除 EXIF / GPS', 'Remove EXIF / GPS'),
+        ToolKind.watermark => tx('水印', 'Watermark'),
+      };
+      await tapText(tile);
+      await settle(t, 800);
+      final title = ToolMeta.of(k).title;
+      check(find.descendant(of: find.byType(AppBar), matching: find.text(title)).evaluate().isNotEmpty,
+          'F01 home tile "$tile" opens "$title"');
+      if (k == ToolKind.compress) await binding.takeScreenshot('e2e-00-tool-empty');
+      nav().popUntil((r) => r.isFirst);
+      await settle(t, 800);
+    }
+    await binding.takeScreenshot('e2e-00-home');
+
+    // ================================================================ F30
+    // The simulator has no camera: the picker must say so, not fail silently.
+    nav().push(MaterialPageRoute(builder: (_) => CompressScreen(store: store)));
+    await settle(t, 1500);
+    await tapText(tx('拍摄', 'Take photo'));
+    check(await waitFor(t, find.text(tx('这台设备没有可用的相机', 'No camera is available on this device')), seconds: 10),
+        'F30 Take photo without a camera shows a visible reason');
+    await binding.takeScreenshot('e2e-30-no-camera');
+    nav().popUntil((r) => r.isFirst);
+    await settle(t, 1000);
+
+    // ================================================================ F02 + F25
+    // Free: four photos picked, three processed, the fourth says why.
+    var src = await bigs('cmp', n: 4);
+    var res = await run(ToolKind.compress, CompressScreen(store: store), src, '02-compress-quality', popAfter: false, edit: () async {
+      // F25: a locked thumbnail opens the paywall.
+      final lock = find.byIcon(Icons.lock_outline);
+      check(lock.evaluate().isNotEmpty, 'F25 4th thumbnail shows a lock (free limit $kFreeBatchLimit)');
+      if (lock.evaluate().isNotEmpty) {
+        await t.tap(lock.first);
+        await settle(t, 1500);
+        check(paywallOpen(), 'F25 locked thumbnail opens the paywall');
+        await closePaywall();
+      }
+    });
+    {
+      final ok = res.where((r) => r.ok).toList();
+      check(ok.length == 3 && res.length == 4, 'F25 free run: ${ok.length} of 4 processed (expect 3)');
+      check(res.length == 4 && res[3].error == freeLimitReason(), 'F25 4th row says the free limit: "${res.length == 4 ? res[3].error : ''}"');
+      for (final r in ok) {
+        final d = decode(r);
+        check(magic(r) == 'jpeg' && r.outputBytes! < r.source.bytes && d?.width == 4000 && d?.height == 3000,
+            'F02 compress by quality: ${r.source.bytes} -> ${r.outputBytes} B, ${d?.width}x${d?.height} JPEG');
+      }
+      final before = ok.fold<int>(0, (a, r) => a + r.source.bytes);
+      final after = ok.fold<int>(0, (a, r) => a + File(r.outputPath!).lengthSync());
+      final pct = ((before - after) / before * 100).round();
+      final head = zh ? '省下 ${formatBytes(before - after)}。' : '${formatBytes(before - after)} saved.';
+      check(find.text(head).evaluate().isNotEmpty, 'F02 headline "$head" matches the files');
+      check(find.text('−$pct%').evaluate().isNotEmpty, 'F02 badge −$pct% matches the files');
+      // F25: the result link opens the paywall.
+      final link = find.text(tx('解锁 Pro,整批处理', 'Unlock Pro for whole batches'));
+      check(link.evaluate().isNotEmpty, 'F25 result offers "Unlock Pro for whole batches"');
+      if (link.evaluate().isNotEmpty) {
+        await t.ensureVisible(link);
+        await t.tap(link);
+        await settle(t, 1500);
+        check(paywallOpen(), 'F25 result link opens the paywall');
+        await binding.takeScreenshot('e2e-25-paywall');
+        // F26: paywall content.
+        check(find.text(tx('图片万能箱 Pro', 'PicWorks Pro')).evaluate().isNotEmpty, 'F26 paywall title');
+        check(find.textContaining(RegExp(r'[\$¥€£]\s?\d')).evaluate().isNotEmpty, 'F26 paywall shows a price');
+        check(find.text(tx('解锁 Pro', 'Unlock Pro')).evaluate().isNotEmpty, 'F26 paywall has Unlock Pro');
+        check(find.text(tx('恢复购买', 'Restore purchases')).evaluate().isNotEmpty, 'F26 paywall has Restore purchases');
+        await tapText(tx('使用条款', 'Terms of use'));
+        check(find.textContaining('stdeula').evaluate().isNotEmpty, 'F26 Terms page opens with the EULA link');
+        nav().pop();
+        await settle(t, 800);
+        await tapText(tx('隐私政策', 'Privacy policy'));
+        check(find.textContaining(tx('不收集', 'does not collect')).evaluate().isNotEmpty, 'F26 Privacy page opens');
+        nav().pop();
+        await settle(t, 800);
+        await closePaywall();
+      }
+      // F23: compare screen from a row.
+      if (ok.isNotEmpty) {
+        final r = ok.first;
+        await t.tap(find.text(r.source.name).first);
+        await settle(t, 2000);
+        check(find.text(tx('原图 / 结果', 'Original / result')).evaluate().isNotEmpty, 'F23 compare screen opens from a row');
+        check(find.text('${formatBytes(r.source.bytes)} → ${formatBytes(r.outputBytes!)}').evaluate().isNotEmpty, 'F23 size row matches the files');
+        check(find.text('4000×3000 → 4000×3000').evaluate().isNotEmpty, 'F23 pixel row matches the file');
+        await binding.takeScreenshot('e2e-23-compare');
+        await tapText(tx('切换布局', 'Toggle layout'));
+        check(find.byIcon(Icons.tune).evaluate().isEmpty && find.text(tx('处理后', 'After')).evaluate().isNotEmpty,
+            'F23 toggle switches the swipe divider to side-by-side');
+        await binding.takeScreenshot('e2e-23-compare-side');
+        await tapText(tx('返回批处理结果', 'Back to batch results'));
+        check(find.byType(ResultScreen).evaluate().isNotEmpty, 'F23 back returns to the batch result');
+      }
+    }
+    nav().popUntil((r) => r.isFirst);
+    await settle(t, 1200);
+
+    // ================================================================ F03 + F04
+    src = await bigs('cmpsize');
+    res = await run(ToolKind.compress, CompressScreen(store: store), src, '03-compress-target', edit: () async {
+      await tapText(tx('指定大小', 'Target size'));
+      await tapText('500 KB');
+      await setSwitch(tx('保留拍摄信息 (EXIF)', 'Keep photo info (EXIF)'), false);
+    });
+    for (final r in res.where((r) => r.ok)) {
+      final b = File(r.outputPath!).readAsBytesSync();
+      check(b.length <= 500 * 1024, 'F03 target 500 KB: ${b.length} B (${(b.length / 1024).toStringAsFixed(0)} KB)');
+      final ex = img.decodeJpgExif(b);
+      check((ex?.gpsIfd.isEmpty ?? true) && ex?.imageIfd['Make'] == null, 'F04 EXIF off: no GPS, no camera make');
+    }
+    check(res.isNotEmpty && res.every((r) => r.ok), 'F03 ${res.where((r) => r.ok).length}/${res.length} ok');
+
+    // ================================================================ F05-F09
+    src = await bigs('rszlong', n: 1);
+    res = await run(ToolKind.resize, ResizeScreen(store: store), src, '05-resize-longest');
+    for (final r in res.where((r) => r.ok)) {
+      final d = decode(r);
+      check(d?.width == 1920 && d?.height == 1440, 'F05 longest side 1920: ${d?.width}x${d?.height} (expect 1920x1440)');
+      check(r.outputWidth == d?.width && r.outputHeight == d?.height, 'F05 shown size = file size');
+    }
+    src = await bigs('rszpct', n: 1);
+    res = await run(ToolKind.resize, ResizeScreen(store: store), src, '06-resize-percent', edit: () async {
+      await tapText(tx('百分比', 'Percent'));
+    });
+    for (final r in res.where((r) => r.ok)) {
+      final d = decode(r);
+      check(d?.width == 2000 && d?.height == 1500, 'F06 50 %: ${d?.width}x${d?.height} (expect 2000x1500)');
+    }
+    src = await bigs('rszpx', n: 1);
+    res = await run(ToolKind.resize, ResizeScreen(store: store), src, '07-resize-pixels', edit: () async {
+      await tapText(tx('像素', 'Pixels'));
+      await enterField(tx('宽', 'Width'), '800');
+    });
+    for (final r in res.where((r) => r.ok)) {
+      final d = decode(r);
+      check(d?.width == 800 && d?.height == 600, 'F07 width 800 keep aspect: ${d?.width}x${d?.height} (expect 800x600)');
+    }
+    src = await mids('rszst', n: 1);
+    res = await run(ToolKind.resize, ResizeScreen(store: store), src, '08-resize-stretch', edit: () async {
+      await tapText(tx('像素', 'Pixels'));
+      await enterField(tx('宽', 'Width'), '800');
+      await setSwitch(tx('保持宽高比', 'Keep aspect ratio'), false);
+      await enterField(tx('高', 'Height'), '800');
+    });
+    for (final r in res.where((r) => r.ok)) {
+      final d = decode(r);
+      check(d?.width == 800 && d?.height == 800, 'F08 stretch 800x800: ${d?.width}x${d?.height}');
+    }
+    src = await files('rszup', smallPng, 1600, 1200, ImageFormat.png, n: 1);
+    res = await run(ToolKind.resize, ResizeScreen(store: store), src, '09-resize-no-upscale', edit: () async {
+      await tapText('2560');
+    });
+    for (final r in res.where((r) => r.ok)) {
+      final d = decode(r);
+      check(d?.width == 1600 && d?.height == 1200, 'F09 default never upscales: ${d?.width}x${d?.height} (expect 1600x1200)');
+      check(magic(r) == 'png', 'F09 "Keep format" keeps PNG (${magic(r)})');
+    }
+    src = await files('rszup2', smallPng, 1600, 1200, ImageFormat.png, n: 1);
+    res = await run(ToolKind.resize, ResizeScreen(store: store), src, '09-resize-upscale', edit: () async {
+      await tapText('2560');
+      await setSwitch(tx('允许放大', 'Allow upscaling'), true);
+    });
+    for (final r in res.where((r) => r.ok)) {
+      final d = decode(r);
+      check(d?.width == 2560 && d?.height == 1920, 'F09 allow upscaling: ${d?.width}x${d?.height} (expect 2560x1920)');
+    }
+
+    // ================================================================ F10-F12
+    src = await files('cnvpng', smallPng, 1600, 1200, ImageFormat.png, n: 1);
+    res = await run(ToolKind.convert, ConvertScreen(store: store), src, '10-convert-png-jpg');
+    for (final r in res.where((r) => r.ok)) {
+      check(magic(r) == 'jpeg' && r.outputPath!.endsWith('.jpg'), 'F10 PNG -> JPEG file (${magic(r)})');
+      final d = decode(r);
+      check(d != null && meanDiff(d, small) < 6, 'F10 same picture (mean diff ${d == null ? '-' : meanDiff(d, small).toStringAsFixed(2)})');
+    }
+    src = await mids('cnvjpg', n: 1);
+    res = await run(ToolKind.convert, ConvertScreen(store: store), src, '10-convert-jpg-png', edit: () async {
+      await tapText('PNG');
+    });
+    for (final r in res.where((r) => r.ok)) {
+      final d = decode(r);
+      check(magic(r) == 'png' && d?.width == 2400 && d?.height == 1800, 'F10 JPEG -> PNG ${d?.width}x${d?.height} (${magic(r)})');
+      check(d != null && meanDiff(d, midPix) < 3, 'F10 PNG keeps the pixels (mean diff ${d == null ? '-' : meanDiff(d, midPix).toStringAsFixed(2)})');
+    }
+    src = await files('cnvalpha', clearPng, 800, 600, ImageFormat.png, n: 1);
+    res = await run(ToolKind.convert, ConvertScreen(store: store), src, '11-convert-transparent', popAfter: false);
+    for (final r in res.where((r) => r.ok)) {
+      final d = decode(r);
+      final lp = d?.getPixel(100, 300), rp = d?.getPixel(700, 300);
+      check(magic(r) == 'jpeg' && lp != null && lp.r > 240 && lp.g > 240 && lp.b > 240,
+          'F11 transparent area is white: ${lp?.r},${lp?.g},${lp?.b}');
+      check(rp != null && rp.b > 180 && rp.r < 70, 'F11 opaque area kept: ${rp?.r},${rp?.g},${rp?.b}');
+      check(find.textContaining(tx('透明区域已填白', 'Transparency filled with white')).evaluate().isNotEmpty, 'F11 row says transparency was filled white');
+    }
+    nav().popUntil((r) => r.isFirst);
+    await settle(t, 1000);
+
+    // F12: a HEIC file (as the Files app hands it over) goes through the
+    // import step and comes out of "HEIC to JPG" as a JPEG.
+    Uint8List? heic;
+    try {
+      heic = await FlutterImageCompress.compressWithList(midJpg, format: CompressFormat.heic, quality: 90, minWidth: 1 << 20, minHeight: 1 << 20);
+    } catch (e) {
+      debugPrint('UNTESTED F12: the simulator could not encode a HEIC input ($e)');
+    }
+    if (heic != null && heic.isNotEmpty) {
+      final hp = '${dir.path}/IMG_HEIC_0.heic';
+      await File(hp).writeAsBytes(heic, flush: true);
+      final imp = await ImageImporter().ingestPaths([hp]);
+      check(imp.images.length == 1 && imp.skipped.isEmpty, 'F12 HEIC import: ${imp.images.length} imported, skipped ${imp.skipped}');
+      if (imp.images.length == 1) {
+        final s = imp.images.first;
+        check(s.originalFormat == ImageFormat.heic && s.format == ImageFormat.jpeg && s.width == 2400 && s.height == 1800,
+            'F12 HEIC working copy: ${s.shownFormat.label} -> ${s.format.label} ${s.width}x${s.height}');
+        res = await run(ToolKind.convert, ConvertScreen(store: store), [s], '12-convert-heic', popAfter: false);
+        for (final r in res.where((r) => r.ok)) {
+          check(magic(r) == 'jpeg', 'F12 HEIC -> JPEG file (${magic(r)})');
+          check(find.textContaining('HEIC → JPEG').evaluate().isNotEmpty, 'F12 result says "HEIC → JPEG"');
+        }
+        nav().popUntil((r) => r.isFirst);
+        await settle(t, 1000);
+      }
+    }
+
+    // ================================================================ F13-F18
+    final cropEditor = find.byWidgetPredicate(
+        (w) => w is RawGestureDetector && w.gestures.keys.any((k) => k.toString() == '_EagerPanRecognizer'));
+    src = await mids('crp11');
+    res = await run(ToolKind.crop, CropScreen(store: store), src, '13-crop-1x1', edit: () async {
+      // F17: nothing edited yet → the start button is blocked.
+      check(find.text(tx('先选一个比例、拖动裁剪框,或旋转/翻转。', 'Pick a ratio, drag the crop box, or rotate or flip first.')).evaluate().isNotEmpty,
+          'F17 no edit: start is blocked with a reason');
+      await binding.takeScreenshot('e2e-17-crop-blocked');
+      await tapText('1:1');
+    });
+    for (final r in res.where((r) => r.ok)) {
+      final d = decode(r);
+      check(d?.width == 1800 && d?.height == 1800, 'F13 1:1 on every photo: ${r.source.name} -> ${d?.width}x${d?.height}');
+      if (d != null) {
+        final ref = img.copyCrop(midPix, x: 300, y: 0, width: 1800, height: 1800);
+        check(meanDiff(d, ref) < 6, 'F13 centred square crop (mean diff ${meanDiff(d, ref).toStringAsFixed(2)})');
+      }
+      final ex = img.decodeJpgExif(File(r.outputPath!).readAsBytesSync());
+      check(ex?.gpsIfd.isEmpty ?? true, 'F13 crop drops GPS by default (Keep EXIF off)');
+    }
+    src = await mids('crprot');
+    res = await run(ToolKind.crop, CropScreen(store: store), src, '14-crop-rotate', edit: () async {
+      await tapText('+90°');
+    });
+    final rotRef = img.copyRotate(midPix, angle: 90);
+    for (final r in res.where((r) => r.ok)) {
+      final d = decode(r);
+      check(d?.width == 1800 && d?.height == 2400, 'F14 +90° on every photo: ${r.source.name} -> ${d?.width}x${d?.height}');
+      if (d != null) check(meanDiff(d, rotRef) < 6, 'F14 pixels = source rotated clockwise (diff ${meanDiff(d, rotRef).toStringAsFixed(2)})');
+    }
+    src = await mids('crpflip', n: 1);
+    res = await run(ToolKind.crop, CropScreen(store: store), src, '15-crop-flip', edit: () async {
+      await tapText(tx('水平', 'Horiz.'));
+    });
+    final flipRef = img.flipHorizontal(img.Image.from(midPix));
+    for (final r in res.where((r) => r.ok)) {
+      final d = decode(r);
+      check(d != null && meanDiff(d, flipRef) < 6 && meanDiff(d, midPix) > 10,
+          'F15 flip: diff to mirrored ${d == null ? '-' : meanDiff(d, flipRef).toStringAsFixed(2)}, to source ${d == null ? '-' : meanDiff(d, midPix).toStringAsFixed(2)}');
+    }
+    src = await mids('crpdrag');
+    res = await run(ToolKind.crop, CropScreen(store: store), src, '16-crop-drag', edit: () async {
+      final ed = cropEditor.first;
+      await t.ensureVisible(ed);
+      await settle(t, 500);
+      final rect = t.getRect(ed);
+      final g = await t.startGesture(rect.bottomRight - const Offset(4, 4));
+      for (var i = 1; i <= 10; i++) {
+        await g.moveBy(Offset(-rect.width * 0.05, -rect.height * 0.05));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await g.up();
+      await settle(t, 600);
+      await binding.takeScreenshot('e2e-16-crop-dragged');
+    });
+    if (res.length == 2) {
+      final a = decode(res[0]), b = decode(res[1]);
+      check(a != null && a.width < 1400 && a.width > 1000 && a.height < 1050 && a.height > 750,
+          'F16 dragged photo cropped to about half: ${a?.width}x${a?.height}');
+      check(b?.width == 2400 && b?.height == 1800, 'F16 other photo untouched by the drag: ${b?.width}x${b?.height}');
+    }
+    // F17: Reset clears every photo.
+    src = await mids('crpreset');
+    store.setPendingImages(src);
+    nav().push(MaterialPageRoute(builder: (_) => CropScreen(store: store)));
+    await settle(t, 2500);
+    await tapText('+90°');
+    await tapText(tx('重置', 'Reset'));
+    check(find.text(tx('先选一个比例、拖动裁剪框,或旋转/翻转。', 'Pick a ratio, drag the crop box, or rotate or flip first.')).evaluate().isNotEmpty,
+        'F17 Reset clears the rotation on every photo (start blocked again)');
+    nav().popUntil((r) => r.isFirst);
+    await settle(t, 1000);
+
+    // F18: portrait phone photo stored landscape with EXIF orientation 6.
+    {
+      final stored = img.Image.from(mid)..exif.imageIfd.orientation = 6;
+      final p = '${dir.path}/IMG_ORIENT_6.jpg';
+      await File(p).writeAsBytes(img.encodeJpg(stored, quality: 95), flush: true);
+      final imp = await ImageImporter().ingestPaths([p]);
+      final s = imp.images.isEmpty ? null : imp.images.first;
+      check(s != null && s.width == 1800 && s.height == 2400 && s.orientation == 6,
+          'F18 import reports the upright size: ${s?.width}x${s?.height} orientation ${s?.orientation}');
+      if (s != null) {
+        res = await run(ToolKind.crop, CropScreen(store: store), [s], '18-crop-orientation', edit: () async {
+          await tapText('9:16');
+        });
+        for (final r in res.where((r) => r.ok)) {
+          final d = decode(r);
+          final ex = img.decodeJpgExif(File(r.outputPath!).readAsBytesSync());
+          check(d != null && d.height > d.width && (d.width - 1350).abs() <= 2 && (d.height - 2400).abs() <= 2,
+              'F18 9:16 crop of an upright portrait: ${d?.width}x${d?.height} (expect 1350x2400)');
+          check((ex?.imageIfd.orientation ?? 1) == 1, 'F18 no orientation tag left to rotate it twice');
+        }
+      }
+    }
+
+    // ================================================================ F19
+    src = await bigs('meta');
+    res = await run(ToolKind.metadata, MetadataScreen(store: store), src, '19-metadata', popAfter: false, edit: () async {
+      await settle(t, 2500); // inspection runs in an isolate
+      final banner = zh ? '2 张图片带有拍摄地点' : '2 pictures carry a location';
+      check(find.text(banner).evaluate().isNotEmpty, 'F19 banner "$banner"');
+      check(find.text(tx('位置', 'Location')).evaluate().isNotEmpty, 'F19 card lists the location');
+      await binding.takeScreenshot('e2e-19-metadata-inspect');
+    });
+    final bigPix = img.decodeJpg(bigJpg)!;
+    for (final r in res.where((r) => r.ok)) {
+      final b = File(r.outputPath!).readAsBytesSync();
+      final ex = img.decodeJpgExif(b);
+      check((ex?.gpsIfd.isEmpty ?? true) && ex?.imageIfd['Make'] == null && ex?.imageIfd['Model'] == null && ex?.imageIfd['DateTime'] == null,
+          'F19 no GPS / make / model / time left');
+      final d = img.decodeJpg(b);
+      check(d != null && meanDiff(d, bigPix, step: 4) == 0, 'F19 pixels identical (no recompression)');
+      check(r.outputBytes! < r.source.bytes, 'F19 file smaller by the metadata: ${r.source.bytes} -> ${r.outputBytes}');
+      check(r.note != null && r.note!.contains(zh ? 'GPS' : 'incl. GPS') && find.textContaining(r.note!).evaluate().isNotEmpty,
+          'F19 row says what was removed: "${r.note}"');
+    }
+    nav().popUntil((r) => r.isFirst);
+    await settle(t, 1000);
+
+    // ================================================================ F20-F21
+    src = await mids('wm', n: 1);
+    res = await run(ToolKind.watermark, WatermarkScreen(store: store), src, '20-watermark-single', edit: () async {
+      check(find.text(tx('请输入水印文字', 'Enter the watermark text')).evaluate().isNotEmpty, 'F20 empty text blocks the start button');
+      await t.enterText(find.byType(TextField).first, '© 2026 PicWorks');
+      await settle(t, 600);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await settle(t, 400);
+      final red = find.byWidgetPredicate((w) =>
+          w is Container && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).color == const Color(0xFFE53935));
+      await t.ensureVisible(red.first);
+      await t.tap(red.first);
+      await settle(t, 600);
+      await t.ensureVisible(find.byType(TextField).first);
+      await settle(t, 400);
+      await binding.takeScreenshot('e2e-20-watermark-preview');
+    });
+    for (final r in res.where((r) => r.ok)) {
+      final d = decode(r);
+      if (d == null || d.width != 2400) {
+        check(false, 'F20 output decodes at 2400 wide (${d?.width})');
+        continue;
+      }
+      final q = [for (var i = 0; i < 4; i++) strong(d, midPix, i)];
+      check(q[3] > 0.004 && q[0] < q[3] / 10 && q[1] < q[3] / 10 && q[2] < q[3] / 10,
+          'F20 bottom-right only: TL ${q[0].toStringAsFixed(4)} TR ${q[1].toStringAsFixed(4)} BL ${q[2].toStringAsFixed(4)} BR ${q[3].toStringAsFixed(4)}');
+      var rs = 0.0, gs = 0.0, n = 0;
+      for (var y = 900; y < 1800; y += 2) {
+        for (var x = 1200; x < 2400; x += 2) {
+          final p = d.getPixel(x, y), s = midPix.getPixel(x, y);
+          if ((p.r - s.r).abs() + (p.g - s.g).abs() + (p.b - s.b).abs() > 90) {
+            rs += p.r;
+            gs += p.g;
+            n++;
+          }
+        }
+      }
+      check(n > 0 && rs / n > gs / n + 25, 'F20 mark is red: mean R ${n == 0 ? 0 : (rs / n).round()} vs G ${n == 0 ? 0 : (gs / n).round()}');
+    }
+    src = await mids('wmtile', n: 1);
+    res = await run(ToolKind.watermark, WatermarkScreen(store: store), src, '21-watermark-tiled', edit: () async {
+      await t.enterText(find.byType(TextField).first, 'PicWorks');
+      await settle(t, 600);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await settle(t, 400);
+      await tapText(tx('平铺', 'Tiled'));
+    });
+    for (final r in res.where((r) => r.ok)) {
+      final d = decode(r);
+      if (d == null || d.width != 2400) continue;
+      final q = [for (var i = 0; i < 4; i++) strong(d, midPix, i)];
+      check(q.every((v) => v > 0.004), 'F21 tiled covers every quadrant: ${q.map((v) => v.toStringAsFixed(4)).join(' ')}');
+    }
+
+    // ================================================================ F24
+    src = await bigs('stop', n: 3);
+    store.lastResults = null;
+    store.setPendingImages(src);
+    nav().push(MaterialPageRoute(builder: (_) => CropScreen(store: store)));
+    await settle(t, 2500);
+    await tapText('1:1');
+    await t.tap(find.text(ToolMeta.of(ToolKind.crop).action(3)));
+    final stop = find.text(tx('完成当前这张后停止', 'Stop after this one'));
+    if (await waitFor(t, stop, seconds: 10)) {
+      await t.tap(stop);
+    }
+    final stopped = await waitFor(t, find.byType(ResultScreen), seconds: 240);
+    await settle(t, 1500);
+    res = List.of(store.lastResults ?? const <JobResult>[]);
+    final okStop = res.where((r) => r.ok).length;
+    check(stopped && okStop >= 1 && okStop < 3, 'F24 stopped early: $okStop of 3 done');
+    check(find.textContaining(tx(' · 已取消', ' · cancelled')).evaluate().isNotEmpty, 'F24 result says cancelled');
+    check(find.text(doneHeadline(ToolKind.crop, okStop)).evaluate().isNotEmpty, 'F24 headline counts what finished: "${doneHeadline(ToolKind.crop, okStop)}"');
+    await binding.takeScreenshot('e2e-24-stopped');
+    nav().popUntil((r) => r.isFirst);
+    await settle(t, 1500);
+
+    // ================================================================ F28
+    // The last batch was a crop: the home card must say so, now and after a
+    // restart (a fresh store read from disk).
+    check(find.text(tx('上一批', 'Last batch')).evaluate().isNotEmpty, 'F28 home shows the last batch');
+    check(find.text(doneHeadline(ToolKind.crop, okStop)).evaluate().isNotEmpty && find.textContaining(RegExp(r'^−\d')).evaluate().isEmpty,
+        'F28 home card says "${doneHeadline(ToolKind.crop, okStop)}", not bytes saved');
+    await binding.takeScreenshot('e2e-28-home-last-batch');
+    await settle(t, 1500); // the JSON write is asynchronous
+    {
+      final reread = PicboxStore();
+      await reread.load();
+      PicboxStore.current = store;
+      check(reread.lastKind == ToolKind.crop && reread.lastBatch.length == okStop,
+          'F28 after a restart the last batch is still a crop (${reread.lastKind?.name}, ${reread.lastBatch.length})');
+    }
+
+    // ================================================================ F25 (other gates) + F29
+    src = await mids('gate', n: 1);
+    store.setPendingImages(src);
+    nav().push(MaterialPageRoute(builder: (_) => ConvertScreen(store: store)));
+    await settle(t, 2000);
+    await tapText('WebP · Pro');
+    check(paywallOpen() && find.text(tx('WebP 导出是 Pro 功能。', 'WebP export is a Pro feature.')).evaluate().isNotEmpty,
+        'F25 WebP chip opens the paywall with the reason');
+    await closePaywall();
+    nav().popUntil((r) => r.isFirst);
+    await settle(t, 800);
+    store.setPendingImages(src);
+    nav().push(MaterialPageRoute(builder: (_) => WatermarkScreen(store: store)));
+    await settle(t, 2000);
+    await tapText(tx('存为预设', 'Save preset'));
+    check(paywallOpen() && find.text(tx('保存水印预设是 Pro 功能。', 'Watermark presets are a Pro feature.')).evaluate().isNotEmpty,
+        'F25 Save preset opens the paywall with the reason');
+    await closePaywall();
+    nav().popUntil((r) => r.isFirst);
+    await settle(t, 800);
+
+    nav().push(MaterialPageRoute(builder: (_) => SettingsScreen(store: store)));
+    await settle(t, 2000);
+    await binding.takeScreenshot('e2e-29-settings');
+    await tapText(tx('了解 Pro', 'Explore Pro'));
+    check(paywallOpen(), 'F25 Settings "Explore Pro" opens the paywall');
+    await closePaywall();
+    await tapText(tx('清理临时文件', 'Clear temporary files'));
+    check(await waitFor(t, find.text(tx('已清理', 'Cleared')), seconds: 5), 'F29 Clear temporary files confirms');
+    await settle(t, 1500);
+    check(find.textContaining(zh ? '0 B · 原图不受影响' : '0 B · originals remain untouched').evaluate().isNotEmpty,
+        'F29 temporary files now 0 B');
+    await tapText(tx('隐私政策', 'Privacy policy'));
+    check(find.textContaining(tx('不收集', 'does not collect')).evaluate().isNotEmpty, 'F29 Privacy policy opens');
+    nav().pop();
+    await settle(t, 800);
+    await tapText(tx('关于', 'About'));
+    check(find.textContaining('ImageToolbox').evaluate().isNotEmpty, 'F29 About shows the Apache attribution');
+    nav().pop();
+    await settle(t, 800);
+    t.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first).clearSnackBars();
+    await settle(t, 600);
+    await tapText(tx('恢复购买', 'Restore purchases'), last: true);
+    check(await waitFor(t, find.byType(SnackBar), seconds: 8), 'F29 Restore purchases gives visible feedback');
+    await settle(t, 6500);
+    await binding.takeScreenshot('e2e-29-restore');
+    nav().popUntil((r) => r.isFirst);
+    await settle(t, 1500);
+    // Results were cleared: the home card can no longer open them.
+    check(find.text(tx('打开结果', 'Open results')).evaluate().isEmpty, 'F29 after clearing, "Open results" is gone');
+    check(find.text(doneHeadline(ToolKind.crop, okStop)).evaluate().isNotEmpty, 'F28 after clearing the card still names the crop');
+
+    // ================================================================ F27 Pro
+    // Synthetic unlock: the purchase callback (PurchaseService.onUnlocked)
+    // calls exactly this; StoreKit itself is not available on CI.
+    store.unlockPro();
+    await settle(t, 800);
+    src = await mids('pro', n: 4);
+    res = await run(ToolKind.compress, CompressScreen(store: store), src, '27-pro-webp', edit: () async {
+      check(find.byIcon(Icons.lock_outline).evaluate().isEmpty, 'F27 Pro: no locked thumbnails');
+      await tapText('WebP');
+      check(!paywallOpen(), 'F27 Pro: WebP selectable');
+      await tapText(tx('指定大小', 'Target size'));
+      await tapText('200 KB');
+    });
+    check(res.length == 4 && res.every((r) => r.ok), 'F27 Pro processes the whole batch: ${res.where((r) => r.ok).length}/4');
+    for (final r in res.where((r) => r.ok)) {
+      check(magic(r) == 'webp' && r.outputPath!.endsWith('.webp'), 'F27 WebP file (${magic(r)})');
+      check(r.outputBytes! <= 200 * 1024, 'F27 WebP under 200 KB: ${r.outputBytes}');
+    }
+    // Remembered settings: reopen the tool, then read them back from disk.
+    nav().push(MaterialPageRoute(builder: (_) => CompressScreen(store: store)));
+    await settle(t, 1500);
+    check(find.widgetWithText(TextField, tx('每张不超过', 'Each image under')).evaluate().isNotEmpty &&
+            t.widget<TextField>(find.widgetWithText(TextField, tx('每张不超过', 'Each image under')).first).controller?.text == '200',
+        'F27 compress reopens on "Target size 200 KB"');
+    nav().popUntil((r) => r.isFirst);
+    await settle(t, 800);
+    src = await mids('prowm', n: 1);
+    store.setPendingImages(src);
+    nav().push(MaterialPageRoute(builder: (_) => WatermarkScreen(store: store)));
+    await settle(t, 2000);
+    await t.enterText(find.byType(TextField).first, '© Studio Nine');
+    await settle(t, 500);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(t, 400);
+    await tapText(tx('存为预设', 'Save preset'));
+    check(!paywallOpen() && find.byType(AlertDialog).evaluate().isNotEmpty, 'F27 Pro: Save preset asks for a name');
+    if (find.byType(AlertDialog).evaluate().isNotEmpty) {
+      await t.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'Studio');
+      await tapText(tx('保存', 'Save'), last: true);
+      await settle(t, 1000);
+    }
+    check(find.widgetWithText(InputChip, 'Studio').evaluate().isNotEmpty, 'F27 preset chip "Studio" appears');
+    nav().popUntil((r) => r.isFirst);
+    await settle(t, 1500);
+    {
+      final reread = PicboxStore();
+      await reread.load();
+      PicboxStore.current = store;
+      check(reread.pro, 'F27 Pro persists');
+      check(reread.presets.any((p) => p.name == 'Studio' && p.spec.text == '© Studio Nine'), 'F27 preset persisted');
+      final cs = reread.settings['compress'];
+      check(cs?['mode'] == 'size' && cs?['target'] == 200 && cs?['format'] == 'webp', 'F27 compress settings persisted: $cs');
+    }
+    // Pro preset applies with one tap in a fresh watermark screen.
+    store.setPendingImages(src);
+    nav().push(MaterialPageRoute(builder: (_) => WatermarkScreen(store: store)));
+    await settle(t, 2000);
+    await t.enterText(find.byType(TextField).first, '');
+    await settle(t, 400);
+    await t.tap(find.widgetWithText(InputChip, 'Studio'));
+    await settle(t, 800);
+    check(t.widget<TextField>(find.byType(TextField).first).controller?.text == '© Studio Nine', 'F27 tapping the preset fills its text');
+    nav().popUntil((r) => r.isFirst);
+    await settle(t, 1000);
+
+    // ================================================================ F31
+    binding.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    await settle(t, 1500);
+    await binding.takeScreenshot('e2e-31-dark-home');
+    src = await mids('dark', n: 1);
+    await run(ToolKind.resize, ResizeScreen(store: store), src, '31-dark-result', popAfter: true);
+    binding.platformDispatcher.clearPlatformBrightnessTestValue();
+    await settle(t, 1000);
+
+    // ================================================================ F32
+    nav().push(MaterialPageRoute(builder: (_) => SettingsScreen(store: store)));
+    await settle(t, 1500);
+    await tapText(tx('语言', 'Language'));
+    await tapText(zh ? 'English' : '中文', last: true);
+    await settle(t, 2000);
+    final otherHome = zh ? 'What do these photos need?' : '这些照片需要什么?';
+    check(find.text(otherHome).evaluate().isNotEmpty, 'F32 switching language changes the whole app at once');
+    await binding.takeScreenshot('e2e-32-language-switched');
+    nav().push(MaterialPageRoute(builder: (_) => SettingsScreen(store: store)));
+    await settle(t, 1500);
+    await tapText(zh ? 'Language' : '语言');
+    await tapText(zh ? '中文' : 'English', last: true);
+    await settle(t, 2000);
+    check(find.text(tx('这些照片需要什么?', 'What do these photos need?')).evaluate().isNotEmpty, 'F32 and back again');
+
+    debugPrint('E2E SUMMARY: ${failures.isEmpty ? 'ALL PASS' : 'FAILED ${failures.length}: ${failures.join(' | ')}'}');
+    expect(failures, isEmpty);
+  });
+}
+
+img.IfdValueRational _rat3(int n1, int d1, int n2, int d2, int n3, int d3) {
+  final b = ByteData(24);
+  for (final (i, v) in [n1, d1, n2, d2, n3, d3].indexed) {
+    b.setUint32(i * 4, v, Endian.little);
+  }
+  return img.IfdValueRational.data(img.InputBuffer(b.buffer.asUint8List()), 3);
+}

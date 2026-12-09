@@ -267,6 +267,14 @@ class _CropScreenState extends State<CropScreen> {
       runOne: _runOne,
       onBeforeRun: _remember,
       onImagesChanged: _onImages,
+      // Nothing to crop yet: running would re-encode the photos unchanged
+      // and then report them as "Cropped".
+      blocker: _images.isNotEmpty && _images.every((x) => _editFor(x).isIdentity)
+          ? tr(
+              zh: '先选一个比例、拖动裁剪框,或旋转/翻转。',
+              en: 'Pick a ratio, drag the crop box, or rotate or flip first.',
+            )
+          : null,
       preview: (context, images) {
         final s = _current;
         if (s == null) return const SizedBox.shrink();
@@ -431,9 +439,13 @@ class _CropScreenState extends State<CropScreen> {
                   _IconAction(
                     icon: Icons.restart_alt_rounded,
                     label: tr(zh: '重置', en: 'Reset'),
+                    // Ratio, rotation and flips are batch-wide, so Reset is
+                    // too: resetting only the photo on screen left the others
+                    // rotated, and "Crop 2 photos" then turned them anyway.
                     onTap: () => setState(() {
-                      _edits.remove(s.id);
-                      _editFor(s);
+                      for (final x in _images) {
+                        _edits[x.id] = _Edit();
+                      }
                     }),
                   ),
                 ],

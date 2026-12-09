@@ -46,6 +46,9 @@ class PicboxStore extends ChangeNotifier {
   /// The last batch's results, this session only (outputs are temporary
   /// until saved), so the home can reopen them.
   List<JobResult>? lastResults;
+
+  /// The tool that made [lastBatch]. Persisted with it: without it the home
+  /// card after a restart reported a crop or a watermark as bytes saved.
   ToolKind? lastKind;
 
   /// Remembered tool settings, keyed by tool name. Only written for Pro;
@@ -71,6 +74,14 @@ class PicboxStore extends ChangeNotifier {
             if (e is List && e.length == 2 && e[0] is num && e[1] is num) {
               lastBatch.add(((e[0] as num).toInt(), (e[1] as num).toInt()));
             }
+          }
+        }
+        // What the last batch did, so the home card after a restart still
+        // describes a crop as a crop (not as "−X MB").
+        final lk = j['lastKind'];
+        if (lk is String) {
+          for (final k in ToolKind.values) {
+            if (k.name == lk) lastKind = k;
           }
         }
         final s = j['settings'];
@@ -105,6 +116,7 @@ class PicboxStore extends ChangeNotifier {
       'pro': pro,
       'processedCount': processedCount,
       'lastBatch': [for (final (a, b) in lastBatch) [a, b]],
+      'lastKind': lastKind?.name,
       'settings': settings,
       'presets': presets.map((p) => p.toJson()).toList(),
     });
@@ -135,10 +147,10 @@ class PicboxStore extends ChangeNotifier {
     return p;
   }
 
-  /// The temporary outputs were deleted: the last results can't be reopened.
+  /// The temporary outputs were deleted: the last results can't be reopened
+  /// (the sizes and the tool that made them stay for the home card).
   void forgetLastResults() {
     lastResults = null;
-    lastKind = null;
     notifyListeners();
   }
 
