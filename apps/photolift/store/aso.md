@@ -74,3 +74,24 @@ Keywords(59/100): 照片修复,图片变清晰,高清修复,超分辨率,画质�
 - New store localizations: zh-Hans, zh-Hant, ja, es-MX, pt-BR, de-DE, fr-FR (full name/subtitle/keywords/description/what's new in `appstore-1.1-localizations.json`). Non-zh/en listings state that the app UI is English/Chinese.
 - Why: analytics (to 11-21) showed 4.07K impressions → 559 product page views → 347 first-time downloads; page→download ≈62% is strong, App Store Search brings ~1 page view/day. The bottleneck is discoverability, not the page.
 - Verify 2–3 weeks after release: Analytics → Sources, App Store Search page views (baseline ≈1/day).
+
+## 2026-12-08 · v1.2 ASO(spec.json 已写入,未 apply)
+
+- 副标题:en `Restore faces & old photos`;zh-Hant `修復人臉與老照片`;zh-Hans `修复人脸与老照片`;各语言见 `store-aso/spec.json`。
+- 长尾词(用户要求:offline / no subscription / no upload):en 关键词加入 `face,colorize,black and white,offline`;描述首段与「Private by design」段落覆盖 no upload / no subscription / one-time purchase / offline。中文关键词加入 `人臉修復,黑白上色,離線,不訂閱`。
+- 促销文本(170 内):主打「人脸修复 + 上色 + 8×,照片不上传,一次买断」。
+
+### 自定义产品页(Custom Product Pages,上线后建,ASC 网页手工或 API)
+| 页面 | 对应搜索意图 / 广告组 | 首图 |
+|---|---|---|
+| CPP-1 Faces | `restore face`, `unblur face`, `remini alternative` | 合照修复前后 + 「Natural」滑杆 |
+| CPP-2 Colorize | `colorize photo`, `black and white to color` | 黑白→彩色前后 |
+| CPP-3 Private | `photo enhancer no subscription`, `offline photo enhancer` | 「照片不上传 · 一次买断」 |
+
+### Apple Search Ads 方案(需要用户同意并亲自建,花钱)
+- 预算建议:每天 $10–20 测 14 天;只投美国,先投 iPhone。
+- 广告组 1「精确竞品意图」(Exact):`remini`, `photo enhancer`, `unblur photo`, `restore old photos`, `colorize photo`;CPT 上限 $1.20。
+- 广告组 2「隐私/买断」(Exact):`photo enhancer no subscription`, `offline photo enhancer`, `ai photo enhancer free`;CPT 上限 $0.80。
+- 广告组 3「发现」(Search Match 开,预算 20%):每周把转化词搬到 Exact,把无关词加否定。
+- 判停:14 天后看 CPA(每次安装)与 Pro 购买率;CPA > $2 且 Pro 转化 <3% 的词停投。
+- 每个广告组指向对应的 CPP。

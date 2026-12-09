@@ -119,3 +119,27 @@
 - **位置**:`lib/tool/lift_screen.dart:125` —— `runner.run()` 返回后、`pushReplacement(ResultScreen)` 之前调 `unawaited(ReviewPrompt.noteCoreAction())`。
 - **机制**:`lib/core/review_prompt.dart`(壳拷贝;比壳多一句 `await _store.flush()` 让计数落盘后再返回),第 3 次核心操作调 `in_app_review` 的 `requestReview()`,之后每 90 天最多一次;状态在 `review.json`,不自绘弹窗、不诱导、零网络。
 - **测试**:`test/review_prompt_test.dart` 用 `requestOverride` 注入计数器,第 3 次触发一次、第 4 次不触发;`path_provider` 以 `PathProviderPlatform` 子类指向临时目录。
+
+## 1.2(2026-12-08)— 对标 Remini / 美图秀秀 / MyHeritage Photo Enhancer 的升级
+
+**用户为什么选我(1.2 楔子)**:人脸修复与上色这类功能,竞品全部要上传照片 + 订阅(Remini 周费、MyHeritage 年费、每日次数上限);PixelLift 在本机完成,照片不上传,一次买断,并且默认「自然」不换脸。
+
+| 功能 | 实现 | 免费 / Pro |
+|---|---|---|
+| Neural Engine 引擎 | Real-ESRGAN Core ML(fp16,256 px tile),失败回落 ncnn | 全部 |
+| 人脸修复 | 下载包 GFPGAN v1.4(Core ML,int8 权重,88 MB);Vision 五点对齐 FFHQ 512 模板 → 修复 → 羽化贴回;强度滑杆(默认「自然」0.5);合照可点选跳过某张脸 | 免费(受每日 3 张)|
+| 黑白上色 | 下载包 DDColor tiny(int8,62 MB);512 预测 ab,与原分辨率 L 合成 | 免费(受每日 3 张)|
+| 模式 | 照片 / 插画(realesr-animevideov3,内置)/ 文件(纸张光照拉平 + 墨迹加深) | 免费 |
+| 8× | 4× 再 2×(第二遍用无降噪权重) | Pro |
+| 批量 | 一次最多 50 张,同一设置依次处理,一键全部存相册 | Pro |
+| 输出 | JPEG;PNG / HEIC;保留 EXIF 拍摄时间与 GPS(可关);300 dpi 标记 + 结果页显示可清晰打印尺寸 | PNG/HEIC 为 Pro |
+| 「照片」编辑扩展 / 分享扩展 | Core ML 2×/4×;Pro 状态经 keychain access group 共享 | Pro |
+| 捷徑 | 「Restore Photo」App Intent,打开 App 到修复设置页 | 免费 |
+
+**下载包规则(用户 12-08 拍板)**:放阿里云日本 OSS(`noobclaw` bucket,`pixellift/packs/v1/`,公共读);**用到时先问**(显示大小、建议 Wi-Fi、照片不上传),点「下载」才开始,进度条可随时取消(取消即删半截文件);每个文件 SHA-256 对照 App 内置 `assets/packs/manifest.json`;安装后首次使用时编译,之后完全离线;设置页可删除。Android 不提供下载包与 8×/批量/PNG/HEIC(UI 不显示)。
+
+**服务端义务(选题规矩:走服务端须写明)**:服务端只做静态文件托管;月成本 ≈ OSS 存储 150 MB + 外网流量(每次完整下载 150 MB);挂了不影响已安装用户与基础放大,只影响新下载(下载失败有重试与说明)。隐私:App 内隐私说明已写明这一次性下载与服务器访问日志的 IP;不收集任何数据,App Privacy 标签仍为「未收集数据」。
+
+**转换与精度**(`scripts/convert_packs.py`,CI `photolift-packs.yml`):GFPGAN 调制卷积改写为常量权重;fp32 对 PyTorch PSNR 121 dB;int8 权重在真人像上 59 dB(range 2)。DDColor fp32 77 dB;int8 在真实黑白照上 ab 平均误差 0.33(肉眼不可分)。
+
+**测试**:`integration_test/features_e2e_test.dart`(CI 起本地服务器模拟 OSS,走真实下载/取消/校验/安装,再逐项核对输出)。
