@@ -28,6 +28,25 @@ class ResultScreen extends StatefulWidget {
   State<ResultScreen> createState() => _ResultScreenState();
 }
 
+/// One line under the headline, about what the tool changed.
+String _detail(ToolKind kind, List<JobResult> ok) {
+  if (ok.isEmpty) return '';
+  final first = ok.first;
+  final s = first.source;
+  final dims = '${s.width} × ${s.height} → ${first.outputWidth ?? s.width} × ${first.outputHeight ?? s.height}';
+  final more = ok.length > 1 ? tr(zh: '(第 1 张)', en: ' (first photo)') : '';
+  final before = ok.fold<int>(0, (a, r) => a + r.source.bytes);
+  final after = ok.fold<int>(0, (a, r) => a + (r.outputBytes ?? r.source.bytes));
+  return switch (kind) {
+    ToolKind.compress => '${formatBytes(before)} → ${formatBytes(after)}',
+    ToolKind.resize => '$dims$more · ${formatBytes(before)} → ${formatBytes(after)}',
+    ToolKind.convert => '${s.shownFormat.label} → ${(first.outputFormat ?? s.shownFormat).label}$more',
+    ToolKind.crop => '$dims$more',
+    ToolKind.metadata => tr(zh: '位置、相机型号、拍摄时间已删除', en: 'Location, camera and capture time removed'),
+    ToolKind.watermark => '${s.width} × ${s.height}$more',
+  };
+}
+
 class _ResultScreenState extends State<ResultScreen> {
   bool _saving = false;
   bool _saved = false;
@@ -59,6 +78,12 @@ class _ResultScreenState extends State<ResultScreen> {
   /// Share: the branded summary card by default (sizes only, no file
   /// names), or deliberately the processed photos themselves.
   Future<void> _shareMenu(BuildContext btnContext) async {
+    // The summary card is about bytes saved; for a crop, a conversion or a
+    // watermark the photos themselves are what gets shared.
+    if (!isSizeTool(widget.meta.kind)) {
+      await _share(btnContext);
+      return;
+    }
     final c = DsColors.of(context);
     final ok = widget.results.where((r) => r.ok).toList();
     final choice = await dsSheet<int>(
@@ -141,10 +166,12 @@ class _ResultScreenState extends State<ResultScreen> {
     final after = ok.fold<int>(0, (a, r) => a + (r.outputBytes ?? r.source.bytes));
     final saved = before - after;
     final pct = before == 0 ? 0 : (saved / before * 100).round();
+    final kind = widget.meta.kind;
+    final sizeTool = isSizeTool(kind);
     return Scaffold(
       backgroundColor: c.bg,
       appBar: AppBar(
-        title: Text(tr(zh: '批处理结果', en: 'Batch result')),
+        title: Text(widget.meta.title),
         actions: [
           Builder(
             builder: (btnCtx) => IconButton(
@@ -166,13 +193,13 @@ class _ResultScreenState extends State<ResultScreen> {
                     child: Text(
                       ok.isEmpty
                           ? tr(zh: '没有完成的图片。', en: 'Nothing finished.')
-                          : saved > 0
+                          : sizeTool && saved > 0
                               ? tr(zh: '省下 ${formatBytes(saved)}。', en: '${formatBytes(saved)} saved.')
-                              : tr(zh: '完成 ${ok.length} 张。', en: '${ok.length} done.'),
+                              : doneHeadline(kind, ok.length),
                       style: display(30, FontWeight.w700, height: 34, color: c.ink, tabular: true),
                     ),
                   ),
-                  if (saved > 0)
+                  if (sizeTool && saved > 0)
                     Container(
                       margin: const EdgeInsets.only(top: 6),
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
@@ -182,13 +209,10 @@ class _ResultScreenState extends State<ResultScreen> {
                 ]),
                 const SizedBox(height: 8),
                 Text(
-                  tr(
-                    zh: '完成 ${ok.length} 张 · ${formatBytes(before)} → ${formatBytes(after)}${widget.cancelled ? ' · 已取消' : ''}',
-                    en: '${ok.length} done · ${formatBytes(before)} → ${formatBytes(after)}${widget.cancelled ? ' · cancelled' : ''}',
-                  ),
+                  '${widget.meta.title} · ${_detail(kind, ok)}${widget.cancelled ? tr(zh: ' · 已取消', en: ' · cancelled') : ''}',
                   style: sys(13, FontWeight.w400, color: c.muted, tabular: true),
                 ),
-                if (ok.isNotEmpty) ...[
+                if (ok.isNotEmpty && sizeTool) ...[
                   const SizedBox(height: 14),
                   ByteBars(pairs: [for (final r in ok.take(5)) (r.source.bytes, r.outputBytes ?? r.source.bytes)]),
                 ],

@@ -231,12 +231,26 @@ class _LastBatch extends StatelessWidget {
     final saved = before - after;
     final pct = before == 0 ? 0 : (saved / before * 100).round();
     final n = store.lastBatch.length;
+    final kind = store.lastKind;
+    final header = Row(children: [
+      Expanded(child: Text(tr(zh: '上一批', en: 'Last batch'), style: display(20, FontWeight.w700, color: c.ink))),
+      if (store.lastResults != null)
+        DsLink(label: tr(zh: '打开结果', en: 'Open results'), onPressed: onOpen),
+    ]);
+    // Only compression / resizing are about size; other tools say what they did.
+    if (kind != null && !isSizeTool(kind)) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        header,
+        const SizedBox(height: 6),
+        Row(children: [
+          Icon(ToolMeta.of(kind).icon, size: 20, color: c.ink),
+          const SizedBox(width: 10),
+          Expanded(child: Text(doneHeadline(kind, n), style: display(20, FontWeight.w600, color: c.ink, tabular: true))),
+        ]),
+      ]);
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        Expanded(child: Text(tr(zh: '上一批', en: 'Last batch'), style: display(20, FontWeight.w700, color: c.ink))),
-        if (store.lastResults != null)
-          DsLink(label: tr(zh: '打开结果', en: 'Open results'), onPressed: onOpen),
-      ]),
+      header,
       const SizedBox(height: 6),
       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Expanded(

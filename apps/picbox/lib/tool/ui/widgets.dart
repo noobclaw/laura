@@ -478,3 +478,19 @@ class ByteBars extends StatelessWidget {
     );
   }
 }
+
+
+/// What a finished batch did, in the tool's own terms. Only compression and
+/// resizing are about file size; a crop, a format change, stripped metadata
+/// or a watermark must not be reported as "saved X MB".
+String doneHeadline(ToolKind kind, int n) => switch (kind) {
+      ToolKind.compress => tr(zh: '已压缩 $n 张。', en: 'Compressed $n ${n == 1 ? 'photo' : 'photos'}.'),
+      ToolKind.resize => tr(zh: '已缩放 $n 张。', en: 'Resized $n ${n == 1 ? 'photo' : 'photos'}.'),
+      ToolKind.convert => tr(zh: '已转换 $n 张。', en: 'Converted $n ${n == 1 ? 'photo' : 'photos'}.'),
+      ToolKind.crop => tr(zh: '已裁剪 $n 张。', en: 'Cropped $n ${n == 1 ? 'photo' : 'photos'}.'),
+      ToolKind.metadata => tr(zh: '已清除 $n 张的元数据。', en: 'Metadata removed from $n ${n == 1 ? 'photo' : 'photos'}.'),
+      ToolKind.watermark => tr(zh: '已加水印 $n 张。', en: 'Watermarked $n ${n == 1 ? 'photo' : 'photos'}.'),
+    };
+
+/// Whether the result is judged by file size (bars, −% badge).
+bool isSizeTool(ToolKind kind) => kind == ToolKind.compress || kind == ToolKind.resize;
