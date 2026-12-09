@@ -76,11 +76,13 @@ class _DsButtonState extends State<DsButton> {
                     Icon(widget.icon, size: 19, color: fg),
                     const SizedBox(width: 8),
                   ],
+                  // Long translations (de, fr, pt) shrink a little on narrow
+                  // phones instead of being cut off with an ellipsis.
                   Flexible(
-                    child: Text(widget.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DsText.action(fg)),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(widget.label, maxLines: 1, style: DsText.action(fg)),
+                    ),
                   ),
                 ],
               ),

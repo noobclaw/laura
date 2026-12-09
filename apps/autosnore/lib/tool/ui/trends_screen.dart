@@ -102,7 +102,12 @@ class _TrendsScreenState extends State<TrendsScreen> {
           child: Row(children: [
             Expanded(child: Text(k, style: display(15, FontWeight.w500, color: c.ink))),
             const SizedBox(width: 12),
-            Flexible(child: Text(v, textAlign: TextAlign.end, style: sys(15, FontWeight.w400, color: c.ink, tabular: true))),
+            // Natural width at the right; long translations wrap instead of
+            // overflowing.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.5),
+              child: Text(v, textAlign: TextAlign.end, style: sys(15, FontWeight.w400, color: c.ink, tabular: true)),
+            ),
           ]),
         );
     final sensWord = nights.isEmpty
@@ -114,9 +119,9 @@ class _TrendsScreenState extends State<TrendsScreen> {
     return Scaffold(
       backgroundColor: c.bg,
       appBar: DsTopBar(
-        title: tr(zh: '跨夜趋势', en: 'Night-to-night trends', zht: '跨夜趨勢', ja: '夜ごとの推移', ko: '밤별 추이', de: 'Verlauf über Nächte', fr: 'Tendances nuit après nuit', es: 'Tendencias entre noches', pt: 'Tendências entre noites', it: 'Andamento notte per notte'),
+        title: tr(zh: '跨夜趋势', en: 'Night-to-night trends', zht: '跨夜趨勢', ja: '夜ごとの推移', ko: '밤별 추이', de: 'Trends über Nächte', fr: 'Tendances nuit après nuit', es: 'Tendencias entre noches', pt: 'Tendências entre noites', it: 'Andamento notte per notte'),
         trailing: IconButton(
-          tooltip: tr(zh: '导出趋势 CSV', en: 'Export trend CSV', zht: '匯出趨勢 CSV', ja: '推移を CSV で書き出し', ko: '추이 CSV 내보내기', de: 'Verlauf als CSV', fr: 'Exporter les tendances (CSV)', es: 'Exportar tendencias CSV', pt: 'Exportar tendências CSV', it: 'Esporta andamento CSV'),
+          tooltip: tr(zh: '导出趋势 CSV', en: 'Export trend CSV', zht: '匯出趨勢 CSV', ja: '推移を CSV で書き出し', ko: '추이 CSV 내보내기', de: 'Trends als CSV', fr: 'Exporter les tendances (CSV)', es: 'Exportar tendencias CSV', pt: 'Exportar tendências CSV', it: 'Esporta andamento CSV'),
           onPressed: nights.isEmpty ? null : () => _export(context, nights),
           icon: Icon(Icons.ios_share, color: c.ink, size: 22),
         ),
@@ -200,7 +205,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 10),
             child: DsButton(
-              label: tr(zh: '导出趋势 CSV', en: 'Export trend CSV', zht: '匯出趨勢 CSV', ja: '推移を CSV で書き出し', ko: '추이 CSV 내보내기', de: 'Verlauf als CSV', fr: 'Exporter les tendances (CSV)', es: 'Exportar tendencias CSV', pt: 'Exportar tendências CSV', it: 'Esporta andamento CSV'),
+              label: tr(zh: '导出趋势 CSV', en: 'Export trend CSV', zht: '匯出趨勢 CSV', ja: '推移を CSV で書き出し', ko: '추이 CSV 내보내기', de: 'Trends als CSV', fr: 'Exporter les tendances (CSV)', es: 'Exportar tendencias CSV', pt: 'Exportar tendências CSV', it: 'Esporta andamento CSV'),
               icon: Icons.download_outlined,
               secondary: true,
               onPressed: nights.isEmpty ? null : () => _export(context, nights),

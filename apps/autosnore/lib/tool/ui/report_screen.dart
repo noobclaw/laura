@@ -74,7 +74,12 @@ class ReportScreen extends StatelessWidget {
           child: Row(children: [
             Expanded(child: Text(k, style: display(15, FontWeight.w500, color: c.ink))),
             const SizedBox(width: 12),
-            Flexible(child: Text(v, textAlign: TextAlign.end, style: sys(15, FontWeight.w400, color: c.ink, tabular: true))),
+            // Natural width at the right; long translations wrap instead of
+            // overflowing.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.5),
+              child: Text(v, textAlign: TextAlign.end, style: sys(15, FontWeight.w400, color: c.ink, tabular: true)),
+            ),
           ]),
         );
     final byLoudness = [...s.events]..sort((a, b) => b.peakDb.compareTo(a.peakDb));

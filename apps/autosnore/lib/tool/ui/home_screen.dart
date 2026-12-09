@@ -22,7 +22,7 @@ void openReport(BuildContext context, AutoSnoreStore store, SleepSession s) =>
 void openTrends(BuildContext context, AutoSnoreStore store) {
   if (!store.pro) {
     showPaywall(context, store,
-        reason: tr(zh: '跨夜趋势是 Pro 功能。', en: 'Night-to-night trends are part of Pro.', zht: '跨夜趨勢是 Pro 功能。', ja: '夜ごとの推移は Pro の機能です。', ko: '밤별 추이는 Pro 기능입니다.', de: 'Der Verlauf über Nächte gehört zu Pro.', fr: 'Les tendances nuit après nuit font partie de Pro.', es: 'Las tendencias entre noches son parte de Pro.', pt: 'As tendências entre noites fazem parte do Pro.', it: 'L’andamento notte per notte fa parte di Pro.'));
+        reason: tr(zh: '跨夜趋势是 Pro 功能。', en: 'Night-to-night trends are part of Pro.', zht: '跨夜趨勢是 Pro 功能。', ja: '夜ごとの推移は Pro の機能です。', ko: '밤별 추이는 Pro 기능입니다.', de: 'Trends über Nächte gehören zu Pro.', fr: 'Les tendances nuit après nuit font partie de Pro.', es: 'Las tendencias entre noches son parte de Pro.', pt: 'As tendências entre noites fazem parte do Pro.', it: 'L’andamento notte per notte fa parte di Pro.'));
     return;
   }
   Navigator.of(context).push(MaterialPageRoute(builder: (_) => TrendsScreen(store: store)));
@@ -79,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
           },
         ),
         DsRow(
-          title: tr(zh: '跨夜趋势', en: 'Night-to-night trends', zht: '跨夜趨勢', ja: '夜ごとの推移', ko: '밤별 추이', de: 'Verlauf über Nächte', fr: 'Tendances nuit après nuit', es: 'Tendencias entre noches', pt: 'Tendências entre noites', it: 'Andamento notte per notte'),
+          title: tr(zh: '跨夜趋势', en: 'Night-to-night trends', zht: '跨夜趨勢', ja: '夜ごとの推移', ko: '밤별 추이', de: 'Trends über Nächte', fr: 'Tendances nuit après nuit', es: 'Tendencias entre noches', pt: 'Tendências entre noites', it: 'Andamento notte per notte'),
           subtitle: store.pro ? null : 'Pro',
           trailing: Icon(Icons.chevron_right, color: c.muted),
           onTap: () {
@@ -204,7 +204,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: DsLink(
-                  label: store.pro ? tr(zh: '查看趋势', en: 'See trends', zht: '查看趨勢', ja: '推移を見る', ko: '추이 보기', de: 'Verlauf ansehen', fr: 'Voir les tendances', es: 'Ver tendencias', pt: 'Ver tendências', it: 'Vedi andamento') : tr(zh: '查看趋势 · Pro', en: 'See trends · Pro', zht: '查看趨勢 · Pro', ja: '推移を見る · Pro', ko: '추이 보기 · Pro', de: 'Verlauf ansehen · Pro', fr: 'Voir les tendances · Pro', es: 'Ver tendencias · Pro', pt: 'Ver tendências · Pro', it: 'Vedi andamento · Pro'),
+                  label: store.pro ? tr(zh: '查看趋势', en: 'See trends', zht: '查看趨勢', ja: '推移を見る', ko: '추이 보기', de: 'Trends ansehen', fr: 'Voir les tendances', es: 'Ver tendencias', pt: 'Ver tendências', it: 'Vedi andamento') : tr(zh: '查看趋势 · Pro', en: 'See trends · Pro', zht: '查看趨勢 · Pro', ja: '推移を見る · Pro', ko: '추이 보기 · Pro', de: 'Trends ansehen · Pro', fr: 'Voir les tendances · Pro', es: 'Ver tendencias · Pro', pt: 'Ver tendências · Pro', it: 'Vedi andamento · Pro'),
                   onPressed: () => openTrends(context, store),
                 ),
               ),

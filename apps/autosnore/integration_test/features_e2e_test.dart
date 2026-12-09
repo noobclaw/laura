@@ -238,8 +238,14 @@ void main() {
       return true;
     }
 
-    Future<bool> tapText(String s, {bool last = false, int wait = 1000}) =>
-        tapFinder(last ? find.text(s).last : find.text(s).first, '"$s"', wait: wait);
+    Future<bool> tapText(String s, {bool last = false, int wait = 1000}) async {
+      // `.first` / `.last` of an empty finder throws: report it as a failed check.
+      if (find.text(s).evaluate().isEmpty) {
+        check(false, 'can tap: "$s"');
+        return false;
+      }
+      return tapFinder(last ? find.text(s).last : find.text(s).first, '"$s"', wait: wait);
+    }
     Future<void> back() async {
       await tapFinder(find.byIcon(Icons.chevron_left).last, 'back', wait: 900);
     }
@@ -384,6 +390,8 @@ void main() {
 
     // Stop
     await wake();
+    clearSnacks();
+    await settle(t, 500);
     await tapText(stopLabel, wait: 1200);
     check(showsPart(tr(zh: '1 小时 26 分', en: '1 h 26 min', zht: '1 小時 26 分', ja: '1時間26分', ko: '1시간 26분', de: '1 Std. 26 Min.', fr: '1 h 26 min', es: '1 h 26 min', pt: '1 h 26 min', it: '1 h 26 min')), 'F4 stop sheet states the time so far (1 h 26 min)');
     await tapText(stopLabel, last: true, wait: 2500);
@@ -632,6 +640,11 @@ void main() {
     await tapText(tr(zh: '语言', en: 'Language', zht: '語言', ja: '言語', ko: '언어', de: 'Sprache', fr: 'Langue', es: 'Idioma', pt: 'Idioma', it: 'Lingua'), wait: 1200);
     await tapText(AppLanguage.label(lang), last: true, wait: 2500);
     check(AppLanguage.override.value == lang && shows(startLabel), 'F19 language switched back');
+    // A late store answer (restore above) may still be on screen; it would
+    // cover the night screen's Stop button.
+    await settle(t, 1500);
+    clearSnacks();
+    await settle(t, 600);
 
     // ===================================================== Night B (20 min, High)
     nextStart = now0 - 2 * 3600000;
@@ -642,6 +655,8 @@ void main() {
     await feed(b, 0, 1200000, const [Burst(600000, 1000, -49)]);
     await settle(t, 1000);
     await wake();
+    clearSnacks();
+    await settle(t, 500);
     await tapText(stopLabel, wait: 1200);
     check(showsPart(tr(zh: '目前只记录了 20 分钟', en: 'Only 20 min recorded so far', zht: '目前只記錄了 20 分鐘', ja: 'まだ 20分 しか記録していません', ko: '지금까지 20분만 기록했습니다', de: 'Bisher erst 20 Min. aufgezeichnet', fr: 'Seulement 20 min enregistrées pour l’instant', es: 'Solo se han registrado 20 min hasta ahora', pt: 'Apenas 20 min registrados até agora', it: 'Finora solo 20 min registrati')), 'F4 short night: stop sheet warns 20 min');
     await tapText(stopLabel, last: true, wait: 2500);
@@ -663,6 +678,8 @@ void main() {
     await feed(c, 0, 180000, const []);
     await settle(t, 1000);
     await wake();
+    clearSnacks();
+    await settle(t, 500);
     await tapText(stopLabel, wait: 1200);
     await tapText(stopLabel, last: true, wait: 2500);
     final sc = store.sessions.where((s) => s.id == 'night-$cStart').firstOrNull;
@@ -737,7 +754,7 @@ void main() {
     }
 
     // ===================================================== Trends (Pro)
-    await tapText(tr(zh: '查看趋势', en: 'See trends', zht: '查看趨勢', ja: '推移を見る', ko: '추이 보기', de: 'Verlauf ansehen', fr: 'Voir les tendances', es: 'Ver tendencias', pt: 'Ver tendências', it: 'Vedi andamento'), wait: 2000);
+    await tapText(tr(zh: '查看趋势', en: 'See trends', zht: '查看趨勢', ja: '推移を見る', ko: '추이 보기', de: 'Trends ansehen', fr: 'Voir les tendances', es: 'Ver tendencias', pt: 'Ver tendências', it: 'Vedi andamento'), wait: 2000);
     final today = DateTime.now();
     final end = DateTime(today.year, today.month, today.day + 1);
     bool inRange(SleepSession s, DateTime from, DateTime to) {
@@ -803,7 +820,7 @@ void main() {
     debugPrint('  (unweighted mean of nightly rates would be ${(naive.fold<double>(0, (p, v) => p + v) / naive.length).toStringAsFixed(2)})');
     // F17 trend CSV of this week
     final s1 = shared.length;
-    await tapText(tr(zh: '导出趋势 CSV', en: 'Export trend CSV', zht: '匯出趨勢 CSV', ja: '推移を CSV で書き出し', ko: '추이 CSV 내보내기', de: 'Verlauf als CSV', fr: 'Exporter les tendances (CSV)', es: 'Exportar tendencias CSV', pt: 'Exportar tendências CSV', it: 'Esporta andamento CSV'), last: true, wait: 2000);
+    await tapText(tr(zh: '导出趋势 CSV', en: 'Export trend CSV', zht: '匯出趨勢 CSV', ja: '推移を CSV で書き出し', ko: '추이 CSV 내보내기', de: 'Trends als CSV', fr: 'Exporter les tendances (CSV)', es: 'Exportar tendencias CSV', pt: 'Exportar tendências CSV', it: 'Esporta andamento CSV'), last: true, wait: 2000);
     final tPath = shared.length > s1 ? shared.last.files?.firstOrNull?.path : null;
     final tRows = tPath == null ? <String>[] : (await File(tPath).readAsString()).trim().split('\n');
     String iso(int ms) => DateTime.fromMillisecondsSinceEpoch(ms).toIso8601String().substring(0, 16);
