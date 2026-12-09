@@ -459,6 +459,13 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
       if cancelRequested { throw JobError(code: "cancelled", message: "cancelled") }
     }
 
+    // Faces are found on the photo as it is now (after colour, before
+    // upscaling): see FaceRestorer.run on why not on the upscaled picture.
+    var sourceFaces: ([FaceRestorer.Face], Int)?
+    if opt.faces {
+      sourceFaces = try? FaceRestorer.detect(RGBXImage(data: inPx, width: inW, height: inH, stride: inStride))
+    }
+
     // 2. Upscale: one pass for 2x/4x, x4 then x2 for 8x. The second pass uses
     //    the no-denoise weights — the first pass already removed the noise.
     let passes: [(Int, String)] = scale == 8 ? [(4, model), (2, model.hasPrefix("general-") ? "general-x4v3-dn0" : model)]
@@ -500,6 +507,7 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
       do {
         let fr = try FaceRestorer()
         facesRestored = try fr.run(out, strength: opt.faceStrength, keep: opt.faceBoxes,
+                                   source: sourceFaces.map { (faces: $0.0, dropped: $0.1, scale: Float(outW) / Float(inW)) },
                                    isCancelled: { [weak self] in self?.cancelRequested ?? true })
         faceInfo = fr.info
         facesRejected = fr.rejected

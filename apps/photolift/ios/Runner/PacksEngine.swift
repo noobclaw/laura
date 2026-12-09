@@ -164,9 +164,26 @@ final class FaceRestorer {
   /// are skipped: pasting a restored face through a degenerate alignment
   /// smears it over the whole photo.
   @discardableResult
+  ///
+  /// `source` carries the faces found on the photo before upscaling and the
+  /// factor to the output. Vision fits landmarks more reliably there: on the
+  /// upscaled picture the upscaler's own texture on small or compressed faces
+  /// often throws the landmarks off the face. The output is searched only
+  /// when the source gave no usable face.
   func run(_ img: RGBXImage, strength: Float, keep: [[Double]]? = nil, maxFaces: Int = 12,
+           source: (faces: [Face], dropped: Int, scale: Float)? = nil,
            isCancelled: () -> Bool) throws -> Int {
-    let detected = try Self.detect(img)
+    let detected: ([Face], Int)
+    if let src = source, !src.faces.isEmpty {
+      let k = src.scale, kc = CGFloat(src.scale)
+      detected = (src.faces.map { f in
+        Face(points: f.points.map { ($0.0 * k, $0.1 * k) },
+             box: CGRect(x: f.box.minX * kc, y: f.box.minY * kc, width: f.box.width * kc, height: f.box.height * kc),
+             confidence: f.confidence)
+      }, src.dropped)
+    } else {
+      detected = try Self.detect(img)
+    }
     var faces = detected.0
     let droppedByDetect = detected.1
     if let keep = keep {
@@ -265,7 +282,7 @@ final class FaceRestorer {
   /// Five landmarks per face in image pixels (origin top-left).
   /// Faces with five landmarks each, and how many detections were dropped
   /// because their landmarks left the face box.
-  private static func detect(_ img: RGBXImage) throws -> ([Face], Int) {
+  static func detect(_ img: RGBXImage) throws -> ([Face], Int) {
     var outside = 0
     guard let cg = makeCGImage(img) else { return ([], 0) }
     // Two stages: find the faces first, then fit landmarks inside each of

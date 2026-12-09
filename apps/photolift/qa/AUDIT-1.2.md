@@ -118,6 +118,28 @@ each was left. The acceptance run numbers are at the bottom (G8e).
 | Never uploaded, no account / ads / tracking | ✓ code: only network call is the pack GET |
 | Runs on the Neural Engine | Core ML with all compute units; the simulator only has CPU, so speed is not verified |
 
+## P0 found during acceptance: face restoration could ghost the whole photo
+
+The batch "Stop all" result in two acceptance runs (and once in zh) came out
+as a washed-out ghost of a face over the entire picture (screenshot
+`home-end`). The bridge's new diagnostics showed why: on small or noisy faces
+Vision returned landmarks that lay up to three face-box widths apart (eye
+distance 1.6–3.0 × the box width, template footprint 8–21 × the box). The
+similarity transform built from them mapped GFPGAN's 512-px template over
+most of the image, and the blend pasted a stretched "face" across it.
+
+Fixed in `ios/Runner/PacksEngine.swift`:
+- landmarks are fitted inside Vision's face rectangles (two-stage detection);
+- eyes are taken from the eye contours, not the single-point pupils;
+- a detection whose landmarks leave its own face box (25 % slack), or whose
+  template footprint is not 0.5–4 × the box, is skipped, never pasted;
+- the bridge reports restored and skipped faces with their shape figures
+  (`faceInfo`, `faceRejectedInfo`) — the app ignores them, the test logs them.
+
+The acceptance test now checks that restoration stays on the faces (dress /
+floor region unchanged against a faces-off run) and that the finished batch
+photo is clean away from the faces.
+
 ## Fixed P2s found on the simulator screenshots
 
 - Paywall showed both a back chevron and a close button; now one close
