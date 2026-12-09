@@ -166,7 +166,9 @@ final class FaceRestorer {
   @discardableResult
   func run(_ img: RGBXImage, strength: Float, keep: [[Double]]? = nil, maxFaces: Int = 12,
            isCancelled: () -> Bool) throws -> Int {
-    var faces = try Self.detect(img)
+    let detected = try Self.detect(img)
+    var faces = detected.0
+    let droppedByDetect = detected.1
     if let keep = keep {
       let W = Double(img.width), H = Double(img.height)
       faces = faces.filter { f in
@@ -178,7 +180,7 @@ final class FaceRestorer {
     var done = 0
     info = []
     rejectedInfo = []
-    rejected = 0
+    rejected = droppedByDetect
     for f in faces.prefix(maxFaces) {
       if isCancelled() { break }
       guard let (a, inv) = Self.similarity(from: f.points, to: Self.template) else {
@@ -261,8 +263,11 @@ final class FaceRestorer {
   }
 
   /// Five landmarks per face in image pixels (origin top-left).
-  private static func detect(_ img: RGBXImage) throws -> [Face] {
-    guard let cg = makeCGImage(img) else { return [] }
+  /// Faces with five landmarks each, and how many detections were dropped
+  /// because their landmarks left the face box.
+  private static func detect(_ img: RGBXImage) throws -> ([Face], Int) {
+    var outside = 0
+    guard let cg = makeCGImage(img) else { return ([], 0) }
     let req = VNDetectFaceLandmarksRequest()
     try VNImageRequestHandler(cgImage: cg, options: [:]).perform([req])
     let W = Float(img.width), H = Float(img.height)
@@ -281,8 +286,10 @@ final class FaceRestorer {
         let ps = r.normalizedPoints.map(pt)
         return (ps.map { $0.0 }.reduce(0, +) / Float(ps.count), ps.map { $0.1 }.reduce(0, +) / Float(ps.count))
       }
-      guard let le = centre(lm.leftPupil) ?? centre(lm.leftEye),
-            let re = centre(lm.rightPupil) ?? centre(lm.rightEye),
+      // Eye contours first: a single-point pupil estimate is the least
+      // reliable landmark on small or blurred faces.
+      guard let le = centre(lm.leftEye) ?? centre(lm.leftPupil),
+            let re = centre(lm.rightEye) ?? centre(lm.rightPupil),
             let lips = lm.outerLips, lips.pointCount >= 4,
             let nose = lm.noseCrest ?? lm.nose, nose.pointCount > 0 else { continue }
       let lp = lips.normalizedPoints.map(pt)
@@ -293,9 +300,17 @@ final class FaceRestorer {
       let (eyeL, eyeR) = le.0 < re.0 ? (le, re) : (re, le)
       let rect = CGRect(x: CGFloat(Float(box.minX) * W), y: CGFloat((1 - Float(box.maxY)) * H),
                         width: CGFloat(Float(box.width) * W), height: CGFloat(Float(box.height) * H))
+      // Landmarks that fall outside their own face box (seen on small faces
+      // on the simulator: eyes three box-widths apart) describe no face;
+      // aligning through them pasted a restored face across the photo.
+      let slack = rect.insetBy(dx: -rect.width * 0.25, dy: -rect.height * 0.25)
+      guard [eyeL, eyeR, nt, ml, mr].allSatisfy({ slack.contains(CGPoint(x: CGFloat($0.0), y: CGFloat($0.1))) }) else {
+        outside += 1
+        continue
+      }
       out.append(Face(points: [eyeL, eyeR, nt, ml, mr], box: rect, confidence: face.confidence))
     }
-    return out
+    return (out, outside)
   }
 
   static func makeCGImage(_ img: RGBXImage) -> CGImage? {
