@@ -69,7 +69,7 @@ class SensorHub extends ChangeNotifier {
 
   static String get magneticNote => tr(
         zh: '罗盘读的是磁北。你所在地的磁偏角可以在观测点页里填,填了才是真方位。',
-        en: 'The compass reads magnetic north. Set your local magnetic declination on the site screen to align against true bearings.',
+        en: 'The compass reads magnetic north. Set your local magnetic declination on the site screen to align against true bearings.', zht: '羅盤讀的是磁北。你所在地的磁偏角可以在觀測點頁面填寫，填了才是真方位。', ja: 'コンパスは磁北を基準にします。観測地の画面で磁気偏角を入れると真方位で合わせられます。', ko: '나침반은 자북을 기준으로 합니다. 관측지 화면에서 자기 편각을 입력하면 진방위로 맞출 수 있습니다.', de: 'Der Kompass zeigt magnetisch Nord. Trage auf der Standortseite die Missweisung ein, um auf geografische Richtungen auszurichten.', fr: 'La boussole indique le nord magnétique. Indiquez la déclinaison magnétique sur l’écran du lieu pour viser des directions vraies.', es: 'La brújula marca el norte magnético. Indica la declinación magnética en la pantalla del lugar para apuntar a rumbos verdaderos.', pt: 'A bússola indica o norte magnético. Informe a declinação magnética na tela do local para apontar por rumos verdadeiros.', it: 'La bussola indica il nord magnetico. Inserisci la declinazione magnetica nella schermata del luogo per allinearti ai rilevamenti veri.',
       );
 
   /// Begin (or join) a sensor session. Every [acquire] must be matched by a
@@ -176,7 +176,7 @@ class SensorHub extends ChangeNotifier {
           LocationFailureKind.deniedForever,
           tr(
             zh: '定位权限已被永久拒绝——请到系统设置里开启,或手动输入坐标',
-            en: 'Location permission permanently denied — enable it in Settings, or enter coordinates manually',
+            en: 'Location permission permanently denied — enable it in Settings, or enter coordinates manually', zht: '定位權限已被永久拒絕——請到系統設定開啟，或手動輸入座標', ja: '位置情報の許可が完全に拒否されています。設定で許可するか、座標を手入力してください', ko: '위치 권한이 영구적으로 거부되었습니다. 설정에서 허용하거나 좌표를 직접 입력하세요', de: 'Standortzugriff dauerhaft abgelehnt – in den Einstellungen erlauben oder Koordinaten eintippen', fr: 'Localisation refusée définitivement – autorisez-la dans Réglages ou saisissez les coordonnées', es: 'Permiso de ubicación denegado de forma permanente: actívalo en Ajustes o escribe las coordenadas', pt: 'Permissão de localização negada permanentemente – ative em Ajustes ou digite as coordenadas', it: 'Permesso di posizione negato in modo permanente: attivalo in Impostazioni o inserisci le coordinate',
           ),
         );
       }
@@ -186,7 +186,7 @@ class SensorHub extends ChangeNotifier {
           LocationFailureKind.denied,
           tr(
             zh: '定位权限被拒绝——可以手动输入坐标继续',
-            en: 'Location permission denied — you can enter coordinates manually instead',
+            en: 'Location permission denied — you can enter coordinates manually instead', zht: '定位權限被拒絕——可以手動輸入座標繼續', ja: '位置情報の許可が拒否されました。座標を手入力して続けられます', ko: '위치 권한이 거부되었습니다. 좌표를 직접 입력해 계속할 수 있습니다', de: 'Standortzugriff abgelehnt – du kannst die Koordinaten auch eintippen', fr: 'Localisation refusée – vous pouvez saisir les coordonnées à la main', es: 'Permiso de ubicación denegado: puedes escribir las coordenadas a mano', pt: 'Permissão de localização negada – você pode digitar as coordenadas', it: 'Permesso di posizione negato: puoi inserire le coordinate a mano',
           ),
         );
       }
@@ -195,7 +195,7 @@ class SensorHub extends ChangeNotifier {
           LocationFailureKind.serviceOff,
           tr(
             zh: '定位服务未开启——请打开系统定位,或手动输入坐标',
-            en: 'Location services are off — turn them on, or enter coordinates manually',
+            en: 'Location services are off — turn them on, or enter coordinates manually', zht: '定位服務未開啟——請開啟系統定位，或手動輸入座標', ja: '位置情報サービスがオフです。オンにするか、座標を手入力してください', ko: '위치 서비스가 꺼져 있습니다. 켜거나 좌표를 직접 입력하세요', de: 'Ortungsdienste sind aus – einschalten oder Koordinaten eintippen', fr: 'Le service de localisation est désactivé – activez-le ou saisissez les coordonnées', es: 'Los servicios de ubicación están desactivados: actívalos o escribe las coordenadas', pt: 'Os serviços de localização estão desativados – ative-os ou digite as coordenadas', it: 'I servizi di localizzazione sono disattivati: attivali o inserisci le coordinate',
           ),
         );
       }
@@ -222,7 +222,7 @@ class SensorHub extends ChangeNotifier {
           LocationFailureKind.other,
           tr(
             zh: 'GPS 定位超时——到窗边或室外再试,或手动输入坐标',
-            en: 'GPS timed out — try near a window or outdoors, or enter coordinates manually',
+            en: 'GPS timed out — try near a window or outdoors, or enter coordinates manually', zht: 'GPS 定位逾時——到窗邊或戶外再試，或手動輸入座標', ja: 'GPS がタイムアウトしました。窓際や屋外で再試行するか、座標を手入力してください', ko: 'GPS 시간이 초과되었습니다. 창가나 실외에서 다시 시도하거나 좌표를 직접 입력하세요', de: 'GPS-Zeitüberschreitung – am Fenster oder draußen erneut versuchen oder Koordinaten eintippen', fr: 'Délai GPS dépassé – réessayez près d’une fenêtre ou dehors, ou saisissez les coordonnées', es: 'Se agotó el tiempo del GPS: prueba junto a una ventana o al aire libre, o escribe las coordenadas', pt: 'O GPS demorou demais – tente perto de uma janela ou ao ar livre, ou digite as coordenadas', it: 'GPS scaduto: riprova vicino a una finestra o all’aperto, oppure inserisci le coordinate',
           ),
         );
       }
@@ -237,7 +237,7 @@ class SensorHub extends ChangeNotifier {
         LocationFailureKind.other,
         tr(
           zh: '定位失败——可以手动输入坐标继续',
-          en: 'Could not get a location fix — you can enter coordinates manually instead',
+          en: 'Could not get a location fix — you can enter coordinates manually instead', zht: '定位失敗——可以手動輸入座標繼續', ja: '位置を取得できませんでした。座標を手入力して続けられます', ko: '위치를 가져오지 못했습니다. 좌표를 직접 입력해 계속할 수 있습니다', de: 'Kein Standort ermittelt – du kannst die Koordinaten auch eintippen', fr: 'Position introuvable – vous pouvez saisir les coordonnées à la main', es: 'No se pudo obtener la ubicación: puedes escribir las coordenadas a mano', pt: 'Não foi possível obter a localização – você pode digitar as coordenadas', it: 'Impossibile rilevare la posizione: puoi inserire le coordinate a mano',
         ),
       );
     }

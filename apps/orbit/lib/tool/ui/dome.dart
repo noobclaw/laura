@@ -118,9 +118,9 @@ class _DomePainter extends CustomPainter {
     canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: 6 * s, height: 6 * s), Paint()..color = c.accent);
     canvas.restore();
     if (labels) {
-      _text(canvas, tr(zh: '升起', en: 'Rise'), rise + Offset(-2 * s, -10 * s), 7 * s, c.muted);
-      _text(canvas, tr(zh: '落下', en: 'Set'), set + Offset(2 * s, 10 * s), 7 * s, c.muted);
-      _text(canvas, tr(zh: '最高 ${pass.peakElevation.round()}°', en: '${pass.peakElevation.round()}° peak'), peak + Offset(0, -11 * s), 7.5 * s, c.ink, w: FontWeight.w600);
+      _text(canvas, tr(zh: '升起', en: 'Rise', zht: '升起', ja: '出現', ko: '출현', de: 'Aufgang', fr: 'Lever', es: 'Salida', pt: 'Nascer', it: 'Sorge'), rise + Offset(-2 * s, -10 * s), 7 * s, c.muted);
+      _text(canvas, tr(zh: '落下', en: 'Set', zht: '落下', ja: '消失', ko: '소멸', de: 'Untergang', fr: 'Coucher', es: 'Puesta', pt: 'Ocaso', it: 'Tramonta'), set + Offset(2 * s, 10 * s), 7 * s, c.muted);
+      _text(canvas, tr(zh: '最高 ${pass.peakElevation.round()}°', en: '${pass.peakElevation.round()}° peak', zht: '最高 ${pass.peakElevation.round()}°', ja: '最高 ${pass.peakElevation.round()}°', ko: '최고 ${pass.peakElevation.round()}°', de: 'Max. ${pass.peakElevation.round()}°', fr: 'Max. ${pass.peakElevation.round()}°', es: 'Máx. ${pass.peakElevation.round()}°', pt: 'Máx. ${pass.peakElevation.round()}°', it: 'Max ${pass.peakElevation.round()}°'), peak + Offset(0, -11 * s), 7.5 * s, c.ink, w: FontWeight.w600);
     }
     final ni = nowIndex;
     if (ni != null && ni >= 0 && ni < pass.track.length && pass.track[ni].elevationDeg >= 0) {

@@ -1,0 +1,3 @@
+/* Localized launcher name (kept English) and permission text. */
+"CFBundleDisplayName" = "Orbit";
+"NSLocationWhenInUseUsageDescription" = "使用一次你的位置，算出衛星何時從你頭頂經過。座標只儲存在這台裝置上，也可以手動輸入。";

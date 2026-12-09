@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/l10n.dart';
+import '../core/locale_format.dart';
 import 'app_theme.dart';
 import 'models.dart';
 import 'passes.dart';
@@ -20,9 +21,9 @@ String formatDuration(Duration d) {
   final m = d.inMinutes;
   final s = d.inSeconds % 60;
   if (m >= 60) {
-    return tr(zh: '${d.inHours} 小时 ${m % 60} 分', en: '${d.inHours}h ${m % 60}m');
+    return tr(zh: '${d.inHours} 小时 ${m % 60} 分', en: '${d.inHours}h ${m % 60}m', zht: '${d.inHours} 小時 ${m % 60} 分', ja: '${d.inHours}時間${m % 60}分', ko: '${d.inHours}시간 ${m % 60}분', de: '${d.inHours} Std. ${m % 60} Min.', fr: '${d.inHours} h ${m % 60} min', es: '${d.inHours} h ${m % 60} min', pt: '${d.inHours} h ${m % 60} min', it: '${d.inHours} h ${m % 60} min');
   }
-  return tr(zh: '$m 分 $s 秒', en: '${m}m ${two(s)}s');
+  return tr(zh: '$m 分 $s 秒', en: '${m}m ${two(s)}s', zht: '$m 分 $s 秒', ja: '$m分${two(s)}秒', ko: '$m분 ${two(s)}초', de: '$m Min. ${two(s)} s', fr: '$m min ${two(s)} s', es: '$m min ${two(s)} s', pt: '$m min ${two(s)} s', it: '$m min ${two(s)} s');
 }
 
 /// Countdown for the hero. Anything an hour or more out carries explicit units —
@@ -30,17 +31,17 @@ String formatDuration(Duration d) {
 /// is the one thing this number must never be mistaken for. Inside the last
 /// hour it becomes a mm:ss the way a countdown should.
 String formatCountdown(Duration d) {
-  if (d.isNegative) return tr(zh: '正在过境', en: 'Passing now');
+  if (d.isNegative) return tr(zh: '正在过境', en: 'Passing now', zht: '正在過境', ja: '通過中', ko: '통과 중', de: 'Jetzt am Himmel', fr: 'Passage en cours', es: 'Pasando ahora', pt: 'Passando agora', it: 'In transito ora');
   if (d.inDays >= 1) {
     return tr(
       zh: '${d.inDays} 天 ${d.inHours % 24} 小时',
-      en: '${d.inDays}d ${d.inHours % 24}h',
+      en: '${d.inDays}d ${d.inHours % 24}h', zht: '${d.inDays} 天 ${d.inHours % 24} 小時', ja: '${d.inDays}日 ${d.inHours % 24}時間', ko: '${d.inDays}일 ${d.inHours % 24}시간', de: '${d.inDays} T ${d.inHours % 24} Std.', fr: '${d.inDays} j ${d.inHours % 24} h', es: '${d.inDays} d ${d.inHours % 24} h', pt: '${d.inDays} d ${d.inHours % 24} h', it: '${d.inDays} g ${d.inHours % 24} h',
     );
   }
   if (d.inHours >= 1) {
     return tr(
       zh: '${d.inHours} 小时 ${d.inMinutes % 60} 分',
-      en: '${d.inHours}h ${d.inMinutes % 60}m',
+      en: '${d.inHours}h ${d.inMinutes % 60}m', zht: '${d.inHours} 小時 ${d.inMinutes % 60} 分', ja: '${d.inHours}時間${d.inMinutes % 60}分', ko: '${d.inHours}시간 ${d.inMinutes % 60}분', de: '${d.inHours} Std. ${d.inMinutes % 60} Min.', fr: '${d.inHours} h ${d.inMinutes % 60} min', es: '${d.inHours} h ${d.inMinutes % 60} min', pt: '${d.inHours} h ${d.inMinutes % 60} min', it: '${d.inHours} h ${d.inMinutes % 60} min',
     );
   }
   return '${two(d.inMinutes)}:${two(d.inSeconds % 60)}';
@@ -61,18 +62,10 @@ String formatDayHeader(DateTime day) {
   final today = DateTime.now();
   final midnight = DateTime(today.year, today.month, today.day);
   final diff = DateTime(day.year, day.month, day.day).difference(midnight).inDays;
-  if (diff == 0) return tr(zh: '今天', en: 'Today');
-  if (diff == 1) return tr(zh: '明天', en: 'Tomorrow');
-  return tr(
-    zh: '${day.month} 月 ${day.day} 日',
-    en: '${_monthEn(day.month)} ${day.day}',
-  );
+  if (diff == 0) return tr(zh: '今天', en: 'Today', zht: '今天', ja: '今日', ko: '오늘', de: 'Heute', fr: 'Aujourd’hui', es: 'Hoy', pt: 'Hoje', it: 'Oggi');
+  if (diff == 1) return tr(zh: '明天', en: 'Tomorrow', zht: '明天', ja: '明日', ko: '내일', de: 'Morgen', fr: 'Demain', es: 'Mañana', pt: 'Amanhã', it: 'Domani');
+  return dayMonthShort(day);
 }
-
-String _monthEn(int m) => const [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ][m - 1];
 
 /// A first-run screen should tell you what this app is for and give you the one
 /// button that starts it — not a bare line of grey text.
@@ -156,7 +149,7 @@ class FreshnessChip extends StatelessWidget {
       ElementFreshness.stale => scheme.error,
     };
     final days = ageDays.isFinite ? ageDays.round() : 0;
-    final age = tr(zh: '$days 天前', en: '${days}d old');
+    final age = tr(zh: '$days 天前', en: '${days}d old', zht: '$days 天前', ja: '$days日前', ko: '$days일 전', de: '$days T alt', fr: 'il y a $days j', es: 'hace $days d', pt: 'há $days d', it: '$days g fa');
     return Container(
       padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 10, vertical: 4),
       decoration: BoxDecoration(
@@ -170,7 +163,7 @@ class FreshnessChip extends StatelessWidget {
           Icon(Icons.satellite_alt, size: 12, color: color),
           const SizedBox(width: 5),
           Text(
-            compact ? age : '${tr(zh: '轨道数据', en: 'Orbit data')} · $age · ${freshnessLabel(level)}',
+            compact ? age : '${tr(zh: '轨道数据', en: 'Orbit data', zht: '軌道資料', ja: '軌道データ', ko: '궤도 데이터', de: 'Bahndaten', fr: 'Données orbitales', es: 'Datos orbitales', pt: 'Dados orbitais', it: 'Dati orbitali')} · $age · ${freshnessLabel(level)}',
             style: Theme.of(context)
                 .textTheme
                 .labelSmall
@@ -280,10 +273,10 @@ class VisibilityBadge extends StatelessWidget {
     };
     final label = switch (visibility) {
       PassVisibility.visible => magnitude == null
-          ? tr(zh: '肉眼可见', en: 'Naked eye')
-          : '${tr(zh: '肉眼可见', en: 'Naked eye')} · ${formatMagnitude(magnitude)}',
-      PassVisibility.eclipsed => tr(zh: '在地影中', en: 'In shadow'),
-      PassVisibility.daylight => tr(zh: '白天,天太亮', en: 'Daylight'),
+          ? tr(zh: '肉眼可见', en: 'Naked eye', zht: '肉眼可見', ja: '肉眼で見える', ko: '맨눈으로 보임', de: 'Mit bloßem Auge', fr: 'À l’œil nu', es: 'A simple vista', pt: 'A olho nu', it: 'A occhio nudo')
+          : '${tr(zh: '肉眼可见', en: 'Naked eye', zht: '肉眼可見', ja: '肉眼で見える', ko: '맨눈으로 보임', de: 'Mit bloßem Auge', fr: 'À l’œil nu', es: 'A simple vista', pt: 'A olho nu', it: 'A occhio nudo')} · ${formatMagnitude(magnitude)}',
+      PassVisibility.eclipsed => tr(zh: '在地影中', en: 'In shadow', zht: '在地影中', ja: '影の中', ko: '그림자 속', de: 'Im Schatten', fr: 'Dans l’ombre', es: 'En sombra', pt: 'Na sombra', it: 'In ombra'),
+      PassVisibility.daylight => tr(zh: '白天,天太亮', en: 'Daylight', zht: '白天', ja: '昼間', ko: '낮', de: 'Tageslicht', fr: 'De jour', es: 'De día', pt: 'De dia', it: 'Di giorno'),
     };
     final icon = switch (visibility) {
       PassVisibility.visible => Icons.visibility,

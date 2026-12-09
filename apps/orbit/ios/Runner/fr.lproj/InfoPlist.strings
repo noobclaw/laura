@@ -1,0 +1,3 @@
+/* Localized launcher name (kept English) and permission text. */
+"CFBundleDisplayName" = "Orbit";
+"NSLocationWhenInUseUsageDescription" = "Orbit utilise votre position une seule fois pour calculer quand les satellites passent au-dessus de vous. Les coordonnées restent sur cet appareil ; vous pouvez aussi les saisir à la main.";

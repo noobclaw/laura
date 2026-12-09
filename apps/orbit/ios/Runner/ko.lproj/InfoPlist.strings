@@ -1,0 +1,3 @@
+/* Localized launcher name (kept English) and permission text. */
+"CFBundleDisplayName" = "Orbit";
+"NSLocationWhenInUseUsageDescription" = "Orbit은 위성이 내 위치 위를 언제 지나가는지 계산하려고 위치를 한 번만 사용합니다. 좌표는 이 기기에만 저장되며 직접 입력할 수도 있습니다.";
