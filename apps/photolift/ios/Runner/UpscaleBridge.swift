@@ -492,12 +492,16 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
 
     // 3. Faces on the upscaled image, where they are big enough to restore.
     var facesRestored = 0
+    var faceInfo: [[Double]] = []
+    var facesRejected = 0
     if opt.faces {
       emit(jobId, 0, 1, "faces")
       do {
         let fr = try FaceRestorer()
         facesRestored = try fr.run(out, strength: opt.faceStrength, keep: opt.faceBoxes,
                                    isCancelled: { [weak self] in self?.cancelRequested ?? true })
+        faceInfo = fr.info
+        facesRejected = fr.rejected
       } catch PackError.notInstalled(_) {
         throw JobError(code: "pack_missing", message: "faces")
       } catch {
@@ -532,6 +536,10 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
       "engine": engineName,
       "elapsedMs": Int(Date().timeIntervalSince(t0) * 1000),
       "faces": facesRestored,
+      // Diagnostics (the app ignores them): where faces were restored and
+      // how many detections were skipped as implausible.
+      "faceInfo": faceInfo,
+      "facesRejected": facesRejected,
     ]
   }
 

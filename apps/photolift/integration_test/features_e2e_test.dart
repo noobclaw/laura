@@ -737,6 +737,26 @@ void main() {
       ));
       await settle(t, 1500);
       await shot('engine-crops-coreml-ncnn');
+
+      // Face restoration must stay on the faces: the full portrait at 2x,
+      // faces on vs off, compared on the dress and floor (no faces there).
+      const ch = MethodChannel('photolift/upscale');
+      Future<Map<String, dynamic>?> raw(bool faces, String name) => ch.invokeMapMethod<String, dynamic>('upscale', {
+            'jobId': 'raw-$name', 'inputPath': faceFullP.path, 'outputPath': '${dir.path}/raw_$name.png', 'scale': 2,
+            'model': DenoiseLevel.light.modelKey, 'useGpu': false, 'tag': false, 'tagText': 'PixelLift',
+            'maxOutPixels': 24000000, 'maxOutLongEdge': 8192,
+            ...LiftOptions(faces: faces, format: OutputFormat.png).toWire(),
+          });
+      final off = await raw(false, 'off'), on = await raw(true, 'on');
+      debugPrint('full portrait faces: ${on?['faces']} restored, ${on?['facesRejected']} rejected, info ${on?['faceInfo']}');
+      if (off != null && on != null) {
+        final x = (await decode(off['outputPath'] as String))!, y = (await decode(on['outputPath'] as String))!;
+        final below = regionDiff(x, y, [0, 0.62, 1, 0.38]), whole = regionDiff(x, y, [0, 0, 1, 1]);
+        check(below < 0.5 && whole < 2.5,
+            'face restoration stays on the faces (dress / floor diff ${below.toStringAsFixed(2)}, whole ${whole.toStringAsFixed(2)}, ${on['faces']} faces)');
+      } else {
+        check(false, 'full portrait runs with faces on and off');
+      }
     });
 
     // ================= 7. Group photo: skip one face

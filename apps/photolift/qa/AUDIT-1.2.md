@@ -118,6 +118,38 @@ each was left. The acceptance run numbers are at the bottom (G8e).
 | Never uploaded, no account / ads / tracking | ✓ code: only network call is the pack GET |
 | Runs on the Neural Engine | Core ML with all compute units; the simulator only has CPU, so speed is not verified |
 
+## Fixed P2s found on the simulator screenshots
+
+- Paywall showed both a back chevron and a close button; now one close
+  button (`lib/tool/pro.dart`, `DsTopBar(close: true)`; the close button's
+  tooltip now says Close, `lib/tool/ui/ds_widgets.dart`).
+- Share of the full-resolution photo always declared `image/jpeg`, also for
+  PNG / HEIC results (`lib/tool/result_screen.dart`).
+- `ci_serve.sh` checked the local server after a fixed 2 s and failed a run
+  when Python bound late; it now waits up to 30 s.
+
+## Face restoration quality (coordinator question: does "Natural" do anything?)
+
+Measured inside the detected face boxes of the GFPGAN test portrait (3 faces,
+2x, against the same run with faces off): **Natural 7.1, Strong 13.5** mean
+absolute RGB difference; over the whole frame Natural is only 0.13 because the
+faces are a small part of the picture (that is why the earlier whole-frame
+check read 0.10). Crops (screenshot `face-crops-off-natural-strong`): Strong
+gives a clean face (glasses, moustache, eyes); Natural is a visible but modest
+step from "off" — eyes and glasses a little sharper.
+
+What the crops also show: on this heavily compressed, tiny-faced source the
+**upscaler itself** (faces off) draws hard block seams and hair-like
+colour texture on the woman's forehead and inside the man's glasses. Core ML
+and ncnn produce the same thing (mean abs diff 0.5–0.6 on the faces; ncnn and
+Core ML tile at different sizes, so it is not a tiling seam) — it is the
+Real-ESRGAN model's response to the source's block artefacts, not a
+conversion bug. At Natural (50 % blend) half of that texture stays on the
+face; at Strong the face itself is clean but the forehead / hair outside the
+GFPGAN template keeps it. Product suggestion (not changed here, it is a
+design decision): default to about 0.7, or soften the upscaler's output on
+face areas before blending.
+
 ## Remaining P2 (not fixed, why)
 
 1. Privacy text (in-app and the web page) still says "does not request network
@@ -140,6 +172,20 @@ each was left. The acceptance run numbers are at the bottom (G8e).
    `branding.dart`) against the English-name rule.
 6. Share extension output cap is 16 MP inside the extension memory limit; not
    measured on a device.
+7. The face count on the setup page comes from Vision face rectangles, the
+   restore from face landmarks on the upscaled image; a small face can be
+   counted but not restored (group run: "5 of 6 faces" set, result
+   "4 faces restored"). The result page tells the truth; the setup count can
+   promise one more.
+8. The setup preview is cropped to a 3:4..2:1 frame (`BoxFit.cover`), so on a
+   tall portrait the face boxes of people near the top are cut off and hard to
+   tap (seen with the test portrait).
+9. "Unlock Pro" shows nothing until StoreKit answers (several seconds on the
+   simulator): no progress indicator on the button.
+10. Batch page keeps "Keep PixelLift open while it works" after Stop all.
+11. Rating prompt calls the system review sheet directly after the third
+    restore; iron rule 13 asks for the app's own "Do you like PixelLift?"
+    card first (pre-existing, app-wide; left to the owner).
 
 ## What could not be verified on the simulator, and why
 

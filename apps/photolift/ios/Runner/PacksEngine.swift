@@ -160,25 +160,70 @@ final class FaceRestorer {
   /// Returns how many faces were restored. `keep` (normalised [x, y, w, h],
   /// top-left origin) limits the work to the faces the user left switched
   /// on; a face is kept when the midpoint of its eyes falls in one of them.
+  /// Detections whose landmarks do not look like a face (see `plausible`)
+  /// are skipped: pasting a restored face through a degenerate alignment
+  /// smears it over the whole photo.
   @discardableResult
   func run(_ img: RGBXImage, strength: Float, keep: [[Double]]? = nil, maxFaces: Int = 12,
            isCancelled: () -> Bool) throws -> Int {
-    var landmarks = try Self.detect(img)
+    var faces = try Self.detect(img)
     if let keep = keep {
       let W = Double(img.width), H = Double(img.height)
-      landmarks = landmarks.filter { pts in
+      faces = faces.filter { f in
+        let pts = f.points
         let cx = Double(pts[0].0 + pts[1].0) / 2 / W, cy = Double(pts[0].1 + pts[1].1) / 2 / H
         return keep.contains { b in b.count == 4 && cx >= b[0] && cx <= b[0] + b[2] && cy >= b[1] && cy <= b[1] + b[3] }
       }
     }
     var done = 0
-    for pts in landmarks.prefix(maxFaces) {
+    info = []
+    rejected = 0
+    for f in faces.prefix(maxFaces) {
       if isCancelled() { break }
-      guard let (a, inv) = Self.similarity(from: pts, to: Self.template) else { continue }
+      guard let (a, inv) = Self.similarity(from: f.points, to: Self.template),
+            Self.plausible(f, forward: a) else {
+        rejected += 1
+        continue
+      }
       try restoreOne(img, forward: a, inverse: inv, strength: strength)
       done += 1
+      info.append([Double(f.box.minX) / Double(img.width), Double(f.box.minY) / Double(img.height),
+                   Double(f.box.width) / Double(img.width), Double(f.box.height) / Double(img.height),
+                   Double(f.confidence)])
     }
     return done
+  }
+
+  /// Faces restored by the last run: normalised [x, y, w, h, confidence].
+  private(set) var info: [[Double]] = []
+  /// Detections the last run skipped as implausible.
+  private(set) var rejected = 0
+
+  struct Face {
+    /// Eyes (image-left first), nose tip, mouth corners, in image pixels.
+    let points: [(Float, Float)]
+    /// Vision's face box in image pixels, top-left origin.
+    let box: CGRect
+    let confidence: Float
+  }
+
+  /// A face worth restoring: big enough, confidently detected, eyes and
+  /// mouth where a face has them relative to its box, and an alignment
+  /// whose 512-px template footprint is about the size of that box.
+  static func plausible(_ f: Face, forward a: [Float]) -> Bool {
+    let bw = Float(f.box.width), bh = Float(f.box.height)
+    guard f.confidence >= 0.3, bw >= 16, bh >= 16 else { return false }
+    let p = f.points
+    let eye = hypotf(p[1].0 - p[0].0, p[1].1 - p[0].1)
+    guard eye >= 0.2 * bw, eye <= 0.8 * bw else { return false }
+    let eyeMid = ((p[0].0 + p[1].0) / 2, (p[0].1 + p[1].1) / 2)
+    let mouthMid = ((p[3].0 + p[4].0) / 2, (p[3].1 + p[4].1) / 2)
+    let drop = hypotf(mouthMid.0 - eyeMid.0, mouthMid.1 - eyeMid.1)
+    guard drop >= 0.15 * bh, drop <= 0.9 * bh else { return false }
+    let scale = hypotf(a[0], a[3])  // template px per image px
+    guard scale > 0 else { return false }
+    let footprint = Float(size) / scale
+    return footprint >= 0.8 * max(bw, bh) && footprint <= 4 * max(bw, bh)
   }
 
   /// Face boxes for the picker UI: normalised [x, y, w, h], top-left origin,
@@ -199,12 +244,12 @@ final class FaceRestorer {
   }
 
   /// Five landmarks per face in image pixels (origin top-left).
-  private static func detect(_ img: RGBXImage) throws -> [[(Float, Float)]] {
+  private static func detect(_ img: RGBXImage) throws -> [Face] {
     guard let cg = makeCGImage(img) else { return [] }
     let req = VNDetectFaceLandmarksRequest()
     try VNImageRequestHandler(cgImage: cg, options: [:]).perform([req])
     let W = Float(img.width), H = Float(img.height)
-    var out: [[(Float, Float)]] = []
+    var out: [Face] = []
     for face in (req.results ?? []) {
       guard let lm = face.landmarks else { continue }
       let box = face.boundingBox
@@ -229,7 +274,9 @@ final class FaceRestorer {
       // Vision's "left" is the person's left = image right; the template
       // lists the image-left eye first.
       let (eyeL, eyeR) = le.0 < re.0 ? (le, re) : (re, le)
-      out.append([eyeL, eyeR, nt, ml, mr])
+      let rect = CGRect(x: CGFloat(Float(box.minX) * W), y: CGFloat((1 - Float(box.maxY)) * H),
+                        width: CGFloat(Float(box.width) * W), height: CGFloat(Float(box.height) * H))
+      out.append(Face(points: [eyeL, eyeR, nt, ml, mr], box: rect, confidence: face.confidence))
     }
     return out
   }
