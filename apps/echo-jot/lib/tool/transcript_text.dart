@@ -81,7 +81,7 @@ String firstSentenceTitle(String text, {String emptyLabel = '(empty)'}) {
   // The timeline sets titles as serif headlines: 24 CJK characters or 48
   // Latin ones fill about the same two lines.
   final max = isCjkText(first) ? 24 : 48;
-  return first.length <= max ? first : '${first.substring(0, max)}…';
+  return first.length <= max ? first : '${first.substring(0, max).trimRight()}…';
 }
 
 /// Rough word/character count for the note card ("42 字" / "42 words").
