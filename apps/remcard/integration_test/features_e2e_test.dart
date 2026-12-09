@@ -65,7 +65,7 @@ import 'package:remcard/tool/ui/paywall_screen.dart';
 import 'package:remcard/tool/ui/review_screen.dart';
 import 'package:remcard/tool/ui/settings_screen.dart';
 import 'package:remcard/tool/ui/share_image.dart';
-import 'package:sqlite3/sqlite3.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 const lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
 final bool zh = lang == 'zh';
@@ -541,9 +541,9 @@ void main() {
       db.dispose();
       final bytes = await dbFile.readAsBytes();
       final archive = Archive()..addFile(ArchiveFile.bytes('collection.anki2', bytes));
-      final List<int>? zip = ZipEncoder().encode(archive);
+      final zip = ZipEncoder().encode(archive);
       final apkg = File('${dir.path}/kana_deck.apkg');
-      await apkg.writeAsBytes(zip!);
+      await apkg.writeAsBytes(zip);
       nav().push(MaterialPageRoute(builder: (_) => ImportScreen(store: store, pick: () => parseImportFile(apkg.path, 'kana_deck.apkg'))));
       await settle(t, 1500);
       await tapText('Anki .apkg');
