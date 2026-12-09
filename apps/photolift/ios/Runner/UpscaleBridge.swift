@@ -494,6 +494,7 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     var facesRestored = 0
     var faceInfo: [[Double]] = []
     var facesRejected = 0
+    var faceRejectedInfo: [[Double]] = []
     if opt.faces {
       emit(jobId, 0, 1, "faces")
       do {
@@ -502,6 +503,7 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
                                    isCancelled: { [weak self] in self?.cancelRequested ?? true })
         faceInfo = fr.info
         facesRejected = fr.rejected
+        faceRejectedInfo = fr.rejectedInfo
       } catch PackError.notInstalled(_) {
         throw JobError(code: "pack_missing", message: "faces")
       } catch {
@@ -540,6 +542,7 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
       // how many detections were skipped as implausible.
       "faceInfo": faceInfo,
       "facesRejected": facesRejected,
+      "faceRejectedInfo": faceRejectedInfo,
     ]
   }
 

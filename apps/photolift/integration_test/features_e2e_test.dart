@@ -682,6 +682,7 @@ void main() {
       }
     });
 
+    String? fullOffPath;
     // ================= 6b. Same portrait through both engines (artefact hunt)
     await section('engine-check', () async {
       final eng = await runner.engine();
@@ -741,14 +742,20 @@ void main() {
       // Face restoration must stay on the faces: the full portrait at 2x,
       // faces on vs off, compared on the dress and floor (no faces there).
       const ch = MethodChannel('photolift/upscale');
-      Future<Map<String, dynamic>?> raw(bool faces, String name) => ch.invokeMapMethod<String, dynamic>('upscale', {
-            'jobId': 'raw-$name', 'inputPath': faceFullP.path, 'outputPath': '${dir.path}/raw_$name.png', 'scale': 2,
+      Future<Map<String, dynamic>?> raw(bool faces, String name, [String? input]) => ch.invokeMapMethod<String, dynamic>('upscale', {
+            'jobId': 'raw-$name', 'inputPath': input ?? faceFullP.path, 'outputPath': '${dir.path}/raw_$name.png', 'scale': 2,
             'model': DenoiseLevel.light.modelKey, 'useGpu': false, 'tag': false, 'tagText': 'PixelLift',
             'maxOutPixels': 24000000, 'maxOutLongEdge': 8192,
             ...LiftOptions(faces: faces, format: OutputFormat.png).toWire(),
           });
       final off = await raw(false, 'off'), on = await raw(true, 'on');
-      debugPrint('full portrait faces: ${on?['faces']} restored, ${on?['facesRejected']} rejected, info ${on?['faceInfo']}');
+      fullOffPath = off?['outputPath'] as String?;
+      debugPrint('full portrait faces: ${on?['faces']} restored, ${on?['facesRejected']} skipped, '
+          'kept ${on?['faceInfo']}, skipped ${on?['faceRejectedInfo']}');
+      final sm = await raw(true, 'small', faceP.path);
+      debugPrint('small portrait faces: ${sm?['faces']} restored, ${sm?['facesRejected']} skipped, '
+          'kept ${sm?['faceInfo']}, skipped ${sm?['faceRejectedInfo']}');
+      check((sm?['faces'] as int? ?? 0) >= 3, 'all 3 faces of the small portrait pass the shape check (${sm?['faces']})');
       if (off != null && on != null) {
         final x = (await decode(off['outputPath'] as String))!, y = (await decode(on['outputPath'] as String))!;
         final below = regionDiff(x, y, [0, 0.62, 1, 0.38]), whole = regionDiff(x, y, [0, 0, 1, 1]);
@@ -1015,6 +1022,14 @@ void main() {
       check(done >= 1 && done < 3, 'Stop all: stops after $done of 3');
       check(has(tr(zh: '已跳过', en: 'Skipped', zht: '已略過')).evaluate().isNotEmpty, 'Stop all: the rest are marked skipped');
       check(await liftedCount() == files + done * 2, 'Stop all: no partial files left');
+      // The finished item must look like the plain upscale away from the
+      // faces (a bad face alignment once ghosted the whole picture here).
+      if (fullOffPath != null && done >= 1) {
+        final r = store.history[done - 1];
+        final x = (await decode(fullOffPath!))!, y = (await decode(outPath(r)))!;
+        final below = regionDiff(x, y, [0, 0.62, 1, 0.38]);
+        check(below < 3, 'Stop all: the finished photo is clean away from the faces (dress / floor diff ${below.toStringAsFixed(2)})');
+      }
       await shot('batch-stopped');
     });
 

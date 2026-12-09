@@ -177,25 +177,35 @@ final class FaceRestorer {
     }
     var done = 0
     info = []
+    rejectedInfo = []
     rejected = 0
     for f in faces.prefix(maxFaces) {
       if isCancelled() { break }
-      guard let (a, inv) = Self.similarity(from: f.points, to: Self.template),
-            Self.plausible(f, forward: a) else {
+      guard let (a, inv) = Self.similarity(from: f.points, to: Self.template) else {
         rejected += 1
+        continue
+      }
+      let sh = Self.shape(f, forward: a)
+      let row = [Double(f.box.minX) / Double(img.width), Double(f.box.minY) / Double(img.height),
+                 Double(f.box.width) / Double(img.width), Double(f.box.height) / Double(img.height),
+                 Double(f.confidence), Double(sh.eye), Double(sh.drop), Double(sh.footprint)]
+      guard Self.plausible(f, forward: a) else {
+        rejected += 1
+        rejectedInfo.append(row)
         continue
       }
       try restoreOne(img, forward: a, inverse: inv, strength: strength)
       done += 1
-      info.append([Double(f.box.minX) / Double(img.width), Double(f.box.minY) / Double(img.height),
-                   Double(f.box.width) / Double(img.width), Double(f.box.height) / Double(img.height),
-                   Double(f.confidence)])
+      info.append(row)
     }
     return done
   }
 
-  /// Faces restored by the last run: normalised [x, y, w, h, confidence].
+  /// Faces restored by the last run: normalised [x, y, w, h], confidence,
+  /// then the three `shape` figures.
   private(set) var info: [[Double]] = []
+  /// The same for the detections the last run skipped.
+  private(set) var rejectedInfo: [[Double]] = []
   /// Detections the last run skipped as implausible.
   private(set) var rejected = 0
 
@@ -207,23 +217,30 @@ final class FaceRestorer {
     let confidence: Float
   }
 
-  /// A face worth restoring: big enough, confidently detected, eyes and
-  /// mouth where a face has them relative to its box, and an alignment
-  /// whose 512-px template footprint is about the size of that box.
-  static func plausible(_ f: Face, forward a: [Float]) -> Bool {
-    let bw = Float(f.box.width), bh = Float(f.box.height)
-    guard f.confidence >= 0.3, bw >= 16, bh >= 16 else { return false }
+  /// Shape figures of a detection: eye distance / box width, eyes-to-mouth
+  /// distance / box height, and the 512-px template's footprint in the image
+  /// / the box's larger side (a real face is about 1.6).
+  static func shape(_ f: Face, forward a: [Float]) -> (eye: Float, drop: Float, footprint: Float) {
+    let bw = max(1, Float(f.box.width)), bh = max(1, Float(f.box.height))
     let p = f.points
     let eye = hypotf(p[1].0 - p[0].0, p[1].1 - p[0].1)
-    guard eye >= 0.2 * bw, eye <= 0.8 * bw else { return false }
     let eyeMid = ((p[0].0 + p[1].0) / 2, (p[0].1 + p[1].1) / 2)
     let mouthMid = ((p[3].0 + p[4].0) / 2, (p[3].1 + p[4].1) / 2)
     let drop = hypotf(mouthMid.0 - eyeMid.0, mouthMid.1 - eyeMid.1)
-    guard drop >= 0.15 * bh, drop <= 0.9 * bh else { return false }
     let scale = hypotf(a[0], a[3])  // template px per image px
-    guard scale > 0 else { return false }
-    let footprint = Float(size) / scale
-    return footprint >= 0.8 * max(bw, bh) && footprint <= 4 * max(bw, bh)
+    let footprint = scale > 0 ? Float(size) / scale : .infinity
+    return (eye / bw, drop / bh, footprint / max(bw, bh))
+  }
+
+  /// A face worth restoring. The decisive test is the footprint: a
+  /// degenerate alignment maps the template over far more than the face
+  /// (up to the whole photo), and blending through it smears a ghost face
+  /// across the picture. The other bounds only drop nonsense landmarks.
+  static func plausible(_ f: Face, forward a: [Float]) -> Bool {
+    guard f.box.width >= 12, f.box.height >= 12 else { return false }
+    let s = shape(f, forward: a)
+    return s.eye >= 0.1 && s.eye <= 1.0 && s.drop >= 0.05 && s.drop <= 1.5
+      && s.footprint >= 0.5 && s.footprint <= 4
   }
 
   /// Face boxes for the picker UI: normalised [x, y, w, h], top-left origin,
