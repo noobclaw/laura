@@ -114,6 +114,10 @@ class PackManager extends ChangeNotifier {
   HttpClient? _client;
   HttpClientRequest? _request;
   StreamSubscription<List<int>>? _sub;
+  /// Completes when the current file's body has been read; cancel() fails it
+  /// at once (a cancelled subscription never calls onDone, so without this
+  /// the download would sit waiting on its timeout).
+  Completer<void>? _done;
   bool _cancel = false;
   PackFeature? _active;
 
@@ -217,6 +221,8 @@ class PackManager extends ChangeNotifier {
   void cancel() {
     if (_active == null) return;
     _cancel = true;
+    final d = _done;
+    if (d != null && !d.isCompleted) d.completeError(const PackCancelled());
     _sub?.cancel();
     _request?.abort(const PackCancelled());
     _client?.close(force: true);
@@ -292,6 +298,7 @@ class PackManager extends ChangeNotifier {
   Future<void> _fetch(Uri url, File dest, int expected, void Function(int) onBytes) async {
     // Two retries for a dropped connection, resuming where it stopped.
     for (var attempt = 0;; attempt++) {
+      if (_cancel) throw const PackCancelled();
       var have = await dest.exists() ? await dest.length() : 0;
       if (have == expected) return;
       if (have > expected) {
@@ -315,17 +322,31 @@ class PackManager extends ChangeNotifier {
         }
         final sink = dest.openWrite(mode: have > 0 ? FileMode.append : FileMode.write);
         final done = Completer<void>();
+        _done = done;
+        // No data for 60 s = a stalled connection: retry, resuming.
+        Timer? stall;
+        void armStall() {
+          stall?.cancel();
+          stall = Timer(const Duration(seconds: 60), () {
+            if (!done.isCompleted) done.completeError(const PackException('network', 'stalled'));
+            _sub?.cancel();
+          });
+        }
+        armStall();
         _sub = res.listen((chunk) {
           sink.add(chunk);
           onBytes(chunk.length);
+          armStall();
         }, onError: (Object e) {
           if (!done.isCompleted) done.completeError(e);
         }, onDone: () {
           if (!done.isCompleted) done.complete();
         }, cancelOnError: true);
         try {
-          await done.future.timeout(const Duration(minutes: 30));
+          await done.future;
         } finally {
+          _done = null;
+          stall?.cancel();
           await sink.flush();
           await sink.close();
         }
