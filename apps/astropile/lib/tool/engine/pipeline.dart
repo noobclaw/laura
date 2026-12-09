@@ -435,7 +435,7 @@ class StackRunner extends ChangeNotifier {
         final path = f.path;
         final baked = f.orientationBaked;
         try {
-          final size = await Isolate.run(() => _decodeToRaw(path, divisor, baked, outPath));
+          final size = await _decodeToRawIsolated(path, divisor, baked, outPath);
           if (width == 0) {
             width = size.$1;
             height = size.$2;
@@ -482,14 +482,7 @@ class StackRunner extends ChangeNotifier {
     final h = height;
     // One isolate for both masters: each streams band by band internally, so
     // memory stays bounded and the pass is short next to the decodes above.
-    final means = await Isolate.run(() {
-      if (darkPath != null) {
-        buildMasterRaw(darkRaws, w, h, darkPath, CalibrationKind.dark);
-      }
-      if (flatPath == null) return const <double>[0, 0, 0];
-      buildMasterRaw(flatRaws, w, h, flatPath, CalibrationKind.flat);
-      return measureFlatMeans(flatPath, w, h);
-    });
+    final means = await _buildMastersIsolated(darkRaws, flatRaws, w, h, darkPath, flatPath);
     done++;
     _set(RunPhase.calibrating, current: done);
 
@@ -598,6 +591,27 @@ class _TooLarge implements Exception {
   @override
   String toString() => 'TooLarge()';
 }
+
+// The two calibration isolates are spawned from top-level functions on
+// purpose. A closure written inside StackRunner._buildMasters shares that
+// method's context, which holds `this`; with a screen listening to the
+// runner, that drags the widget tree and the store's pending file write into
+// the isolate message, and the spawn fails ("object is unsendable"). Every
+// dark and flat frame was then counted as unreadable and calibration never
+// ran on a device; the unit tests have no listener, so they never saw it.
+Future<(int, int)> _decodeToRawIsolated(String path, int divisor, bool baked, String outPath) =>
+    Isolate.run(() => _decodeToRaw(path, divisor, baked, outPath));
+
+Future<List<double>> _buildMastersIsolated(
+        List<String> darkRaws, List<String> flatRaws, int w, int h, String? darkPath, String? flatPath) =>
+    Isolate.run(() {
+      if (darkPath != null) {
+        buildMasterRaw(darkRaws, w, h, darkPath, CalibrationKind.dark);
+      }
+      if (flatPath == null) return const <double>[0, 0, 0];
+      buildMasterRaw(flatRaws, w, h, flatPath, CalibrationKind.flat);
+      return measureFlatMeans(flatPath, w, h);
+    });
 
 /// Decode one calibration frame to a packed-RGB scratch file and report the
 /// size it came out at. No star work: a dark frame has no stars by design.

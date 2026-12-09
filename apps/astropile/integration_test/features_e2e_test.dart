@@ -667,7 +667,8 @@ void main() {
       await settle(t, 500);
       final saved = galPuts.isEmpty ? null : img.decodeImage(File(galPuts.last).readAsBytesSync());
       check(snackText().contains(l('Saved to Photos', '已保存到相册')) && saved != null && saved.width == oa.width && saved.height == oa.height,
-          'F9 Save to Photos writes a ${saved?.width}×${saved?.height} JPEG and says so');
+          'F9 Save to Photos writes a ${saved?.width}×${saved?.height} JPEG and says so (saved paths $galPuts, notice "${snackText()}")');
+      await shot('save-allowed');
       hideSnack();
       await tapOn(find.text(l('Tap for full screen', '点击全屏')), 1200);
       check(find.byType(InteractiveViewer).evaluate().isNotEmpty, 'F8 tapping the preview opens it full screen');
@@ -769,12 +770,14 @@ void main() {
     check(find.textContaining(l('No usable camera was found', '找不到可用的相机')).evaluate().isNotEmpty || find.textContaining(l('The camera could not be opened', '相机打不开')).evaluate().isNotEmpty,
         'F14 without a camera the screen says why');
     check(onScreen(l('Try again', '再试一次')), 'F14 "Try again" is offered');
+    await reveal(find.textContaining(l('cannot set a long exposure', '不能设置长曝光')));
     check(find.textContaining(l('cannot set a long exposure', '不能设置长曝光')).evaluate().isNotEmpty, 'F14 the screen says it cannot set a long exposure');
     await shot('burst-no-camera');
     await tapOn(find.text('16 · Pro'), 1500);
     check(find.byType(PaywallScreen).evaluate().isNotEmpty, 'F14 16 frames on the free tier opens the paywall');
     await tapOn(find.byIcon(Icons.close).last);
     await tapOn(find.byType(Switch), 800);
+    await reveal(find.textContaining(l('deleted afterwards', '叠完就删除')));
     check(find.textContaining(l('deleted afterwards', '叠完就删除')).evaluate().isNotEmpty, 'F14 turning originals off explains they are deleted after the stack');
     pickerReply = [<String>[bPaths[0], bPaths[1]]];
     await tapOn(find.text(l('Pick from Photos instead', '改为从相册选择')), 3000);
@@ -868,9 +871,14 @@ void main() {
         await settle(t, 1500);
       }
       await tapOn(find.text(label), 600);
+      check(store.mode == mode, 'F12 the "$label" chip selects ${mode.name} (store says ${store.mode.name})');
       final o = await runStack();
       if (o == null || o.mode != mode) {
-        check(false, 'F12 ${mode.name} stack did not finish');
+        final why = find.byType(RunScreen).evaluate().isEmpty
+            ? ''
+            : find.descendant(of: find.byType(RunScreen), matching: find.byType(Text)).evaluate().map((e) => (e.widget as Text).data ?? '').join(' | ');
+        await shot('run-${mode.name}-unfinished');
+        check(false, 'F12 ${mode.name} stack did not finish (outcome mode ${o?.mode.name}; run screen: $why)');
         continue;
       }
       final raw = File(o.rawPath).readAsBytesSync();
@@ -971,7 +979,9 @@ void main() {
       nav.pop();
       await settle(t);
     } else {
-      check(false, 'F12 calibrated stack did not finish');
+      final why = find.descendant(of: find.byType(RunScreen), matching: find.byType(Text)).evaluate().map((e) => (e.widget as Text).data ?? '').join(' | ');
+      await shot('run-calibrated-unfinished');
+      check(false, 'F12 calibrated stack did not finish (run screen: $why)');
     }
     nav.popUntil((r) => r.isFirst);
     await settle(t, 1500);
