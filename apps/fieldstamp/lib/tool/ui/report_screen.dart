@@ -54,8 +54,9 @@ class _ReportScreenState extends State<ReportScreen> {
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(children: [
             Text(k, style: s(9, color: muted)),
-            const Spacer(),
-            Flexible(child: Text(v, textAlign: TextAlign.right, style: narrow(9.5, FontWeight.w500, color: ink))),
+            const SizedBox(width: 12),
+            // Values flush right, as on the PDF page.
+            Expanded(child: Text(v, textAlign: TextAlign.right, style: narrow(9.5, FontWeight.w500, color: ink))),
           ]),
         );
     return Scaffold(
