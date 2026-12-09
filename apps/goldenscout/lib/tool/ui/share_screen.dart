@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/l10n.dart';
 import '../location_store.dart';
+import '../models.dart';
 import 'almanac.dart';
 import 'dial.dart';
 import 'ds_tokens.dart';

@@ -74,7 +74,7 @@ String tx(String en, String zhText) => switch (lang) {
     };
 
 /// A decimal number as the app shows it (3.5 or 3,5).
-double num1(String s) => double.parse(s.replace(',', '.'));
+double num1(String s) => double.parse(s.replaceAll(',', '.'));
 
 /// "Turn 40° right" in the run language.
 String turnLabel(int n, bool right) => switch (lang) {
