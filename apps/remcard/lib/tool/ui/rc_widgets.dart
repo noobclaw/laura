@@ -347,10 +347,23 @@ class RcNote extends StatelessWidget {
   }
 }
 
+int _toastSeq = 0;
+
 /// Dark toast (13/20, radius 10) with an optional action.
 void rcToast(BuildContext context, String message, {String? action, VoidCallback? onAction}) {
   final c = RcColors.of(context);
-  ScaffoldMessenger.of(context)
+  final messenger = ScaffoldMessenger.of(context);
+  // A snackbar with an action no longer times out on its own: the "Card
+  // deleted · Undo" toast stayed up forever and covered the bottom buttons
+  // of every screen after it (home "Add a deck" could not be tapped).
+  // Dismiss it after the usual 4 s, unless a newer toast replaced it.
+  final token = ++_toastSeq;
+  if (action != null) {
+    Future<void>.delayed(const Duration(seconds: 5), () {
+      if (token == _toastSeq && messenger.mounted) messenger.hideCurrentSnackBar();
+    });
+  }
+  messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
