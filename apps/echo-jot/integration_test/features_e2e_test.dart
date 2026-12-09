@@ -275,6 +275,7 @@ void main() {
     NavigatorState nav() => t.state<NavigatorState>(find.byType(Navigator).first);
     bool shows(String s) => find.text(s).evaluate().isNotEmpty;
     bool showsPart(String s) => find.textContaining(s, findRichText: true).evaluate().isNotEmpty;
+    void clearSnack() => t.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first).removeCurrentSnackBar();
     bool snackShows(String part) =>
         find.descendant(of: find.byType(SnackBar), matching: find.textContaining(part)).evaluate().isNotEmpty;
     Future<bool> waitFor(bool Function() cond, {int ms = 8000}) async {
@@ -710,6 +711,8 @@ void main() {
     await tapText(tr(zh: '解锁 Pro', en: 'Unlock Pro'));
     check(await waitFor(() => find.byType(SnackBar).evaluate().isNotEmpty, ms: 20000), 'F20 Unlock Pro gives a visible answer');
     await snap('unlock-answer');
+    clearSnack();
+    await settle(t, 600);
     await tapText(tr(zh: '使用条款', en: 'Terms of use'), scroll: true);
     check(showsPart('apple.com/legal/internet-services/itunes/dev/stdeula'), 'F20 Terms of use shows the EULA link');
     nav().pop();

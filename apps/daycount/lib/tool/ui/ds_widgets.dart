@@ -405,6 +405,10 @@ void dsToast(BuildContext context, String message, {String? action, VoidCallback
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
+      // An Undo toast must still time out: Flutter keeps a snackbar with an
+      // action on screen until it is tapped, so a stale "Undo" followed the
+      // user across screens and covered the paywall's links.
+      persist: false,
       backgroundColor: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF514A43) : const Color(0xFF322E2B),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DsRadius.control)),
       content: Row(children: [

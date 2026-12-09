@@ -187,6 +187,7 @@ void main() {
         w.decoration is BoxDecoration &&
         (w.decoration! as BoxDecoration).shape == BoxShape.circle &&
         (w.decoration! as BoxDecoration).color == Color(kEventColors[i]));
+    void clearSnack() => t.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first).removeCurrentSnackBar();
     bool snackShows(String part) => find
         .descendant(of: find.byType(SnackBar), matching: find.textContaining(part))
         .evaluate()
@@ -261,7 +262,10 @@ void main() {
         await settle(t, 300);
       }
       if (emoji != null) {
-        await reveal(find.text(emoji));
+        await reveal(find.text(kEventEmojis.first));
+        await t.scrollUntilVisible(find.text(emoji), 120,
+            scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.right).first);
+        await settle(t, 300);
         await t.tap(find.text(emoji).first);
         await settle(t, 300);
       }
@@ -627,6 +631,8 @@ void main() {
     ].join(' ');
     debugPrint('INFO Unlock Pro answer: $snackText');
     await snap('unlock-answer');
+    clearSnack();
+    await settle(t, 600);
     await tapText(tr(zh: '使用条款', en: 'Terms of use'), scroll: true);
     check(showsPart('apple.com/legal/internet-services/itunes/dev/stdeula'), 'F20 Terms of use shows the EULA link');
     nav().pop();
