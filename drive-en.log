@@ -1,0 +1,385 @@
+Resolving dependencies...
+Downloading packages...
+  archive 4.2.0 (4.7.1 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  hooks 2.0.2 (2.2.0 available)
+  image 4.9.2 (4.13.1 available)
+  in_app_purchase 3.3.0 (3.3.1 available)
+  in_app_purchase_android 0.5.2 (0.5.5 available)
+  in_app_purchase_storekit 0.4.11 (0.4.17 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  platform 3.1.6 (3.2.0 available)
+  posix 6.5.2 (6.5.4 available)
+  record_use 0.6.0 (1.1.1 available)
+  share_plus 11.1.0 (13.3.1 available)
+  share_plus_platform_interface 6.1.0 (7.2.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.2.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  win32 5.15.0 (6.4.0 available)
+Got dependencies!
+33 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Xcode build...                                          
+Xcode build done.                                           82.5s
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:54601/0Lly5AIgjbA=/
+VMServiceFlutterDriver: Isolate found with number: 5575477710566063
+VMServiceFlutterDriver: Isolate 5575477710566063 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+flutter: 00:00 +0: PixelLift 1.2 acceptance
+VMServiceFlutterDriver: Connected to Flutter application.
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: == upgrade
+flutter: PASS upgrade: 1.1 history entry loaded (1)
+flutter: PASS upgrade: new fields default for the old entry
+flutter: PASS upgrade: quota kept (1 left)
+flutter: PASS upgrade: home says "1 of 3 free left today"
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: PASS upgrade: old result opens with its before/after
+flutter: PASS upgrade: old engine label kept
+flutter: == free-gates
+flutter: PASS free: output size row 400 × 300 at 2x
+flutter: PASS 4x: paywall opens
+flutter: PASS 4x: paywall explains why ("4x upscaling is a Pro feature")
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: PASS 8x: paywall opens
+flutter: PASS 8x: paywall explains why ("8x upscaling is a Pro feature")
+flutter: PASS PNG: paywall opens
+flutter: PASS PNG: paywall explains why ("PNG (lossless) and HEIC output are Pro features")
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: PASS HEIC: paywall opens
+flutter: PASS HEIC: paywall explains why ("PNG (lossless) and HEIC output are Pro features")
+flutter: PASS free: closing the paywall leaves 2x JPEG selected
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: PASS paywall lists "Restore at 4× size"
+flutter: PASS paywall lists "Leave the daily limit behind"
+flutter: PASS paywall lists "Keep the image clean"
+flutter: PASS paywall lists "8×, batches and lossless export"
+flutter: PASS paywall lists "Restore right inside Photos"
+flutter: PASS paywall shows a price
+flutter: PASS Unlock Pro without a purchasable product says so ("Product not available yet, please try again later"), Pro stays off
+flutter: PASS Restore purchases answers at once ("Looking for past purchases…")
+flutter: restore outcome: ""
+flutter: PASS Restore with nothing bought leaves Pro off
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: PASS batch: paywall opens
+flutter: PASS batch: paywall explains why ("Batch restore is a Pro feature")
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: == free-run
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: PASS free-2x: finished, result page open, one history entry added (1)
+flutter: PASS free: JPEG 400x300 written (400x300)
+flutter: PASS free: 2x on Core ML, tagged
+flutter: PASS free: JPEG declares 300 dpi (jfif null)
+flutter: PASS free: page says "400 × 300 · JPEG"
+flutter: PASS free: "Prints sharp up to 1.3 × 1.0 in · 3.4 × 2.5 cm" shown
+flutter: PASS free: engine "AI · Neural Engine" shown
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: PASS free: no "Also done" row (nothing extra was done)
+flutter: PASS free: corner-tag note shown
+flutter: PASS free: title says restored
+flutter: PASS free: quota used (0 left)
+flutter: PASS free: home says "0 of 3 free left today"
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: PASS daily limit: paywall opens
+flutter: PASS daily limit: paywall explains why ("free photos are used up")
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: PASS daily limit: nothing processed
+flutter: == packs
+flutter: PASS packs supported on iOS
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: PASS pack size shown in decimal MB like the listing ("88.3 MB", listing says 88 MB)
+flutter: PASS switch row says the download size before asking
+flutter: PASS ask first: prompt shows 88.3 MB, nothing downloading yet
+flutter: PASS Not now: no download, switch stays off
+flutter: PASS download sheet shows progress (9.1 MB / 88.3 MB)
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: PASS Cancel stops at once (115ms) and removes the partial files
+flutter: PASS Cancel: toast says cancelled
+flutter: PASS Cancel: switch stays off
+flutter: PASS faces pack installed, switch turns on
+flutter: PASS face boxes drawn on the preview once faces are on (3)
+flutter: PASS colour pack installed, switch turns on
+flutter: PASS faces-gfpgan-v14: every installed file matches the manifest SHA-256
+flutter: PASS color-ddcolor-tiny: every installed file matches the manifest SHA-256
+flutter: == pro
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: PASS paywall says Pro is unlocked
+flutter: PASS Pro: home no longer shows the daily quota
+flutter: == faces
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.photolift.pro_unlock])
+flutter: PASS faces-off: finished, result page open, one history entry added (1)
+flutter: PASS faces off: page says "1566 × 2292 · JPEG"
+flutter: PASS faces off: "Prints sharp up to 5.2 × 7.6 in · 13 × 19 cm" shown
+flutter: PASS faces off: engine "AI · Neural Engine" shown
+flutter: PASS faces off: no "Also done" row (nothing extra was done)
+flutter: PASS faces off: corner-tag note absent
+flutter: PASS faces default on once the model is installed
+flutter: PASS strength defaults to "Natural"
+flutter: PASS faces-natural: finished, result page open, one history entry added (1)
+flutter: PASS Natural: faces restored (3)
+flutter: PASS faces natural: page says "1566 × 2292 · JPEG"
+flutter: PASS faces natural: "Prints sharp up to 5.2 × 7.6 in · 13 × 19 cm" shown
+flutter: PASS faces natural: engine "AI · Neural Engine" shown
+flutter: PASS faces natural: "Also done" says "3 faces restored"
+flutter: PASS faces natural: corner-tag note absent
+flutter: PASS slider to the right reads "Strong"
+flutter: PASS faces-strong: finished, result page open, one history entry added (1)
+flutter: PASS faces found in the portrait (3)
+flutter: PASS Natural visibly changes the faces (mean diff inside face boxes 5.74; whole frame 0.15)
+flutter: PASS Strong changes the faces more than Natural (16.16 > 5.74)
+flutter: == engine-check
+flutter: engine coreml -> coreml 1566x2292 10151 ms
+flutter: engine ncnn -> ncnn-cpu 1566x2292 36399 ms
+flutter: engine-check: mean abs diff whole 0.64, faces 0.64, 0.61, 0.68
+flutter: PASS Core ML and ncnn agree on the faces (mean abs diff 0.64, 0.61, 0.68; whole 0.64)
+flutter: full portrait faces: 0 restored, 3 skipped, kept [], skipped []
+flutter: group faces (raw): 0 restored, 6 skipped, kept [], skipped []
+flutter: small portrait faces: 0 restored, 3 skipped, kept [], skipped []
+flutter: FAIL all 3 faces of the portrait are restored (0)
+flutter: PASS face restoration stays on the faces (dress / floor diff 0.00, whole 0.00, 0 faces)
+flutter: == face-skip
+flutter: group faces: [[0.8209101259708405, 0.08662118948996067, 0.08403235673904419, 0.11482955887913704], [0.6910525988787413, 0.10068837366998196, 0.0828084759414196, 0.11315713450312614], [0.22635063994675875, 0.1013410035520792, 0.08231356926262379, 0.11248083785176277], [0.09698460064828396, 0.08753000758588314, 0.08199527487158775, 0.11204589530825615], [0.7039696741849184, 0.3717395607382059, 0.07168175652623177, 0.09795256331562996], [0.22565988078713417, 0.37248125672340393, 0.07027617841959, 0.09603184461593628]]
+flutter: PASS group: several faces found (6)
+flutter: PASS group-faces-off: finished, result page open, one history entry added (1)
+flutter: PASS group: row says all 6 faces will be restored
+flutter: PASS group: on-screen face box matches the detected face (off by 0.000)
+flutter: PASS group: tapping a face drops it from the count
+flutter: PASS group: the skipped face is marked
+flutter: PASS group-one-skipped-result: finished, result page open, one history entry added (1)
+flutter: group restored 0 of 6
+flutter: FAIL group: the skipped face is not counted (0 restored of 6)
+flutter: PASS group: page says "3132 × 2292 · JPEG"
+flutter: PASS group: "Prints sharp up to 10 × 7.6 in · 27 × 19 cm" shown
+flutter: PASS group: engine "AI · Neural Engine" shown
+flutter: FAIL group: "Also done" says "0 faces restored"
+flutter: PASS group: corner-tag note absent
+flutter: FAIL group: skipped face untouched (0.00), kept face restored (0.00)
+flutter: == colorize
+flutter: PASS colorize: finished, result page open, one history entry added (1)
+flutter: PASS colorize adds colour (chroma 0.0 -> 35.8)
+flutter: PASS colorize: recorded
+flutter: PASS colorize: page says "800 × 600 · JPEG"
+flutter: PASS colorize: "Prints sharp up to 2.7 × 2.0 in · 6.8 × 5.1 cm" shown
+flutter: PASS colorize: engine "AI · Neural Engine" shown
+flutter: PASS colorize: "Also done" says "colorized"
+flutter: PASS colorize: corner-tag note absent
+flutter: == document
+flutter: PASS document: face and colour switches hidden
+flutter: PASS document: finished, result page open, one history entry added (1)
+flutter: PASS document: shaded paper white (240), ink dark (22)
+flutter: PASS document: strong denoise picked for pages
+flutter: PASS document: page says "800 × 600 · JPEG"
+flutter: PASS document: "Prints sharp up to 2.7 × 2.0 in · 6.8 × 5.1 cm" shown
+flutter: PASS document: engine "AI · Neural Engine" shown
+flutter: PASS document: "Also done" says "Document"
+flutter: PASS document: corner-tag note absent
+flutter: == art
+flutter: PASS art: denoise choice hidden (the illustration network has none)
+flutter: PASS art-4x: finished, result page open, one history entry added (1)
+flutter: PASS art: Core ML, 800x600 (800x600)
+flutter: PASS art: page says "800 × 600 · JPEG"
+flutter: PASS art: "Prints sharp up to 2.7 × 2.0 in · 6.8 × 5.1 cm" shown
+flutter: PASS art: engine "AI · Neural Engine" shown
+flutter: PASS art: "Also done" says "Art"
+flutter: PASS art: corner-tag note absent
+flutter: == 8x-png
+flutter: PASS 8x: setup shows 1600 × 1200 before starting
+flutter: PASS 8x-png: finished, result page open, one history entry added (1)
+flutter: PASS PNG: file is a .png
+flutter: PASS 8x: 200x150 -> 1600x1200
+flutter: PASS PNG declares 300 dpi (300)
+flutter: PASS Pro: no tag
+flutter: PASS 8x png: page says "1600 × 1200 · PNG"
+flutter: PASS 8x png: "Prints sharp up to 5.3 × 4.0 in · 14 × 10 cm" shown
+flutter: PASS 8x png: engine "AI · Neural Engine" shown
+flutter: PASS 8x png: no "Also done" row (nothing extra was done)
+flutter: PASS 8x png: corner-tag note absent
+flutter: == heic
+flutter: PASS heic: finished, result page open, one history entry added (1)
+flutter: PASS HEIC: file is a .heic (64613 bytes)
+flutter: PASS HEIC: decodes 400x300 for the result page
+flutter: PASS HEIC: result page shows the image
+flutter: PASS heic: page says "400 × 300 · HEIC"
+flutter: PASS heic: "Prints sharp up to 1.3 × 1.0 in · 3.4 × 2.5 cm" shown
+flutter: PASS heic: engine "AI · Neural Engine" shown
+flutter: PASS heic: no "Also done" row (nothing extra was done)
+flutter: PASS heic: corner-tag note absent
+flutter: PASS free result has the corner tag, Pro result has none (corner 138.6 vs rest 4.9)
+flutter: == metadata
+flutter: PASS keep date and location is on by default
+flutter: PASS metadata-kept: finished, result page open, one history entry added (1)
+flutter: PASS double tap on Start runs once, no error
+flutter: PASS kept: capture date in the result
+flutter: PASS kept: location in the result
+flutter: PASS metadata-removed: finished, result page open, one history entry added (1)
+flutter: PASS switch off: date and location removed
+flutter: == cancel
+flutter: PASS cancel (button): back on the setup page
+flutter: PASS cancel (button): says it was cancelled
+flutter: PASS cancel (button): no entry, no leftover files
+flutter: PASS cancel (back): back on the setup page
+flutter: PASS cancel (back): says it was cancelled
+flutter: PASS cancel (back): no entry, no leftover files
+flutter: == batch
+flutter: PASS batch: 3 photos restored
+flutter: PASS batch: every output exists at 2x its own size
+flutter: PASS batch: says 3 of 3 done
+flutter: PASS batch: offers to save all 3
+flutter: PASS Stop all: stops after 1 of 3
+flutter: PASS Stop all: the rest are marked skipped
+flutter: PASS Stop all: no partial files left
+flutter: PASS Stop all: the finished photo is clean away from the faces (dress / floor diff 3.23)
+flutter: == incoming
+flutter: PASS a photo sent from Shortcuts opens on the restore setup
+flutter: == bundle
+flutter: PASS Photos editing extension embedded
+flutter: PASS share extension embedded
+flutter: PASS PixelLiftEdit carries its Core ML model
+flutter: PASS PixelLiftShare carries its Core ML model
+flutter: PASS share extension permission text localised (zh-Hans)
+flutter: PASS share extension permission text localised (ja)
+flutter: PASS share extension permission text localised (de)
+flutter: PASS Shortcuts action "Restore Photo" registered (Metadata.appintents)
+flutter: == settings
+flutter: PASS settings: both packs listed as downloaded (88.3 MB, 61.7 MB)
+flutter: PASS settings: removing the colour pack deletes its files
+flutter: PASS settings: row now says not downloaded
+flutter: == reload
+flutter: PASS reload: Pro and 18 entries come back from photolift.json with faces / mode / colour
+flutter: PASS reload: every result file still there
+flutter: == pack-faults
+flutter: PASS resume: dropped connection recovered, file verified
+flutter: PASS resume: second request continues where it stopped (-, bytes=1572864-)
+flutter: PASS checksum failure: dialog says "The downloaded file did not pass the integrity check and was removed. Please try again."
+flutter: PASS checksum failure: nothing installed, nothing left, switch off
+flutter: PASS HTTP 404: reported as a network failure (PackException(network: HTTP 404))
+flutter: E2E SUMMARY: FAILED 4: all 3 faces of the portrait are restored (0) | group: the skipped face is not counted (0 restored of 6) | group: "Also done" says "0 faces restored" | group: skipped face untouched (0.00), kept face restored (0.00)
+flutter: ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+flutter: The following TestFailure was thrown running a test:
+flutter: Expected: empty
+flutter:   Actual: [
+flutter:             'all 3 faces of the portrait are restored (0)',
+flutter:             'group: the skipped face is not counted (0 restored of 6)',
+flutter:             'group: "Also done" says "0 faces restored"',
+flutter:             'group: skipped face untouched (0.00), kept face restored (0.00)'
+flutter:           ]
+flutter:
+flutter: When the exception was thrown, this was the stack:
+flutter: #4      main.<anonymous closure> (file:///Users/runner/work/laura/laura/apps/photolift/integration_test/features_e2e_test.dart:1207:5)
+flutter: <asynchronous suspension>
+flutter: #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+flutter: <asynchronous suspension>
+flutter: #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+flutter: <asynchronous suspension>
+flutter: #7      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1706:12)
+flutter: <asynchronous suspension>
+flutter:
+flutter: This was caught by the test expectation on the following line:
+flutter:   file:///Users/runner/work/laura/laura/apps/photolift/integration_test/features_e2e_test.dart line 1207
+flutter: The test description was:
+flutter:   PixelLift 1.2 acceptance
+flutter: ════════════════════════════════════════════════════════════════════════════════════════════════════
+flutter: 11:44 +0: PixelLift 1.2 acceptance [E]
+flutter:   Test failed. See exception logs above.
+  The test description was: PixelLift 1.2 acceptance
+flutter:
+flutter: 11:44 +0 -1: (tearDownAll)
+flutter: 12:17 +1 -1: Some tests failed.
+shot e2e-01-home-after-upgrade 2457074 bytes
+shot e2e-02-old-result 1417149 bytes
+shot e2e-03-paywall 1312926 bytes
+shot e2e-04-paywall-buy-notice 434130 bytes
+shot e2e-05-paywall-restore-notice 421411 bytes
+shot e2e-06-free-2x 2398741 bytes
+shot e2e-07-home-quota-used 2820484 bytes
+shot e2e-08-setup-before-packs 4086912 bytes
+shot e2e-09-download-prompt 280236 bytes
+shot e2e-10-downloading 259849 bytes
+shot e2e-11-setup-faces-on 4059095 bytes
+shot e2e-12-faces-off 3803774 bytes
+shot e2e-13-faces-natural 3803459 bytes
+shot e2e-14-setup-strong 277160 bytes
+shot e2e-15-faces-strong 3791399 bytes
+shot e2e-16-face-crops-off-natural-strong 1455233 bytes
+shot e2e-17-engine-crops-coreml-ncnn 2900789 bytes
+shot e2e-18-group-faces-off 2395904 bytes
+shot e2e-19-group-one-skipped 2572321 bytes
+shot e2e-20-group-one-skipped-result 2396460 bytes
+shot e2e-21-colorize 1885304 bytes
+shot e2e-22-setup-document 239016 bytes
+shot e2e-23-document 829835 bytes
+shot e2e-24-art-4x 2401664 bytes
+shot e2e-25-setup-8x-png 272179 bytes
+shot e2e-26-8x-png 2416949 bytes
+shot e2e-27-heic 2375816 bytes
+shot e2e-28-metadata-kept 2403467 bytes
+shot e2e-29-metadata-removed 2403467 bytes
+shot e2e-30-progress 3780023 bytes
+shot e2e-31-cancelled 3788038 bytes
+shot e2e-32-batch-setup 399329 bytes
+shot e2e-33-batch-done 364660 bytes
+shot e2e-34-batch-stopped 384916 bytes
+shot e2e-35-incoming 2512039 bytes
+shot e2e-36-settings-packs 234083 bytes
+shot e2e-37-settings-remove-sheet 238689 bytes
+shot e2e-38-settings-removed 231588 bytes
+shot e2e-39-pack-checksum-failed 251955 bytes
+shot e2e-40-home-end 3226424 bytes
+Failure Details:
+Failure in method: PixelLift 1.2 acceptance
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞═════════════════
+The following TestFailure was thrown running a test:
+Expected: empty
+  Actual: [
+            'all 3 faces of the portrait are restored (0)',
+            'group: the skipped face is not counted (0 restored
+of 6)',
+            'group: "Also done" says "0 faces restored"',
+            'group: skipped face untouched (0.00), kept face
+restored (0.00)'
+          ]
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/runner/work/laura/laura/apps/photolift/integration_test/features_e2e_test.dart:1207:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1706:12)
+<asynchronous suspension>
+
+This was caught by the test expectation on the following line:
+  file:///Users/runner/work/laura/laura/apps/photolift/integration_test/features_e2e_test.dart line 1207
+The test description was:
+  PixelLift 1.2 acceptance
+═════════════════════════════════════════════════════════════════
+
+end of failure 1
+
+
+

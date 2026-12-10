@@ -1,0 +1,2 @@
+en exit 1
+zh exit 1
