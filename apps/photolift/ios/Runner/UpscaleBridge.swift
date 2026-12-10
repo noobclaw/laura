@@ -108,7 +108,6 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
         let boxes: [[Double]] = (try? Self.detectFaces(path: path)) ?? []
         DispatchQueue.main.async { result(boxes) }
       }
-    #if DEBUG
     case "diagnoseFaceLandmarks":
       guard let path = (call.arguments as? [String: Any])?["path"] as? String else {
         result(FlutterError(code: "bad_args", message: "path required", details: nil))
@@ -120,7 +119,6 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
         catch { report = ["error: \(error)"] }
         DispatchQueue.main.async { result(report) }
       }
-    #endif
     case "sha256":
       guard let path = (call.arguments as? [String: Any])?["path"] as? String else {
         result(FlutterError(code: "bad_args", message: "path required", details: nil))
@@ -233,7 +231,6 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     return try FaceRestorer.boxes(in: cg)
   }
 
-  #if DEBUG
   private static func diagnoseFaceLandmarks(path: String) throws -> [String] {
     guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil),
           let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
@@ -258,7 +255,6 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     report.append("accepted \(result.0.count), dropped \(result.1)")
     return report
   }
-  #endif
 
   /// Hex SHA-256 of a file, streamed (packs are hundreds of MB).
   private static func sha256(path: String) -> String? {

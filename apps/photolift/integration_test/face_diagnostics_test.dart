@@ -6,10 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:photolift/main.dart' as app;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('trace face landmarks on the release fixtures', (tester) async {
+    app.main();
+    await tester.pump(const Duration(seconds: 2));
     await tester.runAsync(() async {
       final client = HttpClient();
       try {
@@ -23,11 +26,12 @@ void main() {
         final small = img.copyResize(portrait, width: 520);
         final directory = await getTemporaryDirectory();
         const channel = MethodChannel('photolift/upscale');
+        expect(await channel.invokeMapMethod<String, dynamic>('capabilities'), isNotEmpty);
         for (final entry in {
           'portrait.png': img.encodePng(portrait),
-          'portrait.jpg': img.encodeJpg(portrait),
-          'small.jpg': img.encodeJpg(small),
-          'group.jpg': img.encodeJpg(group),
+          'portrait.jpg': img.encodeJpg(portrait, quality: 92),
+          'small.jpg': img.encodeJpg(small, quality: 92),
+          'group.jpg': img.encodeJpg(group, quality: 92),
         }.entries) {
           final file = File('${directory.path}/${entry.key}');
           await file.writeAsBytes(entry.value);
