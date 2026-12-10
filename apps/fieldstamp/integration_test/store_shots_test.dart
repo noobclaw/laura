@@ -5,8 +5,10 @@
 // app's own watermark code exactly as a capture would be.
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:fieldstamp/core/l10n.dart';
@@ -77,8 +79,36 @@ void main() {
 
   testWidgets('store shots', (t) async {
     await AppLanguage.set(lang);
-    app.main();
+    await app.main();
+    final screen = GlobalKey();
+    await t.pumpWidget(RepaintBoundary(
+      key: screen,
+      child: const app.FieldStampApp(),
+    ));
     await settle(t, 3000);
+
+    // Read the Flutter layer directly. Native UIWindow screenshots can be
+    // entirely white on a headless iOS simulator even after widgets render.
+    final screenshots = <Map<String, Object?>>[];
+    binding.reportData = {'screenshots': screenshots};
+    Future<void> capture(String name) async {
+      await t.pump();
+      final context = screen.currentContext!;
+      final boundary = context.findRenderObject()! as RenderRepaintBoundary;
+      final ratio = View.of(context).devicePixelRatio;
+      final bytes = await t.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: ratio);
+        try {
+          return (await image.toByteData(format: ui.ImageByteFormat.png))!
+              .buffer.asUint8List();
+        } finally {
+          image.dispose();
+        }
+      });
+      expect(bytes, isNotNull, reason: 'Failed to capture $name');
+      expect(bytes!.length, greaterThan(80000), reason: 'Blank or incomplete capture: $name');
+      screenshots.add({'screenshotName': name, 'bytes': bytes});
+    }
     final store = app.tool.store;
     for (var i = 0; i < 50 && !store.loaded; i++) {
       await settle(t, 200);
@@ -107,6 +137,7 @@ void main() {
       }
       n++;
     }
+    expect(n, photos.length, reason: 'Download all four site photos');
     await settle(t, 1500);
     final nav = t.state<NavigatorState>(find.byType(Navigator).first);
     // No camera on the simulator: the viewfinder can only show its
@@ -116,13 +147,13 @@ void main() {
     // The newest photo (thumbnail beside the shutter) → the stamped photo.
     await t.tap(find.bySemanticsLabel(RegExp(RegExp.escape(tx('Open the latest photo', '查看刚拍的照片')))));
     await settle(t, 2500);
-    await binding.takeScreenshot('02-photo-burned');
+    await capture('02-photo-burned');
     nav.pop();
     await settle(t);
 
     await t.tap(find.textContaining(tx('Gallery ·', '相册 ·')));
     await settle(t, 2500);
-    await binding.takeScreenshot('03-gallery');
+    await capture('03-gallery');
 
     await t.tap(find.text(tx('Select', '选择')));
     await settle(t);
@@ -130,14 +161,14 @@ void main() {
     await t.tap(find.textContaining(':').at(0));
     await t.tap(find.textContaining(':').at(1));
     await settle(t);
-    await binding.takeScreenshot('04-select-export');
+    await capture('04-select-export');
     expect(tiles, findsWidgets);
     await t.tap(find.text(tx('Cancel', '取消')));
     await settle(t);
 
     await t.tap(find.textContaining(':').first);
     await settle(t, 2500);
-    await binding.takeScreenshot('05-photo');
+    await capture('05-photo');
     nav.pop();
     await settle(t);
     nav.pop();
@@ -145,16 +176,16 @@ void main() {
 
     await t.tap(find.byIcon(Icons.settings_outlined));
     await settle(t);
-    await binding.takeScreenshot('08-settings');
+    await capture('08-settings');
 
     await t.tap(find.text(tx('Projects', '项目')));
     await settle(t);
-    await binding.takeScreenshot('07-projects');
+    await capture('07-projects');
     nav.pop();
     await settle(t);
 
     nav.push(MaterialPageRoute(builder: (_) => const PaywallScreen()));
     await settle(t);
-    await binding.takeScreenshot('09-paywall');
+    await capture('09-paywall');
   });
 }
