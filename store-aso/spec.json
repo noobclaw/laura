@@ -1,5 +1,6 @@
 {
  "com.noobclaw.remcard": {
+  "preserveScreenshots": true,
   "version": "1.2.2",
   "locales": {
    "en-US": {

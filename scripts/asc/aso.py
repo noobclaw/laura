@@ -253,9 +253,15 @@ def uploadshots(spec):
                 if loc not in locs:
                     print(f"!! {loc}: no such localization on the version"); FAILED.append(f"{bundle} {loc} loc"); continue
                 sets = call("GET", f"/v1/appStoreVersionLocalizations/{locs[loc]}/appScreenshotSets")["data"]
-                for ss in sets:
-                    for sh in call("GET", f"/v1/appScreenshotSets/{ss['id']}/appScreenshots")["data"]:
-                        call("DELETE", f"/v1/appScreenshots/{sh['id']}")
+                existing = [
+                    sh for ss in sets
+                    for sh in call("GET", f"/v1/appScreenshotSets/{ss['id']}/appScreenshots")["data"]
+                ]
+                if existing and spec[bundle].get("preserveScreenshots"):
+                    print(f"  {loc}: kept {len(existing)} existing screenshots")
+                    continue
+                for sh in existing:
+                    call("DELETE", f"/v1/appScreenshots/{sh['id']}")
                 target = [ss for ss in sets if ss["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"]
                 set_id = target[0]["id"] if target else call("POST", "/v1/appScreenshotSets", {"data": {
                     "type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
