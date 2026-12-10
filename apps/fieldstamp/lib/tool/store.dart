@@ -29,21 +29,48 @@ class FieldStampStore extends ChangeNotifier {
     return '$prefix-${DateTime.now().microsecondsSinceEpoch}-$_idSeq';
   }
 
-  Project get currentProject => projects.firstWhere(
-        (p) => p.id == currentProjectId,
-        orElse: () =>
-            projects.isNotEmpty ? projects.first : Project(id: 'default', name: tr(zh: '默认项目', en: 'Default', zht: '預設', ja: 'デフォルト', ko: '기본', de: 'Standard', fr: 'Par défaut', es: 'Predeterminado', pt: 'Padrão', it: 'Predefinito')),
+  static const _defaultProjectNames = {
+    'en': 'Default project',
+    'zh': '默认项目',
+    'zht': '預設專案',
+    'ja': 'デフォルトのプロジェクト',
+    'ko': '기본 프로젝트',
+    'de': 'Standardprojekt',
+    'fr': 'Projet par défaut',
+    'es': 'Proyecto predeterminado',
+    'pt': 'Projeto padrão',
+    'it': 'Progetto predefinito',
+  };
+
+  String get _defaultProjectName =>
+      _defaultProjectNames[AppLanguage.effectiveCode] ?? _defaultProjectNames['en']!;
+
+  Project _newDefaultProject() => Project(
+        id: 'default',
+        name: _defaultProjectName,
+        nameFollowsLanguage: true,
       );
 
-  String projectName(String id) => displayName(projects
-      .firstWhere((p) => p.id == id, orElse: () => Project(id: id, name: tr(zh: '默认项目', en: 'Default project', zht: '預設專案', ja: 'デフォルトのプロジェクト', ko: '기본 프로젝트', de: 'Standardprojekt', fr: 'Projet par défaut', es: 'Proyecto predeterminado', pt: 'Projeto padrão', it: 'Progetto predefinito'))));
+  Project get currentProject => projects.firstWhere(
+        (project) => project.id == currentProjectId,
+        orElse: () => projects.isNotEmpty ? projects.first : _newDefaultProject(),
+      );
 
-  /// The built-in project is created with the name in the language of the
-  /// first launch; until the user renames it, it follows the app language.
-  static const _builtInNames = {'Default project', 'Default', '默认项目'};
-  String displayName(Project p) => p.id == 'default' && _builtInNames.contains(p.name)
-      ? tr(zh: '默认项目', en: 'Default project', zht: '預設專案', ja: 'デフォルトのプロジェクト', ko: '기본 프로젝트', de: 'Standardprojekt', fr: 'Projet par défaut', es: 'Proyecto predeterminado', pt: 'Projeto padrão', it: 'Progetto predefinito')
-      : p.name;
+  String projectName(String id) {
+    for (final project in projects) {
+      if (project.id == id) return displayName(project);
+    }
+    return _defaultProjectName;
+  }
+
+  /// Legacy state did not record whether a name was edited. The ten stock
+  /// names and the older English 'Default' are treated as the built-in name.
+  String displayName(Project project) {
+    if (project.id != 'default') return project.name;
+    final followsLanguage = project.nameFollowsLanguage ??
+        (project.name == 'Default' || _defaultProjectNames.containsValue(project.name));
+    return followsLanguage ? _defaultProjectName : project.name;
+  }
 
   String photoPath(String fileName) => '${_photosDir?.path ?? ''}/$fileName';
 
@@ -93,7 +120,7 @@ class FieldStampStore extends ChangeNotifier {
       debugPrint('fieldstamp load skipped: $e');
     } finally {
       if (projects.isEmpty) {
-        projects.add(Project(id: 'default', name: tr(zh: '默认项目', en: 'Default project', zht: '預設專案', ja: 'デフォルトのプロジェクト', ko: '기본 프로젝트', de: 'Standardprojekt', fr: 'Projet par défaut', es: 'Proyecto predeterminado', pt: 'Projeto padrão', it: 'Progetto predefinito')));
+        projects.add(_newDefaultProject());
         currentProjectId = 'default';
       }
       if (!projects.any((p) => p.id == currentProjectId)) {
@@ -167,6 +194,7 @@ class FieldStampStore extends ChangeNotifier {
 
   void renameProject(Project p, String name) {
     p.name = name.trim();
+    if (p.id == 'default') p.nameFollowsLanguage = false;
     _save();
   }
 

@@ -117,7 +117,7 @@ class SettingsScreen extends StatelessWidget {
                 title: tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'),
                 subtitle: tr(zh: '数据只留在这台手机上', en: 'Your data stays on this device', zht: '資料只留在這台手機上', ja: 'データはこの端末にだけ保存されます', ko: '데이터는 이 기기에만 남습니다', de: 'Deine Daten bleiben auf diesem Gerät', fr: 'Vos données restent sur cet appareil', es: 'Tus datos se quedan en este dispositivo', pt: 'Seus dados ficam neste aparelho', it: 'I tuoi dati restano su questo dispositivo'),
                 trailing: icon(Icons.lock_outline),
-                onTap: () => openTextPage(context, tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), Branding.privacyPolicy),
+                onTap: () => openPrivacyPage(context),
               ),
               DsRow(
                 title: tr(zh: '坐标格式', en: 'Coordinate format', zht: '座標格式', ja: '座標の形式', ko: '좌표 형식', de: 'Koordinatenformat', fr: 'Format des coordonnées', es: 'Formato de coordenadas', pt: 'Formato das coordenadas', it: 'Formato coordinate'),
@@ -233,7 +233,7 @@ SiteStamp 把每张照片都变成一份小小的现场证据。
 • 如果方位看起来不对,把手机按"8"字形晃动以校准罗盘。
 • 海拔来自 GPS,可能有波动,仅供参考。
 
-隐私:一切都在本机完成。SiteStamp 不申请网络权限——你的照片和坐标永远不会离开你的手机。
+隐私：SiteStamp 在本机处理照片和坐标，由你决定是否分享导出文件。
 ''',
       en: '''
 SiteStamp turns every photo into a small piece of field evidence.
@@ -247,7 +247,7 @@ Tips for good stamps:
 • Move the phone in a figure-8 to calibrate the compass if the bearing looks off.
 • Altitude comes from GPS and can vary; treat it as approximate.
 
-Privacy: everything happens on this device. SiteStamp requests no network permission — your photos and coordinates never leave your phone.
+Privacy: SiteStamp processes photos and coordinates on this device. You choose when to share an export.
 ''', zht: '''
 SiteStamp 把每張照片都變成一份小小的現場證據。
 
@@ -260,7 +260,7 @@ SiteStamp 把每張照片都變成一份小小的現場證據。
 • 方位看起來不對時，把手機按「8」字形晃動來校準指南針。
 • 海拔來自 GPS，可能會浮動，僅供參考。
 
-隱私：一切都在本機完成。SiteStamp 不使用網路——你的照片和座標永遠不會離開你的手機。
+隱私：SiteStamp 在本機處理照片和座標，由你決定是否分享匯出檔案。
 ''', ja: '''
 SiteStamp は、撮るたびに写真を小さな現場記録に変えます。
 
@@ -273,7 +273,7 @@ SiteStamp は、撮るたびに写真を小さな現場記録に変えます。
 • 方位がおかしいときは、スマホを 8 の字に動かしてコンパスを補正します。
 • 標高は GPS 由来でばらつきがあります。目安として扱ってください。
 
-プライバシー: すべてこの端末内で処理します。SiteStamp はネットワークを使いません。写真と座標がスマホの外に出ることはありません。
+プライバシー：写真と座標は端末で処理します。書き出したファイルを共有するかどうかは自分で選べます。
 ''', ko: '''
 SiteStamp는 사진 한 장 한 장을 작은 현장 기록으로 만듭니다.
 
@@ -286,7 +286,7 @@ SiteStamp는 사진 한 장 한 장을 작은 현장 기록으로 만듭니다.
 • 방위가 이상하면 휴대폰을 8자로 움직여 나침반을 보정하세요.
 • 고도는 GPS 값이라 변동이 있으니 참고용으로 보세요.
 
-개인정보: 모든 처리는 이 기기에서 이루어집니다. SiteStamp는 네트워크를 쓰지 않으며 사진과 좌표는 휴대폰 밖으로 나가지 않습니다.
+개인정보: 사진과 좌표는 이 기기에서 처리합니다. 내보낸 파일의 공유 여부는 직접 선택할 수 있습니다.
 ''', de: '''
 SiteStamp macht aus jedem Foto ein kleines Stück Baustellendokumentation.
 
@@ -299,7 +299,7 @@ Tipps für gute Stempel:
 • Wirkt die Richtung falsch, bewege das Telefon in einer Acht, um den Kompass zu kalibrieren.
 • Die Höhe stammt vom GPS und schwankt; nimm sie als Näherung.
 
-Datenschutz: Alles passiert auf diesem Gerät. SiteStamp nutzt kein Netzwerk – deine Fotos und Koordinaten verlassen dein Telefon nie.
+Datenschutz: SiteStamp verarbeitet Fotos und Koordinaten auf diesem Gerät. Du entscheidest, ob du einen Export teilst.
 ''', fr: '''
 SiteStamp fait de chaque photo une petite preuve de terrain.
 
@@ -312,7 +312,7 @@ Conseils pour de bons tampons :
 • Si le cap semble faux, décrivez un 8 avec le téléphone pour calibrer la boussole.
 • L’altitude vient du GPS et peut varier ; considérez-la comme approximative.
 
-Confidentialité : tout se passe sur cet appareil. SiteStamp n’utilise pas le réseau ; vos photos et coordonnées ne quittent jamais votre téléphone.
+Confidentialité : SiteStamp traite les photos et les coordonnées sur cet appareil. Vous choisissez si vous partagez un export.
 ''', es: '''
 SiteStamp convierte cada foto en una pequeña prueba de campo.
 
@@ -325,7 +325,7 @@ Consejos para buenos sellos:
 • Si el rumbo parece incorrecto, mueve el teléfono en forma de 8 para calibrar la brújula.
 • La altitud viene del GPS y puede variar; tómala como aproximada.
 
-Privacidad: todo ocurre en este dispositivo. SiteStamp no usa la red: tus fotos y coordenadas nunca salen de tu teléfono.
+Privacidad: SiteStamp procesa fotos y coordenadas en este dispositivo. Tú decides si compartes un archivo exportado.
 ''', pt: '''
 O SiteStamp transforma cada foto em uma pequena prova de campo.
 
@@ -338,7 +338,7 @@ Dicas para bons carimbos:
 • Se a direção parecer errada, mova o celular em formato de 8 para calibrar a bússola.
 • A altitude vem do GPS e pode variar; considere-a aproximada.
 
-Privacidade: tudo acontece neste aparelho. O SiteStamp não usa a internet; suas fotos e coordenadas nunca saem do seu celular.
+Privacidade: o SiteStamp processa fotos e coordenadas no aparelho. Você escolhe se quer compartilhar uma exportação.
 ''', it: '''
 SiteStamp trasforma ogni foto in una piccola prova sul campo.
 
@@ -351,7 +351,7 @@ Consigli per buoni timbri:
 • Se la direzione sembra sbagliata, muovi il telefono a forma di 8 per calibrare la bussola.
 • L’altitudine viene dal GPS e può variare; considerala approssimativa.
 
-Privacy: tutto avviene su questo dispositivo. SiteStamp non usa la rete: foto e coordinate non lasciano mai il tuo telefono.
+Privacy: SiteStamp elabora foto e coordinate sul dispositivo. Decidi tu se condividere un file esportato.
 ''',
     );
     final c = DsColors.of(context);

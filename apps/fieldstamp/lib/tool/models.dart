@@ -101,15 +101,24 @@ class StampPhoto {
 
 /// A named project / work order that photos are filed under.
 class Project {
-  Project({required this.id, required this.name});
+  Project({required this.id, required this.name, this.nameFollowsLanguage});
 
   final String id;
   String name;
+  // Null is reserved for projects written before the built-in name was tracked.
+  bool? nameFollowsLanguage;
 
-  Map<String, dynamic> toJson() => {'id': id, 'name': name};
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        if (nameFollowsLanguage != null) 'nameFollowsLanguage': nameFollowsLanguage,
+      };
 
-  static Project fromJson(Map<String, dynamic> j) =>
-      Project(id: j['id'] as String, name: j['name'] as String);
+  static Project fromJson(Map<String, dynamic> j) => Project(
+        id: j['id'] as String,
+        name: j['name'] as String,
+        nameFollowsLanguage: j['nameFollowsLanguage'] as bool?,
+      );
 }
 
 enum CoordFormat { decimal, dms }

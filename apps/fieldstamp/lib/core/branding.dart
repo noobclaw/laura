@@ -36,66 +36,86 @@ abstract final class Branding {
 
   static String get privacyPolicy => tr(
         zh: '''
-SiteStamp(现场印记)不收集、不存储、不传输任何个人数据。
+SiteStamp 不收集个人数据，也不会把设备上的个人数据发送给开发者。
 
-应用仅使用你设备上的相机和定位传感器,在本机生成带地理水印的照片。它不申请网络权限,不包含任何统计或广告 SDK,也不使用任何第三方服务。你的照片、坐标、项目以及所有导出文件都只保存在你的设备上。
+应用仅使用你设备上的相机和定位传感器,在本机生成带地理水印的照片。核心功能可离线使用，不包含统计或广告 SDK。你的照片、坐标、项目以及所有导出文件都只保存在你的设备上。
 
 你在应用内创建的照片和数据会在卸载应用时一并删除。当你主动分享或导出照片、PDF 或 CSV 时,文件会通过系统分享面板交给你选择的应用——SiteStamp 本身从不上传任何内容。
+
+已保存到相册或交给其他 App 的副本可以在卸载后继续保留。
 ''',
         en: '''
-SiteStamp does not collect, store, or transmit any personal data.
+SiteStamp does not collect personal data from your device or send it to the developer.
 
-The app uses your device camera and location sensors only to create geo-stamped photos on this device. It requests no network permission, contains no analytics or advertising SDKs, and uses no third-party services. Your photos, coordinates, projects, and any exports stay on your device.
+The app uses your device camera and location sensors only to create geo-stamped photos on this device. Core features work offline. The app includes no analytics or advertising SDKs. Your photos, coordinates, projects, and any exports stay on your device.
 
 Photos and data you create are removed when you uninstall the app. When you choose to share or export a photo, PDF, or CSV, it is handed to whatever app you pick via the system share sheet — SiteStamp itself never uploads anything.
+
+Copies you save to Photos or share with another app may remain after you uninstall SiteStamp.
 ''', zht: '''
-SiteStamp 不蒐集、不儲存、不傳輸任何個人資料。
+SiteStamp 不會將裝置上的個人資料傳送給開發者。
 
 App 只使用你裝置上的相機和定位感測器，在本機產生帶地理浮水印的照片。它不使用網路，不包含任何統計或廣告 SDK，也不使用任何第三方服務。你的照片、座標、專案以及所有匯出檔案都只存在你的裝置上。
 
 你在 App 內建立的照片和資料會在移除 App 時一併刪除。當你主動分享或匯出照片、PDF 或 CSV 時，檔案會透過系統分享面板交給你選擇的 App——SiteStamp 本身從不上傳任何內容。
+
+儲存到相簿或交給其他 App 的副本，在移除 SiteStamp 後仍可能保留。
 ''', ja: '''
-SiteStamp は個人データを収集・保存・送信しません。
+SiteStamp は端末上の個人データを開発者に送信しません。
 
 このアプリは、この端末上で位置情報付きの写真を作るためだけに、カメラと位置情報センサーを使います。ネットワークは使わず、解析や広告の SDK も第三者サービスも含みません。写真・座標・プロジェクト・書き出したファイルはすべて端末内にとどまります。
 
 作成した写真とデータは、アプリを削除すると一緒に消えます。写真・PDF・CSV を共有や書き出しすると、システムの共有シートで選んだアプリに渡されます。SiteStamp 自身が何かをアップロードすることはありません。
+
+写真ライブラリに保存したコピーや他のアプリに共有したコピーは、SiteStamp の削除後も残ることがあります。
 ''', ko: '''
-SiteStamp는 어떤 개인 데이터도 수집, 저장, 전송하지 않습니다.
+SiteStamp는 기기의 개인 데이터를 개발자에게 보내지 않습니다.
 
 앱은 이 기기에서 위치 스탬프 사진을 만들기 위해서만 카메라와 위치 센서를 사용합니다. 네트워크를 쓰지 않고 분석·광고 SDK나 제3자 서비스도 없습니다. 사진, 좌표, 프로젝트, 내보낸 파일은 모두 기기에만 남습니다.
 
 만든 사진과 데이터는 앱을 삭제하면 함께 지워집니다. 사진, PDF, CSV를 공유하거나 내보내면 시스템 공유 시트에서 고른 앱으로 전달되며, SiteStamp 자체는 아무것도 업로드하지 않습니다.
+
+사진 보관함에 저장하거나 다른 앱에 공유한 사본은 SiteStamp를 삭제한 뒤에도 남을 수 있습니다.
 ''', de: '''
-SiteStamp erhebt, speichert oder überträgt keine personenbezogenen Daten.
+SiteStamp übermittelt keine personenbezogenen Daten von deinem Gerät an den Entwickler.
 
 Die App nutzt Kamera und Ortungssensoren deines Geräts nur, um auf diesem Gerät Fotos mit Ortsstempel zu erstellen. Sie nutzt kein Netzwerk, enthält keine Analyse- oder Werbe-SDKs und keine Dienste Dritter. Fotos, Koordinaten, Projekte und Exporte bleiben auf deinem Gerät.
 
 Deine Fotos und Daten werden beim Löschen der App entfernt. Wenn du ein Foto, PDF oder CSV teilst oder exportierst, geht es über das System-Teilen-Menü an die App deiner Wahl – SiteStamp selbst lädt nie etwas hoch.
+
+Kopien, die du in Fotos speicherst oder mit anderen Apps teilst, können nach dem Löschen von SiteStamp erhalten bleiben.
 ''', fr: '''
-SiteStamp ne collecte, ne stocke ni ne transmet aucune donnée personnelle.
+SiteStamp ne transmet aucune donnée personnelle de votre appareil au développeur.
 
 L’app utilise l’appareil photo et les capteurs de position uniquement pour créer des photos géotamponnées sur cet appareil. Elle n’utilise pas le réseau, ne contient aucun SDK d’analyse ou de publicité et aucun service tiers. Vos photos, coordonnées, projets et exports restent sur votre appareil.
 
 Les photos et données créées sont supprimées avec l’app. Quand vous partagez ou exportez une photo, un PDF ou un CSV, le fichier est remis à l’app de votre choix via la feuille de partage du système ; SiteStamp n’envoie jamais rien.
+
+Les copies enregistrées dans Photos ou partagées avec une autre app peuvent rester après la suppression de SiteStamp.
 ''', es: '''
-SiteStamp no recopila, guarda ni transmite ningún dato personal.
+SiteStamp no envía los datos personales de tu dispositivo al desarrollador.
 
 La app usa la cámara y los sensores de ubicación solo para crear fotos con sello de ubicación en este dispositivo. No usa la red, no incluye SDK de análisis ni de publicidad y no usa servicios de terceros. Tus fotos, coordenadas, proyectos y exportaciones se quedan en tu dispositivo.
 
 Las fotos y datos que creas se borran al eliminar la app. Cuando compartes o exportas una foto, un PDF o un CSV, se entrega a la app que elijas desde la hoja de compartir del sistema; SiteStamp nunca sube nada.
+
+Las copias que guardes en Fotos o compartas con otra app pueden conservarse después de desinstalar SiteStamp.
 ''', pt: '''
-O SiteStamp não coleta, armazena nem transmite nenhum dado pessoal.
+O SiteStamp não envia dados pessoais do seu aparelho ao desenvolvedor.
 
 O app usa a câmera e os sensores de localização só para criar fotos com carimbo de local neste aparelho. Ele não usa a internet, não tem SDKs de análise ou anúncios e não usa serviços de terceiros. Suas fotos, coordenadas, projetos e exportações ficam no seu aparelho.
 
 As fotos e os dados criados são apagados quando você remove o app. Ao compartilhar ou exportar uma foto, PDF ou CSV, o arquivo vai para o app que você escolher pela planilha de compartilhamento do sistema; o SiteStamp nunca envia nada.
+
+As cópias salvas no app Fotos ou compartilhadas com outro app podem permanecer depois que você remover o SiteStamp.
 ''', it: '''
-SiteStamp non raccoglie, conserva né trasmette alcun dato personale.
+SiteStamp non invia i dati personali del dispositivo allo sviluppatore.
 
 L’app usa la fotocamera e i sensori di posizione solo per creare foto con timbro di posizione su questo dispositivo. Non usa la rete, non contiene SDK di analisi o pubblicità e non usa servizi di terzi. Foto, coordinate, progetti ed esportazioni restano sul tuo dispositivo.
 
 Foto e dati creati vengono eliminati insieme all’app. Quando condividi o esporti una foto, un PDF o un CSV, il file passa all’app che scegli tramite il menu di condivisione del sistema; SiteStamp non carica mai nulla.
+
+Le copie salvate in Foto o condivise con un’altra app possono restare dopo la rimozione di SiteStamp.
 ''',
       );
 }

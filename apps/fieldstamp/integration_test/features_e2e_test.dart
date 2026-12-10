@@ -402,7 +402,7 @@ void main() {
     // ----------------------------------------------------------- F10 last
     await section('F10 last project cannot be deleted', () async {
       check(store.projects.length == 1, 'F10 fresh install has exactly one (default) project');
-      await t.tap(find.byIcon(Icons.more_horiz));
+      await t.tap(find.byIcon(Icons.settings_outlined));
       await settle(t);
       await tapText(tx('Projects', '项目'));
       await t.tap(find.text(tx('Delete project', '删除项目')).first);
@@ -622,7 +622,7 @@ void main() {
 
     // ------------------------------------------------------- F11 settings
     await section('F11 settings pages', () async {
-      await t.tap(find.byIcon(Icons.more_horiz));
+      await t.tap(find.byIcon(Icons.settings_outlined));
       await settle(t);
       await shot('e2e-05-settings');
       final rows = [tx('Language', '语言'), tx('Privacy policy', '隐私政策'), tx('Coordinate format', '坐标格式'), tx('Altitude unit', '海拔单位'),
@@ -635,7 +635,20 @@ void main() {
       final proY = t.getTopLeft(find.text('SiteStamp Pro').first).dy;
       check(proY < langY && langY < privY, 'F11 order: Pro card, Language, Privacy policy');
       await tapText(tx('Privacy policy', '隐私政策'), last: true);
-      check(find.textContaining(tx('does not collect', '不收集')).evaluate().isNotEmpty, 'F11 privacy policy opens with its text');
+      final privacyLead = {
+        'zh': "SiteStamp 不收集个人数据，也不会把设备上的个人数据发送给开发者。",
+        'en': "SiteStamp does not collect personal data from your device or send it to the developer.",
+        'zht': "SiteStamp 不會將裝置上的個人資料傳送給開發者。",
+        'ja': "SiteStamp は端末上の個人データを開発者に送信しません。",
+        'ko': "SiteStamp는 기기의 개인 데이터를 개발자에게 보내지 않습니다.",
+        'de': "SiteStamp übermittelt keine personenbezogenen Daten von deinem Gerät an den Entwickler.",
+        'fr': "SiteStamp ne transmet aucune donnée personnelle de votre appareil au développeur.",
+        'es': "SiteStamp no envía los datos personales de tu dispositivo al desarrollador.",
+        'pt': "O SiteStamp não envia dados pessoais do seu aparelho ao desenvolvedor.",
+        'it': "SiteStamp non invia i dati personali del dispositivo allo sviluppatore.",
+      }[lang]!;
+      check(find.textContaining(privacyLead).evaluate().isNotEmpty, 'F11 privacy policy opens with its text');
+      check(find.byKey(const ValueKey('privacy-online')).evaluate().isNotEmpty, 'F11 official privacy link is available');
       navNow().pop();
       await settle(t);
       await tapText(tx('How the stamp works', '水印是怎么烧进去的'), last: true);
@@ -673,7 +686,7 @@ void main() {
     });
 
     await section('F11 language switch', () async {
-      await t.tap(find.byIcon(Icons.more_horiz));
+      await t.tap(find.byIcon(Icons.settings_outlined));
       await settle(t);
       await tapText(tx('Language', '语言'));
       await tapText(AppLanguage.label(zh ? 'en' : 'zh'), last: true);
@@ -684,7 +697,7 @@ void main() {
       check(find.text(tx('Default project', '默认项目')).evaluate().isEmpty, 'F11 no run-language project name left after the switch');
       await shot('e2e-08-language-switched');
       // Back to the run language.
-      await t.tap(find.byIcon(Icons.more_horiz));
+      await t.tap(find.byIcon(Icons.settings_outlined));
       await settle(t);
       await tapText(zh ? 'Language' : '语言');
       await tapText(AppLanguage.label(lang), last: true);
@@ -743,7 +756,7 @@ void main() {
 
     StampPhoto? photoD;
     await section('F13 Pro capture: DMS and no tag', () async {
-      await t.tap(find.byIcon(Icons.more_horiz));
+      await t.tap(find.byIcon(Icons.settings_outlined));
       await settle(t);
       await tapText(tx('Coordinate format', '坐标格式'));
       await tapText(tx('Degrees, minutes, seconds', '度分秒'), last: true);
@@ -774,7 +787,7 @@ void main() {
       await shot('e2e-11-stamped-photo-pro-dms');
       await backTo();
       // Back to decimal for the exports.
-      await t.tap(find.byIcon(Icons.more_horiz));
+      await t.tap(find.byIcon(Icons.settings_outlined));
       await settle(t);
       await tapText(tx('Coordinate format', '坐标格式'));
       await tapText(tx('Decimal degrees', '十进制度'), last: true);
@@ -783,7 +796,7 @@ void main() {
     });
 
     await section('F10 projects: rename, switch, delete with photos', () async {
-      await t.tap(find.byIcon(Icons.more_horiz));
+      await t.tap(find.byIcon(Icons.settings_outlined));
       await settle(t);
       await tapText(tx('Projects', '项目'));
       await shot('e2e-12-projects');
@@ -969,7 +982,7 @@ void main() {
       check(find.textContaining(tx('Share failed', '分享失败')).evaluate().isEmpty, 'F18 Share photo opens the system sheet without an error');
       await shot('e2e-18-share-photo');
       await backTo();
-      await t.tap(find.byIcon(Icons.more_horiz));
+      await t.tap(find.byIcon(Icons.settings_outlined));
       await settle(t);
       await t.ensureVisible(find.text(tx('Restore purchases', '恢复购买')).last);
       await t.tap(find.text(tx('Restore purchases', '恢复购买')).last);

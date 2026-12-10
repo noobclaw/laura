@@ -31,6 +31,8 @@ dependencies:
   # completed core action, at most once per 90 days; the OS decides whether to
   # show anything. No network of our own.
   in_app_review: ^2.0.9
+  # Opens the official privacy page when the user taps the link.
+  url_launcher: ^6.3.2
   # Pure-Dart JPEG re-encode after burning the watermark into the pixels.
   image: ^4.3.0
   # Pure-Dart PDF inspection-report generation.
