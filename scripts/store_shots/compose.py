@@ -266,7 +266,18 @@ def wrap(d, text, f, maxw, cjk):
         else:
             lines.append(cur)
             cur = w
-    return lines + [cur]
+    lines = lines + [cur]
+    if len(lines) == 2:
+        # Balance two lines so neither ends on a lone word ("... hors / ligne").
+        best = None
+        for i in range(1, len(words)):
+            a, b = " ".join(words[:i]), " ".join(words[i:])
+            wa, wb = d.textlength(a, font=f), d.textlength(b, font=f)
+            if max(wa, wb) <= maxw and (best is None or max(wa, wb) < best[0]):
+                best = (max(wa, wb), [a, b])
+        if best:
+            lines = best[1]
+    return lines
 
 
 def fitted(d, text, lang, size, maxw, bold=True, max_lines=2):
