@@ -6,8 +6,9 @@ Independent audit (the auditor did not write this code), 2026-12-08/09, branch
 errors / data / crashes. P0 = rejection, crash or dead end; P1 = user-visible;
 P2 = polish or risk that could not be confirmed.
 
-Verdict: **no open P0 / P1.** Remaining P2s are listed at the end with the reason
-each was left. The acceptance run numbers are at the bottom (G8e).
+Release status, 2026-12-10: **G8e is blocked on face restoration for several
+inputs.** The original audit and its lower-priority findings follow. See the
+latest acceptance runs at the end.
 
 ## 1. Purchase flow
 
@@ -229,4 +230,8 @@ face areas before blending.
 
 ## G8e acceptance runs
 
-(filled in below after the runs)
+- [Run 166](https://github.com/noobclaw/laura/actions/runs/48457165849), English and Simplified Chinese: both runs failed four assertions on face restoration.
+- [Run 179](https://github.com/noobclaw/laura/actions/runs/48497177773), English and Simplified Chinese: 177 checks passed and four failed per language after a Vision landmark recovery change. The JPEG portrait in the standard photo flow restored all three faces. The full-size PNG and the group photo restored zero. On the group photo the selected face showed zero pixel change. The release build must wait for a passing replacement run.
+- [Landmark diagnostic run](https://github.com/noobclaw/laura/actions/runs/48505360192): compares the inputs in a separate branch to identify where detected faces fall out of the restoration pipeline.
+- [App Store metadata](https://github.com/noobclaw/laura/actions/runs/48497927967) and [screenshots](https://github.com/noobclaw/laura/actions/runs/48498944774) are staged in App Store Connect for 14 locales. There are five iPhone screenshots per locale.
+- The [ten-language privacy policy](https://256btc.com/privacy/photolift/) is live and linked from App Store Connect. All six production model files match the app's manifest. Alibaba Cloud OSS access-log settings still need verification for the privacy label.
