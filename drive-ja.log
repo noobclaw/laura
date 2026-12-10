@@ -1,0 +1,275 @@
+Resolving dependencies...
+Downloading packages...
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cross_file 0.3.5+4 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  ffmpeg_kit_flutter_new_min 2.1.0 (4.0.0 available)
+  hooks 2.0.2 (2.2.0 available)
+  in_app_purchase 3.3.0 (3.3.1 available)
+  in_app_purchase_android 0.5.2 (0.5.5 available)
+  in_app_purchase_storekit 0.4.11 (0.4.17 available)
+  intl 0.20.2 (0.20.3 available)
+! jni 1.0.0 (overridden) (1.2.1 available)
+  jni_flutter 1.0.1 (1.1.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mime 2.0.0 (2.1.0 available)
+  objective_c 9.4.1 (9.6.4 available)
+  package_config 2.2.0 (3.0.0 available)
+  permission_handler 11.4.0 (13.1.1 available)
+  permission_handler_android 12.1.0 (14.2.1 available)
+  permission_handler_apple 9.4.10 (9.7.0 available)
+  permission_handler_html 0.1.3+5 (0.1.5 available)
+  permission_handler_platform_interface 4.3.0 (4.5.0 available)
+  permission_handler_windows 0.2.1 (0.2.8 available)
+  platform 3.1.6 (3.2.0 available)
+  pub_semver 2.2.0 (2.2.1 available)
+  record 7.1.1 (7.2.0 available)
+  record_android 2.1.2 (2.3.0 available)
+  record_linux 2.1.1 (2.2.0 available)
+  record_platform_interface 2.1.0 (2.2.0 available)
+  record_use 0.6.0 (1.1.1 available)
+  record_web 2.1.2 (2.2.0 available)
+  record_windows 2.2.3 (2.4.0 available)
+  share_plus 13.2.0 (13.3.1 available)
+  share_plus_platform_interface 7.1.0 (7.2.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_linux 3.2.2 (3.2.3 available)
+  url_launcher_windows 3.1.5 (3.1.7 available)
+  uuid 4.5.3 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.2.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  whisper_ggml 2.6.0 (2.14.1 available)
+  win32 6.3.0 (6.4.0 available)
+  yaml 3.1.3 (3.1.4 available)
+Got dependencies!
+49 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+The following plugins do not support Swift Package Manager for ios:
+  - ffmpeg_kit_flutter_new_min
+  - whisper_ggml
+This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
+The following target(s) do not support arm64 architecture, which is a requirement for Apple Silicon iOS 26+ simulators:
+  - ffmpeg_kit_flutter_new_min (Flutter plugin)
+  - ffmpeg_kit_flutter_new_min (Flutter plugin)
+
+Please contact plugin maintainers to request arm64 support to continue to be able to use the plugin on a simulator.
+Running Xcode build...                                          
+Xcode build done.                                           77.8s
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:59554/QG-ULwH_G-M=/
+VMServiceFlutterDriver: Isolate found with number: 5335746912608851
+VMServiceFlutterDriver: Isolate 5335746912608851 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+flutter: 00:00 +0: EchoJot features end to end
+VMServiceFlutterDriver: Connected to Flutter application.
+flutter: PASS speech fixtures served (121394 / 2985960 bytes)
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+flutter: price lookup: product not found ([com.noobclaw.echojot.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.echojot.pro_unlock])
+flutter: INFO real simulator recognizer: ready=true detail=on-device recognizer available for en-US (iOS 18.5)
+flutter: STEP F1
+flutter: PASS F1 launch offers the unfinished recording back
+flutter: PASS F1 sheet says one recording is left
+flutter: price lookup: product not found ([com.noobclaw.echojot.pro_unlock])
+flutter: Loading ffmpeg-kit-flutter.
+flutter: Loaded ffmpeg-kit-flutter-ios-min-x86_64-6.0.2.
+flutter: price lookup: product not found ([com.noobclaw.echojot.pro_unlock])
+flutter: PASS F1 the recovered recording became a note
+flutter: INFO F1 transcript: Remind me to call the landlord tomorrow morning about the kitchen window.
+flutter: PASS F1 transcript holds the spoken words (Remind me to call the landlord tomorrow morning about the kitchen window.)
+flutter: PASS F1 note duration 3792 ms ≈ recording 3792 ms
+flutter: PASS F1 recording deleted after transcription
+flutter: PASS F1 note language en-US
+flutter: PASS mocked on-device recognizer reports ready
+flutter: STEP F3
+flutter: PASS F3 Start dictation starts the on-device recognizer
+flutter: PASS F3 status says Listening
+flutter: PASS F3 partial text appears while speaking
+flutter: PASS F3 the voice line moves with the level events
+flutter: PASS F3 Stop & save note saves one note
+flutter: PASS F3 note text punctuated: "Remind me to call the landlord. The kitchen window is broken."
+flutter: PASS F3 toast says Note saved
+flutter: PASS F3 note on disk
+flutter: STEP F4
+flutter: PASS F4 silence makes no note
+flutter: PASS F4 says nothing was heard
+flutter: STEP F5
+flutter: INFO F5 sending paused
+flutter: PASS F5 leaving the app ended and saved the dictation
+flutter: PASS F5 says it was ended and saved
+flutter: PASS F23 no rating prompt after 2 dictations (asked 0)
+flutter: STEP F6
+flutter: PASS F6 denied: dictation does not start
+flutter: PASS F6 a failed start saves nothing (no copy of the last note)
+flutter: PASS F6 says which permission and where
+flutter: PASS F6 toast offers Settings
+flutter: PASS F6 Settings opens the app settings page
+flutter: STEP F7
+flutter: PASS F7 home says the language is not ready offline
+flutter: PASS F7 Start opens the Language not ready page
+flutter: PASS F7 Check again says still not ready
+flutter: PASS F7 one tap switches to Whisper
+flutter: PASS F7 says it switched
+flutter: PASS F7 the Start continues as a Whisper recording
+flutter: PASS F7 engine choice saved
+flutter: STEP F8
+flutter: PASS F8 Whisper recording started
+flutter: PASS F8 status says Recording; text comes after stop
+flutter: PASS F8 Stop starts the transcription
+flutter: PASS F8 transcription finished
+flutter: PASS F8 one note saved
+flutter: INFO F8 transcript: Remind me to call the landlord tomorrow morning about the kitchen window.
+flutter: PASS F8 Whisper note holds the spoken words (Remind me to call the landlord tomorrow morning about the kitchen window.)
+flutter: PASS F8 recording deleted after transcription
+flutter: PASS F8 Whisper work files removed
+flutter: PASS F8 toast says Note saved
+flutter: STEP F23
+flutter: PASS F23 rating prompt requested once after the 3rd saved dictation (asked 1)
+flutter: STEP F9
+flutter: PASS F9 a 0.4 s recording makes no note
+flutter: PASS F9 says the recording was too short
+flutter: PASS F9 short recording deleted
+flutter: STEP F10
+flutter: PASS F10 long recording is being transcribed
+flutter: PASS F10 End early requested
+flutter: PASS F10 button says Ending…
+flutter: PASS F10 recording split into 2 parts (2)
+flutter: PASS F10 progress says Part 1 of 2
+flutter: PASS F10 transcription ended
+flutter: INFO F10 transcript: The harbor was quiet that morning, and the boats rocked gently against the old wooden pier. Fisherman carried their nets along the stone path while Gull circled above the water. The harbor was quiet that morning, and the boats rocked gently against the old wooden pier. Fisherman carried their nets along the stone path while Gull circled above the water. The harbor was quiet that morning, and the boats rocked gently against the old wooden pier. Fisherman carried their nets along the stone path while Gull circled above the water. The harbor was quiet that morning, and the boats rocked gently against the old wooden pier. Fisherman carried their nets along the stone path while Gull circled above the water. The harbor was quiet that morning, and the boats rocked gently against the old wooden pier. Fisherman carried their nets along the stone path while Gull circled above the water. The harbor was quiet that morning, and the boats rocked gently against the old wooden pier. Fis<…>
+flutter: PASS F10 part 1 kept, part 2 skipped
+flutter: PASS F10 says it ended early and kept part 1
+flutter: PASS F10 long recording deleted
+flutter: STEP F11
+flutter: PASS F11 dock opens Dictation preferences
+flutter: PASS F11 engine System and language English (UK) applied
+flutter: PASS F11 dictation language saved
+flutter: PASS F11 dock shows English (UK)
+flutter: STEP F12
+flutter: PASS F12 search "milk" shows only matching notes (1)
+flutter: PASS F12 no-match message
+flutter: PASS F12 closing search shows every note again
+flutter: STEP F13
+flutter: PASS F13 tapping a note opens it
+flutter: PASS F13 shows Saving while typing
+flutter: PASS F13 shows Autosaved
+flutter: PASS F13 edit applied to the note
+flutter: PASS F13 edit on disk
+flutter: STEP F14
+flutter: PASS F14 clipboard holds the note text
+flutter: PASS F14 says Copied
+flutter: STEP F15
+flutter: PASS F15 share sheet opens
+flutter: PASS F15 text is off by default
+flutter: INFO share call share
+flutter: INFO share args: [{originX: 0.0, originY: 0.0, originWidth: 440.0, originHeight: 956.0, paths: [/Users/runner/Library/Developer/CoreSimulator/Devices/9001C34B-37BD-4A20-9862-F35846808C34/data/Containers/Data/Application/C0923AAC-D51C-4DE1-84F3-BF46D4D9525F/Library/Caches/echojot-note.png], mimeTypes: [image/png]}]
+flutter: PASS F15 one PNG handed to the share sheet
+flutter: PASS F15 share card is 1080 × 1350 (1080 × 1350)
+flutter: INFO share call share
+flutter: PASS F15 plain text shared is the note text
+flutter: STEP F16
+flutter: PASS F16 confirm dialog
+flutter: PASS F16 Keep it keeps the note
+flutter: PASS F16 home says Deleted
+flutter: PASS F16 note removed
+flutter: PASS F16 Undo restores the note
+flutter: STEP F17
+flutter: PASS F17 swipe left deletes
+flutter: PASS F17 says Deleted with Undo
+flutter: PASS F17 Undo puts it back in place
+flutter: PASS F17 restored note on disk
+flutter: STEP F18
+flutter: price lookup: product not found ([com.noobclaw.echojot.pro_unlock])
+flutter: PASS F18 more than 3 notes (5)
+flutter: price lookup: product not found ([com.noobclaw.echojot.pro_unlock])
+flutter: PASS F18 free export says it is the 3 newest
+flutter: INFO share call share
+flutter: PASS F18 free export has 3 notes (3)
+flutter: PASS F18 the 3 exported are the newest
+flutter: STEP F19
+flutter: price lookup: product not found ([com.noobclaw.echojot.pro_unlock])
+flutter: PASS F19 the 30th note saves on the free plan
+flutter: price lookup: product not found ([com.noobclaw.echojot.pro_unlock])
+flutter: PASS F19 the 31st does not start dictating
+flutter: PASS F19 paywall explains the 30-note limit
+flutter: PASS F20 paywall shows a price
+flutter: PASS F19 still 30 notes after closing
+flutter: STEP F20
+flutter: price lookup: product not found ([com.noobclaw.echojot.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.echojot.pro_unlock])
+flutter: PASS F20 paywall lists the Pro benefits
+flutter: PASS F20 paywall has Restore purchases
+flutter: PASS F20 Unlock Pro gives a visible answer
+flutter: price lookup: product not found ([com.noobclaw.echojot.pro_unlock])
+flutter: PASS F20 Terms of use shows the EULA link
+flutter: STEP F21
+flutter: PASS F21 paywall closed itself
+flutter: PASS F21 Settings says Unlocked
+flutter: INFO share call share
+flutter: PASS F18 Pro export has all 30 notes
+flutter: price lookup: product not found ([com.noobclaw.echojot.pro_unlock])
+flutter: PASS F21 a 31st note with Pro
+flutter: STEP F22
+flutter: PASS F22 About row shows version 1.2.1
+flutter: PASS F22 Rate this app row present
+flutter: PASS F22 engine row says the engine is ready
+flutter: PASS F22 privacy policy opens
+flutter: PASS F22 How it works opens
+flutter: PASS F22 About page opens
+flutter: PASS F22 Restore purchases gives a visible answer
+flutter: PASS F22 language switched to zh at once
+flutter: PASS F22 language choice saved
+flutter: STEP F2
+flutter: PASS F2 rebuilt home offers the new leftover recording
+flutter: PASS F2 Delete recording deletes the file
+flutter: PASS F2 no note made
+flutter: PASS F22 language back to ja
+flutter: STEP F24
+flutter: STEP F25
+flutter: PASS F25 same number of notes after reload (32)
+flutter: PASS F25 every note survives a reload
+flutter: PASS F25 Pro survives a reload
+flutter: E2E SUMMARY: ALL PASS (ja)
+flutter: 06:13 +1: (tearDownAll)
+flutter: 06:15 +2: All tests passed!
+shot e2e-01-recovery-offer 320950 bytes
+shot e2e-02-recovered-note-home 219649 bytes
+shot e2e-03-system-live-text 184873 bytes
+shot e2e-04-system-note-saved 252734 bytes
+shot e2e-05-silence 262755 bytes
+shot e2e-06-background-saved 279076 bytes
+shot e2e-07-permission-denied 287524 bytes
+shot e2e-08-not-ready-notice 299348 bytes
+shot e2e-09-language-help 324483 bytes
+shot e2e-10-whisper-recording 197254 bytes
+shot e2e-11-whisper-transcribing 178701 bytes
+shot e2e-12-whisper-note-saved 284829 bytes
+shot e2e-13-too-short 291290 bytes
+shot e2e-14-whisper-two-parts 176916 bytes
+shot e2e-15-ended-early 313470 bytes
+shot e2e-16-prefs 305243 bytes
+shot e2e-17-search 149772 bytes
+shot e2e-18-note-edited 212932 bytes
+shot e2e-19-share-sheet 240889 bytes
+shot e2e-20-share-card-png 177216 bytes
+shot e2e-21-deleted-undo 319016 bytes
+shot e2e-22-export-free-dialog 259025 bytes
+shot e2e-23-paywall-limit 311234 bytes
+shot e2e-24-paywall 283495 bytes
+shot e2e-25-unlock-answer 294802 bytes
+shot e2e-26-settings-pro 271530 bytes
+shot e2e-27-settings 288693 bytes
+shot e2e-28-how-it-works 555947 bytes
+shot e2e-29-language-switched-recovery 226840 bytes
+shot e2e-30-home-dark 221330 bytes
+shot e2e-31-note-dark 171284 bytes
+shot e2e-32-dictating-dark 162307 bytes
+All tests passed.

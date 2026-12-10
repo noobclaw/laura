@@ -1,0 +1,5 @@
+en exit 1
+zh exit 1
+zht exit 1
+ja exit 0
+de exit 1
