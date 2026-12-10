@@ -185,11 +185,12 @@ def apply(spec):
                 if m.get("keywords") and len(m["keywords"]) > 100:
                     raise SystemExit(f"{bundle} {loc} keywords > 100 ({len(m['keywords'])})")
                 upsert("appInfoLocalizations", "appInfos", "appInfo", info["id"], have_i, loc,
-                       {"name": m.get("name"), "subtitle": m.get("subtitle")})
+                       {"name": m.get("name"), "subtitle": m.get("subtitle"),
+                        "privacyPolicyUrl": m.get("privacyPolicyUrl") or s.get("privacyPolicyUrl")})
                 upsert("appStoreVersionLocalizations", "appStoreVersions", "appStoreVersion", vid, have_v, loc,
                        {"keywords": m.get("keywords"), "description": m.get("description"),
                         "promotionalText": m.get("promo"), "whatsNew": m.get("whatsNew"),
-                        "supportUrl": m.get("supportUrl"), "marketingUrl": m.get("marketingUrl")})
+                        "supportUrl": s.get("supportUrl") or m.get("supportUrl"), "marketingUrl": m.get("marketingUrl")})
                 if loc == "en-US" and not base:
                     base = {"description": m.get("description"), "supportUrl": m.get("supportUrl")}
             # Every other existing locale of the new version needs What's New too.

@@ -1,5 +1,7 @@
 {
  "com.noobclaw.remcard": {
+  "privacyPolicyUrl": "https://github.com/noobclaw/laura/blob/main/docs/privacy/remcard.md",
+  "supportUrl": "https://github.com/noobclaw/laura/issues",
   "preserveScreenshots": true,
   "version": "1.2.2",
   "locales": {
