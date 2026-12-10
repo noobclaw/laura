@@ -1,3 +1,4 @@
+import CoreImage
 import CoreML
 import Foundation
 import Vision
@@ -186,7 +187,7 @@ final class FaceRestorer {
              confidence: f.confidence)
       }
       let usableSource = scaled.filter { f in
-        guard let (forward, _) = Self.similarity(from: f.points, to: Self.template) else { return false }
+        guard let (forward, _) = f.alignment() else { return false }
         return Self.plausible(f, forward: forward)
       }
       faces = usableSource
@@ -215,7 +216,7 @@ final class FaceRestorer {
     rejected = droppedByDetect
     for f in faces.prefix(maxFaces) {
       if isCancelled() { break }
-      guard let (a, inv) = Self.similarity(from: f.points, to: Self.template) else {
+      guard let (a, inv) = f.alignment() else {
         rejected += 1
         continue
       }
@@ -249,6 +250,20 @@ final class FaceRestorer {
     /// Vision's face box in image pixels, top-left origin.
     let box: CGRect
     let confidence: Float
+
+    var mouthCenter: (Float, Float) {
+      if points.count == 3 { return points[2] }
+      return ((points[3].0 + points[4].0) / 2, (points[3].1 + points[4].1) / 2)
+    }
+
+    func alignment() -> ([Float], [Float])? {
+      let template = FaceRestorer.template
+      if points.count == 3 {
+        let mouth = ((template[3].0 + template[4].0) / 2, (template[3].1 + template[4].1) / 2)
+        return FaceRestorer.similarity(from: points, to: [template[0], template[1], mouth])
+      }
+      return FaceRestorer.similarity(from: points, to: template)
+    }
   }
 
   /// Shape figures of a detection: eye distance / box width, eyes-to-mouth
@@ -259,7 +274,7 @@ final class FaceRestorer {
     let p = f.points
     let eye = hypotf(p[1].0 - p[0].0, p[1].1 - p[0].1)
     let eyeMid = ((p[0].0 + p[1].0) / 2, (p[0].1 + p[1].1) / 2)
-    let mouthMid = ((p[3].0 + p[4].0) / 2, (p[3].1 + p[4].1) / 2)
+    let mouthMid = f.mouthCenter
     let drop = hypotf(mouthMid.0 - eyeMid.0, mouthMid.1 - eyeMid.1)
     let scale = hypotf(a[0], a[3])  // template px per image px
     let footprint = scale > 0 ? Float(size) / scale : .infinity
@@ -305,7 +320,6 @@ final class FaceRestorer {
   static func detect(_ cg: CGImage, trace: (String) -> Void) throws -> ([Face], Int) {
     let handler = VNImageRequestHandler(cgImage: cg, options: [:])
     let rects = VNDetectFaceRectanglesRequest()
-    rects.usesCPUOnly = true
     try handler.perform([rects])
     let detections = rects.results ?? []
     trace("raster \(cg.width) x \(cg.height), rectangles \(detections.count)")
@@ -330,7 +344,6 @@ final class FaceRestorer {
     }
 
     let seeded = VNDetectFaceLandmarksRequest()
-    seeded.usesCPUOnly = true
     seeded.inputFaceObservations = detections
     do { try handler.perform([seeded]) } catch { trace("seeded error: \(error)") }
     trace("seeded revision \(seeded.revision), results \(seeded.results?.count ?? 0)")
@@ -350,13 +363,23 @@ final class FaceRestorer {
 
     guard !unresolved.isEmpty else { return (faces, 0) }
     let independent = VNDetectFaceLandmarksRequest()
-    independent.usesCPUOnly = true
     do { try handler.perform([independent]) } catch { trace("whole independent error: \(error)") }
     trace("whole independent revision \(independent.revision), results \(independent.results?.count ?? 0)")
-    let recovered = unresolved.compactMap {
-      findFit(in: independent.results ?? [], for: $0.box, confidence: $0.confidence)
+    var remaining: [(box: CGRect, confidence: Float)] = []
+    for detection in unresolved {
+      if let face = findFit(in: independent.results ?? [], for: detection.box, confidence: detection.confidence) {
+        faces.append(face)
+      } else {
+        remaining.append(detection)
+      }
     }
-    return (faces + recovered, unresolved.count - recovered.count)
+
+    if !remaining.isEmpty {
+      let recovered = coreImageLandmarks(in: cg, for: remaining)
+      trace("Core Image recovered \(recovered.count) of \(remaining.count)")
+      return (faces + recovered, remaining.count - recovered.count)
+    }
+    return (faces, 0)
   }
 
   /// Five points (image-left eye, image-right eye, nose tip, mouth corners)
@@ -402,9 +425,9 @@ final class FaceRestorer {
   private static func validatedFace(_ pts: [(Float, Float)]?, box: CGRect, confidence: Float) -> Face? {
     guard let pts = pts else { return nil }
     let slack = box.insetBy(dx: -box.width * 0.25, dy: -box.height * 0.25)
-    guard pts.allSatisfy({ slack.contains(CGPoint(x: CGFloat($0.0), y: CGFloat($0.1))) }),
-          let (forward, _) = similarity(from: pts, to: template) else { return nil }
+    guard pts.allSatisfy({ slack.contains(CGPoint(x: CGFloat($0.0), y: CGFloat($0.1))) }) else { return nil }
     let face = Face(points: pts, box: box, confidence: confidence)
+    guard let (forward, _) = face.alignment() else { return nil }
     return plausible(face, forward: forward) ? face : nil
   }
 
@@ -448,15 +471,54 @@ final class FaceRestorer {
     }
 
     let independent = VNDetectFaceLandmarksRequest()
-    independent.usesCPUOnly = true
     if let candidate = fit(independent) { return candidate }
     let fallbackRevision = VNDetectFaceLandmarksRequestRevision2
     guard independent.revision != fallbackRevision,
           VNDetectFaceLandmarksRequest.supportedRevisions.contains(fallbackRevision) else { return nil }
     let fallback = VNDetectFaceLandmarksRequest()
-    fallback.usesCPUOnly = true
     fallback.revision = fallbackRevision
     return fit(fallback)
+  }
+
+  private static func coreImageLandmarks(in cg: CGImage, for faces: [(box: CGRect, confidence: Float)]) -> [Face] {
+    let options = [CIDetectorAccuracy: CIDetectorAccuracyHigh]
+    guard let detector = CIDetector(ofType: CIDetectorTypeFace, context: nil, options: options) else { return [] }
+    let whole = CIImage(cgImage: cg)
+    let full = detector.features(in: whole).compactMap { $0 as? CIFaceFeature }
+    func fit(_ candidates: [CIFaceFeature], to box: CGRect, confidence: Float, height: CGFloat,
+             offset: CGPoint = .zero, scale: CGFloat = 1) -> Face? {
+      func convert(_ point: CGPoint) -> CGPoint {
+        CGPoint(x: point.x / scale + offset.x, y: (height - point.y) / scale + offset.y)
+      }
+
+      for candidate in candidates {
+        guard candidate.hasLeftEyePosition, candidate.hasRightEyePosition, candidate.hasMouthPosition,
+              box.contains(convert(CGPoint(x: candidate.bounds.midX, y: candidate.bounds.midY))) else { continue }
+        let left = convert(candidate.leftEyePosition), right = convert(candidate.rightEyePosition)
+        let (a, b) = left.x < right.x ? (left, right) : (right, left)
+        let m = convert(candidate.mouthPosition)
+        let d = hypot(b.x - a.x, b.y - a.y)
+        guard d >= box.width * 0.16,
+              (b.x - a.x) * (m.y - a.y) - (b.y - a.y) * (m.x - a.x) >= d * box.height * 0.12 else { continue }
+        let landmarks = [a, b, m].map { (Float($0.x), Float($0.y)) }
+        if let f = validatedFace(landmarks, box: box, confidence: confidence) { return f }
+      }
+      return nil
+    }
+
+    return faces.compactMap { detection in
+      let box = detection.box
+      if let face = fit(full, to: box, confidence: detection.confidence, height: CGFloat(cg.height)) { return face }
+
+      let imageBounds = CGRect(x: 0, y: 0, width: cg.width, height: cg.height)
+      let pad = box.insetBy(dx: -box.width * 0.6, dy: -box.height * 0.6).intersection(imageBounds).integral
+      guard pad.width >= 8, pad.height >= 8, let crop = cg.cropping(to: pad) else { return nil }
+      let scale = max(1, min(4, 240 / box.width))
+      let enlarged = CIImage(cgImage: crop).transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+      let features = detector.features(in: enlarged).compactMap { $0 as? CIFaceFeature }
+      return fit(features, to: box, confidence: detection.confidence, height: enlarged.extent.height,
+                 offset: pad.origin, scale: scale)
+    }
   }
 
   static func makeCGImage(_ img: RGBXImage) -> CGImage? {
