@@ -1,0 +1,191 @@
+Resolving dependencies...
+Downloading packages...
+  archive 4.2.0 (4.7.1 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  file_picker 10.3.10 (13.6.1 available)
+  hooks 2.0.2 (2.2.0 available)
+  in_app_purchase 3.3.0 (3.3.1 available)
+  in_app_purchase_android 0.5.2 (0.5.5 available)
+  in_app_purchase_storekit 0.4.11 (0.4.17 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.0 (1.2.1 available)
+  jni_flutter 1.0.1 (1.1.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  objective_c 9.4.1 (9.6.4 available)
+  package_config 2.2.0 (3.0.0 available)
+  petitparser 7.0.2 (7.3.0 available)
+  platform 3.1.6 (3.2.0 available)
+  posix 6.5.2 (6.5.4 available)
+  pub_semver 2.2.0 (2.2.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  share_plus 10.1.4 (13.3.1 available)
+  share_plus_platform_interface 5.0.2 (7.2.0 available)
+  sqlite3 2.9.4 (3.9.3 available)
+  sqlite3_flutter_libs 0.5.42 (0.6.0+eol available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.2.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 7.0.1 (7.2.0 available)
+  yaml 3.1.3 (3.1.4 available)
+Got dependencies!
+40 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Xcode build...                                          
+Xcode build done.                                           120.3s
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:56657/MwZ1sPAGp9Q=/
+VMServiceFlutterDriver: Isolate found with number: 965739608568091
+VMServiceFlutterDriver: Isolate 965739608568091 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+flutter: 00:00 +0: Remcard: every feature does what it says
+VMServiceFlutterDriver: Connected to Flutter application.
+flutter: price lookup: product not found ([pro_unlock])
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+flutter: price lookup: product not found ([pro_unlock])
+flutter: PASS R01 fresh install has no decks
+flutter: PASS R01 empty home offers sample / new deck / import
+flutter: PASS R02 sample deck "Sample · World capitals" with 8 cards
+flutter: PASS R02 all 8 sample cards due today
+flutter: PASS R02 home button "Review 8 cards"
+flutter: price lookup: product not found ([pro_unlock])
+flutter: PASS R03 empty deck name refused
+flutter: PASS R03 duplicate name refused (case-insensitive)
+flutter: price lookup: product not found ([pro_unlock])
+flutter: PASS R03 deck "Biology" created
+flutter: PASS R04 3rd deck on the free tier opens the paywall
+flutter: PASS R04 no 3rd deck was created
+flutter: PASS R21 paywall title and Unlock Pro
+flutter: PASS R21 paywall shows a price
+flutter: PASS R21 paywall has Restore purchases
+flutter: PASS R21 Terms page shows the EULA
+flutter: PASS R21 paywall privacy page opens
+flutter: PASS R05 empty deck explains what to do
+flutter: PASS R05 empty front and back refused
+flutter: PASS R05 editor stays open and empty for the next card
+flutter: PASS R05 editor confirms "Saved on this device · 3 added"
+flutter: PASS R05 3 new cards due today: Mitochondrion, Ribosome, Nucleus
+flutter: PASS R05 deck badge "3 due today"
+flutter: PASS R06 tapping a card opens the editor
+flutter: PASS R06 back text changed, schedule unchanged
+flutter: PASS R06 deck list shows the new text
+flutter: PASS R07 card deleted
+flutter: PASS R07 Undo offered
+flutter: PASS R07 Undo puts the card back in place
+flutter: PASS R07 deleted for good without Undo
+flutter: PASS R07 the Undo toast goes away on its own
+flutter: PASS R08 search on the back finds only "Ribosome"
+flutter: PASS R08 no-match message
+flutter: PASS R09 first card shows its front only
+flutter: PASS R09 tapping the card reveals the answer
+flutter: PASS R09 Hard on a new card = 1 d (independent 1.18)
+flutter: PASS R09 Good = 3 d (independent 3.17 ± fuzz)
+flutter: PASS R09 Easy = 15 d (independent 15.69 ± fuzz)
+flutter: PASS R09 hard button shows "tomorrow"
+flutter: PASS R09 good button shows "3d"
+flutter: PASS R09 easy button shows "15d"
+flutter: PASS R09 Again button says "this session"
+flutter: PASS R09 next card is "Ribosome"
+flutter: PASS R09 Good assigned exactly the shown 3d
+flutter: PASS R09 "Again" card comes back: "One more try"
+flutter: PASS R09 relearned card due in tomorrow (expect within days)
+flutter: PASS R10 summary screen
+flutter: PASS R10 cards reviewed = 2 (expect 2)
+flutter: PASS R10 relearned = 1 card (expect 1)
+flutter: PASS R10 due tomorrow = 1 card (independent count 1)
+flutter: PASS R10 share image 1080x1350, not blank (441 samples differ)
+flutter: PASS R10 deck now says "Nothing due today"
+flutter: PASS R10 the relearned card shows "Tomorrow"
+flutter: PASS R11 home still has the 8 sample cards due
+flutter: PASS R11 review across decks graded 8 cards (expect 8)
+flutter: PASS R11 summary after the home review
+flutter: PASS R11 home says "All caught up today"
+flutter: PASS R11 nothing due in the store
+flutter: PASS R12 next day: 1 due (the 1 that were due tomorrow)
+flutter: PASS R12 home offers "Review 1"
+flutter: price lookup: product not found ([pro_unlock])
+flutter: PASS R13 target retention slider at 80%
+flutter: price lookup: product not found ([pro_unlock])
+flutter: price lookup: product not found ([pro_unlock])
+flutter: PASS R13 at 80 % a new card's Good = 7 d (independent 7.61; was 3 d at 90 %)
+flutter: PASS R13 Good button shows 7d at 80 %
+flutter: PASS R13 Good assigned 7d
+flutter: PASS R13 80 % persists across a restart
+flutter: price lookup: product not found ([pro_unlock])
+flutter: PASS R14 preview: 3 ready, 1 skipped
+flutter: PASS R14 quoted comma kept inside the field
+flutter: PASS R14 at the free limit the import offers a merge
+flutter: PASS R14 3 cards merged into "Biology" (6)
+flutter: PASS R14 no 3rd deck on the free tier
+flutter: PASS R14 lands on the deck with the imported cards
+flutter: price lookup: product not found ([pro_unlock])
+flutter: PASS R14 "Create new deck with Pro" opens the paywall
+flutter: price lookup: product not found ([pro_unlock])
+flutter: PASS R15 a file without two columns says why
+flutter: price lookup: product not found ([pro_unlock])
+flutter: PASS R15 a broken .apkg says so
+flutter: PASS R21 Settings "Explore Pro" opens the paywall
+flutter: price lookup: product not found ([pro_unlock])
+flutter: PASS R21 "How spaced repetition works" explains FSRS
+flutter: PASS R21 privacy policy opens
+flutter: PASS R21 About opens
+flutter: PASS R21 Restore purchases gives visible feedback
+flutter: PASS R16 Settings Pro card says unlocked
+flutter: PASS R16 Pro: a 3rd deck is allowed
+flutter: PASS R16 3rd deck "Spanish" created
+flutter: PASS R17 .apkg preview: 3 cards, Anki
+flutter: PASS R17 deck name taken from the collection ("Kana")
+flutter: PASS R17 deck "Kana" with 3 cards
+flutter: PASS R17 HTML stripped from the front
+flutter: PASS R17 cloze note: "[…] is the capital of Japan" / "Tokyo is the capital of Japan"
+flutter: PASS R18 the manage sheet scrolls to the last of 14 decks
+flutter: PASS R18 rename from the manage sheet
+flutter: PASS R18 delete confirms with the card count
+flutter: PASS R18 deck deleted
+flutter: PASS R19 deck renamed to "Español"
+flutter: PASS R19 deck deleted
+flutter: PASS R19 deleting the open deck returns home
+flutter: PASS R20 a fresh store read from disk has the same 3 decks, cards and schedules
+flutter: PASS R23 the whole app switched language at once
+flutter: PASS R23 and back
+flutter: E2E SUMMARY: ALL PASS
+flutter: 03:17 +1: (tearDownAll)
+flutter: 03:18 +2: All tests passed!
+shot e2e-01-empty-home 229970 bytes
+shot e2e-02-home-sample 232246 bytes
+shot e2e-03-deck-name-error 174985 bytes
+shot e2e-04-paywall 234147 bytes
+shot e2e-05-card-editor 127060 bytes
+shot e2e-07-undo 193183 bytes
+shot e2e-09-question 147567 bytes
+shot e2e-09-answer 187769 bytes
+shot e2e-09-again 152003 bytes
+shot e2e-10-done 207101 bytes
+shot e2e-10-deck-after 177126 bytes
+shot e2e-11-caught-up 247064 bytes
+shot e2e-12-next-day 243032 bytes
+shot e2e-21-settings 233913 bytes
+shot e2e-13-retention-80 189038 bytes
+shot e2e-14-import-preview 249986 bytes
+shot e2e-14-imported 232081 bytes
+shot e2e-15-import-error 176370 bytes
+shot e2e-21-restore 233913 bytes
+shot e2e-17-apkg-preview 208685 bytes
+shot e2e-18-manage 216042 bytes
+shot e2e-22-dark-home 256345 bytes
+shot e2e-22-dark-review 167955 bytes
+shot e2e-22-dark-done 209963 bytes
+shot e2e-23-language 247500 bytes
+All tests passed.
