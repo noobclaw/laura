@@ -125,33 +125,37 @@
   "version": "1.1.4",
   "locales": {
    "en-US": {
-    "keywords": "anniversary,birthday,event,date,counter,timer,holiday,vacation,wedding,exam,since,tracker,reminder",
+    "keywords": "birthday,event,date,counter,wedding,exam,days since,tracker,holiday,vacation,graduation,trip",
     "whatsNew": "• A complete redesign: each day gets its emoji and ink colour, on the list and in the calendar.\n• Undo after editing or deleting a day.\n• Clearer home-screen widget text.\n• Fixes and polish.",
     "name": "Daybird: Days Until Countdown",
-    "subtitle": "Countdown widget for big days"
+    "subtitle": "Home Widgets & Anniversaries",
+    "description": "Daybird counts down to birthdays, anniversaries, exams and trips, or counts the days since a date. Pin the day that matters and see it at a glance on your Home Screen widget.\n\n• Count down to future events and count up from past dates. Today's events show “Today.”\n• Repeat birthdays and anniversaries every year. February 29 falls on February 28 in common years.\n• Pin a day to the top and show it on your widget. Choose a small or medium Home Screen widget.\n• Give each event an emoji, a color and a note. Sort by soonest date, title or newest added.\n• Undo edits and deletions. Share a 1080 × 1350 image with notes hidden by default.\n\nEvents and settings stay on your device. Daybird has no account, no ads and no tracking.\n\nTrack up to five dates for free, including Home Screen widgets. A one-time Pro purchase unlocks unlimited dates and all event colors."
    },
    "en-GB": {
-    "keywords": "anniversary,birthday,event,date,counter,holiday,wedding,exam,since,tracker,christmas,trip",
+    "keywords": "birthday,event,date,counter,wedding,exam,days since,tracker,holiday,christmas,trip",
     "whatsNew": "• A complete redesign: each day gets its emoji and ink colour, on the list and in the calendar.\n• Undo after editing or deleting a day.\n• Clearer home-screen widget text.\n• Fixes and polish.",
     "name": "Daybird: Days Until Countdown",
-    "subtitle": "Countdown widget for big days"
+    "subtitle": "Home Widgets & Anniversaries",
+    "description": "Daybird counts down to birthdays, anniversaries, exams and trips, or counts the days since a date. Pin the day that matters and see it at a glance on your Home Screen widget.\n\n• Count down to future events and count up from past dates. Today's events show “Today.”\n• Repeat birthdays and anniversaries every year. February 29 falls on February 28 in common years.\n• Pin a day to the top and show it on your widget. Choose a small or medium Home Screen widget.\n• Give each event an emoji, a colour and a note. Sort by soonest date, title or newest added.\n• Undo edits and deletions. Share a 1080 × 1350 image with notes hidden by default.\n\nEvents and settings stay on your device. Daybird has no account, no ads and no tracking.\n\nTrack up to five dates for free, including Home Screen widgets. A one-time Pro purchase unlocks unlimited dates and all event colours."
    },
    "en-AU": {
-    "keywords": "anniversary,birthday,event,date,counter,holiday,wedding,exam,since,tracker,school,trip",
+    "keywords": "birthday,event,date,counter,wedding,exam,days since,tracker,school,holiday,trip",
     "whatsNew": "• A complete redesign: each day gets its emoji and ink colour, on the list and in the calendar.\n• Undo after editing or deleting a day.\n• Clearer home-screen widget text.\n• Fixes and polish.",
     "name": "Daybird: Days Until Countdown",
-    "subtitle": "Countdown widget for big days"
+    "subtitle": "Home Widgets & Anniversaries",
+    "description": "Daybird counts down to birthdays, anniversaries, exams and trips, or counts the days since a date. Pin the day that matters and see it at a glance on your Home Screen widget.\n\n• Count down to future events and count up from past dates. Today's events show “Today.”\n• Repeat birthdays and anniversaries every year. February 29 falls on February 28 in common years.\n• Pin a day to the top and show it on your widget. Choose a small or medium Home Screen widget.\n• Give each event an emoji, a colour and a note. Sort by soonest date, title or newest added.\n• Undo edits and deletions. Share a 1080 × 1350 image with notes hidden by default.\n\nEvents and settings stay on your device. Daybird has no account, no ads and no tracking.\n\nTrack up to five dates for free, including Home Screen widgets. A one-time Pro purchase unlocks unlimited dates and all event colours."
    },
    "en-CA": {
-    "keywords": "anniversary,birthday,event,date,counter,timer,holiday,vacation,wedding,exam,since,tracker",
+    "keywords": "birthday,event,date,counter,wedding,exam,days since,tracker,holiday,vacation,trip",
     "whatsNew": "• A complete redesign: each day gets its emoji and ink colour, on the list and in the calendar.\n• Undo after editing or deleting a day.\n• Clearer home-screen widget text.\n• Fixes and polish.",
     "name": "Daybird: Days Until Countdown",
-    "subtitle": "Countdown widget for big days"
+    "subtitle": "Home Widgets & Anniversaries",
+    "description": "Daybird counts down to birthdays, anniversaries, exams and trips, or counts the days since a date. Pin the day that matters and see it at a glance on your Home Screen widget.\n\n• Count down to future events and count up from past dates. Today's events show “Today.”\n• Repeat birthdays and anniversaries every year. February 29 falls on February 28 in common years.\n• Pin a day to the top and show it on your widget. Choose a small or medium Home Screen widget.\n• Give each event an emoji, a colour and a note. Sort by soonest date, title or newest added.\n• Undo edits and deletions. Share a 1080 × 1350 image with notes hidden by default.\n\nEvents and settings stay on your device. Daybird has no account, no ads and no tracking.\n\nTrack up to five dates for free, including Home Screen widgets. A one-time Pro purchase unlocks unlimited dates and all event colours."
    },
    "zh-Hans": {
     "name": "Daybird: Days Until Countdown",
     "subtitle": "倒数日与纪念日桌面小组件",
-    "keywords": "倒计时,生日提醒,恋爱天数,考试倒计时,天数计算,节日,日期,提醒,假期,旅行,结婚纪念,周年,纪念,日子",
+    "keywords": "倒计时,生日倒数,恋爱天数,考试倒数,天数计算,结婚周年,节假日,旅行计划",
     "description": "把每一个重要的日子，放到一眼能看见的地方。\n\nDaybird 把生日、纪念日、考试、旅行变成清楚的倒数或已过天数，并放上主屏幕小组件。未来的日子自动倒数，过去的日子自动累计，当天直接显示「今天」，不用切换模式。\n\n■ 主要功能\n• 自动倒数 / 累计：选好日期就行\n• 每年重复：生日、纪念日自动跳到下一次，2 月 29 日在平年落到 2 月 28 日\n• 置顶：置顶的日子排在最前，也显示在小组件上\n• 主屏幕小组件：小号显示一个日子，中号显示两个，浅色和深色都有\n• 每个日子一个表情符号和一种墨色\n• 分享卡片：生成 1080×1350 的图片，备注默认不显示\n• 编辑和删除后都可以撤销；可按最近日期、名称或添加时间排序\n\n■ 隐私\n• 所有日子只保存在你的手机上\n• 无账号、无广告、不联网\n\n■ 免费与 Pro\n免费最多记录 5 个日子，置顶、每年重复和小组件全部免费。\nPro 一次买断：日子不限数量，八种墨色全部可用。不是订阅。\n\n支持 English、简体中文、繁體中文、日本語、한국어、Deutsch、Français、Español、Português、Italiano。",
     "promo": "生日、纪念日、考试、旅行，一页看到还有几天、已经几天。桌面小组件免费，全部在本机运行，不联网、无广告、无账号。",
     "whatsNew": "• 现已支持 10 种语言。\n• 全新设计：每个日子都有自己的表情和墨色，列表和日历里都看得到。\n• 编辑或删除日子后可以撤销。\n• 桌面小组件文字更清楚。\n• 若干修复与打磨。"
@@ -159,7 +163,7 @@
    "zh-Hant": {
     "name": "Daybird: Days Until Countdown",
     "subtitle": "倒數日與紀念日桌面小工具",
-    "keywords": "倒數計時,生日,交往天數,考試倒數,天數計算,節日,日期,提醒,假期,旅行,結婚紀念,週年,日子",
+    "keywords": "倒數計時,生日倒數,交往天數,考試倒數,天數計算,結婚週年,假期,旅行",
     "description": "把每一個重要的日子，放到一眼看得見的地方。\n\nDaybird 把生日、紀念日、考試、旅行變成清楚的倒數或已過天數，並放上主畫面小工具。未來的日子自動倒數，過去的日子自動累計，當天直接顯示「今天」，不必切換模式。\n\n■ 主要功能\n• 自動倒數／累計：選好日期就好\n• 每年重複：生日、紀念日自動跳到下一次，2 月 29 日在平年落到 2 月 28 日\n• 置頂：置頂的日子排在最前面，也會顯示在小工具上\n• 主畫面小工具：小尺寸顯示一個日子，中尺寸顯示兩個，淺色與深色都有\n• 每個日子一個表情符號和一種墨色\n• 分享卡片：產生 1080×1350 的圖片，備註預設不顯示\n• 編輯和刪除後都能復原；可依最近日期、名稱或新增時間排序\n\n■ 隱私\n• 所有日子只保存在你的手機上\n• 無帳號、無廣告、不連網\n\n■ 免費與 Pro\n免費最多記錄 5 個日子，置頂、每年重複和小工具全部免費。\nPro 一次買斷：日子不限數量，八種墨色全部可用。不是訂閱。\n\n支援 English、简体中文、繁體中文、日本語、한국어、Deutsch、Français、Español、Português、Italiano。",
     "promo": "生日、紀念日、考試、旅行，一頁看到還有幾天、已經幾天。桌面小工具免費，全部在本機運行，不連網、無廣告、無帳號。",
     "whatsNew": "• 現已支援 10 種語言。\n• 全新設計：每個日子都有自己的表情和墨色，列表和日曆裡都看得到。\n• 編輯或刪除日子後可以復原。\n• 桌面小工具文字更清楚。\n• 若干修正與打磨。"
@@ -167,7 +171,7 @@
    "ja": {
     "name": "Daybird: Days Until Countdown",
     "subtitle": "記念日と誕生日のウィジェット",
-    "keywords": "日数計算,あと何日,カウントアップ,経過日数,残り日数,付き合った日,受験,試験,旅行,結婚記念,日付,イベント",
+    "keywords": "日数計算,あと何日,経過日数,残り日数,受験日,旅行予定,結婚記念",
     "description": "大切な日を、いつも目に入る場所に。\n\nDaybird は誕生日、記念日、試験、旅行を、わかりやすいカウントダウンや経過日数に変えて、ホーム画面のウィジェットに表示します。未来の日は自動でカウントダウン、過ぎた日は自動で経過日数、当日は「今日」と表示。モードを切り替える必要はありません。\n\n■ おもな機能\n• 自動カウントダウン／経過日数：日付を選ぶだけ\n• 毎年繰り返す：誕生日や記念日は次の日付へ自動で進みます。2 月 29 日は平年には 2 月 28 日に\n• 固定：固定した日はいちばん上に並び、ウィジェットにも表示\n• ホーム画面ウィジェット：小サイズは 1 日、中サイズは 2 日。ライトとダークに対応\n• それぞれの日に絵文字とインクの色\n• 共有カード：1080×1350 の画像を作成。メモは初期設定で非表示\n• 編集や削除は取り消し可能。近い順・タイトル順・追加順で並べ替え\n\n■ プライバシー\n• すべての日付はこの iPhone の中だけに保存\n• アカウント不要、広告なし、通信なし\n\n■ 無料版と Pro\n無料版は 5 件まで。固定、毎年の繰り返し、ウィジェットはすべて無料です。\nPro は買い切り：日数は無制限、インク 8 色すべてが使えます。サブスクではありません。\n\n対応言語：English、简体中文、繁體中文、日本語、한국어、Deutsch、Français、Español、Português、Italiano。",
     "promo": "誕生日、記念日、試験、旅行。あと何日か、何日たったかをひと目で。ウィジェットは無料。すべて端末内で動き、通信・広告・アカウントなし。",
     "whatsNew": "• 10 言語に対応しました。\n• デザインを一新：それぞれの日に絵文字とインクの色。一覧にもカレンダーにも表示されます。\n• 日の編集や削除を取り消せるようになりました。\n• ホーム画面ウィジェットの文字が見やすくなりました。\n• そのほかの修正と改善。"
@@ -175,7 +179,7 @@
    "ko": {
     "name": "Daybird: Days Until Countdown",
     "subtitle": "디데이·기념일 홈 화면 위젯",
-    "keywords": "카운트다운,날짜 계산,생일,연애,커플,시험,여행,남은 날,지난 날,결혼기념일,100일,이벤트",
+    "keywords": "카운트다운,날짜 계산,생일,커플,시험,여행,남은 날,지난 날,100일",
     "description": "소중한 날을 늘 보이는 곳에.\n\nDaybird는 생일, 기념일, 시험, 여행을 깔끔한 디데이와 지난 날짜로 바꿔 홈 화면 위젯에 보여 줍니다. 다가오는 날은 자동으로 카운트다운, 지난 날은 자동으로 경과 일수, 당일은 ‘오늘’로 표시됩니다. 모드를 바꿀 필요가 없어요.\n\n■ 주요 기능\n• 자동 디데이 / 경과 일수: 날짜만 고르면 끝\n• 매년 반복: 생일과 기념일은 다음 날짜로 자동으로 넘어가고, 2월 29일은 평년에 2월 28일로\n• 고정: 고정한 날이 맨 위에 오고 위젯에도 표시\n• 홈 화면 위젯: 소형은 하루, 중형은 이틀, 라이트·다크 모두 지원\n• 날마다 이모지 하나와 잉크 색 하나\n• 공유 카드: 1080×1350 이미지, 메모는 기본으로 숨김\n• 편집·삭제 후 실행 취소, 가까운 날짜순·제목순·추가순 정렬\n\n■ 개인정보\n• 모든 날짜는 이 iPhone에만 저장\n• 계정·광고·네트워크 없음\n\n■ 무료와 Pro\n무료 버전은 5개까지 기록할 수 있고 고정, 매년 반복, 위젯은 모두 무료입니다.\nPro는 한 번 구매로 날짜 수 무제한, 잉크 8가지를 모두 사용할 수 있습니다. 구독이 아닙니다.\n\n지원 언어: English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Português, Italiano.",
     "promo": "생일, 기념일, 시험, 여행까지 남은 날과 지난 날을 한눈에. 위젯은 무료이고 모든 계산은 기기 안에서. 네트워크·광고·계정 없음.",
     "whatsNew": "• 10개 언어를 지원합니다.\n• 새 디자인: 날마다 이모지와 잉크 색을 고르고 목록과 달력에서 바로 보입니다.\n• 날짜를 편집하거나 삭제한 뒤 실행 취소할 수 있습니다.\n• 홈 화면 위젯 글자가 더 또렷해졌습니다.\n• 기타 수정 및 개선."
@@ -183,7 +187,7 @@
    "de-DE": {
     "name": "Daybird: Days Until Countdown",
     "subtitle": "Tage zählen mit Home-Widget",
-    "keywords": "tageszähler,jahrestag,geburtstag,hochzeitstag,urlaub,prüfung,erinnerung,datum,rechner,jubiläum",
+    "keywords": "tageszähler,jahrestag,geburtstag,hochzeitstag,urlaub,prüfung,datum,rechner,jubiläum",
     "description": "Die Tage, die zählen – immer im Blick.\n\nDaybird macht aus Geburtstagen, Jahrestagen, Prüfungen und Reisen einen klaren Countdown oder die Zahl der vergangenen Tage und zeigt sie im Widget auf dem Home-Bildschirm. Künftige Tage zählen automatisch herunter, vergangene hoch, und am Tag selbst steht „Heute“. Kein Modus zum Umschalten.\n\n■ Funktionen\n• Automatischer Countdown oder vergangene Tage – einfach das Datum wählen\n• Jährlich wiederholen: Geburtstage und Jahrestage springen von selbst zum nächsten Termin; der 29. Februar fällt in Nicht-Schaltjahren auf den 28.\n• Anheften: Angeheftete Tage stehen oben und erscheinen im Widget\n• Widgets für den Home-Bildschirm: klein mit einem Tag, mittel mit zwei, hell und dunkel\n• Für jeden Tag ein Emoji und eine Tintenfarbe\n• Teilen-Karte als Bild in 1080 × 1350, die Notiz bleibt standardmäßig verborgen\n• Rückgängig nach Bearbeiten oder Löschen; sortieren nach nächstem Tag, Titel oder zuletzt hinzugefügt\n\n■ Datenschutz\n• Alle Tage bleiben auf deinem iPhone\n• Kein Konto, keine Werbung, kein Netzwerk\n\n■ Gratis und Pro\nGratis für bis zu 5 Tage – Anheften, jährliche Wiederholung und Widgets sind für alle gratis.\nPro als Einmalkauf: unbegrenzt viele Tage und alle acht Tintenfarben. Kein Abo.\n\nSprachen: English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Português, Italiano.",
     "promo": "Geburtstage, Jahrestage, Prüfungen, Reisen: sieh auf einen Blick, wie viele Tage noch oder schon. Widgets gratis. Alles auf dem Gerät, ohne Netz, Werbung oder Konto.",
     "whatsNew": "• Jetzt in 10 Sprachen, auch auf Deutsch.\n• Neues Design: Jeder Tag hat sein Emoji und seine Tintenfarbe, in der Liste und im Kalender.\n• Bearbeiten und Löschen lassen sich rückgängig machen.\n• Klarere Texte im Home-Bildschirm-Widget.\n• Fehlerbehebungen und Feinschliff."
@@ -191,7 +195,7 @@
    "fr-FR": {
     "name": "Daybird: Days Until Countdown",
     "subtitle": "Compte à rebours en widget",
-    "keywords": "jours,restants,anniversaire,décompte,mariage,examen,vacances,date,rappel,événement,calcul,fête",
+    "keywords": "jours,restants,anniversaire,décompte,mariage,examen,vacances,date,événement,calcul,fête",
     "description": "Les dates qui comptent, toujours sous les yeux.\n\nDaybird transforme anniversaires, fêtes, examens et voyages en un compte à rebours clair ou en jours écoulés, et les affiche dans un widget sur l’écran d’accueil. Les jours à venir se comptent à rebours, les jours passés se comptent depuis, et le jour même affiche « Aujourd’hui ». Aucun mode à choisir.\n\n■ Fonctions\n• Compte à rebours ou jours écoulés automatiques : choisissez simplement la date\n• Répétition annuelle : anniversaires et fêtes passent seuls à la prochaine date ; le 29 février tombe le 28 les années non bissextiles\n• Épingler : les jours épinglés passent en tête et s’affichent dans le widget\n• Widgets d’écran d’accueil : petit avec un jour, moyen avec deux, en clair et en sombre\n• Un emoji et une couleur d’encre pour chaque jour\n• Carte à partager en image 1080 × 1350, la note reste masquée par défaut\n• Annuler après une modification ou une suppression ; tri par date la plus proche, titre ou ajout récent\n\n■ Confidentialité\n• Tous vos jours restent sur votre iPhone\n• Sans compte, sans pub, sans réseau\n\n■ Gratuit et Pro\nGratuit jusqu’à 5 jours ; épingles, répétition annuelle et widgets sont gratuits pour tous.\nPro en achat unique : jours illimités et les huit couleurs d’encre. Pas d’abonnement.\n\nLangues : English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Português, Italiano.",
     "promo": "Anniversaires, examens, voyages : voyez d’un coup d’œil combien de jours restent ou sont passés. Widgets gratuits. Tout sur l’appareil, sans réseau, pub ni compte.",
     "whatsNew": "• Désormais disponible en 10 langues, dont le français.\n• Nouveau design : chaque jour a son emoji et sa couleur d’encre, dans la liste et dans le calendrier.\n• Annulation possible après une modification ou une suppression.\n• Textes du widget plus lisibles.\n• Corrections et finitions."
@@ -199,7 +203,7 @@
    "es-ES": {
     "name": "Daybird: Days Until Countdown",
     "subtitle": "Cuenta atrás con widget",
-    "keywords": "regresiva,días,faltan,aniversario,cumpleaños,boda,examen,vacaciones,fecha,contador,recordatorio",
+    "keywords": "regresiva,días,faltan,aniversario,cumpleaños,boda,examen,vacaciones,fecha,contador",
     "description": "Las fechas que importan, siempre a la vista.\n\nDaybird convierte cumpleaños, aniversarios, exámenes y viajes en una cuenta atrás clara o en los días que han pasado, y los muestra en un widget de la pantalla de inicio. Los días futuros cuentan hacia atrás, los pasados cuentan desde entonces y el mismo día muestra «Hoy». No hay modos que elegir.\n\n■ Funciones\n• Cuenta atrás o días transcurridos automáticos: solo elige la fecha\n• Repetir cada año: cumpleaños y aniversarios pasan solos a la próxima fecha; el 29 de febrero cae en el 28 los años no bisiestos\n• Fijar: los días fijados van primero y aparecen en el widget\n• Widgets de inicio: pequeño con un día, mediano con dos, en claro y oscuro\n• Un emoji y un color de tinta para cada día\n• Tarjeta para compartir en imagen de 1080 × 1350; la nota queda oculta por defecto\n• Deshacer tras editar o eliminar; ordenar por el más próximo, por título o por añadidos recientes\n\n■ Privacidad\n• Todos tus días se quedan en tu iPhone\n• Sin cuenta, sin anuncios, sin red\n\n■ Gratis y Pro\nGratis hasta 5 días; fijar, repetir cada año y los widgets son gratis para todos.\nPro con pago único: días ilimitados y las ocho tintas. Sin suscripción.\n\nIdiomas: English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Português, Italiano.",
     "promo": "Cumpleaños, aniversarios, exámenes y viajes: mira de un vistazo cuántos días faltan o han pasado. Widgets gratis. Todo en el dispositivo, sin red, anuncios ni cuenta.",
     "whatsNew": "• Ya disponible en 10 idiomas, incluido el español.\n• Nuevo diseño: cada día tiene su emoji y su color de tinta, en la lista y en el calendario.\n• Puedes deshacer tras editar o eliminar un día.\n• Textos del widget más claros.\n• Correcciones y mejoras."
@@ -207,7 +211,7 @@
    "es-MX": {
     "name": "Daybird: Days Until Countdown",
     "subtitle": "Cuenta regresiva con widget",
-    "keywords": "atrás,días,faltan,aniversario,cumpleaños,boda,examen,vacaciones,fecha,evento,contador,recordatorio",
+    "keywords": "días,faltan,aniversario,cumpleaños,boda,examen,vacaciones,fecha,evento,contador",
     "description": "Las fechas que importan, siempre a la vista.\n\nDaybird convierte cumpleaños, aniversarios, exámenes y viajes en una cuenta regresiva clara o en los días que han pasado, y los muestra en un widget de la pantalla de inicio. Los días futuros hacen cuenta regresiva, los pasados cuentan desde entonces y el mismo día muestra «Hoy». No hay modos que elegir.\n\n■ Funciones\n• Cuenta regresiva o días transcurridos automáticos: solo elige la fecha\n• Repetir cada año: cumpleaños y aniversarios pasan solos a la próxima fecha; el 29 de febrero cae en el 28 los años no bisiestos\n• Fijar: los días fijados van primero y aparecen en el widget\n• Widgets de inicio: pequeño con un día, mediano con dos, en claro y oscuro\n• Un emoji y un color de tinta para cada día\n• Tarjeta para compartir en imagen de 1080 × 1350; la nota queda oculta por defecto\n• Deshacer tras editar o eliminar; ordenar por el más próximo, por título o por añadidos recientes\n\n■ Privacidad\n• Todos tus días se quedan en tu iPhone\n• Sin cuenta, sin anuncios, sin red\n\n■ Gratis y Pro\nGratis hasta 5 días; fijar, repetir cada año y los widgets son gratis para todos.\nPro con pago único: días ilimitados y las ocho tintas. Sin suscripción.\n\nIdiomas: English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Português, Italiano.",
     "promo": "Cumpleaños, aniversarios, exámenes y viajes: ve de un vistazo cuántos días faltan o ya pasaron. Widgets gratis. Todo en el dispositivo, sin red, anuncios ni cuenta.",
     "whatsNew": "• Ya disponible en 10 idiomas, incluido el español.\n• Nuevo diseño: cada día tiene su emoji y su color de tinta, en la lista y en el calendario.\n• Puedes deshacer tras editar o eliminar un día.\n• Textos del widget más claros.\n• Correcciones y mejoras."
@@ -215,7 +219,7 @@
    "pt-BR": {
     "name": "Daybird: Days Until Countdown",
     "subtitle": "Contagem regressiva em widget",
-    "keywords": "dias,faltam,aniversário,namoro,casamento,prova,férias,data,evento,contador,lembrete,quantos",
+    "keywords": "dias,faltam,aniversário,namoro,casamento,prova,férias,data,evento,contador,quantos",
     "description": "As datas que importam, sempre à vista.\n\nO Daybird transforma aniversários, datas especiais, provas e viagens numa contagem regressiva clara ou nos dias que já passaram, e mostra tudo num widget na tela inicial. Os dias futuros contam para trás, os passados contam desde então e o próprio dia mostra “Hoje”. Nenhum modo para escolher.\n\n■ Recursos\n• Contagem regressiva ou dias passados automáticos: é só escolher a data\n• Repetir todo ano: aniversários pulam sozinhos para a próxima data; 29 de fevereiro cai no dia 28 em anos não bissextos\n• Fixar: os dias fixados ficam no topo e aparecem no widget\n• Widgets da tela inicial: pequeno com um dia, médio com dois, claro e escuro\n• Um emoji e uma cor de tinta para cada dia\n• Cartão para compartilhar em imagem 1080 × 1350, com a nota oculta por padrão\n• Desfazer depois de editar ou excluir; ordenar pelo mais próximo, por título ou pelos mais recentes\n\n■ Privacidade\n• Todos os seus dias ficam no seu iPhone\n• Sem conta, sem anúncios, sem rede\n\n■ Grátis e Pro\nGrátis para até 5 dias; fixar, repetir todo ano e os widgets são grátis para todos.\nPro em compra única: dias ilimitados e as oito cores de tinta. Sem assinatura.\n\nIdiomas: English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Português, Italiano.",
     "promo": "Aniversários, provas e viagens: veja num relance quantos dias faltam ou já passaram. Widgets grátis. Tudo no aparelho, sem rede, anúncios ou conta.",
     "whatsNew": "• Agora em 10 idiomas, incluindo português.\n• Novo design: cada dia tem seu emoji e sua cor de tinta, na lista e no calendário.\n• Dá para desfazer depois de editar ou excluir um dia.\n• Textos do widget mais claros.\n• Correções e melhorias."
@@ -223,7 +227,7 @@
    "it": {
     "name": "Daybird: Days Until Countdown",
     "subtitle": "Conto alla rovescia in widget",
-    "keywords": "giorni,mancanti,anniversario,compleanno,matrimonio,esame,vacanze,data,evento,contatore,promemoria",
+    "keywords": "giorni,mancanti,anniversario,compleanno,matrimonio,esame,vacanze,data,evento,contatore",
     "description": "Le date che contano, sempre sotto gli occhi.\n\nDaybird trasforma compleanni, anniversari, esami e viaggi in un chiaro conto alla rovescia o nei giorni trascorsi, e li mostra in un widget nella schermata Home. I giorni futuri contano alla rovescia, quelli passati contano da allora e il giorno stesso mostra «Oggi». Nessuna modalità da scegliere.\n\n■ Funzioni\n• Conto alla rovescia o giorni trascorsi automatici: basta scegliere la data\n• Ripeti ogni anno: compleanni e anniversari passano da soli alla data successiva; il 29 febbraio cade il 28 negli anni non bisestili\n• Fissa: i giorni fissati stanno in cima e compaiono nel widget\n• Widget per la schermata Home: piccolo con un giorno, medio con due, chiaro e scuro\n• Un’emoji e un colore d’inchiostro per ogni giorno\n• Scheda da condividere come immagine 1080 × 1350, con la nota nascosta per impostazione predefinita\n• Annulla dopo una modifica o un’eliminazione; ordina per data più vicina, titolo o aggiunti di recente\n\n■ Privacy\n• Tutti i tuoi giorni restano sul tuo iPhone\n• Nessun account, niente pubblicità, nessuna rete\n\n■ Gratis e Pro\nGratis fino a 5 giorni; fissare, ripetere ogni anno e i widget sono gratis per tutti.\nPro con acquisto unico: giorni illimitati e tutti gli otto inchiostri. Nessun abbonamento.\n\nLingue: English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Português, Italiano.",
     "promo": "Compleanni, anniversari, esami e viaggi: quanti giorni mancano o sono passati, a colpo d’occhio. Widget gratis. Tutto sul dispositivo, senza rete, pubblicità o account.",
     "whatsNew": "• Ora disponibile in 10 lingue, italiano compreso.\n• Nuovo design: ogni giorno ha la sua emoji e il suo colore d’inchiostro, nell’elenco e nel calendario.\n• Puoi annullare dopo aver modificato o eliminato un giorno.\n• Testi del widget più chiari.\n• Correzioni e rifiniture."
@@ -234,7 +238,8 @@
    "zh": "• 全新设计：每个日子都带上自己的表情和颜色，列表和日历里都看得到。\n• 编辑或删除日子后可以撤销。\n• 桌面小组件文字更清楚。\n• 若干修复与打磨。",
    "zh-Hans": "• 全新设计：每个日子都带上自己的表情和颜色，列表和日历里都看得到。\n• 编辑或删除日子后可以撤销。\n• 桌面小组件文字更清楚。\n• 若干修复与打磨。"
   },
-  "build": "200"
+  "build": "208",
+  "supportUrl": "https://256btc.com/support/"
  },
  "com.noobclaw.echojot": {
   "version": "1.2.1",
