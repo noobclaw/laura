@@ -694,8 +694,11 @@ void main() {
     await t.tap(find.text(tr(zh: '删除', en: 'Delete', zht: '刪除', ja: '削除', ko: '삭제', de: 'Löschen', fr: 'Supprimer', es: 'Eliminar', pt: 'Excluir', it: 'Elimina')).last);
     check(await waitFor(() => snackShows(tr(zh: '已删除', en: 'Deleted', zht: '已刪除', ja: 'を削除しました', ko: '삭제됨', de: 'gelöscht', fr: 'supprimée', es: 'eliminada', pt: 'excluída', it: 'eliminata'))), 'F16 home says Deleted');
     check(store.notes.length == countBefore16 - 1, 'F16 note removed');
+    final undoAfterDelete = find.descendant(of: find.byType(SnackBar), matching: find.text(tr(zh: '撤销', en: 'Undo', zht: '復原', ja: '取り消す', ko: '실행 취소', de: 'Rückgängig', fr: 'Annuler', es: 'Deshacer', pt: 'Desfazer', it: 'Annulla'))).hitTestable();
+    final undoReady = await waitFor(() => exists(undoAfterDelete), ms: 3000);
+    check(undoReady, 'F16 Undo becomes tappable after returning home');
     await snap('deleted-undo');
-    await t.tap(find.descendant(of: find.byType(SnackBar), matching: find.text(tr(zh: '撤销', en: 'Undo', zht: '復原', ja: '取り消す', ko: '실행 취소', de: 'Rückgängig', fr: 'Annuler', es: 'Deshacer', pt: 'Desfazer', it: 'Annulla'))).last);
+    if (undoReady) await t.tap(undoAfterDelete.last);
     await settle(t, 1000);
     check(store.notes.length == countBefore16 && store.notes.any((n) => n.text == edited.trim()), 'F16 Undo restores the note');
 
