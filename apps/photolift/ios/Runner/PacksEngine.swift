@@ -326,6 +326,22 @@ final class FaceRestorer {
         outside += 1
       }
     }
+    if out.isEmpty && outside > 0 {
+      // Some photos produce rectangles but no usable pre-seeded landmarks.
+      // Let Vision detect and fit in one pass before reporting zero faces.
+      // Keep the same face-box check and the alignment guard in run().
+      let direct = VNDetectFaceLandmarksRequest()
+      try handler.perform([direct])
+      for face in (direct.results ?? []) {
+        let box = face.boundingBox
+        let rect = CGRect(x: CGFloat(Float(box.minX) * W), y: CGFloat((1 - Float(box.maxY)) * H),
+                          width: CGFloat(Float(box.width) * W), height: CGFloat(Float(box.height) * H))
+        if let pts = points(face, imageW: W, imageH: H, offset: (0, 0)), onFace(pts, rect) {
+          out.append(Face(points: pts, box: rect, confidence: face.confidence))
+        }
+      }
+      outside = max(0, outside - out.count)
+    }
     return (out, outside)
   }
 
