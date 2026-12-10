@@ -363,6 +363,14 @@ void main() {
 
     final startLabel = tr(zh: '开始听写', en: 'Start dictation', zht: '開始聽寫', ja: '音声入力を開始', ko: '받아쓰기 시작', de: 'Diktat starten', fr: 'Commencer la dictée', es: 'Empezar a dictar', pt: 'Começar a ditar', it: 'Inizia a dettare');
     final stopLabel = tr(zh: '停止并保存', en: 'Stop & save note', zht: '停止並儲存', ja: '停止して保存', ko: '멈추고 저장', de: 'Stoppen & sichern', fr: 'Arrêter et enregistrer', es: 'Detener y guardar', pt: 'Parar e salvar', it: 'Ferma e salva');
+    Future<void> tapStop() async {
+      clearSnack();
+      final stop = find.text(stopLabel).hitTestable();
+      expect(await waitFor(() => exists(stop), ms: 3000), isTrue,
+          reason: 'Stop & save note should be tappable after the notice clears');
+      await t.tap(stop);
+    }
+
     final savedToast = tr(zh: '已保存', en: 'Note saved', zht: '已儲存', ja: 'メモを保存しました', ko: '메모를 저장했어요', de: 'Notiz gespeichert', fr: 'Note enregistrée', es: 'Nota guardada', pt: 'Nota salva', it: 'Nota salvata');
 
     Future<void> tapStart() async {
@@ -420,8 +428,7 @@ void main() {
     await snap('system-live-text');
     await emit({'type': 'final', 'text': seg2});
     await settle(t, 300);
-    clearSnack();
-    await t.tap(find.text(stopLabel));
+    await tapStop();
     check(await waitFor(() => store.notes.length == before3 + 1, ms: 6000), 'F3 Stop & save note saves one note');
     final want3 = zh ? '明天上午给房东打电话。厨房窗户坏了。' : 'Remind me to call the landlord. The kitchen window is broken.';
     final n3 = store.notes.first;
@@ -435,8 +442,7 @@ void main() {
     final before4 = store.notes.length;
     await tapStart();
     await settle(t, 500);
-    clearSnack();
-    await t.tap(find.text(stopLabel));
+    await tapStop();
     await settle(t, 2000);
     check(store.notes.length == before4, 'F4 silence makes no note');
     check(await waitFor(() => snackShows(tr(zh: '没听到内容', en: 'Nothing was heard', zht: '沒有聽到內容', ja: '何も聞き取れなかった', ko: '아무것도 들리지 않아', de: 'Es wurde nichts gehört', fr: 'Rien n’a été entendu', es: 'No se oyó nada', pt: 'Nada foi ouvido', it: 'Non si è sentito nulla'))), 'F4 says nothing was heard');
@@ -513,8 +519,7 @@ void main() {
         'F8 status says Recording; text comes after stop');
     await settle(t, 1500);
     await snap('whisper-recording');
-    clearSnack();
-    await t.tap(find.text(stopLabel));
+    await tapStop();
     check(await waitFor(() => ctl.transcribing, ms: 3000), 'F8 Stop starts the transcription');
     await settle(t, 400);
     if (ctl.transcribing) await snap('whisper-transcribing');
@@ -539,8 +544,7 @@ void main() {
     rec.next = silenceWav(400);
     await tapStart();
     await settle(t, 400);
-    clearSnack();
-    await t.tap(find.text(stopLabel));
+    await tapStop();
     await waitIdle(seconds: 30);
     await settle(t, 800);
     check(store.notes.length == before9, 'F9 a 0.4 s recording makes no note');
@@ -556,8 +560,7 @@ void main() {
     await DictationLanguage.set('en-US');
     await tapStart();
     await settle(t, 600);
-    clearSnack();
-    await t.tap(find.text(stopLabel));
+    await tapStop();
     check(await waitFor(() => ctl.transcribing, ms: 3000), 'F10 long recording is being transcribed');
     await settle(t, 300);
     // End early while part 1 is still running.
@@ -744,8 +747,7 @@ void main() {
     await DictationEnginePref.set(DictationEngine.system);
     await tapStart();
     await emit({'type': 'final', 'text': zh ? '第三十条' : 'note thirty'});
-    clearSnack();
-    await t.tap(find.text(stopLabel));
+    await tapStop();
     check(await waitFor(() => store.notes.length == freeNoteLimit), 'F19 the 30th note saves on the free plan');
     await settle(t, 1200);
     await tapStart();
@@ -792,8 +794,7 @@ void main() {
     await popToHome();
     await tapStart();
     await emit({'type': 'final', 'text': zh ? '第三十一条' : 'note thirty one'});
-    clearSnack();
-    await t.tap(find.text(stopLabel));
+    await tapStop();
     check(await waitFor(() => store.notes.length == freeNoteLimit + 1), 'F21 a 31st note with Pro');
     await settle(t, 1000);
 
@@ -865,8 +866,7 @@ void main() {
     await emit({'type': 'partial', 'text': zh ? '深色模式下的听写' : 'dictating in dark mode'});
     await settle(t, 400);
     await snap('dictating-dark');
-    clearSnack();
-    await t.tap(find.text(stopLabel));
+    await tapStop();
     await waitIdle(seconds: 10);
     await settle(t, 1200);
     t.binding.platformDispatcher.clearPlatformBrightnessTestValue();
