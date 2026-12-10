@@ -1,0 +1,10 @@
+en exit 0
+zh exit 0
+zht exit 0
+ja exit 0
+ko exit 0
+de exit 0
+fr exit 0
+es exit 0
+pt exit 0
+it exit 0
