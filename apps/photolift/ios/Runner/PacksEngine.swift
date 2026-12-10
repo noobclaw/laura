@@ -298,51 +298,52 @@ final class FaceRestorer {
   /// Faces with five landmarks each, and how many detections were dropped
   /// because their landmarks left the face box.
   static func detect(_ img: RGBXImage) throws -> ([Face], Int) {
-    var outside = 0
     guard let cg = makeCGImage(img) else { return ([], 0) }
-    // Two stages: find the faces first, then fit landmarks inside each of
-    // those boxes. Fitting landmarks without the boxes gave scattered points
-    // on small or noisy faces (dropped below as off-box).
     let handler = VNImageRequestHandler(cgImage: cg, options: [:])
     let rects = VNDetectFaceRectanglesRequest()
     try handler.perform([rects])
-    let req = VNDetectFaceLandmarksRequest()
-    req.inputFaceObservations = rects.results ?? []
-    if req.inputFaceObservations?.isEmpty ?? true { return ([], 0) }
-    try handler.perform([req])
+    let detections = rects.results ?? []
+    guard !detections.isEmpty else { return ([], 0) }
+
     let W = Float(img.width), H = Float(img.height)
-    var out: [Face] = []
-    for face in (req.results ?? []) {
-      let box = face.boundingBox
-      let rect = CGRect(x: CGFloat(Float(box.minX) * W), y: CGFloat((1 - Float(box.maxY)) * H),
-                        width: CGFloat(Float(box.width) * W), height: CGFloat(Float(box.height) * H))
-      if let pts = points(face, imageW: W, imageH: H, offset: (0, 0)), onFace(pts, rect) {
-        out.append(Face(points: pts, box: rect, confidence: face.confidence))
-      } else if let pts = cropLandmarks(cg, rect: rect), onFace(pts, rect) {
-        // Second try on an enlarged crop of just this face: Vision fits
-        // landmarks far better when the face fills a few hundred pixels.
-        out.append(Face(points: pts, box: rect, confidence: face.confidence))
+    func imageBox(_ box: CGRect) -> CGRect {
+      CGRect(x: CGFloat(Float(box.minX) * W), y: CGFloat((1 - Float(box.maxY)) * H),
+             width: CGFloat(Float(box.width) * W), height: CGFloat(Float(box.height) * H))
+    }
+    func findFit(in observations: [VNFaceObservation], for rect: CGRect, confidence: Float) -> Face? {
+      for observation in observations {
+        let box = imageBox(observation.boundingBox)
+        guard rect.contains(CGPoint(x: box.midX, y: box.midY)) else { continue }
+        let pts = points(observation, imageW: W, imageH: H, offset: (0, 0))
+        if let candidate = validatedFace(pts, box: rect, confidence: confidence) { return candidate }
+      }
+      return nil
+    }
+
+    let seeded = VNDetectFaceLandmarksRequest()
+    seeded.inputFaceObservations = detections
+    try? handler.perform([seeded])
+    var faces: [Face] = []
+    var unresolved: [(box: CGRect, confidence: Float)] = []
+    // Vision may omit a seeded observation entirely. Start from the face
+    // rectangles so the fallback still runs for every unresolved face.
+    for detection in detections {
+      let rect = imageBox(detection.boundingBox)
+      if let fitted = findFit(in: seeded.results ?? [], for: rect, confidence: detection.confidence)
+        ?? cropLandmarks(cg, rect: rect, confidence: detection.confidence) {
+        faces.append(fitted)
       } else {
-        outside += 1
+        unresolved.append((rect, detection.confidence))
       }
     }
-    if out.isEmpty && outside > 0 {
-      // Some photos produce rectangles but no usable pre-seeded landmarks.
-      // Let Vision detect and fit in one pass before reporting zero faces.
-      // Keep the same face-box check and the alignment guard in run().
-      let direct = VNDetectFaceLandmarksRequest()
-      try handler.perform([direct])
-      for face in (direct.results ?? []) {
-        let box = face.boundingBox
-        let rect = CGRect(x: CGFloat(Float(box.minX) * W), y: CGFloat((1 - Float(box.maxY)) * H),
-                          width: CGFloat(Float(box.width) * W), height: CGFloat(Float(box.height) * H))
-        if let pts = points(face, imageW: W, imageH: H, offset: (0, 0)), onFace(pts, rect) {
-          out.append(Face(points: pts, box: rect, confidence: face.confidence))
-        }
-      }
-      outside = max(0, outside - out.count)
+
+    guard !unresolved.isEmpty else { return (faces, 0) }
+    let independent = VNDetectFaceLandmarksRequest()
+    try? handler.perform([independent])
+    let recovered = unresolved.compactMap {
+      findFit(in: independent.results ?? [], for: $0.box, confidence: $0.confidence)
     }
-    return (out, outside)
+    return (faces + recovered, unresolved.count - recovered.count)
   }
 
   /// Five points (image-left eye, image-right eye, nose tip, mouth corners)
@@ -351,27 +352,31 @@ final class FaceRestorer {
   private static func points(_ face: VNFaceObservation, imageW W: Float, imageH H: Float,
                              offset: (Float, Float), scale: Float = 1) -> [(Float, Float)]? {
     guard let lm = face.landmarks else { return nil }
-    let box = face.boundingBox
-    // Landmark points are normalised to the face box, origin bottom-left.
-    func pt(_ p: CGPoint) -> (Float, Float) {
-      let x = (Float(box.origin.x) + Float(p.x) * Float(box.width)) * W
-      let y = (1 - (Float(box.origin.y) + Float(p.y) * Float(box.height))) * H
-      return (x / scale + offset.0, y / scale + offset.1)
+    let imageSize = CGSize(width: CGFloat(W), height: CGFloat(H))
+    // Vision image coordinates have a bottom-left origin; the upscaler's
+    // raster has a top-left origin.
+    func rasterPoints(_ region: VNFaceLandmarkRegion2D?) -> [(Float, Float)] {
+      guard let region = region, region.pointCount > 0 else { return [] }
+      return region.pointsInImage(imageSize: imageSize).map {
+        (Float($0.x) / scale + offset.0, (H - Float($0.y)) / scale + offset.1)
+      }
     }
-    func centre(_ r: VNFaceLandmarkRegion2D?) -> (Float, Float)? {
-      guard let r = r, r.pointCount > 0 else { return nil }
-      let ps = r.normalizedPoints.map(pt)
+    func centre(_ region: VNFaceLandmarkRegion2D?) -> (Float, Float)? {
+      let ps = rasterPoints(region)
+      guard !ps.isEmpty else { return nil }
       return (ps.map { $0.0 }.reduce(0, +) / Float(ps.count), ps.map { $0.1 }.reduce(0, +) / Float(ps.count))
     }
     // Eye contours first: a single-point pupil estimate is the least
     // reliable landmark on small or blurred faces.
+    let outerLips = rasterPoints(lm.outerLips)
+    let lips = outerLips.count >= 4 ? outerLips : rasterPoints(lm.innerLips)
+    let crest = rasterPoints(lm.noseCrest)
+    let nose = crest.isEmpty ? rasterPoints(lm.nose) : crest
     guard let le = centre(lm.leftEye) ?? centre(lm.leftPupil),
-          let re = centre(lm.rightEye) ?? centre(lm.rightPupil),
-          let lips = lm.outerLips, lips.pointCount >= 4,
-          let nose = lm.noseCrest ?? lm.nose, nose.pointCount > 0 else { return nil }
-    let lp = lips.normalizedPoints.map(pt)
-    let ml = lp.min { $0.0 < $1.0 }!, mr = lp.max { $0.0 < $1.0 }!
-    let nt = nose.normalizedPoints.map(pt).max { $0.1 < $1.1 }!  // lowest crest point = tip
+          let re = centre(lm.rightEye) ?? centre(lm.rightPupil), lips.count >= 4,
+          let ml = lips.min(by: { $0.0 < $1.0 }),
+          let mr = lips.max(by: { $0.0 < $1.0 }),
+          let nt = nose.max(by: { $0.1 < $1.1 }) else { return nil }
     // Vision's "left" is the person's left = image right; the template
     // lists the image-left eye first.
     let (eyeL, eyeR) = le.0 < re.0 ? (le, re) : (re, le)
@@ -381,15 +386,18 @@ final class FaceRestorer {
   /// Landmarks that fall outside their own face box (seen on small faces on
   /// the simulator: eyes three box-widths apart) describe no face; aligning
   /// through them pasted a restored face across the photo.
-  private static func onFace(_ pts: [(Float, Float)], _ rect: CGRect) -> Bool {
-    let slack = rect.insetBy(dx: -rect.width * 0.25, dy: -rect.height * 0.25)
-    return pts.allSatisfy { slack.contains(CGPoint(x: CGFloat($0.0), y: CGFloat($0.1))) }
+  private static func validatedFace(_ pts: [(Float, Float)]?, box: CGRect, confidence: Float) -> Face? {
+    guard let pts = pts else { return nil }
+    let slack = box.insetBy(dx: -box.width * 0.25, dy: -box.height * 0.25)
+    guard pts.allSatisfy({ slack.contains(CGPoint(x: CGFloat($0.0), y: CGFloat($0.1))) }),
+          let (forward, _) = similarity(from: pts, to: template) else { return nil }
+    let face = Face(points: pts, box: box, confidence: confidence)
+    return plausible(face, forward: forward) ? face : nil
   }
 
-  /// Re-runs face + landmark detection on a padded crop around `rect`,
-  /// scaled so the face is about 320 px wide. Returns points in the full
-  /// image's pixels.
-  private static func cropLandmarks(_ cg: CGImage, rect: CGRect) -> [(Float, Float)]? {
+  /// Fits landmarks independently on a padded crop scaled to give the target
+  /// face more pixels. Keep only candidates aligned to the original face box.
+  private static func cropLandmarks(_ cg: CGImage, rect: CGRect, confidence: Float) -> Face? {
     let pad = rect.insetBy(dx: -rect.width * 0.6, dy: -rect.height * 0.6)
       .intersection(CGRect(x: 0, y: 0, width: cg.width, height: cg.height)).integral
     guard pad.width >= 8, pad.height >= 8, let crop = cg.cropping(to: pad) else { return nil }
@@ -403,16 +411,34 @@ final class FaceRestorer {
     ctx.draw(crop, in: CGRect(x: 0, y: 0, width: w, height: h))
     guard let big = ctx.makeImage() else { return nil }
     let handler = VNImageRequestHandler(cgImage: big, options: [:])
-    let rects = VNDetectFaceRectanglesRequest()
-    guard (try? handler.perform([rects])) != nil, let obs = rects.results, !obs.isEmpty else { return nil }
-    // The face nearest the crop centre is the one we came for.
-    let target = obs.min { a, b in
-      hypot(a.boundingBox.midX - 0.5, a.boundingBox.midY - 0.5) < hypot(b.boundingBox.midX - 0.5, b.boundingBox.midY - 0.5)
-    }!
-    let req = VNDetectFaceLandmarksRequest()
-    req.inputFaceObservations = [target]
-    guard (try? handler.perform([req])) != nil, let face = req.results?.first else { return nil }
-    return points(face, imageW: Float(w), imageH: Float(h), offset: (Float(pad.minX), Float(pad.minY)), scale: scale)
+    let centre = CGPoint(x: (rect.midX - pad.minX) / pad.width,
+                         y: 1 - (rect.midY - pad.minY) / pad.height)
+    let offset = (Float(pad.minX), Float(pad.minY))
+    func fit(_ request: VNDetectFaceLandmarksRequest) -> Face? {
+      guard (try? handler.perform([request])) != nil else { return nil }
+      // A crop may include another person's face. Search nearest first, using
+      // the source face centre even when the crop was clipped at an image edge.
+      let observations = (request.results ?? []).sorted {
+        let a = $0.boundingBox, b = $1.boundingBox
+        return hypot(a.midX - centre.x, a.midY - centre.y) < hypot(b.midX - centre.x, b.midY - centre.y)
+      }
+      for observation in observations {
+        let pts = points(observation, imageW: Float(w), imageH: Float(h), offset: offset, scale: scale)
+        if let candidate = validatedFace(pts, box: rect, confidence: confidence) {
+          return candidate
+        }
+      }
+      return nil
+    }
+
+    let independent = VNDetectFaceLandmarksRequest()
+    if let candidate = fit(independent) { return candidate }
+    let fallbackRevision = VNDetectFaceLandmarksRequestRevision2
+    guard independent.revision != fallbackRevision,
+          VNDetectFaceLandmarksRequest.supportedRevisions.contains(fallbackRevision) else { return nil }
+    let fallback = VNDetectFaceLandmarksRequest()
+    fallback.revision = fallbackRevision
+    return fit(fallback)
   }
 
   static func makeCGImage(_ img: RGBXImage) -> CGImage? {
