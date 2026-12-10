@@ -259,7 +259,7 @@ class WhisperEngine {
           onProgress: onProgress == null
               ? null
               : (pct) => onProgress(
-                    (plan.index + pct / 100) / plans.length,
+                    (plan.index + pct.clamp(0, 100) / 100) / plans.length,
                     plan.index + 1,
                     plans.length,
                   ),
