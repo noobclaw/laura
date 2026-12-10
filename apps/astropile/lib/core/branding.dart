@@ -9,8 +9,7 @@ import 'l10n.dart';
 /// android side: android/app/src/main/res/values{,-zh}/strings.xml.
 abstract final class Branding {
   static const String appNameEn = 'AstroPile';
-  static const String appNameZh = '星野叠加';
-  static String get appName => tr(zh: appNameZh, en: appNameEn, zht: appNameEn);
+  static String get appName => appNameEn;
 
   static const String version = '1.1.0';
 
@@ -48,87 +47,75 @@ abstract final class Branding {
       );
 
   static String get privacyPolicy => tr(
-        zh: '''
-本应用不收集、不存储、不传输任何个人数据。
-
-所有处理均在你的设备本地完成。应用不申请网络权限,不包含任何统计或广告 SDK,也不使用任何第三方服务。
-
-你选择的照片只在本机读取与处理;叠加过程中的临时文件保存在应用的私有缓存目录,任务结束或下次启动时自动删除。成片只有在你主动点击「保存到相册」或「分享」时才离开本应用。
-
-你在应用内创建的数据仅保存在你的设备上,卸载应用即被删除。
-''',
         en: '''
-This app does not collect, store, or transmit any personal data.
+The developer does not collect personal data from this app. Processing takes place on your device, with no account, ads, or analytics.
 
-All processing happens locally on your device. The app does not request network access, does not contain analytics or advertising SDKs, and does not use third-party services.
+Imported photos and camera captures are processed on your device. The app uses temporary copies for alignment and stacking. You choose whether to save the result to Photos or share it with another app.
 
-The photos you pick are read and processed on this device only. Intermediate files live in the app's private cache directory and are deleted when the run finishes or on the next launch. The finished picture leaves the app only when you tap Save to Photos or Share.
+Deleting the app removes its local data. Copies you saved or shared separately can remain. The app store handles payments. The developer does not receive your payment details.
+''',
+        zh: '''
+开发者不会从本应用收集个人数据。处理在你的设备上完成，无需账号，应用不含广告或分析工具。
 
-Data you create in the app stays on your device and is removed when you uninstall the app.
-''', zht: '''
-本應用程式不收集、不儲存、不傳輸任何個人資料。
+导入和拍摄的照片都在你的设备上处理。应用会使用临时副本进行对齐和叠加。是否把结果存入照片图库或分享到其他应用，由你决定。
 
-所有處理都在你的裝置本機完成。應用程式不需要網路權限，不含任何統計或廣告 SDK，也不使用任何第三方服務。
+删除应用会移除其本地数据。你另行保存或分享的副本可能仍然存在。付款由应用商店处理，开发者不会收到你的付款资料。
+''',
+        zht: '''
+開發者不會從本 App 收集個人資料。處理在你的裝置上完成，無需帳號，App 不含廣告或分析工具。
 
-你挑選的照片只在本機讀取與處理；疊加過程中的暫存檔放在應用程式的私有快取目錄，任務結束或下次啟動時自動刪除。成品只有在你主動點「儲存到相簿」或「分享」時才會離開本應用程式。
+匯入和拍攝的照片都在你的裝置上處理。App 會用暫存副本對齊和疊加照片。是否將結果儲存到照片圖庫或分享到其他 App，由你決定。
 
-你在應用程式中建立的資料只儲存在你的裝置上，解除安裝即刪除。
-''', ja: '''
-このアプリは個人データを収集・保存・送信しません。
+刪除 App 會移除其本機資料。你另行儲存或分享的副本可能仍然存在。付款由應用程式商店處理，開發者不會收到你的付款資料。
+''',
+        ja: '''
+開発元はこのアプリから個人データを収集しません。処理は端末上で行われ、アカウント、広告、分析ツールはありません。
 
-すべての処理は端末内で行われます。ネットワーク権限を求めず、解析や広告の SDK も第三者サービスも使いません。
+読み込んだ写真と撮影した写真は端末内で処理されます。位置合わせや合成には一時コピーを使用します。結果を写真ライブラリに保存するか、他のアプリと共有するかは、ご自身で選べます。
 
-選んだ写真は端末内でのみ読み込み・処理します。途中のファイルはアプリ専用のキャッシュに置かれ、処理の終了時か次回起動時に削除されます。仕上がった画像がアプリの外に出るのは、「写真に保存」か「共有」をタップしたときだけです。
+アプリを削除するとアプリ内のデータも削除されます。別途保存または共有したコピーは残る場合があります。支払いはストアが処理し、開発元は支払い情報を受け取りません。
+''',
+        ko: '''
+개발자는 이 앱에서 개인정보를 수집하지 않습니다. 모든 처리는 기기에서 이루어지며 계정, 광고, 분석 도구를 사용하지 않습니다.
 
-アプリで作成したデータは端末内にのみ保存され、アプリを削除すると消去されます。
-''', ko: '''
-이 앱은 어떤 개인 데이터도 수집·저장·전송하지 않습니다.
+가져오거나 촬영한 사진은 기기에서 처리합니다. 정렬과 합성에는 임시 사본을 사용합니다. 결과를 사진 보관함에 저장하거나 다른 앱에 공유할 수 있습니다.
 
-모든 처리는 기기 안에서 이루어집니다. 네트워크 권한을 요청하지 않으며 분석·광고 SDK나 외부 서비스를 사용하지 않습니다.
+앱을 삭제하면 앱의 로컬 데이터도 삭제됩니다. 따로 저장하거나 공유한 사본은 남을 수 있습니다. 결제는 앱 스토어에서 처리하며 개발자는 결제 정보를 받지 않습니다.
+''',
+        de: '''
+Der Entwickler erhebt über diese App keine personenbezogenen Daten. Die Verarbeitung erfolgt auf deinem Gerät. Die App verwendet keine Konten, Werbung oder Analysedienste.
 
-선택한 사진은 기기 안에서만 읽고 처리합니다. 중간 파일은 앱 전용 캐시에 두었다가 작업이 끝나거나 다음 실행 때 삭제합니다. 완성된 사진은 ‘사진에 저장’이나 ‘공유’를 누를 때만 앱 밖으로 나갑니다.
+Importierte und aufgenommene Fotos werden auf deinem Gerät verarbeitet. Für Ausrichtung und Stapelung verwendet die App temporäre Kopien. Du entscheidest, ob du das Ergebnis in Fotos speicherst oder über eine andere App teilst.
 
-앱에서 만든 데이터는 기기에만 저장되고 앱을 삭제하면 함께 지워집니다.
-''', de: '''
-Diese App erhebt, speichert und überträgt keine personenbezogenen Daten.
+Beim Löschen der App werden ihre lokalen Daten entfernt. Separat gespeicherte oder geteilte Kopien können erhalten bleiben. Der App Store verarbeitet Zahlungen. Der Entwickler erhält keine Zahlungsdaten.
+''',
+        fr: '''
+Le développeur ne collecte aucune donnée personnelle via cette app. Le traitement se fait sur votre appareil, sans compte, publicité ni outil d’analyse.
 
-Alle Berechnungen laufen lokal auf deinem Gerät. Die App fordert keinen Netzwerkzugriff an, enthält keine Analyse- oder Werbe-SDKs und nutzt keine Drittanbieterdienste.
+L’app traite les photos importées ou prises sur votre appareil. Elle utilise des copies temporaires pour les aligner et les empiler. Vous décidez d’enregistrer le résultat dans Photos ou de le partager avec une autre app.
 
-Die ausgewählten Fotos werden nur auf diesem Gerät gelesen und verarbeitet. Zwischendateien liegen im privaten Cache der App und werden am Ende des Vorgangs oder beim nächsten Start gelöscht. Das fertige Bild verlässt die App nur, wenn du auf „In Fotos sichern“ oder „Teilen“ tippst.
+La suppression de l’app efface ses données locales. Les copies enregistrées ou partagées séparément peuvent subsister. Le magasin d’applications traite les paiements. Le développeur ne reçoit pas vos données de paiement.
+''',
+        es: '''
+El desarrollador no recopila datos personales a través de esta app. El procesamiento se realiza en tu dispositivo sin cuenta, publicidad ni herramientas de análisis.
 
-Daten, die du in der App anlegst, bleiben auf deinem Gerät und werden beim Löschen der App entfernt.
-''', fr: '''
-Cette application ne collecte, ne stocke ni ne transmet aucune donnée personnelle.
+La app procesa las fotos importadas o tomadas en tu dispositivo. Usa copias temporales para alinearlas y apilarlas. Tú eliges si guardas el resultado en Fotos o lo compartes con otra app.
 
-Tous les traitements ont lieu sur votre appareil. L’app ne demande pas d’accès réseau, ne contient aucun SDK d’analyse ou de publicité et n’utilise aucun service tiers.
+Al eliminar la app se borran sus datos locales. Las copias guardadas o compartidas por separado pueden permanecer. La tienda de aplicaciones gestiona los pagos. El desarrollador no recibe tus datos de pago.
+''',
+        pt: '''
+O desenvolvedor não coleta dados pessoais por meio deste app. O processamento acontece no seu aparelho, sem conta, anúncios ou ferramentas de análise.
 
-Les photos choisies sont lues et traitées uniquement sur cet appareil. Les fichiers intermédiaires restent dans le cache privé de l’app et sont supprimés à la fin du traitement ou au lancement suivant. L’image finale ne quitte l’app que si vous touchez Enregistrer dans Photos ou Partager.
+O app processa as fotos importadas ou tiradas no seu aparelho. Ele usa cópias temporárias para alinhar e empilhar as imagens. Você decide se quer salvar o resultado em Fotos ou compartilhar com outro app.
 
-Les données créées dans l’app restent sur votre appareil et sont supprimées avec l’app.
-''', es: '''
-Esta app no recopila, almacena ni transmite datos personales.
+Ao apagar o app, os dados locais são excluídos. Cópias salvas ou compartilhadas separadamente podem permanecer. A loja de apps processa os pagamentos. O desenvolvedor não recebe seus dados de pagamento.
+''',
+        it: '''
+Lo sviluppatore non raccoglie dati personali tramite questa app. L’elaborazione avviene sul dispositivo, senza account, pubblicità o strumenti di analisi.
 
-Todo el procesamiento se hace en tu dispositivo. La app no solicita acceso a la red, no contiene SDK de analítica ni de publicidad y no usa servicios de terceros.
+L’app elabora sul dispositivo le foto importate o scattate. Usa copie temporanee per allineare e combinare le immagini. Puoi scegliere se salvare il risultato in Foto o condividerlo con un’altra app.
 
-Las fotos que eliges se leen y procesan solo en este dispositivo. Los archivos intermedios quedan en la caché privada de la app y se borran al terminar o en el siguiente inicio. La imagen final solo sale de la app cuando tocas Guardar en Fotos o Compartir.
-
-Los datos que crees en la app se quedan en tu dispositivo y se borran al desinstalarla.
-''', pt: '''
-Este app não coleta, armazena nem transmite dados pessoais.
-
-Todo o processamento acontece no seu aparelho. O app não pede acesso à rede, não contém SDKs de análise ou publicidade e não usa serviços de terceiros.
-
-As fotos escolhidas são lidas e processadas só neste aparelho. Os arquivos intermediários ficam no cache privado do app e são apagados ao terminar ou na próxima abertura. A imagem final só sai do app quando você toca em Salvar em Fotos ou Compartilhar.
-
-Os dados criados no app ficam no seu aparelho e são apagados ao desinstalá-lo.
-''', it: '''
-Questa app non raccoglie, conserva né trasmette dati personali.
-
-Tutta l’elaborazione avviene sul dispositivo. L’app non richiede accesso alla rete, non contiene SDK di analisi o pubblicità e non usa servizi di terze parti.
-
-Le foto scelte vengono lette ed elaborate solo su questo dispositivo. I file intermedi restano nella cache privata dell’app e vengono eliminati a fine elaborazione o al successivo avvio. L’immagine finale lascia l’app solo quando tocchi Salva in Foto o Condividi.
-
-I dati creati nell’app restano sul dispositivo e vengono eliminati quando disinstalli l’app.
+L’eliminazione dell’app rimuove i dati locali. Le copie salvate o condivise separatamente possono rimanere. L’app store gestisce i pagamenti. Lo sviluppatore non riceve i tuoi dati di pagamento.
 ''',
       );
 }

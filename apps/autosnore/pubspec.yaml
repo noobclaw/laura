@@ -56,6 +56,7 @@ dependencies:
   # completed core action, at most once per 90 days; the OS decides whether to
   # show anything. No network of our own.
   in_app_review: ^2.0.9
+  url_launcher: ^6.3.2
   # System share sheet for the Pro CSV export (no INTERNET permission).
   share_plus: ^11.0.0
 

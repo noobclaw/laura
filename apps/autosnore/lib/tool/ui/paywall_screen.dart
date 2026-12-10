@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/branding.dart';
 import '../../core/l10n.dart';
@@ -108,7 +110,7 @@ class PaywallScreen extends StatelessWidget {
               DsLink(
                   label: tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'),
                   color: c.muted,
-                  onPressed: () => openTextPage(context, tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), Branding.privacyPolicy)),
+                  onPressed: () => openPrivacyPage(context)),
               const SizedBox(width: 16),
               DsLink(
                   label: tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용 약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Condiciones de uso', pt: 'Termos de uso', it: 'Termini d’uso'),
@@ -141,7 +143,55 @@ String termsText() => tr(
       it: 'L’uso di questa app è regolato dal Contratto di licenza per l’utente finale standard di Apple (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro è un acquisto unico, non un abbonamento. Usa «Ripristina acquisti» con lo stesso account Apple in qualsiasi momento.\n\nI punteggi di russamento e i valori dBFS sono relativi al dispositivo, non sono una pressione sonora calibrata né una diagnosi medica.',
     );
 
-void openTextPage(BuildContext context, String title, String body) {
+void openPrivacyPage(BuildContext context) {
+  final locale = switch (AppLanguage.effectiveCode) {
+    'zh' => 'zh-Hans',
+    'zht' => 'zh-Hant',
+    'pt' => 'pt-BR',
+    final code => code,
+  };
+  final url = Uri.https('256btc.com', '/privacy/autosnore/', {'lang': locale});
+  openTextPage(
+    context,
+    tr(
+      zh: '隐私政策',
+      en: 'Privacy policy',
+      zht: '隱私權政策',
+      ja: 'プライバシーポリシー',
+      ko: '개인정보 처리방침',
+      de: 'Datenschutz',
+      fr: 'Confidentialité',
+      es: 'Privacidad',
+      pt: 'Privacidade',
+      it: 'Privacy',
+    ),
+    Branding.privacyPolicy,
+    policyUrl: url,
+  );
+}
+
+Future<void> _openPolicyOnline(BuildContext context, Uri url) async {
+  try {
+    if (await launchUrl(url, mode: LaunchMode.inAppBrowserView)) return;
+  } on PlatformException {
+    // Keep the offline policy available if a browser view cannot open.
+  }
+  if (!context.mounted) return;
+  await showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      content: SelectableText(url.toString()),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: Text(MaterialLocalizations.of(dialogContext).closeButtonLabel),
+        ),
+      ],
+    ),
+  );
+}
+
+void openTextPage(BuildContext context, String title, String body, {Uri? policyUrl}) {
   Navigator.of(context).push(MaterialPageRoute(builder: (ctx) {
     final c = DsColors.of(ctx);
     return Scaffold(
@@ -151,7 +201,29 @@ void openTextPage(BuildContext context, String title, String body) {
         top: false,
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: SelectableText(body.trim(), style: DsText.body(c).copyWith(height: 1.55)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SelectableText(body.trim(), style: DsText.body(c).copyWith(height: 1.55)),
+              if (policyUrl != null)
+                TextButton(
+                  key: const ValueKey('privacy-online'),
+                  onPressed: () => _openPolicyOnline(ctx, policyUrl),
+                  child: Text(tr(
+                    zh: '查看官网隐私政策',
+                    en: 'Read the policy online',
+                    zht: '查看官網隱私政策',
+                    ja: 'ウェブでポリシーを読む',
+                    ko: '웹에서 개인정보 처리방침 읽기',
+                    de: 'Datenschutz online lesen',
+                    fr: 'Lire la politique en ligne',
+                    es: 'Leer la política en línea',
+                    pt: 'Ler a política on-line',
+                    it: 'Leggi l’informativa online',
+                  )),
+                ),
+            ],
+          ),
         ),
       ),
     );

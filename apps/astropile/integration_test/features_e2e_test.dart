@@ -835,7 +835,9 @@ void main() {
     nav.pop();
     await settle(t, 800);
     await tapOn(find.text(l('Privacy policy', '隐私政策')));
-    check(find.textContaining(l('does not collect', '不收集', zht: '不收集', ja: '収集・保存・送信しません', de: 'erhebt, speichert und überträgt keine')).evaluate().isNotEmpty, 'F15 privacy policy opens');
+    const privacyText = {'en': 'The developer does not collect personal data from this app', 'zh': '开发者不会从本应用收集个人数据', 'zht': '開發者不會從本 App 收集個人資料', 'ja': '開発元はこのアプリから個人データを収集しません', 'ko': '개발자는 이 앱에서 개인정보를 수집하지 않습니다', 'de': 'Der Entwickler erhebt über diese App keine personenbezogenen Daten', 'fr': 'Le développeur ne collecte aucune donnée personnelle via cette app', 'es': 'El desarrollador no recopila datos personales a través de esta app', 'pt': 'O desenvolvedor não coleta dados pessoais por meio deste app', 'it': 'Lo sviluppatore non raccoglie dati personali tramite questa app'};
+    check(find.textContaining(privacyText[AppLanguage.effectiveCode]!).evaluate().isNotEmpty, 'F15 privacy policy opens');
+    check(find.byKey(const ValueKey('privacy-online')).evaluate().isNotEmpty, 'F15 official privacy link is available');
     nav.pop();
     await settle(t, 800);
     await tapOn(find.text(l('Explore Pro', '了解 Pro')), 1500);

@@ -42,27 +42,75 @@ abstract final class Branding {
       );
 
   static String get privacyPolicy => tr(
-        zh: '''
-本应用不收集、不存储、不传输任何个人数据。
-
-所有处理均在你的设备本地完成。应用不申请网络权限,不包含任何统计或广告 SDK,也不使用任何第三方服务。
-
-你在应用内创建的数据仅保存在你的设备上,卸载应用即被删除。
-''',
         en: '''
-This app does not collect, store, or transmit any personal data.
+The developer does not collect personal data from this app. Processing takes place on your device, with no account, ads, or analytics.
 
-All processing happens locally on your device. The app does not request network access, does not contain analytics or advertising SDKs, and does not use third-party services.
+When you start a session, the microphone supplies audio for on-device analysis. The app does not save the raw audio or send it to the developer. It saves session times, event measurements, and summaries on your device. You can delete sessions in the app and choose whether to share a CSV export.
 
-Data you create in the app stays on your device and is removed when you uninstall the app.
+Deleting the app removes its local data. Copies you saved or shared separately can remain. The app store handles payments. The developer does not receive your payment details.
 ''',
-        zht: '\n本 App 不收集、不儲存、不傳輸任何個人資料。\n\n所有處理都在你的裝置上完成。App 不要求網路權限，不含任何分析或廣告 SDK，也不使用任何第三方服務。\n\n你在 App 中建立的資料只保存在你的裝置上，解除安裝 App 即會刪除。\n',
-        ja: '\nこのアプリは個人データを収集・保存・送信しません。\n\nすべての処理はお使いの端末内で行われます。アプリはネットワークへのアクセスを求めず、分析や広告の SDK を含まず、第三者のサービスも使用しません。\n\nアプリで作成したデータは端末内にのみ保存され、アプリを削除すると消去されます。\n',
-        ko: '\n이 앱은 어떠한 개인 데이터도 수집, 저장, 전송하지 않습니다.\n\n모든 처리는 사용자의 기기에서 이루어집니다. 앱은 네트워크 접근을 요청하지 않으며, 분석이나 광고 SDK를 포함하지 않고, 제3자 서비스도 사용하지 않습니다.\n\n앱에서 만든 데이터는 기기에만 저장되며 앱을 삭제하면 함께 삭제됩니다.\n',
-        de: '\nDiese App erhebt, speichert und überträgt keine personenbezogenen Daten.\n\nDie gesamte Verarbeitung erfolgt lokal auf deinem Gerät. Die App fordert keinen Netzwerkzugriff an, enthält keine Analyse- oder Werbe-SDKs und nutzt keine Dienste Dritter.\n\nDaten, die du in der App erstellst, bleiben auf deinem Gerät und werden beim Löschen der App entfernt.\n',
-        fr: '\nCette app ne collecte, ne stocke et ne transmet aucune donnée personnelle.\n\nTout le traitement a lieu localement sur votre appareil. L’app ne demande pas d’accès au réseau, ne contient aucun SDK d’analyse ou de publicité et n’utilise aucun service tiers.\n\nLes données que vous créez dans l’app restent sur votre appareil et sont supprimées lorsque vous désinstallez l’app.\n',
-        es: '\nEsta app no recopila, almacena ni transmite ningún dato personal.\n\nTodo el procesamiento se realiza localmente en tu dispositivo. La app no solicita acceso a la red, no contiene SDK de análisis ni de publicidad y no usa servicios de terceros.\n\nLos datos que creas en la app se quedan en tu dispositivo y se eliminan al desinstalar la app.\n',
-        pt: '\nEste app não coleta, não armazena e não transmite nenhum dado pessoal.\n\nTodo o processamento acontece localmente no seu aparelho. O app não solicita acesso à rede, não contém SDKs de análise ou publicidade e não usa serviços de terceiros.\n\nOs dados que você cria no app ficam no seu aparelho e são removidos quando você desinstala o app.\n',
-        it: '\nQuesta app non raccoglie, non conserva e non trasmette alcun dato personale.\n\nTutta l’elaborazione avviene localmente sul tuo dispositivo. L’app non richiede l’accesso alla rete, non contiene SDK di analisi o pubblicità e non usa servizi di terze parti.\n\nI dati che crei nell’app restano sul tuo dispositivo e vengono rimossi quando disinstalli l’app.\n',
+        zh: '''
+开发者不会从本应用收集个人数据。处理在你的设备上完成，无需账号，应用不含广告或分析工具。
+
+你主动开始记录时，应用使用麦克风在设备上分析声音。应用不会保存原始音频，也不会把音频发送给开发者，只会在设备上保存记录时间、事件测量值和摘要。你可以在应用中删除记录，也可以选择分享 CSV 文件。
+
+删除应用会移除其本地数据。你另行保存或分享的副本可能仍然存在。付款由应用商店处理，开发者不会收到你的付款资料。
+''',
+        zht: '''
+開發者不會從本 App 收集個人資料。處理在你的裝置上完成，無需帳號，App 不含廣告或分析工具。
+
+你主動開始記錄時，App 使用麥克風在裝置上分析聲音。App 不會儲存原始音訊，也不會把音訊傳給開發者，只會在裝置上儲存記錄時間、事件測量值和摘要。你可以在 App 中刪除記錄，也可以選擇分享 CSV 檔案。
+
+刪除 App 會移除其本機資料。你另行儲存或分享的副本可能仍然存在。付款由應用程式商店處理，開發者不會收到你的付款資料。
+''',
+        ja: '''
+開発元はこのアプリから個人データを収集しません。処理は端末上で行われ、アカウント、広告、分析ツールはありません。
+
+記録を開始すると、マイクの音を端末内で解析します。元の音声は保存せず、開発元にも送信しません。記録時刻、音の測定値、概要は端末に保存されます。アプリで記録を削除したり、CSV を共有したりできます。
+
+アプリを削除するとアプリ内のデータも削除されます。別途保存または共有したコピーは残る場合があります。支払いはストアが処理し、開発元は支払い情報を受け取りません。
+''',
+        ko: '''
+개발자는 이 앱에서 개인정보를 수집하지 않습니다. 모든 처리는 기기에서 이루어지며 계정, 광고, 분석 도구를 사용하지 않습니다.
+
+기록을 시작하면 마이크로 들어온 소리를 기기에서 분석합니다. 원본 오디오는 저장하거나 개발자에게 전송하지 않습니다. 기록 시간, 이벤트 측정값, 요약은 기기에 저장됩니다. 앱에서 기록을 삭제하거나 CSV를 공유할 수 있습니다.
+
+앱을 삭제하면 앱의 로컬 데이터도 삭제됩니다. 따로 저장하거나 공유한 사본은 남을 수 있습니다. 결제는 앱 스토어에서 처리하며 개발자는 결제 정보를 받지 않습니다.
+''',
+        de: '''
+Der Entwickler erhebt über diese App keine personenbezogenen Daten. Die Verarbeitung erfolgt auf deinem Gerät. Die App verwendet keine Konten, Werbung oder Analysedienste.
+
+Wenn du eine Sitzung startest, analysiert die App Mikrofonton auf dem Gerät. Sie speichert keine Audiodateien und sendet den Ton nicht an den Entwickler. Sitzungszeiten, Ereignismesswerte und Zusammenfassungen bleiben auf deinem Gerät. Du kannst Sitzungen löschen oder eine CSV-Datei teilen.
+
+Beim Löschen der App werden ihre lokalen Daten entfernt. Separat gespeicherte oder geteilte Kopien können erhalten bleiben. Der App Store verarbeitet Zahlungen. Der Entwickler erhält keine Zahlungsdaten.
+''',
+        fr: '''
+Le développeur ne collecte aucune donnée personnelle via cette app. Le traitement se fait sur votre appareil, sans compte, publicité ni outil d’analyse.
+
+Quand vous démarrez une session, l’app analyse le son du microphone sur votre appareil. Elle ne conserve pas l’audio brut et ne l’envoie pas au développeur. Les horaires, mesures et résumés restent sur votre appareil. Vous pouvez supprimer ces sessions ou partager un fichier CSV.
+
+La suppression de l’app efface ses données locales. Les copies enregistrées ou partagées séparément peuvent subsister. Le magasin d’applications traite les paiements. Le développeur ne reçoit pas vos données de paiement.
+''',
+        es: '''
+El desarrollador no recopila datos personales a través de esta app. El procesamiento se realiza en tu dispositivo sin cuenta, publicidad ni herramientas de análisis.
+
+Al iniciar una sesión, la app analiza el sonido del micrófono en el dispositivo. No guarda el audio original ni lo envía al desarrollador. Guarda en el dispositivo los horarios, mediciones y resúmenes. Puedes borrar sesiones o compartir un archivo CSV.
+
+Al eliminar la app se borran sus datos locales. Las copias guardadas o compartidas por separado pueden permanecer. La tienda de aplicaciones gestiona los pagos. El desarrollador no recibe tus datos de pago.
+''',
+        pt: '''
+O desenvolvedor não coleta dados pessoais por meio deste app. O processamento acontece no seu aparelho, sem conta, anúncios ou ferramentas de análise.
+
+Ao iniciar uma sessão, o app analisa o som do microfone no aparelho. Ele não salva o áudio original nem o envia ao desenvolvedor. Horários, medições e resumos ficam no seu aparelho. Você pode apagar as sessões ou compartilhar um arquivo CSV.
+
+Ao apagar o app, os dados locais são excluídos. Cópias salvas ou compartilhadas separadamente podem permanecer. A loja de apps processa os pagamentos. O desenvolvedor não recebe seus dados de pagamento.
+''',
+        it: '''
+Lo sviluppatore non raccoglie dati personali tramite questa app. L’elaborazione avviene sul dispositivo, senza account, pubblicità o strumenti di analisi.
+
+Quando avvii una sessione, l’app analizza sul dispositivo il suono del microfono. Non salva l’audio originale e non lo invia allo sviluppatore. Orari, misurazioni e riepiloghi restano sul dispositivo. Puoi eliminare le sessioni o condividere un file CSV.
+
+L’eliminazione dell’app rimuove i dati locali. Le copie salvate o condivise separatamente possono rimanere. L’app store gestisce i pagamenti. Lo sviluppatore non riceve i tuoi dati di pagamento.
+''',
       );
 }

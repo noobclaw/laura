@@ -18,7 +18,10 @@ import 'package:astropile/tool/ui/frames_screen.dart';
 import 'package:astropile/tool/ui/report_screen.dart';
 import 'package:astropile/tool/ui/result_screen.dart';
 import 'package:astropile/tool/ui/run_screen.dart';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
@@ -132,7 +135,28 @@ void main() {
 
   testWidgets('store shots', (t) async {
     await AppLanguage.set(lang);
-    app.main();
+    await app.tool.store.load();
+    final screen = GlobalKey();
+    await t.pumpWidget(RepaintBoundary(key: screen, child: const app.AstroPileApp()));
+    final screenshots = <Map<String, Object?>>[];
+    binding.reportData = {'screenshots': screenshots};
+    Future<void> capture(String name) async {
+      await t.pump();
+      final context = screen.currentContext!;
+      final boundary = context.findRenderObject()! as RenderRepaintBoundary;
+      final ratio = View.of(context).devicePixelRatio;
+      final bytes = await t.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: ratio);
+        try {
+          return (await image.toByteData(format: ui.ImageByteFormat.png))!
+              .buffer.asUint8List();
+        } finally {
+          image.dispose();
+        }
+      });
+      expect(bytes, isNotNull, reason: 'Failed to capture $name');
+      screenshots.add({'screenshotName': name, 'bytes': bytes});
+    }
     await settle(t, 3000);
     final nav = t.state<NavigatorState>(find.byType(Navigator).first);
 
@@ -149,11 +173,11 @@ void main() {
       ),
     ));
     await settle(t, 2500);
-    await binding.takeScreenshot('02-frames');
+    await capture('02-frames');
 
     await t.tap(find.text(l('Calibration · optional', '校准 · 可选')));
     await settle(t);
-    await binding.takeScreenshot('03-calibration');
+    await capture('03-calibration');
     nav.pop();
     await settle(t);
 
@@ -163,26 +187,26 @@ void main() {
     // residuals are on screen.
     await waitFor(t, find.textContaining(l('Frame 3 of', '第 3 / ')), seconds: 60);
     await settle(t, 400);
-    await binding.takeScreenshot('04-run');
+    await capture('04-run');
 
     expect(await waitFor(t, find.byType(ResultScreen), seconds: 240), isTrue);
     await settle(t, 2500);
-    await binding.takeScreenshot('05-result');
+    await capture('05-result');
 
     await t.tap(find.text(l('View report', '查看报告')));
     expect(await waitFor(t, find.byType(ReportScreen), seconds: 10), isTrue);
     await settle(t);
-    await binding.takeScreenshot('06-report');
+    await capture('06-report');
 
     nav.popUntil((r) => r.isFirst);
     // Home now shows the stack that was just made, with its residual strip.
     await settle(t, 2500);
-    await binding.takeScreenshot('01-home');
+    await capture('01-home');
     await t.tap(find.byIcon(Icons.more_horiz).first);
     await settle(t);
-    await binding.takeScreenshot('07-settings');
+    await capture('07-settings');
     nav.push(MaterialPageRoute(builder: (_) => const PaywallScreen()));
     await settle(t);
-    await binding.takeScreenshot('08-paywall');
+    await capture('08-paywall');
   });
 }

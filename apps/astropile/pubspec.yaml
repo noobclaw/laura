@@ -60,6 +60,7 @@ dependencies:
   # completed core action, at most once per 90 days; the OS decides whether to
   # show anything. No network of our own.
   in_app_review: ^2.0.9
+  url_launcher: ^6.3.2
   # Only for openAppSettings() after a permanent Photos denial.
   permission_handler: ^11.4.0
 

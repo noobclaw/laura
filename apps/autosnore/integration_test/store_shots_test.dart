@@ -11,7 +11,10 @@ import 'package:autosnore/tool/ui/history_screen.dart';
 import 'package:autosnore/tool/ui/paywall_screen.dart';
 import 'package:autosnore/tool/ui/settings_screen.dart';
 import 'package:autosnore/tool/ui/trends_screen.dart';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -103,7 +106,27 @@ void main() {
 
   testWidgets('store shots', (t) async {
     await AppLanguage.set(lang);
-    app.main();
+    final screen = GlobalKey();
+    await t.pumpWidget(RepaintBoundary(key: screen, child: const app.AutoSnoreApp()));
+    final screenshots = <Map<String, Object?>>[];
+    binding.reportData = {'screenshots': screenshots};
+    Future<void> capture(String name) async {
+      await t.pump();
+      final context = screen.currentContext!;
+      final boundary = context.findRenderObject()! as RenderRepaintBoundary;
+      final ratio = View.of(context).devicePixelRatio;
+      final bytes = await t.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: ratio);
+        try {
+          return (await image.toByteData(format: ui.ImageByteFormat.png))!
+              .buffer.asUint8List();
+        } finally {
+          image.dispose();
+        }
+      });
+      expect(bytes, isNotNull, reason: 'Failed to capture $name');
+      screenshots.add({'screenshotName': name, 'bytes': bytes});
+    }
     await settle(t, 3000);
     final store = app.tool.store;
     for (var i = 0; i < 50 && !store.loaded; i++) {
@@ -117,7 +140,7 @@ void main() {
     }
     store.addSession(night(0));
     await settle(t, 2000);
-    await binding.takeScreenshot('01-home');
+    await capture('01-home');
 
     final nav = t.state<NavigatorState>(find.byType(Navigator).first);
     nav.push(MaterialPageRoute(
@@ -132,13 +155,13 @@ void main() {
       ),
     ));
     await settle(t, 2500);
-    await binding.takeScreenshot('02-recording');
+    await capture('02-recording');
     nav.pop();
     await settle(t);
 
     await t.tap(find.text(tr(zh: '打开报告', en: 'Open report', zht: '打開報告', ja: 'レポートを開く', ko: '리포트 열기', de: 'Bericht öffnen', fr: 'Ouvrir le rapport', es: 'Abrir informe', pt: 'Abrir relatório', it: 'Apri report')));
     await settle(t, 2000);
-    await binding.takeScreenshot('03-report');
+    await capture('03-report');
     nav.pop();
     await settle(t);
 
@@ -146,23 +169,23 @@ void main() {
     await settle(t, 500);
     nav.push(MaterialPageRoute(builder: (_) => TrendsScreen(store: store)));
     await settle(t, 2000);
-    await binding.takeScreenshot('04-trends');
+    await capture('04-trends');
     nav.pop();
     await settle(t);
 
     nav.push(MaterialPageRoute(builder: (_) => HistoryScreen(store: store)));
     await settle(t, 2000);
-    await binding.takeScreenshot('05-history');
+    await capture('05-history');
     nav.pop();
     await settle(t);
 
     store.pro = false;
     nav.push(MaterialPageRoute(builder: (_) => SettingsScreen(store: store)));
     await settle(t, 2000);
-    await binding.takeScreenshot('06-settings');
+    await capture('06-settings');
     nav.push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => PaywallScreen(store: store)));
     await settle(t, 2000);
-    await binding.takeScreenshot('07-paywall');
+    await capture('07-paywall');
     nav.pop();
     await settle(t);
     nav.pop();
