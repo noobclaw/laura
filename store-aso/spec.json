@@ -965,7 +965,8 @@
       "pt": "• Agora em 10 idiomas: inglês, chinês (simplificado e tradicional), japonês, coreano, alemão, francês, espanhol, português e italiano.\n• Um visual novo e mais calmo para a tela da noite, o relatório da manhã e as tendências.\n• O relatório da manhã ganhou um cartão para compartilhar (data e horários ocultos por padrão).\n• As médias semanais são ponderadas pelas horas de escuta, então um teste curto não as distorce mais.\n• Correções e melhorias.",
       "it": "• Ora in 10 lingue: inglese, cinese (semplificato e tradizionale), giapponese, coreano, tedesco, francese, spagnolo, portoghese e italiano.\n• Un aspetto nuovo e più calmo per la schermata notturna, il report del mattino e l’andamento.\n• Il report del mattino ha una scheda da condividere (data e orari nascosti per impostazione predefinita).\n• Le medie settimanali sono ponderate per le ore di ascolto, quindi un breve test non le falsa più.\n• Correzioni e rifiniture."
     },
-    "build": "199"
+    "privacyPolicyUrl": "https://256btc.com/privacy/autosnore/",
+    "supportUrl": "https://256btc.com/support/"
   },
   "com.noobclaw.photolift": {
     "version": "1.2.0",
