@@ -299,13 +299,18 @@ final class FaceRestorer {
   /// because their landmarks left the face box.
   static func detect(_ img: RGBXImage) throws -> ([Face], Int) {
     guard let cg = makeCGImage(img) else { return ([], 0) }
+    return try detect(cg, trace: { _ in })
+  }
+
+  static func detect(_ cg: CGImage, trace: (String) -> Void) throws -> ([Face], Int) {
     let handler = VNImageRequestHandler(cgImage: cg, options: [:])
     let rects = VNDetectFaceRectanglesRequest()
     try handler.perform([rects])
     let detections = rects.results ?? []
+    trace("raster \(cg.width) x \(cg.height), rectangles \(detections.count)")
     guard !detections.isEmpty else { return ([], 0) }
 
-    let W = Float(img.width), H = Float(img.height)
+    let W = Float(cg.width), H = Float(cg.height)
     func imageBox(_ box: CGRect) -> CGRect {
       CGRect(x: CGFloat(Float(box.minX) * W), y: CGFloat((1 - Float(box.maxY)) * H),
              width: CGFloat(Float(box.width) * W), height: CGFloat(Float(box.height) * H))
@@ -315,6 +320,7 @@ final class FaceRestorer {
         let box = imageBox(observation.boundingBox)
         guard rect.contains(CGPoint(x: box.midX, y: box.midY)) else { continue }
         let pts = points(observation, imageW: W, imageH: H, offset: (0, 0))
+        trace("whole: box \(rect), observation \(box), points \(String(describing: pts))")
         if let candidate = validatedFace(pts, box: rect, confidence: confidence) { return candidate }
       }
       return nil
@@ -322,7 +328,8 @@ final class FaceRestorer {
 
     let seeded = VNDetectFaceLandmarksRequest()
     seeded.inputFaceObservations = detections
-    try? handler.perform([seeded])
+    do { try handler.perform([seeded]) } catch { trace("seeded error: \(error)") }
+    trace("seeded revision \(seeded.revision), results \(seeded.results?.count ?? 0)")
     var faces: [Face] = []
     var unresolved: [(box: CGRect, confidence: Float)] = []
     // Vision may omit a seeded observation entirely. Start from the face
@@ -330,7 +337,7 @@ final class FaceRestorer {
     for detection in detections {
       let rect = imageBox(detection.boundingBox)
       if let fitted = findFit(in: seeded.results ?? [], for: rect, confidence: detection.confidence)
-        ?? cropLandmarks(cg, rect: rect, confidence: detection.confidence) {
+        ?? cropLandmarks(cg, rect: rect, confidence: detection.confidence, trace: trace) {
         faces.append(fitted)
       } else {
         unresolved.append((rect, detection.confidence))
@@ -339,7 +346,8 @@ final class FaceRestorer {
 
     guard !unresolved.isEmpty else { return (faces, 0) }
     let independent = VNDetectFaceLandmarksRequest()
-    try? handler.perform([independent])
+    do { try handler.perform([independent]) } catch { trace("whole independent error: \(error)") }
+    trace("whole independent revision \(independent.revision), results \(independent.results?.count ?? 0)")
     let recovered = unresolved.compactMap {
       findFit(in: independent.results ?? [], for: $0.box, confidence: $0.confidence)
     }
@@ -397,7 +405,7 @@ final class FaceRestorer {
 
   /// Fits landmarks independently on a padded crop scaled to give the target
   /// face more pixels. Keep only candidates aligned to the original face box.
-  private static func cropLandmarks(_ cg: CGImage, rect: CGRect, confidence: Float) -> Face? {
+  private static func cropLandmarks(_ cg: CGImage, rect: CGRect, confidence: Float, trace: (String) -> Void) -> Face? {
     let pad = rect.insetBy(dx: -rect.width * 0.6, dy: -rect.height * 0.6)
       .intersection(CGRect(x: 0, y: 0, width: cg.width, height: cg.height)).integral
     guard pad.width >= 8, pad.height >= 8, let crop = cg.cropping(to: pad) else { return nil }
@@ -415,7 +423,8 @@ final class FaceRestorer {
                          y: 1 - (rect.midY - pad.minY) / pad.height)
     let offset = (Float(pad.minX), Float(pad.minY))
     func fit(_ request: VNDetectFaceLandmarksRequest) -> Face? {
-      guard (try? handler.perform([request])) != nil else { return nil }
+      do { try handler.perform([request]) } catch { trace("crop error: \(error)"); return nil }
+      trace("crop revision \(request.revision), box \(rect), pad \(pad), results \(request.results?.count ?? 0)")
       // A crop may include another person's face. Search nearest first, using
       // the source face centre even when the crop was clipped at an image edge.
       let observations = (request.results ?? []).sorted {
@@ -424,6 +433,8 @@ final class FaceRestorer {
       }
       for observation in observations {
         let pts = points(observation, imageW: Float(w), imageH: Float(h), offset: offset, scale: scale)
+        let features = observation.landmarks.map { [$0.leftEye?.pointCount ?? 0, $0.rightEye?.pointCount ?? 0, $0.outerLips?.pointCount ?? 0, $0.nose?.pointCount ?? 0] }
+        trace("crop points \(String(describing: pts)), feature counts \(String(describing: features))")
         if let candidate = validatedFace(pts, box: rect, confidence: confidence) {
           return candidate
         }

@@ -108,6 +108,19 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
         let boxes: [[Double]] = (try? Self.detectFaces(path: path)) ?? []
         DispatchQueue.main.async { result(boxes) }
       }
+    #if DEBUG
+    case "diagnoseFaceLandmarks":
+      guard let path = (call.arguments as? [String: Any])?["path"] as? String else {
+        result(FlutterError(code: "bad_args", message: "path required", details: nil))
+        return
+      }
+      DispatchQueue.global(qos: .userInitiated).async {
+        let report: [String]
+        do { report = try Self.diagnoseFaceLandmarks(path: path) }
+        catch { report = ["error: \(error)"] }
+        DispatchQueue.main.async { result(report) }
+      }
+    #endif
     case "sha256":
       guard let path = (call.arguments as? [String: Any])?["path"] as? String else {
         result(FlutterError(code: "bad_args", message: "path required", details: nil))
@@ -219,6 +232,33 @@ final class UpscaleBridge: NSObject, FlutterStreamHandler {
     guard let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else { return [] }
     return try FaceRestorer.boxes(in: cg)
   }
+
+  #if DEBUG
+  private static func diagnoseFaceLandmarks(path: String) throws -> [String] {
+    guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil),
+          let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+          let width = properties[kCGImagePropertyPixelWidth] as? Int,
+          let height = properties[kCGImagePropertyPixelHeight] as? Int else { return ["decode failed"] }
+    let options: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceShouldCacheImmediately: true,
+      kCGImageSourceThumbnailMaxPixelSize: max(width, height),
+    ]
+    guard let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return ["thumbnail failed"] }
+    let rgbx = CGImageAlphaInfo.noneSkipLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue
+    let colour = CGColorSpaceCreateDeviceRGB()
+    guard let context = CGContext(data: nil, width: cg.width, height: cg.height, bitsPerComponent: 8,
+                                  bytesPerRow: cg.width * 4, space: colour, bitmapInfo: rgbx) else { return ["raster failed"] }
+    context.interpolationQuality = .high
+    context.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+    guard let raster = context.makeImage() else { return ["snapshot failed"] }
+    var report: [String] = []
+    let result = try FaceRestorer.detect(raster, trace: { report.append($0) })
+    report.append("accepted \(result.0.count), dropped \(result.1)")
+    return report
+  }
+  #endif
 
   /// Hex SHA-256 of a file, streamed (packs are hundreds of MB).
   private static func sha256(path: String) -> String? {
