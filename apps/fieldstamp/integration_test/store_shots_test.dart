@@ -79,7 +79,8 @@ void main() {
 
   testWidgets('store shots', (t) async {
     await AppLanguage.set(lang);
-    await app.main();
+    // Attach the app once through the test binding so the capture boundary
+    // remains above the navigator for every screen.
     final screen = GlobalKey();
     await t.pumpWidget(RepaintBoundary(
       key: screen,
