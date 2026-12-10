@@ -32,6 +32,8 @@ void main() {
           'portrait.jpg': img.encodeJpg(portrait, quality: 92),
           'small.jpg': img.encodeJpg(small, quality: 92),
           'group.jpg': img.encodeJpg(group, quality: 92),
+          'portrait-repeat.png': img.encodePng(portrait),
+          'group-repeat.jpg': img.encodeJpg(group, quality: 92),
         }.entries) {
           final file = File('${directory.path}/${entry.key}');
           await file.writeAsBytes(entry.value);

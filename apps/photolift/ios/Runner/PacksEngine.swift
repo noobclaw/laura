@@ -305,6 +305,7 @@ final class FaceRestorer {
   static func detect(_ cg: CGImage, trace: (String) -> Void) throws -> ([Face], Int) {
     let handler = VNImageRequestHandler(cgImage: cg, options: [:])
     let rects = VNDetectFaceRectanglesRequest()
+    rects.usesCPUOnly = true
     try handler.perform([rects])
     let detections = rects.results ?? []
     trace("raster \(cg.width) x \(cg.height), rectangles \(detections.count)")
@@ -320,6 +321,8 @@ final class FaceRestorer {
         let box = imageBox(observation.boundingBox)
         guard rect.contains(CGPoint(x: box.midX, y: box.midY)) else { continue }
         let pts = points(observation, imageW: W, imageH: H, offset: (0, 0))
+        let raw = observation.landmarks?.leftEye?.normalizedPoints.first
+        trace("raw left eye \(String(describing: raw))")
         trace("whole: box \(rect), observation \(box), points \(String(describing: pts))")
         if let candidate = validatedFace(pts, box: rect, confidence: confidence) { return candidate }
       }
@@ -327,6 +330,7 @@ final class FaceRestorer {
     }
 
     let seeded = VNDetectFaceLandmarksRequest()
+    seeded.usesCPUOnly = true
     seeded.inputFaceObservations = detections
     do { try handler.perform([seeded]) } catch { trace("seeded error: \(error)") }
     trace("seeded revision \(seeded.revision), results \(seeded.results?.count ?? 0)")
@@ -346,6 +350,7 @@ final class FaceRestorer {
 
     guard !unresolved.isEmpty else { return (faces, 0) }
     let independent = VNDetectFaceLandmarksRequest()
+    independent.usesCPUOnly = true
     do { try handler.perform([independent]) } catch { trace("whole independent error: \(error)") }
     trace("whole independent revision \(independent.revision), results \(independent.results?.count ?? 0)")
     let recovered = unresolved.compactMap {
@@ -443,11 +448,13 @@ final class FaceRestorer {
     }
 
     let independent = VNDetectFaceLandmarksRequest()
+    independent.usesCPUOnly = true
     if let candidate = fit(independent) { return candidate }
     let fallbackRevision = VNDetectFaceLandmarksRequestRevision2
     guard independent.revision != fallbackRevision,
           VNDetectFaceLandmarksRequest.supportedRevisions.contains(fallbackRevision) else { return nil }
     let fallback = VNDetectFaceLandmarksRequest()
+    fallback.usesCPUOnly = true
     fallback.revision = fallbackRevision
     return fit(fallback)
   }
