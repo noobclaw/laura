@@ -1069,7 +1069,7 @@
    "ko": "• 얼굴 보정: 흐린 얼굴이 다시 선명해집니다. 기본값 \"자연스럽게\"는 본인 모습을 지키고, 단체 사진에서는 얼굴을 탭해 제외할 수 있습니다\n• 흑백 사진 컬러화\n• 사진·일러스트·문서 모드\n• 8배, 일괄 복원, PNG/HEIC 내보내기(Pro)\n• 촬영 날짜와 위치 유지, 선명하게 인쇄할 수 있는 크기 표시\n• 사진 앱 편집 메뉴, 공유 시트(Pro), 단축어에서 복원\n• 뉴럴 엔진으로 더 빠르게",
    "it": "• Restauro dei volti: i volti sfocati tornano nitidi. «Naturale» mantiene l’aspetto della persona; nelle foto di gruppo tocca un volto per saltarlo\n• Colorazione delle foto in bianco e nero\n• Modalità Foto, Disegno e Documento\n• 8×, restauro in lotto, esportazione PNG/HEIC (Pro)\n• Mantiene data e luogo dello scatto; mostra la dimensione di stampa nitida\n• Restaura dal menu Modifica di Foto, dal foglio di condivisione (Pro) e da Comandi Rapidi\n• Più veloce: funziona sul Neural Engine"
   },
-  "build": "204",
+  "build": "209",
   "privacyPolicyUrl": "https://256btc.com/privacy/photolift/",
   "supportUrl": "https://256btc.com/support/"
  },
