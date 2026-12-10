@@ -1,0 +1,287 @@
+Resolving dependencies...
+Downloading packages...
+  archive 4.0.9 (4.7.1 available)
+  camera 0.11.4 (0.12.2 available)
+  camera_android_camerax 0.6.30 (0.7.6+4 available)
+  camera_avfoundation 0.9.23+2 (0.11.1 available)
+  camera_platform_interface 2.13.1 (2.15.1 available)
+  camera_web 0.3.5+4 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cross_file 0.3.5+4 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  dbus 0.7.13 (0.8.1 available)
+  geolocator 14.0.2 (14.2.0 available)
+  geolocator_android 5.0.3 (5.3.0 available)
+  geolocator_apple 2.3.14 (2.5.0 available)
+  geolocator_linux 0.2.4 (0.3.0 available)
+  geolocator_platform_interface 4.2.8 (4.5.0 available)
+  geolocator_web 4.1.4 (4.2.0 available)
+  geolocator_windows 0.2.5 (0.3.0 available)
+  gsettings 0.2.8 (0.2.9 available)
+  hooks 2.0.2 (2.2.0 available)
+  image 4.9.1 (4.13.1 available)
+  in_app_purchase 3.3.0 (3.3.1 available)
+  in_app_purchase_android 0.5.2 (0.5.5 available)
+  in_app_purchase_storekit 0.4.11+1 (0.4.17 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.0 (1.2.1 available)
+  jni_flutter 1.0.1 (1.1.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mime 2.0.0 (2.1.0 available)
+  objective_c 9.4.1 (9.6.4 available)
+  package_config 2.2.0 (3.0.0 available)
+  package_info_plus 9.0.1 (10.2.2 available)
+  package_info_plus_platform_interface 3.2.1 (4.1.0 available)
+  pdf 3.13.0 (3.13.1 available)
+  petitparser 7.0.2 (7.3.0 available)
+  platform 3.1.6 (3.2.0 available)
+  posix 6.5.0 (6.5.4 available)
+  pub_semver 2.2.0 (2.2.1 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  share_plus 11.1.0 (13.3.1 available)
+  share_plus_platform_interface 6.1.0 (7.2.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  stream_transform 2.1.1 (2.1.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_linux 3.2.2 (3.2.3 available)
+  url_launcher_windows 3.1.5 (3.1.7 available)
+  uuid 4.5.3 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.2.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 7.0.1 (7.2.0 available)
+  yaml 3.1.3 (3.1.4 available)
+Got dependencies!
+59 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+The following plugins do not support Swift Package Manager for ios:
+  - flutter_compass
+This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
+Running Xcode build...                                          
+Xcode build done.                                           119.2s
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:57951/DvaoGk67fIs=/
+VMServiceFlutterDriver: Isolate found with number: 4281789330343839
+VMServiceFlutterDriver: Isolate 4281789330343839 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+flutter: 00:00 +0: SiteStamp features end to end
+VMServiceFlutterDriver: Connected to Flutter application.
+flutter: --- F1/F2 camera home
+flutter: PASS F1 simulator without a camera shows a visible camera error (not a blank viewfinder)
+flutter: PASS F1 camera error offers Retry
+flutter: PASS F1 gallery link with count on the home screen
+flutter: PASS F2 flash starts off
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+flutter: PASS F2 flash toggle → "Flash on"
+flutter: PASS F2 flash toggle back → "Flash off"
+flutter: INFO simulator location state: LocationState.pending (permission cannot be granted from the test)
+flutter: --- F10 last project cannot be deleted
+flutter: PASS F10 fresh install has exactly one (default) project
+flutter: PASS F10 deleting the only project is refused with a visible message
+flutter: PASS F10 the only project still exists
+flutter: INFO device UTC offset on the simulator: 0 min
+flutter: --- F3 capture with GPS fix (free plan)
+flutter: PASS F3 stamped JPEG saved in the app sandbox (123778 bytes)
+flutter: PASS F3 saved file is a JPEG
+flutter: PASS F3 full resolution kept (1200×1600)
+flutter: PASS F3 a dark stamp band covers the bottom 402 px
+flutter: INFO strong-diff vs expected band: 0 (above band: 0)
+flutter: PASS F3 nothing but the band is painted onto the photo
+flutter: INFO strong-diff vs "latitude 37.754600": 723
+flutter: PASS F3 burned band matches the expected text, not "latitude 37.754600" (0 vs 723 px)
+flutter: INFO strong-diff vs "time 11 hours later": 190
+flutter: PASS F3 burned band matches the expected text, not "time 11 hours later" (0 vs 190 px)
+flutter: INFO strong-diff vs "another project name": 2697
+flutter: PASS F3 burned band matches the expected text, not "another project name" (0 vs 2697 px)
+flutter: INFO strong-diff vs "no SiteStamp tag (Pro look)": 1444
+flutter: PASS F3 burned band matches the expected text, not "no SiteStamp tag (Pro look)" (0 vs 1444 px)
+flutter: INFO strong-diff vs "altitude 1291.2 m": 377
+flutter: PASS F3 burned band matches the expected text, not "altitude 1291.2 m" (0 vs 377 px)
+flutter: PASS F3 burned band is pixel-for-pixel the expected stamp (lat 37.745600, lon -119.593600, 1219.2 m, 214° SW, 2026-12-10 12:20:58 +00:00, project, free tag) — 0 px off
+flutter: PASS F3 record keeps lat/lon/alt/accuracy/heading
+flutter: PASS F3 record time reads as burned: 2026-12-10 12:20:58 +00:00
+flutter: PASS F3 record keeps the capture UTC offset (0 min)
+flutter: --- F6 EXIF of the stamped photo
+flutter: INFO EXIF keys: ifd0.305 ifd0.306 ifd0.34665 ifd0.34853 exif.36867 exif.36868 exif.36880 exif.36881 exif.36882 gps.0 gps.1 gps.2 gps.3 gps.4 gps.5 gps.6 gps.7 gps.16 gps.17 gps.29
+flutter: PASS F6 EXIF DateTimeOriginal = capture wall clock (2026:12:10 12:20:58), got 2026:12:10 12:20:58
+flutter: PASS F6 EXIF OffsetTimeOriginal = +00:00, got +00:00
+flutter: PASS F6 EXIF GPSLatitude = 37.7456 (got 37.7456 N)
+flutter: PASS F6 EXIF GPSLongitude = -119.5936 (got -119.5936 W)
+flutter: PASS F6 EXIF GPSAltitude = 1219.2 m above sea level
+flutter: PASS F6 EXIF GPSImgDirection = 214° magnetic
+flutter: PASS F6 EXIF GPS UTC date/time = local time − offset (2026-12-10T12:20:58.000Z)
+flutter: PASS F6 no rotating Orientation tag on upright pixels
+flutter: --- F4 capture without a GPS fix
+flutter: PASS F4 no-fix photo saved without coordinates
+flutter: PASS F4 band reads "No GPS fix" with dashes for lat/lon/alt (0 px off)
+flutter: PASS F4 EXIF has the time but no GPS position
+flutter: --- F5 landscape photo band
+flutter: PASS F5 landscape photo keeps 1600×1200
+flutter: PASS F5 band height is the portrait proportion (302 px of 1200), not 536
+flutter: PASS F5 centred band drawn as the live band (0 px off)
+flutter: --- F7 stamped photo screen
+flutter: PASS F7 latest thumbnail opens "Stamped photo"
+flutter: PASS F7 shows the real pixel size of the newest (landscape) photo
+flutter: PASS F7 says the stamp cannot be edited
+flutter: price lookup: product not found ([com.noobclaw.fieldstamp.pro_unlock])
+flutter: --- F14 records taken in other time zones
+flutter: PASS F14 −08:00 record (07:30 UTC on 4 July) reads 2026-07-03 23:30:05 -08:00 (2026-07-03 23:30:05 -08:00)
+flutter: PASS F14 +05:30 record reads 2026-07-04 09:00:05 +05:30 (2026-07-04 09:00:05 +05:30)
+flutter: --- F8 gallery
+flutter: price lookup: product not found ([com.noobclaw.fieldstamp.pro_unlock])
+flutter: PASS F8 gallery shows the photo count (5)
+flutter: PASS F8 the −08:00 photo is filed under its own day (3 July 2026, not the device day)
+flutter: PASS F8 the +05:30 photo is filed under 4 July 2026
+flutter: PASS F8 tile shows the stamp clock and bearing (23:30 · 0° N, heading 359.6°)
+flutter: PASS F8 tile of the first capture reads time · 214° SW
+flutter: --- F9 photo detail + note
+flutter: price lookup: product not found ([com.noobclaw.fieldstamp.pro_unlock])
+flutter: PASS F9 detail shows "37.745600"
+flutter: PASS F9 detail shows "-119.593600"
+flutter: PASS F9 detail shows "1219.2 m"
+flutter: PASS F9 detail shows "214° SW"
+flutter: PASS F9 detail shows "±4 m"
+flutter: PASS F9 detail shows "2026-12-10 12:20:58 +00:00"
+flutter: PASS F9 detail shows "img-1796905260176973-1.jpg"
+flutter: PASS F9 note autosaves after typing stops
+flutter: --- F11 settings pages
+flutter: PASS F11 settings has "Language"
+flutter: PASS F11 settings has "Privacy policy"
+flutter: PASS F11 settings has "Coordinate format"
+flutter: PASS F11 settings has "Altitude unit"
+flutter: PASS F11 settings has "Projects"
+flutter: PASS F11 settings has "How the stamp works"
+flutter: PASS F11 settings has "Rate this app"
+flutter: PASS F11 settings has "Restore purchases"
+flutter: PASS F11 settings has "About"
+flutter: PASS F11 order: Pro card, Language, Privacy policy
+flutter: price lookup: product not found ([com.noobclaw.fieldstamp.pro_unlock])
+flutter: PASS F11 privacy policy opens with its text
+flutter: PASS F11 official privacy link is available
+flutter: PASS F11 "How the stamp works" explains the pixels and EXIF
+flutter: PASS F11 About opens
+flutter: price lookup: product not found ([com.noobclaw.fieldstamp.pro_unlock])
+flutter: PASS F11 altitude unit → feet
+flutter: PASS F11 altitude row shows Feet
+flutter: price lookup: product not found ([com.noobclaw.fieldstamp.pro_unlock])
+flutter: PASS F11 altitude unit back to metres
+flutter: price lookup: product not found ([com.noobclaw.fieldstamp.pro_unlock])
+flutter: PASS F12 DMS on the free plan opens the paywall
+flutter: PASS F12 paywall says why (DMS)
+flutter: PASS F12 paywall shows a price
+flutter: PASS F12 paywall has Restore purchases
+flutter: PASS F12 paywall links terms and privacy
+flutter: PASS F12 refused DMS gate leaves decimal coordinates
+flutter: --- F11 language switch
+flutter: price lookup: product not found ([com.noobclaw.fieldstamp.pro_unlock])
+flutter: PASS F11 language switches in the app
+flutter: PASS F11 the home screen redraws in the new language at once
+flutter: PASS F11 the built-in project name follows the language
+flutter: PASS F11 no run-language project name left after the switch
+flutter: PASS F11 language switched back to en
+flutter: --- F12 PDF / CSV gates on the free plan
+flutter: PASS F12 two photos selected
+flutter: price lookup: product not found ([com.noobclaw.fieldstamp.pro_unlock])
+flutter: PASS F12 PDF on the free plan opens the paywall with the reason
+flutter: price lookup: product not found ([com.noobclaw.fieldstamp.pro_unlock])
+flutter: PASS F12 selection survives the refused PDF gate
+flutter: PASS F12 CSV on the free plan opens the paywall with the reason
+flutter: PASS F12 selection survives the refused CSV gate
+flutter: price lookup: product not found ([com.noobclaw.fieldstamp.pro_unlock])
+flutter: --- F12/F10 new project gate, purchase lands, long name
+flutter: PASS F12 New project on the free plan opens the paywall
+flutter: PASS F10 free plan still has one project
+flutter: PASS F12 paywall closes itself when Pro lands
+flutter: PASS F12 the gated "New project" continues to the name sheet
+flutter: price lookup: product not found ([com.noobclaw.fieldstamp.pro_unlock])
+flutter: PASS F10 Pro creates the project and switches to it
+flutter: --- F13 Pro capture: DMS and no tag
+flutter: PASS F13 Pro: DMS selected without a paywall
+flutter: INFO Pro band diff: no tag 0, with tag 1449
+flutter: PASS F13 Pro photo: DMS 37°44'44.2"N 119°35'37.0"W, long project name, no SiteStamp tag
+flutter: PASS F11 coordinate format back to decimal
+flutter: --- F10 projects: rename, switch, delete with photos
+flutter: PASS F10 rename project
+flutter: PASS F10 the long project has its photo on disk
+flutter: PASS F10 delete asks for confirmation and says it is permanent
+flutter: PASS F10 project deleted
+flutter: PASS F10 its photos are deleted from the device
+flutter: PASS F10 current project falls back to the remaining one
+flutter: PASS F10 camera header shows the current project
+flutter: --- F20 background / foreground
+flutter: PASS F20 sensors running in the foreground
+flutter: PASS F20 GPS and compass stop in the background
+flutter: PASS F20 GPS and compass restart on return
+flutter: PASS F20 home screen intact after the round trip
+flutter: --- F19 persistence after restart
+flutter: PASS F19 Pro survives a restart
+flutter: PASS F19 5 photo records survive
+flutter: PASS F19 projects survive
+flutter: PASS F19 note survives
+flutter: PASS F19 capture time zone survives
+flutter: PASS F19 photo file still on disk
+flutter: --- F16 PDF report
+flutter: PASS F16 report preview opens
+flutter: PASS F16 preview says 3 pages
+flutter: PASS F16 PDF file written for the share sheet
+flutter: PASS F16 file is a complete PDF (282018 bytes)
+flutter: PASS F16 one page per photo (3 pages for 3 photos)
+flutter: PASS F16 every page embeds its photo (3 images)
+flutter: PASS F16 PDF embeds its font (CJK project names render)
+flutter: --- F15 CSV ledger
+flutter: PASS F15 all 5 photos selected
+flutter: PASS F15 CSV file written for the share sheet
+flutter: PASS F15 CSV starts with a UTF-8 BOM
+flutter: PASS F15 CSV header in the app language, nine columns (file,project,timestamp,latitude,longitude,altitude_m,accuracy_m,heading_deg,note)
+flutter: PASS F15 one row per selected photo (5/5)
+flutter: PASS F15 every row has 9 fields (quoting holds)
+flutter: PASS F15 project with comma and quotes round-trips (Levee, Reach 3 "North")
+flutter: PASS F15 timestamp with offset (2026-12-10 12:20:58 +00:00)
+flutter: PASS F15 lat/lon 6 dp
+flutter: PASS F15 altitude, accuracy, heading
+flutter: PASS F15 note with comma and dash round-trips
+flutter: PASS F14 CSV keeps the −08:00 capture zone (2026-07-03 23:30:05 -08:00)
+flutter: PASS F15 formula-looking note is defused ('=SUM(A1:A9))
+flutter: PASS F15 heading 359.6° is written as 0 (0)
+flutter: PASS F14 CSV keeps the +05:30 zone (2026-07-04 09:00:05 +05:30)
+flutter: PASS F15 note with comma, quotes and a newline round-trips
+flutter: PASS F15 no-fix photo has empty coordinates
+flutter: --- F17 delete selected photos
+flutter: PASS F17 delete confirmation says it is permanent
+flutter: PASS F17 record removed
+flutter: PASS F17 JPEG removed from the device
+flutter: --- F18 share a photo + restore purchases
+flutter: PASS F18 Share photo opens the system sheet without an error
+flutter: PASS F11 Restore purchases answers with a visible message
+flutter: PASS no framework errors (overflow, exceptions) during the run (0)
+flutter: E2E SUMMARY: 143/143 PASS, 0 FAIL (lang=en)
+flutter: 03:16 +1: (tearDownAll)
+flutter: 03:17 +2: All tests passed!
+shot e2e-01-camera-home 158515 bytes
+shot e2e-02-stamped-photo 339207 bytes
+shot e2e-03-gallery 644055 bytes
+shot e2e-04-photo-detail 182177 bytes
+shot e2e-05-settings 225204 bytes
+shot e2e-06-how-it-works 398757 bytes
+shot e2e-07-paywall-dms 271588 bytes
+shot e2e-08-language-switched 192109 bytes
+shot e2e-09-project-sheet-free 156832 bytes
+shot e2e-10-long-project-name 191625 bytes
+shot e2e-11-stamped-photo-pro-dms 522762 bytes
+shot e2e-12-projects 247565 bytes
+shot e2e-15-pdf-preview 670458 bytes
+shot e2e-16-pdf-share-sheet 1349293 bytes
+shot e2e-13-select-export 1440613 bytes
+shot e2e-14-csv-share-sheet 1440613 bytes
+shot e2e-17-after-delete 1490613 bytes
+shot e2e-18-share-photo 1229520 bytes
+shot e2e-19-restore 965000 bytes
+All tests passed.
