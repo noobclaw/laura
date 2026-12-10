@@ -172,10 +172,9 @@ final class FaceRestorer {
   func run(_ img: RGBXImage, strength: Float, keep: [[Double]]? = nil, maxFaces: Int = 12,
            source: (faces: [Face], dropped: Int, scale: Float)? = nil,
            isCancelled: () -> Bool) throws -> Int {
-    // Search both pictures and keep every face either one gives usable
-    // landmarks for: the source suits small or compressed faces, the
-    // upscaled output suits larger ones, and on group photos each finds
-    // faces the other misses. A face counts once (matched by box centre).
+    // Prefer the original photo when it supplies a safe alignment. An
+    // upscaled detection can have an overlapping box but warped landmarks;
+    // let it fill missing faces without replacing a usable source detection.
     let fromOutput = try Self.detect(img)
     var faces = fromOutput.0
     var seen = fromOutput.0.count + fromOutput.1
@@ -186,8 +185,16 @@ final class FaceRestorer {
              box: CGRect(x: f.box.minX * kc, y: f.box.minY * kc, width: f.box.width * kc, height: f.box.height * kc),
              confidence: f.confidence)
       }
-      for f in scaled where !faces.contains(where: { $0.box.contains(CGPoint(x: f.box.midX, y: f.box.midY)) }) {
-        faces.append(f)
+      let usableSource = scaled.filter { f in
+        guard let (forward, _) = Self.similarity(from: f.points, to: Self.template) else { return false }
+        return Self.plausible(f, forward: forward)
+      }
+      faces = usableSource
+      for f in fromOutput.0 {
+        let centre = CGPoint(x: f.box.midX, y: f.box.midY)
+        if !usableSource.contains(where: { $0.box.contains(centre) }) {
+          faces.append(f)
+        }
       }
       seen = max(seen, src.faces.count + src.dropped, faces.count)
     }
