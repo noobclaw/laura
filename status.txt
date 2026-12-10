@@ -1,0 +1,2 @@
+ja exit 1
+ko exit 1
