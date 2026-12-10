@@ -6,9 +6,9 @@ Independent audit (the auditor did not write this code), 2026-12-08/09, branch
 errors / data / crashes. P0 = rejection, crash or dead end; P1 = user-visible;
 P2 = polish or risk that could not be confirmed.
 
-Release status, 2026-12-10: **G8e is blocked on face restoration for several
-inputs.** The original audit and its lower-priority findings follow. See the
-latest acceptance runs at the end.
+Release status, 2026-12-10: **English and Simplified Chinese G8e passed.**
+The independent review verified the before/after and face-selection output.
+Real-device checks remain before public release.
 
 ## 1. Purchase flow
 
@@ -233,6 +233,6 @@ face areas before blending.
 - [Run 166](https://github.com/noobclaw/laura/actions/runs/48457165849), English and Simplified Chinese: both runs failed four assertions on face restoration.
 - [Run 179](https://github.com/noobclaw/laura/actions/runs/48497177773), English and Simplified Chinese: 177 checks passed and four failed per language after a Vision landmark recovery change. The JPEG portrait in the standard photo flow restored all three faces. The full-size PNG and the group photo restored zero. On the group photo the selected face showed zero pixel change. The release build must wait for a passing replacement run.
 - [Landmark diagnostic run](https://github.com/noobclaw/laura/actions/runs/48508736743) reproduced the landmark failures without running the restoration model. Vision found six face rectangles in the group fixture, but several landmark results were far outside the image after sequential requests. Only two landmark fits passed. The [CPU-only diagnostic](https://github.com/noobclaw/laura/actions/runs/48512113899) still lost all landmarks on repeated inputs.
-- The [Core Image fallback diagnostic](https://github.com/noobclaw/laura/actions/runs/48515814578) found all faces across the PNG and JPEG portraits (3 each), scaled JPEG portrait (3), and group JPEG (6), including repeated portrait and group requests. The release patch is [13d7ac3](https://github.com/noobclaw/laura/commit/13d7ac3cc51473d13fe5277fdd4f5734d617dffc). [Full English and Simplified Chinese acceptance](https://github.com/noobclaw/laura/actions/runs/48519365349) checks the restored images and all other 1.2 flows.
+- The [Core Image fallback diagnostic](https://github.com/noobclaw/laura/actions/runs/48515814578) found all faces across the PNG and JPEG portraits (3 each), scaled JPEG portrait (3), and group JPEG (6), including repeated portrait and group requests. The release patch is [13d7ac3](https://github.com/noobclaw/laura/commit/13d7ac3cc51473d13fe5277fdd4f5734d617dffc). [Full English and Simplified Chinese acceptance](https://github.com/noobclaw/laura/actions/runs/48519365349) passed all 181 checks in each language. Full portrait: three faces restored, with a 0.00 dress/floor pixel difference. Group selection: five of six restored, with 0.00 difference in the skipped face and 8.40 in a selected face. Independent review checked the portrait and group output in both languages.
 - [App Store metadata](https://github.com/noobclaw/laura/actions/runs/48497927967) and [screenshots](https://github.com/noobclaw/laura/actions/runs/48498944774) are staged in App Store Connect for 14 locales. There are five iPhone screenshots per locale.
 - The [ten-language privacy policy](https://256btc.com/privacy/photolift/) is live and linked from App Store Connect. All six production model files match the app's manifest. On 2026-12-10 the Tokyo `noobclaw` bucket showed log shipping disabled and real-time access logging not enabled. The app sends download requests without user IDs and processes photos locally.
