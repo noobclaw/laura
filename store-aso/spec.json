@@ -122,6 +122,7 @@
   "build": "207"
  },
  "com.noobclaw.daycount": {
+  "privacyPolicyUrl": "https://256btc.com/privacy/daycount/",
   "version": "1.1.4",
   "locales": {
    "en-US": {
