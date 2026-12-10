@@ -1,0 +1,103 @@
+name: Verify priority iOS release changes
+on:
+  push:
+    branches:
+      - codex/priority-ios-release-qa
+    paths:
+      - .github/workflows/priority-ios-release-qa.yml
+jobs:
+  capture:
+    name: ${{ matrix.app }} ${{ matrix.kind }} ${{ matrix.langs }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - app: autosnore
+            kind: qa
+            langs: 'en'
+            target: features_e2e_test.dart
+          - app: autosnore
+            kind: qa
+            langs: 'zh'
+            target: features_e2e_test.dart
+          - app: astropile
+            kind: qa
+            langs: 'en'
+            target: features_e2e_test.dart
+          - app: astropile
+            kind: qa
+            langs: 'zh'
+            target: features_e2e_test.dart
+    runs-on: macos-15
+    timeout-minutes: 75
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.4
+          cache: true
+      - name: Select newest Xcode
+        working-directory: .
+        run: |
+          LATEST=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$LATEST/Contents/Developer"
+          xcodebuild -version
+      - name: Boot a large iPhone simulator
+        working-directory: .
+        run: |
+          xcrun simctl list devices available | grep -E "iPhone" | head -20
+          SIM=$(xcrun simctl list devices available | grep -E 'iPhone 1[6-7] Pro Max \(' | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          [ -z "$SIM" ] && SIM=$(xcrun simctl list devices available | grep -E 'iPhone .* Pro Max \(' | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          echo "SIM=$SIM" >> "$GITHUB_ENV"
+          xcrun simctl boot "$SIM" || true
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl status_bar "$SIM" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+          # A fixed spot for location-based apps (Yosemite Valley).
+          xcrun simctl location "$SIM" set 37.7456,-119.5936 || true
+      - name: Prepare
+        run: |
+          grep -q integration_test pubspec.yaml || flutter pub add 'dev:integration_test:{"sdk":"flutter"}'
+          mkdir -p test_driver && cp "$GITHUB_WORKSPACE/scripts/store_shots/driver.dart" test_driver/integration_test.dart
+          if [ -f prepare_assets.sh ]; then bash prepare_assets.sh || true; fi
+          flutter pub get
+      - name: Shoot each language
+        run: |
+          set +e
+          mkdir -p "$RUNNER_TEMP/out"
+          # Warm-up build. Some plugins (ffmpeg_kit in echo-jot) fail the very
+          # first simulator build and link fine on the second; building twice
+          # here keeps that flake out of the per-language runs.
+          for i in 1 2; do
+            flutter build ios --simulator --debug --target=integration_test/${{ matrix.target }} > "$RUNNER_TEMP/out/warmup-$i.log" 2>&1 && break
+          done
+          for L in $(echo "${{ matrix.langs }}" | tr ',' ' '); do
+            # Fresh install per language so no state leaks between runs.
+            xcrun simctl uninstall "$SIM" "$(grep PRODUCT_BUNDLE_IDENTIFIER ios/Runner.xcodeproj/project.pbxproj | grep -v RunnerTests | head -1 | sed -E 's/.*= ([^;]+);/\1/')" 2>/dev/null
+            SHOT_DIR="$RUNNER_TEMP/out/$L" flutter drive --driver=test_driver/integration_test.dart \
+              --target=integration_test/${{ matrix.target }} -d "$SIM" --dart-define=SHOT_LANG=$L \
+              > "$RUNNER_TEMP/out/drive-$L.log" 2>&1
+            echo "$L exit $?" | tee -a "$RUNNER_TEMP/out/status.txt"
+            tail -40 "$RUNNER_TEMP/out/drive-$L.log"
+          done
+          ls -R "$RUNNER_TEMP/out" | head -60
+      - name: Publish
+        if: always()
+        working-directory: .
+        run: |
+          LANG_SUFFIX=$(echo "${{ matrix.langs }}" | tr ',' '-')
+          SLUG="${{ matrix.app }}-codex-priority-final-${{ matrix.kind }}-$LANG_SUFFIX"
+          cd "$RUNNER_TEMP/out"
+          echo "${{ github.sha }}" > commit.txt
+          git init -q && git checkout -q -b "store-shots-$SLUG"
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -qm "store shots $SLUG"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "store-shots-$SLUG"
+          test -s status.txt && ! grep -v " exit 0" status.txt
