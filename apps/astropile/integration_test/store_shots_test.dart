@@ -202,7 +202,7 @@ void main() {
     // Home now shows the stack that was just made, with its residual strip.
     await settle(t, 2500);
     await capture('01-home');
-    await t.tap(find.byIcon(Icons.more_horiz).first);
+    await t.tap(find.byIcon(Icons.settings_outlined).first);
     await settle(t);
     await capture('07-settings');
     nav.push(MaterialPageRoute(builder: (_) => const PaywallScreen()));

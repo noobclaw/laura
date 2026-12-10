@@ -78,6 +78,7 @@ import 'package:autosnore/tool/ui/report_screen.dart';
 import 'package:autosnore/tool/ui/settings_screen.dart';
 import 'package:autosnore/tool/ui_common.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
@@ -575,7 +576,7 @@ void main() {
 
     // ===================================================== Settings
     Future<void> openSettings() async {
-      await tapFinder(find.byIcon(Icons.more_horiz), 'more');
+      await tapFinder(find.byIcon(Icons.settings_outlined), 'more');
       await tapText(tr(zh: '设置', en: 'Settings', zht: '設定', ja: '設定', ko: '설정', de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes', pt: 'Ajustes', it: 'Impostazioni'), last: true, wait: 1500);
     }
 
@@ -894,11 +895,22 @@ void main() {
     check(showsPart(tr(zh: '这一晚没有正常结束', en: 'This night did not end normally', zht: '這一晚沒有正常結束', ja: 'この夜は正常に終了しませんでした', ko: '이 밤은 정상적으로 끝나지 않았습니다', de: 'Diese Nacht wurde nicht normal beendet', fr: 'Cette nuit ne s’est pas terminée normalement', es: 'Esta noche no terminó con normalidad', pt: 'Esta noite não terminou normalmente', it: 'Questa notte non è terminata normalmente')), 'F10 recovered report says it ended early');
     await shot('e2e-36-recovered-report');
 
-    // F19 Rate this app (last: it may leave the app for the store)
-    nav().push(MaterialPageRoute(builder: (_) => SettingsScreen(store: app.tool.store)));
-    await settle(t, 1200);
-    await tapText(tr(zh: '给我们评分', en: 'Rate this app', zht: '為我們評分', ja: 'このアプリを評価', ko: '앱 평가하기', de: 'App bewerten', fr: 'Noter l’app', es: 'Valorar la app', pt: 'Avaliar o app', it: 'Valuta l’app'), wait: 2500);
-    check(t.takeException() == null, 'F19 Rate this app opens the store listing without an error');
+    // Verify the native handoff without opening the App Store on the simulator.
+    const reviewChannel = MethodChannel('dev.britannio.in_app_review');
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    String? reviewAppId;
+    messenger.setMockMethodCallHandler(reviewChannel, (call) async {
+      if (call.method == 'openStoreListing') reviewAppId = call.arguments as String?;
+      return null;
+    });
+    try {
+      nav().push(MaterialPageRoute(builder: (_) => SettingsScreen(store: app.tool.store)));
+      await settle(t, 1200);
+      await tapText(tr(zh: '给我们评分', en: 'Rate this app', zht: '為我們評分', ja: 'このアプリを評価', ko: '앱 평가하기', de: 'App bewerten', fr: 'Noter l’app', es: 'Valorar la app', pt: 'Avaliar o app', it: 'Valuta l’app'), wait: 2500);
+      check(reviewAppId == '6806894495', 'F19 Rate this app requests the correct App Store listing');
+    } finally {
+      messenger.setMockMethodCallHandler(reviewChannel, null);
+    }
 
     debugPrint('E2E SUMMARY: ${checks - failures.length}/$checks PASS (${failures.length} FAIL) lang=$lang');
     for (final f in failures) {

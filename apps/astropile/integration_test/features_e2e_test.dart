@@ -810,7 +810,7 @@ void main() {
       await File('${d.path}/x.raw').writeAsBytes(Uint8List(3 << 20));
       return d;
     });
-    await tapOn(find.byIcon(Icons.more_horiz));
+    await tapOn(find.byIcon(Icons.settings_outlined));
     check(find.byType(SettingsScreen).evaluate().isNotEmpty, 'F15 settings opens from home');
     await settle(t, 1500);
     check(find.textContaining('3.0 MB').evaluate().isNotEmpty, 'F15 "Clear temporary files" shows the space in use (3.0 MB)');
@@ -857,7 +857,7 @@ void main() {
     await tapOn(find.text(AppLanguage.label(otherLang)), 2500);
     check(onScreen(lo('Pick photos to stack', '选择照片开始叠加')) || onScreen(lo('Settings', '设置')), 'F15 language switch applies at once');
     await shot('language-switched');
-    if (find.byType(SettingsScreen).evaluate().isEmpty) await tapOn(find.byIcon(Icons.more_horiz).first);
+    if (find.byType(SettingsScreen).evaluate().isEmpty) await tapOn(find.byIcon(Icons.settings_outlined).first);
     await tapOn(find.text(lo('Language', '语言')));
     await tapOn(find.text(AppLanguage.label(lang)), 2500);
     check(AppLanguage.override.value == lang, 'F15 language switched back to $lang');

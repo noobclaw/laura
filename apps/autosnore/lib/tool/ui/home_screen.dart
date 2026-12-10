@@ -142,7 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   IconButton(
                     tooltip: tr(zh: '更多', en: 'More', zht: '更多', ja: 'その他', ko: '더 보기', de: 'Mehr', fr: 'Plus', es: 'Más', pt: 'Mais', it: 'Altro'),
                     onPressed: _more,
-                    icon: Icon(Icons.more_horiz, color: c.muted),
+                    icon: Icon(Icons.settings_outlined, color: c.muted),
                   ),
                   const SizedBox(width: 10),
                 ]),
