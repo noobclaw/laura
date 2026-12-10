@@ -8,10 +8,10 @@
 ## 中文(简体)
 
 **标题(≤30字)**
-SiteStamp 定位水印取证相机
+SiteStamp: GPS Geotag Camera
 
 **副标题(≤30字)**
-坐标时间烧入照片,离线取证
+坐标时间烧进照片，离线现场记录
 
 **短描述(≤80字)**
 拍照即烧入 GPS 坐标、海拔、方位、时间。全程离线,数据只在你手机里,一次买断。
@@ -23,7 +23,7 @@ SiteStamp 是一款纯离线的 GPS 现场取证相机。按下快门的一瞬�
 
 ■ 为什么选 SiteStamp
 • 所拍即所见:坐标/方位/时间在拍摄瞬间烧入画面,同时写入照片 EXIF
-• 真离线:不申请网络权限,你的照片和坐标永远不出这台手机(商店可验证)
+• 离线记录：照片和定位数据保存在设备上；你可以主动分享照片或导出报告。
 • 无订阅:一次买断,不像别的取证相机按月收费
 • 干净不啰嗦:清爽高对比界面,打开就拍,支持深色模式
 • 隐私优先:无账号、无广告 SDK、无数据收集
@@ -54,10 +54,10 @@ SiteStamp 是一款纯离线的 GPS 现场取证相机。按下快门的一瞬�
 ## English
 
 **Title (≤30 chars)**
-SiteStamp: GPS Field Camera
+SiteStamp: GPS Geotag Camera
 
 **Subtitle (≤30 chars)**
-GPS stamp burned into photos
+GPS timestamps for field work
 
 **Short description (≤80 chars)**
 Burn GPS, altitude, bearing & time into every photo. Fully offline. Buy once.
@@ -69,7 +69,7 @@ Whether you're doing site inspections, surveying, insurance claims, property mai
 
 ■ Why SiteStamp
 • What you shoot is what you get: coordinates, bearing and time are burned in at capture, and also saved in the photo's EXIF
-• Truly offline: the app requests no network permission, so your photos and coordinates never leave your phone (verifiable at review)
+• Offline records: photos and coordinates are stored on your device. You can choose to share or export a copy.
 • No subscription: a one-time purchase — unlike other field cameras that charge monthly
 • Clean and fast: a tidy, high-contrast UI with dark mode; open and shoot
 • Privacy first: no account, no ad SDKs, no data collection
@@ -99,7 +99,7 @@ Bug fixes and polish
 
 # App Store localizations (2026-12-09, ten languages)
 
-Source of truth for upload: `store-aso/spec.json`. The app name stays English in every locale; the zh-Hans section above is superseded by the one below.
+Source of truth for upload: `store-aso/spec.json`. The app name is SiteStamp: GPS Geotag Camera in every locale. The spec holds the current localized descriptions, keywords, and promotional text.
 
 ## 简体中文 — `zh-Hans`
 
@@ -107,7 +107,7 @@ Source of truth for upload: `store-aso/spec.json`. The app name stays English in
 
 **Subtitle** (15/30): 坐标时间烧进照片，离线现场记录
 
-**Keywords** (49/100): 水印相机,定位水印,工程相机,工地拍照,巡检,日期水印,经纬度,海拔,方位,勘测,打卡,台账,报告
+**Keywords**: 水印相机,定位水印,工地拍照,巡检,日期水印,经纬度,海拔,方位,台账,PDF
 
 **Promotional text** (53/170): 按下快门，GPS 坐标、海拔、方位和时间就烧进照片，同时写入 EXIF。全程离线、无账号，一次买断不订阅。
 
