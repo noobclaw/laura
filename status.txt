@@ -1,0 +1,2 @@
+de exit 0
+fr exit 0
