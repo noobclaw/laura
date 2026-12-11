@@ -67,6 +67,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:picbox/core/branding.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -384,7 +385,7 @@ void main() {
         check(paywallOpen(), 'F25 result link opens the paywall');
         await binding.takeScreenshot('e2e-25-paywall');
         // F26: paywall content.
-        check(find.text(tr(zh: '图片万能箱 Pro', en: 'PicWorks Pro', zht: 'PicWorks Pro', ja: 'PicWorks Pro', ko: 'PicWorks Pro', de: 'PicWorks Pro', fr: 'PicWorks Pro', es: 'PicWorks Pro', pt: 'PicWorks Pro', it: 'PicWorks Pro')).evaluate().isNotEmpty, 'F26 paywall title');
+        check(find.text(tr(zh: 'PicWorks Pro', en: 'PicWorks Pro', zht: 'PicWorks Pro', ja: 'PicWorks Pro', ko: 'PicWorks Pro', de: 'PicWorks Pro', fr: 'PicWorks Pro', es: 'PicWorks Pro', pt: 'PicWorks Pro', it: 'PicWorks Pro')).evaluate().isNotEmpty, 'F26 paywall title');
         check(find.textContaining(RegExp(r'[\$¥€£]\s?\d')).evaluate().isNotEmpty, 'F26 paywall shows a price');
         check(find.text(tr(zh: '解锁 Pro', en: 'Unlock Pro', zht: '解鎖 Pro', ja: 'Pro を解除', ko: 'Pro 잠금 해제', de: 'Pro freischalten', fr: 'Débloquer Pro', es: 'Desbloquear Pro', pt: 'Desbloquear Pro', it: 'Sblocca Pro')).evaluate().isNotEmpty, 'F26 paywall has Unlock Pro');
         check(find.text(tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買', ja: '購入を復元', ko: '구매 복원', de: 'Käufe wiederherstellen', fr: 'Restaurer les achats', es: 'Restaurar compras', pt: 'Restaurar compras', it: 'Ripristina acquisti')).evaluate().isNotEmpty, 'F26 paywall has Restore purchases');
@@ -394,6 +395,14 @@ void main() {
         await settle(t, 800);
         await tapText(tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'));
         check(find.textContaining(tr(zh: '不收集', en: 'does not collect', zht: '不會收集', ja: '収集・保存・送信しません', ko: '수집, 저장, 전송하지 않습니다', de: 'erfasst, speichert', fr: 'ne collecte', es: 'no recopila', pt: 'não coleta', it: 'non raccoglie')).evaluate().isNotEmpty, 'F26 Privacy page opens');
+        check(find.byIcon(Icons.open_in_new).evaluate().length == 1, 'F26 official privacy link is available');
+        final policyLanguage = {'zh': 'zh-Hans', 'zht': 'zh-Hant', 'pt': 'pt-BR'}[lang] ?? lang;
+        check(
+          Branding.privacyPolicyUri.host == '256btc.com' &&
+              Branding.privacyPolicyUri.path == '/privacy/picbox/' &&
+              Branding.privacyPolicyUri.queryParameters['lang'] == policyLanguage,
+          'F26 official policy uses the current language',
+        );
         nav().pop();
         await settle(t, 800);
         await closePaywall();

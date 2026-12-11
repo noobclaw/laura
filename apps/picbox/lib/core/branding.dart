@@ -9,8 +9,8 @@ import 'l10n.dart';
 /// android side: android/app/src/main/res/values{,-zh}/strings.xml.
 abstract final class Branding {
   static const String appNameEn = 'PicWorks';
-  static const String appNameZh = '图片万能箱';
-  static String get appName => tr(zh: appNameZh, en: appNameEn, zht: appNameEn, ja: appNameEn, ko: appNameEn, de: appNameEn, fr: appNameEn, es: appNameEn, pt: appNameEn, it: appNameEn);
+  static const String appNameZh = 'PicWorks';
+  static String get appName => appNameEn;
 
   static const String version = '1.0.1';
 
@@ -48,6 +48,17 @@ abstract final class Branding {
         es: 'Una caja de herramientas de imagen sin conexión: comprimir, redimensionar, convertir, recortar y girar, quitar metadatos y poner marca de agua, por lotes. Todo ocurre en tu dispositivo: sin cuenta, sin anuncios y ninguna imagen sale del móvil.\n\nLas reglas de procesamiento se estudiaron del proyecto de código abierto ImageToolbox (T8RIN, Apache License 2.0, https://github.com/T8RIN/ImageToolbox) y se reescribieron en Dart; no se copió código ni recursos. Gracias a su autor.',
         pt: 'Uma caixa de ferramentas de imagem offline: comprimir, redimensionar, converter, cortar e girar, remover metadados e aplicar marca d’água, em lote. Tudo roda no seu aparelho: sem conta, sem anúncios, nenhuma imagem sai do celular.\n\nAs regras de processamento foram estudadas no projeto de código aberto ImageToolbox (T8RIN, Apache License 2.0, https://github.com/T8RIN/ImageToolbox) e reescritas em Dart; nenhum código ou recurso foi copiado. Obrigado ao autor.',
         it: 'Una cassetta degli attrezzi per immagini offline: comprimi, ridimensiona, converti, ritaglia e ruota, rimuovi metadati e applica filigrane, in blocco. Tutto avviene sul tuo dispositivo: niente account, niente pubblicità, nessuna immagine lascia il telefono.\n\nLe regole di elaborazione sono state studiate dal progetto open source ImageToolbox (T8RIN, Apache License 2.0, https://github.com/T8RIN/ImageToolbox) e riscritte in Dart; nessun codice o risorsa è stato copiato. Grazie all’autore.',
+      );
+
+  static Uri get privacyPolicyUri => Uri.https(
+        '256btc.com',
+        '/privacy/picbox/',
+        {'lang': switch (AppLanguage.effectiveCode) {
+          'zh' => 'zh-Hans',
+          'zht' => 'zh-Hant',
+          'pt' => 'pt-BR',
+          final code => code,
+        }},
       );
 
   static String get privacyPolicy => tr(

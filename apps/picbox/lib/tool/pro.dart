@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/branding.dart';
 import '../core/l10n.dart';
@@ -69,7 +71,7 @@ class PaywallScreen extends StatelessWidget {
               const SizedBox(height: 40),
             ] else
               const SizedBox(height: 24),
-            Text(tr(zh: '图片万能箱 Pro', en: 'PicWorks Pro', zht: 'PicWorks Pro', ja: 'PicWorks Pro', ko: 'PicWorks Pro', de: 'PicWorks Pro', fr: 'PicWorks Pro', es: 'PicWorks Pro', pt: 'PicWorks Pro', it: 'PicWorks Pro'), style: display(32, FontWeight.w700, color: c.ink)),
+            Text(tr(zh: 'PicWorks Pro', en: 'PicWorks Pro', zht: 'PicWorks Pro', ja: 'PicWorks Pro', ko: 'PicWorks Pro', de: 'PicWorks Pro', fr: 'PicWorks Pro', es: 'PicWorks Pro', pt: 'PicWorks Pro', it: 'PicWorks Pro'), style: display(32, FontWeight.w700, color: c.ink)),
             const SizedBox(height: 10),
             Text(reason ?? tr(zh: '整批做完,不受张数限制。', en: 'Finish the batch, without the limit.', zht: '整批做完,不受張數限制。', ja: '枚数制限なしで、まとめて最後まで。', ko: '장수 제한 없이 한 번에 끝까지.', de: 'Den ganzen Stapel fertig machen – ohne Limit.', fr: 'Tout le lot, sans limite.', es: 'Termina el lote completo, sin límite.', pt: 'Termine o lote inteiro, sem limite.', it: 'Finisci tutto il lotto, senza limiti.'),
                 style: sys(16, FontWeight.w400, height: 23, color: c.muted)),
@@ -112,7 +114,7 @@ class PaywallScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Wrap(alignment: WrapAlignment.center, spacing: 16, children: [
-              DsLink(label: tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), color: c.muted, onPressed: () => openTextPage(context, tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), Branding.privacyPolicy)),
+              DsLink(label: tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), color: c.muted, onPressed: () => openPrivacyPolicy(context)),
               DsLink(label: tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Términos de uso', pt: 'Termos de uso', it: 'Termini d’uso'), color: c.muted, onPressed: () => openTextPage(context, tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Términos de uso', pt: 'Termos de uso', it: 'Termini d’uso'), termsText())),
             ]),
           ],
@@ -135,7 +137,40 @@ String termsText() => tr(
       it: 'L’uso di questa app è regolato dal Contratto di licenza standard di Apple (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro è un acquisto unico, non un abbonamento. Usa «Ripristina acquisti» con lo stesso account Apple quando vuoi.',
     );
 
-void openTextPage(BuildContext context, String title, String body) {
+void openPrivacyPolicy(BuildContext context) {
+  openTextPage(
+    context,
+    tr(
+      zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー',
+      ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad',
+      pt: 'Privacidade', it: 'Privacy',
+    ),
+    Branding.privacyPolicy,
+    footer: TextButton.icon(
+      icon: const Icon(Icons.open_in_new),
+      label: Text(tr(
+        zh: '在官网查看', en: 'View on the website', zht: '在官網查看', ja: 'ウェブサイトで表示',
+        ko: '웹사이트에서 보기', de: 'Auf der Website ansehen', fr: 'Voir sur le site',
+        es: 'Ver en el sitio web', pt: 'Ver no site', it: 'Apri sul sito',
+      )),
+      onPressed: () async {
+        var opened = false;
+        try {
+          opened = await launchUrl(Branding.privacyPolicyUri, mode: LaunchMode.externalApplication);
+        } on PlatformException {
+          // The offline copy stays available if the browser cannot open.
+        }
+        if (!opened && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(Branding.privacyPolicyUri.toString())),
+          );
+        }
+      },
+    ),
+  );
+}
+
+void openTextPage(BuildContext context, String title, String body, {Widget? footer}) {
   Navigator.of(context).push(MaterialPageRoute(builder: (ctx) {
     final c = DsColors.of(ctx);
     return Scaffold(
@@ -145,7 +180,13 @@ void openTextPage(BuildContext context, String title, String body) {
         top: false,
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: SelectableText(body.trim(), style: DsText.body(c).copyWith(height: 1.55)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SelectableText(body.trim(), style: DsText.body(c).copyWith(height: 1.55)),
+              if (footer != null) footer,
+            ],
+          ),
         ),
       ),
     );
