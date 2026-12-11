@@ -1,0 +1,139 @@
+Resolving dependencies...
+Downloading packages...
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  dbus 0.7.14 (0.8.1 available)
+  geolocator 14.0.2 (14.2.0 available)
+  geolocator_android 5.0.3 (5.3.0 available)
+  geolocator_apple 2.3.14 (2.5.0 available)
+  geolocator_linux 0.2.4 (0.3.0 available)
+  geolocator_platform_interface 4.2.8 (4.5.0 available)
+  geolocator_web 4.1.4 (4.2.0 available)
+  geolocator_windows 0.2.5 (0.3.0 available)
+  gsettings 0.2.8 (0.2.9 available)
+  hooks 2.0.2 (2.2.0 available)
+  http 1.6.0 (1.7.0 available)
+  http_parser 4.1.2 (4.1.3 available)
+  in_app_purchase 3.3.0 (3.3.2 available)
+  in_app_purchase_android 0.5.2 (0.5.5 available)
+  in_app_purchase_storekit 0.4.11 (0.4.17 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.2 (1.1.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  package_info_plus 9.0.1 (10.2.2 available)
+  package_info_plus_platform_interface 3.2.1 (4.1.0 available)
+  petitparser 7.0.2 (7.3.0 available)
+  platform 3.1.6 (3.2.0 available)
+  pub_semver 2.2.0 (2.2.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  sensors_plus 6.1.2 (7.1.1 available)
+  share_plus 11.1.0 (13.3.1 available)
+  share_plus_platform_interface 6.1.0 (7.2.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.2.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 6.6.1 (7.2.0 available)
+  yaml 3.1.3 (3.1.4 available)
+Got dependencies!
+48 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+The following plugins do not support Swift Package Manager for ios:
+  - flutter_compass
+This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
+Running Xcode build...                                          
+Xcode build done.                                           247.6s
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:57501/S4bW4cpvLsI=/
+VMServiceFlutterDriver: Isolate found with number: 3983737018358307
+VMServiceFlutterDriver: Isolate 3983737018358307 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+flutter: 00:00 +0: Orbit features end to end
+VMServiceFlutterDriver: Connected to Flutter application.
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: PASS F4 SGP4 on device matches Vallado tcppver.out for 88888 (t=0: 0.000 m, t=360: 0.000 m)
+flutter: PASS F1 bundled catalogue loads (155 near-Earth objects, error null)
+flutter: PASS F9 free tier is the 8 featured targets (8)
+flutter: PASS F5 bundled elements are fresh enough to predict (median age 3.1 d)
+flutter: PASS F1 first run shows the set-your-site state
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: PASS F1 the empty-state button opens the site screen
+flutter: PASS F2 GPS deniedForever: reason "permanently denied" with "Settings"
+flutter: PASS F2 GPS deniedForever: "Settings" calls openAppSettings
+flutter: PASS F2 GPS deniedForever leaves no site behind
+flutter: PASS F2 GPS denied: reason "Location permission denied" with "Ask again"
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: PASS F2 GPS denied: "Ask again" asks again
+flutter: PASS F2 GPS denied leaves no site behind
+flutter: PASS F2 GPS serviceOff: reason "Location services are off" with "Location settings"
+flutter: PASS F2 GPS serviceOff: "Location settings" calls openLocationSettings
+flutter: PASS F2 GPS serviceOff leaves no site behind
+flutter: PASS F2 GPS granted saves the fix (37.7456, -119.5936, 1.2 km)
+flutter: PASS F2 GPS fix is named "Current location"
+flutter: PASS F2 GPS fills the latitude/longitude fields
+flutter: PASS F2 GPS confirms with a toast
+flutter: PASS F3 latitude 95 is refused with a field error
+flutter: PASS F3 longitude 200 is refused with a field error
+flutter: PASS F3 declination "abc" is refused with a field error
+flutter: PASS F3 refused values are not saved
+flutter: PASS F3 manual site saved: 38.7223, -9.1393, decl -1.5, "Lisbon"
+flutter: PASS F3 saving returns to the forecast
+flutter: NOTE REFRESH TRACE viewport=Rect.fromLTRB(0.0, 62.0, 440.0, 956.0) start=Offset(220.0, 172.0) position=ScrollPositionWithSingleContext#066a3(offset: 0.0, range: 0.0..756.8, viewport: 894.0, ScrollableState, ClampingScrollPhysics -> AlwaysScrollableScrollPhysics -> BouncingScrollPhysics -> RangeMaintainingScrollPhysics, IdleScrollActivity#f4a30, ScrollDirection.idle)
+flutter: REFRESH TRACE ScrollStartNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE UserScrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE ScrollUpdateNotification: depth=0 FixedScrollMetrics(1.2..[894.0]..755.6)
+flutter: REFRESH TRACE ScrollUpdateNotification: depth=0 FixedScrollMetrics(331.2..[894.0]..425.6)
+flutter: REFRESH TRACE ScrollEndNotification: depth=0 FixedScrollMetrics(331.2..[894.0]..425.6)
+flutter: REFRESH TRACE UserScrollNotification: depth=0 FixedScrollMetrics(331.2..[894.0]..425.6)
+flutter: NOTE REFRESH TRACE scroll-up pixels=331.1666666666667
+flutter: REFRESH TRACE ScrollStartNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..598.0)
+flutter: REFRESH TRACE ScrollUpdateNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..598.0)
+flutter: REFRESH TRACE ScrollEndNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..598.0)
+flutter: NOTE REFRESH TRACE start pixels=0.0 extentBefore=0.0
+flutter: REFRESH TRACE ScrollStartNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE UserScrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE OverscrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: NOTE REFRESH TRACE spinner=true
+flutter: REFRESH TRACE ScrollEndNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: REFRESH TRACE UserScrollNotification: depth=0 FixedScrollMetrics(0.0..[894.0]..756.8)
+flutter: NOTE REFRESH TRACE search=false updated=2026-12-11 08:31:00.607142
+flutter: 01:09 +1: (tearDownAll)
+flutter: 01:10 +2: All tests passed!
+shot e2e-01-first-run 152997 bytes
+shot e2e-02-gps-denied-forever 219700 bytes
+shot e2e-03-gps-denied 214387 bytes
+shot e2e-04-gps-service-off 217493 bytes
+shot e2e-05-gps-granted 215766 bytes
+shot e2e-06-site-errors 234550 bytes
+shot refresh-diagnostic 296352 bytes
+All tests passed.
