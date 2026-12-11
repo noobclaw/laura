@@ -62,15 +62,19 @@ class MainActivity : ComponentActivity() {
             var language by remember { mutableStateOf(prefs.getString("lang","").orEmpty()) }
             val base = LocalConfiguration.current
             val localized = remember(language,base,tour) {
-                val tag = language.ifBlank { if (tour) "zh-Hans" else base.locales[0].toLanguageTag() }
-                val cfg = Configuration(base)
-                val requested = Locale.forLanguageTag(tag)
-                val normalized = when (requested.language) {
-                    "pt" -> "pt-BR"
-                    "zh" -> if (requested.script == "Hant" || requested.country in listOf("TW","HK","MO")) "zh-Hant" else "zh-Hans"
-                    else -> requested.language
+                val requested = if (language.isBlank()) base.locales[0] else Locale.forLanguageTag(language)
+                val locale = when {
+                    tour -> Locale.SIMPLIFIED_CHINESE
+                    requested.language == "zh" -> if (requested.script == "Hant" || requested.country in listOf("TW","HK","MO")) {
+                        Locale.forLanguageTag("zh-Hant")
+                    } else {
+                        Locale.SIMPLIFIED_CHINESE
+                    }
+                    requested.language == "pt" -> Locale.forLanguageTag("pt-BR")
+                    else -> Locale.forLanguageTag(requested.language)
                 }
-                cfg.setLocale(Locale.forLanguageTag(normalized))
+                val cfg = Configuration(base)
+                cfg.setLocale(locale)
                 val configContext = createConfigurationContext(cfg)
                 object : ContextWrapper(this@MainActivity) {
                     override fun getResources(): Resources = configContext.resources

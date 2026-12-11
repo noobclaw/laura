@@ -56,6 +56,8 @@ PY
     fi
     sleep 1
   done
+  adb exec-out screencap -p > "$out/debug-$screen.png" || true
+  printf 'Last UI dump (first 800 characters): %s\n' "${xml:0:800}" >&2
   adb logcat -d -b crash
   echo "Screen did not become ready: $screen" >&2
   return 1
@@ -68,8 +70,6 @@ screenshots() {
   adb shell settings put system font_scale 1.0
   adb shell input keyevent KEYCODE_WAKEUP
   adb shell wm dismiss-keyguard
-  adb shell cmd statusbar expand-settings >/dev/null || true
-  adb shell cmd statusbar collapse >/dev/null || true
   adb shell settings put global hide_error_dialogs 1 || true
   adb shell am force-stop com.google.android.apps.nexuslauncher || true
   capture home '六轨节奏舞台'
