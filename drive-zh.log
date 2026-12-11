@@ -1,0 +1,310 @@
+Resolving dependencies...
+Downloading packages...
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  dbus 0.7.14 (0.8.1 available)
+  geolocator 14.0.2 (14.2.0 available)
+  geolocator_android 5.0.3 (5.3.0 available)
+  geolocator_apple 2.3.14 (2.5.0 available)
+  geolocator_linux 0.2.4 (0.3.0 available)
+  geolocator_platform_interface 4.2.8 (4.5.0 available)
+  geolocator_web 4.1.4 (4.2.0 available)
+  geolocator_windows 0.2.5 (0.3.0 available)
+  gsettings 0.2.8 (0.2.9 available)
+  hooks 2.0.2 (2.2.0 available)
+  http 1.6.0 (1.7.0 available)
+  http_parser 4.1.2 (4.1.3 available)
+  in_app_purchase 3.3.0 (3.3.2 available)
+  in_app_purchase_android 0.5.2 (0.5.5 available)
+  in_app_purchase_storekit 0.4.11 (0.4.17 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.2 (1.1.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  package_info_plus 9.0.1 (10.2.2 available)
+  package_info_plus_platform_interface 3.2.1 (4.1.0 available)
+  petitparser 7.0.2 (7.3.0 available)
+  platform 3.1.6 (3.2.0 available)
+  pub_semver 2.2.0 (2.2.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  sensors_plus 6.1.2 (7.1.1 available)
+  share_plus 11.1.0 (13.3.1 available)
+  share_plus_platform_interface 6.1.0 (7.2.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.2.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 6.6.1 (7.2.0 available)
+  yaml 3.1.3 (3.1.4 available)
+Got dependencies!
+48 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+The following plugins do not support Swift Package Manager for ios:
+  - flutter_compass
+This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
+Running Xcode build...                                          
+Xcode build done.                                           140.4s
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:60029/YQhAqRmyrTg=/
+VMServiceFlutterDriver: Isolate found with number: 4875976749634683
+VMServiceFlutterDriver: Isolate 4875976749634683 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+flutter: 00:00 +0: Orbit features end to end
+VMServiceFlutterDriver: Connected to Flutter application.
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: PASS F4 SGP4 on device matches Vallado tcppver.out for 88888 (t=0: 0.000 m, t=360: 0.000 m)
+flutter: PASS F1 bundled catalogue loads (155 near-Earth objects, error null)
+flutter: PASS F9 free tier is the 8 featured targets (8)
+flutter: PASS F5 bundled elements are fresh enough to predict (median age 3.0 d)
+flutter: PASS F1 first run shows the set-your-site state
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+flutter: PASS F1 the empty-state button opens the site screen
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: PASS F2 GPS deniedForever: reason "永久拒绝" with "去设置"
+flutter: PASS F2 GPS deniedForever: "去设置" calls openAppSettings
+flutter: PASS F2 GPS deniedForever leaves no site behind
+flutter: PASS F2 GPS denied: reason "定位权限被拒绝" with "重新申请"
+flutter: PASS F2 GPS denied: "Ask again" asks again
+flutter: PASS F2 GPS denied leaves no site behind
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: PASS F2 GPS serviceOff: reason "定位服务未开启" with "定位设置"
+flutter: PASS F2 GPS serviceOff: "定位设置" calls openLocationSettings
+flutter: PASS F2 GPS serviceOff leaves no site behind
+flutter: PASS F2 GPS granted saves the fix (37.7456, -119.5936, 1.2 km)
+flutter: PASS F2 GPS fix is named "当前位置"
+flutter: PASS F2 GPS fills the latitude/longitude fields
+flutter: PASS F2 GPS confirms with a toast
+flutter: PASS F3 latitude 95 is refused with a field error
+flutter: PASS F3 longitude 200 is refused with a field error
+flutter: PASS F3 declination "abc" is refused with a field error
+flutter: PASS F3 refused values are not saved
+flutter: PASS F3 manual site saved: 38.7223, -9.1393, decl -1.5, "里斯本"
+flutter: PASS F3 saving returns to the forecast
+flutter: NOTE independent search: 75 passes ≥10° for 8 targets in 210 ms
+flutter: PASS F4 free forecast lists passes for Lisbon (14)
+flutter: PASS F4 SPACEMOBILE-001 2026-12-11 18:17:32.160Z lies inside the 48 h window
+flutter: PASS F4 AJISAI (EGS) 2026-12-11 18:18:24.726Z lies inside the 48 h window
+flutter: PASS F4 SPACEMOBILE-001 2026-12-11 19:56:34.203Z lies inside the 48 h window
+flutter: PASS F4 AJISAI (EGS) 2026-12-11 20:19:59.116Z lies inside the 48 h window
+flutter: PASS F4 AJISAI (EGS) 2026-12-11 22:23:51.495Z lies inside the 48 h window
+flutter: PASS F4 ISS (ZARYA) 2026-12-12 05:36:16.497Z lies inside the 48 h window
+flutter: PASS F4 ISS (ZARYA) 2026-12-12 07:10:15.689Z lies inside the 48 h window
+flutter: PASS F4 SPACEMOBILE-001 2026-12-12 17:57:49.492Z lies inside the 48 h window
+flutter: PASS F4 CSS (TIANHE) 2026-12-12 19:15:01.769Z lies inside the 48 h window
+flutter: PASS F4 AJISAI (EGS) 2026-12-12 19:25:25.378Z lies inside the 48 h window
+flutter: PASS F4 HST 2026-12-12 19:33:55.445Z lies inside the 48 h window
+flutter: PASS F4 SPACEMOBILE-001 2026-12-12 19:36:55.624Z lies inside the 48 h window
+flutter: PASS F4 AJISAI (EGS) 2026-12-12 21:28:57.300Z lies inside the 48 h window
+flutter: PASS F4 ISS (ZARYA) 2026-12-13 06:22:03.663Z lies inside the 48 h window
+flutter: PASS F4 14 app passes vs independent search: 14 matched, 14 plainly visible expected, 0 missing; worst |el at rise/set − 10°| 0.08°, worst peak Δel 0.000°, worst az Δ 0.001°
+flutter: PASS F4 passes are listed in time order
+flutter: PASS F4 free list holds only visible passes of the 8 featured targets
+flutter: PASS F5 hero names the next pass (AST 蓝鸟 001)
+flutter: PASS F5 hero bearing line "西北 → 东东南 · 44°"
+flutter: PASS F5 hero shows the rise time 18:17
+flutter: PASS F5 magnitude shown only where a standard magnitude is known
+flutter: PASS F5 hero shows the element age
+flutter: PASS F5 "Coming up" lists 阳光卫星 Ajisai at 18:18
+flutter: PASS F8 home share text describes the next pass: "AST 蓝鸟 001 今天 18:17 起，西北 → 东东南，最高 44°（里斯本）。— Orbit"
+flutter: PASS F6 hero button opens the pass
+flutter: PASS F6 升起 row shows 18:17:32 at 322° (row: [升起, 18:17:32, 322°, 10°])
+flutter: PASS F6 最高 row shows 18:21:17 at 35° (row: [最高, 18:21:17, 35°, 43°])
+flutter: PASS F6 落下 row shows 18:25:01 at 109° (row: [落下, 18:25:01, 109°, 10°])
+flutter: PASS F6 Rise row elevation reads "10°" (passes start at the 10° threshold)
+flutter: PASS F6 verdict note shown
+flutter: PASS F8 pass share text: "AST 蓝鸟 001 今天 18:17 起，西北 → 东东南，最高 44°。— Orbit"
+flutter: PASS F6 track samples sheet lists 18:17:32
+flutter: PASS F7 pointing screen opens
+flutter: PASS F7 before the pass the screen is labelled a preview
+flutter: PASS F7 preview points at the rise bearing 322°
+flutter: PASS F7 during a pass the screen says live guidance
+flutter: PASS F7 live target (目标方位 240° · 仰角 -14°) matches the ISS now: az 240.3°, el -13.8°
+flutter: PASS F7 off-target instruction reads "右 40° · 上 25°" (want about "右 40° · 上 25°", declination applied)
+flutter: PASS F7 with a declination set, the magnetic-north warning is gone
+flutter: PASS F7 pointing at the satellite says "Aligned"
+flutter: PASS F7 a finished pass says it is over
+flutter: PASS F7 a satellite missing from the catalogue is explained
+flutter: PASS F9 Targets opens
+flutter: PASS F9 says 8 free, full catalogue with Pro
+flutter: PASS F9 eight rows are tracked on the free tier (8)
+flutter: PASS F9 ISS row shows its element age (3 天前)
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: PASS F9 tapping a locked target (ACS3) opens the paywall
+flutter: PASS F11 paywall has Unlock Pro and Restore purchases
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: PASS F11 Unlock Pro answers visibly on the simulator: "商品暂不可用,请稍后重试"
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: restore failed: TimeoutException after 0:00:25.000000: Future not completed
+flutter: PASS F11 Restore purchases ends with a visible answer: [正在查找已购记录…, 恢复购买失败]
+flutter: PASS F11 terms page links Apple's EULA
+flutter: PASS F11 privacy policy page opens from the paywall
+flutter: PASS F11 closing the paywall changes nothing
+flutter: PASS F10 Update data opens the import screen
+flutter: PASS F10 empty import explains what to paste
+flutter: PASS F10 garbage text: "no element sets recognised"
+flutter: PASS F10 deep-space only set is refused with the reason
+flutter: PASS F10 good + bad-checksum sets: "1 updated · 1 failed the check" (粘贴一段 TLE。 | 每个目标一行名称加两行根数。全部在这台手机上解析。 | 轨道根数 · TLE 文本 | 粘贴 | ISS (ZARYA)
+flutter: 1 25544U 98067A   …
+flutter: 2 25544  51.6312 … | 1 个已更新 · 1 组校验失败 | 保留上一份有效数据 | 校验失败的那一组不会替换它原有的轨道。改好那一行再导入即可。 | 数据来源 | 你的来源 · 只复制，不会自动抓取 | 复制来源链接 | 清除导入的数据，回到内置快照 | 检查并导入 | 更新轨道数据)
+flutter: PASS F10 Paste fills the box from the clipboard
+flutter: PASS F10 free tier: new object kept, needs Pro (粘贴一段 TLE。 | 每个目标一行名称加两行根数。全部在这台手机上解析。 | 轨道根数 · TLE 文本 | 粘贴 | ISS (ZARYA)
+flutter: 1 25544U 98067A   …
+flutter: 2 25544  51.6312 … | 1 个已更新 · 其中新增 1 · 1 个需要 Pro 才进入预报（已保存） | 保留上一份有效数据 | 校验失败的那一组不会替换它原有的轨道。改好那一行再导入即可。 | 数据来源 | 你的来源 · 只复制，不会自动抓取 | 复制来源链接 | 清除导入的数据，回到内置快照 | 检查并导入 | 更新轨道数据)
+flutter: PASS F10 imported sets are stored (ISS update + TEST TWIN)
+flutter: PASS F10 imported object is in the catalogue
+flutter: PASS F10 free forecast does not track the imported object
+flutter: PASS F10 over-1 MB text is refused with a reason (store call; a 1 MB TextField is impractical to type)
+flutter: PASS F14 truncated / junk lines parse to nothing without throwing
+flutter: PASS F14 a year-old element set is labelled stale
+flutter: NOTE equator site: 31 passes in a day
+flutter: PASS F14 decayed, year-old elements and an equatorial site search without throwing
+flutter: PASS F14 midsummer at the South Pole (no darkness): quiet state, no crash (0 passes)
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: PASS F12 settings opens from the home screen
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: PASS F12 "passes you can't see" opens the paywall on the free tier
+flutter: PASS F12 dark passes stay off without Pro
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: PASS F12 a 7-day window opens the paywall with the reason
+flutter: PASS F12 window stays at 2 days without Pro
+flutter: PASS F12 a 1-day window is free and the forecast shrinks to it (7 passes)
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: PASS F12 Rate this app opens the App Store page for id 6806894318 ([openStoreListing:6806894318])
+flutter: restore failed: TimeoutException after 0:00:25.000000: Future not completed
+flutter: PASS F12 Restore purchases in settings ends with a visible answer: [正在查找已购记录…, 恢复购买失败]
+flutter: PASS F12 About page opens
+flutter: PASS F12 privacy policy page opens
+flutter: PASS F12 Orbital data row opens the import screen
+flutter: PASS F12 language switch applies at once (now showing "Coming up" or the settings title)
+flutter: NOTE after the language switch the app shows the home screen (the navigation stack resets)
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: PASS F12 language switched back to zh
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: PASS F13 with Pro the imported TEST TWIN enters the forecast
+flutter: PASS F13 TEST TWIN (ISS elements, new number) predicts exactly the ISS passes (3)
+flutter: PASS F9/F13 Pro tracks the full catalogue (148 more)
+flutter: price lookup: product not found ([com.noobclaw.orbit.pro_unlock])
+flutter: PASS F13 settings shows Pro unlocked
+flutter: PASS F13 Pro can pick a 10-day window
+flutter: PASS F13 Pro can include passes you can't see
+flutter: PASS F13 dark/daylight passes are listed (396 of 500)
+flutter: PASS F13 passes down to 5° are listed (92 below 10°)
+flutter: PASS F13 the 10-day window reaches 2026-12-11 22:32:57.537Z (list capped)
+flutter: PASS F13 a capped list says where it stops
+flutter: PASS F4-fixed ISS/CSS/HST from 2026-12-09, 3 days, all passes ≥10°: app 41, independent 42, 41 matched, 35 expected, 0 missing, 0 spurious; worst rise/set el 0.06°, peak 0.000°, az 0.003°
+flutter: NOTE ISS from Lisbon (app): 12-09T07:58:13 66.8° daylight; 12-09T09:36:04 18.9° daylight; 12-09T12:52:40 13.2° daylight; 12-09T14:28:26 53.3° daylight; 12-09T16:06:12 14.7° daylight; 12-10T07:10:19 35.1° visible
+flutter: PASS F10 clearing imported data returns to the bundled snapshot
+flutter: PASS F10 clearing says so
+flutter: FAIL F5 dragging the forecast shows the refresh indicator
+flutter: FAIL F5 pull to refresh recomputes the forecast
+flutter: PASS F15 a fresh start reads back Pro, the site, the window, dark passes and the cleared import
+flutter: PASS F15 returning to the foreground recomputes a stale forecast
+flutter: E2E SUMMARY: 2 FAIL (lang zh)
+flutter: E2E FAIL: F5 dragging the forecast shows the refresh indicator
+flutter: E2E FAIL: F5 pull to refresh recomputes the forecast
+flutter: ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+flutter: The following TestFailure was thrown running a test:
+flutter: Expected: empty
+flutter:   Actual: [
+flutter:             'F5 dragging the forecast shows the refresh indicator',
+flutter:             'F5 pull to refresh recomputes the forecast'
+flutter:           ]
+flutter:
+flutter: When the exception was thrown, this was the stack:
+flutter: #4      main.<anonymous closure> (file:///Users/runner/work/laura/laura/apps/orbit/integration_test/features_e2e_test.dart:1048:5)
+flutter: <asynchronous suspension>
+flutter: #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+flutter: <asynchronous suspension>
+flutter: #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+flutter: <asynchronous suspension>
+flutter: #7      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1706:12)
+flutter: <asynchronous suspension>
+flutter:
+flutter: This was caught by the test expectation on the following line:
+flutter:   file:///Users/runner/work/laura/laura/apps/orbit/integration_test/features_e2e_test.dart line 1048
+flutter: The test description was:
+flutter:   Orbit features end to end
+flutter: ════════════════════════════════════════════════════════════════════════════════════════════════════
+flutter: 10:09 +0: Orbit features end to end [E]
+flutter:   Test failed. See exception logs above.
+  The test description was: Orbit features end to end
+flutter:
+flutter: 10:09 +0 -1: (tearDownAll)
+flutter: 10:10 +1 -1: Some tests failed.
+shot e2e-01-first-run 156241 bytes
+shot e2e-02-gps-denied-forever 208353 bytes
+shot e2e-03-gps-denied 201275 bytes
+shot e2e-04-gps-service-off 204142 bytes
+shot e2e-05-gps-granted 200690 bytes
+shot e2e-06-site-errors 223609 bytes
+shot e2e-07-home-forecast 291842 bytes
+shot e2e-08-home-coming-up 317619 bytes
+shot e2e-09-pass-detail 235982 bytes
+shot e2e-10-pass-samples 204888 bytes
+shot e2e-11-align-preview 218797 bytes
+shot e2e-12-align-live-off-target 217344 bytes
+shot e2e-13-align-live-on-target 215820 bytes
+shot e2e-14-align-missing-satellite 231819 bytes
+shot e2e-15-targets-free 310233 bytes
+shot e2e-16-paywall 228643 bytes
+shot e2e-17-paywall-buy-answer 237579 bytes
+shot e2e-18-import-garbage 256714 bytes
+shot e2e-19-import-deep-space 287483 bytes
+shot e2e-20-import-checksum 260816 bytes
+shot e2e-21-import-needs-pro 269449 bytes
+shot e2e-22-quiet-state 178801 bytes
+shot e2e-23-settings-free 207615 bytes
+shot e2e-24-paywall-window 230410 bytes
+shot e2e-25-language-switched 296395 bytes
+shot e2e-26-targets-pro 305164 bytes
+shot e2e-27-settings-pro 211212 bytes
+shot e2e-28-pro-capped-list 325530 bytes
+shot e2e-29-home-pro 294563 bytes
+shot e2e-30-import-cleared 245896 bytes
+shot e2e-31-final-home 292528 bytes
+Failure Details:
+Failure in method: Orbit features end to end
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞═════════════════
+The following TestFailure was thrown running a test:
+Expected: empty
+  Actual: [
+            'F5 dragging the forecast shows the refresh
+indicator',
+            'F5 pull to refresh recomputes the forecast'
+          ]
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/runner/work/laura/laura/apps/orbit/integration_test/features_e2e_test.dart:1048:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1706:12)
+<asynchronous suspension>
+
+This was caught by the test expectation on the following line:
+  file:///Users/runner/work/laura/laura/apps/orbit/integration_test/features_e2e_test.dart line 1048
+The test description was:
+  Orbit features end to end
+═════════════════════════════════════════════════════════════════
+
+end of failure 1
+
+
+
