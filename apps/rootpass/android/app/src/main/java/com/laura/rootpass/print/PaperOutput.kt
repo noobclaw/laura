@@ -25,7 +25,8 @@ data class Legend(val title: String, val end: String, val reference: String, val
 object PaperOutput {
     private fun render(out: OutputStream, pages: Pages, legend: Legend, selected: (Int) -> Boolean,
                        cancelled: () -> Boolean = { false }) {
-        PdfDocument().use { pdf ->
+        val pdf = PdfDocument()
+        try {
             for (index in 0 until pages.count) {
                 if (cancelled()) throw InterruptedException()
                 if (!selected(index)) continue
@@ -34,6 +35,8 @@ object PaperOutput {
                 try { draw(page.canvas, pages, index, legend) } finally { pdf.finishPage(page) }
             }
             pdf.writeTo(out)
+        } finally {
+            pdf.close()
         }
     }
     private fun draw(c: Canvas, p: Pages, index: Int, legend: Legend) {

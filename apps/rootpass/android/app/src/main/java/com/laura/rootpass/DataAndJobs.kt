@@ -127,20 +127,26 @@ import java.util.Locale
 private fun shareCard(activity: Activity, title: String, spec: String, length: String, details: String,
                       qty: Int, safety: String, watermark: Boolean) {
     val file = PaperOutput.exportFile(activity, "cut", ".pdf")
-    PdfDocument().use { pdf ->
+    val pdf = PdfDocument()
+    try {
         val page = pdf.startPage(PdfDocument.PageInfo.Builder(595, 320, 1).create())
-        val canvas = page.canvas
-        canvas.drawColor(AndroidColor.rgb(21, 24, 27))
-        val white = AndroidColor.WHITE
-        val blue = AndroidColor.rgb(77, 176, 240)
-        canvas.drawText(title, 26f, 42f, labelPaint(20f, white, true))
-        canvas.drawText(spec, 26f, 77f, labelPaint(15f, blue))
-        canvas.drawText("$length   × $qty", 26f, 148f, labelPaint(40f, white, true))
-        canvas.drawText(details, 26f, 198f, labelPaint(12f, white))
-        canvas.drawText(safety, 26f, 248f, labelPaint(11f, white))
-        if (watermark) canvas.drawText("Rootpass  /  FREE", 26f, 291f, labelPaint(13f, blue))
-        pdf.finishPage(page)
+        try {
+            val canvas = page.canvas
+            canvas.drawColor(AndroidColor.rgb(21, 24, 27))
+            val white = AndroidColor.WHITE
+            val blue = AndroidColor.rgb(77, 176, 240)
+            canvas.drawText(title, 26f, 42f, labelPaint(20f, white, true))
+            canvas.drawText(spec, 26f, 77f, labelPaint(15f, blue))
+            canvas.drawText("$length   × $qty", 26f, 148f, labelPaint(40f, white, true))
+            canvas.drawText(details, 26f, 198f, labelPaint(12f, white))
+            canvas.drawText(safety, 26f, 248f, labelPaint(11f, white))
+            if (watermark) canvas.drawText("Rootpass  /  FREE", 26f, 291f, labelPaint(13f, blue))
+        } finally {
+            pdf.finishPage(page)
+        }
         file.outputStream().use(pdf::writeTo)
+    } finally {
+        pdf.close()
     }
     PaperOutput.share(activity, file, "application/pdf")
 }
