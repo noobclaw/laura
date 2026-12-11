@@ -154,8 +154,12 @@ void main() {
   testWidgets(
     'paywall renders localized Google Play price, unlocks on purchase, acknowledges, and auto-closes',
     (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
       await _withPlatform(TargetPlatform.android, () async {
-        backend.products = [_playProduct(price: 'NT\$130.00')];
+        try {
+          backend.products = [_playProduct(price: 'NT\$130.00')];
         final store = LocationStore();
 
         await ps.init(
@@ -208,6 +212,9 @@ void main() {
         expect(backend.completed, hasLength(1));
         expect(find.byType(PaywallScreen), findsNothing);
         expect(find.text('Pro unlocked — thank you!'), findsOneWidget);
+        } finally {
+          await tester.pumpWidget(const SizedBox());
+        }
       });
     },
   );
