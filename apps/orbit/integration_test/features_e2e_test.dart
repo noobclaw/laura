@@ -493,6 +493,32 @@ void main() {
     await waitFor(t, () => !store.searching && store.lastSearchAt != null && store.lastSearchAt!.isAfter(savedAt), seconds: 90);
     await settle(t, 1500);
 
+    // ===== F5 pull to refresh on the newly loaded forecast =====
+    final pulledBefore = store.lastSearchAt!;
+    final forecast = find.descendant(
+      of: find.byType(RefreshIndicator),
+      matching: find.byType(Scrollable),
+    ).first;
+    final forecastRect = t.getRect(forecast);
+    final startPoint = Offset(forecastRect.center.dx, forecastRect.top + 110);
+    final position = t.state<ScrollableState>(forecast).position;
+    await t.dragFrom(startPoint, const Offset(0, -350));
+    await settle(t, 700);
+    check(position.pixels > position.minScrollExtent, 'F5 the forecast responds to an upward drag');
+    position.jumpTo(position.minScrollExtent);
+    await settle(t, 600);
+    final drag = await t.startGesture(startPoint);
+    for (var tick = 0; tick < 16; tick++) {
+      await drag.moveBy(Offset(0, forecastRect.height / 26));
+      await t.pump(const Duration(milliseconds: 40));
+    }
+    final showsPullIndicator = find.byType(RefreshProgressIndicator).evaluate().isNotEmpty;
+    await drag.up();
+    check(showsPullIndicator, 'F5 dragging the forecast shows the refresh indicator');
+    await waitFor(t, () => store.lastSearchAt!.isAfter(pulledBefore) && !store.searching, seconds: 120);
+    check(store.lastSearchAt!.isAfter(pulledBefore), 'F5 pull to refresh recomputes the forecast');
+    await settle(t, 800);
+
     // ===== F4 forecast vs independent search =====
     final site = Site(38.7223, -9.1393, 0.0);
     final searchedAt = store.lastSearchAt!;
@@ -1001,27 +1027,6 @@ void main() {
     nav2.popUntil((r) => r.isFirst);
     await waitFor(t, () => !store.searching, seconds: 240);
     await settle(t);
-
-    // ===== F5 user-driven refresh before the synthetic lifecycle =====
-    final pulledBefore = store.lastSearchAt!;
-    toTop();
-    await settle(t, 300);
-    final forecast = find.descendant(
-      of: find.byType(RefreshIndicator),
-      matching: find.byType(Scrollable),
-    ).first;
-    final forecastList = t.getRect(forecast);
-    final drag = await t.startGesture(Offset(forecastList.center.dx, forecastList.top + 110));
-    for (var tick = 0; tick < 16; tick++) {
-      await drag.moveBy(Offset(0, forecastList.height / 26));
-      await t.pump(const Duration(milliseconds: 40));
-    }
-    final showsPullIndicator = find.byType(RefreshProgressIndicator).evaluate().isNotEmpty;
-    await drag.up();
-    check(showsPullIndicator, 'F5 dragging the forecast shows the refresh indicator');
-    await settle(t, 800);
-    await waitFor(t, () => store.lastSearchAt!.isAfter(pulledBefore) && !store.searching, seconds: 240);
-    check(store.lastSearchAt!.isAfter(pulledBefore), 'F5 pull to refresh recomputes the forecast');
 
     // ===== F15 persistence + foreground refresh =====
     await settle(t, 1500);
