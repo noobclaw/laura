@@ -166,7 +166,7 @@ class _ProCard extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(tr(zh: '图片万能箱 Pro', en: 'PicWorks Pro', zht: 'PicWorks Pro', ja: 'PicWorks Pro', ko: 'PicWorks Pro', de: 'PicWorks Pro', fr: 'PicWorks Pro', es: 'PicWorks Pro', pt: 'PicWorks Pro', it: 'PicWorks Pro'), style: display(21, FontWeight.w600, color: c.ink))),
+          Expanded(child: Text('PicWorks Pro', style: display(21, FontWeight.w600, color: c.ink))),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             color: c.soft,
