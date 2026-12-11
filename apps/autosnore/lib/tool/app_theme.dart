@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'ui/ds_tokens.dart';
 
@@ -67,11 +68,25 @@ ThemeData buildAppTheme(Brightness brightness) {
   );
   return base.copyWith(
     textTheme: text,
-    appBarTheme: AppBarTheme(
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: ZoomPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
+    appBarTheme: AppBarThemeData(
       backgroundColor: c.bg,
       foregroundColor: c.ink,
       elevation: 0,
       scrolledUnderElevation: 0,
+      systemOverlayStyle: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarBrightness: brightness,
+        statusBarIconBrightness: brightness == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark,
+      ),
       surfaceTintColor: Colors.transparent,
       centerTitle: true,
       titleTextStyle: sys(17, FontWeight.w600, color: c.ink),

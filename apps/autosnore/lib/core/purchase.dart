@@ -1,7 +1,8 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 import 'l10n.dart';
@@ -13,44 +14,79 @@ import 'l10n.dart';
 // '<applicationId>.pro_unlock'(new_app.mjs 会替换);裸 'pro_unlock' 已被 remcard 占用。
 const String kProProductId = 'com.noobclaw.autosnore.pro_unlock';
 
-/// Thin wrapper around the official in_app_purchase plugin (Play Billing /
-/// StoreKit). Billing runs through the store app's own process, so the app
-/// keeps working without the INTERNET permission.
-///
-/// Every failure degrades gracefully: on devices without a store (emulator,
-/// sideload) nothing crashes — [notice] carries a user-facing message and the
-/// buy/restore calls simply refuse. The app's ONLY unlock path in release
-/// builds is a store purchase; local placeholder unlocks must not survive
-/// past SOP gate G8.
-class PurchaseService {
+abstract interface class PurchaseBackend {
+  Stream<List<PurchaseDetails>> get purchaseStream;
+  Future<bool> isAvailable();
+  Future<ProductDetailsResponse> queryProductDetails(Set<String> ids);
+  Future<bool> buyNonConsumable({required PurchaseParam purchaseParam});
+  Future<void> restorePurchases();
+  Future<void> completePurchase(PurchaseDetails purchase);
+}
+
+class _StoreBackend implements PurchaseBackend {
+  InAppPurchase get _store => InAppPurchase.instance;
+  @override
+  Stream<List<PurchaseDetails>> get purchaseStream => _store.purchaseStream;
+  @override
+  Future<bool> isAvailable() => _store.isAvailable();
+  @override
+  Future<ProductDetailsResponse> queryProductDetails(Set<String> ids) =>
+      _store.queryProductDetails(ids);
+  @override
+  Future<bool> buyNonConsumable({required PurchaseParam purchaseParam}) =>
+      _store.buyNonConsumable(purchaseParam: purchaseParam);
+  @override
+  Future<void> restorePurchases() => _store.restorePurchases();
+  @override
+  Future<void> completePurchase(PurchaseDetails purchase) =>
+      _store.completePurchase(purchase);
+}
+
+class PurchaseService with WidgetsBindingObserver {
   PurchaseService._();
-  static final PurchaseService instance = PurchaseService._();
+  static final instance = PurchaseService._();
+  final notice = ValueNotifier<String?>(null);
+  final price = ValueNotifier<String?>(null);
+  final unlocked = ValueNotifier<int>(0);
+  final buying = ValueNotifier<bool>(false);
+  final restoring = ValueNotifier<bool>(false);
 
-  /// Last user-facing purchase message (error, pending, restored…). UI shows
-  /// it via a listener and may clear it after display.
-  final ValueNotifier<String?> notice = ValueNotifier<String?>(null);
+  static const _retryDelays = [2, 5, 10];
+  static const _settleDelay = Duration(seconds: 5);
+  static const _timeout = Duration(seconds: 15);
 
-  /// The store's own localized price for [kProProductId] ("¥28.00", "€4,99"),
-  /// once known. Null until the store answers; the paywall then falls back to
-  /// its written price. Never show a currency the store will not charge.
-  final ValueNotifier<String?> price = ValueNotifier<String?>(null);
+  @visibleForTesting
+  PurchaseBackend? backendOverride;
+  @visibleForTesting
+  List<int> retryDelaysSeconds = _retryDelays;
+  @visibleForTesting
+  Duration restoreSettleDelay = _settleDelay;
+  @visibleForTesting
+  Duration restoreTimeout = _timeout;
 
-  /// Bumped each time Pro is granted (purchase or restore). Paywalls listen to
-  /// it to close themselves only once the purchase has actually landed.
-  final ValueNotifier<int> unlocked = ValueNotifier<int>(0);
-
-  VoidCallback? _onUnlocked;
+  final PurchaseBackend _store = _StoreBackend();
+  PurchaseBackend get _backend => backendOverride ?? _store;
   StreamSubscription<List<PurchaseDetails>>? _sub;
-  bool _available = false;
+  VoidCallback? _onUnlocked;
+  bool Function()? _isPro;
+  int _generation = 0;
   bool _inited = false;
-
-  /// Set by the purchase stream whenever a restore delivers something, so
-  /// [restore] can tell the user when it delivered nothing. Both stores
-  /// stay silent in that case, and Apple's reviewers tap "Restore" on a
-  /// fresh account expecting a response.
+  bool _available = false;
+  bool _hasPendingPurchase = false;
   bool _restoreDelivered = false;
+  bool _restoreSawPending = false;
+  bool _restoreFailed = false;
+  int _purchaseUpdates = 0;
+  bool get _silentSyncing => _sync != null;
+  Future<void>? _sync;
+  bool _priceLoading = false;
+  Timer? _priceRetry;
+  DateTime? _lastPriceAttempt;
+  DateTime? _lastSync;
 
-  static bool get _isApple => Platform.isIOS || Platform.isMacOS;
+  bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
+  bool get _isApple => defaultTargetPlatform == TargetPlatform.iOS ||
+      defaultTargetPlatform == TargetPlatform.macOS;
 
   String get _unavailableMsg => _isApple
       ? tr(
@@ -78,181 +114,451 @@ class PurchaseService {
           it: 'Store non disponibile (installa da Google Play ed effettua l’accesso)',
         );
 
-  /// Call once at startup. [onUnlocked] flips the app's persisted Pro flag;
-  /// it fires for both fresh purchases and restores.
-  Future<void> init({required VoidCallback onUnlocked}) async {
+  Future<void> init({
+    required VoidCallback onUnlocked,
+    bool Function()? isPro,
+  }) async {
     _onUnlocked = onUnlocked;
+    _isPro = isPro;
     if (_inited) return;
     _inited = true;
+    WidgetsBinding.instance.addObserver(this);
+    final generation = _generation;
     try {
-      _sub = InAppPurchase.instance.purchaseStream.listen(
-        _handlePurchases,
-        onError: (Object e) => debugPrint('purchase stream error: $e'),
+      _sub = _backend.purchaseStream.listen(
+        (purchases) => unawaited(_handlePurchases(purchases, generation)),
+        onError: (Object error) => debugPrint('purchase stream error: $error'),
       );
-      _available = await InAppPurchase.instance.isAvailable();
-      if (_available) await _loadPrice();
-    } catch (e) {
-      // No billing backend (emulator, tests, sideload) — stay silent.
-      debugPrint('PurchaseService.init skipped: $e');
-      _available = false;
+      if (!await _checkAvailable(generation) || generation != _generation) return;
+      if (_isAndroid) unawaited(_syncAndroidPurchasesSilently());
+      if (!_priceLoading && price.value == null) await _loadPrice(generation);
+    } catch (error) {
+      debugPrint('PurchaseService.init skipped: $error');
     }
   }
 
-  bool _priceLoading = false;
-  DateTime? _lastPriceAttempt;
+  Future<bool> _checkAvailable(int generation) async {
+    if (generation != _generation) return false;
+    if (_available) return true;
+    final available = await _backend.isAvailable();
+    if (generation != _generation) return false;
+    return _available = available;
+  }
 
-  /// Ask the store what it will actually charge, so the paywall can show that
-  /// instead of a hardcoded figure. StoreKit is often not ready in the first
-  /// seconds after launch and Play answers late on a cold start, so one
-  /// failed lookup must not leave the price empty for the whole session:
-  /// retry with a short backoff, and let the UI ask again via [ensurePrice].
-  Future<void> _loadPrice() async {
-    if (_priceLoading) return;
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !_isAndroid ||
+        (_isPro?.call() == true && !_hasPendingPurchase)) {
+      return;
+    }
+    final last = _lastSync;
+    if (last == null ||
+        DateTime.now().difference(last) >= const Duration(seconds: 10)) {
+      unawaited(_syncAndroidPurchasesSilently());
+    }
+  }
+
+  Future<void> _syncAndroidPurchasesSilently() async {
+    if (!_inited || _silentSyncing || buying.value || restoring.value) return;
+    final generation = _generation;
+    _lastSync = DateTime.now();
+    _sync = _runSilentSync(generation);
+    try {
+      await _sync;
+    } catch (error) {
+      debugPrint('Android purchase sync failed: $error');
+    } finally {
+      if (generation == _generation) _sync = null;
+    }
+  }
+
+  Future<void> _runSilentSync(int generation) async {
+    if (await _checkAvailable(generation).timeout(restoreTimeout) &&
+        generation == _generation) {
+      await _backend.restorePurchases().timeout(restoreTimeout);
+    }
+  }
+
+  Future<ProductDetails?> _queryProduct() async {
+    final response = await _backend.queryProductDetails({kProProductId});
+    for (final product in response.productDetails) {
+      if (product.id == kProProductId) return product;
+    }
+    return null;
+  }
+
+  Future<void> _loadPrice(int generation, [int retry = 0]) async {
+    if (generation != _generation) return;
     _priceLoading = true;
     _lastPriceAttempt = DateTime.now();
+    ProductDetails? product;
     try {
-      for (final delay in const [0, 2, 5, 10]) {
-        if (delay > 0) await Future<void>.delayed(Duration(seconds: delay));
-        try {
-          final resp =
-              await InAppPurchase.instance.queryProductDetails({kProProductId});
-          if (resp.productDetails.isNotEmpty) {
-            price.value = resp.productDetails.first.price;
-            return;
-          }
-          debugPrint('price lookup: product not found (${resp.notFoundIDs})');
-        } catch (e) {
-          debugPrint('price lookup failed: $e');
-        }
-      }
-    } finally {
+      product = await _queryProduct();
+    } catch (error) {
+      debugPrint('price lookup failed: $error');
+    }
+    if (generation != _generation) return;
+    if (product != null) {
+      _priceLoading = false;
+      price.value = product.price;
+    } else if (retry < retryDelaysSeconds.length) {
+      _priceRetry = Timer(Duration(seconds: retryDelaysSeconds[retry]), () {
+        _priceRetry = null;
+        unawaited(_loadPrice(generation, retry + 1));
+      });
+    } else {
       _priceLoading = false;
     }
   }
 
-  /// Called by every widget that displays the price. A no-op once the store
-  /// has answered; otherwise re-checks store availability and looks the price
-  /// up again (at most once per 20 s), so opening Settings or the Pro sheet
-  /// after the network came up shows the real figure instead of the fallback.
   Future<void> ensurePrice() async {
     if (price.value != null || _priceLoading) return;
     final last = _lastPriceAttempt;
-    if (last != null &&
-        DateTime.now().difference(last) < const Duration(seconds: 20)) {
+    if (last != null && DateTime.now().difference(last) < const Duration(seconds: 20)) {
       return;
     }
+    final generation = _generation;
     try {
-      if (!_available) _available = await InAppPurchase.instance.isAvailable();
-      if (_available) await _loadPrice();
-    } catch (e) {
-      debugPrint('ensurePrice failed: $e');
+      if (await _checkAvailable(generation) && generation == _generation &&
+          !_priceLoading && price.value == null) {
+        await _loadPrice(generation);
+      }
+    } catch (error) {
+      debugPrint('ensurePrice failed: $error');
     }
   }
 
-  Future<void> _handlePurchases(List<PurchaseDetails> purchases) async {
+  Future<void> _handlePurchases(
+    List<PurchaseDetails> purchases,
+    int generation,
+  ) async {
+    final silent = _silentSyncing;
+    final backend = _backend;
     for (final p in purchases) {
-      if (p.status == PurchaseStatus.purchased ||
-          p.status == PurchaseStatus.restored) {
-        if (p.status == PurchaseStatus.restored) _restoreDelivered = true;
-        if (p.productID == kProProductId) {
+      if (generation != _generation) return;
+      if (p.productID != kProProductId) continue;
+      _purchaseUpdates++;
+      switch (p.status) {
+        case PurchaseStatus.purchased:
+        case PurchaseStatus.restored:
+          _hasPendingPurchase = false;
+          final isRestore = p.status == PurchaseStatus.restored || restoring.value;
+          if (isRestore) _restoreDelivered = true;
+          final alreadyPro = _isPro?.call() ?? false;
           _onUnlocked?.call();
           unlocked.value++;
-          notice.value = p.status == PurchaseStatus.restored
-              ? tr(zh: '已恢复 Pro,欢迎回来!', en: 'Pro restored — welcome back!', zht: '已恢復 Pro，歡迎回來！', ja: 'Pro を復元しました。おかえりなさい！', ko: 'Pro를 복원했습니다. 다시 오신 것을 환영합니다!', de: 'Pro wiederhergestellt – willkommen zurück!', fr: 'Pro restauré, bon retour\u00A0!', es: '¡Pro restaurado! Bienvenido de nuevo.', pt: 'Pro restaurado. Que bom ter você de volta!', it: 'Pro ripristinato, bentornato!')
-              : tr(zh: 'Pro 已解锁,感谢支持!', en: 'Pro unlocked — thank you!', zht: 'Pro 已解鎖，感謝支持！', ja: 'Pro のロックを解除しました。ありがとうございます！', ko: 'Pro가 잠금 해제되었습니다. 감사합니다!', de: 'Pro freigeschaltet – danke!', fr: 'Pro débloqué, merci\u00A0!', es: '¡Pro desbloqueado, gracias!', pt: 'Pro desbloqueado. Obrigado!', it: 'Pro sbloccato, grazie!');
-        }
-      } else if (p.status == PurchaseStatus.error) {
-        notice.value = p.error?.message ??
-            tr(zh: '购买失败,请稍后重试', en: 'Purchase failed, please try again', zht: '購買失敗，請稍後再試', ja: '購入できませんでした。もう一度お試しください', ko: '구매하지 못했습니다. 다시 시도하세요', de: 'Kauf fehlgeschlagen, bitte erneut versuchen', fr: 'Échec de l’achat, veuillez réessayer', es: 'No se pudo completar la compra; inténtalo de nuevo', pt: 'Falha na compra. Tente novamente', it: 'Acquisto non riuscito, riprova');
-      } else if (p.status == PurchaseStatus.pending) {
-        notice.value =
-            tr(zh: '等待支付确认…', en: 'Waiting for payment confirmation…', zht: '等待付款確認…', ja: '支払いの確認を待っています…', ko: '결제 확인을 기다리는 중…', de: 'Warte auf Zahlungsbestätigung …', fr: 'En attente de la confirmation du paiement…', es: 'Esperando la confirmación del pago…', pt: 'Aguardando a confirmação do pagamento…', it: 'In attesa della conferma del pagamento…');
+          if (!silent || !alreadyPro) {
+            notice.value = isRestore ? _restored : _unlocked;
+          }
+        case PurchaseStatus.canceled:
+          _handleCanceled(silent);
+        case PurchaseStatus.pending:
+          _hasPendingPurchase = true;
+          if (restoring.value) _restoreSawPending = true;
+          if (!silent) notice.value = _pending;
+        case PurchaseStatus.error:
+          _hasPendingPurchase = false;
+          final code = p.error?.code.trim() ?? '';
+          final message = (p.error?.message ?? '').trim();
+          if (_isCancellation(code, message)) {
+            _handleCanceled(silent);
+          } else if (_isAlreadyOwned(code, message)) {
+            if (!silent) unawaited(_restorePurchases());
+          } else {
+            if (restoring.value) _restoreFailed = true;
+            if (!silent) {
+              notice.value = message.isEmpty ||
+                      message.startsWith('BillingResponse.') ||
+                      message.startsWith('storekit_')
+                  ? _purchaseFailed
+                  : message;
+            }
+          }
       }
-      if (p.pendingCompletePurchase) {
+
+      if (generation != _generation) return;
+      if (p.pendingCompletePurchase && p.status != PurchaseStatus.pending) {
         try {
-          await InAppPurchase.instance.completePurchase(p);
-        } catch (e) {
-          debugPrint('completePurchase failed: $e');
+          await backend.completePurchase(p);
+        } catch (error) {
+          debugPrint('completePurchase failed: $error');
         }
       }
     }
   }
 
-  /// Launch the store's purchase sheet for the Pro unlock.
+  bool _isCancellation(String code, String message) =>
+      _matchesError(code, message, const [
+        'usercanceled',
+        'usercancelled',
+        'paymentcancelled',
+        'purchasecancelled',
+      ]);
+
+  bool _isAlreadyOwned(String code, String message) =>
+      code == '7' || _matchesError(code, message, const ['itemalreadyowned']);
+
+  bool _matchesError(String code, String message, List<String> names) {
+    final separators = RegExp(r'[^a-z0-9]');
+    final normalizedCode = code.toLowerCase().replaceAll(separators, '');
+    final normalizedMessage = message.toLowerCase().replaceAll(separators, '');
+    return names.any((name) =>
+        normalizedCode == name ||
+        normalizedCode == 'billingresponse$name' ||
+        normalizedMessage == name ||
+        normalizedMessage.startsWith('billingresponse$name'));
+  }
+
+  void _handleCanceled(bool silent) {
+    _hasPendingPurchase = false;
+    if (restoring.value) _restoreFailed = true;
+    if (!silent) notice.value = _canceled;
+  }
+
   Future<void> buyPro() async {
-    if (!_available) {
-      notice.value = _unavailableMsg;
-      return;
-    }
+    if (buying.value || restoring.value || _isPro?.call() == true) return;
+    final generation = _generation;
+    buying.value = true;
     try {
-      final resp =
-          await InAppPurchase.instance.queryProductDetails({kProProductId});
-      if (resp.productDetails.isEmpty) {
-        notice.value = tr(
-          zh: '商品暂不可用,请稍后重试',
-          en: 'Product not available yet, please try again later',
-          zht: '商品暫時無法使用，請稍後再試',
-          ja: 'この商品はまだ利用できません。しばらくしてからお試しください',
-          ko: '아직 상품을 사용할 수 없습니다. 잠시 후 다시 시도하세요',
-          de: 'Produkt noch nicht verfügbar, bitte später erneut versuchen',
-          fr: 'Produit pas encore disponible, réessayez plus tard',
-          es: 'El producto aún no está disponible; inténtalo más tarde',
-          pt: 'Produto ainda indisponível. Tente novamente mais tarde',
-          it: 'Prodotto non ancora disponibile, riprova più tardi',
-        );
+      await _sync;
+      if (generation != _generation || _isPro?.call() == true) return;
+      final available = await _checkAvailable(generation);
+      if (generation != _generation) return;
+      if (!available) {
+        notice.value = _unavailableMsg;
         return;
       }
-      await InAppPurchase.instance.buyNonConsumable(
-        purchaseParam: PurchaseParam(productDetails: resp.productDetails.first),
+      final product = await _queryProduct();
+      if (generation != _generation) return;
+      if (product == null) {
+        notice.value = _productUnavailable;
+        return;
+      }
+      final updatesBeforeLaunch = _purchaseUpdates;
+      final launched = await _backend.buyNonConsumable(
+        purchaseParam: PurchaseParam(productDetails: product),
       );
-    } catch (e) {
-      debugPrint('buyPro failed: $e');
-      notice.value =
-          tr(zh: '购买失败,请稍后重试', en: 'Purchase failed, please try again', zht: '購買失敗，請稍後再試', ja: '購入できませんでした。もう一度お試しください', ko: '구매하지 못했습니다. 다시 시도하세요', de: 'Kauf fehlgeschlagen, bitte erneut versuchen', fr: 'Échec de l’achat, veuillez réessayer', es: 'No se pudo completar la compra; inténtalo de nuevo', pt: 'Falha na compra. Tente novamente', it: 'Acquisto non riuscito, riprova');
+      if (!launched && generation == _generation &&
+          _purchaseUpdates == updatesBeforeLaunch) {
+        notice.value = _purchaseFailed;
+      }
+    } on PlatformException catch (error) {
+      if (generation != _generation) return;
+      final message = error.message ?? '';
+      if (_isAlreadyOwned(error.code, message)) {
+        unawaited(_restorePurchases());
+      } else if (_isCancellation(error.code, message)) {
+        _handleCanceled(false);
+      } else {
+        notice.value = _purchaseFailed;
+      }
+    } catch (error) {
+      debugPrint('buyPro failed: $error');
+      if (generation == _generation) notice.value = _purchaseFailed;
+    } finally {
+      if (generation == _generation) buying.value = false;
     }
   }
 
-  /// Re-deliver past purchases (new device, reinstall). Results arrive on the
-  /// purchase stream as [PurchaseStatus.restored]; if nothing has arrived a
-  /// few seconds later, say so — silence reads as a broken button.
   Future<void> restore() async {
-    if (!_available) {
-      notice.value = _unavailableMsg;
-      return;
-    }
+    if (buying.value) return;
+    await _restorePurchases();
+  }
+
+  Future<void> _restorePurchases() async {
+    if (restoring.value) return;
+    final generation = _generation;
+    final elapsed = Stopwatch()..start();
+    final timeout = restoreTimeout;
+    Duration remaining() => timeout - elapsed.elapsed;
+    restoring.value = true;
     _restoreDelivered = false;
-    notice.value = tr(zh: '正在查找已购记录…', en: 'Looking for past purchases…', zht: '正在尋找購買記錄…', ja: '過去の購入を確認しています…', ko: '이전 구매 내역을 찾는 중…', de: 'Suche nach früheren Käufen …', fr: 'Recherche des achats précédents…', es: 'Buscando compras anteriores…', pt: 'Procurando compras anteriores…', it: 'Ricerca degli acquisti precedenti…');
+    _restoreSawPending = false;
+    _restoreFailed = false;
     try {
-      await InAppPurchase.instance.restorePurchases();
-    } catch (e) {
-      debugPrint('restore failed: $e');
-      notice.value = tr(zh: '恢复购买失败', en: 'Could not restore purchases', zht: '無法恢復購買', ja: '購入を復元できませんでした', ko: '구매를 복원하지 못했습니다', de: 'Käufe konnten nicht wiederhergestellt werden', fr: 'Impossible de restaurer les achats', es: 'No se pudieron restaurar las compras', pt: 'Não foi possível restaurar as compras', it: 'Impossibile ripristinare gli acquisti');
-      return;
-    }
-    await Future<void>.delayed(const Duration(seconds: 5));
-    if (!_restoreDelivered) {
-      notice.value = tr(
-        zh: '这个商店账号下没有找到可恢复的购买',
-        en: 'No previous purchase was found for this store account',
-        zht: '這個商店帳號下找不到可恢復的購買',
-        ja: 'このストアアカウントには復元できる購入がありません',
-        ko: '이 스토어 계정에서 복원할 구매를 찾지 못했습니다',
-        de: 'Für dieses Store-Konto wurde kein früherer Kauf gefunden',
-        fr: 'Aucun achat précédent trouvé pour ce compte',
-        es: 'No se encontró ninguna compra anterior en esta cuenta',
-        pt: 'Nenhuma compra anterior encontrada nesta conta',
-        it: 'Nessun acquisto precedente trovato per questo account',
-      );
+      await _sync?.timeout(remaining());
+      if (generation != _generation) return;
+      final available = await _checkAvailable(generation).timeout(remaining());
+      if (generation != _generation) return;
+      if (!available) {
+        notice.value = _unavailableMsg;
+        return;
+      }
+      notice.value = _looking;
+      await _backend.restorePurchases().timeout(remaining());
+      if (generation == _generation && !_restoreDelivered &&
+          !_restoreSawPending && !_restoreFailed) {
+        final settle = restoreSettleDelay;
+        if (settle > remaining()) {
+          await Future<void>.delayed(remaining());
+          throw TimeoutException('Settling purchase updates timed out', timeout);
+        }
+        await Future<void>.delayed(settle);
+        if (generation == _generation && !_restoreDelivered &&
+            !_restoreSawPending && !_restoreFailed) {
+          notice.value = _noPrevious;
+        }
+      }
+    } catch (error) {
+      debugPrint('restore failed: $error');
+      if (generation == _generation && !_restoreDelivered && !_restoreSawPending) {
+        notice.value = _restoreError;
+      }
+    } finally {
+      if (generation == _generation) restoring.value = false;
     }
   }
+
+  String get _restored => tr(
+    zh: '已恢复 Pro,欢迎回来!',
+    en: 'Pro restored — welcome back!',
+    zht: '已恢復 Pro，歡迎回來！',
+    ja: 'Pro を復元しました。おかえりなさい！',
+    ko: 'Pro를 복원했습니다. 다시 오신 것을 환영합니다!',
+    de: 'Pro wiederhergestellt – willkommen zurück!',
+    fr: 'Pro restauré, bon retour\u00A0!',
+    es: '¡Pro restaurado! Bienvenido de nuevo.',
+    pt: 'Pro restaurado. Que bom ter você de volta!',
+    it: 'Pro ripristinato, bentornato!',
+  );
+
+  String get _unlocked => tr(
+    zh: 'Pro 已解锁,感谢支持!',
+    en: 'Pro unlocked — thank you!',
+    zht: 'Pro 已解鎖，感謝支持！',
+    ja: 'Pro のロックを解除しました。ありがとうございます！',
+    ko: 'Pro가 잠금 해제되었습니다. 감사합니다!',
+    de: 'Pro freigeschaltet – danke!',
+    fr: 'Pro débloqué, merci\u00A0!',
+    es: '¡Pro desbloqueado, gracias!',
+    pt: 'Pro desbloqueado. Obrigado!',
+    it: 'Pro sbloccato, grazie!',
+  );
+
+  String get _purchaseFailed => tr(
+    zh: '购买失败,请稍后重试',
+    en: 'Purchase failed, please try again',
+    zht: '購買失敗，請稍後再試',
+    ja: '購入できませんでした。もう一度お試しください',
+    ko: '구매하지 못했습니다. 다시 시도하세요',
+    de: 'Kauf fehlgeschlagen, bitte erneut versuchen',
+    fr: 'Échec de l’achat, veuillez réessayer',
+    es: 'No se pudo completar la compra; inténtalo de nuevo',
+    pt: 'Falha na compra. Tente novamente',
+    it: 'Acquisto non riuscito, riprova',
+  );
+
+  String get _pending => tr(
+    zh: '等待支付确认…',
+    en: 'Waiting for payment confirmation…',
+    zht: '等待付款確認…',
+    ja: '支払いの確認を待っています…',
+    ko: '결제 확인을 기다리는 중…',
+    de: 'Warte auf Zahlungsbestätigung …',
+    fr: 'En attente de la confirmation du paiement…',
+    es: 'Esperando la confirmación del pago…',
+    pt: 'Aguardando a confirmação do pagamento…',
+    it: 'In attesa della conferma del pagamento…',
+  );
+
+  String get _productUnavailable => tr(
+    zh: '商品暂不可用,请稍后重试',
+    en: 'Product not available yet, please try again later',
+    zht: '商品暫時無法使用，請稍後再試',
+    ja: 'この商品はまだ利用できません。しばらくしてからお試しください',
+    ko: '아직 상품을 사용할 수 없습니다. 잠시 후 다시 시도하세요',
+    de: 'Produkt noch nicht verfügbar, bitte später erneut versuchen',
+    fr: 'Produit pas encore disponible, réessayez plus tard',
+    es: 'El producto aún no está disponible; inténtalo más tarde',
+    pt: 'Produto ainda indisponível. Tente novamente mais tarde',
+    it: 'Prodotto non ancora disponibile, riprova più tardi',
+  );
+
+  String get _looking => tr(
+    zh: '正在查找已购记录…',
+    en: 'Looking for past purchases…',
+    zht: '正在尋找購買記錄…',
+    ja: '過去の購入を確認しています…',
+    ko: '이전 구매 내역을 찾는 중…',
+    de: 'Suche nach früheren Käufen …',
+    fr: 'Recherche des achats précédents…',
+    es: 'Buscando compras anteriores…',
+    pt: 'Procurando compras anteriores…',
+    it: 'Ricerca degli acquisti precedenti…',
+  );
+
+  String get _restoreError => tr(
+    zh: '恢复购买失败',
+    en: 'Could not restore purchases',
+    zht: '無法恢復購買',
+    ja: '購入を復元できませんでした',
+    ko: '구매를 복원하지 못했습니다',
+    de: 'Käufe konnten nicht wiederhergestellt werden',
+    fr: 'Impossible de restaurer les achats',
+    es: 'No se pudieron restaurar las compras',
+    pt: 'Não foi possível restaurar as compras',
+    it: 'Impossibile ripristinare gli acquisti',
+  );
+
+  String get _noPrevious => tr(
+    zh: '这个商店账号下没有找到可恢复的购买',
+    en: 'No previous purchase was found for this store account',
+    zht: '這個商店帳號下找不到可恢復的購買',
+    ja: 'このストアアカウントには復元できる購入がありません',
+    ko: '이 스토어 계정에서 복원할 구매를 찾지 못했습니다',
+    de: 'Für dieses Store-Konto wurde kein früherer Kauf gefunden',
+    fr: 'Aucun achat précédent trouvé pour ce compte',
+    es: 'No se encontró ninguna compra anterior en esta cuenta',
+    pt: 'Nenhuma compra anterior encontrada nesta conta',
+    it: 'Nessun acquisto precedente trovato per questo account',
+  );
+
+  String get _canceled => tr(
+    zh: '购买已取消',
+    en: 'Purchase canceled',
+    zht: '購買已取消',
+    ja: '購入がキャンセルされました',
+    ko: '구매가 취소되었습니다',
+    de: 'Kauf abgebrochen',
+    fr: 'Achat annulé',
+    es: 'Compra cancelada',
+    pt: 'Compra cancelada',
+    it: 'Acquisto annullato',
+  );
 
   @visibleForTesting
   void dispose() {
-    _sub?.cancel();
+    _generation++;
+    unawaited(_sub?.cancel());
+    if (_inited) WidgetsBinding.instance.removeObserver(this);
+    _priceRetry?.cancel();
     _sub = null;
+    _onUnlocked = null;
+    _isPro = null;
     _inited = false;
+    _available = false;
+    _hasPendingPurchase = false;
+    _restoreDelivered = false;
+    _restoreSawPending = false;
+    _restoreFailed = false;
+    _sync = null;
+    _priceLoading = false;
+    _priceRetry = null;
+    _lastPriceAttempt = null;
+    _lastSync = null;
+    _purchaseUpdates = 0;
+    backendOverride = null;
+    retryDelaysSeconds = _retryDelays;
+    restoreSettleDelay = _settleDelay;
+    restoreTimeout = _timeout;
+    price.value = null;
+    notice.value = null;
+    buying.value = false;
+    restoring.value = false;
+    unlocked.value = 0;
   }
 }
+
 
 /// Surfaces purchase results (errors, pending, unlocked, restored) as
 /// snackbars. Mount it ONCE, above every route, via

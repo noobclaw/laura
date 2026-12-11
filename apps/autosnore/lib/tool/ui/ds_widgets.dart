@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'ds_tokens.dart';
 
@@ -12,6 +13,7 @@ class DsButton extends StatefulWidget {
     this.onPressed,
     this.secondary = false,
     this.danger = false,
+    this.loading = false,
     this.height = 56,
   });
 
@@ -20,6 +22,7 @@ class DsButton extends StatefulWidget {
   final VoidCallback? onPressed;
   final bool secondary;
   final bool danger;
+  final bool loading;
   final double height;
 
   @override
@@ -32,7 +35,8 @@ class _DsButtonState extends State<DsButton> {
   @override
   Widget build(BuildContext context) {
     final c = DsColors.of(context);
-    final enabled = widget.onPressed != null;
+    final onPressed = widget.onPressed;
+    final enabled = onPressed != null && !widget.loading;
     final Color bg, fg;
     Border? border;
     if (!enabled) {
@@ -55,9 +59,14 @@ class _DsButtonState extends State<DsButton> {
         onTapDown: enabled ? (_) => setState(() => _down = true) : null,
         onTapCancel: () => setState(() => _down = false),
         onTapUp: enabled ? (_) => setState(() => _down = false) : null,
-        onTap: widget.onPressed,
+        onTap: onPressed != null && !widget.loading
+            ? () {
+                HapticFeedback.selectionClick();
+                onPressed();
+              }
+            : null,
         child: AnimatedScale(
-          scale: _down ? .98 : 1,
+          scale: enabled && _down ? .98 : 1,
           duration: const Duration(milliseconds: 120),
           child: Container(
             height: widget.height,
@@ -72,7 +81,13 @@ class _DsButtonState extends State<DsButton> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (widget.icon != null) ...[
+                  if (widget.loading) ...[
+                    SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: fg),
+                    ),
+                    const SizedBox(width: 8),
+                  ] else if (widget.icon != null) ...[
                     Icon(widget.icon, size: 19, color: fg),
                     const SizedBox(width: 8),
                   ],

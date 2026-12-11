@@ -14,6 +14,7 @@ final AutoSnoreTool tool = AutoSnoreTool();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   // The bundled Lexend face is SIL OFL 1.1: list it with the other licences.
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(['Lexend (font)'], await rootBundle.loadString('fonts/OFL.txt'));
@@ -26,7 +27,10 @@ Future<void> main() async {
   ]);
   // Real IAP: a purchase or restore of `pro_unlock` flips the persisted Pro
   // flag. Safe on devices without a store — the service degrades silently.
-  PurchaseService.instance.init(onUnlocked: () => tool.store.unlockPro());
+  PurchaseService.instance.init(
+    onUnlocked: () => tool.store.unlockPro(),
+    isPro: () => tool.store.pro,
+  );
   // The saved language must be known before the first frame.
   await AppLanguage.load();
   runApp(const AutoSnoreApp());
@@ -54,7 +58,23 @@ class AutoSnoreApp extends StatelessWidget {
         darkTheme: buildAppTheme(Brightness.dark),
         // Purchase results surface as snackbars on whatever screen is open.
         // So do failed saves (disk full): never silent.
-        builder: (_, child) => PurchaseNotices(child: SaveFailureNotices(child: child)),
+        builder: (context, child) {
+          final brightness = Theme.of(context).brightness;
+          final icons = brightness == Brightness.dark
+              ? Brightness.light
+              : Brightness.dark;
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarBrightness: brightness,
+              statusBarIconBrightness: icons,
+              systemNavigationBarColor: Colors.transparent,
+              systemNavigationBarContrastEnforced: false,
+              systemNavigationBarIconBrightness: icons,
+            ),
+            child: PurchaseNotices(child: SaveFailureNotices(child: child)),
+          );
+        },
         home: const _HomeScaffold(),
       ),
     );
