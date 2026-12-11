@@ -739,10 +739,11 @@ void main() {
       final lit = phase.contains('<1%') ? 0 : (pct == null ? -100 : int.parse(pct.group(1)!));
       check((lit - illum).abs() <= 2, 'G8 "$phase" vs reference ${illum.toStringAsFixed(1)}% lit');
       const names = ['New Moon', 'Waxing Crescent', 'First Quarter', 'Waxing Gibbous', 'Full Moon', 'Waning Gibbous', 'Last Quarter', 'Waning Crescent'];
-      final idx = (((elong + 11.25) % 360) ~/ 45);
-      final edge = [11.25, 78.75, 101.25, 168.75, 191.25, 258.75, 281.25, 348.75].any((b) => (elong - b).abs() < 2);
-      final expName = phaseLabel(names[idx]);
-      check(edge || phase.startsWith(expName), 'G8 phase name "$phase" (elongation ${elong.toStringAsFixed(1)}°, expected $expName)');
+      const phaseBoundaries = [11.25, 78.75, 101.25, 168.75, 191.25, 258.75, 281.25, 348.75];
+      final phaseIndex = phaseBoundaries.indexWhere((boundary) => elong < boundary);
+      final nearBoundary = phaseBoundaries.any((boundary) => (elong - boundary).abs() < 2);
+      final expName = phaseLabel(names[phaseIndex < 0 ? 0 : phaseIndex]);
+      check(nearBoundary || phase.startsWith(expName), 'G8 phase name "$phase" (elongation ${elong.toStringAsFixed(1)}°, expected $expName)');
       final dir = rows[tx('Direction now', '现在的方向')] ?? '';
       final m = RegExp(r'(\d+)° · (-?\d+[.,]\d)°').firstMatch(dir);
       final daz = m == null ? 999.0 : ((int.parse(m.group(1)!) - moon.az + 540) % 360 - 180).abs();
