@@ -1,0 +1,119 @@
+<resources>
+    <string name="app_name" formatted="false">Rootpass</string>
+    <string name="calc" formatted="false">계산</string>
+    <string name="templates" formatted="false">템플릿</string>
+    <string name="data" formatted="false">배관 데이터</string>
+    <string name="settings" formatted="false">설정</string>
+    <string name="done" formatted="false">완료</string>
+    <string name="close" formatted="false">닫기</string>
+    <string name="share" formatted="false">공유</string>
+    <string name="offset" formatted="false">오프셋</string>
+    <string name="rolling" formatted="false">롤링 오프셋</string>
+    <string name="parallel" formatted="false">평행 배관</string>
+    <string name="elbow" formatted="false">엘보 절단</string>
+    <string name="cut" formatted="false">절단 길이</string>
+    <string name="fraction" formatted="false">피트·인치 계산</string>
+    <string name="offset_value" formatted="false">오프셋 (중심 간)</string>
+    <string name="angle" formatted="false">피팅 각도</string>
+    <string name="rise" formatted="false">라이즈</string>
+    <string name="roll" formatted="false">롤</string>
+    <string name="true_offset" formatted="false">실제 오프셋</string>
+    <string name="drag" formatted="false">드래그해서 돌려 보세요</string>
+    <string name="spacing" formatted="false">배관 간격</string>
+    <string name="cutback" formatted="false">배관당 후퇴량</string>
+    <string name="takeout" formatted="false">테이크아웃 (중심~끝)</string>
+    <string name="heel" formatted="false">힐(바깥쪽) 표시</string>
+    <string name="center" formatted="false">중심선 표시</string>
+    <string name="throat" formatted="false">스로트(안쪽) 표시</string>
+    <string name="invalid" formatted="false">입력을 확인하세요</string>
+    <string name="excess" formatted="false">피팅 길이가 중심 간 거리보다 깁니다.</string>
+    <string name="size" formatted="false">배관 규격</string>
+    <string name="schedule" formatted="false">스케줄</string>
+    <string name="wall" formatted="false">분기관 두께</string>
+    <string name="cope" formatted="false">피시마우스</string>
+    <string name="lateral" formatted="false">래터럴</string>
+    <string name="hole" formatted="false">새들 구멍</string>
+    <string name="miter" formatted="false">마이터</string>
+    <string name="joints" formatted="false">꺾임 용접 수</string>
+    <string name="branch" formatted="false">분기관</string>
+    <string name="header" formatted="false">본관</string>
+    <string name="between" formatted="false">배관 사이 각도</string>
+    <string name="invalid_size" formatted="false">본관보다 크지 않은 분기관을 고르세요.</string>
+    <string name="wrap_length" formatted="false">감는 길이 (둘레)</string>
+    <string name="depth" formatted="false">가장 깊은 절단 지점</string>
+    <string name="print_sheet" formatted="false">1:1 인쇄</string>
+    <string name="pdf" formatted="false">PDF 저장</string>
+    <string name="calibrate" formatted="false">정확히 2인치(50.8 mm)여야 합니다. 아니면 100%/실제 크기로 인쇄하세요.</string>
+    <string name="align" formatted="false">번호가 같은 ◆ 선이 겹치도록 이어 붙이세요.</string>
+    <string name="end_note" formatted="false">관 끝 ↑ — 선 위쪽은 모두 잘라내기</string>
+    <string name="edge_note" formatted="false">이 가장자리를 관에 그은 직각 둘레선에 맞추세요</string>
+    <string name="hole_note" formatted="false">본관에 대고 십자선을 본관 중심선에 맞춘 뒤 구멍을 그리세요.</string>
+    <string name="fit" formatted="false">분기관 결합</string>
+    <string name="set_on" formatted="false">세트온</string>
+    <string name="set_in" formatted="false">세트인</string>
+    <string name="print_error" formatted="false">PDF를 만들 수 없습니다</string>
+    <string name="od" formatted="false">외경</string>
+    <string name="bore" formatted="false">내경</string>
+    <string name="steel" formatted="false">피트당 강관 무게</string>
+    <string name="takeouts" formatted="false">맞대기 용접 엘보 (중심~끝)</string>
+    <string name="thread" formatted="false">나사 체결 길이</string>
+    <string name="language" formatted="false">언어</string>
+    <string name="privacy" formatted="false">개인정보 처리방침</string>
+    <string name="round_to" formatted="false">반올림 단위</string>
+    <string name="default_gap" formatted="false">기본 루트 갭</string>
+    <string name="rate" formatted="false">Rootpass 평가하기</string>
+    <string name="offline" formatted="false">Rootpass는 어떤 데이터도 수집하지 않으며 완전히 오프라인으로 작동합니다.</string>
+    <string name="about" formatted="false">데이터 안내</string>
+    <string name="facts" formatted="false">탄소강관 공칭 치수 (ASME B36.10M). 참고용이며 밀시트로 확인하세요.</string>
+    <string name="unlocked" formatted="false">Rootpass Pro가 잠금 해제되었습니다</string>
+    <string name="unlock" formatted="false">Pro 잠금 해제</string>
+    <string name="restore" formatted="false">구매 복원</string>
+    <string name="retry" formatted="false">다시 시도</string>
+    <string name="pending" formatted="false">구매가 승인을 기다리고 있습니다. 승인되면 바로 Pro가 열립니다.</string>
+    <string name="restored" formatted="false">Pro를 복원했습니다. 다시 오신 것을 환영해요!</string>
+    <string name="safety" formatted="false">레이아웃 보조용입니다. 자르기 전에 꼭 실측해 확인하세요.</string>
+    <string name="cancel" formatted="false">취소</string>
+    <string name="space" formatted="false">공백</string>
+    <string name="benefit_size" formatted="false">모든 규격의 템플릿 인쇄</string>
+    <string name="benefit_size_sub" formatted="false">48인치까지 모든 규격</string>
+    <string name="benefit_tile_sub" formatted="false">번호가 같은 ◆ 선이 겹치도록 이어 붙이세요.</string>
+    <string name="benefit_data_sub" formatted="false">48\"까지 전체 배관 데이터와 엘보 테이크아웃</string>
+    <string name="jobs" formatted="false">작업</string>
+    <string name="board" formatted="false">오프셋 전개</string>
+    <string name="parameters" formatted="false">계산 입력</string>
+    <string name="imperial" formatted="false">인치</string>
+    <string name="metric" formatted="false">미터법</string>
+    <string name="gap" formatted="false">총 루트 간격</string>
+    <string name="measured" formatted="false">실측</string>
+    <string name="wrap" formatted="false">감기 전개</string>
+    <string name="make" formatted="false">1:1 감기 본 생성</string>
+    <string name="actual" formatted="false">PDF / 실물 크기 인쇄</string>
+    <string name="pro_title" formatted="false">Rootpass 전문가판</string>
+    <string name="one_time" formatted="false">일회 구매 · 구독 없음</string>
+    <string name="price" formatted="false">Google Play 현지 가격</string>
+    <string name="forever" formatted="false">한 번 결제로 전문가 도구 영구 이용</string>
+    <string name="included" formatted="false">프로 기능</string>
+    <string name="benefit_tile" formatted="false">교정 및 분할 인쇄</string>
+    <string name="benefit_data" formatted="false">ASME B36.10M 배관 데이터</string>
+    <string name="benefit_job" formatted="false">장갑 모드 및 절단 목록</string>
+    <string name="benefit_job_sub" formatted="false">큰 버튼과 작업별 절단 목록</string>
+    <string name="terms" formatted="false">Google Play 서비스 약관</string>
+    <string name="filled" formatted="false">물 포함 중량/ft</string>
+    <string name="save_job" formatted="false">절단 기록 저장</string>
+    <string name="empty_job" formatted="false">작업대에서 첫 절단을 저장하세요.</string>
+    <string name="tape" formatted="false">입력 기록</string>
+    <string name="glove" formatted="false">장갑 모드</string>
+    <string name="failed" formatted="false">Google Play 연결 실패</string>
+    <string name="empty_restore" formatted="false">구매 내역 없음</string>
+    <string name="canceled" formatted="false">구매 취소됨</string>
+    <string name="timeout" formatted="false">복원 시간 초과</string>
+    <string name="paper" formatted="false">용지 크기</string>
+    <string name="free_range" formatted="false">2″–4″ 관 PDF 및 인쇄 무료</string>
+    <string name="qty" formatted="false">수량</string>
+    <string name="privacy_details" formatted="false">치수, 절단 목록 및 설정은 기기에 저장됩니다. 구매와 평가는 Google Play에서 처리합니다. 공유 파일은 선택한 앱으로 전송됩니다.</string>
+    <string name="run_length" formatted="false">수평 길이</string>
+    <string name="travel_length" formatted="false">트래블</string>
+    <string name="job_name" formatted="false">작업 이름</string>
+    <string name="cut_list" formatted="false">절단 목록</string>
+    <string name="completed" formatted="false">절단 완료</string>
+</resources>

@@ -1,0 +1,119 @@
+<resources>
+    <string name="app_name" formatted="false">Rootpass</string>
+    <string name="calc" formatted="false">计算</string>
+    <string name="templates" formatted="false">模板</string>
+    <string name="data" formatted="false">数据</string>
+    <string name="settings" formatted="false">设置</string>
+    <string name="done" formatted="false">完成</string>
+    <string name="close" formatted="false">关闭</string>
+    <string name="share" formatted="false">分享</string>
+    <string name="offset" formatted="false">简单偏移</string>
+    <string name="rolling" formatted="false">3D 滚动偏移</string>
+    <string name="parallel" formatted="false">平行回切</string>
+    <string name="elbow" formatted="false">弯头扣减</string>
+    <string name="cut" formatted="false">下料切长</string>
+    <string name="fraction" formatted="false">分数计算器</string>
+    <string name="offset_value" formatted="false">偏移量</string>
+    <string name="angle" formatted="false">弯头角度</string>
+    <string name="rise" formatted="false">升高</string>
+    <string name="roll" formatted="false">侧移</string>
+    <string name="true_offset" formatted="false">真实偏移</string>
+    <string name="drag" formatted="false">拖动可旋转方块</string>
+    <string name="spacing" formatted="false">管间距</string>
+    <string name="cutback" formatted="false">每根管后退量</string>
+    <string name="takeout" formatted="false">扣减长度（中心到端面）</string>
+    <string name="heel" formatted="false">外弧（背面）标记</string>
+    <string name="center" formatted="false">中心线标记</string>
+    <string name="throat" formatted="false">内弧（腹面）标记</string>
+    <string name="invalid" formatted="false">请检查输入</string>
+    <string name="excess" formatted="false">管件扣减已超过中心距离。</string>
+    <string name="size" formatted="false">公称管径 / 壁厚</string>
+    <string name="schedule" formatted="false">管壁号</string>
+    <string name="wall" formatted="false">支管壁厚</string>
+    <string name="cope" formatted="false">鱼嘴模板</string>
+    <string name="lateral" formatted="false">斜三通</string>
+    <string name="hole" formatted="false">马鞍开孔</string>
+    <string name="miter" formatted="false">斜接</string>
+    <string name="joints" formatted="false">转角焊缝数</string>
+    <string name="branch" formatted="false">支管</string>
+    <string name="header" formatted="false">主管</string>
+    <string name="between" formatted="false">两管夹角</string>
+    <string name="invalid_size" formatted="false">请选择不大于主管的支管。</string>
+    <string name="wrap_length" formatted="false">缠绕长度（周长）</string>
+    <string name="depth" formatted="false">切口最深处</string>
+    <string name="print_sheet" formatted="false">1:1 打印</string>
+    <string name="pdf" formatted="false">保存 PDF</string>
+    <string name="calibrate" formatted="false">此尺须量得正好 2 英寸（50.8 mm），否则请以 100%／实际大小打印。</string>
+    <string name="align" formatted="false">拼接时让相同编号的 ◆ 线重叠。</string>
+    <string name="end_note" formatted="false">管端 ↑ — 线以上全部切掉</string>
+    <string name="edge_note" formatted="false">把这条边对齐管子上画好的垂直环线</string>
+    <string name="hole_note" formatted="false">贴在主管上，十字线对准主管中心线，沿线画出开孔。</string>
+    <string name="fit" formatted="false">支管接法</string>
+    <string name="set_on" formatted="false">骑座</string>
+    <string name="set_in" formatted="false">插入</string>
+    <string name="print_error" formatted="false">无法生成 PDF</string>
+    <string name="od" formatted="false">外径</string>
+    <string name="bore" formatted="false">内径</string>
+    <string name="steel" formatted="false">每英尺钢管重量</string>
+    <string name="takeouts" formatted="false">对焊弯头（中心到端面）</string>
+    <string name="thread" formatted="false">螺纹旋入量</string>
+    <string name="language" formatted="false">语言</string>
+    <string name="privacy" formatted="false">隐私政策</string>
+    <string name="round_to" formatted="false">精确到</string>
+    <string name="default_gap" formatted="false">默认焊缝间隙</string>
+    <string name="rate" formatted="false">为 Rootpass 评分</string>
+    <string name="offline" formatted="false">Rootpass 不收集任何数据，完全离线运行。</string>
+    <string name="about" formatted="false">数据说明</string>
+    <string name="facts" formatted="false">碳钢管公称尺寸（ASME B36.10M），仅供参考，请以材质证明为准。</string>
+    <string name="unlocked" formatted="false">Rootpass Pro 已解锁</string>
+    <string name="unlock" formatted="false">解锁 Pro</string>
+    <string name="restore" formatted="false">恢复购买</string>
+    <string name="retry" formatted="false">重试</string>
+    <string name="pending" formatted="false">你的购买正在等待批准，批准后 Pro 立即解锁。</string>
+    <string name="restored" formatted="false">Pro 已恢复，欢迎回来！</string>
+    <string name="safety" formatted="false">下料前请实测核对校准尺。</string>
+    <string name="cancel" formatted="false">取消</string>
+    <string name="space" formatted="false">空格</string>
+    <string name="benefit_size" formatted="false">全管径 1:1 缠管纸样</string>
+    <string name="benefit_size_sub" formatted="false">1/8″–48″ 鱼嘴、马鞍与斜接 PDF 打印</string>
+    <string name="benefit_tile_sub" formatted="false">2″ 校准尺与 ◆ 拼接线，逐页对齐</string>
+    <string name="benefit_data_sub" formatted="false">全规格尺寸查询，附弯头扣减表</string>
+    <string name="jobs" formatted="false">作业</string>
+    <string name="board" formatted="false">偏移放样</string>
+    <string name="parameters" formatted="false">计算参数</string>
+    <string name="imperial" formatted="false">英制</string>
+    <string name="metric" formatted="false">公制</string>
+    <string name="gap" formatted="false">焊缝间隙合计</string>
+    <string name="measured" formatted="false">实测</string>
+    <string name="wrap" formatted="false">缠管放样</string>
+    <string name="make" formatted="false">生成 1:1 缠管纸样</string>
+    <string name="actual" formatted="false">PDF / 实际尺寸打印</string>
+    <string name="pro_title" formatted="false">管匠专业版</string>
+    <string name="one_time" formatted="false">一次买断 · 非订阅</string>
+    <string name="price" formatted="false">Google Play 当地价格</string>
+    <string name="forever" formatted="false">一次付款，永久解锁专业工具</string>
+    <string name="included" formatted="false">专业版包含</string>
+    <string name="benefit_tile" formatted="false">校准与多页拼接</string>
+    <string name="benefit_data" formatted="false">ASME B36.10M 管材数据</string>
+    <string name="benefit_job" formatted="false">戴手套模式与切割清单</string>
+    <string name="benefit_job_sub" formatted="false">放大操作控件，按作业保存下料清单</string>
+    <string name="terms" formatted="false">Google Play 服务条款</string>
+    <string name="filled" formatted="false">充水每英尺重量</string>
+    <string name="save_job" formatted="false">保存至作业清单</string>
+    <string name="empty_job" formatted="false">从工作台保存第一笔下料记录。</string>
+    <string name="tape" formatted="false">输入纸带</string>
+    <string name="glove" formatted="false">戴手套放大模式</string>
+    <string name="failed" formatted="false">Google Play 无法使用，请重试。</string>
+    <string name="empty_restore" formatted="false">没有找到购买记录</string>
+    <string name="canceled" formatted="false">已取消购买</string>
+    <string name="timeout" formatted="false">恢复超时</string>
+    <string name="paper" formatted="false">纸张尺寸</string>
+    <string name="free_range" formatted="false">2″–4″ 免费打印及导出 PDF</string>
+    <string name="qty" formatted="false">数量</string>
+    <string name="privacy_details" formatted="false">尺寸、切割清单和设置保存在本机。Google Play 处理购买和评分。分享时，文件会交给你选择的应用。</string>
+    <string name="run_length" formatted="false">水平长</string>
+    <string name="travel_length" formatted="false">斜长</string>
+    <string name="job_name" formatted="false">作业名称</string>
+    <string name="cut_list" formatted="false">下料清单</string>
+    <string name="completed" formatted="false">已完成下料</string>
+</resources>

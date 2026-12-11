@@ -1,0 +1,119 @@
+<resources>
+    <string name="app_name" formatted="false">Rootpass</string>
+    <string name="calc" formatted="false">Calcola</string>
+    <string name="templates" formatted="false">Dime</string>
+    <string name="data" formatted="false">Dati tubi</string>
+    <string name="settings" formatted="false">Impostazioni</string>
+    <string name="done" formatted="false">Fine</string>
+    <string name="close" formatted="false">Chiudi</string>
+    <string name="share" formatted="false">Condividi</string>
+    <string name="offset" formatted="false">Sfalsamento</string>
+    <string name="rolling" formatted="false">Sfalsamento spaziale</string>
+    <string name="parallel" formatted="false">Parallelo</string>
+    <string name="elbow" formatted="false">Taglio curva</string>
+    <string name="cut" formatted="false">Lunghezza di taglio</string>
+    <string name="fraction" formatted="false">Calc. piedi-pollici</string>
+    <string name="offset_value" formatted="false">Sfalsamento (asse-asse)</string>
+    <string name="angle" formatted="false">Angolo del raccordo</string>
+    <string name="rise" formatted="false">Alzata</string>
+    <string name="roll" formatted="false">Spostamento laterale</string>
+    <string name="true_offset" formatted="false">Sfalsamento reale</string>
+    <string name="drag" formatted="false">Trascina per ruotare</string>
+    <string name="spacing" formatted="false">Interasse tra i tubi</string>
+    <string name="cutback" formatted="false">Arretramento per tubo</string>
+    <string name="takeout" formatted="false">Ingombro (asse-estremità)</string>
+    <string name="heel" formatted="false">Segno sul dorso (esterno)</string>
+    <string name="center" formatted="false">Segno sulla linea d’asse</string>
+    <string name="throat" formatted="false">Segno sulla gola (interno)</string>
+    <string name="invalid" formatted="false">Controlla l’inserimento</string>
+    <string name="excess" formatted="false">I raccordi superano l’interasse.</string>
+    <string name="size" formatted="false">Diametro</string>
+    <string name="schedule" formatted="false">Schedule</string>
+    <string name="wall" formatted="false">Parete del derivato</string>
+    <string name="cope" formatted="false">Bocca di lupo</string>
+    <string name="lateral" formatted="false">Innesto obliquo</string>
+    <string name="hole" formatted="false">Foro a sella</string>
+    <string name="miter" formatted="false">Giunto a fetta</string>
+    <string name="joints" formatted="false">Saldature nella curva</string>
+    <string name="branch" formatted="false">Derivato</string>
+    <string name="header" formatted="false">Collettore</string>
+    <string name="between" formatted="false">Angolo tra i tubi</string>
+    <string name="invalid_size" formatted="false">Scegli un derivato non più grande del collettore.</string>
+    <string name="wrap_length" formatted="false">Lunghezza di avvolgimento (circonferenza)</string>
+    <string name="depth" formatted="false">Punto più profondo del taglio</string>
+    <string name="print_sheet" formatted="false">Stampa 1:1</string>
+    <string name="pdf" formatted="false">Salva PDF</string>
+    <string name="calibrate" formatted="false">Deve misurare esattamente 2 in (50,8 mm). Altrimenti stampa al 100% / dimensione reale.</string>
+    <string name="align" formatted="false">Sovrapponi i fogli in modo che le linee ◆ uguali coincidano.</string>
+    <string name="end_note" formatted="false">ESTREMITÀ DEL TUBO ↑ — taglia tutto sopra la linea</string>
+    <string name="edge_note" formatted="false">Allinea questo bordo a un segno in squadra attorno al tubo</string>
+    <string name="hole_note" formatted="false">Appoggiala sul collettore, allinea la croce all’asse e traccia il foro.</string>
+    <string name="fit" formatted="false">Tipo di innesto</string>
+    <string name="set_on" formatted="false">Appoggiato</string>
+    <string name="set_in" formatted="false">Inserito</string>
+    <string name="print_error" formatted="false">Impossibile creare il PDF</string>
+    <string name="od" formatted="false">Diametro esterno</string>
+    <string name="bore" formatted="false">Diametro interno</string>
+    <string name="steel" formatted="false">Peso acciaio per piede</string>
+    <string name="takeouts" formatted="false">Curve a saldare testa a testa (asse-estremità)</string>
+    <string name="thread" formatted="false">Avvitamento</string>
+    <string name="language" formatted="false">Lingua</string>
+    <string name="privacy" formatted="false">Privacy</string>
+    <string name="round_to" formatted="false">Arrotonda a</string>
+    <string name="default_gap" formatted="false">Luce alla radice predefinita</string>
+    <string name="rate" formatted="false">Valuta Rootpass</string>
+    <string name="offline" formatted="false">Rootpass non raccoglie dati e funziona completamente offline.</string>
+    <string name="about" formatted="false">Informazioni sui dati</string>
+    <string name="facts" formatted="false">Dimensioni nominali dei tubi in acciaio al carbonio (ASME B36.10M). Solo riferimento: verifica il certificato.</string>
+    <string name="unlocked" formatted="false">Rootpass Pro è sbloccato</string>
+    <string name="unlock" formatted="false">Sblocca Pro</string>
+    <string name="restore" formatted="false">Ripristina acquisti</string>
+    <string name="retry" formatted="false">Riprova</string>
+    <string name="pending" formatted="false">Il tuo acquisto è in attesa di approvazione. Pro si sblocca appena approvato.</string>
+    <string name="restored" formatted="false">Pro ripristinato. Bentornato!</string>
+    <string name="safety" formatted="false">Solo come aiuto al tracciamento: misura e verifica prima di tagliare.</string>
+    <string name="cancel" formatted="false">Annulla</string>
+    <string name="space" formatted="false">spazio</string>
+    <string name="benefit_size" formatted="false">Stampa dime per ogni diametro</string>
+    <string name="benefit_size_sub" formatted="false">Tutti i diametri fino a 48 pollici</string>
+    <string name="benefit_tile_sub" formatted="false">Sovrapponi i fogli in modo che le linee ◆ uguali coincidano.</string>
+    <string name="benefit_data_sub" formatted="false">Dati completi e ingombri delle curve fino a 48\"</string>
+    <string name="jobs" formatted="false">Lavori</string>
+    <string name="board" formatted="false">Tracciatura</string>
+    <string name="parameters" formatted="false">Parametri</string>
+    <string name="imperial" formatted="false">Pollici</string>
+    <string name="metric" formatted="false">Metrico</string>
+    <string name="gap" formatted="false">Luce totale</string>
+    <string name="measured" formatted="false">Misurato</string>
+    <string name="wrap" formatted="false">Sviluppo</string>
+    <string name="make" formatted="false">Crea dima 1:1</string>
+    <string name="actual" formatted="false">PDF / Dimensioni reali</string>
+    <string name="pro_title" formatted="false">Rootpass professionale</string>
+    <string name="one_time" formatted="false">Acquisto unico · Senza abbonamento</string>
+    <string name="price" formatted="false">Prezzo locale Google Play</string>
+    <string name="forever" formatted="false">Un pagamento per tutti gli strumenti professionali</string>
+    <string name="included" formatted="false">Incluso in Pro</string>
+    <string name="benefit_tile" formatted="false">Calibrazione e montaggio</string>
+    <string name="benefit_data" formatted="false">Dati tubi ASME B36.10M</string>
+    <string name="benefit_job" formatted="false">Modalità guanti e distinte di taglio</string>
+    <string name="benefit_job_sub" formatted="false">Tasti grandi e tagli per lavoro</string>
+    <string name="terms" formatted="false">Termini di Google Play</string>
+    <string name="filled" formatted="false">Peso pieno per piede</string>
+    <string name="save_job" formatted="false">Salva taglio</string>
+    <string name="empty_job" formatted="false">Salva un taglio dal calcolo.</string>
+    <string name="tape" formatted="false">Registro voci</string>
+    <string name="glove" formatted="false">Modalità guanti</string>
+    <string name="failed" formatted="false">Google Play non disponibile</string>
+    <string name="empty_restore" formatted="false">Nessun acquisto trovato</string>
+    <string name="canceled" formatted="false">Acquisto annullato</string>
+    <string name="timeout" formatted="false">Tempo scaduto</string>
+    <string name="paper" formatted="false">Formato carta</string>
+    <string name="free_range" formatted="false">PDF e stampa gratis da 2″ a 4″</string>
+    <string name="qty" formatted="false">Quantità</string>
+    <string name="privacy_details" formatted="false">Misure, distinte e impostazioni restano sul dispositivo. Google Play gestisce acquisti e recensioni. La condivisione invia il file all’app scelta.</string>
+    <string name="run_length" formatted="false">Lunghezza</string>
+    <string name="travel_length" formatted="false">Tratto inclinato</string>
+    <string name="job_name" formatted="false">Nome del lavoro</string>
+    <string name="cut_list" formatted="false">Distinta di taglio</string>
+    <string name="completed" formatted="false">Taglio completato</string>
+</resources>

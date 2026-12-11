@@ -1,0 +1,119 @@
+<resources>
+    <string name="app_name" formatted="false">Rootpass</string>
+    <string name="calc" formatted="false">Calcul</string>
+    <string name="templates" formatted="false">Gabarits</string>
+    <string name="data" formatted="false">Données tubes</string>
+    <string name="settings" formatted="false">Réglages</string>
+    <string name="done" formatted="false">OK</string>
+    <string name="close" formatted="false">Fermer</string>
+    <string name="share" formatted="false">Partager</string>
+    <string name="offset" formatted="false">Dévoiement</string>
+    <string name="rolling" formatted="false">Dévoiement en biais</string>
+    <string name="parallel" formatted="false">Parallèle</string>
+    <string name="elbow" formatted="false">Coupe de coude</string>
+    <string name="cut" formatted="false">Longueur de coupe</string>
+    <string name="fraction" formatted="false">Calc. pieds-pouces</string>
+    <string name="offset_value" formatted="false">Dévoiement (axe à axe)</string>
+    <string name="angle" formatted="false">Angle du raccord</string>
+    <string name="rise" formatted="false">Hauteur</string>
+    <string name="roll" formatted="false">Déport</string>
+    <string name="true_offset" formatted="false">Dévoiement réel</string>
+    <string name="drag" formatted="false">Faites glisser pour tourner</string>
+    <string name="spacing" formatted="false">Entraxe des tubes</string>
+    <string name="cutback" formatted="false">Recul par tube</string>
+    <string name="takeout" formatted="false">Encombrement (axe à extrémité)</string>
+    <string name="heel" formatted="false">Repère au dos (extérieur)</string>
+    <string name="center" formatted="false">Repère sur l’axe</string>
+    <string name="throat" formatted="false">Repère au ventre (intérieur)</string>
+    <string name="invalid" formatted="false">Vérifiez la saisie</string>
+    <string name="excess" formatted="false">Les raccords dépassent l’entraxe.</string>
+    <string name="size" formatted="false">Diamètre</string>
+    <string name="schedule" formatted="false">Schedule</string>
+    <string name="wall" formatted="false">Paroi du piquage</string>
+    <string name="cope" formatted="false">Gueule de loup</string>
+    <string name="lateral" formatted="false">Piquage oblique</string>
+    <string name="hole" formatted="false">Trou de selle</string>
+    <string name="miter" formatted="false">Onglet</string>
+    <string name="joints" formatted="false">Soudures dans le coude</string>
+    <string name="branch" formatted="false">Piquage</string>
+    <string name="header" formatted="false">Collecteur</string>
+    <string name="between" formatted="false">Angle entre les tubes</string>
+    <string name="invalid_size" formatted="false">Choisissez un piquage pas plus grand que le collecteur.</string>
+    <string name="wrap_length" formatted="false">Longueur d’enroulement (circonférence)</string>
+    <string name="depth" formatted="false">Point le plus profond de la coupe</string>
+    <string name="print_sheet" formatted="false">Imprimer à 1:1</string>
+    <string name="pdf" formatted="false">Enregistrer en PDF</string>
+    <string name="calibrate" formatted="false">Doit mesurer exactement 2 po (50,8 mm). Sinon, imprimez à 100 % / taille réelle.</string>
+    <string name="align" formatted="false">Superposez les pages pour que les traits ◆ identiques coïncident.</string>
+    <string name="end_note" formatted="false">BOUT DU TUBE ↑ — couper tout ce qui est au-dessus du trait</string>
+    <string name="edge_note" formatted="false">Alignez ce bord sur un trait d’équerre tracé autour du tube</string>
+    <string name="hole_note" formatted="false">Posez-le sur le collecteur, alignez la croix sur l’axe et tracez le trou.</string>
+    <string name="fit" formatted="false">Montage du piquage</string>
+    <string name="set_on" formatted="false">Posé</string>
+    <string name="set_in" formatted="false">Pénétrant</string>
+    <string name="print_error" formatted="false">Impossible de créer le PDF</string>
+    <string name="od" formatted="false">Diamètre extérieur</string>
+    <string name="bore" formatted="false">Diamètre intérieur</string>
+    <string name="steel" formatted="false">Poids d’acier par pied</string>
+    <string name="takeouts" formatted="false">Coudes à souder bout à bout (axe à extrémité)</string>
+    <string name="thread" formatted="false">Longueur de vissage</string>
+    <string name="language" formatted="false">Langue</string>
+    <string name="privacy" formatted="false">Confidentialité</string>
+    <string name="round_to" formatted="false">Arrondir à</string>
+    <string name="default_gap" formatted="false">Écartement par défaut</string>
+    <string name="rate" formatted="false">Noter Rootpass</string>
+    <string name="offline" formatted="false">Rootpass ne collecte aucune donnée et fonctionne entièrement hors ligne.</string>
+    <string name="about" formatted="false">À propos des données</string>
+    <string name="facts" formatted="false">Dimensions nominales des tubes en acier carbone (ASME B36.10M). À titre indicatif — vérifiez le certificat.</string>
+    <string name="unlocked" formatted="false">Rootpass Pro est débloqué</string>
+    <string name="unlock" formatted="false">Débloquer Pro</string>
+    <string name="restore" formatted="false">Restaurer les achats</string>
+    <string name="retry" formatted="false">Réessayer</string>
+    <string name="pending" formatted="false">Votre achat attend une approbation. Pro sera débloqué dès qu’il sera approuvé.</string>
+    <string name="restored" formatted="false">Pro restauré. Bon retour !</string>
+    <string name="safety" formatted="false">Aide au traçage uniquement — mesurez et vérifiez avant de couper.</string>
+    <string name="cancel" formatted="false">Annuler</string>
+    <string name="space" formatted="false">espace</string>
+    <string name="benefit_size" formatted="false">Imprimez des gabarits pour toutes les tailles</string>
+    <string name="benefit_size_sub" formatted="false">Toutes les tailles jusqu’à 48 pouces</string>
+    <string name="benefit_tile_sub" formatted="false">Superposez les pages pour que les traits ◆ identiques coïncident.</string>
+    <string name="benefit_data_sub" formatted="false">Données complètes et encombrements de coudes jusqu’à 48\"</string>
+    <string name="jobs" formatted="false">Chantiers</string>
+    <string name="board" formatted="false">Tracé du dévoiement</string>
+    <string name="parameters" formatted="false">Paramètres</string>
+    <string name="imperial" formatted="false">Pouces</string>
+    <string name="metric" formatted="false">Métrique</string>
+    <string name="gap" formatted="false">Jeu total</string>
+    <string name="measured" formatted="false">Mesuré</string>
+    <string name="wrap" formatted="false">Développé</string>
+    <string name="make" formatted="false">Créer un gabarit 1:1</string>
+    <string name="actual" formatted="false">PDF / Taille réelle</string>
+    <string name="pro_title" formatted="false">Rootpass professionnel</string>
+    <string name="one_time" formatted="false">Achat unique · Sans abonnement</string>
+    <string name="price" formatted="false">Prix local Google Play</string>
+    <string name="forever" formatted="false">Un seul paiement pour tous les outils pro</string>
+    <string name="included" formatted="false">Inclus dans Pro</string>
+    <string name="benefit_tile" formatted="false">Étalonnage et assemblage</string>
+    <string name="benefit_data" formatted="false">Données tubes ASME B36.10M</string>
+    <string name="benefit_job" formatted="false">Mode gants et listes de coupe</string>
+    <string name="benefit_job_sub" formatted="false">Grandes touches et coupes par chantier</string>
+    <string name="terms" formatted="false">Conditions Google Play</string>
+    <string name="filled" formatted="false">Poids plein par pied</string>
+    <string name="save_job" formatted="false">Enregistrer la coupe</string>
+    <string name="empty_job" formatted="false">Enregistrez une coupe depuis le calcul.</string>
+    <string name="tape" formatted="false">Historique de saisie</string>
+    <string name="glove" formatted="false">Mode gants</string>
+    <string name="failed" formatted="false">Google Play indisponible</string>
+    <string name="empty_restore" formatted="false">Aucun achat trouvé</string>
+    <string name="canceled" formatted="false">Achat annulé</string>
+    <string name="timeout" formatted="false">Délai de restauration dépassé</string>
+    <string name="paper" formatted="false">Format papier</string>
+    <string name="free_range" formatted="false">PDF et impression gratuits de 2″ à 4″</string>
+    <string name="qty" formatted="false">Quantité</string>
+    <string name="privacy_details" formatted="false">Les cotes, listes de coupe et réglages restent sur cet appareil. Google Play gère les achats et les avis. Le partage transmet le fichier à l’application choisie.</string>
+    <string name="run_length" formatted="false">Longueur</string>
+    <string name="travel_length" formatted="false">Longueur oblique</string>
+    <string name="job_name" formatted="false">Nom du chantier</string>
+    <string name="cut_list" formatted="false">Liste de coupe</string>
+    <string name="completed" formatted="false">Coupe terminée</string>
+</resources>

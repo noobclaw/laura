@@ -1,0 +1,119 @@
+<resources>
+    <string name="app_name" formatted="false">Rootpass</string>
+    <string name="calc" formatted="false">Rechnen</string>
+    <string name="templates" formatted="false">Schablonen</string>
+    <string name="data" formatted="false">Rohrdaten</string>
+    <string name="settings" formatted="false">Einstellungen</string>
+    <string name="done" formatted="false">Fertig</string>
+    <string name="close" formatted="false">Schließen</string>
+    <string name="share" formatted="false">Teilen</string>
+    <string name="offset" formatted="false">Versatz</string>
+    <string name="rolling" formatted="false">Raumversatz</string>
+    <string name="parallel" formatted="false">Parallel</string>
+    <string name="elbow" formatted="false">Bogen kürzen</string>
+    <string name="cut" formatted="false">Zuschnittlänge</string>
+    <string name="fraction" formatted="false">Fuß-Zoll-Rechner</string>
+    <string name="offset_value" formatted="false">Versatz (Mitte zu Mitte)</string>
+    <string name="angle" formatted="false">Bogenwinkel</string>
+    <string name="rise" formatted="false">Höhe</string>
+    <string name="roll" formatted="false">Seitenversatz</string>
+    <string name="true_offset" formatted="false">Wahrer Versatz</string>
+    <string name="drag" formatted="false">Zum Drehen ziehen</string>
+    <string name="spacing" formatted="false">Rohrabstand</string>
+    <string name="cutback" formatted="false">Versatz je Rohr</string>
+    <string name="takeout" formatted="false">Abzugsmaß (Mitte bis Ende)</string>
+    <string name="heel" formatted="false">Markierung am Rücken (außen)</string>
+    <string name="center" formatted="false">Markierung auf der Mittellinie</string>
+    <string name="throat" formatted="false">Markierung am Bauch (innen)</string>
+    <string name="invalid" formatted="false">Eingabe prüfen</string>
+    <string name="excess" formatted="false">Die Formstücke sind länger als das Mittenmaß.</string>
+    <string name="size" formatted="false">Rohrgröße</string>
+    <string name="schedule" formatted="false">Schedule</string>
+    <string name="wall" formatted="false">Abzweig-Wand</string>
+    <string name="cope" formatted="false">Fischmaul</string>
+    <string name="lateral" formatted="false">Abzweig schräg</string>
+    <string name="hole" formatted="false">Sattelausschnitt</string>
+    <string name="miter" formatted="false">Gehrung</string>
+    <string name="joints" formatted="false">Nähte im Bogen</string>
+    <string name="branch" formatted="false">Abzweig</string>
+    <string name="header" formatted="false">Hauptrohr</string>
+    <string name="between" formatted="false">Winkel zwischen den Rohren</string>
+    <string name="invalid_size" formatted="false">Wähle einen Abzweig, der nicht größer als das Hauptrohr ist.</string>
+    <string name="wrap_length" formatted="false">Wickellänge (Umfang)</string>
+    <string name="depth" formatted="false">Tiefster Punkt des Schnitts</string>
+    <string name="print_sheet" formatted="false">1:1 drucken</string>
+    <string name="pdf" formatted="false">PDF sichern</string>
+    <string name="calibrate" formatted="false">Muss genau 2 Zoll (50,8 mm) messen, sonst mit 100 % / Originalgröße drucken.</string>
+    <string name="align" formatted="false">Seiten so überlappen, dass gleiche ◆-Linien aufeinanderliegen.</string>
+    <string name="end_note" formatted="false">ROHRENDE ↑ — alles oberhalb der Linie wegschneiden</string>
+    <string name="edge_note" formatted="false">Diese Kante an einer rechtwinkligen Markierung ums Rohr ausrichten</string>
+    <string name="hole_note" formatted="false">Aufs Hauptrohr legen, Kreuzlinien an der Rohrachse ausrichten und das Loch anreißen.</string>
+    <string name="fit" formatted="false">Abzweig-Ausführung</string>
+    <string name="set_on" formatted="false">Aufgesetzt</string>
+    <string name="set_in" formatted="false">Eingesetzt</string>
+    <string name="print_error" formatted="false">PDF konnte nicht erstellt werden</string>
+    <string name="od" formatted="false">Außendurchmesser</string>
+    <string name="bore" formatted="false">Innendurchmesser</string>
+    <string name="steel" formatted="false">Stahlgewicht pro Fuß</string>
+    <string name="takeouts" formatted="false">Vorschweißbögen (Mitte bis Ende)</string>
+    <string name="thread" formatted="false">Einschraublänge</string>
+    <string name="language" formatted="false">Sprache</string>
+    <string name="privacy" formatted="false">Datenschutz</string>
+    <string name="round_to" formatted="false">Runden auf</string>
+    <string name="default_gap" formatted="false">Standard-Wurzelspalt</string>
+    <string name="rate" formatted="false">Rootpass bewerten</string>
+    <string name="offline" formatted="false">Rootpass sammelt keine Daten und funktioniert komplett offline.</string>
+    <string name="about" formatted="false">Zu den Daten</string>
+    <string name="facts" formatted="false">Nennmaße für C-Stahl-Rohr (ASME B36.10M). Nur zur Orientierung – Werkszeugnis prüfen.</string>
+    <string name="unlocked" formatted="false">Rootpass Pro ist freigeschaltet</string>
+    <string name="unlock" formatted="false">Pro freischalten</string>
+    <string name="restore" formatted="false">Käufe wiederherstellen</string>
+    <string name="retry" formatted="false">Erneut versuchen</string>
+    <string name="pending" formatted="false">Dein Kauf wartet auf Freigabe. Pro wird danach sofort freigeschaltet.</string>
+    <string name="restored" formatted="false">Pro wiederhergestellt. Willkommen zurück!</string>
+    <string name="safety" formatted="false">Nur als Anreißhilfe – vor dem Schneiden nachmessen.</string>
+    <string name="cancel" formatted="false">Abbrechen</string>
+    <string name="space" formatted="false">Leer</string>
+    <string name="benefit_size" formatted="false">Schablonen für jede Rohrgröße drucken</string>
+    <string name="benefit_size_sub" formatted="false">Alle Größen bis 48 Zoll</string>
+    <string name="benefit_tile_sub" formatted="false">Seiten so überlappen, dass gleiche ◆-Linien aufeinanderliegen.</string>
+    <string name="benefit_data_sub" formatted="false">Alle Rohrdaten und Bogen-Abzugsmaße bis 48\"</string>
+    <string name="jobs" formatted="false">Aufträge</string>
+    <string name="board" formatted="false">Versatzaufmaß</string>
+    <string name="parameters" formatted="false">Eingaben</string>
+    <string name="imperial" formatted="false">Zoll</string>
+    <string name="metric" formatted="false">Metrisch</string>
+    <string name="gap" formatted="false">Gesamtspalt</string>
+    <string name="measured" formatted="false">Gemessen</string>
+    <string name="wrap" formatted="false">Rohrabwicklung</string>
+    <string name="make" formatted="false">1:1-Schablone erstellen</string>
+    <string name="actual" formatted="false">PDF / Originalgröße</string>
+    <string name="pro_title" formatted="false">Rootpass Profiversion</string>
+    <string name="one_time" formatted="false">Einmalkauf · Kein Abo</string>
+    <string name="price" formatted="false">Lokaler Google Play-Preis</string>
+    <string name="forever" formatted="false">Einmal zahlen, Profiwerkzeuge dauerhaft nutzen</string>
+    <string name="included" formatted="false">Pro-Funktionen</string>
+    <string name="benefit_tile" formatted="false">Kalibrierung und Blattmontage</string>
+    <string name="benefit_data" formatted="false">ASME B36.10M Rohrdaten</string>
+    <string name="benefit_job" formatted="false">Handschuhmodus und Zuschnittlisten</string>
+    <string name="benefit_job_sub" formatted="false">Große Tasten und Zuschnitte je Auftrag</string>
+    <string name="terms" formatted="false">Google Play-Bedingungen</string>
+    <string name="filled" formatted="false">Gefüllt je Fuß</string>
+    <string name="save_job" formatted="false">Zuschnitt speichern</string>
+    <string name="empty_job" formatted="false">Ersten Zuschnitt auf der Werkbank speichern.</string>
+    <string name="tape" formatted="false">Rechenstreifen</string>
+    <string name="glove" formatted="false">Handschuhmodus</string>
+    <string name="failed" formatted="false">Google Play nicht erreichbar</string>
+    <string name="empty_restore" formatted="false">Kein Kauf gefunden</string>
+    <string name="canceled" formatted="false">Kauf abgebrochen</string>
+    <string name="timeout" formatted="false">Zeitüberschreitung</string>
+    <string name="paper" formatted="false">Papierformat</string>
+    <string name="free_range" formatted="false">PDF und Druck für 2″–4″ kostenlos</string>
+    <string name="qty" formatted="false">Anzahl</string>
+    <string name="privacy_details" formatted="false">Maße, Zuschnittlisten und Einstellungen bleiben auf diesem Gerät. Google Play verwaltet Käufe und Bewertungen. Beim Teilen erhält die gewählte App die Datei.</string>
+    <string name="run_length" formatted="false">Länge</string>
+    <string name="travel_length" formatted="false">Schräglänge</string>
+    <string name="job_name" formatted="false">Auftragsname</string>
+    <string name="cut_list" formatted="false">Zuschnittliste</string>
+    <string name="completed" formatted="false">Zugeschnitten</string>
+</resources>

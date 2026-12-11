@@ -1,0 +1,119 @@
+<resources>
+    <string name="app_name" formatted="false">Rootpass</string>
+    <string name="calc" formatted="false">計算</string>
+    <string name="templates" formatted="false">型紙</string>
+    <string name="data" formatted="false">配管データ</string>
+    <string name="settings" formatted="false">設定</string>
+    <string name="done" formatted="false">完了</string>
+    <string name="close" formatted="false">閉じる</string>
+    <string name="share" formatted="false">共有</string>
+    <string name="offset" formatted="false">オフセット</string>
+    <string name="rolling" formatted="false">ローリングオフセット</string>
+    <string name="parallel" formatted="false">平行配管</string>
+    <string name="elbow" formatted="false">エルボ切断</string>
+    <string name="cut" formatted="false">切断長</string>
+    <string name="fraction" formatted="false">フィート・インチ計算</string>
+    <string name="offset_value" formatted="false">オフセット（芯々）</string>
+    <string name="angle" formatted="false">継手角度</string>
+    <string name="rise" formatted="false">立ち上がり</string>
+    <string name="roll" formatted="false">振り</string>
+    <string name="true_offset" formatted="false">実オフセット</string>
+    <string name="drag" formatted="false">ドラッグで回転</string>
+    <string name="spacing" formatted="false">配管の間隔</string>
+    <string name="cutback" formatted="false">1 本ごとの差し引き</string>
+    <string name="takeout" formatted="false">取り代（芯から端面）</string>
+    <string name="heel" formatted="false">背（外側）のけがき</string>
+    <string name="center" formatted="false">中心線のけがき</string>
+    <string name="throat" formatted="false">腹（内側）のけがき</string>
+    <string name="invalid" formatted="false">入力を確認</string>
+    <string name="excess" formatted="false">継手の取り代が芯々寸法を超えています。</string>
+    <string name="size" formatted="false">管サイズ</string>
+    <string name="schedule" formatted="false">スケジュール</string>
+    <string name="wall" formatted="false">枝管の肉厚</string>
+    <string name="cope" formatted="false">魚口（ブランチ）</string>
+    <string name="lateral" formatted="false">Y 分岐</string>
+    <string name="hole" formatted="false">鞍形開口</string>
+    <string name="miter" formatted="false">マイター</string>
+    <string name="joints" formatted="false">曲がりの溶接数</string>
+    <string name="branch" formatted="false">枝管</string>
+    <string name="header" formatted="false">本管</string>
+    <string name="between" formatted="false">管同士の角度</string>
+    <string name="invalid_size" formatted="false">本管以下のサイズの枝管を選んでください。</string>
+    <string name="wrap_length" formatted="false">巻き長さ（円周）</string>
+    <string name="depth" formatted="false">切り込みの最深部</string>
+    <string name="print_sheet" formatted="false">原寸で印刷</string>
+    <string name="pdf" formatted="false">PDF を保存</string>
+    <string name="calibrate" formatted="false">ちょうど 2 インチ（50.8 mm）のはずです。違う場合は 100%（実寸）で印刷してください。</string>
+    <string name="align" formatted="false">同じ番号の ◆ 線が重なるように貼り合わせます。</string>
+    <string name="end_note" formatted="false">管端 ↑ — 線より上はすべて切り落とす</string>
+    <string name="edge_note" formatted="false">この辺を管に引いた直角の周線に合わせる</string>
+    <string name="hole_note" formatted="false">本管に当て、十字線を本管の中心線に合わせて開口をなぞります。</string>
+    <string name="fit" formatted="false">枝管の取付け</string>
+    <string name="set_on" formatted="false">セットオン</string>
+    <string name="set_in" formatted="false">セットイン</string>
+    <string name="print_error" formatted="false">PDF を作成できませんでした</string>
+    <string name="od" formatted="false">外径</string>
+    <string name="bore" formatted="false">内径</string>
+    <string name="steel" formatted="false">1 フィートあたりの鋼管重量</string>
+    <string name="takeouts" formatted="false">突合せ溶接エルボ（芯から端面）</string>
+    <string name="thread" formatted="false">ねじ込み代</string>
+    <string name="language" formatted="false">言語</string>
+    <string name="privacy" formatted="false">プライバシーポリシー</string>
+    <string name="round_to" formatted="false">丸め</string>
+    <string name="default_gap" formatted="false">既定のルートギャップ</string>
+    <string name="rate" formatted="false">Rootpass を評価</string>
+    <string name="offline" formatted="false">Rootpass はデータを一切収集せず、完全にオフラインで動作します。</string>
+    <string name="about" formatted="false">データについて</string>
+    <string name="facts" formatted="false">炭素鋼管の呼び寸法（ASME B36.10M）。参考値です。ミルシートで確認してください。</string>
+    <string name="unlocked" formatted="false">Rootpass Pro を利用中です</string>
+    <string name="unlock" formatted="false">Pro を購入</string>
+    <string name="restore" formatted="false">購入を復元</string>
+    <string name="retry" formatted="false">再試行</string>
+    <string name="pending" formatted="false">購入は承認待ちです。承認されるとすぐに Pro が使えます。</string>
+    <string name="restored" formatted="false">Pro を復元しました。おかえりなさい！</string>
+    <string name="safety" formatted="false">けがきの補助です。切断前に必ず実測して確認してください。</string>
+    <string name="cancel" formatted="false">キャンセル</string>
+    <string name="space" formatted="false">スペース</string>
+    <string name="benefit_size" formatted="false">すべての管サイズで型紙を印刷</string>
+    <string name="benefit_size_sub" formatted="false">48 インチまで全サイズ</string>
+    <string name="benefit_tile_sub" formatted="false">同じ番号の ◆ 線が重なるように貼り合わせます。</string>
+    <string name="benefit_data_sub" formatted="false">48\" までの配管データとエルボ取り代</string>
+    <string name="jobs" formatted="false">作業</string>
+    <string name="board" formatted="false">オフセット展開</string>
+    <string name="parameters" formatted="false">計算条件</string>
+    <string name="imperial" formatted="false">インチ</string>
+    <string name="metric" formatted="false">メートル法</string>
+    <string name="gap" formatted="false">ルート間隔合計</string>
+    <string name="measured" formatted="false">実測</string>
+    <string name="wrap" formatted="false">巻き型紙</string>
+    <string name="make" formatted="false">原寸巻き型紙を作成</string>
+    <string name="actual" formatted="false">PDF / 原寸印刷</string>
+    <string name="pro_title" formatted="false">Rootpass プロ版</string>
+    <string name="one_time" formatted="false">買い切り・定期購入なし</string>
+    <string name="price" formatted="false">Google Play 現地価格</string>
+    <string name="forever" formatted="false">一度の支払いでプロ工具を永久利用</string>
+    <string name="included" formatted="false">プロ版の機能</string>
+    <string name="benefit_tile" formatted="false">校正と分割印刷</string>
+    <string name="benefit_data" formatted="false">ASME B36.10M 管寸法</string>
+    <string name="benefit_job" formatted="false">手袋モードと切断リスト</string>
+    <string name="benefit_job_sub" formatted="false">大型キーと作業別の切断リスト</string>
+    <string name="terms" formatted="false">Google Play 利用規約</string>
+    <string name="filled" formatted="false">満水時重量/ft</string>
+    <string name="save_job" formatted="false">切断を保存</string>
+    <string name="empty_job" formatted="false">作業台で最初の切断を保存してください。</string>
+    <string name="tape" formatted="false">入力履歴</string>
+    <string name="glove" formatted="false">手袋モード</string>
+    <string name="failed" formatted="false">Google Play に接続できません</string>
+    <string name="empty_restore" formatted="false">購入履歴がありません</string>
+    <string name="canceled" formatted="false">購入をキャンセルしました</string>
+    <string name="timeout" formatted="false">復元がタイムアウトしました</string>
+    <string name="paper" formatted="false">用紙サイズ</string>
+    <string name="free_range" formatted="false">2″–4″ 管は PDF・印刷無料</string>
+    <string name="qty" formatted="false">数量</string>
+    <string name="privacy_details" formatted="false">寸法、切断リスト、設定は端末に保存されます。購入と評価は Google Play が処理します。共有時は選択したアプリにファイルを渡します。</string>
+    <string name="run_length" formatted="false">水平距離</string>
+    <string name="travel_length" formatted="false">斜長</string>
+    <string name="job_name" formatted="false">作業名</string>
+    <string name="cut_list" formatted="false">切断リスト</string>
+    <string name="completed" formatted="false">切断済み</string>
+</resources>

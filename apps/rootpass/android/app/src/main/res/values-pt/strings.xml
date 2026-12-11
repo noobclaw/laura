@@ -1,0 +1,119 @@
+<resources>
+    <string name="app_name" formatted="false">Rootpass</string>
+    <string name="calc" formatted="false">Calcular</string>
+    <string name="templates" formatted="false">Gabaritos</string>
+    <string name="data" formatted="false">Dados de tubos</string>
+    <string name="settings" formatted="false">Ajustes</string>
+    <string name="done" formatted="false">OK</string>
+    <string name="close" formatted="false">Fechar</string>
+    <string name="share" formatted="false">Compartilhar</string>
+    <string name="offset" formatted="false">Desvio</string>
+    <string name="rolling" formatted="false">Desvio rolante</string>
+    <string name="parallel" formatted="false">Paralelo</string>
+    <string name="elbow" formatted="false">Corte de cotovelo</string>
+    <string name="cut" formatted="false">Comprimento de corte</string>
+    <string name="fraction" formatted="false">Calc. pés-polegadas</string>
+    <string name="offset_value" formatted="false">Desvio (centro a centro)</string>
+    <string name="angle" formatted="false">Ângulo da conexão</string>
+    <string name="rise" formatted="false">Elevação</string>
+    <string name="roll" formatted="false">Rolagem</string>
+    <string name="true_offset" formatted="false">Desvio real</string>
+    <string name="drag" formatted="false">Arraste para girar</string>
+    <string name="spacing" formatted="false">Espaçamento entre tubos</string>
+    <string name="cutback" formatted="false">Recuo por tubo</string>
+    <string name="takeout" formatted="false">Desconto (centro à ponta)</string>
+    <string name="heel" formatted="false">Marca no dorso (externo)</string>
+    <string name="center" formatted="false">Marca na linha de centro</string>
+    <string name="throat" formatted="false">Marca na garganta (interno)</string>
+    <string name="invalid" formatted="false">Confira a entrada</string>
+    <string name="excess" formatted="false">As conexões ocupam mais que o centro a centro.</string>
+    <string name="size" formatted="false">Bitola</string>
+    <string name="schedule" formatted="false">Schedule</string>
+    <string name="wall" formatted="false">Parede da derivação</string>
+    <string name="cope" formatted="false">Boca de lobo</string>
+    <string name="lateral" formatted="false">Derivação em Y</string>
+    <string name="hole" formatted="false">Furo de sela</string>
+    <string name="miter" formatted="false">Meia-esquadria</string>
+    <string name="joints" formatted="false">Soldas na curva</string>
+    <string name="branch" formatted="false">Derivação</string>
+    <string name="header" formatted="false">Tubo principal</string>
+    <string name="between" formatted="false">Ângulo entre os tubos</string>
+    <string name="invalid_size" formatted="false">Escolha uma derivação não maior que o tubo principal.</string>
+    <string name="wrap_length" formatted="false">Comprimento de enrolar (circunferência)</string>
+    <string name="depth" formatted="false">Ponto mais fundo do corte</string>
+    <string name="print_sheet" formatted="false">Imprimir 1:1</string>
+    <string name="pdf" formatted="false">Salvar PDF</string>
+    <string name="calibrate" formatted="false">Deve medir exatamente 2 pol (50,8 mm). Se não, imprima em 100% / tamanho real.</string>
+    <string name="align" formatted="false">Sobreponha as folhas para que as linhas ◆ iguais fiquem uma sobre a outra.</string>
+    <string name="end_note" formatted="false">PONTA DO TUBO ↑ — corte tudo acima da linha</string>
+    <string name="edge_note" formatted="false">Alinhe esta borda com uma marca no esquadro em volta do tubo</string>
+    <string name="hole_note" formatted="false">Coloque no tubo principal, alinhe a cruz com a linha de centro e risque o furo.</string>
+    <string name="fit" formatted="false">Tipo de derivação</string>
+    <string name="set_on" formatted="false">Sobreposto</string>
+    <string name="set_in" formatted="false">Inserido</string>
+    <string name="print_error" formatted="false">Não foi possível criar o PDF</string>
+    <string name="od" formatted="false">Diâmetro externo</string>
+    <string name="bore" formatted="false">Diâmetro interno</string>
+    <string name="steel" formatted="false">Peso do aço por pé</string>
+    <string name="takeouts" formatted="false">Cotovelos de solda de topo (centro à ponta)</string>
+    <string name="thread" formatted="false">Engate da rosca</string>
+    <string name="language" formatted="false">Idioma</string>
+    <string name="privacy" formatted="false">Política de privacidade</string>
+    <string name="round_to" formatted="false">Arredondar para</string>
+    <string name="default_gap" formatted="false">Abertura de raiz padrão</string>
+    <string name="rate" formatted="false">Avaliar o Rootpass</string>
+    <string name="offline" formatted="false">O Rootpass não coleta dados e funciona totalmente offline.</string>
+    <string name="about" formatted="false">Sobre os dados</string>
+    <string name="facts" formatted="false">Dimensões nominais de tubos de aço-carbono (ASME B36.10M). Apenas referência — confira o certificado.</string>
+    <string name="unlocked" formatted="false">Rootpass Pro está desbloqueado</string>
+    <string name="unlock" formatted="false">Desbloquear Pro</string>
+    <string name="restore" formatted="false">Restaurar compras</string>
+    <string name="retry" formatted="false">Tentar novamente</string>
+    <string name="pending" formatted="false">Sua compra aguarda aprovação. O Pro é liberado assim que for aprovada.</string>
+    <string name="restored" formatted="false">Pro restaurado. Bem-vindo de volta!</string>
+    <string name="safety" formatted="false">Apenas auxílio de traçagem — meça e confira antes de cortar.</string>
+    <string name="cancel" formatted="false">Cancelar</string>
+    <string name="space" formatted="false">espaço</string>
+    <string name="benefit_size" formatted="false">Imprima gabaritos para qualquer bitola</string>
+    <string name="benefit_size_sub" formatted="false">Todas as bitolas até 48 polegadas</string>
+    <string name="benefit_tile_sub" formatted="false">Sobreponha as folhas para que as linhas ◆ iguais fiquem uma sobre a outra.</string>
+    <string name="benefit_data_sub" formatted="false">Dados completos e descontos de cotovelo até 48\"</string>
+    <string name="jobs" formatted="false">Obras</string>
+    <string name="board" formatted="false">Traçado do desvio</string>
+    <string name="parameters" formatted="false">Parâmetros</string>
+    <string name="imperial" formatted="false">Polegadas</string>
+    <string name="metric" formatted="false">Métrico</string>
+    <string name="gap" formatted="false">Folga total</string>
+    <string name="measured" formatted="false">Medido</string>
+    <string name="wrap" formatted="false">Planificação</string>
+    <string name="make" formatted="false">Gerar molde 1:1</string>
+    <string name="actual" formatted="false">PDF / Tamanho real</string>
+    <string name="pro_title" formatted="false">Rootpass profissional</string>
+    <string name="one_time" formatted="false">Compra única · Sem assinatura</string>
+    <string name="price" formatted="false">Preço local do Google Play</string>
+    <string name="forever" formatted="false">Pague uma vez pelos recursos profissionais</string>
+    <string name="included" formatted="false">Incluído no Pro</string>
+    <string name="benefit_tile" formatted="false">Calibração e montagem</string>
+    <string name="benefit_data" formatted="false">Dados ASME B36.10M</string>
+    <string name="benefit_job" formatted="false">Modo luvas e listas de corte</string>
+    <string name="benefit_job_sub" formatted="false">Teclas grandes e cortes por obra</string>
+    <string name="terms" formatted="false">Termos do Google Play</string>
+    <string name="filled" formatted="false">Peso cheio por pé</string>
+    <string name="save_job" formatted="false">Salvar corte</string>
+    <string name="empty_job" formatted="false">Salve um corte no cálculo.</string>
+    <string name="tape" formatted="false">Fita de entrada</string>
+    <string name="glove" formatted="false">Modo luvas</string>
+    <string name="failed" formatted="false">Google Play indisponível</string>
+    <string name="empty_restore" formatted="false">Nenhuma compra encontrada</string>
+    <string name="canceled" formatted="false">Compra cancelada</string>
+    <string name="timeout" formatted="false">Tempo esgotado</string>
+    <string name="paper" formatted="false">Tamanho do papel</string>
+    <string name="free_range" formatted="false">PDF e impressão grátis de 2″ a 4″</string>
+    <string name="qty" formatted="false">Quantidade</string>
+    <string name="privacy_details" formatted="false">Medidas, listas e ajustes ficam neste aparelho. O Google Play gerencia compras e avaliações. Ao compartilhar, o app escolhido recebe o arquivo.</string>
+    <string name="run_length" formatted="false">Comprimento</string>
+    <string name="travel_length" formatted="false">Comprimento inclinado</string>
+    <string name="job_name" formatted="false">Nome da obra</string>
+    <string name="cut_list" formatted="false">Lista de cortes</string>
+    <string name="completed" formatted="false">Corte concluído</string>
+</resources>

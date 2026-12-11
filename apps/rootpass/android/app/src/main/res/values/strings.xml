@@ -1,0 +1,119 @@
+<resources>
+    <string name="app_name" formatted="false">Rootpass</string>
+    <string name="calc" formatted="false">Calculate</string>
+    <string name="templates" formatted="false">Templates</string>
+    <string name="data" formatted="false">Pipe data</string>
+    <string name="settings" formatted="false">Settings</string>
+    <string name="done" formatted="false">Done</string>
+    <string name="close" formatted="false">Close</string>
+    <string name="share" formatted="false">Share</string>
+    <string name="offset" formatted="false">Offset</string>
+    <string name="rolling" formatted="false">Rolling offset</string>
+    <string name="parallel" formatted="false">Parallel</string>
+    <string name="elbow" formatted="false">Elbow cut</string>
+    <string name="cut" formatted="false">Cut length</string>
+    <string name="fraction" formatted="false">Ft-in calc</string>
+    <string name="offset_value" formatted="false">Offset (center to center)</string>
+    <string name="angle" formatted="false">Fitting angle</string>
+    <string name="rise" formatted="false">Rise</string>
+    <string name="roll" formatted="false">Roll</string>
+    <string name="true_offset" formatted="false">True offset</string>
+    <string name="drag" formatted="false">Drag to turn the box</string>
+    <string name="spacing" formatted="false">Spacing between pipes</string>
+    <string name="cutback" formatted="false">Cutback per pipe</string>
+    <string name="takeout" formatted="false">Take-out (center to end)</string>
+    <string name="heel" formatted="false">Mark on the heel (outside)</string>
+    <string name="center" formatted="false">Mark on the centerline</string>
+    <string name="throat" formatted="false">Mark on the throat (inside)</string>
+    <string name="invalid" formatted="false">Check the entry</string>
+    <string name="excess" formatted="false">The fittings take up more than the center-to-center.</string>
+    <string name="size" formatted="false">Pipe size</string>
+    <string name="schedule" formatted="false">Schedule</string>
+    <string name="wall" formatted="false">Branch wall</string>
+    <string name="cope" formatted="false">Fish-mouth</string>
+    <string name="lateral" formatted="false">Lateral</string>
+    <string name="hole" formatted="false">Saddle hole</string>
+    <string name="miter" formatted="false">Miter</string>
+    <string name="joints" formatted="false">Welds in the turn</string>
+    <string name="branch" formatted="false">Branch</string>
+    <string name="header" formatted="false">Header</string>
+    <string name="between" formatted="false">Angle between pipes</string>
+    <string name="invalid_size" formatted="false">Choose a branch no larger than the header.</string>
+    <string name="wrap_length" formatted="false">Wrap length (circumference)</string>
+    <string name="depth" formatted="false">Deepest point of the cut</string>
+    <string name="print_sheet" formatted="false">Print 1:1</string>
+    <string name="pdf" formatted="false">Save PDF</string>
+    <string name="calibrate" formatted="false">Must measure exactly 2 in (50.8 mm). If not, print at 100% / Actual size.</string>
+    <string name="align" formatted="false">Overlap pages so the matching ◆ lines sit on top of each other.</string>
+    <string name="end_note" formatted="false">PIPE END ↑ — cut away everything above the line</string>
+    <string name="edge_note" formatted="false">Line this edge up with a square mark around the pipe</string>
+    <string name="hole_note" formatted="false">Lay it on the header, line up the crossing lines with the header centerline, and trace the hole.</string>
+    <string name="fit" formatted="false">Branch fit</string>
+    <string name="set_on" formatted="false">Set-on</string>
+    <string name="set_in" formatted="false">Set-in</string>
+    <string name="print_error" formatted="false">Couldn’t make the PDF</string>
+    <string name="od" formatted="false">Outside diameter</string>
+    <string name="bore" formatted="false">Inside diameter</string>
+    <string name="steel" formatted="false">Steel weight per foot</string>
+    <string name="takeouts" formatted="false">Butt-weld elbows (center to end)</string>
+    <string name="thread" formatted="false">Thread make-up</string>
+    <string name="language" formatted="false">Language</string>
+    <string name="privacy" formatted="false">Privacy policy</string>
+    <string name="round_to" formatted="false">Round to</string>
+    <string name="default_gap" formatted="false">Default root gap</string>
+    <string name="rate" formatted="false">Rate Rootpass</string>
+    <string name="offline" formatted="false">Rootpass collects no data and works fully offline.</string>
+    <string name="about" formatted="false">About the data</string>
+    <string name="facts" formatted="false">Nominal carbon-steel pipe dimensions (ASME B36.10M). For reference — check the mill certificate.</string>
+    <string name="unlocked" formatted="false">Rootpass Pro is unlocked</string>
+    <string name="unlock" formatted="false">Unlock Pro</string>
+    <string name="restore" formatted="false">Restore Purchases</string>
+    <string name="retry" formatted="false">Retry</string>
+    <string name="pending" formatted="false">Your purchase is waiting for approval. Pro unlocks as soon as it’s approved.</string>
+    <string name="restored" formatted="false">Pro restored. Welcome back!</string>
+    <string name="safety" formatted="false">Layout aid only — measure and verify before you cut.</string>
+    <string name="cancel" formatted="false">Cancel</string>
+    <string name="space" formatted="false">space</string>
+    <string name="benefit_size" formatted="false">Print templates for every pipe size</string>
+    <string name="benefit_size_sub" formatted="false">All sizes up to 48 inches</string>
+    <string name="benefit_tile_sub" formatted="false">Overlap pages so the matching ◆ lines sit on top of each other.</string>
+    <string name="benefit_data_sub" formatted="false">Full pipe data and elbow take-outs to 48\"</string>
+    <string name="jobs" formatted="false">Jobs</string>
+    <string name="board" formatted="false">Offset layout</string>
+    <string name="parameters" formatted="false">Layout inputs</string>
+    <string name="imperial" formatted="false">Inches</string>
+    <string name="metric" formatted="false">Metric</string>
+    <string name="gap" formatted="false">Total weld gap</string>
+    <string name="measured" formatted="false">Measured</string>
+    <string name="wrap" formatted="false">Wrap layout</string>
+    <string name="make" formatted="false">Make a 1:1 wrap template</string>
+    <string name="actual" formatted="false">PDF / Actual-size print</string>
+    <string name="pro_title" formatted="false">Rootpass Professional</string>
+    <string name="one_time" formatted="false">One purchase · No subscription</string>
+    <string name="price" formatted="false">Local Google Play price</string>
+    <string name="forever" formatted="false">Pay once for permanent access to professional tools</string>
+    <string name="included" formatted="false">Included in Pro</string>
+    <string name="benefit_tile" formatted="false">Calibration &amp; tiled sheets</string>
+    <string name="benefit_data" formatted="false">ASME B36.10M pipe data</string>
+    <string name="benefit_job" formatted="false">Glove mode &amp; cut lists</string>
+    <string name="benefit_job_sub" formatted="false">Larger controls and cut lists by job</string>
+    <string name="terms" formatted="false">Google Play terms</string>
+    <string name="filled" formatted="false">Water-filled weight per foot</string>
+    <string name="save_job" formatted="false">Save cut to job</string>
+    <string name="empty_job" formatted="false">Save a cut from the workbench to start your list.</string>
+    <string name="tape" formatted="false">Input tape</string>
+    <string name="glove" formatted="false">Glove mode</string>
+    <string name="failed" formatted="false">Google Play unavailable. Try again.</string>
+    <string name="empty_restore" formatted="false">No previous purchase found</string>
+    <string name="canceled" formatted="false">Purchase canceled</string>
+    <string name="timeout" formatted="false">Restore timed out</string>
+    <string name="paper" formatted="false">Paper size</string>
+    <string name="free_range" formatted="false">Free PDF and printing for 2″–4″ pipe</string>
+    <string name="qty" formatted="false">Quantity</string>
+    <string name="privacy_details" formatted="false">Measurements, cut lists and settings stay on this device. Google Play handles purchases and ratings. Sharing sends the file to the app you select.</string>
+    <string name="run_length" formatted="false">Run</string>
+    <string name="travel_length" formatted="false">Travel</string>
+    <string name="job_name" formatted="false">Job name</string>
+    <string name="cut_list" formatted="false">Cut list</string>
+    <string name="completed" formatted="false">Cut complete</string>
+</resources>
