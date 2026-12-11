@@ -279,28 +279,36 @@ void main() {
   });
 
   test('Android terms retain each Apple disclaimer verbatim', () {
-    for (final language in AppLanguage.choices) {
-      AppLanguage.override.value = language;
-      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-      final apple = termsText().split('\n\n');
-      debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      final play = termsText().split('\n\n');
-      expect(play, hasLength(3));
-      expect(apple, hasLength(3));
-      expect(play.first, contains('https://play.google.com/intl/en_us/about/play-terms/'));
-      expect(play[1], contains('Google Play'));
-      expect(play.last, contains('dBFS'));
-      expect(play.last, apple.last);
+    try {
+      for (final language in AppLanguage.choices) {
+        AppLanguage.override.value = language;
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        final apple = termsText().split('\n\n');
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        final play = termsText().split('\n\n');
+        expect(play, hasLength(3));
+        expect(apple, hasLength(3));
+        expect(play.first, contains('https://play.google.com/intl/en_us/about/play-terms/'));
+        expect(play[1], contains('Google Play'));
+        expect(play.last, contains('dBFS'));
+        expect(play.last, apple.last);
+      }
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
     }
   });
 
   test('iOS uses Apple terms and skips startup restore', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    await init();
-    await _flushEvents();
-    expect(backend.restoreCalls, 0);
-    expect(termsText(), contains('stdeula'));
-    expect(termsText(), contains('not a medical diagnosis'));
+    try {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      await init();
+      await _flushEvents();
+      expect(backend.restoreCalls, 0);
+      expect(termsText(), contains('stdeula'));
+      expect(termsText(), contains('not a medical diagnosis'));
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 }
 
