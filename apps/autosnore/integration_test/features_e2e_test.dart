@@ -749,12 +749,28 @@ void main() {
     check(store.visibleSessions.length == store.sessions.length && find.byType(NightRow).evaluate().length >= 5, 'F18 older nights revealed (${find.byType(NightRow).evaluate().length} rows on screen)');
     await shot('e2e-29-history-pro');
 
-    // F15 per-night CSV (Pro) for night A: third row (C, B, A, ...)
+    // F15 per-night CSV (Pro): use the test night's ID, regardless of date grouping.
     if (sa != null) {
-      await tapFinder(find.byType(NightRow).at(2), 'night A row', wait: 1500);
+      final nightRow = find.byWidgetPredicate((widget) =>
+          widget is NightRow && widget.session.id == sa.id);
+      await tapFinder(nightRow, 'night A row', wait: 1500);
+      final selectedReport = find.byWidgetPredicate((widget) =>
+          widget is ReportScreen && widget.session.id == sa.id);
+      check(selectedReport.evaluate().isNotEmpty, 'F15 night A report opens from history');
       final s0 = shared.length;
       await tapText(tr(zh: '导出 CSV', en: 'Export CSV', zht: '匯出 CSV', ja: 'CSV 書き出し', ko: 'CSV 내보내기', de: 'CSV-Export', fr: 'Exporter CSV', es: 'Exportar CSV', pt: 'Exportar CSV', it: 'Esporta CSV'), wait: 2000);
-      final csvPath = shared.length > s0 ? shared.last.files?.firstOrNull?.path : null;
+      final expectedFileName = '${sa.id}.csv';
+      String? csvPath;
+      for (var attempt = 0; attempt < 25 && csvPath == null; attempt++) {
+        csvPath = shared
+            .skip(s0)
+            .expand((params) => params.files ?? <XFile>[])
+            .where((file) => file.name == expectedFileName)
+            .firstOrNull
+            ?.path;
+        if (csvPath == null) await settle(t, 250);
+      }
+      check(csvPath != null, 'F15 shares the CSV for the selected night');
       final rows = csvPath == null ? <String>[] : (await File(csvPath).readAsString()).trim().split('\n');
       check(rows.isNotEmpty && rows.first == 'index,start_time,duration_ms,peak_dbfs,avg_dbfs', 'F15 night CSV has the documented header');
       var csvOk = rows.length == 20;
