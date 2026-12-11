@@ -1,0 +1,2 @@
+zht exit 0
+ja exit 0
