@@ -49,6 +49,7 @@ class PurchaseService {
   /// stay silent in that case, and Apple's reviewers tap "Restore" on a
   /// fresh account expecting a response.
   bool _restoreDelivered = false;
+  bool _restoring = false;
 
   static bool get _isApple => Platform.isIOS || Platform.isMacOS;
 
@@ -196,21 +197,28 @@ class PurchaseService {
       notice.value = _unavailableMsg;
       return;
     }
-    _restoreDelivered = false;
-    notice.value = tr(zh: '正在查找已购记录…', en: 'Looking for past purchases…', zht: '正在尋找購買紀錄…', ja: '過去の購入を確認しています…', ko: '이전 구매 내역을 찾는 중…', de: 'Suche nach früheren Käufen …', fr: 'Recherche des achats précédents…', es: 'Buscando compras anteriores…', pt: 'Procurando compras anteriores…', it: 'Ricerca degli acquisti precedenti…');
+    if (_restoring) return;
+    _restoring = true;
     try {
-      await InAppPurchase.instance.restorePurchases();
-    } catch (e) {
-      debugPrint('restore failed: $e');
-      notice.value = tr(zh: '恢复购买失败', en: 'Could not restore purchases', zht: '無法恢復購買', ja: '購入を復元できませんでした', ko: '구매를 복원하지 못했습니다', de: 'Käufe konnten nicht wiederhergestellt werden', fr: 'Impossible de restaurer les achats', es: 'No se pudieron restaurar las compras', pt: 'Não foi possível restaurar as compras', it: 'Impossibile ripristinare gli acquisti');
-      return;
-    }
-    await Future<void>.delayed(const Duration(seconds: 5));
-    if (!_restoreDelivered) {
-      notice.value = tr(
-        zh: '这个商店账号下没有找到可恢复的购买',
-        en: 'No previous purchase was found for this store account', zht: '這個商店帳號沒有可恢復的購買', ja: 'このストアアカウントには復元できる購入がありません', ko: '이 스토어 계정에는 복원할 구매가 없습니다', de: 'Für dieses Store-Konto wurde kein früherer Kauf gefunden', fr: 'Aucun achat précédent trouvé pour ce compte', es: 'No hay compras anteriores en esta cuenta de la tienda', pt: 'Nenhuma compra anterior encontrada nesta conta da loja', it: 'Nessun acquisto precedente trovato per questo account',
-      );
+      _restoreDelivered = false;
+      notice.value = tr(zh: '正在查找已购记录…', en: 'Looking for past purchases…', zht: '正在尋找購買紀錄…', ja: '過去の購入を確認しています…', ko: '이전 구매 내역을 찾는 중…', de: 'Suche nach früheren Käufen …', fr: 'Recherche des achats précédents…', es: 'Buscando compras anteriores…', pt: 'Procurando compras anteriores…', it: 'Ricerca degli acquisti precedenti…');
+      try {
+        await InAppPurchase.instance.restorePurchases().timeout(const Duration(seconds: 25));
+      } catch (e) {
+        debugPrint('restore failed: $e');
+        if (_restoreDelivered) return;
+        notice.value = tr(zh: '恢复购买失败', en: 'Could not restore purchases', zht: '無法恢復購買', ja: '購入を復元できませんでした', ko: '구매를 복원하지 못했습니다', de: 'Käufe konnten nicht wiederhergestellt werden', fr: 'Impossible de restaurer les achats', es: 'No se pudieron restaurar las compras', pt: 'Não foi possível restaurar as compras', it: 'Impossibile ripristinare gli acquisti');
+        return;
+      }
+      await Future<void>.delayed(const Duration(seconds: 5));
+      if (!_restoreDelivered) {
+        notice.value = tr(
+          zh: '这个商店账号下没有找到可恢复的购买',
+          en: 'No previous purchase was found for this store account', zht: '這個商店帳號沒有可恢復的購買', ja: 'このストアアカウントには復元できる購入がありません', ko: '이 스토어 계정에는 복원할 구매가 없습니다', de: 'Für dieses Store-Konto wurde kein früherer Kauf gefunden', fr: 'Aucun achat précédent trouvé pour ce compte', es: 'No hay compras anteriores en esta cuenta de la tienda', pt: 'Nenhuma compra anterior encontrada nesta conta da loja', it: 'Nessun acquisto precedente trovato per questo account',
+        );
+      }
+    } finally {
+      _restoring = false;
     }
   }
 
