@@ -29,6 +29,8 @@ environment:
 # versions available, run `flutter pub outdated`.
 dependencies:
   in_app_review: ^2.0.9
+  # Open the official privacy policy in the browser at the user's request.
+  url_launcher: ^6.3.2
   # System share sheet for a pass summary (text only).
   share_plus: ^11.0.0
   flutter:

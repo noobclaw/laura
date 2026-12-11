@@ -743,7 +743,8 @@ void main() {
     nav.pop();
     await settle(t, 800);
     await tapOn(find.text(l('Privacy policy', '隐私政策')));
-    check(find.textContaining(l('does not collect', '不收集', zht: '不收集', ja: '収集・保存・送信しません', de: 'erhebt, speichert und überträgt keine')).evaluate().isNotEmpty, 'F11 privacy policy page opens from the paywall');
+    check(find.textContaining('lineascription@gmail.com').evaluate().isNotEmpty
+        && find.byIcon(Icons.open_in_new).evaluate().isNotEmpty, 'F11 privacy policy page opens from the paywall');
     nav.pop();
     await settle(t, 800);
     await tapOn(find.byIcon(Icons.close).last);
@@ -844,7 +845,7 @@ void main() {
     }
 
     // ===== F12 settings (free) =====
-    await tapOn(find.byIcon(Icons.more_horiz));
+    await tapOn(find.byIcon(Icons.settings_outlined));
     check(find.byType(SettingsScreen).evaluate().isNotEmpty, 'F12 settings opens from the home screen');
     await shot('settings-free');
     await tapOn(find.byType(Switch));
@@ -877,7 +878,8 @@ void main() {
     nav.pop();
     await settle(t, 800);
     await tapOn(find.text(l('Privacy policy', '隐私政策')));
-    check(find.textContaining(l('does not collect', '不收集', zht: '不收集', ja: '収集・保存・送信しません', de: 'erhebt, speichert und überträgt keine')).evaluate().isNotEmpty, 'F12 privacy policy page opens');
+    check(find.textContaining('lineascription@gmail.com').evaluate().isNotEmpty
+        && find.byIcon(Icons.open_in_new).evaluate().isNotEmpty, 'F12 privacy policy page opens');
     nav.pop();
     await settle(t, 800);
     await tapOn(find.text(l('Orbital data', '轨道数据')));
@@ -893,7 +895,7 @@ void main() {
     check(switched, 'F12 language switch applies at once (now showing "$otherHome" or the settings title)');
     await shot('language-switched');
     note('after the language switch the app shows ${find.byType(SettingsScreen).evaluate().isEmpty ? 'the home screen (the navigation stack resets)' : 'settings'}');
-    if (find.byType(SettingsScreen).evaluate().isEmpty) await tapOn(find.byIcon(Icons.more_horiz).first);
+    if (find.byType(SettingsScreen).evaluate().isEmpty) await tapOn(find.byIcon(Icons.settings_outlined).first);
     await tapOn(find.text(lo('Language', '语言')));
     await tapOn(find.text(AppLanguage.label(lang)), 2500);
     check(AppLanguage.override.value == lang, 'F12 language switched back to $lang');
@@ -919,7 +921,7 @@ void main() {
     await shot('targets-pro');
     nav2.popUntil((r) => r.isFirst);
     await settle(t);
-    await tapOn(find.byIcon(Icons.more_horiz));
+    await tapOn(find.byIcon(Icons.settings_outlined));
     check(find.text(l('Unlocked', '已解锁')).evaluate().isNotEmpty, 'F13 settings shows Pro unlocked');
     await tapOn(find.text(l('Forecast window', '预报范围')));
     await tapOn(find.text(l('10 days', '10 天', zht: '10 天', ja: '10 日', de: '10 Tage')), 1500);

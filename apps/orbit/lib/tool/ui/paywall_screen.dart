@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/branding.dart';
 import '../../core/l10n.dart';
@@ -91,7 +93,7 @@ class PaywallScreen extends StatelessWidget {
               DsLink(
                   label: tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'),
                   color: c.muted,
-                  onPressed: () => openTextPage(context, tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), Branding.privacyPolicy)),
+                  onPressed: () => openPrivacyPolicy(context)),
               const SizedBox(width: 16),
               DsLink(
                   label: tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용 약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Condiciones de uso', pt: 'Termos de uso', it: 'Condizioni d’uso'),
@@ -114,7 +116,40 @@ String termsText() => tr(
           'Pro is a one-time purchase, not a subscription. Use Restore purchases on the same Apple account at any time.', zht: '本 App 的使用受 Apple 標準終端使用者授權合約（EULA）約束：\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro 為一次性購買，不是訂閱；在同一個 Apple 帳號下可隨時「恢復購買」。', ja: '本アプリの利用には Apple 標準使用許諾契約(EULA)が適用されます:\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro は買い切りでサブスクリプションではありません。同じ Apple アカウントならいつでも「購入を復元」できます。', ko: '이 앱의 사용에는 Apple 표준 최종 사용자 라이선스 계약(EULA)이 적용됩니다:\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro는 한 번 구매이며 구독이 아닙니다. 같은 Apple 계정에서 언제든 ‘구매 복원’할 수 있습니다.', de: 'Für die Nutzung dieser App gilt Apples Standard-Endbenutzer-Lizenzvertrag (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro ist ein Einmalkauf, kein Abo. Mit „Käufe wiederherstellen“ holst du ihn auf demselben Apple-Account jederzeit zurück.', fr: 'L’utilisation de cette app est régie par le contrat de licence standard d’Apple (EULA) :\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro est un achat unique, pas un abonnement. Utilisez « Restaurer les achats » avec le même compte Apple à tout moment.', es: 'El uso de esta app se rige por el Acuerdo de licencia de usuario final estándar de Apple (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro es un pago único, no una suscripción. Usa «Restaurar compras» con la misma cuenta de Apple cuando quieras.', pt: 'O uso deste app é regido pelo Contrato de Licença de Usuário Final padrão da Apple (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nO Pro é uma compra única, não uma assinatura. Use “Restaurar compras” com a mesma conta Apple a qualquer momento.', it: 'L’uso di questa app è regolato dal Contratto di licenza standard di Apple (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro è un acquisto unico, non un abbonamento. Usa «Ripristina acquisti» con lo stesso account Apple quando vuoi.',
     );
 
-void openTextPage(BuildContext context, String title, String body) {
+void openPrivacyPolicy(BuildContext context) {
+  openTextPage(
+    context,
+    tr(
+      zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー',
+      ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad',
+      pt: 'Privacidade', it: 'Privacy',
+    ),
+    Branding.privacyPolicy,
+    footer: TextButton.icon(
+      icon: const Icon(Icons.open_in_new),
+      label: Text(tr(
+        zh: '在官网查看', en: 'View on the website', zht: '在官網查看', ja: 'ウェブサイトで表示',
+        ko: '웹사이트에서 보기', de: 'Auf der Website ansehen', fr: 'Voir sur le site',
+        es: 'Ver en el sitio web', pt: 'Ver no site', it: 'Apri sul sito',
+      )),
+      onPressed: () async {
+        var opened = false;
+        try {
+          opened = await launchUrl(Branding.privacyPolicyUri, mode: LaunchMode.externalApplication);
+        } on PlatformException {
+          // The offline copy stays available if the browser cannot open.
+        }
+        if (!opened && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(Branding.privacyPolicyUri.toString())),
+          );
+        }
+      },
+    ),
+  );
+}
+
+void openTextPage(BuildContext context, String title, String body, {Widget? footer}) {
   Navigator.of(context).push(MaterialPageRoute(builder: (ctx) {
     final c = DsColors.of(ctx);
     return Scaffold(
@@ -124,7 +159,13 @@ void openTextPage(BuildContext context, String title, String body) {
         top: false,
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: SelectableText(body.trim(), style: DsText.body(c).copyWith(height: 1.55)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SelectableText(body.trim(), style: DsText.body(c).copyWith(height: 1.55)),
+              if (footer != null) footer,
+            ],
+          ),
         ),
       ),
     );
