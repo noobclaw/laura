@@ -1,0 +1,66 @@
+name: Verify ten App Store release states
+on:
+  push:
+    branches:
+      - codex/verify-ten-release-drafts
+    paths:
+      - .github/workflows/asc-release-audit.yml
+jobs:
+  read-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read release status and localized copy
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          export ASC_KEY_PATH=$(mktemp)
+          trap 'rm -f "$ASC_KEY_PATH"' EXIT
+          printf '%s' "$ASC_KEY_P8" > "$ASC_KEY_PATH"
+          python3 -m pip install --quiet pyjwt cryptography
+          python3 -u - <<'PY'
+          import json
+          import sys
+          sys.path.insert(0, "scripts/asc")
+          import aso
+          
+          source = json.load(open("store-aso/spec.json", encoding="utf-8"))
+          keys = ["remcard", "daycount", "photolift", "fieldstamp", "astropile", "autosnore",
+                  "goldenscout", "picbox", "echojot", "orbit"]
+          pending = {"picbox", "echojot", "orbit"}
+          for name in keys:
+              bundle = "com.noobclaw." + name
+              app = aso.call("GET", f"/v1/apps?filter[bundleId]={bundle}")["data"][0]
+              version = aso.newest_version(app["id"])
+              attrs = version["attributes"]
+              attached = aso.call("GET", f"/v1/appStoreVersions/{version['id']}/build")["data"]
+              result = {"app": name, "version": attrs["versionString"], "release": attrs["releaseType"],
+                        "state": attrs["appStoreState"], "build": attached["attributes"]["version"] if attached else None}
+              if name in pending:
+                  wanted = source[bundle]["locales"]
+                  info = aso.app_info(app["id"])
+                  app_lang = {i["attributes"]["locale"]: i["attributes"] for i in
+                              aso.pages(f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=50")}
+                  primary = {i["attributes"]["locale"]: i for i in
+                             aso.pages(f"/v1/appStoreVersions/{version['id']}/appStoreVersionLocalizations?limit=50")}
+                  bad = []
+                  for locale, desired in wanted.items():
+                      p = primary.get(locale, {}).get("attributes", {})
+                      info_attr = app_lang.get(locale, {})
+                      for k in ("name", "privacyPolicyUrl"):
+                          expected = desired.get(k) or source[bundle].get(k)
+                          if expected and (info_attr.get(k) or "").rstrip("/") != expected.rstrip("/"):
+                              bad.append([locale,k])
+                      for k in ("description", "keywords"):
+                          if desired.get(k) and (p.get(k) or "").strip() != desired[k].strip():
+                              bad.append([locale,k])
+                  result["locales"] = len(primary)
+                  result["mismatches"] = bad
+              print("RELEASE_STATUS", json.dumps(result, ensure_ascii=True), flush=True)
+          PY
