@@ -2,14 +2,18 @@ package com.noobclaw.groovelens
 
 import android.Manifest
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -67,9 +71,17 @@ class MainActivity : ComponentActivity() {
                     else -> requested.language
                 }
                 cfg.setLocale(Locale.forLanguageTag(normalized))
-                createConfigurationContext(cfg)
+                val configContext = createConfigurationContext(cfg)
+                object : ContextWrapper(this@MainActivity) {
+                    override fun getResources(): Resources = configContext.resources
+                }
             }
-            CompositionLocalProvider(LocalContext provides localized,LocalConfiguration provides localized.resources.configuration) {
+            CompositionLocalProvider(
+                LocalContext provides localized,
+                LocalConfiguration provides localized.resources.configuration,
+                LocalActivityResultRegistryOwner provides this@MainActivity,
+                LocalOnBackPressedDispatcherOwner provides this@MainActivity
+            ) {
                 MaterialTheme(colorScheme = darkColorScheme(primary = lavender,background = midnight,surface = panel)) {
                     Studio(this,library,billing,tour,demoPrice,
                         tour && intent.getStringExtra("start_screen") == "paywall",language) {
