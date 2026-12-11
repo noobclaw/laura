@@ -85,7 +85,7 @@ void main() {
     nav.pop();
     await settle(t);
 
-    await t.tap(find.byIcon(Icons.more_horiz).first);
+    await t.tap(find.byIcon(Icons.settings_outlined).first);
     await settle(t);
     await binding.takeScreenshot('06-settings');
     nav.pop();

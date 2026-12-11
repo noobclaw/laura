@@ -29,6 +29,7 @@ environment:
 # versions available, run `flutter pub outdated`.
 dependencies:
   in_app_review: ^2.0.9
+  url_launcher: ^6.3.2
   # System share sheet for the 1080 × 1350 light card (Share the light).
   share_plus: ^10.1.4
   flutter:

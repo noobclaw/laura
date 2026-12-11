@@ -193,7 +193,7 @@ class PlaceHeader extends StatelessWidget {
         IconButton(
           tooltip: tr(zh: '设置', en: 'Settings', zht: '設定', ja: '設定', ko: '설정', de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes', pt: 'Ajustes', it: 'Impostazioni'),
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SettingsScreen(store: store))),
-          icon: Icon(Icons.more_horiz, color: c.muted),
+          icon: Icon(Icons.settings_outlined, color: c.muted),
         ),
       ]),
     );
@@ -434,7 +434,7 @@ class NoPlace extends StatelessWidget {
             child: IconButton(
               tooltip: tr(zh: '设置', en: 'Settings', zht: '設定', ja: '設定', ko: '설정', de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes', pt: 'Ajustes', it: 'Impostazioni'),
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SettingsScreen(store: store!))),
-              icon: Icon(Icons.more_horiz, color: c.muted),
+              icon: Icon(Icons.settings_outlined, color: c.muted),
             ),
           )
         else

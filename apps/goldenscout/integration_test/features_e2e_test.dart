@@ -52,6 +52,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:goldenscout/core/branding.dart';
 import 'package:goldenscout/core/l10n.dart';
 import 'package:goldenscout/core/purchase.dart';
 import 'package:goldenscout/main.dart' as app;
@@ -880,7 +881,7 @@ void main() {
     // --------------------------------------------------------- Settings
     await section('G10 settings', () async {
       await tab('Today', '今日');
-      await t.tap(find.byIcon(Icons.more_horiz).first);
+      await t.tap(find.byIcon(Icons.settings_outlined).first);
       await settle(t);
       check(find.text(tx('Unlocked', '已解锁')).evaluate().isNotEmpty, 'G10 Pro card says Unlocked');
       for (final r in [tx('Language', '语言'), tx('Privacy policy', '隐私政策'), tx('Rate this app', '给我们评分'), tx('Restore purchases', '恢复购买'), tx('About', '关于')]) {
@@ -893,6 +894,13 @@ void main() {
       await shot('e2e-21-settings');
       await tapText(tx('Privacy policy', '隐私政策'));
       check(find.textContaining(tx('location', '位置')).evaluate().isNotEmpty, 'G10 privacy policy opens');
+      check(find.widgetWithIcon(TextButton, Icons.open_in_new).evaluate().length == 1, 'G10 official privacy link is available');
+      check(
+        Branding.privacyPolicyUri.host == '256btc.com' &&
+            Branding.privacyPolicyUri.path == '/privacy/goldenscout/' &&
+            Branding.privacyPolicyUri.queryParameters['lang'] == (zh ? 'zh-Hans' : 'en'),
+        'G10 official policy uses the current language',
+      );
       navNow().pop();
       await settle(t);
       await tapText(tx('About', '关于'));
@@ -905,7 +913,7 @@ void main() {
       check(AppLanguage.effectiveCode == (zh ? 'en' : 'zh'), 'G10 language switches in the app');
       check(find.text(zh ? 'Today' : '今日').evaluate().isNotEmpty, 'G10 the app redraws in the new language at once');
       await shot('e2e-22-language-switched');
-      await t.tap(find.byIcon(Icons.more_horiz).first);
+      await t.tap(find.byIcon(Icons.settings_outlined).first);
       await settle(t);
       await tapText(zh ? 'Language' : '语言');
       await tapText(AppLanguage.label(lang), last: true);
@@ -958,7 +966,7 @@ void main() {
       check(find.textContaining(tx('could not be made', '没能生成')).evaluate().isEmpty, 'G9 no error while sharing');
       await shot('e2e-24-share-sheet');
       await backToRoot();
-      await t.tap(find.byIcon(Icons.more_horiz).first);
+      await t.tap(find.byIcon(Icons.settings_outlined).first);
       await settle(t);
       await tapText(tx('Restore purchases', '恢复购买'));
       check(find.byType(SnackBar).evaluate().isNotEmpty, 'G10 Restore purchases answers with a visible message');
