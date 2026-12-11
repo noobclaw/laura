@@ -14,6 +14,7 @@ final PhotoLiftTool tool = PhotoLiftTool();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   // The bundled model weights and the inference runtime are BSD-licensed and
   // require the notice to ship with the binary; the About dialog's licence
   // page is where Flutter shows them (see THIRD_PARTY_NOTICES.md).
@@ -24,7 +25,10 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
   // Real IAP: a purchase or restore of the Pro unlock flips the persisted
   // Pro flag. Safe on devices without a store — the service degrades silently.
-  PurchaseService.instance.init(onUnlocked: () => tool.store.unlockPro());
+  PurchaseService.instance.init(
+    onUnlocked: () => tool.store.unlockPro(),
+    isPro: () => tool.store.pro,
+  );
   // The saved language must be known before the first frame.
   await AppLanguage.load();
   runApp(const ShellApp());
@@ -63,7 +67,24 @@ class ShellApp extends StatelessWidget {
         darkTheme: buildAppTheme(Brightness.dark),
         // Purchase results surface as snackbars on whatever screen is open —
         // a paywall that swallows "payment failed" is a support ticket.
-        builder: (_, child) => PurchaseNotices(child: child),
+        builder: (ctx, child) {
+          final isDark = Theme.of(ctx).brightness == Brightness.dark;
+          final overlay = SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness:
+                isDark ? Brightness.light : Brightness.dark,
+            statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+            systemNavigationBarColor: Colors.transparent,
+            systemNavigationBarDividerColor: Colors.transparent,
+            systemNavigationBarIconBrightness:
+                isDark ? Brightness.light : Brightness.dark,
+            systemNavigationBarContrastEnforced: false,
+          );
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: overlay,
+            child: PurchaseNotices(child: child),
+          );
+        },
         home: const _HomeScaffold(),
       ),
     );

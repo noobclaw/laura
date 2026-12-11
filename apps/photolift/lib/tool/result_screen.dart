@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
@@ -338,7 +339,9 @@ class _ResultScreenState extends State<ResultScreen> {
                   child: Builder(
                     builder: (btnCtx) => DsButton(
                       label: tr(zh: '分享照片', en: 'Share photo', zht: '分享照片', ja: '写真を共有', es: 'Compartir foto', pt: 'Compartilhar foto', de: 'Foto teilen', fr: 'Partager la photo', ko: '사진 공유', it: 'Condividi foto'),
-                      icon: Icons.ios_share,
+                      icon: defaultTargetPlatform == TargetPlatform.iOS
+                          ? Icons.ios_share
+                          : Icons.share_outlined,
                       secondary: true,
                       onPressed: _busy ? null : () => _shareMenu(btnCtx),
                     ),

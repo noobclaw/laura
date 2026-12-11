@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 import 'ui/ds_tokens.dart';
@@ -76,6 +77,13 @@ ThemeData buildAppTheme(Brightness brightness) {
       centerTitle: true,
       titleTextStyle: sys(17, FontWeight.w600, color: c.ink),
       iconTheme: IconThemeData(color: c.ink),
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: ZoomPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      },
     ),
     cardTheme: CardThemeData(
       color: c.paper,

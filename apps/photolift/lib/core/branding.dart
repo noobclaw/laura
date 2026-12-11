@@ -32,7 +32,7 @@ abstract final class Branding {
             'runs entirely on your phone — photos are never uploaded. '
             'No account, no ads, one-time purchase.',
         zht: '把模糊的老照片放大、修清晰。AI 模型（Real-ESRGAN）完全在你的手機上執行，照片從不上傳。免帳號、無廣告、一次買斷。',
-        ja: 'ぼやけた古い写真を拡大して鮮明に。AIモデル（Real-ESRGAN）はすべてiPhone上で動作し、写真がアップロードされることはありません。アカウント不要・広告なし・買い切り。',
+        ja: 'ぼやけた古い写真を拡大して鮮明に。AIモデル（Real-ESRGAN）はすべて${Platform.isIOS ? 'iPhone' : '端末'}上で動作し、写真がアップロードされることはありません。アカウント不要・広告なし・買い切り。',
         es: 'Amplía y da nitidez a fotos antiguas y borrosas. El modelo de IA (Real-ESRGAN) funciona por completo en tu teléfono: tus fotos nunca se suben. Sin cuenta, sin anuncios, pago único.',
         pt: 'Amplie e dê nitidez a fotos antigas e borradas. O modelo de IA (Real-ESRGAN) roda inteiramente no seu celular — suas fotos nunca são enviadas. Sem conta, sem anúncios, compra única.',
         de: 'Alte, unscharfe Fotos vergrößern und schärfen. Das KI-Modell (Real-ESRGAN) läuft vollständig auf deinem Telefon – Fotos werden nie hochgeladen. Kein Konto, keine Werbung, Einmalkauf.',
