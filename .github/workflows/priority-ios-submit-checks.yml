@@ -1,8 +1,8 @@
-name: Verify AutoSnore and AstroPile for review
+name: Retry AutoSnore Simplified Chinese verification and screenshots
 on:
   push:
     branches:
-      - codex/priority-ios-submit-checks
+      - codex/autosnore-ios-recovery
     paths:
       - .github/workflows/priority-ios-submit-checks.yml
 jobs:
@@ -10,50 +10,18 @@ jobs:
     name: ${{ matrix.app }} ${{ matrix.kind }} ${{ matrix.langs }}
     strategy:
       fail-fast: false
-      max-parallel: 10
+      max-parallel: 2
       matrix:
         include:
           - app: autosnore
             kind: qa
-            langs: 'en'
-            target: features_e2e_test.dart
-          - app: autosnore
-            kind: qa
             langs: 'zh'
             target: features_e2e_test.dart
           - app: autosnore
             kind: store
             langs: 'zht,ja'
             target: store_shots_test.dart
-          - app: autosnore
-            kind: store
-            langs: 'fr,es'
-            target: store_shots_test.dart
-          - app: autosnore
-            kind: store
-            langs: 'pt,it'
-            target: store_shots_test.dart
-          - app: astropile
-            kind: qa
-            langs: 'en'
-            target: features_e2e_test.dart
-          - app: astropile
-            kind: qa
-            langs: 'zh'
-            target: features_e2e_test.dart
-          - app: astropile
-            kind: store
-            langs: 'zht,ja'
-            target: store_shots_test.dart
-          - app: astropile
-            kind: store
-            langs: 'fr,es'
-            target: store_shots_test.dart
-          - app: astropile
-            kind: store
-            langs: 'pt,it'
-            target: store_shots_test.dart
-    runs-on: ${{ matrix.kind == 'store' && matrix.langs != 'zht,ja' && 'macos-15-intel' || 'macos-15' }}
+    runs-on: macos-15
     timeout-minutes: 75
     permissions:
       contents: write
@@ -107,8 +75,9 @@ jobs:
             xcrun simctl uninstall "$SIM" "$(grep PRODUCT_BUNDLE_IDENTIFIER ios/Runner.xcodeproj/project.pbxproj | grep -v RunnerTests | head -1 | sed -E 's/.*= ([^;]+);/\1/')" 2>/dev/null
             SHOT_DIR="$RUNNER_TEMP/out/$L" flutter drive --driver=test_driver/integration_test.dart \
               --target=integration_test/${{ matrix.target }} -d "$SIM" --dart-define=SHOT_LANG=$L \
-              > "$RUNNER_TEMP/out/drive-$L.log" 2>&1
-            echo "$L exit $?" | tee -a "$RUNNER_TEMP/out/status.txt"
+              2>&1 | tee "$RUNNER_TEMP/out/drive-$L.log"
+            RC=${PIPESTATUS[0]}
+            echo "$L exit $RC" | tee -a "$RUNNER_TEMP/out/status.txt"
             tail -40 "$RUNNER_TEMP/out/drive-$L.log"
           done
           ls -R "$RUNNER_TEMP/out" | head -60
@@ -117,7 +86,7 @@ jobs:
         working-directory: .
         run: |
           LANG_SUFFIX=$(echo "${{ matrix.langs }}" | tr ',' '-')
-          SLUG="${{ matrix.app }}-codex-submit-${{ matrix.kind }}-$LANG_SUFFIX"
+          SLUG="${{ matrix.app }}-codex-recovery-${{ matrix.kind }}-$LANG_SUFFIX"
           cd "$RUNNER_TEMP/out"
           echo "${{ github.sha }}" > commit.txt
       - name: Retain images and test logs
@@ -131,7 +100,7 @@ jobs:
         working-directory: .
         run: |
           LANG_SUFFIX=$(echo "${{ matrix.langs }}" | tr ',' '-')
-          SLUG="${{ matrix.app }}-codex-submit-${{ matrix.kind }}-$LANG_SUFFIX"
+          SLUG="${{ matrix.app }}-codex-recovery-${{ matrix.kind }}-$LANG_SUFFIX"
           cd "$RUNNER_TEMP/out"
           git init -q && git checkout -q -b "store-shots-$SLUG"
           git config user.name ci && git config user.email ci@users.noreply.github.com
