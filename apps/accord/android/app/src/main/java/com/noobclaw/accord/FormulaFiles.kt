@@ -203,29 +203,35 @@ object FormulaFiles {
 
     private fun pdf(f: Formula,book: Book): ByteArray {
         val raw=ByteArrayOutputStream()
-        PdfDocument().use { doc ->
+        val doc = PdfDocument()
+        try {
             val groups=f.lines.chunked(23).ifEmpty {listOf(emptyList())}
             groups.forEachIndexed { index,rows ->
                 val page=doc.startPage(PdfDocument.PageInfo.Builder(595,842,index+1).create())
-                val canvas=page.canvas
-                val p=Paint(Paint.ANTI_ALIAS_FLAG)
-                canvas.drawColor(0xFFFCF9F2.toInt());p.color=0xFF2A2420.toInt()
-                p.typeface=Typeface.MONOSPACE;p.textSize=11f
-                canvas.drawText("A C C O R D     /     A T E L I E R",40f,47f,p)
-                p.typeface=Typeface.SERIF;p.textSize=25f;canvas.drawText(f.name.take(42),40f,91f,p)
-                p.textSize=12f;canvas.drawText("Weighing sheet    /    "+fixed(f.lines.sumOf {it.grams})+" g",40f,117f,p)
-                rows.forEachIndexed { i,line ->
-                    val y=155f+i*27
-                    p.typeface=Typeface.DEFAULT;p.textAlign=Paint.Align.LEFT
-                    canvas.drawText(lineName(line,book).take(48),40f,y,p)
-                    p.typeface=Typeface.MONOSPACE;p.textAlign=Paint.Align.RIGHT
-                    canvas.drawText(fixed(line.grams)+" g",548f,y,p)
-                    canvas.drawLine(40f,y+6f,548f,y+6f,p)
+                try {
+                    val canvas=page.canvas
+                    val p=Paint(Paint.ANTI_ALIAS_FLAG)
+                    canvas.drawColor(0xFFFCF9F2.toInt());p.color=0xFF2A2420.toInt()
+                    p.typeface=Typeface.MONOSPACE;p.textSize=11f
+                    canvas.drawText("A C C O R D     /     A T E L I E R",40f,47f,p)
+                    p.typeface=Typeface.SERIF;p.textSize=25f;canvas.drawText(f.name.take(42),40f,91f,p)
+                    p.textSize=12f;canvas.drawText("Weighing sheet    /    "+fixed(f.lines.sumOf {it.grams})+" g",40f,117f,p)
+                    rows.forEachIndexed { i,line ->
+                        val y=155f+i*27
+                        p.typeface=Typeface.DEFAULT;p.textAlign=Paint.Align.LEFT
+                        canvas.drawText(lineName(line,book).take(48),40f,y,p)
+                        p.typeface=Typeface.MONOSPACE;p.textAlign=Paint.Align.RIGHT
+                        canvas.drawText(fixed(line.grams)+" g",548f,y,p)
+                        canvas.drawLine(40f,y+6f,548f,y+6f,p)
+                    }
+                    p.textAlign=Paint.Align.LEFT;canvas.drawText("${index+1} / ${groups.size}",40f,803f,p)
+                } finally {
+                    doc.finishPage(page)
                 }
-                p.textAlign=Paint.Align.LEFT;canvas.drawText("${index+1} / ${groups.size}",40f,803f,p)
-                doc.finishPage(page)
             }
             doc.writeTo(raw)
+        } finally {
+            doc.close()
         }
         val original=raw.toByteArray().toString(Charsets.ISO_8859_1)
         val offset=original.lastIndexOf("startxref")
