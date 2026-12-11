@@ -13,11 +13,15 @@ final GoldenscoutTool tool = GoldenscoutTool();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // iPhone, portrait only (the dial, compass and tab bar are laid out for it).
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  // Portrait only (the dial, compass and tab bar are laid out for it).
   await SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
   // Real IAP: a purchase or restore of `pro_unlock` flips the persisted Pro
   // flag. Safe on devices without a store — the service degrades silently.
-  PurchaseService.instance.init(onUnlocked: () => tool.store.unlockPro());
+  PurchaseService.instance.init(
+    onUnlocked: () => tool.store.unlockPro(),
+    isPro: () => tool.store.pro,
+  );
   // The saved language must be known before the first frame.
   await AppLanguage.load();
   runApp(const ShellApp());
@@ -43,8 +47,24 @@ class ShellApp extends StatelessWidget {
         supportedLocales: AppLanguage.supportedLocales,
         theme: buildAppTheme(Brightness.light),
         darkTheme: buildAppTheme(Brightness.dark),
-        // Purchase results surface as snackbars on whatever screen is open.
-        builder: (_, child) => PurchaseNotices(child: child),
+        builder: (ctx, child) {
+          final isDark = Theme.of(ctx).brightness == Brightness.dark;
+          final overlay = SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness:
+                isDark ? Brightness.light : Brightness.dark,
+            statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+            systemNavigationBarColor: Colors.transparent,
+            systemNavigationBarDividerColor: Colors.transparent,
+            systemNavigationBarIconBrightness:
+                isDark ? Brightness.light : Brightness.dark,
+            systemNavigationBarContrastEnforced: false,
+          );
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: overlay,
+            child: PurchaseNotices(child: child),
+          );
+        },
         home: const _HomeScaffold(),
       ),
     );
