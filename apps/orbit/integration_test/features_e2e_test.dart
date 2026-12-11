@@ -1021,11 +1021,14 @@ void main() {
     toTop();
     await settle(t, 300);
     final forecastList = t.getRect(pageScroll());
-    await t.timedDragFrom(
-      Offset(forecastList.center.dx, forecastList.top + 60),
-      Offset(0, forecastList.height * 0.7),
-      const Duration(milliseconds: 650),
-    );
+    final drag = await t.startGesture(Offset(forecastList.center.dx, forecastList.top + 110));
+    for (var tick = 0; tick < 16; tick++) {
+      await drag.moveBy(Offset(0, forecastList.height / 26));
+      await t.pump(const Duration(milliseconds: 40));
+    }
+    final showsPullIndicator = find.byType(RefreshProgressIndicator).evaluate().isNotEmpty;
+    await drag.up();
+    check(showsPullIndicator, 'F5 dragging the forecast shows the refresh indicator');
     await settle(t, 800);
     await waitFor(t, () => store.lastSearchAt!.isAfter(pulledBefore) && !store.searching, seconds: 240);
     check(store.lastSearchAt!.isAfter(pulledBefore), 'F5 pull to refresh recomputes the forecast');

@@ -134,6 +134,7 @@ class _PassesScreenState extends State<PassesScreen> with WidgetsBindingObserver
             child: RefreshIndicator(
               onRefresh: store.refresh,
               child: ListView(
+                physics: const ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
                 padding: const EdgeInsets.only(bottom: 28),
                 children: [
                   _header(c, next),
