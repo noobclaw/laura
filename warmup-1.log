@@ -1,0 +1,14 @@
+Building com.noobclaw.echojot for simulator (ios)...
+The following plugins do not support Swift Package Manager for ios:
+  - ffmpeg_kit_flutter_new_min
+  - whisper_ggml
+This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
+Running pod install...                                              7.6s
+Running Xcode build...                                          
+Xcode build done.                                           671.9s
+Failed to build iOS app
+Error (Xcode): Building for 'iOS-simulator', but linking in dylib (/Users/runner/.pub-cache/hosted/pub.dev/ffmpeg_kit_flutter_new_min-2.1.0/ios/Frameworks/ffmpegkit.framework/ffmpegkit) built for 'iOS'
+
+Error (Xcode): Linker command failed with exit code 1 (use -v to see invocation)
+
+Encountered error while building for simulator.
