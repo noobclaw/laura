@@ -1,0 +1,360 @@
+Resolving dependencies...
+Downloading packages...
+  archive 4.2.0 (4.7.1 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  gal 2.3.3 (3.0.1 available)
+  hooks 2.0.2 (2.2.0 available)
+  http 1.6.0 (1.7.0 available)
+  http_parser 4.1.2 (4.1.3 available)
+  image 4.9.2 (4.13.1 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+22 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  in_app_purchase 3.3.0 (3.3.2 available)
+  in_app_purchase_android 0.5.2 (0.5.5 available)
+  in_app_purchase_storekit 0.4.11 (0.4.17 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  permission_handler 11.4.0 (13.1.1 available)
+  permission_handler_android 12.1.0 (14.2.1 available)
+  permission_handler_apple 9.6.1 (9.7.0 available)
+  permission_handler_html 0.1.4+1 (0.1.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.8 available)
+  platform 3.1.6 (3.2.0 available)
+  posix 6.5.2 (6.5.4 available)
+  record_use 0.6.0 (1.1.1 available)
+  share_plus 13.3.0 (13.3.1 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.2.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+45 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Xcode build...                                          
+Xcode build done.                                           246.7s
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:50008/8h6is5QFopI=/
+VMServiceFlutterDriver: Isolate found with number: 4080415791521139
+VMServiceFlutterDriver: Isolate 4080415791521139 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+flutter: 00:00 +0: PicWorks: every feature does what it says
+VMServiceFlutterDriver: Connected to Flutter application.
+flutter: price lookup: product not found ([com.noobclaw.picbox.pro_unlock])
+flutter: price lookup: product not found ([com.noobclaw.picbox.pro_unlock])
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+flutter: price lookup: product not found ([com.noobclaw.picbox.pro_unlock])
+flutter: PASS F01 home tile "Compress to size" opens "Compress to size"
+flutter: PASS F01 home tile "Resize & convert" opens "Resize & convert"
+flutter: PASS F01 home tile "HEIC to JPG" opens "Convert format"
+flutter: price lookup: product not found ([com.noobclaw.picbox.pro_unlock])
+flutter: PASS F01 home tile "Crop & rotate" opens "Crop & rotate"
+flutter: PASS F01 home tile "Remove EXIF / GPS" opens "Remove photo metadata"
+flutter: PASS F01 home tile "Watermark" opens "Watermark"
+flutter: UNTESTED F30 Take photo: system camera alert on the simulator
+flutter: PASS F25 4th thumbnail shows a lock (free limit 3)
+flutter: price lookup: product not found ([com.noobclaw.picbox.pro_unlock])
+flutter: PASS F25 locked thumbnail opens the paywall
+flutter: price lookup: product not found ([com.noobclaw.picbox.pro_unlock])
+flutter: PASS 02-compress-quality: start button reads "Compress 3 photos"
+flutter: price lookup: product not found ([com.noobclaw.picbox.pro_unlock])
+flutter: PASS 02-compress-quality: result screen shown
+flutter: PASS 02-compress-quality: outputs named *_compressed*
+flutter: PASS 02-compress-quality: IMG_CMP_0.JPG file exists, 2218731 bytes as shown
+flutter: PASS 02-compress-quality: IMG_CMP_1.JPG file exists, 2218731 bytes as shown
+flutter: PASS 02-compress-quality: IMG_CMP_2.JPG file exists, 2218731 bytes as shown
+flutter: PASS F25 free run: 3 of 4 processed (expect 3)
+flutter: PASS F25 4th row says the free limit: "The free batch limit is 3. Change selection or unlock Pro."
+flutter: PASS F02 compress by quality: 3771794 -> 2218731 B, 4000x3000 JPEG
+flutter: PASS F02 compress by quality: 3771794 -> 2218731 B, 4000x3000 JPEG
+flutter: PASS F02 compress by quality: 3771794 -> 2218731 B, 4000x3000 JPEG
+flutter: PASS F02 headline "4.44 MB saved." matches the files
+flutter: PASS F02 badge −41% matches the files
+flutter: PASS F25 result offers "Unlock Pro for whole batches"
+flutter: PASS F25 result link opens the paywall
+flutter: PASS F26 paywall title
+flutter: PASS F26 paywall shows a price
+flutter: PASS F26 paywall has Unlock Pro
+flutter: PASS F26 paywall has Restore purchases
+flutter: PASS F26 Terms page opens with the EULA link
+flutter: PASS F26 Privacy page opens
+flutter: PASS F26 official privacy link is available
+flutter: PASS F26 official policy uses the current language
+flutter: price lookup: product not found ([com.noobclaw.picbox.pro_unlock])
+flutter: PASS F23 compare screen opens from a row
+flutter: PASS F23 size row matches the files
+flutter: PASS F23 pixel row matches the file
+flutter: PASS F23 toggle switches the swipe divider to side-by-side
+flutter: PASS F23 back returns to the batch result
+flutter: PASS 03-compress-target: start button reads "Compress 2 photos"
+flutter: PASS 03-compress-target: result screen shown
+flutter: PASS 03-compress-target: outputs named *_compressed*
+flutter: PASS 03-compress-target: IMG_CMPSIZE_0.JPG file exists, 494830 bytes as shown
+flutter: PASS 03-compress-target: IMG_CMPSIZE_1.JPG file exists, 494830 bytes as shown
+flutter: PASS F03 target 500 KB: 494830 B (483 KB)
+flutter: PASS F04 EXIF off: no GPS, no camera make
+flutter: PASS F03 target 500 KB: 494830 B (483 KB)
+flutter: PASS F04 EXIF off: no GPS, no camera make
+flutter: PASS F03 2/2 ok
+flutter: PASS 05-resize-longest: start button reads "Resize 1 photo"
+flutter: PASS 05-resize-longest: result screen shown
+flutter: PASS 05-resize-longest: outputs named *_resized*
+flutter: PASS 05-resize-longest: IMG_RSZLONG_0.JPG file exists, 826907 bytes as shown
+flutter: PASS F05 longest side 1920: 1920x1440 (expect 1920x1440)
+flutter: PASS F05 shown size = file size
+flutter: PASS 06-resize-percent: start button reads "Resize 1 photo"
+flutter: PASS 06-resize-percent: result screen shown
+flutter: PASS 06-resize-percent: outputs named *_resized*
+flutter: PASS 06-resize-percent: IMG_RSZPCT_0.JPG file exists, 864243 bytes as shown
+flutter: PASS F06 50 %: 2000x1500 (expect 2000x1500)
+flutter: PASS 07-resize-pixels: start button reads "Resize 1 photo"
+flutter: PASS 07-resize-pixels: result screen shown
+flutter: PASS 07-resize-pixels: outputs named *_resized*
+flutter: PASS 07-resize-pixels: IMG_RSZPX_0.JPG file exists, 205536 bytes as shown
+flutter: PASS F07 width 800 keep aspect: 800x600 (expect 800x600)
+flutter: PASS 08-resize-stretch: start button reads "Resize 1 photo"
+flutter: PASS 08-resize-stretch: result screen shown
+flutter: PASS 08-resize-stretch: outputs named *_resized*
+flutter: PASS 08-resize-stretch: IMG_RSZST_0.JPG file exists, 274866 bytes as shown
+flutter: PASS F08 stretch 800x800: 800x800
+flutter: PASS 09-resize-no-upscale: start button reads "Resize 1 photo"
+flutter: PASS 09-resize-no-upscale: result screen shown
+flutter: PASS 09-resize-no-upscale: outputs named *_resized*
+flutter: PASS 09-resize-no-upscale: IMG_RSZUP_0.PNG file exists, 2372519 bytes as shown
+flutter: PASS F09 default never upscales: 1600x1200 (expect 1600x1200)
+flutter: PASS F09 "Keep format" keeps PNG (png)
+flutter: PASS 09-resize-upscale: start button reads "Resize 1 photo"
+flutter: PASS 09-resize-upscale: result screen shown
+flutter: PASS 09-resize-upscale: outputs named *_resized*
+flutter: PASS 09-resize-upscale: IMG_RSZUP2_0.PNG file exists, 5993513 bytes as shown
+flutter: PASS F09 allow upscaling: 2560x1920 (expect 2560x1920)
+flutter: PASS 10-convert-png-jpg: start button reads "Convert 1 photo"
+flutter: PASS 10-convert-png-jpg: result screen shown
+flutter: PASS 10-convert-png-jpg: no "saved" headline for convert
+flutter: PASS 10-convert-png-jpg: headline "Converted 1 photo."
+flutter: PASS 10-convert-png-jpg: outputs named *_converted*
+flutter: PASS 10-convert-png-jpg: IMG_CNVPNG_0.PNG file exists, 731781 bytes as shown
+flutter: PASS F10 PNG -> JPEG file (jpeg)
+flutter: PASS F10 same picture (mean diff 1.81)
+flutter: PASS 10-convert-jpg-png: start button reads "Convert 1 photo"
+flutter: PASS 10-convert-jpg-png: result screen shown
+flutter: PASS 10-convert-jpg-png: no "saved" headline for convert
+flutter: PASS 10-convert-jpg-png: headline "Converted 1 photo."
+flutter: PASS 10-convert-jpg-png: outputs named *_converted*
+flutter: PASS 10-convert-jpg-png: IMG_CNVJPG_0.JPG file exists, 7090526 bytes as shown
+flutter: PASS F10 JPEG -> PNG 2400x1800 (png)
+flutter: PASS F10 PNG keeps the pixels (mean diff 0.53)
+flutter: PASS 11-convert-transparent: start button reads "Convert 1 photo"
+flutter: PASS 11-convert-transparent: result screen shown
+flutter: PASS 11-convert-transparent: no "saved" headline for convert
+flutter: PASS 11-convert-transparent: headline "Converted 1 photo."
+flutter: PASS 11-convert-transparent: outputs named *_converted*
+flutter: PASS 11-convert-transparent: IMG_CNVALPHA_0.PNG file exists, 14481 bytes as shown
+flutter: PASS F11 transparent area is white: 255,255,255
+flutter: PASS F11 opaque area kept: 19,59,220
+flutter: PASS F11 row says transparency was filled white
+flutter: PASS F12 HEIC import: 1 imported, skipped []
+flutter: PASS F12 HEIC working copy: HEIC -> JPEG 2400x1800
+flutter: PASS 12-convert-heic: start button reads "Convert 1 photo"
+flutter: PASS 12-convert-heic: result screen shown
+flutter: PASS 12-convert-heic: no "saved" headline for convert
+flutter: PASS 12-convert-heic: headline "Converted 1 photo."
+flutter: PASS 12-convert-heic: outputs named *_converted*
+flutter: PASS 12-convert-heic: IMG_HEIC_0.heic file exists, 1043971 bytes as shown
+flutter: PASS F12 HEIC -> JPEG file (jpeg)
+flutter: PASS F12 result says "HEIC → JPEG"
+flutter: PASS F17 no edit: start is blocked with a reason
+flutter: PASS 13-crop-1x1: start button reads "Crop 2 photos"
+flutter: PASS 13-crop-1x1: result screen shown
+flutter: PASS 13-crop-1x1: no "saved" headline for crop
+flutter: PASS 13-crop-1x1: headline "Cropped 2 photos."
+flutter: PASS 13-crop-1x1: outputs named *_cropped*
+flutter: PASS 13-crop-1x1: IMG_CRP11_0.JPG file exists, 930523 bytes as shown
+flutter: PASS 13-crop-1x1: IMG_CRP11_1.JPG file exists, 930523 bytes as shown
+flutter: PASS F13 1:1 on every photo: IMG_CRP11_0.JPG -> 1800x1800
+flutter: PASS F13 centred square crop (mean diff 1.12)
+flutter: PASS F13 crop drops GPS by default (Keep EXIF off)
+flutter: PASS F13 1:1 on every photo: IMG_CRP11_1.JPG -> 1800x1800
+flutter: PASS F13 centred square crop (mean diff 1.12)
+flutter: PASS F13 crop drops GPS by default (Keep EXIF off)
+flutter: PASS 14-crop-rotate: start button reads "Crop 2 photos"
+flutter: PASS 14-crop-rotate: result screen shown
+flutter: PASS 14-crop-rotate: no "saved" headline for crop
+flutter: PASS 14-crop-rotate: headline "Cropped 2 photos."
+flutter: PASS 14-crop-rotate: outputs named *_cropped*
+flutter: PASS 14-crop-rotate: IMG_CRPROT_0.JPG file exists, 1294364 bytes as shown
+flutter: PASS 14-crop-rotate: IMG_CRPROT_1.JPG file exists, 1294364 bytes as shown
+flutter: PASS F14 +90° on every photo: IMG_CRPROT_0.JPG -> 1800x2400
+flutter: PASS F14 pixels = source rotated clockwise (diff 1.19)
+flutter: PASS F14 +90° on every photo: IMG_CRPROT_1.JPG -> 1800x2400
+flutter: PASS F14 pixels = source rotated clockwise (diff 1.19)
+flutter: PASS 15-crop-flip: start button reads "Crop 1 photo"
+flutter: PASS 15-crop-flip: result screen shown
+flutter: PASS 15-crop-flip: no "saved" headline for crop
+flutter: PASS 15-crop-flip: headline "Cropped 1 photo."
+flutter: PASS 15-crop-flip: outputs named *_cropped*
+flutter: PASS 15-crop-flip: IMG_CRPFLIP_0.JPG file exists, 1296884 bytes as shown
+flutter: PASS F15 flip: diff to mirrored 1.22, to source 48.38
+flutter: PASS 16-crop-drag: start button reads "Crop 2 photos"
+flutter: PASS 16-crop-drag: result screen shown
+flutter: PASS 16-crop-drag: no "saved" headline for crop
+flutter: PASS 16-crop-drag: headline "Cropped 2 photos."
+flutter: PASS 16-crop-drag: outputs named *_cropped*
+flutter: PASS 16-crop-drag: IMG_CRPDRAG_0.JPG file exists, 381481 bytes as shown
+flutter: PASS 16-crop-drag: IMG_CRPDRAG_1.JPG file exists, 1296959 bytes as shown
+flutter: PASS F16 dragged photo cropped to about half: 1200x900
+flutter: PASS F16 other photo untouched by the drag: 2400x1800
+flutter: PASS F17 Reset clears the rotation on every photo (start blocked again)
+flutter: PASS F18 import reports the upright size: 1800x2400 orientation 6
+flutter: PASS 18-crop-orientation: start button reads "Crop 1 photo"
+flutter: PASS 18-crop-orientation: result screen shown
+flutter: PASS 18-crop-orientation: no "saved" headline for crop
+flutter: PASS 18-crop-orientation: headline "Cropped 1 photo."
+flutter: PASS 18-crop-orientation: outputs named *_cropped*
+flutter: PASS 18-crop-orientation: IMG_ORIENT_6.jpg file exists, 976616 bytes as shown
+flutter: PASS F18 9:16 crop of an upright portrait: 1350x2400 (expect 1350x2400)
+flutter: PASS F18 no orientation tag left to rotate it twice
+flutter: PASS F19 banner "2 pictures carry a location"
+flutter: PASS F19 card lists the location
+flutter: PASS 19-metadata: start button reads "Remove from 2 photos"
+flutter: PASS 19-metadata: result screen shown
+flutter: PASS 19-metadata: no "saved" headline for metadata
+flutter: PASS 19-metadata: headline "Metadata removed from 2 photos."
+flutter: PASS 19-metadata: outputs named *_clean*
+flutter: PASS 19-metadata: IMG_META_0.JPG file exists, 3771588 bytes as shown
+flutter: PASS 19-metadata: IMG_META_1.JPG file exists, 3771588 bytes as shown
+flutter: PASS F19 no GPS / make / model / time left
+flutter: PASS F19 pixels identical (no recompression)
+flutter: PASS F19 file smaller by the metadata: 3771794 -> 3771588
+flutter: PASS F19 row says what was removed: "Removed 8 tags (incl. GPS)"
+flutter: PASS F19 no GPS / make / model / time left
+flutter: PASS F19 pixels identical (no recompression)
+flutter: PASS F19 file smaller by the metadata: 3771794 -> 3771588
+flutter: PASS F19 row says what was removed: "Removed 8 tags (incl. GPS)"
+flutter: PASS F20 empty text blocks the start button
+flutter: PASS F20 one red colour swatch (1)
+flutter: PASS F20 red swatch shows as selected
+flutter: PASS 20-watermark-single: start button reads "Watermark 1 photo"
+flutter: PASS 20-watermark-single: result screen shown
+flutter: PASS 20-watermark-single: no "saved" headline for watermark
+flutter: PASS 20-watermark-single: headline "Watermarked 1 photo."
+flutter: PASS 20-watermark-single: outputs named *_watermarked*
+flutter: PASS 20-watermark-single: IMG_WM_0.JPG file exists, 1303490 bytes as shown
+flutter: PASS F20 bottom-right only: TL 0.0000 TR 0.0000 BL 0.0000 BR 0.0157
+flutter: PASS F20 mark is red: mean R 187 vs G 84
+flutter: PASS 21-watermark-tiled: start button reads "Watermark 1 photo"
+flutter: PASS 21-watermark-tiled: result screen shown
+flutter: PASS 21-watermark-tiled: no "saved" headline for watermark
+flutter: PASS 21-watermark-tiled: headline "Watermarked 1 photo."
+flutter: PASS 21-watermark-tiled: outputs named *_watermarked*
+flutter: PASS 21-watermark-tiled: IMG_WMTILE_0.JPG file exists, 1336110 bytes as shown
+flutter: PASS F21 tiled covers every quadrant: 0.0128 0.0183 0.0186 0.0207
+flutter: PASS F24 stopped early: 1 of 3 done
+flutter: PASS F24 result says cancelled
+flutter: PASS F24 headline counts what finished: "Cropped 1 photo."
+flutter: PASS F28 home shows the last batch
+flutter: PASS F28 home card says "Cropped 1 photo.", not bytes saved
+flutter: PASS F28 after a restart the last batch is still a crop (crop, 1)
+flutter: price lookup: product not found ([com.noobclaw.picbox.pro_unlock])
+flutter: PASS F25 WebP chip opens the paywall with the reason
+flutter: price lookup: product not found ([com.noobclaw.picbox.pro_unlock])
+flutter: PASS F25 Save preset opens the paywall with the reason
+flutter: price lookup: product not found ([com.noobclaw.picbox.pro_unlock])
+flutter: PASS F25 Settings "Explore Pro" opens the paywall
+flutter: PASS F29 Clear temporary files confirms
+flutter: PASS F29 temporary files now 0 B
+flutter: PASS F29 Privacy policy opens
+flutter: price lookup: product not found ([com.noobclaw.picbox.pro_unlock])
+flutter: PASS F29 About shows the Apache attribution
+flutter: PASS F29 Restore purchases gives visible feedback
+flutter: PASS F29 after clearing, "Open results" is gone
+flutter: PASS F28 after clearing the card still names the crop
+flutter: PASS F27 Pro: no locked thumbnails
+flutter: PASS F27 Pro: WebP selectable
+flutter: PASS 27-pro-webp: start button reads "Compress 4 photos"
+flutter: PASS 27-pro-webp: result screen shown
+flutter: PASS 27-pro-webp: outputs named *_compressed*
+flutter: PASS 27-pro-webp: IMG_PRO_0.JPG file exists, 186972 bytes as shown
+flutter: PASS 27-pro-webp: IMG_PRO_1.JPG file exists, 186972 bytes as shown
+flutter: PASS 27-pro-webp: IMG_PRO_2.JPG file exists, 186972 bytes as shown
+flutter: PASS 27-pro-webp: IMG_PRO_3.JPG file exists, 186972 bytes as shown
+flutter: PASS F27 Pro processes the whole batch: 4/4
+flutter: PASS F27 WebP file (webp)
+flutter: PASS F27 WebP under 200 KB: 186972
+flutter: PASS F27 WebP file (webp)
+flutter: PASS F27 WebP under 200 KB: 186972
+flutter: PASS F27 WebP file (webp)
+flutter: PASS F27 WebP under 200 KB: 186972
+flutter: PASS F27 WebP file (webp)
+flutter: PASS F27 WebP under 200 KB: 186972
+flutter: PASS F27 compress reopens on "Target size 200 KB"
+flutter: PASS F27 Pro: Save preset asks for a name
+flutter: PASS F27 preset chip "Studio" appears
+flutter: PASS F27 Pro persists
+flutter: PASS F27 preset persisted
+flutter: PASS F27 compress settings persisted: {mode: size, quality: 80, target: 200, unit: kb, format: webp, keepExif: true}
+flutter: PASS F27 tapping the preset fills its text
+flutter: PASS 31-dark-result: start button reads "Resize 1 photo"
+flutter: PASS 31-dark-result: result screen shown
+flutter: PASS 31-dark-result: outputs named *_resized*
+flutter: PASS 31-dark-result: IMG_DARK_0.JPG file exists, 821492 bytes as shown
+flutter: PASS F32 switching language changes the whole app at once
+flutter: PASS F32 and back again
+flutter: E2E SUMMARY: ALL PASS
+flutter: 10:39 +1: (tearDownAll)
+flutter: 10:41 +2: All tests passed!
+shot e2e-00-tool-empty 198104 bytes
+shot e2e-00-home 185234 bytes
+shot e2e-02-compress-quality 632228 bytes
+shot e2e-25-paywall 223242 bytes
+shot e2e-23-compare 2891675 bytes
+shot e2e-23-compare-side 2577365 bytes
+shot e2e-03-compress-target 405712 bytes
+shot e2e-05-resize-longest 284568 bytes
+shot e2e-06-resize-percent 280462 bytes
+shot e2e-07-resize-pixels 279953 bytes
+shot e2e-08-resize-stretch 283394 bytes
+shot e2e-09-resize-no-upscale 283798 bytes
+shot e2e-09-resize-upscale 286315 bytes
+shot e2e-10-convert-png-jpg 260794 bytes
+shot e2e-10-convert-jpg-png 265803 bytes
+shot e2e-11-convert-transparent 181721 bytes
+shot e2e-12-convert-heic 261337 bytes
+shot e2e-17-crop-blocked 3115564 bytes
+shot e2e-13-crop-1x1 374071 bytes
+shot e2e-14-crop-rotate 385564 bytes
+shot e2e-15-crop-flip 262921 bytes
+shot e2e-16-crop-dragged 2586931 bytes
+shot e2e-16-crop-drag 380738 bytes
+shot e2e-18-crop-orientation 269590 bytes
+shot e2e-19-metadata-inspect 491357 bytes
+shot e2e-19-metadata 404258 bytes
+shot e2e-20-watermark-preview 247291 bytes
+shot e2e-20-watermark-single 262362 bytes
+shot e2e-21-watermark-tiled 263232 bytes
+shot e2e-24-stopped 266889 bytes
+shot e2e-28-home-last-batch 204532 bytes
+shot e2e-29-settings 216980 bytes
+shot e2e-29-restore 215481 bytes
+shot e2e-27-pro-webp 615590 bytes
+shot e2e-31-dark-home 226546 bytes
+shot e2e-31-dark-result 281417 bytes
+shot e2e-32-language-switched 207910 bytes
+All tests passed.
