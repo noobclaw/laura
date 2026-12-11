@@ -61,6 +61,7 @@ import 'package:goldenscout/tool/models.dart';
 import 'package:goldenscout/tool/ui/almanac.dart';
 import 'package:goldenscout/tool/ui/dial.dart';
 import 'package:goldenscout/tool/ui/home_shell.dart';
+import 'package:goldenscout/tool/ui/plan_screen.dart';
 
 import 'l10n_expect.dart';
 
@@ -675,16 +676,27 @@ void main() {
       await settle(t, 800);
       await tab('Plan', '规划');
       final pick = today.add(const Duration(days: 3));
-      await t.tap(find.text('${pick.day}').first);
+      final plan = find.byType(PlanScreen);
+      final dayLabel = find.descendant(of: plan, matching: find.text('${pick.day}'));
+      final dayChip = find.ancestor(
+        of: dayLabel.hitTestable(),
+        matching: find.byWidgetPredicate((widget) =>
+          widget is Semantics && widget.properties.label == weekdayDay(pick)),
+      );
+      check(dayChip.evaluate().length == 1, 'G6 chosen date is visible on the week strip');
+      await t.tap(dayChip);
       await settle(t, 1500);
       check(!paywallShown(), 'G6 Pro: any date without a paywall');
       check(find.textContaining(tx('The other six days', '其余六天')).evaluate().isEmpty, 'G6 Pro: all seven days listed');
+      final planScroll = find.descendant(of: plan, matching: find.byType(Scrollable));
+      final weekHeader = find.descendant(of: plan, matching: find.text(tx('Next seven days', '接下来七天')));
+      await t.scrollUntilVisible(weekHeader, 140, scrollable: planScroll);
       for (var i = 0; i < 7; i++) {
         final d = pick.add(Duration(days: i));
         final ref = RefDay(d, lisbon.lat, lisbon.lon, forceDevice: false);
-        final label = find.text(shortDay(d));
-        if (label.evaluate().isEmpty) {
-          await t.scrollUntilVisible(label, 120, scrollable: find.byType(Scrollable).first);
+        final label = find.descendant(of: plan, matching: find.text(shortDay(d)));
+        if (label.hitTestable().evaluate().isEmpty) {
+          await t.scrollUntilVisible(label, 120, scrollable: planScroll);
         }
         if (label.evaluate().isEmpty) {
           check(false, 'G6 week row for ${shortDay(d)} present');
