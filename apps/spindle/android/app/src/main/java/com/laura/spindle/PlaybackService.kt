@@ -62,6 +62,7 @@ class PlaybackService : Service() {
     private var player: MediaPlayer? = null
     private var remote: MediaDataSource? = null
     private var loadJob: Job? = null
+    private var inForeground = false
     private var prepared = false
     private var wanted = false
     private var resumeOnGain = false
@@ -114,6 +115,7 @@ class PlaybackService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startForeground(33, notification())
+        inForeground = true
         if (queue.current == null) {
             val songs = app.library.shelf.value.songs
             songs.firstOrNull()?.let { queue.select(songs.map { s -> s.id }, it.id) }
@@ -137,7 +139,7 @@ class PlaybackService : Service() {
                 volume()
             }
         }
-        if (!wanted && !resumeOnGain) stopForeground(STOP_FOREGROUND_DETACH)
+        if (!wanted && !resumeOnGain) detachForeground()
         return START_NOT_STICKY
     }
     private fun startAudio() {
@@ -164,7 +166,7 @@ class PlaybackService : Service() {
         }
         deck.value = deck.value.copy(playing = false, loading = false)
         publish()
-        if (!keepFocus) stopForeground(STOP_FOREGROUND_DETACH)
+        if (!keepFocus) detachForeground()
     }
     private fun releasePlayer() {
         loadJob?.cancel()
@@ -289,8 +291,13 @@ class PlaybackService : Service() {
                 "Ⅱ / ▶", actionIntent("toggle"))
             .addAction(android.R.drawable.ic_media_next, "▶", actionIntent("next")).build()
     }
-    // Notifications attached to an active media session are exempt from POST_NOTIFICATIONS.
-    @android.annotation.SuppressLint("MissingPermission")
+    private fun detachForeground() {
+        if (inForeground) {
+            stopForeground(STOP_FOREGROUND_DETACH)
+            inForeground = false
+        }
+    }
+
     private fun publish() {
         val d = deck.value
         session.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, d.song.title)
@@ -301,7 +308,7 @@ class PlaybackService : Service() {
         session.setPlaybackState(PlaybackState.Builder().setActions(actions)
             .setState(if (d.playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
                 d.position.toLong(), if (d.playing) 1f else 0f).build())
-        notifications.notify(33, notification())
+        if (inForeground) startForeground(33, notification())
     }
     override fun onDestroy() {
         scope.cancel()

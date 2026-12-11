@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -199,8 +200,9 @@ private fun Drawing.jacket(song: Song) {
 
 @Composable
 fun Cover(song: Song, artDir: File, modifier: Modifier, peek: Boolean = false) {
-    val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null,song.art) {
-        value = if(song.art.isBlank()) null else withContext(Dispatchers.IO) {
+    var bitmap by remember(artDir, song.art) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(artDir, song.art) {
+        bitmap = if (song.art.isBlank()) null else withContext(Dispatchers.IO) {
             val path = File(artDir,song.art).path
             val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(path,options)

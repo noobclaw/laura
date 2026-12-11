@@ -167,8 +167,10 @@ private fun SpindleScreen(activity: MainActivity, startPro: Boolean, tourPrice: 
     val app = activity.app
     val lib = app.library
     val shelf by lib.shelf.collectAsState()
-    val index by produceState(remember { LibraryIndex(Demo.shelf.songs) },shelf.songs) {
-        value = withContext(Dispatchers.Default) { LibraryIndex(shelf.songs) }
+    val librarySongs = shelf.songs
+    var index by remember { mutableStateOf(LibraryIndex(Demo.shelf.songs)) }
+    LaunchedEffect(librarySongs) {
+        index = withContext(Dispatchers.Default) { LibraryIndex(librarySongs) }
     }
     val deck by app.transport.state.collectAsState()
     var history by rememberSaveable { mutableStateOf(if(startPro) listOf("home","paywall") else listOf("home")) }
