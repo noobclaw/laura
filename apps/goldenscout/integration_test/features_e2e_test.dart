@@ -894,7 +894,7 @@ void main() {
       await shot('e2e-21-settings');
       await tapText(tx('Privacy policy', '隐私政策'));
       check(find.textContaining(tx('location', '位置')).evaluate().isNotEmpty, 'G10 privacy policy opens');
-      check(find.widgetWithIcon(TextButton, Icons.open_in_new).evaluate().length == 1, 'G10 official privacy link is available');
+      check(find.byIcon(Icons.open_in_new).evaluate().length == 1, 'G10 official privacy link is available');
       check(
         Branding.privacyPolicyUri.host == '256btc.com' &&
             Branding.privacyPolicyUri.path == '/privacy/goldenscout/' &&
