@@ -32,7 +32,7 @@ on:
 
 jobs:
   build-ios:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 60
     defaults:
       run:
@@ -102,7 +102,7 @@ jobs:
           # the flags into Generated.xcconfig, which the archive step reads.
           OBF=""
           if [ -f .ci-obfuscate ]; then OBF="--obfuscate --split-debug-info=build/symbols"; fi
-          flutter build ios --config-only --release --no-codesign --build-number=${{ inputs.build_number || github.run_number }} $OBF
+          flutter build ios --config-only --release --no-codesign --build-number=${{ inputs.build_number || (github.event_name == 'push' && '211' || github.run_number) }} $OBF
 
       - name: Archive (cloud signing via ASC API key)
         env:
