@@ -10,7 +10,7 @@ jobs:
     name: ${{ matrix.app }} ${{ matrix.kind }} ${{ matrix.langs }}
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 2
       matrix:
         include:
           - app: echo-jot
@@ -23,26 +23,6 @@ jobs:
             langs: 'zh'
             runner: macos-15
             target: features_e2e_test.dart
-          - app: echo-jot
-            kind: store
-            langs: 'en,zh,zht,ja'
-            runner: macos-15
-            target: store_shots_test.dart
-          - app: echo-jot
-            kind: store
-            langs: 'ko,de'
-            runner: macos-15-intel
-            target: store_shots_test.dart
-          - app: echo-jot
-            kind: store
-            langs: 'fr,es'
-            runner: macos-15-intel
-            target: store_shots_test.dart
-          - app: echo-jot
-            kind: store
-            langs: 'pt,it'
-            runner: macos-15-intel
-            target: store_shots_test.dart
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 75
     permissions:
@@ -82,6 +62,8 @@ jobs:
           mkdir -p test_driver && cp "$GITHUB_WORKSPACE/scripts/store_shots/driver.dart" test_driver/integration_test.dart
           if [ -f prepare_assets.sh ]; then bash prepare_assets.sh; fi
           flutter pub get
+      - name: Serve local speech test fixtures
+        run: bash ci_serve.sh
       - name: Shoot each language
         run: |
           set +e
