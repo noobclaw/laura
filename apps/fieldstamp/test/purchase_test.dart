@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fieldstamp/core/l10n.dart';
 import 'package:fieldstamp/core/purchase.dart';
 import 'package:fieldstamp/tool/store.dart';
+import 'package:fieldstamp/tool/ui/ds_widgets.dart' show DsButton;
 import 'package:fieldstamp/tool/ui/paywall_screen.dart';
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
@@ -183,14 +184,20 @@ void main() {
 
       final unlock = find.text('Unlock Pro');
       await tester.scrollUntilVisible(unlock, 150);
+      final unlockButton = find.ancestor(of: unlock, matching: find.byType(DsButton));
+      await tester.ensureVisible(unlockButton);
+      await tester.pumpAndSettle();
+      expect(unlockButton.hitTestable(), findsOneWidget);
       expect(find.text(_localPrice), findsOneWidget);
-      await tester.tap(unlock);
+      await tester.tap(unlockButton);
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
 
-      expect(backend.boughtIds, [_productId]);
       expect(ps.buying.value, isTrue);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      await tester.tap(unlock);
+      expect(backend.boughtIds, [_productId]);
+      await tester.tap(unlockButton);
+      await tester.pump();
       expect(backend.boughtIds, [_productId]);
 
       backend.emit(purchase);
