@@ -94,7 +94,8 @@ void main() {
     binding.reportData = {'screenshots': screenshots};
     Future<void> capture(String name) async {
       await t.pump();
-      final context = screen.currentContext!;
+      final context = screen.currentContext;
+      if (context == null || !context.mounted) return;
       final boundary = context.findRenderObject()! as RenderRepaintBoundary;
       final ratio = View.of(context).devicePixelRatio;
       final bytes = await t.runAsync(() async {

@@ -10,7 +10,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 const _productId = 'com.noobclaw.fieldstamp.pro_unlock';
-const _localPrice = 'NT$220.00';
+const _localPrice = r'NT$220.00';
+
+Future<void> _withPlatform(
+  TargetPlatform platform,
+  Future<void> Function() run,
+) async {
+  try {
+    debugDefaultTargetPlatformOverride = platform;
+    await run();
+  } finally {
+    debugDefaultTargetPlatformOverride = null;
+  }
+}
 
 class _FakePurchaseBackend implements PurchaseBackend {
   final _stream = StreamController<List<PurchaseDetails>>.broadcast(sync: true);
@@ -120,7 +132,6 @@ void main() {
   tearDown(() async {
     AppLanguage.override.value = null;
     ps.dispose();
-    debugDefaultTargetPlatformOverride = null;
     store.dispose();
     await backend.close();
   });
@@ -275,19 +286,20 @@ void main() {
   });
 
   test('a timed-out restore re-enables the buttons', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    ps.restoreTimeout = const Duration(milliseconds: 10);
-    final storeRequest = Completer<void>();
-    backend.onRestore = () => storeRequest.future;
-    await init();
+    await _withPlatform(TargetPlatform.iOS, () async {
+      ps.restoreTimeout = const Duration(milliseconds: 10);
+      final storeRequest = Completer<void>();
+      backend.onRestore = () => storeRequest.future;
+      await init();
 
-    final restore = ps.restore();
-    expect(ps.restoring.value, isTrue);
-    await restore;
+      final restore = ps.restore();
+      expect(ps.restoring.value, isTrue);
+      await restore;
 
-    expect(ps.restoring.value, isFalse);
-    expect(ps.notice.value, 'Could not restore purchases');
-    storeRequest.complete();
+      expect(ps.restoring.value, isFalse);
+      expect(ps.notice.value, 'Could not restore purchases');
+      storeRequest.complete();
+    });
   });
 
   test('already-owned Play billing error triggers a restore', () async {
@@ -319,13 +331,14 @@ void main() {
   });
 
   test('iOS does not request a startup restore and keeps the Apple EULA', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    backend.restoreResult = _purchase(PurchaseStatus.restored);
+    await _withPlatform(TargetPlatform.iOS, () async {
+      backend.restoreResult = _purchase(PurchaseStatus.restored);
 
-    await init();
+      await init();
 
-    expect(backend.restoreCalls, 0);
-    expect(store.pro, isFalse);
-    expect(termsText(), contains('stdeula'));
+      expect(backend.restoreCalls, 0);
+      expect(store.pro, isFalse);
+      expect(termsText(), contains('stdeula'));
+    });
   });
 }
