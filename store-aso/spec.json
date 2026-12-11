@@ -484,6 +484,7 @@
   },
   "com.noobclaw.goldenscout": {
     "version": "1.1.2",
+    "primaryLocale": "en-US",
     "locales": {
       "en-US": {
         "keywords": "sunset,sunrise,position,tracker,photography,photo,moon,phase,light,compass,twilight,landscape,magic",
@@ -603,7 +604,8 @@
       "zh": "• 现已支持 10 种语言。\n• 高纬度地区的黄金时刻现在显示正确：冬季太阳整天低垂、夏季夜里不暗的日子也有黄金时刻。\n• 坐标可用逗号作小数点输入。\n• 若干修复与打磨。",
       "zh-Hans": "• 现已支持 10 种语言。\n• 高纬度地区的黄金时刻现在显示正确：冬季太阳整天低垂、夏季夜里不暗的日子也有黄金时刻。\n• 坐标可用逗号作小数点输入。\n• 若干修复与打磨。"
     },
-    "build": "194"
+    "privacyPolicyUrl": "https://256btc.com/privacy/goldenscout/",
+    "supportUrl": "https://256btc.com/support/"
   },
   "com.noobclaw.orbit": {
     "version": "1.1.3",
