@@ -293,22 +293,16 @@ class HowItWorksScreen extends StatelessWidget {
         Icons.mic_off_outlined,
         tr(zh: '录音怎么处理', en: 'What happens to the audio', zht: '錄音怎麼處理', ja: '音声はどう扱われる？', ko: '녹음은 어떻게 처리되나요', de: 'Was mit dem Audio passiert', fr: 'Ce que devient l’audio', es: 'Qué pasa con el audio', pt: 'O que acontece com o áudio', it: 'Cosa succede all’audio'),
         tr(
-          zh: '系统识别只能边说边听、读不了文件，所以那条路完全不写音频。'
-              'Whisper 需要一段完整的录音：录音以临时文件存在应用私有目录，'
-              '转写一结束就删除，不会出现在任何相册或文件里。两条路都不会留下录音。',
-          en: 'The system recognizer only listens live and cannot read a file, so '
-              'that path writes no audio at all. Whisper needs the whole '
-              'recording: it is held as a temporary file in the app\'s private '
-              'folder and deleted the moment transcription ends — it never shows '
-              'up in any gallery or file browser. Neither path keeps a recording.',
-          zht: '系統辨識只能邊說邊聽、讀不了檔案，所以那條路完全不寫入音訊。Whisper 需要一段完整的錄音：錄音以暫存檔存在 App 的私有目錄，轉寫一結束就刪除，不會出現在任何相簿或檔案裡。兩條路都不會留下錄音。',
-          ja: 'システム認識はリアルタイムで聞くだけでファイルを読めないため、音声は一切書き込みません。Whisper は録音全体が必要なため、アプリ専用フォルダに一時ファイルとして置き、文字起こしが終わった瞬間に削除します。写真やファイルのアプリに現れることはありません。どちらの方法でも録音は残りません。',
-          ko: '시스템 인식은 실시간으로만 듣고 파일을 읽지 못하므로 음성을 전혀 저장하지 않습니다. Whisper는 녹음 전체가 필요해 앱 전용 폴더에 임시 파일로 두고, 변환이 끝나는 즉시 삭제합니다. 사진이나 파일 앱에 나타나지 않습니다. 어느 쪽도 녹음을 남기지 않습니다.',
-          de: 'Die Systemerkennung hört nur live zu und kann keine Datei lesen, daher schreibt dieser Weg überhaupt kein Audio. Whisper braucht die ganze Aufnahme: Sie liegt als temporäre Datei im privaten App-Ordner und wird gelöscht, sobald die Transkription endet – sie taucht nie in Fotos oder Dateien auf. Keiner der Wege behält eine Aufnahme.',
-          fr: 'La reconnaissance système écoute seulement en direct et ne peut pas lire de fichier : cette voie n’écrit donc aucun audio. Whisper a besoin de l’enregistrement complet : il est conservé comme fichier temporaire dans le dossier privé de l’app et supprimé dès la fin de la transcription — il n’apparaît jamais dans Photos ou Fichiers. Aucune voie ne garde d’enregistrement.',
-          es: 'El reconocimiento del sistema solo escucha en directo y no puede leer archivos, así que esa vía no graba audio. Whisper necesita la grabación completa: se guarda como archivo temporal en la carpeta privada de la app y se borra en cuanto termina la transcripción; nunca aparece en Fotos ni en Archivos. Ninguna vía conserva la grabación.',
-          pt: 'O reconhecimento do sistema só ouve ao vivo e não lê arquivos, então esse caminho não grava áudio nenhum. O Whisper precisa da gravação inteira: ela fica como arquivo temporário na pasta privada do app e é apagada assim que a transcrição termina — nunca aparece em Fotos ou Arquivos. Nenhum caminho guarda a gravação.',
-          it: 'Il riconoscimento di sistema ascolta solo dal vivo e non può leggere file, quindi quella via non scrive alcun audio. Whisper ha bisogno dell’intera registrazione: resta come file temporaneo nella cartella privata dell’app e viene eliminata appena finisce la trascrizione; non compare mai in Foto o File. Nessuna delle due vie conserva la registrazione.',
+          en: "The system recognizer listens live without writing an audio file. Whisper temporarily stores a recording in the app’s private storage. After successful transcription, EchoJot deletes the temporary recording. If processing is interrupted, an unfinished recording may remain on the device so you can recover or delete it.",
+          zh: "系统识别只在说话时监听，不写入音频文件。 Whisper 会将录音暂时存放在应用私有目录中。转写成功后，EchoJot 会删除临时录音。处理若被中断，未完成的录音可能保留在设备上，以便你恢复或删除。笔记保存在设备上，直到你删除笔记或卸载应用。",
+          zht: "系統辨識只在說話時聆聽，不會寫入音訊檔。 Whisper 會暫時把錄音存放在 App 私有空間。轉寫成功後，EchoJot 會刪除暫存錄音。處理若遭中斷，未完成的錄音可能留在裝置上，讓你復原或刪除。筆記保存在裝置上，直到你刪除筆記或移除 App。",
+          ja: "システム認識は話している間に音声を処理し、音声ファイルは作成しません。 Whisper は録音をアプリの専用ストレージに一時保存し、文字起こしに成功すると削除します。処理が中断した場合、復元または削除できるよう、未処理の録音が端末に残ることがあります。メモは削除するかアプリをアンインストールするまで端末に保存されます。",
+          ko: "시스템 인식은 말하는 동안에만 듣고 오디오 파일을 기록하지 않습니다. Whisper는 녹음을 앱의 비공개 저장소에 임시로 보관하고 받아쓰기가 완료되면 삭제합니다. 처리가 중단되면 복구하거나 삭제할 수 있도록 미완료 녹음이 기기에 남을 수 있습니다. 메모는 직접 삭제하거나 앱을 제거할 때까지 기기에 보관됩니다.",
+          de: "Die Systemerkennung hört live zu und schreibt keine Audiodatei. Whisper speichert Aufnahmen vorübergehend im privaten App-Speicher und löscht sie nach erfolgreicher Transkription. Bei einer Unterbrechung kann eine Aufnahme auf dem Gerät bleiben, damit du sie wiederherstellen oder löschen kannst. Notizen bleiben auf dem Gerät, bis du sie löschst oder die App deinstallierst.",
+          fr: "La reconnaissance système écoute en direct sans écrire de fichier audio. Whisper conserve temporairement l’enregistrement dans le stockage privé de l’application, puis le supprime après une transcription réussie. Si le traitement est interrompu, un enregistrement peut rester sur l’appareil afin que vous puissiez le récupérer ou le supprimer. Les notes restent sur l’appareil jusqu’à leur suppression ou à la désinstallation de l’application.",
+          es: "El reconocimiento del sistema escucha en directo sin escribir un archivo de audio. Whisper guarda temporalmente la grabación en el espacio privado de la app y la elimina cuando la transcripción termina correctamente. Si el proceso se interrumpe, una grabación puede quedar en el dispositivo para que la recuperes o elimines. Las notas permanecen en el dispositivo hasta que las borres o desinstales la app.",
+          pt: "O reconhecimento do sistema escuta ao vivo sem gravar um arquivo de áudio. O Whisper guarda a gravação temporariamente no armazenamento privado do app e a exclui após uma transcrição bem-sucedida. Se o processamento for interrompido, uma gravação pode permanecer no aparelho para você recuperar ou excluir. As notas ficam no dispositivo até você excluí-las ou desinstalar o app.",
+          it: "Il riconoscimento di sistema ascolta in diretta senza scrivere un file audio. Whisper conserva temporaneamente la registrazione nello spazio privato dell’app e la rimuove dopo una trascrizione riuscita. Se l’elaborazione si interrompe, una registrazione può rimanere sul dispositivo per consentirti di recuperarla o eliminarla. Le note rimangono sul dispositivo finché non le elimini o disinstalli l’app.",
         ),
       ),
       (
