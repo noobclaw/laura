@@ -493,6 +493,33 @@ void main() {
     await waitFor(t, () => !store.searching && store.lastSearchAt != null && store.lastSearchAt!.isAfter(savedAt), seconds: 90);
     await settle(t, 1500);
 
+    // Stop after reproducing the forecast gesture in a clean viewport.
+    final traceList = find.descendant(
+      of: find.byType(RefreshIndicator),
+      matching: find.byType(Scrollable),
+    ).first;
+    final tracePosition = t.state<ScrollableState>(traceList).position;
+    final traceRect = t.getRect(traceList);
+    final traceStart = Offset(traceRect.center.dx, traceRect.top + 110);
+    note('REFRESH TRACE viewport=$traceRect start=$traceStart position=$tracePosition');
+    await t.dragFrom(traceStart, const Offset(0, -350));
+    await settle(t, 700);
+    note('REFRESH TRACE scroll-up pixels=${tracePosition.pixels}');
+    tracePosition.jumpTo(tracePosition.minScrollExtent);
+    await settle(t, 600);
+    note('REFRESH TRACE start pixels=${tracePosition.pixels} extentBefore=${tracePosition.extentBefore}');
+    final traceGesture = await t.startGesture(traceStart);
+    for (var tick = 0; tick < 16; tick++) {
+      await traceGesture.moveBy(Offset(0, traceRect.height / 26));
+      await t.pump(const Duration(milliseconds: 40));
+    }
+    note('REFRESH TRACE spinner=${find.byType(RefreshProgressIndicator).evaluate().isNotEmpty}');
+    await traceGesture.up();
+    await settle(t, 400);
+    note('REFRESH TRACE search=${store.searching} updated=${store.lastSearchAt}');
+    await binding.takeScreenshot('refresh-diagnostic');
+    if (const bool.fromEnvironment('ORBIT_REFRESH_TRACE', defaultValue: true)) return;
+
     // ===== F4 forecast vs independent search =====
     final site = Site(38.7223, -9.1393, 0.0);
     final searchedAt = store.lastSearchAt!;
