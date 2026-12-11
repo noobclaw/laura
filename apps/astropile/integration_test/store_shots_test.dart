@@ -143,6 +143,7 @@ void main() {
     Future<void> capture(String name) async {
       await t.pump();
       final context = screen.currentContext!;
+      if (!context.mounted) return;
       final boundary = context.findRenderObject()! as RenderRepaintBoundary;
       final ratio = View.of(context).devicePixelRatio;
       final bytes = await t.runAsync(() async {
