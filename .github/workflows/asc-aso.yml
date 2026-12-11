@@ -1,46 +1,158 @@
-name: ASC metadata (ASO)
+name: Submit Orbit 1.1.3 for App Review
 on:
-  workflow_dispatch:
-    inputs:
-      mode:
-        type: choice
-        options: [dump, apply, submit, pullshots, uploadshots]
-        default: dump
-      spec:
-        description: "Spec file for apply/submit (repo path)"
-        default: "store-aso/spec.json"
-      only:
-        description: "Comma-separated bundle IDs to limit apply/submit (empty = all in spec)"
-        default: ""
+  push:
+    branches:
+      - codex/orbit-submit-217
+    paths:
+      - .github/workflows/asc-aso.yml
 jobs:
-  aso:
+  app-review:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v4
-      - name: Run
+      - name: Verify and submit the exact version
         env:
           ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
-          OUT: ${{ runner.temp }}/out
-          ONLY: ${{ inputs.only }}
+          OUT: ${{ runner.temp }}/review
+          REVIEW_BUNDLE: com.noobclaw.orbit
+          REVIEW_VERSION: '1.1.3'
+          REVIEW_BUILD: '217'
+          REVIEW_TITLE: 'Orbit: Satellite Pass Tracker'
+          REVIEW_PRIVACY: https://256btc.com/privacy/orbit/
         run: |
-          pip install --quiet pyjwt cryptography
-          mkdir -p ~/asc "$OUT" && printf '%s' "$ASC_KEY_P8" > ~/asc/AuthKey.p8
-          set +e
-          ASC_KEY_PATH=~/asc/AuthKey.p8 python3 scripts/asc/aso.py "${{ inputs.mode }}" "${{ inputs.spec }}" > "$OUT/aso.log" 2>&1
-          echo $? > "$OUT/status.txt"
-          cat "$OUT/aso.log"
-          rm -f ~/asc/AuthKey.p8
-      - name: Publish to the asc-aso branch
-        if: always()
-        run: |
-          cd "$RUNNER_TEMP/out"
-          git init -q && git checkout -q -b asc-aso
-          git config user.name ci && git config user.email ci@users.noreply.github.com
-          git add -A && git commit -qm "asc aso ${{ inputs.mode }} $(date -u +%FT%TZ)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" asc-aso
-          test "$(cat status.txt)" = "0"
+          set -euo pipefail
+          export ASC_KEY_PATH=$(mktemp)
+          trap 'rm -f "$ASC_KEY_PATH"' EXIT
+          printf '%s' "$ASC_KEY_P8" > "$ASC_KEY_PATH"
+          python3 -m pip install --quiet pyjwt cryptography
+          python3 -u - <<'PY'
+          import os
+          import sys
+          import time
+          
+          sys.path.insert(0, "scripts/asc")
+          import aso
+          
+          bundle = os.environ["REVIEW_BUNDLE"]
+          version_string = os.environ["REVIEW_VERSION"]
+          build_number = os.environ["REVIEW_BUILD"]
+          title = os.environ["REVIEW_TITLE"]
+          privacy_url = os.environ["REVIEW_PRIVACY"]
+          locales = {"en-US", "en-GB", "en-AU", "en-CA", "zh-Hans", "zh-Hant", "ja", "ko",
+                     "de-DE", "fr-FR", "es-ES", "es-MX", "pt-BR", "it"}
+          
+          apps = aso.call("GET", f"/v1/apps?filter[bundleId]={bundle}")["data"]
+          if len(apps) != 1:
+              raise SystemExit(f"Expected one App Store record for {bundle}")
+          app_id = apps[0]["id"]
+          version = aso.newest_version(app_id)
+          attrs = version["attributes"]
+          if attrs["versionString"] != version_string or attrs["releaseType"] != "MANUAL":
+              raise SystemExit(f"Unexpected App Store version or release setting: {attrs['versionString']} / {attrs['releaseType']}")
+          version_id = version["id"]
+          state = attrs["appStoreState"]
+          review_states = {"WAITING_FOR_REVIEW", "IN_REVIEW", "PENDING_DEVELOPER_RELEASE"}
+          if state not in {"PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW"} | review_states:
+              raise SystemExit(f"Draft is not ready to edit or verify: {state}")
+          
+          info = aso.app_info(app_id)
+          info_languages = {loc["attributes"]["locale"]: loc["attributes"] for loc in
+                            aso.pages(f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=50")}
+          for locale in sorted(locales):
+              item = info_languages.get(locale, {})
+              if item.get("name") != title or (item.get("privacyPolicyUrl") or "").rstrip("/") != privacy_url.rstrip("/"):
+                  raise SystemExit(f"Unexpected display name or privacy policy in {locale}")
+          
+          version_languages = {loc["attributes"]["locale"]: loc["id"] for loc in
+                               aso.pages(f"/v1/appStoreVersions/{version_id}/appStoreVersionLocalizations?limit=50")}
+          for locale in sorted(locales):
+              localization_id = version_languages.get(locale)
+              if localization_id is None:
+                  raise SystemExit(f"Missing storefront localization {locale}")
+              sets = aso.call("GET", f"/v1/appStoreVersionLocalizations/{localization_id}/appScreenshotSets")["data"]
+              shots = []
+              for item in sets:
+                  if item["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67":
+                      shots += aso.pages(f"/v1/appScreenshotSets/{item['id']}/appScreenshots")
+              expected = 6 if bundle.endswith(".astropile") and locale not in {"ko", "es-ES", "es-MX", "fr-FR", "pt-BR"} else 5
+              flags = [(shot["attributes"].get("assetDeliveryState") or {}).get("state") for shot in shots]
+              if len(shots) != expected or any(flag not in {"COMPLETE", None} for flag in flags):
+                  raise SystemExit(f"Screenshots in {locale}: expected {expected}, got {len(shots)}, delivery {flags}")
+              print(f"Verified {locale}: {len(shots)} screenshots", flush=True)
+          
+          deadline = time.monotonic() + 2400
+          while True:
+              builds = aso.call("GET", f"/v1/builds?filter[app]={app_id}&filter[version]={build_number}"
+                                      f"&filter[preReleaseVersion.version]={version_string}")["data"]
+              states = [build["attributes"]["processingState"] for build in builds]
+              print(f"Build {version_string} ({build_number}): {states or 'awaiting arrival'}", flush=True)
+              if len(builds) == 1 and states == ["VALID"]:
+                  build = builds[0]
+                  break
+              if any(status in {"FAILED", "INVALID"} for status in states) or time.monotonic() >= deadline:
+                  raise SystemExit(f"Apple has no valid build {version_string} ({build_number})")
+              time.sleep(30)
+          
+          current = aso.call("GET", f"/v1/appStoreVersions/{version_id}")["data"]["attributes"]
+          state = current["appStoreState"]
+          if current["versionString"] != version_string or current["releaseType"] != "MANUAL":
+              raise SystemExit("Draft version or release setting changed during processing")
+          if state not in {"PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW"} | review_states:
+              raise SystemExit(f"Draft state changed during processing: {state}")
+          associated = aso.call("GET", f"/v1/appStoreVersions/{version_id}/relationships/build")["data"]
+          if state in review_states:
+              if not associated or associated["id"] != build["id"]:
+                  raise SystemExit(f"Already in {state} with a different build")
+          else:
+              if not associated or associated["id"] != build["id"]:
+                  aso.call("PATCH", f"/v1/appStoreVersions/{version_id}/relationships/build",
+                           {"data": {"type": "builds", "id": build["id"]}})
+              attached = aso.call("GET", f"/v1/appStoreVersions/{version_id}/relationships/build")["data"]
+              if not attached or attached["id"] != build["id"]:
+                  raise SystemExit("Apple did not attach the requested build")
+              print(f"Attached {version_string} ({build_number})", flush=True)
+          
+              submissions = aso.call("GET", f"/v1/reviewSubmissions?filter[app]={app_id}"
+                                            "&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW")["data"]
+              if len(submissions) > 1:
+                  raise SystemExit("Multiple App Review drafts require inspection")
+              if submissions:
+                  submission = submissions[0]
+              else:
+                  submission = aso.call("POST", "/v1/reviewSubmissions", {"data": {
+                      "type": "reviewSubmissions",
+                      "attributes": {"platform": "IOS"},
+                      "relationships": {"app": {"data": {"type": "apps", "id": app_id}}},
+                  }})["data"]
+              submission_id = submission["id"]
+              items = aso.pages(f"/v1/reviewSubmissions/{submission_id}/items?include=appStoreVersion")
+              for item in items:
+                  entry = item.get("relationships", {}).get("appStoreVersion", {}).get("data")
+                  if not entry or entry.get("id") != version_id:
+                      raise SystemExit("Existing App Review draft contains other items")
+              if not items:
+                  aso.call("POST", "/v1/reviewSubmissionItems", {"data": {
+                      "type": "reviewSubmissionItems",
+                      "relationships": {
+                          "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": submission_id}},
+                          "appStoreVersion": {"data": {"type": "appStoreVersions", "id": version_id}},
+                      },
+                  }})
+              aso.call("PATCH", f"/v1/reviewSubmissions/{submission_id}", {"data": {
+                  "type": "reviewSubmissions", "id": submission_id, "attributes": {"submitted": True},
+              }})
+              for attempt in range(12):
+                  state = aso.call("GET", f"/v1/appStoreVersions/{version_id}")["data"]["attributes"]["appStoreState"]
+                  if state in review_states:
+                      break
+                  time.sleep(5)
+          
+          if state not in review_states:
+              raise SystemExit(f"App Store Connect is still reporting {state}")
+          print(f"Verified {bundle} {version_string} ({build_number}): {state}, MANUAL release", flush=True)
+          PY
