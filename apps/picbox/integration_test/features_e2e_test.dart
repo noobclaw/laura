@@ -746,9 +746,11 @@ void main() {
     await tapText('1:1');
     await t.tap(find.text(ToolMeta.of(ToolKind.crop).action(3)));
     final stop = find.text(tr(zh: '完成当前这张后停止', en: 'Stop after this one', zht: '完成目前這張後停止', ja: 'この1枚で停止', ko: '이번 사진 후 중지', de: 'Nach diesem stoppen', fr: 'Arrêter après celle-ci', es: 'Parar tras esta', pt: 'Parar após esta', it: 'Ferma dopo questa'));
-    if (await waitFor(t, stop, seconds: 10)) {
-      await t.tap(stop);
-    }
+    // The bottom sheet builds before its controls slide on-screen.
+    final visibleStop = stop.hitTestable();
+    expect(await waitFor(t, visibleStop, seconds: 10), isTrue,
+        reason: 'F24 the stop control becomes tappable during the batch');
+    await t.tap(visibleStop);
     final stopped = await waitFor(t, find.byType(ResultScreen), seconds: 240);
     await settle(t, 1500);
     res = List.of(store.lastResults ?? const <JobResult>[]);
