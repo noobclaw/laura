@@ -1,0 +1,40 @@
+name: Read PicWorks TestFlight processing status
+on:
+  push:
+    branches:
+      - codex/picworks-216-build-status
+    paths:
+      - .github/workflows/asc-build-status.yml
+jobs:
+  read-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the latest PicWorks builds
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          export ASC_KEY_PATH=$(mktemp)
+          trap 'rm -f "$ASC_KEY_PATH"' EXIT
+          printf '%s' "$ASC_KEY_P8" > "$ASC_KEY_PATH"
+          python3 -m pip install --quiet pyjwt cryptography
+          python3 -u - <<'PY'
+          import json
+          import sys
+          sys.path.insert(0, "scripts/asc")
+          import aso
+          
+          app_id = "6811098421"
+          payload = aso.call("GET", f"/v1/builds?filter[app]={app_id}&limit=8&sort=-uploadedDate&include=preReleaseVersion")
+          releases = {item["id"]: item["attributes"]["version"] for item in payload.get("included", []) if item["type"] == "preReleaseVersions"}
+          for item in payload["data"]:
+              attrs = item["attributes"]
+              release = releases.get(item.get("relationships", {}).get("preReleaseVersion", {}).get("data", {}).get("id"))
+              print("PICWORKS_BUILD", json.dumps({"version": release, "build": attrs["version"], "state": attrs["processingState"], "uploaded": attrs["uploadedDate"]}), flush=True)
+          PY
