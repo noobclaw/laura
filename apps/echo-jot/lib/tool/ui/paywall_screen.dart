@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/branding.dart';
 import '../../core/l10n.dart';
@@ -126,7 +128,7 @@ class PaywallScreen extends StatelessWidget {
               DsLink(
                   label: tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'),
                   color: c.muted,
-                  onPressed: () => openTextPage(context, tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), Branding.privacyPolicy)),
+                  onPressed: () => openPrivacyPolicy(context)),
               const SizedBox(width: 16),
               DsLink(
                   label: tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용 약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Condiciones de uso', pt: 'Termos de uso', it: 'Condizioni d’uso'),
@@ -157,7 +159,40 @@ String termsText() => tr(
       it: 'L’uso di questa app è regolato dal Contratto di licenza standard per l’utente finale di Apple (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro è un acquisto unico, non un abbonamento. Usa «Ripristina acquisti» con lo stesso account Apple in qualsiasi momento.',
     );
 
-void openTextPage(BuildContext context, String title, String body) {
+void openPrivacyPolicy(BuildContext context) {
+  openTextPage(
+    context,
+    tr(
+      zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー',
+      ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad',
+      pt: 'Privacidade', it: 'Privacy',
+    ),
+    Branding.privacyPolicy,
+    footer: TextButton.icon(
+      icon: const Icon(Icons.open_in_new),
+      label: Text(tr(
+        zh: '在官网查看', en: 'View on the website', zht: '在官網查看', ja: 'ウェブサイトで表示',
+        ko: '웹사이트에서 보기', de: 'Auf der Website ansehen', fr: 'Voir sur le site',
+        es: 'Ver en el sitio web', pt: 'Ver no site', it: 'Apri sul sito',
+      )),
+      onPressed: () async {
+        var opened = false;
+        try {
+          opened = await launchUrl(Branding.privacyPolicyUri, mode: LaunchMode.externalApplication);
+        } on PlatformException {
+          // The offline copy stays available if the browser cannot open.
+        }
+        if (!opened && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(Branding.privacyPolicyUri.toString())),
+          );
+        }
+      },
+    ),
+  );
+}
+
+void openTextPage(BuildContext context, String title, String body, {Widget? footer}) {
   Navigator.of(context).push(MaterialPageRoute(builder: (ctx) {
     final c = DsColors.of(ctx);
     return Scaffold(
@@ -167,7 +202,13 @@ void openTextPage(BuildContext context, String title, String body) {
         top: false,
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: SelectableText(body.trim(), style: DsText.body(c).copyWith(height: 1.55)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SelectableText(body.trim(), style: DsText.body(c).copyWith(height: 1.55)),
+              if (footer != null) footer,
+            ],
+          ),
         ),
       ),
     );

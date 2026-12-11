@@ -128,7 +128,7 @@ void main() {
     nav.pop();
     await settle(t);
 
-    await t.tap(find.byIcon(Icons.more_horiz));
+    await t.tap(find.byIcon(Icons.settings_outlined));
     await settle(t);
     await binding.takeScreenshot('06-settings');
 
@@ -141,7 +141,7 @@ void main() {
     await settle(t);
 
     // Pro was unlocked for the demo; show the paywall directly.
-    await t.tap(find.byIcon(Icons.more_horiz));
+    await t.tap(find.byIcon(Icons.settings_outlined));
     await settle(t);
     nav.push(MaterialPageRoute(builder: (_) => const PaywallScreen()));
     await settle(t);

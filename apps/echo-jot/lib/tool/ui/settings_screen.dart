@@ -121,7 +121,7 @@ class SettingsScreen extends StatelessWidget {
                 title: tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'),
                 subtitle: tr(zh: '数据只留在这台手机上', en: 'Your data stays on this device', zht: '資料只留在這台裝置上', ja: 'データはこの端末の中だけ', ko: '데이터는 이 기기에만 저장', de: 'Deine Daten bleiben auf dem Gerät', fr: 'Vos données restent sur l’appareil', es: 'Tus datos se quedan en el dispositivo', pt: 'Seus dados ficam no aparelho', it: 'I tuoi dati restano sul dispositivo'),
                 trailing: icon(Icons.lock_outline),
-                onTap: () => openTextPage(context, tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), Branding.privacyPolicy),
+                onTap: () => openPrivacyPolicy(context),
               ),
               DsRow(
                 title: tr(zh: '离线听写是怎么做到的', en: 'How offline dictation works', zht: '離線聽寫是怎麼做到的', ja: 'オフライン音声入力のしくみ', ko: '오프라인 받아쓰기는 어떻게 될까요', de: 'So funktioniert das Offline-Diktat', fr: 'Comment marche la dictée hors ligne', es: 'Cómo funciona el dictado sin conexión', pt: 'Como funciona o ditado offline', it: 'Come funziona la dettatura offline'),

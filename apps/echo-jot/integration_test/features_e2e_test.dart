@@ -802,12 +802,14 @@ void main() {
     debugPrint('STEP F22');
     await openSettings();
     await settle(t);
-    check(shows(tr(zh: '回声笔记 · 版本 1.2.1', en: 'EchoJot · Version 1.2.1', zht: 'EchoJot · 版本 1.2.1', ja: 'EchoJot · バージョン 1.2.1', ko: 'EchoJot · 버전 1.2.1', de: 'EchoJot · Version 1.2.1', fr: 'EchoJot · Version 1.2.1', es: 'EchoJot · Versión 1.2.1', pt: 'EchoJot · Versão 1.2.1', it: 'EchoJot · Versione 1.2.1')), 'F22 About row shows version 1.2.1');
+    check(shows(tr(zh: 'EchoJot · 版本 1.2.1', en: 'EchoJot · Version 1.2.1', zht: 'EchoJot · 版本 1.2.1', ja: 'EchoJot · バージョン 1.2.1', ko: 'EchoJot · 버전 1.2.1', de: 'EchoJot · Version 1.2.1', fr: 'EchoJot · Version 1.2.1', es: 'EchoJot · Versión 1.2.1', pt: 'EchoJot · Versão 1.2.1', it: 'EchoJot · Versione 1.2.1')), 'F22 About row shows version 1.2.1');
     check(shows(tr(zh: '给我们评分', en: 'Rate this app', zht: '為我們評分', ja: 'このアプリを評価', ko: '앱 평가하기', de: 'App bewerten', fr: 'Noter l’app', es: 'Valorar la app', pt: 'Avaliar o app', it: 'Valuta l’app')), 'F22 Rate this app row present');
     check(showsPart(tr(zh: '系统设备端 · 可用', en: 'System on-device · ready', zht: '系統裝置端 · 可用', ja: 'システム（端末内） · 利用可能', ko: '시스템 온디바이스 · 사용 가능', de: 'System auf dem Gerät · bereit', fr: 'Système sur l’appareil · prêt', es: 'Sistema en el dispositivo · listo', pt: 'Sistema no aparelho · pronto', it: 'Sistema sul dispositivo · pronto')), 'F22 engine row says the engine is ready');
     await snap('settings');
     await tapText(tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'));
-    check(showsPart(tr(zh: '不收集、不存储、不传输任何个人数据', en: 'does not collect, store, or transmit any personal data', zht: '不收集、不儲存、不傳輸任何個人資料', ja: '個人データを収集、保存、送信しません', ko: '어떤 개인 데이터도 수집·저장·전송하지 않습니다', de: 'erhebt, speichert und überträgt keine personenbezogenen Daten', fr: 'ne collecte, ne stocke et ne transmet aucune donnée personnelle', es: 'no recopila, almacena ni transmite ningún dato personal', pt: 'não coleta, armazena nem transmite nenhum dado pessoal', it: 'non raccoglie, conserva né trasmette alcun dato personale')), 'F22 privacy policy opens');
+    check(showsPart('lineascription@gmail.com'), 'F22 privacy policy opens');
+    check(find.byIcon(Icons.open_in_new).evaluate().isNotEmpty,
+        'F22 privacy policy offers the official web page');
     nav().pop();
     await settle(t);
     await tapText(tr(zh: '离线听写是怎么做到的', en: 'How offline dictation works', zht: '離線聽寫是怎麼做到的', ja: 'オフライン音声入力のしくみ', ko: '오프라인 받아쓰기는 어떻게 될까요', de: 'So funktioniert das Offline-Diktat', fr: 'Comment marche la dictée hors ligne', es: 'Cómo funciona el dictado sin conexión', pt: 'Como funciona o ditado offline', it: 'Come funziona la dettatura offline'));

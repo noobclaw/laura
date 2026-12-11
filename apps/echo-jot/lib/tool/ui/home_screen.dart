@@ -357,7 +357,7 @@ class _EchoJotHomeState extends State<EchoJotHome> with WidgetsBindingObserver {
                     tooltip: tr(zh: '设置', en: 'Settings', zht: '設定', ja: '設定', ko: '설정', de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes', pt: 'Ajustes', it: 'Impostazioni'),
                     onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                         builder: (_) => SettingsScreen(store: _store, controller: _controller))),
-                    icon: Icon(Icons.more_horiz, color: c.ink),
+                    icon: Icon(Icons.settings_outlined, color: c.ink),
                   ),
                 ]),
               ),

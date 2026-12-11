@@ -32,6 +32,8 @@ dependencies:
   # completed core action, at most once per 90 days; the OS decides whether to
   # show anything. No network of our own.
   in_app_review: ^2.0.9
+  # The user can open the official privacy policy in their browser.
+  url_launcher: ^6.3.2
   # System share sheet for text export (no INTERNET permission).
   share_plus: ^13.2.0
   # Whisper engine (M1, 2026-09-05): whisper.cpp via dart:ffi. MIT, compiles
