@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 
 import 'ds_tokens.dart';
 
@@ -11,6 +12,7 @@ class DsButton extends StatefulWidget {
     this.icon,
     this.onPressed,
     this.secondary = false,
+    this.loading = false,
     this.danger = false,
     this.height = 56,
   });
@@ -19,6 +21,7 @@ class DsButton extends StatefulWidget {
   final IconData? icon;
   final VoidCallback? onPressed;
   final bool secondary;
+  final bool loading;
   final bool danger;
   final double height;
 
@@ -32,18 +35,22 @@ class _DsButtonState extends State<DsButton> {
   @override
   Widget build(BuildContext context) {
     final c = DsColors.of(context);
-    final enabled = widget.onPressed != null;
+    final enabled = widget.onPressed != null && !widget.loading;
+    final pressed = enabled && _down;
     final Color bg, fg;
     Border? border;
-    if (!enabled) {
+    if (widget.loading) {
+      bg = c.accent.withValues(alpha: .72);
+      fg = c.onAccent;
+    } else if (!enabled) {
       bg = c.line.withValues(alpha: .7);
       fg = c.muted;
     } else if (widget.secondary) {
-      bg = c.paper;
+      bg = pressed ? Color.lerp(c.paper, c.ink, .08)! : c.paper;
       fg = widget.danger ? c.danger : c.ink;
       border = Border.all(color: c.line);
     } else {
-      bg = _down ? Color.lerp(c.accent, Colors.black, .18)! : c.accent;
+      bg = pressed ? Color.lerp(c.accent, Colors.black, .18)! : c.accent;
       fg = c.onAccent;
     }
     return Semantics(
@@ -55,9 +62,14 @@ class _DsButtonState extends State<DsButton> {
         onTapDown: enabled ? (_) => setState(() => _down = true) : null,
         onTapCancel: () => setState(() => _down = false),
         onTapUp: enabled ? (_) => setState(() => _down = false) : null,
-        onTap: widget.onPressed,
+        onTap: enabled
+            ? () {
+                HapticFeedback.selectionClick();
+                widget.onPressed!();
+              }
+            : null,
         child: AnimatedScale(
-          scale: _down ? .98 : 1,
+          scale: pressed ? .98 : 1,
           duration: const Duration(milliseconds: 120),
           child: Container(
             height: widget.height,
@@ -69,21 +81,31 @@ class _DsButtonState extends State<DsButton> {
               border: border,
             ),
             child: ExcludeSemantics(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (widget.icon != null) ...[
-                    Icon(widget.icon, size: 19, color: fg),
-                    const SizedBox(width: 8),
-                  ],
-                  Flexible(
-                    child: Text(widget.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DsText.action(fg)),
-                  ),
-                ],
-              ),
+              child: widget.loading
+                  ? SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: fg,
+                      ),
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.icon != null) ...[
+                          Icon(widget.icon, size: 19, color: fg),
+                          const SizedBox(width: 8),
+                        ],
+                        Flexible(
+                          child: Text(
+                            widget.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DsText.action(fg),
+                          ),
+                        ),
+                      ],
+                    ),
             ),
           ),
         ),

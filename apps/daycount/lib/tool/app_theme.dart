@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 import 'ui/ds_tokens.dart';
@@ -36,6 +37,20 @@ ThemeData buildAppTheme(Brightness brightness) {
     extensions: [c],
   );
   return base.copyWith(
+    appBarTheme: AppBarThemeData(
+      backgroundColor: c.bg,
+      foregroundColor: c.ink,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: ZoomPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
     textTheme: base.textTheme.apply(bodyColor: c.ink, displayColor: c.ink),
     dialogTheme: DialogThemeData(
       backgroundColor: c.paper,

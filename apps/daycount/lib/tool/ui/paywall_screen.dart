@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 
 import '../../core/branding.dart';
@@ -28,6 +29,17 @@ class PaywallScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ps = PurchaseService.instance;
+    return ListenableBuilder(
+      listenable: Listenable.merge([store, ps.buying, ps.restoring]),
+      builder: (context, _) => _buildPaywall(context, ps),
+    );
+  }
+
+  Widget _buildPaywall(BuildContext context, PurchaseService ps) {
+    final isBuying = ps.buying.value;
+    final isRestoring = ps.restoring.value;
+    final busy = isBuying || isRestoring;
     final c = DsColors.of(context);
     final today = dateOnly(DateTime.now());
     final featured = sortedEvents(store.events, today).firstOrNull ??
@@ -97,38 +109,59 @@ class PaywallScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
               Expanded(
+                flex: 3,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(tr(zh: '一次买断', en: 'One-time purchase', zht: '一次買斷', ja: '買い切り', ko: '한 번 구매', de: 'Einmalkauf', fr: 'Achat unique', es: 'Pago único', pt: 'Compra única', it: 'Acquisto unico'), style: sys(18, FontWeight.w400, color: c.ink)),
                   const SizedBox(height: 2),
                   Text(tr(zh: '不是订阅', en: 'No subscription', zht: '不是訂閱', ja: 'サブスクではありません', ko: '구독 아님', de: 'Kein Abo', fr: 'Sans abonnement', es: 'Sin suscripción', pt: 'Sem assinatura', it: 'Nessun abbonamento'), style: sys(15, FontWeight.w400, color: c.muted)),
                 ]),
               ),
-              ProPriceText(fallback: r'$1.99', style: display(46, FontWeight.w400, color: c.ink)),
+              const SizedBox(width: 12),
+              Flexible(
+                flex: 2,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: ProPriceText(
+                    fallback: r'$1.99',
+                    style: display(46, FontWeight.w400, color: c.ink),
+                  ),
+                ),
+              ),
             ]),
             const SizedBox(height: 26),
             DsButton(
-              label: tr(zh: '解锁 Pro', en: 'Unlock Pro', zht: '解鎖 Pro', ja: 'Pro を解除', ko: 'Pro 잠금 해제', de: 'Pro freischalten', fr: 'Débloquer Pro', es: 'Desbloquear Pro', pt: 'Desbloquear Pro', it: 'Sblocca Pro'),
-              onPressed: () {
-                PurchaseService.instance.buyPro();
-              },
+              loading: isBuying,
+              label: store.pro
+                  ? tr(
+                      zh: 'Pro 已解锁',
+                      en: 'Pro is unlocked',
+                      zht: 'Pro 已解鎖',
+                      ja: 'Pro は解除済みです',
+                      ko: 'Pro가 잠금 해제되었습니다',
+                      de: 'Pro ist freigeschaltet',
+                      fr: 'Pro est débloqué',
+                      es: 'Pro está desbloqueado',
+                      pt: 'Pro está desbloqueado',
+                      it: 'Pro è sbloccato',
+                    )
+                  : tr(zh: '解锁 Pro', en: 'Unlock Pro', zht: '解鎖 Pro', ja: 'Pro を解除', ko: 'Pro 잠금 해제', de: 'Pro freischalten', fr: 'Débloquer Pro', es: 'Desbloquear Pro', pt: 'Desbloquear Pro', it: 'Sblocca Pro'),
+              onPressed: store.pro || isRestoring ? null : ps.buyPro,
             ),
             const SizedBox(height: 10),
             Center(
               child: DsLink(
                 label: tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買', ja: '購入を復元', ko: '구매 복원', de: 'Käufe wiederherstellen', fr: 'Restaurer les achats', es: 'Restaurar compras', pt: 'Restaurar compras', it: 'Ripristina acquisti'),
-                color: c.muted,
-                onPressed: () {
-                  PurchaseService.instance.restore();
-                },
+                color: busy ? c.muted.withValues(alpha: .5) : c.muted,
+                onPressed: busy ? null : ps.restore,
               ),
             ),
             const SizedBox(height: 8),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Wrap(alignment: WrapAlignment.center, spacing: 16, children: [
               DsLink(
                   label: tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'),
                   color: c.muted,
                   onPressed: () => openTextPage(context, tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), Branding.privacyPolicy)),
-              const SizedBox(width: 16),
               DsLink(
                   label: tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용 약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Condiciones de uso', pt: 'Termos de uso', it: 'Condizioni d’uso'),
                   color: c.muted,
@@ -143,7 +176,37 @@ class PaywallScreen extends StatelessWidget {
 
 String _spell(int n) => const {3: 'three', 4: 'four', 5: 'five', 6: 'six'}[n] ?? '$n';
 
-String termsText() => tr(
+String termsText() {
+  if (defaultTargetPlatform == TargetPlatform.iOS ||
+      defaultTargetPlatform == TargetPlatform.macOS) {
+    return _appleTermsText();
+  }
+  const playTerms = 'https://play.google.com/intl/en_us/about/play-terms/';
+  return tr(
+    zh: '本 App 的使用受 Google Play 服务条款约束。\n$playTerms\n\n'
+        'Pro 为一次性购买。使用同一 Google Play 账号可随时恢复购买。',
+    en: 'Use of this app is governed by the Google Play Terms of Service.\n$playTerms\n\n'
+        'Pro is a one-time purchase. You can restore it any time using the same Google Play account.',
+    zht: '本 App 的使用受 Google Play 服務條款約束。\n$playTerms\n\n'
+        'Pro 為一次性購買。使用同一 Google Play 帳號可隨時恢復購買。',
+    ja: '本アプリには Google Play 利用規約が適用されます。\n$playTerms\n\n'
+        'Pro は買い切りです。同じ Google Play アカウントでいつでも購入を復元できます。',
+    ko: '이 앱에는 Google Play 서비스 약관이 적용됩니다.\n$playTerms\n\n'
+        'Pro는 한 번만 구매하면 됩니다. 같은 Google Play 계정으로 언제든 구매를 복원할 수 있습니다.',
+    de: 'Für diese App gelten die Nutzungsbedingungen von Google Play.\n$playTerms\n\n'
+        'Pro ist ein Einmalkauf. Mit demselben Google Play-Konto kannst du ihn jederzeit wiederherstellen.',
+    fr: 'Cette application est soumise aux conditions d’utilisation de Google Play.\n$playTerms\n\n'
+        'Pro est un achat unique. Vous pouvez le restaurer à tout moment avec le même compte Google Play.',
+    es: 'Esta aplicación se rige por las condiciones del servicio de Google Play.\n$playTerms\n\n'
+        'Pro es un pago único. Puedes restaurar la compra cuando quieras con la misma cuenta de Google Play.',
+    pt: 'Este app está sujeito aos termos de serviço do Google Play.\n$playTerms\n\n'
+        'O Pro é uma compra única. Você pode restaurá-la a qualquer momento com a mesma conta do Google Play.',
+    it: 'A questa app si applicano i termini di servizio di Google Play.\n$playTerms\n\n'
+        'Pro è un acquisto unico. Puoi ripristinarlo in qualsiasi momento con lo stesso account Google Play.',
+  );
+}
+
+String _appleTermsText() => tr(
       zh: '本 App 的使用受 Apple 标准最终用户许可协议（EULA）约束：\n'
           'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\n'
           'Pro 为一次性购买，不是订阅；在同一 Apple 账号下可随时「恢复购买」。',

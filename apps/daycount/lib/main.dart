@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'core/branding.dart';
@@ -14,13 +15,25 @@ final DaycountTool tool = DaycountTool();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Real IAP: a purchase or restore of `pro_unlock` flips the persisted Pro
-  // flag. Safe on devices without a store — the service degrades silently.
-  PurchaseService.instance.init(onUnlocked: () => tool.store.unlockPro());
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  final store = tool.store;
   // The saved language must be known before the first frame.
   await AppLanguage.load();
   // Date names and patterns for every language the app speaks.
   await initializeDateFormatting();
+
+  void startPurchases() {
+    if (!store.loaded) return;
+    store.removeListener(startPurchases);
+    PurchaseService.instance.init(
+      onUnlocked: () => tool.store.unlockPro(),
+      isPro: () => tool.store.pro,
+    );
+  }
+
+  // Read the saved entitlement before Android's first silent reconciliation.
+  store.addListener(startPurchases);
+  startPurchases();
   runApp(const DaycountApp());
 }
 
@@ -45,7 +58,24 @@ class DaycountApp extends StatelessWidget {
         theme: buildAppTheme(Brightness.light),
         darkTheme: buildAppTheme(Brightness.dark),
         // Purchase results surface as snackbars on whatever screen is open.
-        builder: (_, child) => PurchaseNotices(child: _SaveErrorNotices(child: child)),
+        builder: (ctx, child) {
+          final brightness = Theme.of(ctx).brightness;
+          final icons = brightness == Brightness.dark
+              ? Brightness.light
+              : Brightness.dark;
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarBrightness: brightness,
+              statusBarIconBrightness: icons,
+              systemNavigationBarColor: Colors.transparent,
+              systemNavigationBarDividerColor: Colors.transparent,
+              systemNavigationBarIconBrightness: icons,
+              systemNavigationBarContrastEnforced: false,
+            ),
+            child: PurchaseNotices(child: _SaveErrorNotices(child: child)),
+          );
+        },
         home: const _HomeScaffold(),
       ),
     );
