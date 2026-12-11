@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -13,12 +15,16 @@ final FieldStampTool tool = FieldStampTool();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   // The camera screen hard-codes a portrait preview and the info band /
   // shutter bar stack; landscape squeezes the viewfinder to nothing.
   await SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
   // Real IAP: a purchase or restore of `pro_unlock` flips the persisted Pro
   // flag. Safe on devices without a store — the service degrades silently.
-  PurchaseService.instance.init(onUnlocked: () => tool.store.unlockPro());
+  unawaited(PurchaseService.instance.init(
+    onUnlocked: () => tool.store.unlockPro(),
+    isPro: () => tool.store.pro,
+  ));
   // The saved language must be known before the first frame.
   await AppLanguage.load();
   runApp(const FieldStampApp());
@@ -45,7 +51,22 @@ class FieldStampApp extends StatelessWidget {
         theme: buildAppTheme(Brightness.light),
         darkTheme: buildAppTheme(Brightness.dark),
         // Purchase results surface as snackbars on whatever screen is open.
-        builder: (_, child) => PurchaseNotices(child: child),
+        builder: (context, child) {
+          final dark = Theme.of(context).brightness == Brightness.dark;
+          final iconBrightness = dark ? Brightness.light : Brightness.dark;
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: iconBrightness,
+              statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+              systemNavigationBarColor: Colors.transparent,
+              systemNavigationBarDividerColor: Colors.transparent,
+              systemNavigationBarIconBrightness: iconBrightness,
+              systemNavigationBarContrastEnforced: false,
+            ),
+            child: PurchaseNotices(child: child),
+          );
+        },
         home: const _HomeScaffold(),
       ),
     );

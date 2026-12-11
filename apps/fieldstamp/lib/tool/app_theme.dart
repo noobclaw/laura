@@ -34,6 +34,20 @@ ThemeData buildAppTheme(Brightness brightness) {
     scaffoldBackgroundColor: c.bg,
     splashFactory: NoSplash.splashFactory,
     extensions: [c],
+    appBarTheme: const AppBarThemeData(
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: ZoomPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: ZoomPageTransitionsBuilder(),
+        TargetPlatform.linux: ZoomPageTransitionsBuilder(),
+        TargetPlatform.windows: ZoomPageTransitionsBuilder(),
+      },
+    ),
   );
   return base.copyWith(
     textTheme: base.textTheme.apply(bodyColor: c.ink, displayColor: c.ink),
