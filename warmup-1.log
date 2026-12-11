@@ -1,0 +1,8 @@
+Building com.noobclaw.goldenscout for simulator (ios)...
+The following plugins do not support Swift Package Manager for ios:
+  - flutter_compass
+This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
+Running pod install...                                             11.4s
+Running Xcode build...                                          
+Xcode build done.                                           562.6s
+✓ Built build/ios/iphonesimulator/Runner.app
