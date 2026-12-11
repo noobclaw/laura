@@ -21,16 +21,28 @@ permissions() {
   done
 }
 
-capture() {
-  local screen="$1" marker="$2" i
-  adb shell am force-stop "$package"
+start_screen() {
+  local screen="$1"
   # adb joins remote arguments. Preserve the literal currency symbol through the device shell.
   adb shell "am start -W -n '$activity' --es start_screen '$screen' --ez ui_tour true --es demo_price '\$9.99'"
+}
+
+capture() {
+  local screen="$1" marker="$2" i xml
+  local dump=/sdcard/groovelens-window.xml
+  adb shell am force-stop "$package"
+  start_screen "$screen"
   for i in {1..30}; do
-    adb shell uiautomator dump /sdcard/groovelens-window.xml >/dev/null 2>&1 || true
-    if adb shell cat /sdcard/groovelens-window.xml | grep -F "$marker" >/dev/null; then
-      adb exec-out screencap -p > "$out/smoke-$screen.png"
-      python3 - "$out/smoke-$screen.png" <<'PY'
+    if xml=$(adb shell "rm -f '$dump' && uiautomator dump '$dump' >/dev/null && cat '$dump'"); then
+      case "$xml" in
+        *"isn't responding"*|*"isn&apos;t responding"*|*aerr_close*|*aerr_wait*)
+          adb shell input keyevent KEYCODE_ENTER || true
+          adb shell am force-stop com.google.android.apps.nexuslauncher || true
+          start_screen "$screen"
+          ;;
+        *"$marker"*)
+          adb exec-out screencap -p > "$out/smoke-$screen.png"
+          python3 - "$out/smoke-$screen.png" <<'PY'
 import struct
 import sys
 with open(sys.argv[1], "rb") as image:
@@ -38,7 +50,9 @@ with open(sys.argv[1], "rb") as image:
 assert header[:8] == b"\x89PNG\r\n\x1a\n"
 assert struct.unpack(">II", header[16:24]) == (824, 1830)
 PY
-      return
+          return
+          ;;
+      esac
     fi
     sleep 1
   done
@@ -56,6 +70,8 @@ screenshots() {
   adb shell wm dismiss-keyguard
   adb shell cmd statusbar expand-settings >/dev/null || true
   adb shell cmd statusbar collapse >/dev/null || true
+  adb shell settings put global hide_error_dialogs 1 || true
+  adb shell am force-stop com.google.android.apps.nexuslauncher || true
   capture home '六轨节奏舞台'
   capture paywall '$9.99'
 }

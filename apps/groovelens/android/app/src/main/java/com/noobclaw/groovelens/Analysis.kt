@@ -44,6 +44,15 @@ internal fun fft(real: DoubleArray, imag: DoubleArray, inverse: Boolean = false)
 data class Analysis(val chart: Chart, val drums: ShortArray)
 
 object DrumAnalysis {
+    private const val SUB = 0
+    private const val LOW = 1
+    private const val MID = 2
+    private const val HIGH = 3
+    private const val AIR = 4
+
+    // Log flux rises on the leading edge of a centered Hann window, about a hop before the attack.
+    private fun onsetTime(frame: Double) = (frame + 1) * HOP / RATE
+
     // Keep only a short spectrogram window in memory, including lookahead for the time median.
     fun analyze(pcm: ShortArray, progress: (Float) -> Unit = {}): Analysis {
         require(pcm.size >= RATE * 2)
@@ -54,8 +63,8 @@ object DrumAnalysis {
         val re = Array(ring) { DoubleArray(N) }
         val im = Array(ring) { DoubleArray(N) }
         val mag = Array(ring) { DoubleArray(N / 2 + 1) }
-        val flux = Array(4) { DoubleArray(frames) }
-        val energy = Array(4) { DoubleArray(frames) }
+        val flux = Array(AIR + 1) { DoubleArray(frames) }
+        val energy = Array(flux.size) { DoubleArray(frames) }
         val prev = DoubleArray(N / 2 + 1)
         val accum = DoubleArray(N)
         val drums = ShortArray(pcm.size)
@@ -83,9 +92,16 @@ object DrumAnalysis {
                 val perc = tmp[radius]
                 val mask = perc * perc / (perc * perc + harmonic * harmonic + 1e-10)
                 val value = mag[slot][k] * mask
-                val band = when (k * RATE / N) { in 0..120 -> 0; in 121..500 -> 1; in 501..2500 -> 2; else -> 3 }
+                val hz = k * RATE / N
+                val band = when {
+                    hz <= 120 -> SUB
+                    hz <= 500 -> LOW
+                    hz <= 2500 -> MID
+                    hz <= 7000 -> HIGH
+                    else -> AIR
+                }
                 val logMagnitude = ln1p(value * (100.0 / 32768))
-                if (f < frames && k*RATE/N >= 30) {
+                if (f < frames && hz >= 30) {
                     flux[band][f] += max(0.0, logMagnitude - prev[k])
                     energy[band][f] += value*value
                 }
@@ -119,6 +135,7 @@ object DrumAnalysis {
         val scales = energy.map { it.sortedArray()[(frames*.97).toInt()].coerceAtLeast(1.0) }
         for (band in flux.indices) {
             val values = flux[band]
+            val minGap = if (band == SUB) 4 else 3
             var last = -8
             for (f in 2 until frames-2) {
                 val v = values[f]
@@ -127,7 +144,7 @@ object DrumAnalysis {
                 val window = max(0,f-8)..min(frames-1,f+8)
                 for (at in window) sum += values[at]
                 if (v < sum/window.count()+.10) continue
-                if (f-last >= 3) { peaks.add(f to band); last = f }
+                if (f-last >= minGap) { peaks.add(f to band); last = f }
                 else if (v > values[last]) { peaks[peaks.lastIndex] = f to band; last = f }
             }
         }
@@ -135,36 +152,41 @@ object DrumAnalysis {
         var p = 0
         while (p < peaks.size) {
             val f = peaks[p].first
-            val onset = DoubleArray(4)
+            val onset = DoubleArray(flux.size)
             while (p < peaks.size && peaks[p].first <= f+2) {
                 val (frame,band) = peaks[p++]
                 onset[band] = max(onset[band],flux[band][frame])
             }
-            val attack = DoubleArray(4) { band -> (f..min(f+2,frames-1)).maxOf { energy[band][it] } }
+            val attack = DoubleArray(flux.size) { band -> (f..min(f+2,frames-1)).maxOf { energy[band][it] } }
             fun norm(band: Int) = attack[band]/scales[band]
-            fun decay(after: Double): Double {
+            fun decay(band: Int, after: Double): Double {
                 val idx = min(frames-1,f+(after*RATE/HOP).roundToInt())
-                return energy[3][idx]/max(1.0,attack[3])
+                return energy[band][idx]/max(1.0,attack[band])
             }
-            val tick = grid.tick(f * HOP.toDouble()/RATE)
+            val tick = grid.tick(onsetTime(f.toDouble()))
             fun emit(piece: Piece,strength: Double,open: Boolean = false) {
                 if (grid.time(tick) < grid.duration)
                     notes[tick to piece] = Hit(tick,piece,(strength*108).roundToInt().coerceIn(12,127),open)
             }
-            val kick = onset[0] > .20 && norm(0) > .10 && norm(0) > .72*norm(1)
-            if (kick) emit(Piece.Kick,onset[0])
-            // Ratios use power per bin. A snare has a broad midrange body, unlike a high-passed hat.
-            val bodyRatio = attack[2]/max(1.0,attack[3]) * (RATE/2-2500)/2000
-            val snare = onset[3] > .16 && max(onset[1],onset[2]) > .14 && bodyRatio > .38 && decay(.15) < .50
-            if (snare) emit(Piece.Snare,max(onset[2],onset[3]))
-            else if (!kick && onset[1] > .30 && norm(3) < .35*norm(1)) emit(Piece.Tom,onset[1])
-            if (onset[3] > .16 && (!snare || onset[3] > onset[2]*1.15)) {
-                val shortTail = decay(.15)
-                val longTail = decay(.39)
+            // Normalize for onset strength, but compare simultaneous band powers on the same scale.
+            val kick = onset[SUB] > .20 && norm(SUB) > .10 && attack[SUB] > attack[LOW]
+            if (kick) emit(Piece.Kick,onset[SUB])
+            // Compare power per Hz so broadband snare noise is comparable across unequal bands.
+            val bodyRatio = attack[MID]/max(1.0,attack[HIGH]) * 4500/2000
+            val snare = onset[HIGH] > .16 && max(onset[LOW],onset[MID]) > .14 && bodyRatio > .38 && decay(HIGH,.15) < .50
+            if (snare) emit(Piece.Snare,max(onset[MID],onset[HIGH]))
+            else if (!kick && onset[LOW] > .30 && norm(HIGH) < .35*norm(LOW)) emit(Piece.Tom,onset[LOW])
+            // A hat over a snare adds a brighter attack with a separate onset or faster air-band decay.
+            val airRatio = attack[AIR]/max(1.0,attack[HIGH]) * 4500/(RATE/2-7000)
+            val separateCymbal = airRatio > 1.1 &&
+                (onset[AIR] > 1.15*onset[HIGH] || 1.1*decay(AIR,.09) < decay(HIGH,.09))
+            if (onset[AIR] > .16 && (!snare || separateCymbal)) {
+                val shortTail = decay(AIR,.15)
+                val longTail = decay(AIR,.39)
                 when {
-                    norm(3) > .55 && longTail > .33 -> emit(Piece.Crash,onset[3])
-                    shortTail > .36 && longTail > .16 -> emit(Piece.Ride,onset[3])
-                    else -> emit(Piece.Hat,onset[3],shortTail > .18)
+                    norm(AIR) > .55 && longTail > .33 -> emit(Piece.Crash,onset[AIR])
+                    shortTail > .36 && longTail > .16 -> emit(Piece.Ride,onset[AIR])
+                    else -> emit(Piece.Hat,onset[AIR],shortTail > .18)
                 }
             }
         }
@@ -205,7 +227,7 @@ object DrumAnalysis {
                 val denom = env[f-1]-2*env[f]+env[f+1]
                 if (abs(denom)>1e-9) (.5*(env[f-1]-env[f+1])/denom).coerceIn(-.5,.5) else 0.0
             } else 0.0
-            path.add((f+delta)/fps)
+            path.add(onsetTime(f+delta))
             f = parent[f]
         }
         path.reverse()
