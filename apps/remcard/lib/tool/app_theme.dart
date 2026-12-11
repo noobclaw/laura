@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 import 'ui/rc_tokens.dart';
@@ -37,6 +38,20 @@ ThemeData buildRemcardTheme(Brightness brightness) {
   );
   return base.copyWith(
     textTheme: base.textTheme.apply(bodyColor: c.ink, displayColor: c.ink),
+    appBarTheme: AppBarTheme(
+      backgroundColor: c.bg,
+      foregroundColor: c.ink,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: ZoomPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
     dialogTheme: DialogThemeData(
       backgroundColor: c.paper,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(RcRadius.card)),

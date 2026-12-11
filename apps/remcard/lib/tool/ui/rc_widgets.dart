@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'rc_tokens.dart';
 
@@ -12,6 +13,7 @@ class RcButton extends StatefulWidget {
     this.onPressed,
     this.secondary = false,
     this.danger = false,
+    this.loading = false,
     this.height = 56,
   });
 
@@ -20,6 +22,7 @@ class RcButton extends StatefulWidget {
   final VoidCallback? onPressed;
   final bool secondary;
   final bool danger;
+  final bool loading;
   final double height;
 
   @override
@@ -32,14 +35,14 @@ class _RcButtonState extends State<RcButton> {
   @override
   Widget build(BuildContext context) {
     final c = RcColors.of(context);
-    final enabled = widget.onPressed != null;
+    final enabled = widget.onPressed != null && !widget.loading;
     final Color bg, fg;
     Border? border;
     if (!enabled) {
-      bg = c.line.withValues(alpha: .7);
-      fg = c.muted;
+      bg = widget.loading ? c.accent.withValues(alpha: .82) : c.line.withValues(alpha: .7);
+      fg = widget.loading ? c.onAccent : c.muted;
     } else if (widget.secondary) {
-      bg = c.paper;
+      bg = _down ? Color.lerp(c.paper, c.ink, .06)! : c.paper;
       fg = widget.danger ? c.danger : c.ink;
       border = Border.all(color: c.line);
     } else {
@@ -55,7 +58,12 @@ class _RcButtonState extends State<RcButton> {
         onTapDown: enabled ? (_) => setState(() => _down = true) : null,
         onTapCancel: () => setState(() => _down = false),
         onTapUp: enabled ? (_) => setState(() => _down = false) : null,
-        onTap: widget.onPressed,
+        onTap: enabled
+            ? () {
+                HapticFeedback.selectionClick();
+                widget.onPressed?.call();
+              }
+            : null,
         child: AnimatedScale(
           scale: _down ? .98 : 1,
           duration: const Duration(milliseconds: 120),
@@ -72,7 +80,17 @@ class _RcButtonState extends State<RcButton> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (widget.icon != null) ...[
+                  if (widget.loading) ...[
+                    SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        valueColor: AlwaysStoppedAnimation<Color>(fg),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ] else if (widget.icon != null) ...[
                     Icon(widget.icon, size: 19, color: fg),
                     const SizedBox(width: 8),
                   ],
