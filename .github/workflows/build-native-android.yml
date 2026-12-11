@@ -1,0 +1,140 @@
+name: Native Android
+on:
+  push:
+    branches:
+      - 'android-iap/**'
+    paths:
+      - 'apps/*/android/**'
+      - '.github/workflows/build-native-android.yml'
+      - 'scripts/ci_native_smoke.sh'
+  workflow_dispatch:
+    inputs:
+      app_dir:
+        description: 'Native Android project directory (e.g. apps/lathewise/android)'
+        required: false
+        default: 'apps/lathewise/android'
+
+permissions:
+  contents: read
+
+jobs:
+  build-native-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      package: ${{ steps.apk.outputs.package }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Select Android project
+        env:
+          REQUESTED: ${{ inputs.app_dir }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          dir="$REQUESTED"
+          if [[ -z "$dir" && -n "$BEFORE" ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            dir=$(git diff --name-only "$BEFORE" HEAD | awk -F/ '$1=="apps" && $3=="android" {print $1 "/" $2 "/" $3}' | sort -u | head -1)
+          fi
+          if [[ -z "$dir" ]]; then
+            for candidate in apps/*/android; do
+              if [[ -f "$candidate/settings.gradle.kts" ]]; then dir="$candidate"; break; fi
+            done
+          fi
+          [[ "$dir" =~ ^apps/[a-zA-Z0-9_-]+/android$ && -f "$dir/settings.gradle.kts" ]]
+          echo "APP_DIR=$dir" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install SDK 35
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Prepare release signing
+        env:
+          KEY_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp=$(mktemp -d)
+          trap 'rm -f "$tmp/source"' EXIT
+          export NORMAL_PASS=$(openssl rand -hex 24)
+          if [[ -n "$KEY_B64" && -n "$STORE_PASS" && -n "$KEY_ALIAS" && -n "$KEY_PASS" ]] &&
+             printf '%s' "$KEY_B64" | tr -d '[:space:]' | base64 --decode > "$tmp/source" &&
+             [[ -s "$tmp/source" ]] &&
+             keytool -importkeystore -noprompt -srckeystore "$tmp/source" -srcstorepass:env STORE_PASS -srckeypass:env KEY_PASS -srcalias "$KEY_ALIAS" -destalias play -destkeystore "$tmp/play.p12" -deststoretype PKCS12 -deststorepass:env NORMAL_PASS -destkeypass:env NORMAL_PASS >/dev/null 2>&1 &&
+             keytool -list -v -keystore "$tmp/play.p12" -storepass:env NORMAL_PASS -alias play | grep 'PrivateKeyEntry' >/dev/null; then
+            printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=play\nkeyPassword=%s\n' "$tmp/play.p12" "$NORMAL_PASS" "$NORMAL_PASS" > "$APP_DIR/key.properties"
+          else
+            echo 'Using the runner debug key for this release build.'
+          fi
+      - name: Unit tests
+        run: gradle -p "$APP_DIR" testDebugUnitTest --stacktrace
+      - name: Release lint
+        run: gradle -p "$APP_DIR" lintRelease --stacktrace
+      - name: Build APK and bundle
+        run: gradle -p "$APP_DIR" assembleRelease bundleRelease -PversionCode="${{ github.run_number }}" --stacktrace
+      - name: Verify packaged permissions
+        id: apk
+        run: |
+          set -euo pipefail
+          apk="$APP_DIR/app/build/outputs/apk/release/app-release.apk"
+          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt2"
+          permissions=$("$aapt" dump permissions "$apk")
+          echo "$permissions"
+          grep -Fq "name='com.android.vending.BILLING'" <<< "$permissions" || exit 1
+          if grep -Fq 'android.permission.INTERNET' <<< "$permissions"; then exit 1; fi
+          pkg=$("$aapt" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          [[ -n "$pkg" ]]
+          echo "package=$pkg" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-apk
+          path: ${{ env.APP_DIR }}/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-aab
+          path: ${{ env.APP_DIR }}/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+
+  smoke-test:
+    needs: build-native-android
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PKG: ${{ needs.build-native-android.outputs.package }}
+      APK_PATH: downloaded/app-release.apk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-apk
+          path: downloaded
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          script: bash scripts/ci_native_smoke.sh "$PKG" "$APK_PATH"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-smoke
+          path: |
+            smoke-home.png
+            smoke-paywall.png
+          if-no-files-found: error
