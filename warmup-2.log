@@ -1,0 +1,14 @@
+Building com.noobclaw.echojot for simulator (ios)...
+The following plugins do not support Swift Package Manager for ios:
+  - ffmpeg_kit_flutter_new_min
+  - whisper_ggml
+This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
+The following target(s) do not support arm64 architecture, which is a requirement for Apple Silicon iOS 26+ simulators:
+  - ffmpeg_kit_flutter_new_min (Flutter plugin)
+  - ffmpeg_kit_flutter_new_min (Flutter plugin)
+
+Please contact plugin maintainers to request arm64 support to continue to be able to use the plugin on a simulator.
+Running pod install...                                           1,417ms
+Running Xcode build...                                          
+Xcode build done.                                           44.2s
+✓ Built build/ios/iphonesimulator/Runner.app
