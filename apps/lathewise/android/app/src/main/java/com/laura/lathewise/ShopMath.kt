@@ -22,30 +22,35 @@ fun taper(big: Double?,small: Double?,length: Double?,angle: Double?,ratio: Doub
 }
 
 fun groove(mode: String,d: Double,bottom: Double,z: Double,width: Double,tool: Double,peck: Double,dialect: String): String {
-    require(minOf(d,bottom,width,tool,peck)>0 && width>=tool)
+    val tolerance = 1e-9
+    require(tool > 0 && width > 0 && peck > 0 && tool <= width + tolerance)
     val inside=mode=="Inner G75"
     val face=mode=="Face G74"
     require(if(inside) bottom>d else d>bottom)
-    val step=(tool*0.8*1000).roundToInt()
-    val q=(peck*1000).roundToInt()
+    val stepMicrons = (tool * 0.8 * 1000).roundToLong()
+    val peckMicrons = (peck * 1000).roundToLong()
     val lines=header(dialect,"GROOVE").toMutableList()
-    lines+=listOf("T0303","M03 S500")
-    val clear=if(inside) d-2 else d+2
-    require(clear>0 && q>0 && step>0)
+    lines+=listOf("T0202","M03 S400")
     if(face) {
         val first=d-2*tool
-        require(first>=bottom)
+        require(first >= bottom - tolerance)
         lines+="G00 X${nc(first)} Z${nc(z+2)}"
         lines+="G74 R0.5"
-        val xword=if(first>bottom) " X${nc(bottom)} P$step" else ""
-        lines+="G74$xword Z${nc(z-width)} Q$q F0.08"
+        val xword = if (abs(first - bottom) > tolerance) " X${nc(bottom)} P$stepMicrons" else ""
+        lines+="G74$xword Z${nc(z-width)} Q$peckMicrons F0.08"
     } else {
-        lines+="G00 X${nc(clear)} Z${nc(z-tool)}"
+        val clear = if (inside) d - 2 else d + 2
+        val first = z - tool
+        val last = z - width
+        val multiplePlunges = abs(first - last) > tolerance
+        lines+="G00 X${nc(clear)} Z${nc(first)}"
         lines+="G75 R0.5"
-        val zword=if(width>tool) " Z${nc(z-width)} Q$step" else ""
-        lines+="G75 X${nc(bottom)}$zword P$q F0.08"
+        val zword = if (multiplePlunges) " Z${nc(last)}" else ""
+        val qword = if (multiplePlunges) " Q$stepMicrons" else ""
+        lines+="G75 X${nc(bottom)}$zword P$peckMicrons$qword F0.08"
     }
-    return (lines+footer(clear,max(3.0,z+3))).joinToString("\n")
+    lines+=listOf("G00 X100. Z100.", "M05", "M30", "%")
+    return lines.joinToString("\n")
 }
 fun curve(ellipse: Boolean,a: Double,b: Double,p: Double,cx: Double,cz: Double,from: Double,to: Double,
     step: Double,macro: Boolean): String {

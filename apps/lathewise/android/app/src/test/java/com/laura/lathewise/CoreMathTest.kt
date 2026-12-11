@@ -119,7 +119,9 @@ class CoreMathTest {
     }
     @Test fun otherShopOperations() {
         val g=groove("Outer G75",40.0,32.0,-10.0,8.0,3.0,1.0,"FANUC")
-        assertTrue(g.contains("G75 X32. Z-18. P1000 Q2400"))
+        assertEquals(listOf("%", "O0001 (GROOVE)", "G21 G40 G97 G99", "T0202", "M03 S400",
+            "G00 X42. Z-13.", "G75 R0.5", "G75 X32. Z-18. P1000 Q2400 F0.08",
+            "G00 X100. Z100.", "M05", "M30", "%"), g.lines())
         val ellipse=curve(true,20.0,10.0,5.0,20.0,-20.0,0.0,-20.0,1.0,false)
         assertTrue(ellipse.endsWith("G01 X40. Z-20."))
         near(6.0,triangle(3.0,4.0,5.0).area)
