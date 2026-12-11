@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// . design tokens (design/ui/tokens.md, Codex redesign 2026-12-08).
@@ -96,6 +97,10 @@ TextStyle sys(double size, FontWeight weight, {double? height, Color? color, boo
 /// system font on its own; Flutter's text engine does not, so without it
 /// body text sets visibly looser than the design.
 double sfTracking(double size) {
+  if (defaultTargetPlatform != TargetPlatform.iOS &&
+      defaultTargetPlatform != TargetPlatform.macOS) {
+    return 0;
+  }
   if (size >= 20) return 0;
   const table = {
     10: .12, 11: .07, 12: 0.0, 13: -.08, 14: -.15, 15: -.24,

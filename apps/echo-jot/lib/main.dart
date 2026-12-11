@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -16,6 +18,7 @@ final EchoJotTool tool = EchoJotTool();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   // The dictation panel is a tall fixed stack; portrait is also how anyone
   // actually talks to their phone. Locking it avoids a cramped landscape layout.
   await SystemChrome.setPreferredOrientations(const [
@@ -26,13 +29,12 @@ Future<void> main() async {
   // home screen never flashes an empty timeline. A failure here must never mean
   // a blank app: open() falls back to a volatile store and reports the problem.
   await tool.open();
-  // Real IAP: a purchase or restore of `pro_unlock` flips the persisted Pro
-  // flag. Safe on devices without a store — the service degrades silently.
-  PurchaseService.instance.init(
-    onUnlocked: () => tool.storeOrNull?.unlockPro(),
-  );
-  // The saved language must be known before the first frame.
+  // Load the saved language before any purchase notices can arrive.
   await AppLanguage.load();
+  unawaited(PurchaseService.instance.init(
+    onUnlocked: () => tool.storeOrNull?.unlockPro(),
+    isPro: () => tool.storeOrNull?.pro ?? false,
+  ));
   // Date names and patterns for every language the app speaks.
   await initializeDateFormatting();
   await DictationLanguage.load();
@@ -62,7 +64,25 @@ class EchoJotApp extends StatelessWidget {
         theme: buildAppTheme(Brightness.light),
         darkTheme: buildAppTheme(Brightness.dark),
         // Purchase results surface as snackbars on whatever screen is open.
-        builder: (_, child) => PurchaseNotices(child: child),
+        builder: (context, child) {
+          final brightness = Theme.of(context).brightness;
+          final iconBrightness = brightness == Brightness.dark
+              ? Brightness.light
+              : Brightness.dark;
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarBrightness: brightness,
+              statusBarIconBrightness: iconBrightness,
+              systemStatusBarContrastEnforced: false,
+              systemNavigationBarColor: Colors.transparent,
+              systemNavigationBarDividerColor: Colors.transparent,
+              systemNavigationBarIconBrightness: iconBrightness,
+              systemNavigationBarContrastEnforced: false,
+            ),
+            child: PurchaseNotices(child: child),
+          );
+        },
         home: const _HomeScaffold(),
       ),
     );

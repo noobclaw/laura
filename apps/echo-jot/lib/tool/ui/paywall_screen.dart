@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -19,6 +20,7 @@ const int freeNoteLimit = 30;
 Future<bool> checkNoteQuota(BuildContext context, NoteStore store) async {
   if (store.pro || store.notes.length < freeNoteLimit) return true;
   await showPaywall(context,
+      store: store,
       reason: tr(
         zh: '免费版可保存 $freeNoteLimit 条笔记，你已经用满了。已有的笔记照常阅读、复制，也可以逐条分享。',
         en: 'The free plan keeps $freeNoteLimit notes and yours are full. Existing notes can still be read, copied and shared one by one.',
@@ -37,20 +39,38 @@ Future<bool> checkNoteQuota(BuildContext context, NoteStore store) async {
 /// Full-screen paywall with the store's own localized price ($4.99 only
 /// until the store answers). The Pro flag is flipped by PurchaseService's
 /// onUnlocked (main.dart), so restores arrive the same way.
-Future<void> showPaywall(BuildContext context, {String? reason}) {
+Future<void> showPaywall(
+  BuildContext context, {
+  String? reason,
+  NoteStore? store,
+}) {
   PurchaseService.instance.ensurePrice();
   return Navigator.of(context).push(MaterialPageRoute(
     fullscreenDialog: true,
-    builder: (_) => ProUnlockCloser(child: PaywallScreen(reason: reason)),
+    builder: (_) => ProUnlockCloser(
+      child: PaywallScreen(reason: reason, store: store),
+    ),
   ));
 }
 
 class PaywallScreen extends StatelessWidget {
-  const PaywallScreen({super.key, this.reason});
+  const PaywallScreen({super.key, this.reason, this.store});
   final String? reason;
+  final NoteStore? store;
 
   @override
   Widget build(BuildContext context) {
+    final ps = PurchaseService.instance;
+    return ListenableBuilder(
+      listenable: Listenable.merge([?store, ps.buying, ps.restoring]),
+      builder: (context, _) => _buildPaywall(context, ps),
+    );
+  }
+
+  Widget _buildPaywall(BuildContext context, PurchaseService ps) {
+    final isBuying = ps.buying.value;
+    final isRestoring = ps.restoring.value;
+    final isPro = store?.pro ?? false;
     final c = DsColors.of(context);
     Widget benefit(String t, String s) => Padding(
           padding: const EdgeInsets.only(bottom: 20),
@@ -98,38 +118,59 @@ class PaywallScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Row(children: [
               Expanded(
+                flex: 3,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(tr(zh: '一次买断', en: 'One-time purchase', zht: '一次買斷', ja: '買い切り', ko: '한 번 구매', de: 'Einmalkauf', fr: 'Achat unique', es: 'Pago único', pt: 'Compra única', it: 'Acquisto unico'), style: sys(17, FontWeight.w400, color: c.ink)),
                   const SizedBox(height: 2),
                   Text(tr(zh: '不是订阅', en: 'No subscription', zht: '不是訂閱', ja: 'サブスクではありません', ko: '구독 아님', de: 'Kein Abo', fr: 'Sans abonnement', es: 'Sin suscripción', pt: 'Sem assinatura', it: 'Nessun abbonamento'), style: sys(15, FontWeight.w400, color: c.muted)),
                 ]),
               ),
-              ProPriceText(fallback: r'$4.99', style: display(44, FontWeight.w500, color: c.ink, tabular: true)),
+              const SizedBox(width: 12),
+              Flexible(
+                flex: 2,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: ProPriceText(
+                    fallback: r'$4.99',
+                    style: display(44, FontWeight.w500, color: c.ink, tabular: true),
+                  ),
+                ),
+              ),
             ]),
             const SizedBox(height: 26),
             DsButton(
-              label: tr(zh: '解锁 Pro', en: 'Unlock Pro', zht: '解鎖 Pro', ja: 'Pro を解除', ko: 'Pro 잠금 해제', de: 'Pro freischalten', fr: 'Débloquer Pro', es: 'Desbloquear Pro', pt: 'Desbloquear Pro', it: 'Sblocca Pro'),
-              onPressed: () {
-                PurchaseService.instance.buyPro();
-              },
+              loading: isBuying,
+              label: isPro
+                  ? tr(
+                      zh: 'Pro 已解锁',
+                      en: 'Pro is unlocked',
+                      zht: 'Pro 已解鎖',
+                      ja: 'Pro は解除済みです',
+                      ko: 'Pro가 잠금 해제되었습니다',
+                      de: 'Pro ist freigeschaltet',
+                      fr: 'Pro est débloqué',
+                      es: 'Pro está desbloqueado',
+                      pt: 'O Pro está desbloqueado',
+                      it: 'Pro è sbloccato',
+                    )
+                  : tr(zh: '解锁 Pro', en: 'Unlock Pro', zht: '解鎖 Pro', ja: 'Pro を解除', ko: 'Pro 잠금 해제', de: 'Pro freischalten', fr: 'Débloquer Pro', es: 'Desbloquear Pro', pt: 'Desbloquear Pro', it: 'Sblocca Pro'),
+              onPressed: isPro || isRestoring ? null : ps.buyPro,
             ),
             const SizedBox(height: 10),
             Center(
               child: DsLink(
                 label: tr(zh: '恢复购买', en: 'Restore purchases', zht: '恢復購買', ja: '購入を復元', ko: '구매 복원', de: 'Käufe wiederherstellen', fr: 'Restaurer les achats', es: 'Restaurar compras', pt: 'Restaurar compras', it: 'Ripristina acquisti'),
                 color: c.muted,
-                onPressed: () {
-                  PurchaseService.instance.restore();
-                },
+                onPressed: isBuying || isRestoring ? null : ps.restore,
               ),
             ),
             const SizedBox(height: 6),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Wrap(alignment: WrapAlignment.center, spacing: 16, children: [
               DsLink(
                   label: tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'),
                   color: c.muted,
                   onPressed: () => openPrivacyPolicy(context)),
-              const SizedBox(width: 16),
               DsLink(
                   label: tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용 약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Condiciones de uso', pt: 'Termos de uso', it: 'Condizioni d’uso'),
                   color: c.muted,
@@ -142,7 +183,24 @@ class PaywallScreen extends StatelessWidget {
   }
 }
 
-String termsText() => tr(
+String termsText() {
+  if (defaultTargetPlatform != TargetPlatform.iOS &&
+      defaultTargetPlatform != TargetPlatform.macOS) {
+    const url = 'https://play.google.com/intl/en_us/about/play-terms/';
+    return tr(
+      zh: '使用本 App 须遵守 Google Play 服务条款。\n$url\n\nPro 为一次性购买。请使用购买时的 Google Play 账号恢复购买。',
+      en: 'Use of this app is subject to the Google Play Terms of Service.\n$url\n\nPro is a one-time purchase. Use Restore purchases with the same Google Play account you used to buy Pro.',
+      zht: '使用本 App 須遵守 Google Play 服務條款。\n$url\n\nPro 為一次性購買。請使用購買時的 Google Play 帳號恢復購買。',
+      ja: '本アプリには Google Play 利用規約が適用されます。\n$url\n\nPro は買い切りです。購入時と同じ Google Play アカウントで「購入を復元」を選んでください。',
+      ko: '이 앱에는 Google Play 서비스 약관이 적용됩니다.\n$url\n\nPro는 한 번만 구매하면 됩니다. 구매에 사용한 Google Play 계정으로 구매를 복원하세요.',
+      de: 'Für diese App gelten die Nutzungsbedingungen von Google Play.\n$url\n\nPro ist ein Einmalkauf. Stelle den Kauf mit demselben Google-Play-Konto wieder her.',
+      fr: 'Les conditions d’utilisation de Google Play s’appliquent à cette application.\n$url\n\nPro est un achat unique. Restaurez-le avec le même compte Google Play.',
+      es: 'Esta aplicación está sujeta a las condiciones del servicio de Google Play.\n$url\n\nPro es un pago único. Restaura la compra con la misma cuenta de Google Play.',
+      pt: 'Este app está sujeito aos Termos de Serviço do Google Play.\n$url\n\nO Pro é uma compra única. Restaure a compra com a mesma conta do Google Play.',
+      it: 'A questa app si applicano i Termini di servizio di Google Play.\n$url\n\nPro è un acquisto unico. Ripristina l’acquisto con lo stesso account Google Play.',
+    );
+  }
+  return tr(
       zh: '本 App 的使用受 Apple 标准最终用户许可协议（EULA）约束：\n'
           'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\n'
           'Pro 为一次性购买，不是订阅；在同一 Apple 账号下可随时「恢复购买」。',
@@ -158,6 +216,7 @@ String termsText() => tr(
       pt: 'O uso deste app é regido pelo Contrato de Licença de Usuário Final padrão da Apple (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nO Pro é uma compra única, não uma assinatura. Use “Restaurar compras” com a mesma conta Apple a qualquer momento.',
       it: 'L’uso di questa app è regolato dal Contratto di licenza standard per l’utente finale di Apple (EULA):\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nPro è un acquisto unico, non un abbonamento. Usa «Ripristina acquisti» con lo stesso account Apple in qualsiasi momento.',
     );
+}
 
 void openPrivacyPolicy(BuildContext context) {
   openTextPage(
@@ -206,7 +265,7 @@ void openTextPage(BuildContext context, String title, String body, {Widget? foot
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SelectableText(body.trim(), style: DsText.body(c).copyWith(height: 1.55)),
-              if (footer != null) footer,
+              ?footer,
             ],
           ),
         ),
