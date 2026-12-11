@@ -1,6 +1,11 @@
 name: Build iOS
 
 on:
+  push:
+    branches:
+      - codex/goldenscout-1-1-2-ios
+    paths:
+      - .github/workflows/build-ios.yml
   workflow_dispatch:
     inputs:
       app:
@@ -27,18 +32,18 @@ on:
 
 jobs:
   build-ios:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 60
     defaults:
       run:
-        working-directory: ${{ inputs.app }}
+        working-directory: ${{ inputs.app || 'apps/goldenscout' }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Compute artifact slug
         id: slug
         working-directory: .
-        run: echo "slug=$(echo '${{ inputs.app }}' | tr '/' '-')" >> "$GITHUB_OUTPUT"
+        run: echo "slug=$(echo '${{ inputs.app || 'apps/goldenscout' }}' | tr '/' '-')" >> "$GITHUB_OUTPUT"
 
       - uses: subosito/flutter-action@v2
         with:
@@ -158,10 +163,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.slug.outputs.slug }}-ipa
-          path: ${{ inputs.app }}/build/ipa/*.ipa
+          path: ${{ inputs.app || 'apps/goldenscout' }}/build/ipa/*.ipa
 
       - name: Upload to TestFlight
-        if: ${{ inputs.upload }}
+        if: ${{ inputs.upload || github.event_name == 'push' }}
         env:
           ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
