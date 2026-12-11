@@ -14,19 +14,23 @@ final AstropileTool tool = AstropileTool();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   // Every screen stacks a wide preview over controls; landscape leaves no
   // room for the picture. Portrait only, both platforms (also declared in
   // AndroidManifest / Info.plist).
   await SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
-  // Real IAP: a purchase or restore of the Pro product flips the persisted
-  // flag. Safe on devices without a store — the service degrades silently.
-  PurchaseService.instance.init(onUnlocked: () => tool.store.unlockPro());
   // Settings > Open-source credits opens the system licence page, which only
   // knows about packages. The projects the algorithms follow go there too.
   LicenseRegistry.addLicense(_referenceCredits);
   // Saved language and the Pro flag must be known before the first frame.
   await AppLanguage.load();
   await tool.store.load();
+  // Real IAP: a purchase or restore of the Pro product flips the persisted
+  // flag. Safe on devices without a store — the service degrades silently.
+  PurchaseService.instance.init(
+    onUnlocked: () => tool.store.unlockPro(),
+    isPro: () => tool.store.pro,
+  );
   runApp(const AstroPileApp());
 }
 
@@ -48,8 +52,24 @@ class AstroPileApp extends StatelessWidget {
         supportedLocales: AppLanguage.supportedLocales,
         theme: buildAppTheme(Brightness.light),
         darkTheme: buildAppTheme(Brightness.dark),
-        // Purchase results surface as snackbars on whatever screen is open.
-        builder: (_, child) => PurchaseNotices(child: child),
+        builder: (ctx, child) {
+          final isDark = Theme.of(ctx).brightness == Brightness.dark;
+          final overlay = SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness:
+                isDark ? Brightness.light : Brightness.dark,
+            statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+            systemNavigationBarColor: Colors.transparent,
+            systemNavigationBarDividerColor: Colors.transparent,
+            systemNavigationBarIconBrightness:
+                isDark ? Brightness.light : Brightness.dark,
+            systemNavigationBarContrastEnforced: false,
+          );
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: overlay,
+            child: PurchaseNotices(child: child),
+          );
+        },
         home: const _HomeScaffold(),
       ),
     );
