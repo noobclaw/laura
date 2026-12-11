@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../apps/groovelens/android"
+package=com.noobclaw.groovelens
+activity="$package/.MainActivity"
+out=build/smoke
+mkdir -p "$out"
+
+permissions() {
+  local aapt="${ANDROID_HOME:?}/build-tools/35.0.0/aapt2" apk report
+  for apk in app/build/outputs/apk/{release,debug}/*.apk; do
+    test -s "$apk"
+    report="$out/$(basename "$apk").permissions.txt"
+    "$aapt" dump permissions "$apk" | tee "$report"
+    grep -Fq "name='com.android.vending.BILLING'" "$report"
+    grep -Fq "name='android.permission.RECORD_AUDIO'" "$report"
+    if grep -Fq 'android.permission.INTERNET' "$report"; then
+      echo "Unexpected INTERNET permission in $apk" >&2
+      return 1
+    fi
+  done
+}
+
+capture() {
+  local screen="$1" marker="$2" i
+  adb shell am force-stop "$package"
+  # adb joins remote arguments. Preserve the literal currency symbol through the device shell.
+  adb shell "am start -W -n '$activity' --es start_screen '$screen' --ez ui_tour true --es demo_price '\$9.99'"
+  for i in {1..30}; do
+    adb shell uiautomator dump /sdcard/groovelens-window.xml >/dev/null 2>&1 || true
+    if adb shell cat /sdcard/groovelens-window.xml | grep -F "$marker" >/dev/null; then
+      adb exec-out screencap -p > "$out/smoke-$screen.png"
+      python3 - "$out/smoke-$screen.png" <<'PY'
+import struct
+import sys
+with open(sys.argv[1], "rb") as image:
+    header = image.read(24)
+assert header[:8] == b"\x89PNG\r\n\x1a\n"
+assert struct.unpack(">II", header[16:24]) == (824, 1830)
+PY
+      return
+    fi
+    sleep 1
+  done
+  adb logcat -d -b crash
+  echo "Screen did not become ready: $screen" >&2
+  return 1
+}
+
+screenshots() {
+  adb install -r app/build/outputs/apk/debug/app-debug.apk
+  adb shell wm size 824x1830
+  adb shell wm density 320
+  adb shell settings put system font_scale 1.0
+  adb shell input keyevent KEYCODE_WAKEUP
+  adb shell wm dismiss-keyguard
+  adb shell cmd statusbar expand-settings >/dev/null || true
+  adb shell cmd statusbar collapse >/dev/null || true
+  capture home '六轨节奏舞台'
+  capture paywall '$9.99'
+}
+
+case "${1:-}" in
+  permissions) permissions ;;
+  screenshots) screenshots ;;
+  *) echo 'Expected permissions or screenshots' >&2; exit 2 ;;
+esac

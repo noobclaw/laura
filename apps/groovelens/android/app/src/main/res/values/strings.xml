@@ -1,0 +1,149 @@
+<resources>
+    <string name="app_name" formatted="false">Groovelens</string>
+    <string name="settings" formatted="false">Settings</string>
+    <string name="language" formatted="false">App language</string>
+    <string name="mirror" formatted="false">Left-handed layout</string>
+    <string name="calibrate" formatted="false">Timing calibration</string>
+    <string name="review" formatted="false">Sound Check</string>
+    <string name="privacy" formatted="false">Privacy policy</string>
+    <string name="policy_text" formatted="false">Songs are analyzed on device. Nothing is uploaded, there are no accounts and no tracking.</string>
+    <string name="kit" formatted="false">Kit mode</string>
+    <string name="chart" formatted="false">Score</string>
+    <string name="fills" formatted="false">Fill library</string>
+    <string name="growth" formatted="false">Growth</string>
+    <string name="library" formatted="false">Library</string>
+    <string name="tap" formatted="false">Tap</string>
+    <string name="audio" formatted="false">Audio file</string>
+    <string name="record" formatted="false">Record</string>
+    <string name="daily" formatted="false">DAILY QUESTS</string>
+    <string name="practice_minutes" formatted="false">Practice for %1$d minutes</string>
+    <string name="combo_goal" formatted="false">Reach a %1$d-note combo in Tap mode</string>
+    <string name="section_goal" formatted="false">Hit %1$d%% on any section</string>
+    <string name="pro_title" formatted="false">Groovelens Pro</string>
+    <string name="permanent" formatted="false">One purchase. Yours forever. No subscription.</string>
+    <string name="unlimited" formatted="false">Unlimited songs</string>
+    <string name="unlimited_detail" formatted="false">Chart your whole setlist, not just three tracks.</string>
+    <string name="kit_detail" formatted="false">Play your real drums — the mic scores every hit.</string>
+    <string name="trainer" formatted="false">Speed trainer</string>
+    <string name="trainer_detail" formatted="false">Start slow, climb 5% after every clean loop.</string>
+    <string name="fills_detail" formatted="false">Every fill from every song, ready to drill.</string>
+    <string name="export_chart" formatted="false">Export</string>
+    <string name="export_detail" formatted="false">Open your charts in your DAW or notation app.</string>
+    <string name="all_skins" formatted="false">Every stage skin</string>
+    <string name="skins_detail" formatted="false">Vintage, Studio and Arcade — no grinding.</string>
+    <string name="unlock" formatted="false">Unlock Pro</string>
+    <string name="restore" formatted="false">Restore purchases</string>
+    <string name="try_again" formatted="false">Try again</string>
+    <string name="pending" formatted="false">Your purchase is waiting for approval. Pro unlocks as soon as it’s approved.</string>
+    <string name="unlocked" formatted="false">Pro is unlocked. Thank you!</string>
+    <string name="restored" formatted="false">Pro restored. Welcome back!</string>
+    <string name="cancel" formatted="false">Cancel</string>
+    <string name="ok" formatted="false">OK</string>
+    <string name="denied" formatted="false">Microphone access is off. You can turn it on in Settings › Groovelens.</string>
+    <string name="open_settings" formatted="false">Open Settings</string>
+    <string name="processing" formatted="false">ANALYZING ON DEVICE</string>
+    <string name="failed" formatted="false">Analysis failed</string>
+    <string name="recording" formatted="false">Recording</string>
+    <string name="stop_recording" formatted="false">Stop recording</string>
+    <string name="mic_fail" formatted="false">Recording couldn’t start. Check that no other app is using the microphone.</string>
+    <string name="too_short" formatted="false">The recording is too short to chart — use at least 8 seconds.</string>
+    <string name="play" formatted="false">Play</string>
+    <string name="pause" formatted="false">Pause</string>
+    <string name="speed" formatted="false">Speed</string>
+    <string name="mix" formatted="false">Full mix</string>
+    <string name="backing" formatted="false">No drums</string>
+    <string name="drums" formatted="false">Drums only</string>
+    <string name="loop" formatted="false">Loop the range</string>
+    <string name="whole_song" formatted="false">Whole song</string>
+    <string name="results" formatted="false">RESULTS</string>
+    <string name="timing" formatted="false">TIMING BY BAR</string>
+    <string name="early" formatted="false">Early</string>
+    <string name="late" formatted="false">Late</string>
+    <string name="accuracy" formatted="false">Accuracy</string>
+    <string name="combo" formatted="false">COMBO</string>
+    <string name="again" formatted="false">Play again</string>
+    <string name="done" formatted="false">Done</string>
+    <string name="save" formatted="false">Save</string>
+    <string name="delete_note" formatted="false">Delete</string>
+    <string name="edit" formatted="false">Edit chart</string>
+    <string name="fill" formatted="false">Fill · bar %1$d</string>
+    <string name="no_fills" formatted="false">No fills yet</string>
+    <string name="fill_hint" formatted="false">Pulled from your songs. Each drill loops the bar before the fill, then the fill.</string>
+    <string name="skins" formatted="false">STAGE SKINS</string>
+    <string name="achievements" formatted="false">ACHIEVEMENTS</string>
+    <string name="streak_hint" formatted="false">1 rest day a week keeps your streak</string>
+    <string name="cal_hint" formatted="false">Use the headphones or speaker you play with. Tap the big pad exactly on each click.</string>
+    <string name="kit_hint" formatted="false">Use headphones — otherwise the mic hears the backing track too.</string>
+    <string name="day" formatted="false">days</string>
+    <string name="bar" formatted="false">bar %1$d</string>
+    <string name="perfect" formatted="false">PERFECT</string>
+    <string name="great" formatted="false">GREAT</string>
+    <string name="good" formatted="false">GOOD</string>
+    <string name="miss" formatted="false">MISS</string>
+    <string name="level_up" formatted="false">LEVEL UP!</string>
+    <string name="no_score" formatted="false">Not played yet</string>
+    <string name="score" formatted="false">Grade %1$s</string>
+    <string name="back" formatted="false">Back</string>
+    <string name="play_fail" formatted="false">Playback couldn’t start</string>
+    <string name="format_fail" formatted="false">This audio format can’t be read.</string>
+    <string name="system_lang" formatted="false">Use system language</string>
+    <string name="garage" formatted="false">Garage Kid</string>
+    <string name="cadet" formatted="false">Groove Cadet</string>
+    <string name="keeper" formatted="false">Pocket Keeper</string>
+    <string name="hunter" formatted="false">Fill Hunter</string>
+    <string name="boss" formatted="false">Backbeat Boss</string>
+    <string name="session" formatted="false">Session Player</string>
+    <string name="tour" formatted="false">Tour Drummer</string>
+    <string name="expert" formatted="false">Session Pro</string>
+    <string name="architect" formatted="false">Rhythm Architect</string>
+    <string name="legend" formatted="false">Groove Legend</string>
+    <string name="kick" formatted="false">Kick</string>
+    <string name="snare" formatted="false">Snare</string>
+    <string name="hat" formatted="false">Hi-hat</string>
+    <string name="tom" formatted="false">Tom</string>
+    <string name="ride" formatted="false">Ride</string>
+    <string name="crash" formatted="false">Crash</string>
+    <string name="neon" formatted="false">Neon</string>
+    <string name="vintage" formatted="false">Vintage</string>
+    <string name="studio" formatted="false">Studio</string>
+    <string name="arcade" formatted="false">Arcade</string>
+    <string name="first_clear" formatted="false">Finish your first run</string>
+    <string name="first_s" formatted="false">Earn an S grade</string>
+    <string name="combo50" formatted="false">Reach a 50-note combo</string>
+    <string name="combo100" formatted="false">Reach a 100-note combo</string>
+    <string name="combo250" formatted="false">Reach a 250-note combo</string>
+    <string name="streak3" formatted="false">Practice 3 days in a row</string>
+    <string name="streak7" formatted="false">Practice 7 days in a row</string>
+    <string name="streak30" formatted="false">Practice 30 days in a row</string>
+    <string name="full_speed" formatted="false">Clear a run at 100% speed with an A or better</string>
+    <string name="real_kit" formatted="false">Finish a run in Kit mode</string>
+    <string name="fill_master" formatted="false">Nail 10 fills</string>
+    <string name="level10" formatted="false">Reach level 10</string>
+    <string name="level25" formatted="false">Reach level 25</string>
+    <string name="hours10" formatted="false">Practice for 10 hours total</string>
+    <string name="first_chart" formatted="false">Chart your first song</string>
+    <string name="five_charts" formatted="false">Chart 5 songs</string>
+    <string name="cal_retry" formatted="false">Not enough taps landed near the clicks. Try again.</string>
+    <string name="reset" formatted="false">Reset to 0 ms</string>
+    <string name="stage" formatted="false">Six-lane rhythm stage</string>
+    <string name="offline_import" formatted="false">Offline import</string>
+    <string name="free" formatted="false">Free quota</string>
+    <string name="import_audio" formatted="false">Import audio</string>
+    <string name="video" formatted="false">Extract video audio</string>
+    <string name="microphone" formatted="false">Microphone</string>
+    <string name="demo" formatted="false">Midnight Echo</string>
+    <string name="my_library" formatted="false">My library</string>
+    <string name="benefits" formatted="false">Pro benefits</string>
+    <string name="local_price" formatted="false">Google Play local price</string>
+    <string name="terms" formatted="false">Google Play terms</string>
+    <string name="price_wait" formatted="false">Price unavailable</string>
+    <string name="no_order" formatted="false">No purchase found</string>
+    <string name="rate_app" formatted="false">Rate on Google Play</string>
+    <string name="note_hint" formatted="false">Hold the staff to add or edit a note</string>
+    <string name="open_hat" formatted="false">Open hi-hat</string>
+    <string name="ghost" formatted="false">Ghost note</string>
+    <string name="pro_page" formatted="false">Professional edition</string>
+    <string name="view_all" formatted="false">View all</string>
+    <string name="added" formatted="false">Add note</string>
+    <string name="limit" formatted="false">Up to 10 minutes per track</string>
+</resources>

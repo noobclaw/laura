@@ -1,0 +1,149 @@
+<resources>
+    <string name="app_name" formatted="false">Groovelens</string>
+    <string name="settings" formatted="false">設定</string>
+    <string name="language" formatted="false">App 語言</string>
+    <string name="mirror" formatted="false">左手配置</string>
+    <string name="calibrate" formatted="false">節奏校準</string>
+    <string name="review" formatted="false">試音</string>
+    <string name="privacy" formatted="false">隱私政策</string>
+    <string name="policy_text" formatted="false">歌曲在本機分析。不上傳任何東西，沒有帳號，也沒有追蹤。</string>
+    <string name="kit" formatted="false">真鼓 Kit</string>
+    <string name="chart" formatted="false">鼓譜</string>
+    <string name="fills" formatted="false">過門庫</string>
+    <string name="growth" formatted="false">成長</string>
+    <string name="library" formatted="false">曲庫</string>
+    <string name="tap" formatted="false">Tap 觸屏</string>
+    <string name="audio" formatted="false">音訊檔案</string>
+    <string name="record" formatted="false">錄音</string>
+    <string name="daily" formatted="false">每日任務</string>
+    <string name="practice_minutes" formatted="false">練習 %1$d 分鐘</string>
+    <string name="combo_goal" formatted="false">在點擊模式打出 %1$d 連擊</string>
+    <string name="section_goal" formatted="false">任一段落達到 %1$d%%</string>
+    <string name="pro_title" formatted="false">Groovelens Pro</string>
+    <string name="permanent" formatted="false">一次買斷 · 永久擁有 · 非訂閱</string>
+    <string name="unlimited" formatted="false">無限歌曲端側扒譜</string>
+    <string name="unlimited_detail" formatted="false">整份歌單都能扒，不只三首。</string>
+    <string name="kit_detail" formatted="false">打你的真鼓，麥克風為每一擊打分。</string>
+    <string name="trainer" formatted="false">+5% 速度階梯訓練</string>
+    <string name="trainer_detail" formatted="false">從慢速開始，每次乾淨通過就加快 5%。</string>
+    <string name="fills_detail" formatted="false">每首歌的每段過門，隨時可練。</string>
+    <string name="export_chart" formatted="false">鼓譜匯出</string>
+    <string name="export_detail" formatted="false">在你的 DAW 或打譜軟體中開啟鼓譜。</string>
+    <string name="all_skins" formatted="false">全部舞台造型解鎖</string>
+    <string name="skins_detail" formatted="false">復古、錄音室與街機，不用苦練就能用。</string>
+    <string name="unlock" formatted="false">解鎖 Pro</string>
+    <string name="restore" formatted="false">恢復購買</string>
+    <string name="try_again" formatted="false">再試一次</string>
+    <string name="pending" formatted="false">購買正在等待核准，核准後 Pro 會立即解鎖。</string>
+    <string name="unlocked" formatted="false">Pro 已解鎖，謝謝你！</string>
+    <string name="restored" formatted="false">Pro 已恢復，歡迎回來！</string>
+    <string name="cancel" formatted="false">取消</string>
+    <string name="ok" formatted="false">好</string>
+    <string name="denied" formatted="false">麥克風權限已關閉。可以到「設定 › Groovelens」開啟。</string>
+    <string name="open_settings" formatted="false">打開設定</string>
+    <string name="processing" formatted="false">正在本機分析</string>
+    <string name="failed" formatted="false">分析失敗</string>
+    <string name="recording" formatted="false">錄音</string>
+    <string name="stop_recording" formatted="false">停止錄音</string>
+    <string name="mic_fail" formatted="false">無法開始錄音，請確認沒有其他 App 正在使用麥克風。</string>
+    <string name="too_short" formatted="false">錄音太短，無法扒譜，至少要 8 秒。</string>
+    <string name="play" formatted="false">播放</string>
+    <string name="pause" formatted="false">暫停</string>
+    <string name="speed" formatted="false">速度</string>
+    <string name="mix" formatted="false">完整混音</string>
+    <string name="backing" formatted="false">去掉鼓聲</string>
+    <string name="drums" formatted="false">只有鼓</string>
+    <string name="loop" formatted="false">循環練習此範圍</string>
+    <string name="whole_song" formatted="false">整首歌</string>
+    <string name="results" formatted="false">結算</string>
+    <string name="timing" formatted="false">每小節節奏誤差</string>
+    <string name="early" formatted="false">偏早</string>
+    <string name="late" formatted="false">偏晚</string>
+    <string name="accuracy" formatted="false">準確率</string>
+    <string name="combo" formatted="false">連擊</string>
+    <string name="again" formatted="false">再玩一次</string>
+    <string name="done" formatted="false">完成</string>
+    <string name="save" formatted="false">儲存</string>
+    <string name="delete_note" formatted="false">刪除</string>
+    <string name="edit" formatted="false">編輯鼓譜</string>
+    <string name="fill" formatted="false">過門 · 第 %1$d 小節</string>
+    <string name="no_fills" formatted="false">還沒有過門</string>
+    <string name="fill_hint" formatted="false">從你的歌裡挑出來。每次練習先循環過門前一小節，再接過門。</string>
+    <string name="skins" formatted="false">舞台造型</string>
+    <string name="achievements" formatted="false">成就</string>
+    <string name="streak_hint" formatted="false">每週有 1 天休息不斷連續</string>
+    <string name="cal_hint" formatted="false">使用你平常演奏時用的耳機或喇叭，跟著每一聲點擊敲大圓鈕。</string>
+    <string name="kit_hint" formatted="false">請戴耳機，不然麥克風也會收到伴奏。</string>
+    <string name="day" formatted="false">天</string>
+    <string name="bar" formatted="false">第 %1$d 小節</string>
+    <string name="perfect" formatted="false">PERFECT</string>
+    <string name="great" formatted="false">GREAT</string>
+    <string name="good" formatted="false">GOOD</string>
+    <string name="miss" formatted="false">MISS</string>
+    <string name="level_up" formatted="false">升級！</string>
+    <string name="no_score" formatted="false">還沒玩過</string>
+    <string name="score" formatted="false">%1$s 級</string>
+    <string name="back" formatted="false">返回</string>
+    <string name="play_fail" formatted="false">無法開始播放</string>
+    <string name="format_fail" formatted="false">無法讀取這種音訊格式。</string>
+    <string name="system_lang" formatted="false">跟隨系統語言</string>
+    <string name="garage" formatted="false">車庫少年</string>
+    <string name="cadet" formatted="false">律動學員</string>
+    <string name="keeper" formatted="false">拍點守門員</string>
+    <string name="hunter" formatted="false">過門獵人</string>
+    <string name="boss" formatted="false">反拍老大</string>
+    <string name="session" formatted="false">錄音室樂手</string>
+    <string name="tour" formatted="false">巡演鼓手</string>
+    <string name="expert" formatted="false">錄音室高手</string>
+    <string name="architect" formatted="false">節奏建築師</string>
+    <string name="legend" formatted="false">律動傳奇</string>
+    <string name="kick" formatted="false">大鼓</string>
+    <string name="snare" formatted="false">小鼓</string>
+    <string name="hat" formatted="false">踩鈸</string>
+    <string name="tom" formatted="false">通鼓</string>
+    <string name="ride" formatted="false">叮叮鈸</string>
+    <string name="crash" formatted="false">碎音鈸</string>
+    <string name="neon" formatted="false">霓虹</string>
+    <string name="vintage" formatted="false">復古</string>
+    <string name="studio" formatted="false">錄音室</string>
+    <string name="arcade" formatted="false">街機</string>
+    <string name="first_clear" formatted="false">完成第一次演奏</string>
+    <string name="first_s" formatted="false">拿到 S 評價</string>
+    <string name="combo50" formatted="false">打出 50 連擊</string>
+    <string name="combo100" formatted="false">打出 100 連擊</string>
+    <string name="combo250" formatted="false">打出 250 連擊</string>
+    <string name="streak3" formatted="false">連續練習 3 天</string>
+    <string name="streak7" formatted="false">連續練習 7 天</string>
+    <string name="streak30" formatted="false">連續練習 30 天</string>
+    <string name="full_speed" formatted="false">以 100% 速度拿到 A 以上</string>
+    <string name="real_kit" formatted="false">用真鼓模式完成一次</string>
+    <string name="fill_master" formatted="false">拿下 10 段過門</string>
+    <string name="level10" formatted="false">達到等級 10</string>
+    <string name="level25" formatted="false">達到等級 25</string>
+    <string name="hours10" formatted="false">累計練習 10 小時</string>
+    <string name="first_chart" formatted="false">扒你的第一首歌</string>
+    <string name="five_charts" formatted="false">扒 5 首歌</string>
+    <string name="cal_retry" formatted="false">落在點擊聲附近的次數不夠，再試一次。</string>
+    <string name="reset" formatted="false">重設為 0 毫秒</string>
+    <string name="stage" formatted="false">六軌節奏舞台</string>
+    <string name="offline_import" formatted="false">端側離線匯入</string>
+    <string name="free" formatted="false">免費額度</string>
+    <string name="import_audio" formatted="false">匯入音訊</string>
+    <string name="video" formatted="false">擷取影片音軌</string>
+    <string name="microphone" formatted="false">麥克風錄音</string>
+    <string name="demo" formatted="false">午夜回聲</string>
+    <string name="my_library" formatted="false">我的曲庫</string>
+    <string name="benefits" formatted="false">Pro 權益</string>
+    <string name="local_price" formatted="false">Google Play 當地價格</string>
+    <string name="terms" formatted="false">Google Play 服務條款</string>
+    <string name="price_wait" formatted="false">暫無價格</string>
+    <string name="no_order" formatted="false">未找到購買紀錄</string>
+    <string name="rate_app" formatted="false">在 Google Play 評分</string>
+    <string name="note_hint" formatted="false">長按譜面以新增或修改音符</string>
+    <string name="open_hat" formatted="false">開鈸</string>
+    <string name="ghost" formatted="false">幽靈音</string>
+    <string name="pro_page" formatted="false">專業版</string>
+    <string name="view_all" formatted="false">查看全部</string>
+    <string name="added" formatted="false">新增音符</string>
+    <string name="limit" formatted="false">每首最長 10 分鐘</string>
+</resources>

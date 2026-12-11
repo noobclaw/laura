@@ -1,0 +1,149 @@
+<resources>
+    <string name="app_name" formatted="false">Groovelens</string>
+    <string name="settings" formatted="false">Ajustes</string>
+    <string name="language" formatted="false">Idioma do app</string>
+    <string name="mirror" formatted="false">Layout para canhotos</string>
+    <string name="calibrate" formatted="false">Calibração de tempo</string>
+    <string name="review" formatted="false">Passagem de som</string>
+    <string name="privacy" formatted="false">PRIVACIDADE</string>
+    <string name="policy_text" formatted="false">As músicas são analisadas no aparelho. Nada é enviado, sem contas e sem rastreamento.</string>
+    <string name="kit" formatted="false">Modo Bateria</string>
+    <string name="chart" formatted="false">Partitura</string>
+    <string name="fills" formatted="false">Biblioteca de viradas</string>
+    <string name="growth" formatted="false">Progresso</string>
+    <string name="library" formatted="false">Músicas</string>
+    <string name="tap" formatted="false">Toque</string>
+    <string name="audio" formatted="false">Arquivo de áudio</string>
+    <string name="record" formatted="false">Gravar</string>
+    <string name="daily" formatted="false">MISSÕES DIÁRIAS</string>
+    <string name="practice_minutes" formatted="false">Pratique %1$d minutos</string>
+    <string name="combo_goal" formatted="false">Faça um combo de %1$d notas no modo Toque</string>
+    <string name="section_goal" formatted="false">Faça %1$d%% em qualquer seção</string>
+    <string name="pro_title" formatted="false">Groovelens Pro</string>
+    <string name="permanent" formatted="false">Uma compra. Seu para sempre. Sem assinatura.</string>
+    <string name="unlimited" formatted="false">Músicas ilimitadas</string>
+    <string name="unlimited_detail" formatted="false">Transcreva todo o seu repertório, não só três músicas.</string>
+    <string name="kit_detail" formatted="false">Toque sua bateria de verdade: o microfone avalia cada batida.</string>
+    <string name="trainer" formatted="false">Treino de velocidade</string>
+    <string name="trainer_detail" formatted="false">Comece devagar e suba 5% a cada volta limpa.</string>
+    <string name="fills_detail" formatted="false">Cada virada de cada música, pronta para praticar.</string>
+    <string name="export_chart" formatted="false">Exportar</string>
+    <string name="export_detail" formatted="false">Abra suas partituras na sua DAW ou app de notação.</string>
+    <string name="all_skins" formatted="false">Todos os palcos</string>
+    <string name="skins_detail" formatted="false">Vintage, Estúdio e Arcade, sem precisar subir de nível.</string>
+    <string name="unlock" formatted="false">Desbloquear Pro</string>
+    <string name="restore" formatted="false">Restaurar compras</string>
+    <string name="try_again" formatted="false">Tentar de novo</string>
+    <string name="pending" formatted="false">Sua compra aguarda aprovação. O Pro é liberado assim que for aprovada.</string>
+    <string name="unlocked" formatted="false">Pro desbloqueado. Obrigado!</string>
+    <string name="restored" formatted="false">Pro restaurado. Bem-vindo de volta!</string>
+    <string name="cancel" formatted="false">Cancelar</string>
+    <string name="ok" formatted="false">OK</string>
+    <string name="denied" formatted="false">O acesso ao microfone está desativado. Ative em Ajustes › Groovelens.</string>
+    <string name="open_settings" formatted="false">Abrir Ajustes</string>
+    <string name="processing" formatted="false">ANALISANDO NO APARELHO</string>
+    <string name="failed" formatted="false">A análise falhou</string>
+    <string name="recording" formatted="false">Gravação</string>
+    <string name="stop_recording" formatted="false">Parar gravação</string>
+    <string name="mic_fail" formatted="false">Não foi possível gravar. Verifique se outro app está usando o microfone.</string>
+    <string name="too_short" formatted="false">A gravação é curta demais: use pelo menos 8 segundos.</string>
+    <string name="play" formatted="false">Reproduzir</string>
+    <string name="pause" formatted="false">Pausar</string>
+    <string name="speed" formatted="false">Velocidade</string>
+    <string name="mix" formatted="false">Mix completo</string>
+    <string name="backing" formatted="false">Sem bateria</string>
+    <string name="drums" formatted="false">Só bateria</string>
+    <string name="loop" formatted="false">Repetir o trecho</string>
+    <string name="whole_song" formatted="false">Música inteira</string>
+    <string name="results" formatted="false">RESULTADOS</string>
+    <string name="timing" formatted="false">TEMPO POR COMPASSO</string>
+    <string name="early" formatted="false">Adiantado</string>
+    <string name="late" formatted="false">Atrasado</string>
+    <string name="accuracy" formatted="false">Precisão</string>
+    <string name="combo" formatted="false">COMBO</string>
+    <string name="again" formatted="false">Jogar de novo</string>
+    <string name="done" formatted="false">Concluir</string>
+    <string name="save" formatted="false">Salvar</string>
+    <string name="delete_note" formatted="false">Apagar</string>
+    <string name="edit" formatted="false">Editar partitura</string>
+    <string name="fill" formatted="false">Virada · compasso %1$d</string>
+    <string name="no_fills" formatted="false">Ainda sem viradas</string>
+    <string name="fill_hint" formatted="false">Tiradas das suas músicas. Cada treino repete o compasso anterior e depois a virada.</string>
+    <string name="skins" formatted="false">PALCOS</string>
+    <string name="achievements" formatted="false">CONQUISTAS</string>
+    <string name="streak_hint" formatted="false">1 dia de descanso por semana mantém sua sequência</string>
+    <string name="cal_hint" formatted="false">Use os fones ou o alto-falante com que você toca. Toque o pad grande bem em cada clique.</string>
+    <string name="kit_hint" formatted="false">Use fones; senão o microfone também capta o acompanhamento.</string>
+    <string name="day" formatted="false">dias</string>
+    <string name="bar" formatted="false">compasso %1$d</string>
+    <string name="perfect" formatted="false">PERFECT</string>
+    <string name="great" formatted="false">GREAT</string>
+    <string name="good" formatted="false">GOOD</string>
+    <string name="miss" formatted="false">MISS</string>
+    <string name="level_up" formatted="false">SUBIU DE NÍVEL!</string>
+    <string name="no_score" formatted="false">Ainda não jogado</string>
+    <string name="score" formatted="false">Nota %1$s</string>
+    <string name="back" formatted="false">Voltar</string>
+    <string name="play_fail" formatted="false">Não foi possível iniciar a reprodução</string>
+    <string name="format_fail" formatted="false">Este formato de áudio não pode ser lido.</string>
+    <string name="system_lang" formatted="false">Usar o idioma do sistema</string>
+    <string name="garage" formatted="false">Moleque de garagem</string>
+    <string name="cadet" formatted="false">Cadete do groove</string>
+    <string name="keeper" formatted="false">Guardião do pocket</string>
+    <string name="hunter" formatted="false">Caçador de viradas</string>
+    <string name="boss" formatted="false">Chefe do contratempo</string>
+    <string name="session" formatted="false">Músico de estúdio</string>
+    <string name="tour" formatted="false">Baterista de turnê</string>
+    <string name="expert" formatted="false">Profissional de estúdio</string>
+    <string name="architect" formatted="false">Arquiteto do ritmo</string>
+    <string name="legend" formatted="false">Lenda do groove</string>
+    <string name="kick" formatted="false">Bumbo</string>
+    <string name="snare" formatted="false">Caixa</string>
+    <string name="hat" formatted="false">Chimbal</string>
+    <string name="tom" formatted="false">Tom</string>
+    <string name="ride" formatted="false">Prato de condução</string>
+    <string name="crash" formatted="false">Prato de ataque</string>
+    <string name="neon" formatted="false">Neon</string>
+    <string name="vintage" formatted="false">Vintage</string>
+    <string name="studio" formatted="false">Estúdio</string>
+    <string name="arcade" formatted="false">Arcade</string>
+    <string name="first_clear" formatted="false">Complete sua primeira rodada</string>
+    <string name="first_s" formatted="false">Tire um S</string>
+    <string name="combo50" formatted="false">Faça um combo de 50</string>
+    <string name="combo100" formatted="false">Faça um combo de 100</string>
+    <string name="combo250" formatted="false">Faça um combo de 250</string>
+    <string name="streak3" formatted="false">Pratique 3 dias seguidos</string>
+    <string name="streak7" formatted="false">Pratique 7 dias seguidos</string>
+    <string name="streak30" formatted="false">Pratique 30 dias seguidos</string>
+    <string name="full_speed" formatted="false">Complete a 100% da velocidade com A ou melhor</string>
+    <string name="real_kit" formatted="false">Complete uma rodada no modo Bateria</string>
+    <string name="fill_master" formatted="false">Acerte 10 viradas</string>
+    <string name="level10" formatted="false">Chegue ao nível 10</string>
+    <string name="level25" formatted="false">Chegue ao nível 25</string>
+    <string name="hours10" formatted="false">Pratique 10 horas no total</string>
+    <string name="first_chart" formatted="false">Transcreva sua primeira música</string>
+    <string name="five_charts" formatted="false">Transcreva 5 músicas</string>
+    <string name="cal_retry" formatted="false">Poucos toques perto do clique. Tente de novo.</string>
+    <string name="reset" formatted="false">Redefinir para 0 ms</string>
+    <string name="stage" formatted="false">Palco de seis pistas</string>
+    <string name="offline_import" formatted="false">Importação offline</string>
+    <string name="free" formatted="false">Cota gratuita</string>
+    <string name="import_audio" formatted="false">Importar áudio</string>
+    <string name="video" formatted="false">Extrair do vídeo</string>
+    <string name="microphone" formatted="false">Microfone</string>
+    <string name="demo" formatted="false">Eco da meia-noite</string>
+    <string name="my_library" formatted="false">Minha biblioteca</string>
+    <string name="benefits" formatted="false">Vantagens Pro</string>
+    <string name="local_price" formatted="false">Preço local do Google Play</string>
+    <string name="terms" formatted="false">Termos do Google Play</string>
+    <string name="price_wait" formatted="false">Preço indisponível</string>
+    <string name="no_order" formatted="false">Nenhuma compra encontrada</string>
+    <string name="rate_app" formatted="false">Avaliar no Google Play</string>
+    <string name="note_hint" formatted="false">Segure a pauta para editar uma nota</string>
+    <string name="open_hat" formatted="false">Chimbal aberto</string>
+    <string name="ghost" formatted="false">Nota fantasma</string>
+    <string name="pro_page" formatted="false">Edição Pro</string>
+    <string name="view_all" formatted="false">Ver tudo</string>
+    <string name="added" formatted="false">Adicionar nota</string>
+    <string name="limit" formatted="false">Até 10 minutos por faixa</string>
+</resources>

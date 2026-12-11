@@ -1,0 +1,149 @@
+<resources>
+    <string name="app_name" formatted="false">Groovelens</string>
+    <string name="settings" formatted="false">設定</string>
+    <string name="language" formatted="false">アプリの言語</string>
+    <string name="mirror" formatted="false">左利きレイアウト</string>
+    <string name="calibrate" formatted="false">タイミング調整</string>
+    <string name="review" formatted="false">サウンドチェック</string>
+    <string name="privacy" formatted="false">プライバシー</string>
+    <string name="policy_text" formatted="false">曲は端末内で解析します。アップロードもアカウントもトラッキングもありません。</string>
+    <string name="kit" formatted="false">キットモード</string>
+    <string name="chart" formatted="false">譜面</string>
+    <string name="fills" formatted="false">フィルライブラリ</string>
+    <string name="growth" formatted="false">進捗</string>
+    <string name="library" formatted="false">曲</string>
+    <string name="tap" formatted="false">タップ</string>
+    <string name="audio" formatted="false">オーディオファイル</string>
+    <string name="record" formatted="false">録音</string>
+    <string name="daily" formatted="false">デイリークエスト</string>
+    <string name="practice_minutes" formatted="false">%1$d 分間練習する</string>
+    <string name="combo_goal" formatted="false">タップモードで %1$d コンボ</string>
+    <string name="section_goal" formatted="false">どこかのセクションで %1$d%%</string>
+    <string name="pro_title" formatted="false">Groovelens Pro</string>
+    <string name="permanent" formatted="false">一度の購入でずっと使えます。サブスクではありません。</string>
+    <string name="unlimited" formatted="false">曲数無制限</string>
+    <string name="unlimited_detail" formatted="false">3 曲だけでなく、セットリスト全部を譜面に。</string>
+    <string name="kit_detail" formatted="false">本物のドラムを叩けば、マイクが一打ごとに採点します。</string>
+    <string name="trainer" formatted="false">スピードトレーナー</string>
+    <string name="trainer_detail" formatted="false">ゆっくり始めて、ミスなく回るたびに 5% ずつ速く。</string>
+    <string name="fills_detail" formatted="false">全曲のフィルインをすぐ練習できます。</string>
+    <string name="export_chart" formatted="false">書き出し</string>
+    <string name="export_detail" formatted="false">DAW や楽譜ソフトで譜面を開けます。</string>
+    <string name="all_skins" formatted="false">すべてのステージスキン</string>
+    <string name="skins_detail" formatted="false">ヴィンテージ、スタジオ、アーケードをレベル上げなしで。</string>
+    <string name="unlock" formatted="false">Pro を解除</string>
+    <string name="restore" formatted="false">購入を復元</string>
+    <string name="try_again" formatted="false">もう一度試す</string>
+    <string name="pending" formatted="false">購入は承認待ちです。承認されるとすぐに Pro が解除されます。</string>
+    <string name="unlocked" formatted="false">Pro を解除しました。ありがとうございます！</string>
+    <string name="restored" formatted="false">Pro を復元しました。おかえりなさい！</string>
+    <string name="cancel" formatted="false">キャンセル</string>
+    <string name="ok" formatted="false">OK</string>
+    <string name="denied" formatted="false">マイクへのアクセスがオフです。「設定 › Groovelens」でオンにできます。</string>
+    <string name="open_settings" formatted="false">設定を開く</string>
+    <string name="processing" formatted="false">端末内で解析中</string>
+    <string name="failed" formatted="false">解析に失敗しました</string>
+    <string name="recording" formatted="false">録音</string>
+    <string name="stop_recording" formatted="false">録音停止</string>
+    <string name="mic_fail" formatted="false">録音を開始できません。他のアプリがマイクを使っていないか確認してください。</string>
+    <string name="too_short" formatted="false">録音が短すぎて譜面にできません。8 秒以上にしてください。</string>
+    <string name="play" formatted="false">再生</string>
+    <string name="pause" formatted="false">一時停止</string>
+    <string name="speed" formatted="false">速度</string>
+    <string name="mix" formatted="false">フルミックス</string>
+    <string name="backing" formatted="false">ドラムなし</string>
+    <string name="drums" formatted="false">ドラムのみ</string>
+    <string name="loop" formatted="false">範囲をループ</string>
+    <string name="whole_song" formatted="false">曲全体</string>
+    <string name="results" formatted="false">リザルト</string>
+    <string name="timing" formatted="false">小節ごとのタイミング</string>
+    <string name="early" formatted="false">早め</string>
+    <string name="late" formatted="false">遅め</string>
+    <string name="accuracy" formatted="false">精度</string>
+    <string name="combo" formatted="false">コンボ</string>
+    <string name="again" formatted="false">もう一度</string>
+    <string name="done" formatted="false">完了</string>
+    <string name="save" formatted="false">保存</string>
+    <string name="delete_note" formatted="false">削除</string>
+    <string name="edit" formatted="false">譜面を編集</string>
+    <string name="fill" formatted="false">フィル · %1$d 小節目</string>
+    <string name="no_fills" formatted="false">まだフィルがありません</string>
+    <string name="fill_hint" formatted="false">あなたの曲から抜き出しました。フィルの前の小節からループします。</string>
+    <string name="skins" formatted="false">ステージスキン</string>
+    <string name="achievements" formatted="false">実績</string>
+    <string name="streak_hint" formatted="false">週 1 日は休んでも連続記録が続きます</string>
+    <string name="cal_hint" formatted="false">演奏で使うヘッドホンかスピーカーで、クリックに合わせて大きなパッドをタップしてください。</string>
+    <string name="kit_hint" formatted="false">ヘッドホンを使ってください。使わないとマイクが伴奏も拾います。</string>
+    <string name="day" formatted="false">日</string>
+    <string name="bar" formatted="false">%1$d 小節目</string>
+    <string name="perfect" formatted="false">PERFECT</string>
+    <string name="great" formatted="false">GREAT</string>
+    <string name="good" formatted="false">GOOD</string>
+    <string name="miss" formatted="false">MISS</string>
+    <string name="level_up" formatted="false">レベルアップ！</string>
+    <string name="no_score" formatted="false">未プレイ</string>
+    <string name="score" formatted="false">ランク %1$s</string>
+    <string name="back" formatted="false">戻る</string>
+    <string name="play_fail" formatted="false">再生を開始できません</string>
+    <string name="format_fail" formatted="false">この音声形式は読み込めません。</string>
+    <string name="system_lang" formatted="false">システムの言語を使用</string>
+    <string name="garage" formatted="false">ガレージキッズ</string>
+    <string name="cadet" formatted="false">グルーヴ見習い</string>
+    <string name="keeper" formatted="false">ポケットの番人</string>
+    <string name="hunter" formatted="false">フィルハンター</string>
+    <string name="boss" formatted="false">バックビートの番人</string>
+    <string name="session" formatted="false">セッションプレイヤー</string>
+    <string name="tour" formatted="false">ツアードラマー</string>
+    <string name="expert" formatted="false">セッションのプロ</string>
+    <string name="architect" formatted="false">リズムの建築家</string>
+    <string name="legend" formatted="false">グルーヴの伝説</string>
+    <string name="kick" formatted="false">キック</string>
+    <string name="snare" formatted="false">スネア</string>
+    <string name="hat" formatted="false">ハイハット</string>
+    <string name="tom" formatted="false">タム</string>
+    <string name="ride" formatted="false">ライド</string>
+    <string name="crash" formatted="false">クラッシュ</string>
+    <string name="neon" formatted="false">ネオン</string>
+    <string name="vintage" formatted="false">ヴィンテージ</string>
+    <string name="studio" formatted="false">スタジオ</string>
+    <string name="arcade" formatted="false">アーケード</string>
+    <string name="first_clear" formatted="false">最初の演奏をクリア</string>
+    <string name="first_s" formatted="false">S ランクを取る</string>
+    <string name="combo50" formatted="false">50 コンボ達成</string>
+    <string name="combo100" formatted="false">100 コンボ達成</string>
+    <string name="combo250" formatted="false">250 コンボ達成</string>
+    <string name="streak3" formatted="false">3 日連続で練習</string>
+    <string name="streak7" formatted="false">7 日連続で練習</string>
+    <string name="streak30" formatted="false">30 日連続で練習</string>
+    <string name="full_speed" formatted="false">100% の速度で A 以上を取る</string>
+    <string name="real_kit" formatted="false">キットモードでクリア</string>
+    <string name="fill_master" formatted="false">フィルを 10 個クリア</string>
+    <string name="level10" formatted="false">レベル 10 に到達</string>
+    <string name="level25" formatted="false">レベル 25 に到達</string>
+    <string name="hours10" formatted="false">合計 10 時間練習</string>
+    <string name="first_chart" formatted="false">最初の曲を譜面にする</string>
+    <string name="five_charts" formatted="false">5 曲を譜面にする</string>
+    <string name="cal_retry" formatted="false">クリックに近いタップが足りません。もう一度どうぞ。</string>
+    <string name="reset" formatted="false">0 ms にリセット</string>
+    <string name="stage" formatted="false">6レーンのリズムステージ</string>
+    <string name="offline_import" formatted="false">オフライン取込</string>
+    <string name="free" formatted="false">無料枠</string>
+    <string name="import_audio" formatted="false">音声を取込</string>
+    <string name="video" formatted="false">動画から抽出</string>
+    <string name="microphone" formatted="false">マイク録音</string>
+    <string name="demo" formatted="false">真夜中の残響</string>
+    <string name="my_library" formatted="false">マイライブラリ</string>
+    <string name="benefits" formatted="false">Pro の特典</string>
+    <string name="local_price" formatted="false">Google Play 現地価格</string>
+    <string name="terms" formatted="false">Google Play 利用規約</string>
+    <string name="price_wait" formatted="false">価格を取得できません</string>
+    <string name="no_order" formatted="false">購入履歴がありません</string>
+    <string name="rate_app" formatted="false">Google Play で評価</string>
+    <string name="note_hint" formatted="false">譜面を長押しして音符を編集</string>
+    <string name="open_hat" formatted="false">オープンハイハット</string>
+    <string name="ghost" formatted="false">ゴーストノート</string>
+    <string name="pro_page" formatted="false">プロ版</string>
+    <string name="view_all" formatted="false">すべて表示</string>
+    <string name="added" formatted="false">音符を追加</string>
+    <string name="limit" formatted="false">1曲10分まで</string>
+</resources>

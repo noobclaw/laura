@@ -1,0 +1,149 @@
+<resources>
+    <string name="app_name" formatted="false">Groovelens</string>
+    <string name="settings" formatted="false">설정</string>
+    <string name="language" formatted="false">앱 언어</string>
+    <string name="mirror" formatted="false">왼손잡이 배치</string>
+    <string name="calibrate" formatted="false">타이밍 보정</string>
+    <string name="review" formatted="false">사운드 체크</string>
+    <string name="privacy" formatted="false">개인정보</string>
+    <string name="policy_text" formatted="false">곡은 기기에서 분석됩니다. 업로드도, 계정도, 추적도 없습니다.</string>
+    <string name="kit" formatted="false">키트 모드</string>
+    <string name="chart" formatted="false">악보</string>
+    <string name="fills" formatted="false">필인 라이브러리</string>
+    <string name="growth" formatted="false">진행</string>
+    <string name="library" formatted="false">곡</string>
+    <string name="tap" formatted="false">탭</string>
+    <string name="audio" formatted="false">오디오 파일</string>
+    <string name="record" formatted="false">녹음</string>
+    <string name="daily" formatted="false">일일 퀘스트</string>
+    <string name="practice_minutes" formatted="false">%1$d분 연습하기</string>
+    <string name="combo_goal" formatted="false">탭 모드에서 %1$d 콤보 달성</string>
+    <string name="section_goal" formatted="false">아무 섹션에서나 %1$d%% 달성</string>
+    <string name="pro_title" formatted="false">Groovelens Pro</string>
+    <string name="permanent" formatted="false">한 번 구매로 평생 사용. 구독이 아닙니다.</string>
+    <string name="unlimited" formatted="false">곡 무제한</string>
+    <string name="unlimited_detail" formatted="false">3곡이 아니라 셋리스트 전체를 채보하세요.</string>
+    <string name="kit_detail" formatted="false">실제 드럼을 치면 마이크가 모든 타격을 채점합니다.</string>
+    <string name="trainer" formatted="false">속도 트레이너</string>
+    <string name="trainer_detail" formatted="false">느리게 시작해 깔끔하게 한 바퀴 돌 때마다 5%씩 빨라집니다.</string>
+    <string name="fills_detail" formatted="false">모든 곡의 모든 필인을 바로 연습하세요.</string>
+    <string name="export_chart" formatted="false">내보내기</string>
+    <string name="export_detail" formatted="false">DAW나 악보 앱에서 악보를 여세요.</string>
+    <string name="all_skins" formatted="false">모든 스테이지 스킨</string>
+    <string name="skins_detail" formatted="false">빈티지, 스튜디오, 아케이드를 레벨업 없이.</string>
+    <string name="unlock" formatted="false">Pro 잠금 해제</string>
+    <string name="restore" formatted="false">구매 복원</string>
+    <string name="try_again" formatted="false">다시 시도</string>
+    <string name="pending" formatted="false">구매가 승인을 기다리고 있습니다. 승인되면 바로 Pro가 열립니다.</string>
+    <string name="unlocked" formatted="false">Pro가 잠금 해제되었습니다. 감사합니다!</string>
+    <string name="restored" formatted="false">Pro가 복원되었습니다. 다시 오신 걸 환영해요!</string>
+    <string name="cancel" formatted="false">취소</string>
+    <string name="ok" formatted="false">확인</string>
+    <string name="denied" formatted="false">마이크 접근이 꺼져 있습니다. 설정 › Groovelens에서 켤 수 있습니다.</string>
+    <string name="open_settings" formatted="false">설정 열기</string>
+    <string name="processing" formatted="false">기기에서 분석 중</string>
+    <string name="failed" formatted="false">분석 실패</string>
+    <string name="recording" formatted="false">녹음</string>
+    <string name="stop_recording" formatted="false">녹음 중지</string>
+    <string name="mic_fail" formatted="false">녹음을 시작할 수 없습니다. 다른 앱이 마이크를 쓰고 있지 않은지 확인하세요.</string>
+    <string name="too_short" formatted="false">녹음이 너무 짧아 채보할 수 없습니다. 8초 이상 녹음하세요.</string>
+    <string name="play" formatted="false">재생</string>
+    <string name="pause" formatted="false">일시정지</string>
+    <string name="speed" formatted="false">속도</string>
+    <string name="mix" formatted="false">전체 믹스</string>
+    <string name="backing" formatted="false">드럼 없음</string>
+    <string name="drums" formatted="false">드럼만</string>
+    <string name="loop" formatted="false">구간 반복</string>
+    <string name="whole_song" formatted="false">곡 전체</string>
+    <string name="results" formatted="false">결과</string>
+    <string name="timing" formatted="false">마디별 타이밍</string>
+    <string name="early" formatted="false">빠름</string>
+    <string name="late" formatted="false">늦음</string>
+    <string name="accuracy" formatted="false">정확도</string>
+    <string name="combo" formatted="false">콤보</string>
+    <string name="again" formatted="false">다시 하기</string>
+    <string name="done" formatted="false">완료</string>
+    <string name="save" formatted="false">저장</string>
+    <string name="delete_note" formatted="false">삭제</string>
+    <string name="edit" formatted="false">악보 편집</string>
+    <string name="fill" formatted="false">필인 · %1$d마디</string>
+    <string name="no_fills" formatted="false">아직 필인이 없습니다</string>
+    <string name="fill_hint" formatted="false">내 곡에서 뽑았습니다. 필인 앞 마디부터 이어서 반복합니다.</string>
+    <string name="skins" formatted="false">스테이지 스킨</string>
+    <string name="achievements" formatted="false">업적</string>
+    <string name="streak_hint" formatted="false">주 1일은 쉬어도 연속 기록 유지</string>
+    <string name="cal_hint" formatted="false">연주할 때 쓰는 헤드폰이나 스피커로, 클릭에 정확히 맞춰 큰 패드를 탭하세요.</string>
+    <string name="kit_hint" formatted="false">헤드폰을 쓰세요. 그렇지 않으면 마이크가 반주도 듣습니다.</string>
+    <string name="day" formatted="false">일</string>
+    <string name="bar" formatted="false">%1$d마디</string>
+    <string name="perfect" formatted="false">PERFECT</string>
+    <string name="great" formatted="false">GREAT</string>
+    <string name="good" formatted="false">GOOD</string>
+    <string name="miss" formatted="false">MISS</string>
+    <string name="level_up" formatted="false">레벨 업!</string>
+    <string name="no_score" formatted="false">아직 플레이 안 함</string>
+    <string name="score" formatted="false">%1$s 등급</string>
+    <string name="back" formatted="false">뒤로</string>
+    <string name="play_fail" formatted="false">재생을 시작할 수 없음</string>
+    <string name="format_fail" formatted="false">이 오디오 형식은 읽을 수 없습니다.</string>
+    <string name="system_lang" formatted="false">시스템 언어 사용</string>
+    <string name="garage" formatted="false">차고 키드</string>
+    <string name="cadet" formatted="false">그루브 수련생</string>
+    <string name="keeper" formatted="false">포켓 키퍼</string>
+    <string name="hunter" formatted="false">필인 헌터</string>
+    <string name="boss" formatted="false">백비트 보스</string>
+    <string name="session" formatted="false">세션 연주자</string>
+    <string name="tour" formatted="false">투어 드러머</string>
+    <string name="expert" formatted="false">세션 프로</string>
+    <string name="architect" formatted="false">리듬 설계자</string>
+    <string name="legend" formatted="false">그루브 레전드</string>
+    <string name="kick" formatted="false">킥</string>
+    <string name="snare" formatted="false">스네어</string>
+    <string name="hat" formatted="false">하이햇</string>
+    <string name="tom" formatted="false">탐</string>
+    <string name="ride" formatted="false">라이드</string>
+    <string name="crash" formatted="false">크래시</string>
+    <string name="neon" formatted="false">네온</string>
+    <string name="vintage" formatted="false">빈티지</string>
+    <string name="studio" formatted="false">스튜디오</string>
+    <string name="arcade" formatted="false">아케이드</string>
+    <string name="first_clear" formatted="false">첫 연주 클리어</string>
+    <string name="first_s" formatted="false">S 등급 받기</string>
+    <string name="combo50" formatted="false">50 콤보 달성</string>
+    <string name="combo100" formatted="false">100 콤보 달성</string>
+    <string name="combo250" formatted="false">250 콤보 달성</string>
+    <string name="streak3" formatted="false">3일 연속 연습</string>
+    <string name="streak7" formatted="false">7일 연속 연습</string>
+    <string name="streak30" formatted="false">30일 연속 연습</string>
+    <string name="full_speed" formatted="false">100% 속도로 A 이상 받기</string>
+    <string name="real_kit" formatted="false">키트 모드로 클리어</string>
+    <string name="fill_master" formatted="false">필인 10개 성공</string>
+    <string name="level10" formatted="false">레벨 10 달성</string>
+    <string name="level25" formatted="false">레벨 25 달성</string>
+    <string name="hours10" formatted="false">총 10시간 연습</string>
+    <string name="first_chart" formatted="false">첫 곡 채보하기</string>
+    <string name="five_charts" formatted="false">5곡 채보하기</string>
+    <string name="cal_retry" formatted="false">클릭 근처에 맞은 탭이 부족합니다. 다시 해보세요.</string>
+    <string name="reset" formatted="false">0 ms로 재설정</string>
+    <string name="stage" formatted="false">6레인 리듬 스테이지</string>
+    <string name="offline_import" formatted="false">오프라인 가져오기</string>
+    <string name="free" formatted="false">무료 한도</string>
+    <string name="import_audio" formatted="false">오디오 가져오기</string>
+    <string name="video" formatted="false">영상 음원 추출</string>
+    <string name="microphone" formatted="false">마이크 녹음</string>
+    <string name="demo" formatted="false">한밤의 메아리</string>
+    <string name="my_library" formatted="false">내 라이브러리</string>
+    <string name="benefits" formatted="false">Pro 혜택</string>
+    <string name="local_price" formatted="false">Google Play 현지 가격</string>
+    <string name="terms" formatted="false">Google Play 서비스 약관</string>
+    <string name="price_wait" formatted="false">가격을 확인할 수 없음</string>
+    <string name="no_order" formatted="false">구매 내역 없음</string>
+    <string name="rate_app" formatted="false">Google Play 평가</string>
+    <string name="note_hint" formatted="false">악보를 길게 눌러 음표 편집</string>
+    <string name="open_hat" formatted="false">오픈 하이햇</string>
+    <string name="ghost" formatted="false">고스트 노트</string>
+    <string name="pro_page" formatted="false">프로 버전</string>
+    <string name="view_all" formatted="false">모두 보기</string>
+    <string name="added" formatted="false">음표 추가</string>
+    <string name="limit" formatted="false">곡당 최대 10분</string>
+</resources>
