@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'ui/ds_tokens.dart';
 
-/// Remcard theme built from the Soft Tactile tokens (ui/ds_tokens.dart).
+/// Orbit theme built from the night-sky instrument tokens (ui/ds_tokens.dart).
 /// Material widgets that still appear (dialogs, sliders, date pickers,
-/// snackbars) pick up the same paper, ink and teal.
+/// snackbars) pick up the same paper, ink and cobalt accent.
 ThemeData buildAppTheme(Brightness brightness) {
   final c = brightness == Brightness.dark ? DsColors.dark : DsColors.light;
   final scheme = ColorScheme(
@@ -37,11 +37,41 @@ ThemeData buildAppTheme(Brightness brightness) {
   );
   return base.copyWith(
     textTheme: base.textTheme.apply(bodyColor: c.ink, displayColor: c.ink),
+    appBarTheme: AppBarTheme(
+      backgroundColor: c.bg,
+      foregroundColor: c.ink,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: ZoomPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
     dialogTheme: DialogThemeData(
       backgroundColor: c.paper,
+      surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DsRadius.card)),
       titleTextStyle: DsText.item(c),
       contentTextStyle: DsText.body(c),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: c.paper,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(DsRadius.sheet)),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: brightness == Brightness.dark ? c.soft : c.ink,
+      contentTextStyle: sys(14, FontWeight.w500, color: Colors.white),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(DsRadius.control),
+      ),
     ),
     sliderTheme: SliderThemeData(
       activeTrackColor: c.accent,
