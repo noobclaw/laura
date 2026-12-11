@@ -37,4 +37,10 @@ jobs:
               attrs = item["attributes"]
               release = releases.get(item.get("relationships", {}).get("preReleaseVersion", {}).get("data", {}).get("id"))
               print("PICWORKS_BUILD", json.dumps({"version": release, "build": attrs["version"], "state": attrs["processingState"], "uploaded": attrs["uploadedDate"]}), flush=True)
+          uploads = aso.call("GET", f"/v1/apps/{app_id}/buildUploads?limit=12")
+          for item in uploads.get("data", []):
+              attrs = item["attributes"]
+              if attrs.get("cfBundleVersion") != "216":
+                  continue
+              print("PICWORKS_UPLOAD_216", json.dumps({key: attrs.get(key) for key in ("cfBundleVersion", "cfBundleShortVersionString", "createdDate", "uploadedDate", "state")}), flush=True)
           PY
