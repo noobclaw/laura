@@ -691,18 +691,27 @@ void main() {
       final planScroll = find.descendant(of: plan, matching: find.byType(Scrollable));
       final weekHeader = find.descendant(of: plan, matching: find.text(tx('Next seven days', '接下来七天')));
       await t.scrollUntilVisible(weekHeader, 140, scrollable: planScroll);
+      Finder weekRow(DateTime date) => find.descendant(
+        of: plan,
+        matching: find.byWidgetPredicate((widget) {
+          if (widget is! Row || widget.children.length != 3) return false;
+          final dateCell = widget.children.first;
+          return dateCell is Expanded &&
+              dateCell.child is Text &&
+              (dateCell.child as Text).data == shortDay(date);
+        }),
+      );
       for (var i = 0; i < 7; i++) {
         final d = pick.add(Duration(days: i));
         final ref = RefDay(d, lisbon.lat, lisbon.lon, forceDevice: false);
-        final label = find.descendant(of: plan, matching: find.text(shortDay(d)));
-        if (label.hitTestable().evaluate().isEmpty) {
-          await t.scrollUntilVisible(label, 120, scrollable: planScroll);
+        final row = weekRow(d);
+        if (row.hitTestable().evaluate().isEmpty) {
+          await t.scrollUntilVisible(row, 120, scrollable: planScroll);
         }
-        if (label.evaluate().isEmpty) {
-          check(false, 'G6 week row for ${shortDay(d)} present');
+        if (row.evaluate().length != 1) {
+          check(false, 'G6 exactly one week row for ${shortDay(d)}');
           continue;
         }
-        final row = find.ancestor(of: label.first, matching: find.byType(Row)).first;
         final texts = t.widgetList<Text>(find.descendant(of: row, matching: find.byType(Text))).map((x) => x.data ?? '').toList();
         final golden = parseClocks(texts[1], d), sunset = parseClocks(texts[2], d);
         final exp = [ref.gPmStart, ref.gPmEnd, ref.set].map((e) => e == null ? null : ref.wall(e)).toList();
@@ -716,13 +725,16 @@ void main() {
       }
       await shot('e2e-14-plan-pro');
       // Calendar: the 28th of the shown month.
+      await t.scrollUntilVisible(find.text(tx('Calendar', '日历')), -160, scrollable: planScroll);
       await tapText(tx('Calendar', '日历'));
       await t.tap(find.text('28').last);
       await settle(t, 500);
       final ok = MaterialLocalizations.of(t.element(find.byType(Dialog).first)).okButtonLabel;
       await tapText(ok, last: true);
       final d28 = DateTime(pick.year, pick.month, 28);
-      check(find.text(shortDay(d28)).evaluate().isNotEmpty, 'G6 calendar picks ${shortDay(d28)}; the table starts there');
+      final calendarRow = weekRow(d28);
+      await t.scrollUntilVisible(calendarRow, 160, scrollable: planScroll);
+      check(calendarRow.evaluate().length == 1, 'G6 calendar picks ${shortDay(d28)}; the table starts there');
       await shot('e2e-15-plan-calendar');
       // A polar place in Plan.
       store.selectSaved(store.saved.firstWhere((s) => s.name == 'Longyearbyen'));
