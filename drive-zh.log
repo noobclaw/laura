@@ -1,0 +1,471 @@
+Resolving dependencies...
+Downloading packages...
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  dbus 0.7.14 (0.8.1 available)
+  geolocator 14.0.2 (14.2.0 available)
+  geolocator_android 5.0.3 (5.3.0 available)
+  geolocator_apple 2.3.14 (2.5.0 available)
+  geolocator_linux 0.2.4 (0.3.0 available)
+  geolocator_platform_interface 4.2.8 (4.5.0 available)
+  geolocator_web 4.1.4 (4.2.0 available)
+  geolocator_windows 0.2.5 (0.3.0 available)
+  gsettings 0.2.8 (0.2.9 available)
+  hooks 2.0.2 (2.2.0 available)
+  http 1.6.0 (1.7.0 available)
+  http_parser 4.1.2 (4.1.3 available)
+  in_app_purchase 3.3.0 (3.3.2 available)
+  in_app_purchase_android 0.5.2 (0.5.5 available)
+  in_app_purchase_storekit 0.4.11+1 (0.4.17 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.0 (1.2.1 available)
+  jni_flutter 1.0.1 (1.1.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  objective_c 9.4.1 (9.6.4 available)
+  package_config 2.2.0 (3.0.0 available)
+  package_info_plus 9.0.1 (10.2.2 available)
+  package_info_plus_platform_interface 3.2.1 (4.1.0 available)
+  petitparser 7.0.2 (7.3.0 available)
+  platform 3.1.6 (3.2.0 available)
+  pub_semver 2.2.0 (2.2.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  share_plus 10.1.4 (13.3.1 available)
+  share_plus_platform_interface 5.0.2 (7.2.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.2.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 6.6.1 (7.2.0 available)
+  yaml 3.1.3 (3.1.4 available)
+Got dependencies!
+48 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+The following plugins do not support Swift Package Manager for ios:
+  - flutter_compass
+This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
+Running Xcode build...                                          
+Xcode build done.                                           77.9s
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:53107/O5p863oLLTk=/
+VMServiceFlutterDriver: Isolate found with number: 3159189865434679
+VMServiceFlutterDriver: Isolate 3159189865434679 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+flutter: 00:00 +0: GoldenScout features end to end
+VMServiceFlutterDriver: Connected to Flutter application.
+flutter: price lookup: product not found ([com.noobclaw.goldenscout.pro_unlock])
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+flutter: price lookup: product not found ([com.noobclaw.goldenscout.pro_unlock])
+flutter: INFO device UTC offset 0 min, today 2026-12-11 00:00:00.000
+flutter: --- G1 first launch
+flutter: PASS G1 fresh install has no place yet
+flutter: PASS G1 empty Today explains what to do
+flutter: PASS G1 "Choose a place" opens Spots
+flutter: --- G5 add-spot validation
+flutter: price lookup: product not found ([com.noobclaw.goldenscout.pro_unlock])
+flutter: PASS G5 empty name is refused with a hint
+flutter: PASS G5 latitude 95 refused
+flutter: PASS G5 longitude 200 refused
+flutter: price lookup: product not found ([com.noobclaw.goldenscout.pro_unlock])
+flutter: PASS G5 "NaN" / "Infinity" are not accepted as coordinates
+flutter: PASS G5 nothing saved from invalid input
+flutter: --- G5/G2 Lisbon (free spot, decimal comma)
+flutter: PASS G5 decimal comma accepted (38,7116 → 38.7116)
+flutter: PASS G5 saving a spot returns to Today
+flutter: PASS [Lisbon · Miradouro] Today shows the place name
+flutter: PASS [Lisbon · Miradouro] zone shown as UTC+00:00
+flutter: PASS [Lisbon · Miradouro] "device zone" label absent
+flutter: PASS [Lisbon · Miradouro] seven schedule rows (7)
+flutter: PASS [Lisbon · Miradouro] blue hour AM "07:14–07:25" vs NOAA 07:14–07:25 (Δmin -0.6,-1.0)
+flutter: PASS [Lisbon · Miradouro] sunrise "07:44" vs NOAA 07:44 (Δmin -0.3)
+flutter: PASS [Lisbon · Miradouro] golden hour AM "07:25–08:25" vs NOAA 07:25–08:25 (Δmin -1.0,-1.0)
+flutter: PASS [Lisbon · Miradouro] golden hour PM "16:33–17:33" vs NOAA 16:33–17:33 (Δmin -0.5,-0.5)
+flutter: PASS [Lisbon · Miradouro] sunset "17:15" vs NOAA 17:15 (Δmin -0.1)
+flutter: PASS [Lisbon · Miradouro] blue hour PM "17:33–17:44" vs NOAA 17:33–17:44 (Δmin -0.5,-0.8)
+flutter: PASS [Lisbon · Miradouro] sunrise bearing "日出 · 119°" vs NOAA 119.3°
+flutter: PASS [Lisbon · Miradouro] sunset bearing "日落 · 241°" vs NOAA 240.7°
+flutter: PASS [Lisbon · Miradouro] solar noon "12:30" vs NOAA (Δ 0.0 min)
+flutter: PASS [Lisbon · Miradouro] peak altitude "正午 · 最高 28.3°" vs NOAA 28.27°
+flutter: PASS [Lisbon · Miradouro] polar-night note absent
+flutter: PASS [Lisbon · Miradouro] midnight-sun note absent
+flutter: PASS [Lisbon · Miradouro] hero points at the next golden window (07:25–08:25)
+flutter: --- G10 free gates
+flutter: PASS G5 free plan: second spot is marked Pro
+flutter: PASS G6 free Plan shows the lock
+flutter: price lookup: product not found ([com.noobclaw.goldenscout.pro_unlock])
+flutter: PASS G10 another date on the free plan opens the paywall
+flutter: PASS G10 paywall says why (dates)
+flutter: PASS G10 paywall shows a price
+flutter: PASS G10 paywall has Restore purchases
+flutter: price lookup: product not found ([com.noobclaw.goldenscout.pro_unlock])
+flutter: PASS G6 refused gate keeps today selected
+flutter: PASS G10 Moon details on the free plan opens the paywall
+flutter: price lookup: product not found ([com.noobclaw.goldenscout.pro_unlock])
+flutter: --- G5/G10 second spot: paywall, purchase, save continues
+flutter: PASS G10 second saved spot on the free plan opens the paywall
+flutter: price lookup: product not found ([com.noobclaw.goldenscout.pro_unlock])
+flutter: PASS G10 paywall closes itself when Pro lands
+flutter: PASS G5 the typed spot is saved once Pro lands (no retyping)
+flutter: PASS [New York · Brooklyn Bridge] Today shows the place name
+flutter: PASS [New York · Brooklyn Bridge] zone shown as UTC−05:00
+flutter: PASS [New York · Brooklyn Bridge] "estimated, no DST" label shown
+flutter: PASS [New York · Brooklyn Bridge] seven schedule rows (7)
+flutter: PASS [New York · Brooklyn Bridge] blue hour AM "06:39–06:50" vs NOAA 06:39–06:50 (Δmin -0.1,-0.8)
+flutter: PASS [New York · Brooklyn Bridge] sunrise "07:09" vs NOAA 07:09 (Δmin -0.9)
+flutter: PASS [New York · Brooklyn Bridge] golden hour AM "06:50–07:53" vs NOAA 06:50–07:53 (Δmin -0.8,-0.3)
+flutter: PASS [New York · Brooklyn Bridge] golden hour PM "15:45–16:47" vs NOAA 15:45–16:47 (Δmin -0.2,-0.7)
+flutter: PASS [New York · Brooklyn Bridge] sunset "16:28" vs NOAA 16:28 (Δmin -0.6)
+flutter: PASS [New York · Brooklyn Bridge] blue hour PM "16:47–16:59" vs NOAA 16:47–16:59 (Δmin -0.7,-0.5)
+flutter: PASS [New York · Brooklyn Bridge] sunrise bearing "日出 · 120°" vs NOAA 120.2°
+flutter: PASS [New York · Brooklyn Bridge] sunset bearing "日落 · 240°" vs NOAA 239.7°
+flutter: PASS [New York · Brooklyn Bridge] solar noon "11:49" vs NOAA (Δ 0.0 min)
+flutter: PASS [New York · Brooklyn Bridge] peak altitude "正午 · 最高 26.3°" vs NOAA 26.26°
+flutter: PASS [New York · Brooklyn Bridge] polar-night note absent
+flutter: PASS [New York · Brooklyn Bridge] midnight-sun note absent
+flutter: PASS [New York · Brooklyn Bridge] hero points at the next golden window (06:50–07:53)
+flutter: --- G2/G3/G4 Sydney Opera House
+flutter: PASS [Sydney Opera House] Today shows the place name
+flutter: PASS [Sydney Opera House] zone shown as UTC+10:00
+flutter: PASS [Sydney Opera House] "estimated, no DST" label shown
+flutter: PASS [Sydney Opera House] seven schedule rows (7)
+flutter: PASS [Sydney Opera House] blue hour AM "04:08–04:19" vs NOAA 04:08–04:19 (Δmin -0.5,-0.8)
+flutter: PASS [Sydney Opera House] sunrise "04:37" vs NOAA 04:37 (Δmin -0.5)
+flutter: PASS [Sydney Opera House] golden hour AM "04:19–05:14" vs NOAA 04:19–05:14 (Δmin -0.8,-0.1)
+flutter: PASS [Sydney Opera House] golden hour PM "18:22–19:16" vs NOAA 18:22–19:16 (Δmin -0.4,-0.7)
+flutter: PASS [Sydney Opera House] sunset "18:59" vs NOAA 18:59 (Δmin -0.1)
+flutter: PASS [Sydney Opera House] blue hour PM "19:16–19:28" vs NOAA 19:16–19:28 (Δmin -0.7,-0.1)
+flutter: PASS [Sydney Opera House] sunrise bearing "日出 · 119°" vs NOAA 118.7°
+flutter: PASS [Sydney Opera House] sunset bearing "日落 · 241°" vs NOAA 241.3°
+flutter: PASS [Sydney Opera House] solar noon "11:48" vs NOAA (Δ 0.0 min)
+flutter: PASS [Sydney Opera House] peak altitude "正午 · 最高 79.1°" vs NOAA 79.13°
+flutter: PASS [Sydney Opera House] polar-night note absent
+flutter: PASS [Sydney Opera House] midnight-sun note absent
+flutter: PASS [Sydney Opera House] hero points at the next golden window (18:22–19:16)
+flutter: --- G2/G3/G4 Beijing · Jingshan
+flutter: PASS [Beijing · Jingshan] Today shows the place name
+flutter: PASS [Beijing · Jingshan] zone shown as UTC+08:00
+flutter: PASS [Beijing · Jingshan] "estimated, no DST" label shown
+flutter: PASS [Beijing · Jingshan] seven schedule rows (7)
+flutter: PASS [Beijing · Jingshan] blue hour AM "06:55–07:06" vs NOAA 06:55–07:06 (Δmin -0.1,-0.7)
+flutter: PASS [Beijing · Jingshan] sunrise "07:25" vs NOAA 07:25 (Δmin -0.5)
+flutter: PASS [Beijing · Jingshan] golden hour AM "07:06–08:08" vs NOAA 07:06–08:08 (Δmin -0.7,-0.2)
+flutter: PASS [Beijing · Jingshan] golden hour PM "16:06–17:08" vs NOAA 16:06–17:08 (Δmin -0.7,-0.1)
+flutter: PASS [Beijing · Jingshan] sunset "16:49" vs NOAA 16:49 (Δmin -0.4)
+flutter: PASS [Beijing · Jingshan] blue hour PM "17:08–17:19" vs NOAA 17:08–17:19 (Δmin -0.1,-0.8)
+flutter: PASS [Beijing · Jingshan] sunrise bearing "日出 · 120°" vs NOAA 119.8°
+flutter: PASS [Beijing · Jingshan] sunset bearing "日落 · 240°" vs NOAA 240.2°
+flutter: PASS [Beijing · Jingshan] solar noon "12:07" vs NOAA (Δ 0.0 min)
+flutter: PASS [Beijing · Jingshan] peak altitude "正午 · 最高 27.1°" vs NOAA 27.08°
+flutter: PASS [Beijing · Jingshan] polar-night note absent
+flutter: PASS [Beijing · Jingshan] midnight-sun note absent
+flutter: PASS [Beijing · Jingshan] hero points at the next golden window (16:06–17:08)
+flutter: --- G2/G3/G4 Reykjavík · Hallgrímskirkja
+flutter: PASS [Reykjavík · Hallgrímskirkja] Today shows the place name
+flutter: PASS [Reykjavík · Hallgrímskirkja] zone shown as UTC+00:00
+flutter: PASS [Reykjavík · Hallgrímskirkja] "device zone" label absent
+flutter: PASS [Reykjavík · Hallgrímskirkja] seven schedule rows (7)
+flutter: PASS [Reykjavík · Hallgrímskirkja] blue hour AM "09:52–10:19" vs NOAA 09:52–10:19 (Δmin -1.0,-0.5)
+flutter: PASS [Reykjavík · Hallgrímskirkja] sunrise "11:09" vs NOAA 11:09 (Δmin -0.6)
+flutter: PASS [Reykjavík · Hallgrímskirkja] golden hour AM "10:19–13:21" vs NOAA 10:19–13:21 (Δmin -0.5,0.0)
+flutter: PASS [Reykjavík · Hallgrímskirkja] golden hour PM "13:21–16:22" vs NOAA 13:21–16:22 (Δmin 0.0,-0.2)
+flutter: PASS [Reykjavík · Hallgrímskirkja] sunset "15:32" vs NOAA 15:32 (Δmin -0.1)
+flutter: PASS [Reykjavík · Hallgrímskirkja] blue hour PM "16:22–16:48" vs NOAA 16:22–16:48 (Δmin -0.2,-0.7)
+flutter: PASS [Reykjavík · Hallgrímskirkja] sunrise bearing "日出 · 150°" vs NOAA 150.1°
+flutter: PASS [Reykjavík · Hallgrímskirkja] sunset bearing "日落 · 210°" vs NOAA 209.9°
+flutter: PASS [Reykjavík · Hallgrímskirkja] solar noon "13:21" vs NOAA (Δ 0.0 min)
+flutter: PASS [Reykjavík · Hallgrímskirkja] peak altitude "正午 · 最高 2.8°" vs NOAA 2.84°
+flutter: PASS [Reykjavík · Hallgrímskirkja] polar-night note absent
+flutter: PASS [Reykjavík · Hallgrímskirkja] midnight-sun note absent
+flutter: PASS [Reykjavík · Hallgrímskirkja] hero points at the next golden window (10:19–13:21)
+flutter: --- G2/G3/G4 Quito
+flutter: PASS [Quito] Today shows the place name
+flutter: PASS [Quito] zone shown as UTC−05:00
+flutter: PASS [Quito] "estimated, no DST" label shown
+flutter: PASS [Quito] seven schedule rows (7)
+flutter: PASS [Quito] blue hour AM "05:40–05:49" vs NOAA 05:40–05:49 (Δmin -0.7,-0.4)
+flutter: PASS [Quito] sunrise "06:03" vs NOAA 06:03 (Δmin -0.2)
+flutter: PASS [Quito] golden hour AM "05:49–06:32" vs NOAA 05:49–06:32 (Δmin -0.4,-0.9)
+flutter: PASS [Quito] golden hour PM "17:41–18:25" vs NOAA 17:41–18:25 (Δmin -0.5,-0.0)
+flutter: PASS [Quito] sunset "18:11" vs NOAA 18:11 (Δmin -0.3)
+flutter: PASS [Quito] blue hour PM "18:25–18:33" vs NOAA 18:25–18:33 (Δmin -0.0,-0.7)
+flutter: PASS [Quito] sunrise bearing "日出 · 113°" vs NOAA 113.0°
+flutter: PASS [Quito] sunset bearing "日落 · 247°" vs NOAA 246.9°
+flutter: PASS [Quito] solar noon "12:07" vs NOAA (Δ 0.0 min)
+flutter: PASS [Quito] peak altitude "正午 · 最高 67.1°" vs NOAA 67.14°
+flutter: PASS [Quito] polar-night note absent
+flutter: PASS [Quito] midnight-sun note absent
+flutter: PASS [Quito] hero points at the next golden window (05:49–06:32)
+flutter: --- G2/G3/G4 Tromsø
+flutter: PASS [Tromsø] Today shows the place name
+flutter: PASS [Tromsø] zone shown as UTC+00:00
+flutter: PASS [Tromsø] "device zone" label absent
+flutter: PASS [Tromsø] seven schedule rows (7)
+flutter: PASS [Tromsø] blue hour AM "08:16–09:09" vs NOAA 08:16–09:09 (Δmin -1.0,-0.2)
+flutter: PASS [Tromsø] sunrise: no such event → "—" (got "—")
+flutter: PASS [Tromsø] golden hour AM "09:09–10:37" vs NOAA 09:09–10:37 (Δmin -0.2,0.0)
+flutter: PASS [Tromsø] golden hour PM "10:37–12:05" vs NOAA 10:37–12:05 (Δmin 0.0,-0.2)
+flutter: PASS [Tromsø] sunset: no such event → "—" (got "—")
+flutter: PASS [Tromsø] blue hour PM "12:05–12:57" vs NOAA 12:05–12:57 (Δmin -0.2,-0.5)
+flutter: PASS [Tromsø] solar noon "10:37" vs NOAA (Δ 0.0 min)
+flutter: PASS [Tromsø] peak altitude "正午 · 最高 -2.7°" vs NOAA -2.66°
+flutter: PASS [Tromsø] polar-night note shown
+flutter: PASS [Tromsø] midnight-sun note absent
+flutter: PASS [Tromsø] hero points at the next golden window (09:09–10:37)
+flutter: INFO Tromsø is a polar case
+flutter: --- G2/G3/G4 Longyearbyen
+flutter: PASS [Longyearbyen] Today shows the place name
+flutter: PASS [Longyearbyen] zone shown as UTC+00:00
+flutter: PASS [Longyearbyen] "device zone" label absent
+flutter: PASS [Longyearbyen] seven schedule rows (7)
+flutter: PASS [Longyearbyen] blue hour AM: no such event → "—" (got "—")
+flutter: PASS [Longyearbyen] sunrise: no such event → "—" (got "—")
+flutter: PASS [Longyearbyen] golden hour AM: no such event → "—" (got "—")
+flutter: PASS [Longyearbyen] golden hour PM: no such event → "—" (got "—")
+flutter: PASS [Longyearbyen] sunset: no such event → "—" (got "—")
+flutter: PASS [Longyearbyen] blue hour PM: no such event → "—" (got "—")
+flutter: PASS [Longyearbyen] solar noon "10:50" vs NOAA (Δ 0.0 min)
+flutter: PASS [Longyearbyen] peak altitude "正午 · 最高 -11.2°" vs NOAA -11.24°
+flutter: PASS [Longyearbyen] polar-night note shown
+flutter: PASS [Longyearbyen] midnight-sun note absent
+flutter: PASS [Longyearbyen] no golden window today → hero points to Plan
+flutter: INFO Longyearbyen is a polar case
+flutter: --- G2/G3/G4 McMurdo Station
+flutter: PASS [McMurdo Station] Today shows the place name
+flutter: PASS [McMurdo Station] zone shown as UTC+11:00
+flutter: PASS [McMurdo Station] "estimated, no DST" label shown
+flutter: PASS [McMurdo Station] seven schedule rows (7)
+flutter: PASS [McMurdo Station] blue hour AM: no such event → "—" (got "—")
+flutter: PASS [McMurdo Station] sunrise: no such event → "—" (got "—")
+flutter: PASS [McMurdo Station] golden hour AM: no such event → "—" (got "—")
+flutter: PASS [McMurdo Station] golden hour PM: no such event → "—" (got "—")
+flutter: PASS [McMurdo Station] sunset: no such event → "—" (got "—")
+flutter: PASS [McMurdo Station] blue hour PM: no such event → "—" (got "—")
+flutter: PASS [McMurdo Station] solar noon "11:47" vs NOAA (Δ 0.0 min)
+flutter: PASS [McMurdo Station] peak altitude "正午 · 最高 35.1°" vs NOAA 35.13°
+flutter: PASS [McMurdo Station] polar-night note absent
+flutter: PASS [McMurdo Station] midnight-sun note shown
+flutter: PASS [McMurdo Station] no golden window today → hero points to Plan
+flutter: INFO McMurdo Station is a polar case
+flutter: --- G2/G3/G4 Palmer Station
+flutter: PASS [Palmer Station] Today shows the place name
+flutter: PASS [Palmer Station] zone shown as UTC−04:00
+flutter: PASS [Palmer Station] "estimated, no DST" label shown
+flutter: PASS [Palmer Station] seven schedule rows (7)
+flutter: PASS [Palmer Station] blue hour AM: no such event → "—" (got "—")
+flutter: PASS [Palmer Station] sunrise "01:30" vs NOAA 01:30 (Δmin -0.5)
+flutter: PASS [Palmer Station] golden hour AM "00:16–03:31" vs NOAA 00:16–03:31 (Δmin 0.0,-0.8)
+flutter: PASS [Palmer Station] golden hour PM "20:47–00:16 +1" vs NOAA 20:48–00:16 (Δmin -1.0,0.0)
+flutter: PASS [Palmer Station] sunset "22:50" vs NOAA 22:50 (Δmin -0.6)
+flutter: PASS [Palmer Station] blue hour PM: no such event → "—" (got "—")
+flutter: PASS [Palmer Station] sunrise bearing "日出 · 161°" vs NOAA 161.4°
+flutter: PASS [Palmer Station] sunset bearing "日落 · 198°" vs NOAA 198.1°
+flutter: PASS [Palmer Station] solar noon "12:10" vs NOAA (Δ 0.0 min)
+flutter: PASS [Palmer Station] peak altitude "正午 · 最高 48.3°" vs NOAA 48.26°
+flutter: PASS [Palmer Station] polar-night note absent
+flutter: PASS [Palmer Station] midnight-sun note absent
+flutter: PASS [Palmer Station] hero points at the next golden window (00:16–03:31)
+flutter: INFO Palmer Station is a polar case
+flutter: --- G2/G3/G4 South Pole
+flutter: PASS [South Pole] Today shows the place name
+flutter: PASS [South Pole] zone shown as UTC+00:00
+flutter: PASS [South Pole] "device zone" label absent
+flutter: PASS [South Pole] seven schedule rows (7)
+flutter: PASS [South Pole] blue hour AM: no such event → "—" (got "—")
+flutter: PASS [South Pole] sunrise: no such event → "—" (got "—")
+flutter: PASS [South Pole] golden hour AM: no such event → "—" (got "—")
+flutter: PASS [South Pole] golden hour PM: no such event → "—" (got "—")
+flutter: PASS [South Pole] sunset: no such event → "—" (got "—")
+flutter: PASS [South Pole] blue hour PM: no such event → "—" (got "—")
+flutter: PASS [South Pole] solar noon "00:00 +1" vs NOAA (Δ 0.0 min)
+flutter: PASS [South Pole] peak altitude "正午 · 最高 23.1°" vs NOAA 23.06°
+flutter: PASS [South Pole] polar-night note absent
+flutter: PASS [South Pole] midnight-sun note shown
+flutter: PASS [South Pole] no golden window today → hero points to Plan
+flutter: INFO South Pole is a polar case
+flutter: --- G2/G3/G4 North Pole
+flutter: PASS [North Pole] Today shows the place name
+flutter: PASS [North Pole] zone shown as UTC+00:00
+flutter: PASS [North Pole] "device zone" label absent
+flutter: PASS [North Pole] seven schedule rows (7)
+flutter: PASS [North Pole] blue hour AM: no such event → "—" (got "—")
+flutter: PASS [North Pole] sunrise: no such event → "—" (got "—")
+flutter: PASS [North Pole] golden hour AM: no such event → "—" (got "—")
+flutter: PASS [North Pole] golden hour PM: no such event → "—" (got "—")
+flutter: PASS [North Pole] sunset: no such event → "—" (got "—")
+flutter: PASS [North Pole] blue hour PM: no such event → "—" (got "—")
+flutter: PASS [North Pole] solar noon "00:00" vs NOAA (Δ 0.0 min)
+flutter: PASS [North Pole] peak altitude "正午 · 最高 -23.0°" vs NOAA -22.98°
+flutter: PASS [North Pole] polar-night note shown
+flutter: PASS [North Pole] midnight-sun note absent
+flutter: PASS [North Pole] no golden window today → hero points to Plan
+flutter: INFO North Pole is a polar case
+flutter: --- G2/G3/G4 Date line east
+flutter: PASS [Date line east] Today shows the place name
+flutter: PASS [Date line east] zone shown as UTC+12:00
+flutter: PASS [Date line east] "estimated, no DST" label shown
+flutter: PASS [Date line east] seven schedule rows (7)
+flutter: PASS [Date line east] blue hour AM "05:43–05:52" vs NOAA 05:43–05:52 (Δmin -0.6,-0.4)
+flutter: PASS [Date line east] sunrise "06:06" vs NOAA 06:06 (Δmin -0.3)
+flutter: PASS [Date line east] golden hour AM "05:52–06:36" vs NOAA 05:52–06:36 (Δmin -0.4,-0.7)
+flutter: PASS [Date line east] golden hour PM "17:09–17:53" vs NOAA 17:09–17:53 (Δmin -0.3,-0.6)
+flutter: PASS [Date line east] sunset "17:39" vs NOAA 17:39 (Δmin -0.6)
+flutter: PASS [Date line east] blue hour PM "17:53–18:02" vs NOAA 17:53–18:02 (Δmin -0.6,-0.4)
+flutter: PASS [Date line east] sunrise bearing "日出 · 113°" vs NOAA 113.2°
+flutter: PASS [Date line east] sunset bearing "日落 · 247°" vs NOAA 246.8°
+flutter: PASS [Date line east] solar noon "11:53" vs NOAA (Δ 0.0 min)
+flutter: PASS [Date line east] peak altitude "正午 · 最高 57.0°" vs NOAA 57.02°
+flutter: PASS [Date line east] polar-night note absent
+flutter: PASS [Date line east] midnight-sun note absent
+flutter: PASS [Date line east] hero points at the next golden window (17:09–17:53)
+flutter: --- G2/G3/G4 Date line west
+flutter: PASS [Date line west] Today shows the place name
+flutter: PASS [Date line west] zone shown as UTC−12:00
+flutter: PASS [Date line west] "estimated, no DST" label shown
+flutter: PASS [Date line west] seven schedule rows (7)
+flutter: PASS [Date line west] blue hour AM "05:44–05:52" vs NOAA 05:44–05:52 (Δmin -0.1,-0.9)
+flutter: PASS [Date line west] sunrise "06:06" vs NOAA 06:06 (Δmin -0.9)
+flutter: PASS [Date line west] golden hour AM "05:52–06:37" vs NOAA 05:52–06:37 (Δmin -0.9,-0.3)
+flutter: PASS [Date line west] golden hour PM "17:09–17:54" vs NOAA 17:09–17:54 (Δmin -0.7,-0.0)
+flutter: PASS [Date line west] sunset "17:40" vs NOAA 17:40 (Δmin -0.0)
+flutter: PASS [Date line west] blue hour PM "17:54–18:02" vs NOAA 17:54–18:02 (Δmin -0.0,-0.8)
+flutter: PASS [Date line west] sunrise bearing "日出 · 113°" vs NOAA 113.3°
+flutter: PASS [Date line west] sunset bearing "日落 · 247°" vs NOAA 246.7°
+flutter: PASS [Date line west] solar noon "11:53" vs NOAA (Δ 0.0 min)
+flutter: PASS [Date line west] peak altitude "正午 · 最高 56.9°" vs NOAA 56.94°
+flutter: PASS [Date line west] polar-night note absent
+flutter: PASS [Date line west] midnight-sun note absent
+flutter: PASS [Date line west] hero points at the next golden window (05:52–06:37)
+flutter: --- G5 long spot name
+flutter: PASS G5 long spot name shown (ellipsised in the header)
+flutter: --- G5 current location
+flutter: PASS G5 "Use current location" asks for a fix (shows Locating… or a reason)
+flutter: INFO current-location answer: waiting on the permission prompt
+flutter: PASS [Yosemite (current location)] Today shows the place name
+flutter: PASS [Yosemite (current location)] zone shown as UTC+00:00
+flutter: PASS [Yosemite (current location)] "device zone" label absent
+flutter: PASS [Yosemite (current location)] seven schedule rows (7)
+flutter: PASS [Yosemite (current location)] blue hour AM "14:34–14:45" vs NOAA 14:34–14:45 (Δmin -0.4,-0.6)
+flutter: PASS [Yosemite (current location)] sunrise "15:03" vs NOAA 15:03 (Δmin -0.7)
+flutter: PASS [Yosemite (current location)] golden hour AM "14:45–15:44" vs NOAA 14:45–15:44 (Δmin -0.6,-0.5)
+flutter: PASS [Yosemite (current location)] golden hour PM "23:58–00:57 +1" vs NOAA 23:58–00:57 (Δmin -0.9,-0.8)
+flutter: PASS [Yosemite (current location)] sunset "00:39 +1" vs NOAA 00:39 (Δmin -0.7)
+flutter: PASS [Yosemite (current location)] blue hour PM "00:57 +1–01:09 +1" vs NOAA 00:57–01:09 (Δmin -0.8,-0.0)
+flutter: PASS [Yosemite (current location)] sunrise bearing "日出 · 119°" vs NOAA 118.9°
+flutter: PASS [Yosemite (current location)] sunset bearing "日落 · 241°" vs NOAA 241.0°
+flutter: PASS [Yosemite (current location)] solar noon "19:52" vs NOAA (Δ 0.0 min)
+flutter: PASS [Yosemite (current location)] peak altitude "正午 · 最高 29.2°" vs NOAA 29.21°
+flutter: PASS [Yosemite (current location)] polar-night note absent
+flutter: PASS [Yosemite (current location)] midnight-sun note absent
+flutter: PASS [Yosemite (current location)] hero points at the next golden window (14:45–15:44)
+flutter: --- G6 Plan with Pro
+flutter: PASS G6 chosen date is visible on the week strip
+flutter: PASS G6 Pro: any date without a paywall
+flutter: PASS G6 Pro: all seven days listed
+flutter: PASS G6 12月14日: golden PM 16:33–17:34, sunset 17:15 match NOAA
+flutter: PASS G6 12月15日: golden PM 16:34–17:34, sunset 17:15 match NOAA
+flutter: PASS G6 12月16日: golden PM 16:34–17:34, sunset 17:16 match NOAA
+flutter: PASS G6 12月17日: golden PM 16:34–17:35, sunset 17:16 match NOAA
+flutter: PASS G6 12月18日: golden PM 16:35–17:35, sunset 17:16 match NOAA
+flutter: PASS G6 12月19日: golden PM 16:35–17:35, sunset 17:17 match NOAA
+flutter: PASS G6 12月20日: golden PM 16:35–17:36, sunset 17:17 match NOAA
+flutter: PASS G6 calendar picks 12月28日; the table starts there
+flutter: PASS G3 Plan for Longyearbyen lists "No sunset" for each day
+flutter: --- G8 moon details
+flutter: PASS G8 Pro: moon details open without the paywall
+flutter: PASS G8 "娥眉月 · 照亮 4%" vs reference 4.1% lit
+flutter: PASS G8 phase name "娥眉月 · 照亮 4%" (elongation 23.3°, expected 娥眉月)
+flutter: PASS G8 moon direction "74° · -60.6°" vs reference 74.0° · -60.6°
+flutter: PASS G8 月升 "09:54" vs reference 09:54 (Δ -0.6 min)
+flutter: PASS G8 月落 "19:14" vs reference 19:14 (Δ -1.0 min)
+flutter: --- G7 compass
+flutter: PASS G7 tapping the dial opens the compass
+flutter: PASS G7 compass stream started by the page
+flutter: PASS G7 without a heading the page says so
+flutter: PASS G7 sun azimuth now 太阳现在 | 高度 -39.2° | 90° vs NOAA 89.6°
+flutter: PASS G7 sun altitude now vs NOAA -39.12°
+flutter: PASS G7 moon azimuth now 月亮现在 | 高度 -60.6° · 在地平线下 | 74° vs reference 74.0°
+flutter: PASS G7 moon "below horizon" note matches the reference altitude -60.6°
+flutter: PASS G7 sunset bearing 日落时的太阳 | 17:15 · 高度 -0.8° | 241° vs NOAA 240.7°
+flutter: PASS G7 heading 50° → "向右转 40°" (NOAA says 39.6°, expected 向右转 40°)
+flutter: PASS G7 the phone bearing is shown
+flutter: PASS G7 pointing at the sun says "Facing the sun"
+flutter: PASS G7 heading −1 is treated as "no reading"
+flutter: PASS G11 compass stream stops in the background (no stale bearing)
+flutter: PASS G11 compass stream restarts on return
+flutter: PASS G7 leaving the compass page stops the magnetometer
+flutter: --- G5 rename, delete + undo, select
+flutter: PASS G5 rename a spot
+flutter: PASS G5 delete a spot
+flutter: PASS G5 delete offers Undo
+flutter: PASS G5 Undo puts the spot back in place
+flutter: PASS G5 tapping a spot selects it and returns to Today
+flutter: --- G10 settings
+flutter: PASS G10 Pro card says Unlocked
+flutter: PASS G10 settings has "语言"
+flutter: PASS G10 settings has "隐私政策"
+flutter: PASS G10 settings has "给我们评分"
+flutter: PASS G10 settings has "恢复购买"
+flutter: PASS G10 settings has "关于"
+flutter: PASS G10 order: Pro card, Language, Privacy policy
+flutter: PASS G10 privacy policy opens
+flutter: PASS G10 official privacy link is available
+flutter: PASS G10 official policy uses the current language
+flutter: PASS G10 About opens
+flutter: PASS G10 language switches in the app
+flutter: PASS G10 the app redraws in the new language at once
+flutter: PASS G10 language back to zh
+flutter: --- G11 persistence
+flutter: PASS G11 Pro survives a restart
+flutter: PASS G11 15 saved spots survive in order
+flutter: PASS G11 the selected place survives
+flutter: --- G9 share image
+flutter: PASS G9 share screen opens
+flutter: PASS G9 says 1080 × 1350
+flutter: PASS G9 exact coordinates hidden by default
+flutter: PASS G9 switch on → coordinates on the card
+flutter: PASS G9 PNG written for the share sheet
+flutter: PASS G9 shared image is 1080 × 1350
+flutter: PASS G9 no error while sharing
+flutter: PASS G10 Restore purchases answers with a visible message
+flutter: PASS no framework errors (overflow, exceptions) during the run (0)
+flutter: E2E SUMMARY: 332/332 PASS, 0 FAIL (lang=zh)
+flutter: 04:46 +1: (tearDownAll)
+flutter: 04:47 +2: All tests passed!
+shot e2e-01-first-launch 141262 bytes
+shot e2e-02-spot-validation 199103 bytes
+shot e2e-03-today-lisbon 260827 bytes
+shot e2e-04-plan-free 218074 bytes
+shot e2e-05-paywall-date 237265 bytes
+shot e2e-06-today-new-york 276282 bytes
+shot e2e-07-today-sydney-estimated-zone 268234 bytes
+shot e2e-08b-today-reykjavik-short-day 261930 bytes
+shot e2e-08-today-tromso-polar-night 250935 bytes
+shot e2e-09-today-mcmurdo-midnight-sun 237425 bytes
+shot e2e-09b-today-palmer-night-long-golden 261703 bytes
+shot e2e-10-today-south-pole 233811 bytes
+shot e2e-11-long-name 275563 bytes
+shot e2e-12-use-current-location 250117 bytes
+shot e2e-13-today-current-location 250424 bytes
+shot e2e-14-plan-pro 255002 bytes
+shot e2e-15-plan-calendar 250508 bytes
+shot e2e-16-plan-polar 231472 bytes
+shot e2e-17-moon-details 223107 bytes
+shot e2e-18-compass-no-heading 224300 bytes
+shot e2e-19-compass-turn 207019 bytes
+shot e2e-20-delete-undo 253196 bytes
+shot e2e-21-settings 180350 bytes
+shot e2e-22-language-switched 264132 bytes
+shot e2e-23-share-preview 205104 bytes
+shot e2e-24-share-sheet 205665 bytes
+shot e2e-25-restore 832823 bytes
+All tests passed.
