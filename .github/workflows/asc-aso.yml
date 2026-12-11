@@ -1,5 +1,10 @@
 name: ASC metadata (ASO)
 on:
+  push:
+    branches:
+      - codex/autosnore-app-store-final-images
+    paths:
+      - .github/workflows/asc-aso.yml
   workflow_dispatch:
     inputs:
       mode:
@@ -26,12 +31,17 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
           OUT: ${{ runner.temp }}/out
-          ONLY: ${{ inputs.only }}
+          ONLY: com.noobclaw.autosnore
         run: |
           pip install --quiet pyjwt cryptography
           mkdir -p ~/asc "$OUT" && printf '%s' "$ASC_KEY_P8" > ~/asc/AuthKey.p8
+          export SHOTS_DIR="$RUNNER_TEMP/selected-shots"
+          mkdir -p "$SHOTS_DIR/com.noobclaw.autosnore"
+          for locale in fr-FR es-ES es-MX; do
+            cp -R "store-aso/shots/com.noobclaw.autosnore/$locale" "$SHOTS_DIR/com.noobclaw.autosnore/"
+          done
           set +e
-          ASC_KEY_PATH=~/asc/AuthKey.p8 python3 scripts/asc/aso.py "${{ inputs.mode }}" "${{ inputs.spec }}" > "$OUT/aso.log" 2>&1
+          ASC_KEY_PATH=~/asc/AuthKey.p8 python3 scripts/asc/aso.py "uploadshots" "store-aso/spec.json" > "$OUT/aso.log" 2>&1
           echo $? > "$OUT/status.txt"
           cat "$OUT/aso.log"
           rm -f ~/asc/AuthKey.p8
@@ -41,6 +51,6 @@ jobs:
           cd "$RUNNER_TEMP/out"
           git init -q && git checkout -q -b asc-aso
           git config user.name ci && git config user.email ci@users.noreply.github.com
-          git add -A && git commit -qm "asc aso ${{ inputs.mode }} $(date -u +%FT%TZ)"
+          git add -A && git commit -qm "asc aso uploadshots $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" asc-aso
           test "$(cat status.txt)" = "0"
