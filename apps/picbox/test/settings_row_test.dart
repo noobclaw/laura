@@ -15,7 +15,7 @@ void main() {
     final store = PicboxStore()..loaded = true;
     await tester.pumpWidget(MaterialApp(theme: buildAppTheme(Brightness.light), home: SettingsScreen(store: store)));
     await tester.pump();
-    expect(find.text('图片万能箱 Pro'), findsOneWidget);
+    expect(find.text('PicWorks Pro'), findsOneWidget);
     expect(find.text('清理临时文件'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
