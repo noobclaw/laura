@@ -1,46 +1,54 @@
-name: ASC metadata (ASO)
+name: Read the ten iOS release statuses
 on:
-  workflow_dispatch:
-    inputs:
-      mode:
-        type: choice
-        options: [dump, apply, submit, pullshots, uploadshots]
-        default: dump
-      spec:
-        description: "Spec file for apply/submit (repo path)"
-        default: "store-aso/spec.json"
-      only:
-        description: "Comma-separated bundle IDs to limit apply/submit (empty = all in spec)"
-        default: ""
+  push:
+    branches:
+      - codex/ten-ios-release-status
+    paths:
+      - .github/workflows/asc-aso.yml
 jobs:
-  aso:
+  status:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v4
-      - name: Run
+      - name: Read App Store Connect
         env:
           ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
-          OUT: ${{ runner.temp }}/out
-          ONLY: ${{ inputs.only }}
+          OUT: ${{ runner.temp }}/asc-status
         run: |
-          pip install --quiet pyjwt cryptography
-          mkdir -p ~/asc "$OUT" && printf '%s' "$ASC_KEY_P8" > ~/asc/AuthKey.p8
-          set +e
-          ASC_KEY_PATH=~/asc/AuthKey.p8 python3 scripts/asc/aso.py "${{ inputs.mode }}" "${{ inputs.spec }}" > "$OUT/aso.log" 2>&1
-          echo $? > "$OUT/status.txt"
-          cat "$OUT/aso.log"
-          rm -f ~/asc/AuthKey.p8
-      - name: Publish to the asc-aso branch
-        if: always()
-        run: |
-          cd "$RUNNER_TEMP/out"
-          git init -q && git checkout -q -b asc-aso
-          git config user.name ci && git config user.email ci@users.noreply.github.com
-          git add -A && git commit -qm "asc aso ${{ inputs.mode }} $(date -u +%FT%TZ)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" asc-aso
-          test "$(cat status.txt)" = "0"
+          set -euo pipefail
+          export ASC_KEY_PATH=$(mktemp)
+          trap 'rm -f "$ASC_KEY_PATH"' EXIT
+          printf '%s' "$ASC_KEY_P8" > "$ASC_KEY_PATH"
+          python3 -m pip install --quiet pyjwt cryptography
+          python3 -u - <<'PY'
+          import json
+          import sys
+          sys.path.insert(0, "scripts/asc")
+          import aso
+
+          with open("store-aso/spec.json") as file:
+              spec = json.load(file)
+          for bundle, expected in spec.items():
+              app = aso.call("GET", f"/v1/apps?filter[bundleId]={bundle}")["data"][0]
+              versions = aso.pages(f"/v1/apps/{app['id']}/appStoreVersions?filter[platform]=IOS&limit=20")
+              draft = next((version for version in versions if version["attributes"]["versionString"] == expected["version"]), None)
+              fields = {"bundle": bundle, "name": expected["locales"]["en-US"]["name"],
+                        "id": app["id"], "version": expected["version"], "state": "VERSION_NOT_CREATED"}
+              if draft:
+                  attributes = draft["attributes"]
+                  fields.update(state=attributes["appStoreState"], release=attributes.get("releaseType"))
+                  build = aso.call("GET", f"/v1/appStoreVersions/{draft['id']}/build", ok404=True)
+                  fields["build"] = (build or {}).get("data", {}).get("attributes", {}).get("version")
+                  locs = aso.pages(f"/v1/appStoreVersions/{draft['id']}/appStoreVersionLocalizations?limit=50")
+                  fields["locales"] = len(locs)
+                  info = aso.app_info(app["id"])
+                  info_locales = aso.pages(f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=50")
+                  fields["privacy"] = next((l["attributes"].get("privacyPolicyUrl") for l in info_locales
+                                             if l["attributes"]["locale"] == "en-US"), None)
+              print("BATCH_STATUS " + json.dumps(fields, ensure_ascii=False), flush=True)
+          PY
