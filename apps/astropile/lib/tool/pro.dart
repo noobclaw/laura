@@ -119,13 +119,22 @@ class PaywallScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(children: [
                   Expanded(
+                    flex: 3,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(tr(zh: '一次买断', en: 'One-time purchase', zht: '一次買斷', ja: '買い切り', ko: '한 번 구매', de: 'Einmalkauf', fr: 'Achat unique', es: 'Pago único', pt: 'Compra única', it: 'Acquisto unico'), style: sys(16, FontWeight.w400, color: c.ink)),
                       const SizedBox(height: 2),
                       Text(tr(zh: '不是订阅', en: 'No subscription', zht: '不是訂閱', ja: 'サブスクリプションではありません', ko: '구독 아님', de: 'Kein Abo', fr: 'Sans abonnement', es: 'Sin suscripción', pt: 'Sem assinatura', it: 'Nessun abbonamento'), style: sys(13, FontWeight.w400, color: c.muted)),
                     ]),
                   ),
-                  ProPriceText(fallback: kProFallbackPrice, style: display(44, FontWeight.w600, color: c.ink, tabular: true)),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    flex: 2,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: ProPriceText(fallback: kProFallbackPrice, style: display(44, FontWeight.w600, color: c.ink, tabular: true)),
+                    ),
+                  ),
                 ]),
                 const SizedBox(height: 22),
                 DsButton(
@@ -153,9 +162,8 @@ class PaywallScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Wrap(alignment: WrapAlignment.center, spacing: 16, children: [
                   DsLink(label: tr(zh: '隐私政策', en: 'Privacy policy', zht: '隱私權政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', de: 'Datenschutz', fr: 'Confidentialité', es: 'Privacidad', pt: 'Privacidade', it: 'Privacy'), color: c.muted, onPressed: () => openPrivacyPage(context)),
-                  const SizedBox(width: 16),
                   DsLink(label: tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용 약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Condiciones de uso', pt: 'Termos de uso', it: 'Condizioni d’uso'), color: c.muted, onPressed: () => openTextPage(context, tr(zh: '使用条款', en: 'Terms of use', zht: '使用條款', ja: '利用規約', ko: '이용 약관', de: 'Nutzungsbedingungen', fr: 'Conditions d’utilisation', es: 'Condiciones de uso', pt: 'Termos de uso', it: 'Condizioni d’uso'), termsText())),
                 ]),
               ],

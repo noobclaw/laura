@@ -199,6 +199,12 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(PaywallScreen), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('Unlock Pro'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
         expect(find.text('NT\$130.00'), findsOneWidget);
         expect(termsText(), contains('Google Play'));
         expect(termsText(), isNot(contains('stdeula')));
