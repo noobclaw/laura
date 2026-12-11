@@ -921,7 +921,14 @@ void main() {
     await shot('targets-pro');
     nav2.popUntil((r) => r.isFirst);
     await settle(t);
-    await tapOn(find.byIcon(Icons.settings_outlined));
+    // The Pro list is long and the header is built only near the top.
+    toTop();
+    await settle(t);
+    final settingsButton = find.byIcon(Icons.settings_outlined).hitTestable();
+    expect(settingsButton, findsOneWidget);
+    await t.tap(settingsButton);
+    await settle(t);
+    expect(find.byType(SettingsScreen), findsOneWidget);
     check(find.text(l('Unlocked', '已解锁')).evaluate().isNotEmpty, 'F13 settings shows Pro unlocked');
     await tapOn(find.text(l('Forecast window', '预报范围')));
     await tapOn(find.text(l('10 days', '10 天', zht: '10 天', ja: '10 日', de: '10 Tage')), 1500);
@@ -1013,7 +1020,12 @@ void main() {
     final pulledBefore = store.lastSearchAt!;
     toTop();
     await settle(t, 300);
-    await t.fling(pageScroll(), const Offset(0, 500), 1500);
+    final forecastList = t.getRect(pageScroll());
+    await t.timedDragFrom(
+      Offset(forecastList.center.dx, forecastList.top + 60),
+      Offset(0, forecastList.height * 0.7),
+      const Duration(milliseconds: 650),
+    );
     await settle(t, 800);
     await waitFor(t, () => store.lastSearchAt!.isAfter(pulledBefore) && !store.searching, seconds: 240);
     check(store.lastSearchAt!.isAfter(pulledBefore), 'F5 pull to refresh recomputes the forecast');
