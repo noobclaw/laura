@@ -212,7 +212,7 @@ void openTextPage(BuildContext context, String title, String body, {Widget? foot
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SelectableText(body.trim(), style: DsText.body(c).copyWith(height: 1.55)),
-              if (footer != null) footer,
+              ?footer,
             ],
           ),
         ),
