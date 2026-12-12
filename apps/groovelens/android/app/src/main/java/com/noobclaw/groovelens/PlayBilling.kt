@@ -42,10 +42,10 @@ class PlayBilling(private val activity: Activity) : BillingGateway {
             .setProductType(BillingClient.ProductType.INAPP).build()
         val params = QueryProductDetailsParams.newBuilder().setProductList(listOf(product)).build()
         return suspendCancellableCoroutine { cont ->
-            client.queryProductDetailsAsync(params) { r, list ->
+            client.queryProductDetailsAsync(params) { r, response ->
                 if (cont.isActive) {
-                    details = list.firstOrNull { code(r) == StoreCode.Ok && it.productId == PRO_ID }
-                    cont.resume(details?.oneTimePurchaseOfferDetails?.formattedPrice)
+                    details = response.productDetailsList.firstOrNull { code(r) == StoreCode.Ok && it.productId == PRO_ID }
+                    cont.resume(details?.unlockOffer?.formattedPrice)
                 }
             }
         }
@@ -68,8 +68,20 @@ class PlayBilling(private val activity: Activity) : BillingGateway {
     }
     override fun launch(): StoreCode {
         val current = details ?: return StoreCode.Error
-        val product = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(current).build()
+        val offer = current.unlockOffer ?: return StoreCode.Error
+        val product = BillingFlowParams.ProductDetailsParams.newBuilder()
+            .setProductDetails(current)
+            .apply {
+                val token = offer.offerToken
+                if (!token.isNullOrEmpty()) setOfferToken(token)
+            }
+            .build()
         return code(client.launchBillingFlow(activity, BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(product)).build()))
     }
     fun close() { disconnected = {}; client.endConnection() }
 }
+
+private val ProductDetails.unlockOffer: ProductDetails.OneTimePurchaseOfferDetails?
+    get() = oneTimePurchaseOfferDetailsList?.firstOrNull { it.purchaseOptionId == "buy" }
+        ?: oneTimePurchaseOfferDetails
+        ?: oneTimePurchaseOfferDetailsList?.firstOrNull()

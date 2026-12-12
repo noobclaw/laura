@@ -50,11 +50,11 @@ fun validatedReleaseStore(encoded: String, password: String, alias: String, keyP
 
 android {
     namespace = "com.noobclaw.groovelens"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.noobclaw.groovelens"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = providers.gradleProperty("versionCode").getOrElse("1").toInt()
         versionName = "1.0"
     }
@@ -95,7 +95,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
-    implementation("com.android.billingclient:billing-ktx:7.1.1")
+    implementation("com.android.billingclient:billing-ktx:8.0.0")
     implementation("com.google.android.play:review-ktx:2.0.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")

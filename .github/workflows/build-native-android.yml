@@ -26,11 +26,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Install Android SDK 35
+      - name: Install Android SDK 36
         run: |
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+          "$SDKM" "platforms;android-36" "build-tools;36.0.0" "build-tools;35.0.0" > /dev/null
       - name: Compile, test, lint and package
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -71,3 +71,8 @@ jobs:
             apps/groovelens/android/app/build/reports/
             apps/groovelens/android/app/build/test-results/
             apps/groovelens/android/build/smoke/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-aab
+          path: apps/groovelens/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
