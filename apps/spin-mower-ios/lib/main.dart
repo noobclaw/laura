@@ -6,8 +6,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'play_orders.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 const int _port = 47331;
@@ -72,7 +74,7 @@ Future<void> main() async {
   // Landscape only; hide the status bar and let iOS auto-hide the home indicator so it does not sit on the game's buttons.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-  final ok = await _LocalServer.start();
+  final ok = Platform.isAndroid || await _LocalServer.start();
   runApp(ok ? const SpinMowerApp() : const _StartFailed());
 }
 
@@ -107,10 +109,15 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
     _gameReady = false;
     _watch?.cancel();
     _watch = Timer(const Duration(seconds: 25), () { if (!_shown) unawaited(_recover()); });
-    _controller.loadRequest(_home);
+    if (Platform.isAndroid) {
+      _controller.loadFlutterAsset('assets/www/index.html');
+    } else {
+      _controller.loadRequest(_home);
+    }
   }
 
   static Future<void> _ensureServer() async {
+    if (Platform.isAndroid) return;
     try {
       final socket = await Socket.connect(InternetAddress.loopbackIPv4, _port, timeout: const Duration(seconds: 1));
       socket.destroy();
@@ -212,6 +219,7 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
           _watch?.cancel();
           if (!_shown && mounted) setState(() { _shown = true; _failed = false; _tries = 0; });
           if (!await _iap.isAvailable()) { await _nativeReply(id, false, code: 'storeUnavailable'); break; }
+          if (Platform.isAndroid && _products.isEmpty) await _iap.restorePurchases();
           final response = await _iap.queryProductDetails(_productIds);
           for (final product in response.productDetails) { _products[product.id] = product; }
           await _nativeReply(id, true, data: [for (final product in response.productDetails) {'id': product.id, 'price': product.price}]);
@@ -226,7 +234,7 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
           try {
             final param = PurchaseParam(productDetails: product);
             final started = _consumableIds.contains(product.id)
-                ? await _iap.buyConsumable(purchaseParam: param)
+                ? await _iap.buyConsumable(purchaseParam: param, autoConsume: !Platform.isAndroid)
                 : await _iap.buyNonConsumable(purchaseParam: param);
             if (!started && _buyRequest == id) { _buyRequest = null; await _nativeReply(id, false, code: 'failed'); }
           } catch (_) {
@@ -234,8 +242,12 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
           }
           break;
         case 'finish':
-          final purchase = _undelivered.remove(request['transactionId']);
-          if (purchase != null && purchase.pendingCompletePurchase) await _iap.completePurchase(purchase);
+          final key = request['transactionId'];
+          final purchase = _undelivered[key];
+          if (purchase != null) {
+            await finishDelivered(purchase, consumable: _consumableIds.contains(purchase.productID));
+            _undelivered.remove(key);
+          }
           await _nativeReply(id, true);
           break;
         case 'restore':
@@ -269,16 +281,20 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _purchaseSub = _iap.purchaseStream.listen(_onPurchases, onError: (Object _) {});
-    final params = WebKitWebViewControllerCreationParams(
+    final params = Platform.isIOS ? WebKitWebViewControllerCreationParams(
       allowsInlineMediaPlayback: true,
       mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{},
-    );
+    ) : const PlatformWebViewControllerCreationParams();
     _controller = WebViewController.fromPlatformCreationParams(params)
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(_night)
       ..addJavaScriptChannel('SpinNative', onMessageReceived: _handleNative)
       ..setNavigationDelegate(NavigationDelegate(
         onNavigationRequest: (request) {
+          if (Platform.isAndroid) {
+            return request.url == 'file:///android_asset/flutter_assets/assets/www/index.html'
+                ? NavigationDecision.navigate : NavigationDecision.prevent;
+          }
           final uri = Uri.tryParse(request.url);
           return uri?.scheme == 'http' && uri?.host == '127.0.0.1' && uri?.port == _port
               ? NavigationDecision.navigate
@@ -292,8 +308,12 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
           if (error.isForMainFrame ?? true) unawaited(_recover());
         },
       ));
-    _load();
     final platform = _controller.platform;
+    if (platform is AndroidWebViewController) {
+      unawaited(platform.setMediaPlaybackRequiresUserGesture(false).then((_) => _load()));
+    } else {
+      _load();
+    }
     if (platform is WebKitWebViewController) {
       platform.setAllowsBackForwardNavigationGestures(false);
     }
@@ -316,7 +336,7 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Spin Mower',
+      title: 'Spin Mower: Blade Clash',
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         backgroundColor: _night,
