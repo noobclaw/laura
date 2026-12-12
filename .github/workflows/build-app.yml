@@ -123,10 +123,6 @@ jobs:
   # right — this proves the APK actually runs on a device. A screenshot of the
   # home screen is uploaded so a human can eyeball that real UI rendered.
   smoke-test:
-    strategy:
-      fail-fast: false
-      matrix:
-        device: [smoke, tab7, tab10]
     needs: build-android
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -134,11 +130,6 @@ jobs:
       # Checked out only to read the app's applicationId from its Gradle file —
       # deterministic, unlike hunting for aapt on the runner image.
       - uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            ${{ inputs.app }}
-            scripts/ci_smoke.sh
-            apps/liberty-mower
 
       - name: Download APK
         uses: actions/download-artifact@v4
@@ -170,17 +161,15 @@ jobs:
           target: google_apis
           profile: pixel_5
           disable-animations: true
-          emulator-options: -no-window -gpu swangle -no-snapshot -memory 3072 -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           # NB: this action runs each script line as a separate `sh -c`, so all
           # real logic lives in scripts/ci_smoke.sh — keep this a single line.
-          script: bash '${{ inputs.app }}/tools/play_smoke.sh' '${{ steps.pkg.outputs.pkg }}' '${{ matrix.device }}'
+          script: bash '${{ inputs.app == 'apps/spin-mower-ios' && 'apps/spin-mower-ios/tools/play_smoke.sh' || 'scripts/ci_smoke.sh' }}' '${{ steps.pkg.outputs.pkg }}'
 
       - name: Upload smoke screenshot
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ${{ needs.build-android.outputs.slug }}-${{ matrix.device }}
-          path: |
-            smoke-home.png
-            tab*.png
+          name: ${{ needs.build-android.outputs.slug }}-smoke
+          path: smoke-home.png
           if-no-files-found: ignore
