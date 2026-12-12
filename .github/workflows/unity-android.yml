@@ -1,0 +1,58 @@
+name: Souq Google Play
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-iap/souq]
+    paths: ['game/supermarket/unity/**', '.github/workflows/unity-android.yml']
+permissions:
+  contents: read
+env:
+  PROJECT: game/supermarket/unity
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: game/supermarket/unity
+      - name: Prepare Android build environment
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36'
+          mkdir -p "$PROJECT/sdk-platform"
+          cp -a "$ANDROID_HOME/platforms/android-36" "$PROJECT/sdk-platform/"
+          rm "$PROJECT/Assets/Plugins/Android/SouqTapIap.java"
+      - name: Load upload key
+        env:
+          STORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -eu
+          umask 077
+          mkdir "$PROJECT/play-signing"
+          cd "$PROJECT/play-signing"
+          test -n "$STORE_PASSWORD" && test -n "$KEY_PASSWORD" && test -n "$ALIAS"
+          printf %s "$STORE" | base64 -d > upload.jks
+          printf %s "$STORE_PASSWORD" > store-password
+          printf %s "$ALIAS" > alias
+          printf %s "$KEY_PASSWORD" > key-password
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: ${{ env.PROJECT }}
+          targetPlatform: Android
+          unityVersion: 6000.0.23f1
+          buildMethod: CiBuild.GooglePlay
+          allowDirtyBuild: true
+          customParameters: -buildNumber ${{ github.run_number }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: souq-release
+          path: game/supermarket/unity/build/Play/souq-release.aab
+          if-no-files-found: error

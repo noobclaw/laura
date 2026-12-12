@@ -224,6 +224,50 @@ public static class CiBuild
         EditorApplication.Exit(ok ? 0 : 1);
     }
 
+    // Play uses the standard Unity Purchasing store and the same product catalog as iOS.
+    public static void GooglePlay()
+    {
+        Setup();
+        SimAudit();
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        EditorSceneManager.SaveScene(scene, "Assets/Scenes/Main.unity");
+
+        var sdk = UnityEditor.Android.AndroidExternalToolsSettings.sdkRootPath;
+        var platform = Path.Combine(sdk, "platforms", "android-36");
+        if (!Directory.Exists(platform))
+            FileUtil.CopyFileOrDirectory("sdk-platform/android-36", platform);
+        var target = UnityEditor.Build.NamedBuildTarget.Android;
+        PlayerSettings.companyName = "noobclaw";
+        PlayerSettings.productName = "Souq Tycoon";
+        PlayerSettings.SetApplicationIdentifier(target, "com.noobclaw.souq");
+        PlayerSettings.bundleVersion = "1.0.1";
+        PlayerSettings.Android.bundleVersionCode = int.Parse(Arg("-buildNumber", "1"));
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+        PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
+        PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.IL2CPP);
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+        var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Icon/icon.png");
+        PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+        EditorUserBuildSettings.buildAppBundle = true;
+        PlayerSettings.Android.useCustomKeystore = true;
+        PlayerSettings.Android.keystoreName = Path.GetFullPath("play-signing/upload.jks");
+        PlayerSettings.Android.keystorePass = File.ReadAllText("play-signing/store-password");
+        PlayerSettings.Android.keyaliasName = File.ReadAllText("play-signing/alias");
+        PlayerSettings.Android.keyaliasPass = File.ReadAllText("play-signing/key-password");
+        AssetDatabase.SaveAssets();
+        Directory.CreateDirectory("build/Play");
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        {
+            scenes = new[] { "Assets/Scenes/Main.unity" },
+            locationPathName = "build/Play/souq-release.aab",
+            target = BuildTarget.Android,
+            options = BuildOptions.None,
+        });
+        if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+            throw new Exception("Google Play export failed: " + report.summary.result);
+    }
+
     // ---------- taptap.io (TapTap international) Android APK with TapTap Payments ----------
     // The player is compiled with the extra define SOUQ_TAPIO (TapIo.cs + the TapTap branch of Store); the iOS build is untouched.
     // Arguments: -buildNumber N -versionName x.y.z -tapioId ID -tapioToken TOKEN -keystore PATH -keystorePass P -keyAlias A -keyPass P
