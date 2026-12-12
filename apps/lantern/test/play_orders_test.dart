@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import '../lib/play_orders.dart';
+import 'package:lantern/play_orders.dart';
 
 void main() {
   for (final pending in [true, false]) {
