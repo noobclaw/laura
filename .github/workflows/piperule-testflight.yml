@@ -33,12 +33,14 @@ jobs:
           sudo xcode-select -s "$LATEST/Contents/Developer"
           xcodebuild -version
 
-      - name: Generate Xcode project & ensure Export Compliance and Orientations
+      - name: Generate Xcode project & ensure Export Compliance, Version and Orientations
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
         run: |
           brew install xcodegen >/dev/null
           xcodegen generate
           python3 - <<'PY'
-          import plistlib
+          import os, plistlib
           p = 'PipeRule/Info.plist'
           with open(p, 'rb') as f:
               data = plistlib.load(f)
@@ -48,6 +50,7 @@ jobs:
               'UIInterfaceOrientationLandscapeLeft',
               'UIInterfaceOrientationLandscapeRight',
           ]
+          data['CFBundleVersion'] = os.environ['BUILD_NUMBER']
           data['ITSAppUsesNonExemptEncryption'] = False
           data['UISupportedInterfaceOrientations'] = orients
           data['UISupportedInterfaceOrientations~ipad'] = orients
