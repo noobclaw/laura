@@ -24,28 +24,29 @@ jobs:
       - name: Install Godot and Android templates
         run: |
           set -eu
-          BASE=https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable
-          curl -fsSL --retry 3 "$BASE/Godot_v4.4.1-stable_linux.x86_64.zip" -o /tmp/editor.zip
-          curl -fsSL --retry 3 "$BASE/Godot_v4.4.1-stable_export_templates.tpz" -o /tmp/templates.zip
-          echo "8f461c7d6e91a0fbabfc95b1e4ca70ff1732c6f2920956a16b086ec2a85b5f7e238baf4dbce60dcc5630fae3bcb9a1fa2ae2027b92cb495c02d082705715e441  /tmp/templates.zip" | sha512sum -c
+          BASE=https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable
+          curl -fsSL --retry 3 "$BASE/Godot_v4.5.1-stable_linux.x86_64.zip" -o /tmp/editor.zip
+          curl -fsSL --retry 3 "$BASE/Godot_v4.5.1-stable_export_templates.tpz" -o /tmp/templates.zip
+          echo "1998af37f1387684e2c211cdb483daf492fc64dc6b12096bddcdca25b6910c86  /tmp/templates.zip" | sha256sum -c
+          echo "02ec53d1cc7dbb9cc6355393c61b9ab43d1244751a124f10248a4802830788cd  /tmp/editor.zip" | sha256sum -c
           unzip -qo /tmp/editor.zip -d /tmp
-          sudo install /tmp/Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
-          dir="$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          sudo install /tmp/Godot_v4.5.1-stable_linux.x86_64 /usr/local/bin/godot
+          dir="$HOME/.local/share/godot/export_templates/4.5.1.stable"
           mkdir -p "$dir" android/build addons build
           unzip -jq /tmp/templates.zip templates/android_source.zip -d "$dir"
           unzip -qo "$dir/android_source.zip" -d android/build
           touch android/.gdignore
-          echo '4.4.1.stable' > android/.build_version
+          echo '4.5.1.stable' > android/.build_version
           curl -fsSL --retry 3 https://github.com/godot-sdk-integrations/godot-google-play-billing/releases/download/3.3.0/godot-google-play-billing.zip -o /tmp/billing.zip
           echo '20d75623d6f337f08d8283c83098b73678d5f575e39247af5a8eb80588b18568  /tmp/billing.zip' | sha256sum -c
           unzip -qo /tmp/billing.zip -d addons
           printf '\n[editor_plugins]\nenabled=PackedStringArray("res://addons/GodotGooglePlayBilling/plugin.cfg")\n' >> project.godot
-          sed -i -E 's/(compileSdk *: *)34/\136/;s/(targetSdk *: *)34/\136/' android/build/config.gradle
+          sed -i -E 's/(compileSdk *: *)35/\136/;s/(targetSdk *: *)35/\136/' android/build/config.gradle
           grep -Eq 'compileSdk *: *36' android/build/config.gradle
           sed -i "s/^version\/code=1$/version\/code=$GITHUB_RUN_NUMBER/" export_presets.cfg
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;34.0.0'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
           mkdir -p ~/.config/godot
-          cat > ~/.config/godot/editor_settings-4.4.tres <<EOF
+          cat > ~/.config/godot/editor_settings-4.5.tres <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
