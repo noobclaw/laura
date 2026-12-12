@@ -1,0 +1,28 @@
+name: Spin Mower US price parity
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-iap/spin-mower]
+    paths: ['apps/spin-mower-ios/tools/verify_us_catalog.py', '.github/workflows/spin-mower-price-parity.yml']
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/spin-mower-ios/tools
+      - run: python3 -m pip install 'PyJWT[crypto]==2.10.1'
+      - name: Read approved products and current US prices
+        env:
+          ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: python3 apps/spin-mower-ios/tools/verify_us_catalog.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spin-mower-us-catalog
+          path: us-catalog.json
+          if-no-files-found: error
