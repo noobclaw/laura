@@ -47,11 +47,11 @@ val requestedVersionCode = providers.gradleProperty("versionCode").getOrElse("1"
 
 android {
     namespace = "com.laura.rootpass"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.laura.rootpass"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = requestedVersionCode
         versionName = "1.0"
     }
@@ -81,7 +81,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core-ktx:1.15.0")
-    implementation("com.android.billingclient:billing-ktx:7.1.1")
+    implementation("com.android.billingclient:billing-ktx:8.0.0")
     implementation("com.google.android.play:review-ktx:2.0.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     testImplementation("junit:junit:4.13.2")
