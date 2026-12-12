@@ -46,10 +46,10 @@ class PlayBillingGateway(private val activity: Activity) : BillingGateway {
             .setProductType(BillingClient.ProductType.INAPP).build()
         val params = QueryProductDetailsParams.newBuilder().setProductList(listOf(product)).build()
         return suspendCancellableCoroutine { cont ->
-            client.queryProductDetailsAsync(params) { result, products ->
+            client.queryProductDetailsAsync(params) { result, response ->
                 if (cont.isActive) {
-                    details = products.firstOrNull { it.productId == PRO_PRODUCT && result.code() == PlayResult.OK }
-                    cont.resume(details?.oneTimePurchaseOfferDetails?.formattedPrice)
+                    details = response.productDetailsList.firstOrNull { it.productId == PRO_PRODUCT && result.code() == PlayResult.OK }
+                    cont.resume(details?.unlockOffer?.formattedPrice)
                 }
             }
         }
@@ -68,7 +68,14 @@ class PlayBillingGateway(private val activity: Activity) : BillingGateway {
     override suspend fun launch(): PlayResult {
         if (!ready()) return PlayResult.ERROR
         val item = details ?: return PlayResult.ERROR
-        val params = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(item).build()
+        val offer = item.unlockOffer ?: return PlayResult.ERROR
+        val params = BillingFlowParams.ProductDetailsParams.newBuilder()
+            .setProductDetails(item)
+            .apply {
+                val token = offer.offerToken
+                if (!token.isNullOrEmpty()) setOfferToken(token)
+            }
+            .build()
         return client.launchBillingFlow(activity,
             BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(params)).build()).code()
     }
@@ -85,3 +92,8 @@ class PlayBillingGateway(private val activity: Activity) : BillingGateway {
 
     override fun close() = client.endConnection()
 }
+
+private val ProductDetails.unlockOffer: ProductDetails.OneTimePurchaseOfferDetails?
+    get() = oneTimePurchaseOfferDetailsList?.firstOrNull { it.purchaseOptionId == "buy" }
+        ?: oneTimePurchaseOfferDetails
+        ?: oneTimePurchaseOfferDetailsList?.firstOrNull()
