@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application") version "8.9.2"
     id("org.jetbrains.kotlin.android") version "2.1.20"
@@ -12,6 +14,23 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+    }
+    val keyPropertiesFile = rootProject.file("key.properties")
+    val releaseSigning = if (keyPropertiesFile.isFile) {
+        val keys = Properties().apply {
+            keyPropertiesFile.inputStream().use { load(it) }
+        }
+        signingConfigs.create("release") {
+            storeFile = rootProject.file(keys.getProperty("storeFile"))
+            storePassword = keys.getProperty("storePassword")
+            keyAlias = keys.getProperty("keyAlias")
+            keyPassword = keys.getProperty("keyPassword")
+        }
+    } else {
+        signingConfigs.getByName("debug")
+    }
+    buildTypes.getByName("release") {
+        signingConfig = releaseSigning
     }
     buildFeatures { compose = true }
     // Every in-app language must be available on the first offline launch.

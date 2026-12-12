@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   android:
-    name: Android Build, Test & Permission Gate
+    name: Android Build, Release AAB, Test & Permission Gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -33,11 +33,31 @@ jobs:
         run: |
           ./shared-spec/verify_math.ps1
           ./shared-spec/verify_resources.ps1
-      - name: Build Debug APK, JUnit & Lint
+      - name: Configure Android Release Signing (if secret present)
+        working-directory: apps/piperule/android
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && echo "$KEYSTORE_B64" | base64 -d > upload-keystore.jks 2>/dev/null && [ -s upload-keystore.jks ]; then
+            cat > key.properties <<EOF
+          storeFile=upload-keystore.jks
+          storePassword=$KEYSTORE_PASS
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASS
+          EOF
+            echo "Release keystore configured."
+          else
+            echo "No valid keystore secret — Release AAB will use debug fallback."
+            rm -f upload-keystore.jks key.properties
+          fi
+      - name: Build Debug APK, Release AAB, JUnit & Lint
         working-directory: apps/piperule/android
         run: |
           chmod +x ./gradlew
-          bash ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+          bash ./gradlew --no-daemon :app:assembleDebug :app:bundleRelease :app:testDebugUnitTest :app:lintDebug
       - name: Red-Line Check Packaged Permissions
         run: |
           set -euo pipefail
@@ -49,6 +69,14 @@ jobs:
         with:
           name: PipeRule-Android-Debug-APK
           path: apps/piperule/android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PipeRule-Android-Release-AAB
+          path: apps/piperule/android/app/build/outputs/bundle/release/*.aab
+      - name: Clean signing material
+        if: always()
+        working-directory: apps/piperule/android
+        run: rm -f upload-keystore.jks key.properties
 
   ios:
     name: iOS SwiftUI Build & XCTest
@@ -67,7 +95,6 @@ jobs:
         run: |
           set -euo pipefail
           id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for k,v in json.load(sys.stdin)["devices"].items() if "iOS" in k for d in v if d["name"].startswith("iPhone")))')
-          echo "Using Simulator UDID: $id"
           xcodebuild -project PipeRule.xcodeproj -scheme PipeRule -configuration Debug \
             -destination "platform=iOS Simulator,id=$id" -resultBundlePath PipeRule.xcresult \
             CODE_SIGNING_ALLOWED=NO test

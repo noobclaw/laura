@@ -5,6 +5,7 @@ on:
     branches: [app/piperule]
     paths:
       - '.github/workflows/piperule-testflight.yml'
+      - 'apps/piperule/ios/**'
   workflow_dispatch:
     inputs:
       upload:
