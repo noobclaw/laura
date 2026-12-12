@@ -89,10 +89,10 @@ class PlayGateway(context: Context) : BillingGateway {
     override suspend fun price(product: String): String? = suspendCancellableCoroutine { cont ->
         val item = QueryProductDetailsParams.Product.newBuilder().setProductId(product)
             .setProductType(BillingClient.ProductType.INAPP).build()
-        client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(listOf(item)).build()) { result, list ->
+        client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(listOf(item)).build()) { result, response ->
             if (cont.isActive) {
-                details = list.firstOrNull { result.code() == ResultCode.OK && it.productId == product }
-                cont.resume(details?.oneTimePurchaseOfferDetails?.formattedPrice)
+                details = response.productDetailsList.firstOrNull { result.code() == ResultCode.OK && it.productId == product }
+                cont.resume(details?.unlockOffer?.formattedPrice)
             }
         }
     }
@@ -100,7 +100,14 @@ class PlayGateway(context: Context) : BillingGateway {
     override fun launch(product: String): ResultCode {
         val host = activity.get() ?: return ResultCode.ERROR
         val item = details?.takeIf { it.productId == product } ?: return ResultCode.ERROR
-        val params = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(item).build()
+        val offer = item.unlockOffer ?: return ResultCode.ERROR
+        val params = BillingFlowParams.ProductDetailsParams.newBuilder()
+            .setProductDetails(item)
+            .apply {
+                val token = offer.offerToken
+                if (!token.isNullOrEmpty()) setOfferToken(token)
+            }
+            .build()
         return client.launchBillingFlow(host, BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(params)).build()).code()
     }
 
@@ -122,3 +129,8 @@ class PlayGateway(context: Context) : BillingGateway {
         }
     }
 }
+
+private val ProductDetails.unlockOffer: ProductDetails.OneTimePurchaseOfferDetails?
+    get() = oneTimePurchaseOfferDetailsList?.firstOrNull { it.purchaseOptionId == "buy" }
+        ?: oneTimePurchaseOfferDetails
+        ?: oneTimePurchaseOfferDetailsList?.firstOrNull()

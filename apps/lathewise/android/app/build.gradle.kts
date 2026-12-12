@@ -11,11 +11,11 @@ val signing = Properties().apply {
 }
 android {
     namespace = "com.laura.lathewise"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.laura.lathewise"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = providers.gradleProperty("versionCode").orElse("1").get().toInt()
         versionName = "1.0"
     }
@@ -42,7 +42,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-    implementation("com.android.billingclient:billing-ktx:7.1.1")
+    implementation("com.android.billingclient:billing-ktx:8.0.0")
     implementation("com.google.android.play:review-ktx:2.0.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
