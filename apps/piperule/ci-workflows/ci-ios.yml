@@ -1,0 +1,27 @@
+name: iOS
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build and run XCTest
+        run: |
+          set -euo pipefail
+          id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for k,v in json.load(sys.stdin)["devices"].items() if "iOS" in k for d in v if d["name"].startswith("iPhone")))')
+          xcodebuild -project PipeRule.xcodeproj -scheme PipeRule -configuration Debug \
+            -destination "platform=iOS Simulator,id=$id" -resultBundlePath PipeRule.xcresult \
+            CODE_SIGNING_ALLOWED=NO test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PipeRule-XCTest
+          path: ios/PipeRule.xcresult
+          if-no-files-found: ignore

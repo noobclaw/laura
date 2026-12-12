@@ -1,0 +1,578 @@
+{
+  "units": "in",
+  "standards": [
+    "ASME B36.10M",
+    "ASME B16.9",
+    "ASME B16.5"
+  ],
+  "notes": "Null wall = unavailable. 90 degree radii follow the project nominal multipliers. LR45 is tabulated center to end. Bolt diameters are nominal shank sizes.",
+  "pipes": [
+    {
+      "nps": 0.5,
+      "od": 0.84,
+      "wall": {
+        "10": 0.083,
+        "40": 0.109,
+        "80": 0.147,
+        "160": 0.188
+      },
+      "lr45": 0.625,
+      "lr90": 0.75,
+      "sr90": 0.5,
+      "flanges": {
+        "150": {
+          "od": 3.5,
+          "boltCircle": 2.375,
+          "boltCount": 4,
+          "boltDiameter": 0.5
+        },
+        "300": {
+          "od": 3.75,
+          "boltCircle": 2.625,
+          "boltCount": 4,
+          "boltDiameter": 0.5
+        }
+      }
+    },
+    {
+      "nps": 0.75,
+      "od": 1.05,
+      "wall": {
+        "10": 0.083,
+        "40": 0.113,
+        "80": 0.154,
+        "160": 0.219
+      },
+      "lr45": 0.75,
+      "lr90": 1.125,
+      "sr90": 0.75,
+      "flanges": {
+        "150": {
+          "od": 3.875,
+          "boltCircle": 2.75,
+          "boltCount": 4,
+          "boltDiameter": 0.5
+        },
+        "300": {
+          "od": 4.625,
+          "boltCircle": 3.25,
+          "boltCount": 4,
+          "boltDiameter": 0.625
+        }
+      }
+    },
+    {
+      "nps": 1,
+      "od": 1.315,
+      "wall": {
+        "10": 0.109,
+        "40": 0.133,
+        "80": 0.179,
+        "160": 0.25
+      },
+      "lr45": 0.875,
+      "lr90": 1.5,
+      "sr90": 1,
+      "flanges": {
+        "150": {
+          "od": 4.25,
+          "boltCircle": 3.125,
+          "boltCount": 4,
+          "boltDiameter": 0.5
+        },
+        "300": {
+          "od": 4.875,
+          "boltCircle": 3.5,
+          "boltCount": 4,
+          "boltDiameter": 0.625
+        }
+      }
+    },
+    {
+      "nps": 1.25,
+      "od": 1.66,
+      "wall": {
+        "10": 0.109,
+        "40": 0.14,
+        "80": 0.191,
+        "160": 0.25
+      },
+      "lr45": 1,
+      "lr90": 1.875,
+      "sr90": 1.25,
+      "flanges": {
+        "150": {
+          "od": 4.625,
+          "boltCircle": 3.5,
+          "boltCount": 4,
+          "boltDiameter": 0.5
+        },
+        "300": {
+          "od": 5.25,
+          "boltCircle": 3.875,
+          "boltCount": 4,
+          "boltDiameter": 0.625
+        }
+      }
+    },
+    {
+      "nps": 1.5,
+      "od": 1.9,
+      "wall": {
+        "10": 0.109,
+        "40": 0.145,
+        "80": 0.2,
+        "160": 0.281
+      },
+      "lr45": 1.125,
+      "lr90": 2.25,
+      "sr90": 1.5,
+      "flanges": {
+        "150": {
+          "od": 5,
+          "boltCircle": 3.875,
+          "boltCount": 4,
+          "boltDiameter": 0.5
+        },
+        "300": {
+          "od": 6.125,
+          "boltCircle": 4.5,
+          "boltCount": 4,
+          "boltDiameter": 0.75
+        }
+      }
+    },
+    {
+      "nps": 2,
+      "od": 2.375,
+      "wall": {
+        "10": 0.109,
+        "40": 0.154,
+        "80": 0.218,
+        "160": 0.344
+      },
+      "lr45": 1.375,
+      "lr90": 3,
+      "sr90": 2,
+      "flanges": {
+        "150": {
+          "od": 6,
+          "boltCircle": 4.75,
+          "boltCount": 4,
+          "boltDiameter": 0.625
+        },
+        "300": {
+          "od": 6.5,
+          "boltCircle": 5,
+          "boltCount": 8,
+          "boltDiameter": 0.625
+        }
+      }
+    },
+    {
+      "nps": 2.5,
+      "od": 2.875,
+      "wall": {
+        "10": 0.12,
+        "40": 0.203,
+        "80": 0.276,
+        "160": 0.375
+      },
+      "lr45": 1.75,
+      "lr90": 3.75,
+      "sr90": 2.5,
+      "flanges": {
+        "150": {
+          "od": 7,
+          "boltCircle": 5.5,
+          "boltCount": 4,
+          "boltDiameter": 0.625
+        },
+        "300": {
+          "od": 7.5,
+          "boltCircle": 5.875,
+          "boltCount": 8,
+          "boltDiameter": 0.75
+        }
+      }
+    },
+    {
+      "nps": 3,
+      "od": 3.5,
+      "wall": {
+        "10": 0.12,
+        "40": 0.216,
+        "80": 0.3,
+        "160": 0.438
+      },
+      "lr45": 2,
+      "lr90": 4.5,
+      "sr90": 3,
+      "flanges": {
+        "150": {
+          "od": 7.5,
+          "boltCircle": 6,
+          "boltCount": 4,
+          "boltDiameter": 0.625
+        },
+        "300": {
+          "od": 8.25,
+          "boltCircle": 6.625,
+          "boltCount": 8,
+          "boltDiameter": 0.75
+        }
+      }
+    },
+    {
+      "nps": 3.5,
+      "od": 4,
+      "wall": {
+        "10": 0.12,
+        "40": 0.226,
+        "80": 0.318,
+        "160": null
+      },
+      "lr45": 2.25,
+      "lr90": 5.25,
+      "sr90": 3.5,
+      "flanges": {
+        "150": {
+          "od": 8.5,
+          "boltCircle": 7,
+          "boltCount": 8,
+          "boltDiameter": 0.625
+        },
+        "300": {
+          "od": 9,
+          "boltCircle": 7.25,
+          "boltCount": 8,
+          "boltDiameter": 0.75
+        }
+      }
+    },
+    {
+      "nps": 4,
+      "od": 4.5,
+      "wall": {
+        "10": 0.12,
+        "40": 0.237,
+        "80": 0.337,
+        "160": 0.531
+      },
+      "lr45": 2.5,
+      "lr90": 6,
+      "sr90": 4,
+      "flanges": {
+        "150": {
+          "od": 9,
+          "boltCircle": 7.5,
+          "boltCount": 8,
+          "boltDiameter": 0.625
+        },
+        "300": {
+          "od": 10,
+          "boltCircle": 7.875,
+          "boltCount": 8,
+          "boltDiameter": 0.75
+        }
+      }
+    },
+    {
+      "nps": 5,
+      "od": 5.563,
+      "wall": {
+        "10": 0.134,
+        "40": 0.258,
+        "80": 0.375,
+        "160": 0.625
+      },
+      "lr45": 3.125,
+      "lr90": 7.5,
+      "sr90": 5,
+      "flanges": {
+        "150": {
+          "od": 10,
+          "boltCircle": 8.5,
+          "boltCount": 8,
+          "boltDiameter": 0.75
+        },
+        "300": {
+          "od": 11,
+          "boltCircle": 9.25,
+          "boltCount": 8,
+          "boltDiameter": 0.75
+        }
+      }
+    },
+    {
+      "nps": 6,
+      "od": 6.625,
+      "wall": {
+        "10": 0.134,
+        "40": 0.28,
+        "80": 0.432,
+        "160": 0.719
+      },
+      "lr45": 3.75,
+      "lr90": 9,
+      "sr90": 6,
+      "flanges": {
+        "150": {
+          "od": 11,
+          "boltCircle": 9.5,
+          "boltCount": 8,
+          "boltDiameter": 0.75
+        },
+        "300": {
+          "od": 12.5,
+          "boltCircle": 10.625,
+          "boltCount": 12,
+          "boltDiameter": 0.75
+        }
+      }
+    },
+    {
+      "nps": 8,
+      "od": 8.625,
+      "wall": {
+        "10": 0.148,
+        "40": 0.322,
+        "80": 0.5,
+        "160": 0.906
+      },
+      "lr45": 5,
+      "lr90": 12,
+      "sr90": 8,
+      "flanges": {
+        "150": {
+          "od": 13.5,
+          "boltCircle": 11.75,
+          "boltCount": 8,
+          "boltDiameter": 0.75
+        },
+        "300": {
+          "od": 15,
+          "boltCircle": 13,
+          "boltCount": 12,
+          "boltDiameter": 0.875
+        }
+      }
+    },
+    {
+      "nps": 10,
+      "od": 10.75,
+      "wall": {
+        "10": 0.165,
+        "40": 0.365,
+        "80": 0.594,
+        "160": 1.125
+      },
+      "lr45": 6.25,
+      "lr90": 15,
+      "sr90": 10,
+      "flanges": {
+        "150": {
+          "od": 16,
+          "boltCircle": 14.25,
+          "boltCount": 12,
+          "boltDiameter": 0.875
+        },
+        "300": {
+          "od": 17.5,
+          "boltCircle": 15.25,
+          "boltCount": 16,
+          "boltDiameter": 1
+        }
+      }
+    },
+    {
+      "nps": 12,
+      "od": 12.75,
+      "wall": {
+        "10": 0.18,
+        "40": 0.406,
+        "80": 0.688,
+        "160": 1.312
+      },
+      "lr45": 7.5,
+      "lr90": 18,
+      "sr90": 12,
+      "flanges": {
+        "150": {
+          "od": 19,
+          "boltCircle": 17,
+          "boltCount": 12,
+          "boltDiameter": 0.875
+        },
+        "300": {
+          "od": 20.5,
+          "boltCircle": 17.75,
+          "boltCount": 16,
+          "boltDiameter": 1.125
+        }
+      }
+    },
+    {
+      "nps": 14,
+      "od": 14,
+      "wall": {
+        "10": 0.25,
+        "40": 0.438,
+        "80": 0.75,
+        "160": 1.406
+      },
+      "lr45": 8.75,
+      "lr90": 21,
+      "sr90": 14,
+      "flanges": {
+        "150": {
+          "od": 21,
+          "boltCircle": 18.75,
+          "boltCount": 12,
+          "boltDiameter": 1
+        },
+        "300": {
+          "od": 23,
+          "boltCircle": 20.25,
+          "boltCount": 20,
+          "boltDiameter": 1.125
+        }
+      }
+    },
+    {
+      "nps": 16,
+      "od": 16,
+      "wall": {
+        "10": 0.25,
+        "40": 0.5,
+        "80": 0.844,
+        "160": 1.594
+      },
+      "lr45": 10,
+      "lr90": 24,
+      "sr90": 16,
+      "flanges": {
+        "150": {
+          "od": 23.5,
+          "boltCircle": 21.25,
+          "boltCount": 16,
+          "boltDiameter": 1
+        },
+        "300": {
+          "od": 25.5,
+          "boltCircle": 22.5,
+          "boltCount": 20,
+          "boltDiameter": 1.25
+        }
+      }
+    },
+    {
+      "nps": 18,
+      "od": 18,
+      "wall": {
+        "10": 0.25,
+        "40": 0.562,
+        "80": 0.938,
+        "160": 1.781
+      },
+      "lr45": 11.25,
+      "lr90": 27,
+      "sr90": 18,
+      "flanges": {
+        "150": {
+          "od": 25,
+          "boltCircle": 22.75,
+          "boltCount": 16,
+          "boltDiameter": 1.125
+        },
+        "300": {
+          "od": 28,
+          "boltCircle": 24.75,
+          "boltCount": 24,
+          "boltDiameter": 1.25
+        }
+      }
+    },
+    {
+      "nps": 20,
+      "od": 20,
+      "wall": {
+        "10": 0.25,
+        "40": 0.594,
+        "80": 1.031,
+        "160": 1.969
+      },
+      "lr45": 12.5,
+      "lr90": 30,
+      "sr90": 20,
+      "flanges": {
+        "150": {
+          "od": 27.5,
+          "boltCircle": 25,
+          "boltCount": 20,
+          "boltDiameter": 1.125
+        },
+        "300": {
+          "od": 30.5,
+          "boltCircle": 27,
+          "boltCount": 24,
+          "boltDiameter": 1.25
+        }
+      }
+    },
+    {
+      "nps": 22,
+      "od": 22,
+      "wall": {
+        "10": 0.25,
+        "40": null,
+        "80": 1.125,
+        "160": 2.125
+      },
+      "lr45": 13.5,
+      "lr90": 33,
+      "sr90": 22,
+      "flanges": {
+        "150": {
+          "od": 29.5,
+          "boltCircle": 27.25,
+          "boltCount": 20,
+          "boltDiameter": 1.25
+        },
+        "300": {
+          "od": 33,
+          "boltCircle": 29.25,
+          "boltCount": 24,
+          "boltDiameter": 1.5
+        }
+      }
+    },
+    {
+      "nps": 24,
+      "od": 24,
+      "wall": {
+        "10": 0.25,
+        "40": 0.688,
+        "80": 1.219,
+        "160": 2.344
+      },
+      "lr45": 15,
+      "lr90": 36,
+      "sr90": 24,
+      "flanges": {
+        "150": {
+          "od": 32,
+          "boltCircle": 29.5,
+          "boltCount": 20,
+          "boltDiameter": 1.25
+        },
+        "300": {
+          "od": 36,
+          "boltCircle": 32,
+          "boltCount": 24,
+          "boltDiameter": 1.5
+        }
+      }
+    }
+  ]
+}

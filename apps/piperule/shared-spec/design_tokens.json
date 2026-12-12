@@ -1,0 +1,123 @@
+{
+  "name": "PipeRule",
+  "subtitle": "Pipefitter & Feet-Inch Calc",
+  "variant": "Codex B",
+  "version": "1.0.0",
+  "description": "Dark, high-contrast pipefitting instrument. Orange marks the active mode, operators, fittings, cut length and primary actions. Blue identifies geometry and dimension inputs. Separate key shades distinguish numbers from functions.",
+  "units": {
+    "layout": "CSS px at 1x",
+    "ios": "pt",
+    "android": "dp for layout, sp for text",
+    "letterSpacing": "px",
+    "lineHeight": "px"
+  },
+  "showcase": {
+    "width": 1440,
+    "height": 980,
+    "screens": ["Calc", "Specs", "Paywall"],
+    "viewport": {"width": 390, "height": 844, "radius": 50},
+    "device": {"width": 408, "height": 862, "radius": 59, "rim": 9},
+    "gap": 60,
+    "background": "radial-gradient(ellipse at 50% 30%, #F3F4F4, #D9DCDE 85%)"
+  },
+  "color": {
+    "background": "#0E1115",
+    "surface": "#1A1F26",
+    "ink": "#F4F6F8",
+    "muted": "#A4AFBB",
+    "divider": "#303740",
+    "accent": "#FF6B1A",
+    "onAccent": "#0C0E10",
+    "signal": "#38BDF8",
+    "unit": "#89D9FF",
+    "blueprint": {
+      "background": "#101B25",
+      "gridMinor": "#64BBF00D",
+      "gridMajor": "#64BBF00A",
+      "pipe": "#6ED0FF",
+      "elbow": "#FF7A2F",
+      "axis": "#E7F5FF",
+      "extension": "#698CA2",
+      "label": "#80D5FC"
+    },
+    "readout": {"background": "#191E24", "metadata": "#141A21", "value": "#FF6B1A"},
+    "key": {
+      "digitTop": "#3C434C",
+      "digitBottom": "#363D46",
+      "digitInk": "#FFFFFF",
+      "functionTop": "#252C34",
+      "functionBottom": "#21272E",
+      "functionInk": "#E2E7EC",
+      "operatorInk": "#FF6B1A"
+    },
+    "reference": {
+      "drawing": "#D4DFE9",
+      "centerline": "#728493",
+      "dimension": "#FF6B1A",
+      "rowLabel": "#BCC5CE",
+      "selectorBorder": "#343B44"
+    },
+    "navigation": {
+      "background": "#13171C",
+      "border": "#282E36",
+      "inactive": "#99A4B0",
+      "active": "#FF6B1A"
+    }
+  },
+  "typography": {
+    "family": {
+      "display": ["Space Grotesk", "Arial", "sans-serif"],
+      "number": ["JetBrains Mono", "Consolas", "monospace"],
+      "body": ["-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"]
+    },
+    "embedded": [
+      {"family": "Space Grotesk", "cssAlias": "Space", "weight": [500, 700], "format": "woff2", "license": "OFL-1.1"},
+      {"family": "JetBrains Mono", "cssAlias": "Jet", "weight": [400, 700], "format": "woff2", "license": "OFL-1.1"}
+    ],
+    "style": {
+      "brand": {"family": "display", "size": 25, "weight": 700, "letterSpacing": -1.25},
+      "title": {"family": "display", "size": 27, "weight": 700, "letterSpacing": -1.1},
+      "headline": {"family": "display", "size": 33, "weight": 700, "lineHeight": 39, "letterSpacing": -1.55},
+      "section": {"family": "display", "size": 19, "weight": 700, "letterSpacing": -0.55},
+      "mode": {"family": "display", "size": 14, "weight": 600, "activeWeight": 700},
+      "readout": {"family": "number", "size": 36, "weight": 700, "letterSpacing": -1.6},
+      "key": {"family": "number", "size": 25, "weight": 600},
+      "function": {"family": "display", "size": 17, "weight": 600},
+      "travel": {"family": "number", "size": 19, "weight": 600},
+      "selector": {"family": "number", "size": 21, "weight": 600},
+      "standard": {"family": "number", "size": 11, "weight": 500, "letterSpacing": 0.3},
+      "dimension": {"family": "number", "size": 16, "weight": 600, "lineHeight": 20, "letterSpacing": -0.45},
+      "label": {"family": "body", "size": 14, "weight": 400, "lineHeight": 20},
+      "feature": {"family": "display", "size": 16, "weight": 700, "lineHeight": 22},
+      "description": {"family": "body", "size": 13.5, "weight": 400, "lineHeight": 18},
+      "action": {"family": "display", "size": 18, "weight": 700, "letterSpacing": -0.45},
+      "tab": {"family": "body", "size": 11, "weight": 600},
+      "legal": {"family": "body", "size": 13, "weight": 500}
+    }
+  },
+  "spacing": {"base": 8, "scale": [4, 8, 12, 16, 20, 24, 32], "calcInset": 16, "specInset": 20, "paywallInset": 20},
+  "radius": {"segment": 6, "key": 8, "field": 10, "action": 10, "instrument": 12, "badge": 5},
+  "stroke": {"divider": 1, "dimension": 1, "pipe": 1.5, "reference": 1.35, "icon": 1.8, "featureIcon": 1.55},
+  "components": {
+    "statusBar": {"height": 52},
+    "header": {"height": 54, "icon": 23, "logo": [31, 28]},
+    "modeSwitch": {"height": 44, "padding": 3, "segments": 5},
+    "blueprint": {"width": 358, "height": 190, "gridMinor": 16, "gridMajor": 80, "axisDash": [9, 3, 2, 3]},
+    "fittingRow": {"height": 45},
+    "readout": {"height": 68},
+    "keypad": {"rows": 5, "columns": 5, "width": 358, "height": 280, "gap": 7, "keyWidth": 66, "keyHeight": 50.4},
+    "tabBar": {"height": 77, "icon": 22, "items": 4},
+    "selector": {"height": 66, "gap": 10},
+    "specSection": {"height": 163, "headingHeight": 50, "diagram": [110, 100], "rowGap": 12},
+    "heroIllustration": {"width": 390, "height": 202, "grid": 18},
+    "feature": {"height": 62, "icon": 27, "gap": 17},
+    "primaryAction": {"applyHeight": 56, "purchaseHeight": 58, "icon": 21, "gap": 10},
+    "homeIndicator": {"width": 134, "height": 5, "bottom": 8}
+  },
+  "effects": {
+    "keyShadow": "inset 0 1px #FFFFFF21, inset 0 -2px #00000022, 0 2px 2px #00000077",
+    "actionShadow": "inset 0 1px 0 #FFCDA457, 0 1px 3px #00000044",
+    "pressed": {"brightness": 0.8, "translateY": 1},
+    "focus": {"outline": 2, "offset": 1, "color": "#38BDF8"}
+  }
+}
