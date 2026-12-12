@@ -183,6 +183,7 @@ class _GamePageState extends State<GamePage> {
   }
 
   String _txId(PurchaseDetails p) =>
+      Platform.isAndroid ? p.verificationData.serverVerificationData :
       p.purchaseID ?? '${p.productID}-${p.transactionDate ?? ''}';
 
   Future<void> _loadProducts(Set<String> ids) async {
