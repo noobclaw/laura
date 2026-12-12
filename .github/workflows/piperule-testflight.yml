@@ -33,12 +33,27 @@ jobs:
           sudo xcode-select -s "$LATEST/Contents/Developer"
           xcodebuild -version
 
-      - name: Generate Xcode project & ensure Export Compliance flag
+      - name: Generate Xcode project & ensure Export Compliance and Orientations
         run: |
           brew install xcodegen >/dev/null
           xcodegen generate
-          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" PipeRule/Info.plist 2>/dev/null || \
-            /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" PipeRule/Info.plist
+          python3 - <<'PY'
+          import plistlib
+          p = 'PipeRule/Info.plist'
+          with open(p, 'rb') as f:
+              data = plistlib.load(f)
+          orients = [
+              'UIInterfaceOrientationPortrait',
+              'UIInterfaceOrientationPortraitUpsideDown',
+              'UIInterfaceOrientationLandscapeLeft',
+              'UIInterfaceOrientationLandscapeRight',
+          ]
+          data['ITSAppUsesNonExemptEncryption'] = False
+          data['UISupportedInterfaceOrientations'] = orients
+          data['UISupportedInterfaceOrientations~ipad'] = orients
+          with open(p, 'wb') as f:
+              plistlib.dump(data, f)
+          PY
 
       - name: Import signing credentials
         env:
