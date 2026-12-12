@@ -118,7 +118,7 @@ window.lanternStore={
       const seen=load("iap.done",[]);
       if(!seen.includes(r.tx)){p.give();seen.push(r.tx);save("iap.done",seen.slice(-200));saveInv();shopMsg=tr("bought");sfx.win();shopText();hud();if(S.failed&&r.id===RESCUE)revive()}
       else{shopMsg="";shopText()}
-      toNative({type:"ack",tx:r.tx})}
+      toNative({type:"ack",tx:r.tx,state:{hints:S.inv.hints,blasts:S.inv.blasts,done:load("iap.done",[])}})}
     else if(r.status==="fail"){shopMsg=tr("buyFail");shopText()}
     else if(r.status==="pending"){shopMsg=tr("buyPending");shopText()}
     else{shopMsg="";shopText()}},

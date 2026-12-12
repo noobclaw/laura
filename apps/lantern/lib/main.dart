@@ -65,6 +65,20 @@ class _GamePageState extends State<GamePage> {
   final Map<String, ProductDetails> _products = {};
   final List<String> _waiting = []; // calls into the page made before it finished loading
   final Map<String, PurchaseDetails> _open = {}; // paid, reported to the page, not yet confirmed by it
+  final _playDeliveries = PlayConsumables();
+  Future<void> _inventoryWrite = Future<void>.value();
+
+  Future<void> _writePlayInventory(Map state) {
+    final write = _inventoryWrite.then((_) async {
+      final prefs = await SharedPreferences.getInstance();
+      if (!await prefs.setString(_stateKey, jsonEncode(state))) {
+        throw StateError('Inventory could not be saved');
+      }
+    });
+    _inventoryWrite = write.catchError((Object _) {});
+    return write;
+  }
+
   DateTime? _buyingSince; // set while a purchase is open; ignored after 85 s so a lost store answer cannot block buying for good
   bool get _buying => _buyingSince != null && DateTime.now().difference(_buyingSince!) < const Duration(seconds: 85);
   set _buying(bool v) => _buyingSince = v ? DateTime.now() : null;
@@ -140,7 +154,16 @@ class _GamePageState extends State<GamePage> {
     } else if (type == 'buy') {
       await _buy('${msg['id']}');
     } else if (type == 'ack') {
-      await _finish('${msg['tx']}');
+      if (Platform.isAndroid) {
+        try {
+          await _playDeliveries.finish('${msg['tx']}', msg['state'], _writePlayInventory,
+              (p) => finishDelivered(p, consumable: true));
+        } catch (_) {
+          // Play retains ownership until the grant is persisted and consumption succeeds.
+        }
+      } else {
+        await _finish('${msg['tx']}');
+      }
     } else if (type == 'save') {
       await _saveState(msg['state']);
     } else if (type == 'ready') {
@@ -153,6 +176,10 @@ class _GamePageState extends State<GamePage> {
 
   Future<void> _saveState(Object? state) async {
     if (state is! Map) return;
+    if (Platform.isAndroid) {
+      try { await _writePlayInventory(state); } catch (_) {}
+      return;
+    }
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_stateKey, jsonEncode(state));
@@ -232,6 +259,11 @@ class _GamePageState extends State<GamePage> {
 
   Future<void> _onPurchases(List<PurchaseDetails> updates) async {
     for (final p in updates) {
+      if (Platform.isAndroid && (p.status == PurchaseStatus.purchased || p.status == PurchaseStatus.restored)) {
+        _buying = false;
+        _playDeliveries.receive(p, (id, token) => _result(id, 'ok', token));
+        continue;
+      }
       switch (p.status) {
         case PurchaseStatus.purchased:
           // Paid. Tell the page and wait for its `ack` before closing the transaction.
@@ -252,12 +284,6 @@ class _GamePageState extends State<GamePage> {
           _result(p.productID, 'cancel');
           await _close(p);
         case PurchaseStatus.restored:
-          if (Platform.isAndroid) {
-            final tx = _txId(p);
-            _open[tx] = p;
-            _result(p.productID, 'ok', tx);
-            break;
-          }
           // StoreKit consumables are not restorable.
           await _close(p);
       }
