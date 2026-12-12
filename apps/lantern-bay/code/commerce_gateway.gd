@@ -27,6 +27,9 @@ var taptap: bool = false  # TapTap Payments: the game must finish each order aft
 func _init() -> void:
 	if Engine.has_singleton(NATIVE_NAME): attach_native(Engine.get_singleton(NATIVE_NAME))
 	elif Engine.has_singleton("GodotGooglePlayBilling"):
+		var play_url := "https://play.google.com/store/apps/details?id=com.laura.lanternbay"
+		settings["share_url"] = play_url
+		settings["review_url"] = play_url
 		play = preload("res://code/play_billing.gd").new(Engine.get_singleton("GodotGooglePlayBilling"))
 		attach_native(play)
 	elif Engine.has_singleton(TAPTAP_NAME) and FileAccess.file_exists(TAPTAP_CONFIG):
