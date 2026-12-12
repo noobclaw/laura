@@ -62,8 +62,3 @@ jobs:
           name: souq-tablets
           path: game/supermarket/unity/build/Play/tablets/*.png
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: souq-player-settings
-          path: game/supermarket/unity/build/Play/ProjectSettings.asset
-          if-no-files-found: error

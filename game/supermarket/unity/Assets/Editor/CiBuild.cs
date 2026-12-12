@@ -268,7 +268,6 @@ public static class CiBuild
         PlayerSettings.Android.useCustomKeystore = true;
         AssetDatabase.SaveAssets();
         Directory.CreateDirectory("build/Play");
-        File.Copy("ProjectSettings/ProjectSettings.asset", "build/Play/ProjectSettings.asset", true);
         PlayerSettings.Android.keystoreName = Path.GetFullPath("play-signing/upload.jks");
         PlayerSettings.Android.keystorePass = File.ReadAllText("play-signing/store-password");
         PlayerSettings.Android.keyaliasName = File.ReadAllText("play-signing/alias");
