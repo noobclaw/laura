@@ -82,9 +82,10 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
+            adb shell settings put secure immersive_mode_confirmations confirmed
             adb install universal.apk
             adb shell monkey -p com.laura.lanternbay 1
-            sleep 18
+            sleep 50
             adb shell pidof com.laura.lanternbay
             adb exec-out screencap -p > smoke-home.png
             if adb logcat -d | grep -E 'SCRIPT ERROR:|FATAL EXCEPTION'; then exit 1; fi
