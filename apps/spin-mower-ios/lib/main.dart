@@ -168,7 +168,9 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
   }
 
   Future<void> _announcePurchase(PurchaseDetails purchase) async {
-    final transactionId = purchase.purchaseID;
+    final transactionId = Platform.isAndroid
+        ? purchase.verificationData.serverVerificationData
+        : purchase.purchaseID;
     if (!mounted || !_gameReady || transactionId == null || transactionId.isEmpty) return;
     try {
       await _controller.runJavaScript(
@@ -186,7 +188,9 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
           break;
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
-          final transactionId = purchase.purchaseID;
+          final transactionId = Platform.isAndroid
+        ? purchase.verificationData.serverVerificationData
+        : purchase.purchaseID;
           if (transactionId == null || transactionId.isEmpty || !_productIds.contains(purchase.productID)) {
             if (purchase.pendingCompletePurchase) await _iap.completePurchase(purchase);
             break;
