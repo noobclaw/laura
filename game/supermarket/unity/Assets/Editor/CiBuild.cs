@@ -119,7 +119,7 @@ public static class CiBuild
     }
 
     // Plays a mid-game save for a while in the editor and saves pictures of it: the only way to see the game without a device.
-    static void GameShots()
+    static void GameShots(int width = 1290, int height = 2796, string tablet = null)
     {
         Debug.Log("CiBuild: shots on " + SystemInfo.graphicsDeviceType + " / " + SystemInfo.graphicsDeviceName);
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -129,7 +129,7 @@ public static class CiBuild
         s.cLevel[0] = 12; s.cLevel[1] = 8; s.cLevel[2] = 5; s.cLevel[3] = 2; s.cLevel[4] = 1;
         s.parkLevel = 5; s.adLevel = 42; s.coin = 7.4e12; s.gem = 345; s.task = 9; s.star = 1; s.lang = "en"; s.music = false; s.sfx = false; s.tut = Souq.Tutorial.Done;
         var g = new Souq.Game(); g.editor = true; g.Start(s, false);
-        shotRt = new RenderTexture(1290, 2796, 24, RenderTextureFormat.ARGB32); g.cam.targetTexture = shotRt;
+        shotRt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32); g.cam.targetTexture = shotRt;
         Canvas.ForceUpdateCanvases(); g.cam.Render();        // first frame warms up lighting
         g.sim.truckHere = true; g.sim.vipHere = true; g.sim.vipReward = 4.2e9; g.sim.busOffer = true;
         for (int i = 0; i < 1500; i++) g.Tick(0.05f);
@@ -137,6 +137,18 @@ public static class CiBuild
         int tris = 0, rends = 0; foreach (var mf in UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None)) if (mf.sharedMesh != null && mf.gameObject.activeInHierarchy) { rends++; for (int k = 0; k < mf.sharedMesh.subMeshCount; k++) tris += (int)(mf.sharedMesh.GetIndexCount(k) / 3); }
         foreach (var sk in UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None)) if (sk.sharedMesh != null && sk.gameObject.activeInHierarchy) { rends++; for (int k = 0; k < sk.sharedMesh.subMeshCount; k++) tris += (int)(sk.sharedMesh.GetIndexCount(k) / 3); }
         Debug.Log("CiBuild: whole scene triangles=" + tris + " renderers=" + rends);
+        if (tablet != null)
+        {
+            g.focus = new Vector3(0, 0, 8); g.zoom = 22f; g.PlaceCamera();
+            Snap(g, tablet + "-1");
+            g.ui.OpenDept(1);
+            for (int i = 0; i < 20; i++) g.Tick(0.03f);
+            Snap(g, tablet + "-2");
+            RenderTexture.active = null;
+            g.cam.targetTexture = null;
+            shotRt.Release();
+            return;
+        }
         g.focus = new Vector3(0, 0, 8); g.zoom = 22f; g.PlaceCamera(); g.Tick(0.02f); Snap(g, "1_store");
         g.focus = new Vector3(0, 0, 14); g.zoom = 13f; g.PlaceCamera(); g.Tick(0.02f); Snap(g, "2_close");
         g.focus = new Vector3(0, 0, -8); g.zoom = 18f; g.PlaceCamera(); g.Tick(0.02f); Snap(g, "3_parking");
@@ -228,6 +240,9 @@ public static class CiBuild
     public static void GooglePlay()
     {
         Setup();
+        shotDir = "build/Play/tablets";
+        GameShots(1200, 1920, "tab7");
+        GameShots(1600, 2560, "tab10");
         SimAudit();
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/Main.unity");
@@ -251,6 +266,9 @@ public static class CiBuild
         PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
         EditorUserBuildSettings.buildAppBundle = true;
         PlayerSettings.Android.useCustomKeystore = true;
+        AssetDatabase.SaveAssets();
+        Directory.CreateDirectory("build/Play");
+        File.Copy("ProjectSettings/ProjectSettings.asset", "build/Play/ProjectSettings.asset", true);
         PlayerSettings.Android.keystoreName = Path.GetFullPath("play-signing/upload.jks");
         PlayerSettings.Android.keystorePass = File.ReadAllText("play-signing/store-password");
         PlayerSettings.Android.keyaliasName = File.ReadAllText("play-signing/alias");

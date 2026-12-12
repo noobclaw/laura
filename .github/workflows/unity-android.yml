@@ -47,7 +47,8 @@ jobs:
         with:
           projectPath: ${{ env.PROJECT }}
           targetPlatform: Android
-          unityVersion: 6000.0.23f1
+          unityVersion: 6000.0.65f1
+          customImage: unityci/editor:ubuntu-6000.0.65f1-android-4.0.0
           buildMethod: CiBuild.GooglePlay
           allowDirtyBuild: true
           customParameters: -buildNumber ${{ github.run_number }}
@@ -55,4 +56,14 @@ jobs:
         with:
           name: souq-release
           path: game/supermarket/unity/build/Play/souq-release.aab
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: souq-tablets
+          path: game/supermarket/unity/build/Play/tablets/*.png
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: souq-player-settings
+          path: game/supermarket/unity/build/Play/ProjectSettings.asset
           if-no-files-found: error
