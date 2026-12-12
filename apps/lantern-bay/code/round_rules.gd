@@ -9,6 +9,12 @@ var bank: int = 0
 var run: int = 0
 var outcome: int = 0
 var rewind: Array = []
+# Wild cards (Claude 2026-11-29, user approved): every 8th card of one chain earns a wild for this
+# round only (max 2). A wild plays any uncovered card regardless of rank. Never sold.
+const WILD_EVERY: int = 8
+const WILD_CAP: int = 2
+var wilds: int = 0
+var wild_earned: bool = false
 
 func begin(spec: Dictionary, shape: Dictionary) -> void:
 	origin = spec.duplicate(true)
@@ -22,6 +28,8 @@ func begin(spec: Dictionary, shape: Dictionary) -> void:
 	bank = 0
 	run = 0
 	outcome = 0
+	wilds = 0
+	wild_earned = false
 	rewind.clear()
 
 func exposed(slot: int) -> bool:
@@ -42,6 +50,15 @@ func available() -> Array:
 			options.append(slot)
 	return options
 
+func wild_ready() -> bool:
+	if wilds <= 0: return false
+	for slot in origin.field.size():
+		if exposed(slot): return true
+	return false
+
+func stuck() -> bool:
+	return reserve.is_empty() and available().is_empty() and not wild_ready()
+
 func remaining() -> int:
 	var count: int = 0
 	for i in origin.field.size():
@@ -50,7 +67,7 @@ func remaining() -> int:
 	return count
 
 func snapshot() -> Dictionary:
-	return {"vanished": vanished, "reserve": reserve.duplicate(), "surface": surface.duplicate(), "bank": bank, "run": run, "outcome": outcome}
+	return {"vanished": vanished, "reserve": reserve.duplicate(), "surface": surface.duplicate(), "bank": bank, "run": run, "outcome": outcome, "wilds": wilds}
 
 func restore(snapshot_data: Dictionary) -> void:
 	vanished = int(snapshot_data.vanished)
@@ -59,21 +76,36 @@ func restore(snapshot_data: Dictionary) -> void:
 	bank = int(snapshot_data.bank)
 	run = int(snapshot_data.run)
 	outcome = int(snapshot_data.outcome)
+	wilds = clampi(int(snapshot_data.get("wilds", 0)), 0, WILD_CAP)
 
 func play(slot: int) -> bool:
 	if outcome != 0 or slot not in available():
 		return false
 	rewind.append(snapshot())
+	_take(slot)
+	return true
+
+# Plays an uncovered card that does not match the base, spending one wild.
+func play_wild(slot: int) -> bool:
+	if outcome != 0 or wilds <= 0 or not exposed(slot) or slot in available():
+		return false
+	rewind.append(snapshot())
+	wilds -= 1
+	_take(slot)
+	return true
+
+func _take(slot: int) -> void:
 	vanished |= 1 << slot
 	surface.append(int(origin.field[slot]))
 	run += 1
+	wild_earned = run % WILD_EVERY == 0 and wilds < WILD_CAP
+	if wild_earned: wilds += 1
 	if remaining() == 0:
 		bank += run * run + origin.field.size()
 		outcome = 1
-	elif reserve.is_empty() and available().is_empty():
+	elif stuck():
 		bank += run * run
 		outcome = -1
-	return true
 
 func deal() -> bool:
 	if reserve.is_empty() or outcome != 0:
@@ -82,7 +114,8 @@ func deal() -> bool:
 	bank += run * run
 	run = 0
 	surface.append(int(reserve.pop_front()))
-	if reserve.is_empty() and available().is_empty():
+	wild_earned = false
+	if stuck():
 		outcome = -1
 	return true
 
@@ -91,33 +124,6 @@ func step_back() -> bool:
 		return false
 	restore(rewind.pop_back())
 	return true
-
-## TapTap rewarded video (2026-12): after a loss, put up to count already-played cards
-## (never the current top card) back into the empty draw pile. The 52-card set is unchanged.
-## Cards that fit an open card come first. Undo history is cleared: play continues from here.
-func recycle(count: int) -> int:
-	if outcome != -1 or surface.size() < 2 or count <= 0:
-		return 0
-	var open_cards: Array = []
-	for slot in origin.field.size():
-		if exposed(slot): open_cards.append(int(origin.field[slot]))
-	var helpful: Array = []
-	var rest: Array = []
-	for i in range(surface.size() - 2, -1, -1):
-		var card: int = int(surface[i])
-		var fits: bool = false
-		for other in open_cards:
-			if neighboring(card, other): fits = true
-		if fits: helpful.append(card)
-		else: rest.append(card)
-	var picked: Array = (helpful + rest).slice(0, mini(count, surface.size() - 1))
-	for card in picked:
-		surface.erase(card)
-	reserve = picked + reserve
-	outcome = 0
-	run = 0
-	rewind.clear()
-	return picked.size()
 
 func retry() -> void:
 	begin(origin, geometry)
@@ -138,6 +144,9 @@ static func valid_state(state: Dictionary, spec: Dictionary) -> bool:
 	for i in spec.field.size():
 		if not int(state.vanished) & (1 << i): current_pack.append(spec.field[i])
 	if current_pack.size()!=52: return false
+	if state.has("wilds"):
+		var held: Variant = state.wilds
+		if (not held is int and not held is float) or int(held) != held or held < 0 or held > WILD_CAP: return false
 	var unique: Dictionary = {}
 	for value in current_pack:
 		if (not value is int and not value is float) or int(value)!=value or value<0 or value>51 or unique.has(int(value)): return false

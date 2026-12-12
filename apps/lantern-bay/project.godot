@@ -1,12 +1,12 @@
 config_version=5
 
 [application]
-config/name="灯湾接龙 · Lantern Bay"
-config/version="0.4.2"
-config/icon="res://assets/lantern-icon.svg"
+config/name="Lantern Bay: Solitaire"
+config/version="0.4.3"
+config/icon="res://assets/branding/lantern-bay-icon-v3.png"
 boot_splash/image="res://assets/harbor-soft.png"
 boot_splash/bg_color=Color(0.77, 0.87, 0.82, 1)
-boot_splash/fullsize=false
+boot_splash/fullsize=true
 boot_splash/use_filter=true
 run/main_scene="res://main.tscn"
 

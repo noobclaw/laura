@@ -1,6 +1,6 @@
 {
-  "schema": 1,
-  "payments_enabled": false,
+  "schema": 2,
+  "payments_enabled": true,
   "products": [
     {
       "id": "garden_theme",
@@ -9,8 +9,74 @@
       "description_key": "garden_pack_desc",
       "preview": "shell_garden",
       "content_ready": false,
-      "platform_ids": {"ios": "", "android": ""}
+      "platform_ids": {
+        "ios": "com.laura.lanternbay.theme.garden",
+        "android": ""
+      },
+      "role": "theme"
+    },
+    {
+      "id": "tip_small",
+      "type": "consumable",
+      "role": "tip",
+      "title_key": "tip_small_title",
+      "description_key": "tip_small_desc",
+      "preview": "tip_lantern",
+      "reward": "tip_lantern",
+      "content_ready": true,
+      "platform_ids": {
+        "ios": "com.laura.lanternbay.tip.small",
+        "android": "com.laura.lanternbay.tip.small"
+      }
+    },
+    {
+      "id": "tip_medium",
+      "type": "consumable",
+      "role": "tip",
+      "title_key": "tip_medium_title",
+      "description_key": "tip_medium_desc",
+      "preview": "tip_seagull",
+      "reward": "tip_seagull",
+      "content_ready": true,
+      "platform_ids": {
+        "ios": "com.laura.lanternbay.tip.medium",
+        "android": "com.laura.lanternbay.tip.medium"
+      }
+    },
+    {
+      "id": "tip_large",
+      "type": "consumable",
+      "role": "tip",
+      "title_key": "tip_large_title",
+      "description_key": "tip_large_desc",
+      "preview": "tip_sailboat",
+      "reward": "tip_sailboat",
+      "content_ready": true,
+      "platform_ids": {
+        "ios": "com.laura.lanternbay.tip.large",
+        "android": "com.laura.lanternbay.tip.large"
+      }
+    },
+    {
+      "id": "isles_chapter",
+      "type": "non_consumable",
+      "role": "chapter",
+      "title_key": "isles_title",
+      "description_key": "isles_desc",
+      "preview": "future_isles",
+      "content_ready": false,
+      "platform_ids": {
+        "ios": "com.laura.lanternbay.chapter.isles",
+        "android": ""
+      }
     }
   ],
-  "free_card_backs": ["shell", "compass"]
+  "free_card_backs": [
+    "shell",
+    "compass"
+  ],
+  "billing_adapter": "storekit2_ios_hrk4649_0.1.2",
+  "share_url": "https://apps.apple.com/app/id6840567995",
+  "review_url": "https://apps.apple.com/app/id6840567995?action=write-review",
+  "store_public": true
 }
