@@ -44,10 +44,10 @@ class PlayBilling(ctx: Context, val update: (PurchaseResult, List<OwnedItem>) ->
             .setProductType(BillingClient.ProductType.INAPP).build()
         val params = QueryProductDetailsParams.newBuilder().setProductList(listOf(item)).build()
         val products = query<List<ProductDetails>> { done ->
-            client.queryProductDetailsAsync(params) { result, list -> done(result, list) }
+            client.queryProductDetailsAsync(params) { result, response -> done(result, response.productDetailsList) }
         }
         details = products.singleOrNull { it.productId == PRO_PRODUCT }
-        return details?.oneTimePurchaseOfferDetails?.formattedPrice
+        return details?.unlockOffer?.formattedPrice
     }
     override suspend fun purchases(): List<OwnedItem> {
         val params = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()
@@ -60,8 +60,20 @@ class PlayBilling(ctx: Context, val update: (PurchaseResult, List<OwnedItem>) ->
     }
     fun launch(activity: Activity): PurchaseResult {
         val item = details ?: return PurchaseResult.ERROR
-        val params = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(item).build()
+        val offer = item.unlockOffer ?: return PurchaseResult.ERROR
+        val params = BillingFlowParams.ProductDetailsParams.newBuilder()
+            .setProductDetails(item)
+            .apply {
+                val token = offer.offerToken
+                if (!token.isNullOrEmpty()) setOfferToken(token)
+            }
+            .build()
         return client.launchBillingFlow(activity, BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(listOf(params)).build()).outcome()
     }
 }
+
+private val ProductDetails.unlockOffer: ProductDetails.OneTimePurchaseOfferDetails?
+    get() = oneTimePurchaseOfferDetailsList?.firstOrNull { it.purchaseOptionId == "buy" }
+        ?: oneTimePurchaseOfferDetails
+        ?: oneTimePurchaseOfferDetailsList?.firstOrNull()
