@@ -36,26 +36,19 @@ for tablet in 7 10; do
     adb shell wm density 320
   fi
   capture "tab$tablet-1.png"
-  # The game owns its accessible button labels in the local WebView.
-  adb shell uiautomator dump /sdcard/view.xml >/dev/null
-  adb pull /sdcard/view.xml /tmp/game-view.xml >/dev/null
-  coords=$(python3 - "$pkg" /tmp/game-view.xml <<'PY'
-import re, sys, xml.etree.ElementTree as ET
-wanted = ['start mowing','continue / new game'] if 'spinmower' in sys.argv[1] else ['got it','play','collect','claim']
-nodes = list(ET.parse(sys.argv[2]).iter('node'))
-for word in wanted:
-    for n in nodes:
-        desc = (n.get('text','') + ' ' + n.get('content-desc','')).strip().lower()
-        if desc == word or desc.startswith(word+' '):
-            x,y,r,b = map(int,re.findall(r'\d+',n.get('bounds')))
-            if r>x and b>y:
-                print((x+r)//2,(y+b)//2)
-                sys.exit()
+  # The Start mowing button sits at the bottom center in the landscape game.
+  # WebGL keeps animating, so Android's accessibility idle wait is unsuitable here.
+  read -r x y < <(python3 - "tab$tablet-1.png" <<'PY'
+import struct, sys
+with open(sys.argv[1], "rb") as picture:
+    picture.seek(16)
+    width, height = struct.unpack(">II", picture.read(8))
+print(width // 2, height * 9 // 10)
 PY
 )
-  if test -n "$coords"; then
-    adb shell input tap $coords
-    sleep 5
-    adb exec-out screencap -p > "tab$tablet-2.png"
-  fi
+  adb shell input tap "$x" "$y"
+  sleep 8
+  adb exec-out screencap -p > "tab$tablet-2.png"
+  test "$(wc -c < "tab$tablet-2.png")" -gt 70000
+  adb shell pidof "$pkg"
 done
