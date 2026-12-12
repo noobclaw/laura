@@ -3,5 +3,5 @@
      used by dozens of App Store listings; the "离线" qualifier is the product
      wedge and keeps the name distinct. -->
 <resources>
-    <string name="app_name">离线老照片修复</string>
+    <string name="app_name">PixelLift</string>
 </resources>
