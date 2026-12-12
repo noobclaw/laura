@@ -108,7 +108,7 @@ class _SpinMowerAppState extends State<SpinMowerApp> with WidgetsBindingObserver
   void _load() {
     _gameReady = false;
     _watch?.cancel();
-    _watch = Timer(const Duration(seconds: 25), () { if (!_shown) unawaited(_recover()); });
+    _watch = Timer(Duration(seconds: Platform.isAndroid ? 90 : 25), () { if (!_shown) unawaited(_recover()); });
     if (Platform.isAndroid) {
       _controller.loadFlutterAsset('assets/www/index.html');
     } else {
