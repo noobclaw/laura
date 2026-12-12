@@ -13,7 +13,8 @@ dependencies:
   # The whole game runs as local files inside this view. No network access is used.
   webview_flutter: ^4.10.0
   # StoreKit / Play Billing for the two consumable item packs. Goes through the store's own process.
-  in_app_purchase: ^3.2.0
+  in_app_purchase: ^3.3.2
+  in_app_purchase_android: ^0.5.5
   # Native copy of the item counts, so paid items survive the web view's storage being cleared.
   shared_preferences: ^2.3.0
 

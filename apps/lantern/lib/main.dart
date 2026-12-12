@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'play_orders.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -39,7 +41,7 @@ class LanternApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Lantern',
+      title: 'Shiba & Lantern Garden',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(brightness: Brightness.dark, scaffoldBackgroundColor: _night),
       home: const GamePage(),
@@ -143,6 +145,9 @@ class _GamePageState extends State<GamePage> {
       await _saveState(msg['state']);
     } else if (type == 'ready') {
       await _sendState();
+      if (Platform.isAndroid) {
+        try { await InAppPurchase.instance.restorePurchases(); } catch (_) {}
+      }
     }
   }
 
@@ -167,10 +172,11 @@ class _GamePageState extends State<GamePage> {
   }
 
   Future<void> _finish(String tx) async {
-    final p = _open.remove(tx);
+    final p = _open[tx];
     if (p == null) return;
     try {
-      await InAppPurchase.instance.completePurchase(p);
+      await finishDelivered(p, consumable: true);
+      _open.remove(tx);
     } catch (_) {
       // The store delivers unfinished transactions again on the next launch; the page ignores repeats.
     }
@@ -211,6 +217,7 @@ class _GamePageState extends State<GamePage> {
       }
       final started = await InAppPurchase.instance.buyConsumable(
         purchaseParam: PurchaseParam(productDetails: details),
+        autoConsume: !Platform.isAndroid,
       );
       if (!started) {
         _buying = false;
@@ -244,7 +251,13 @@ class _GamePageState extends State<GamePage> {
           _result(p.productID, 'cancel');
           await _close(p);
         case PurchaseStatus.restored:
-          // Consumables are not restorable; nothing to grant.
+          if (Platform.isAndroid) {
+            final tx = _txId(p);
+            _open[tx] = p;
+            _result(p.productID, 'ok', tx);
+            break;
+          }
+          // StoreKit consumables are not restorable.
           await _close(p);
       }
     }
