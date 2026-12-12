@@ -6,6 +6,10 @@ adb shell settings put system screen_off_timeout 600000
 adb shell svc power stayon true
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
+case "$2" in
+  tab7) adb shell wm size 1080x1728; adb shell wm density 260 ;;
+  tab10) adb shell wm size 1200x1920; adb shell wm density 220 ;;
+esac
 adb install -r app-release.apk
 adb logcat -c
 capture() {
@@ -23,18 +27,10 @@ capture() {
   adb logcat -d -s flutter chromium AndroidRuntime
   return 1
 }
-capture smoke-home.png
-adb shell pidof "$pkg"
-adb logcat -d > /tmp/play-smoke.log
-if grep -F 'FATAL EXCEPTION' /tmp/play-smoke.log; then exit 1; fi
-for tablet in 7 10; do
-  if test "$tablet" = 7; then
-    adb shell wm size 1200x1920
-    adb shell wm density 300
-  else
-    adb shell wm size 1600x2560
-    adb shell wm density 320
-  fi
+if test "$2" = smoke; then
+  capture smoke-home.png
+else
+  tablet="${2#tab}"
   capture "tab$tablet-1.png"
   # The Start mowing button sits at the bottom center in the landscape game.
   # WebGL keeps animating, so Android's accessibility idle wait is unsuitable here.
@@ -51,4 +47,7 @@ PY
   adb exec-out screencap -p > "tab$tablet-2.png"
   test "$(wc -c < "tab$tablet-2.png")" -gt 70000
   adb shell pidof "$pkg"
-done
+fi
+adb shell pidof "$pkg"
+adb logcat -d > /tmp/play-smoke.log
+if grep -F 'FATAL EXCEPTION' /tmp/play-smoke.log; then exit 1; fi
