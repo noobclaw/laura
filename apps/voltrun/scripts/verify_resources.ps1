@@ -93,8 +93,12 @@ foreach ($line in @('compileSdk = 36','targetSdk = 36','minSdk = 26','versionCod
 }
 $wrapper = Read-VoltRunText "$root/android/gradle/wrapper/gradle-wrapper.properties"
 Assert-VoltRun ($wrapper.Contains('gradle-8.11.1-bin.zip') -and (Test-Path "$root/android/gradle/wrapper/gradle-wrapper.jar")) 'Gradle wrapper'
-$testflight = Read-VoltRunText "$root/.github/workflows/voltrun-testflight.yml"
-$ci = Read-VoltRunText "$root/.github/workflows/voltrun-ci.yml"
+$workflows = "$root/.github/workflows"
+if (!(Test-Path -LiteralPath $workflows -PathType Container)) {
+    $workflows = "$root/../../.github/workflows"
+}
+$testflight = Read-VoltRunText "$workflows/voltrun-testflight.yml"
+$ci = Read-VoltRunText "$workflows/voltrun-ci.yml"
 foreach ($workflow in $ci,$testflight) {
     Assert-VoltRun ($workflow.Contains('app/voltrun') -and $workflow.Contains('apps/voltrun/') -and !$workflow.Contains('pooldose')) 'Workflow paths'
 }
