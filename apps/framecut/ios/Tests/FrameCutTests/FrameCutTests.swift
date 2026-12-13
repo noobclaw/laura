@@ -19,10 +19,10 @@ final class FrameCutTests: XCTestCase {
         }
     }
     func testFormatting() {
-        XCTAssertEqual(measure(109.5,false,true),"9′ 1-1/2″")
-        XCTAssertEqual(measure(11.99,false,true),"1′")
-        XCTAssertEqual(measure(7.3,false),"7-5/16″")
-        XCTAssertEqual(measure(109.5,true),"2781 mm")
+        XCTAssertEqual(FrameCut.measure(109.5,false,true),"9′ 1-1/2″")
+        XCTAssertEqual(FrameCut.measure(11.99,false,true),"1′")
+        XCTAssertEqual(FrameCut.measure(7.3,false),"7-5/16″")
+        XCTAssertEqual(FrameCut.measure(109.5,true),"2781 mm")
         XCTAssertEqual(decimal(Layout().n("length")),"191.82")
         XCTAssertEqual(Layout().display("length",false),"15′ 11-13/16″")
     }
