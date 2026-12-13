@@ -11,7 +11,8 @@ import java.io.*
 private fun pdf(s: Store,job: Job): ByteArray {
     val d=job.versions.first()
     val bytes=ByteArrayOutputStream()
-    PdfDocument().use { doc ->
+    val doc=PdfDocument()
+    try {
         val page=doc.startPage(PdfDocument.PageInfo.Builder(612,792,1).create())
         val c=page.canvas
         val p=Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface=Typeface.DEFAULT_BOLD }
@@ -41,6 +42,8 @@ private fun pdf(s: Store,job: Job): ByteArray {
         write("Made with FrameCut",36,750,13)
         doc.finishPage(page)
         doc.writeTo(bytes)
+    } finally {
+        doc.close()
     }
     return bytes.toByteArray()
 }
