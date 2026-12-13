@@ -106,7 +106,7 @@ struct Readout: View {
             HStack(spacing:4) {
                 Text(value).font(jet(19)).tracking(-0.7).lineLimit(1).minimumScaleFactor(0.4)
                 Text(unit).font(ui(12))
-                if check && !r.rpmLimited && !r.powerLimited { badge("OK") }
+                if check && !r.rpmLimited && !r.powerLimited { StatusBadge(text:"OK") }
             }
         }.padding(.leading,17).padding(.trailing,4).frame(maxWidth:.infinity,alignment:.leading)
     }
