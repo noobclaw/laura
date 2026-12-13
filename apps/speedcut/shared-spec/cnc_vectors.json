@@ -1,0 +1,376 @@
+[
+  {
+    "id": "6061-default",
+    "kind": "cut",
+    "input": {
+      "mode": 0,
+      "metric": false,
+      "speed": 800,
+      "d": 0.5,
+      "z": 3,
+      "chip": 0.004,
+      "doc": 0.5,
+      "woc": 0.125,
+      "k": 0.3,
+      "thin": false,
+      "maxRPM": 8100,
+      "maxHP": 30,
+      "torque": 0
+    },
+    "expected": {
+      "rpm": 6111.549808,
+      "feed": 73.338597696,
+      "mrr": 4.583662356,
+      "power": 1.3750987067999998,
+      "displayPower": 1.3739999999999999,
+      "factor": 1.1547005383792517,
+      "rpmLimited": 0,
+      "powerLimited": 0
+    }
+  },
+  {
+    "id": "metric-Vc",
+    "kind": "cut",
+    "input": {
+      "mode": 0,
+      "metric": true,
+      "speed": 155,
+      "d": 12,
+      "z": 4,
+      "chip": 0.06,
+      "doc": 4,
+      "woc": 6,
+      "k": 0.75,
+      "thin": false,
+      "maxRPM": 8100,
+      "maxHP": 30,
+      "torque": 0
+    },
+    "expected": {
+      "rpm": 4111.50269654063,
+      "feed": 986.7606471697511,
+      "mrr": 23.68225553207403,
+      "power": 0.8082529892298403,
+      "displayPower": 0.81094875,
+      "factor": 1,
+      "rpmLimited": 0,
+      "powerLimited": 0
+    }
+  },
+  {
+    "id": "radial-thinning",
+    "kind": "cut",
+    "input": {
+      "mode": 0,
+      "metric": false,
+      "speed": 800,
+      "d": 0.5,
+      "z": 3,
+      "chip": 0.004,
+      "doc": 0.5,
+      "woc": 0.05,
+      "k": 0.3,
+      "thin": true,
+      "maxRPM": 8100,
+      "maxHP": 30,
+      "torque": 0
+    },
+    "expected": {
+      "rpm": 6111.549808,
+      "feed": 122.23099615999999,
+      "mrr": 3.0557749039999997,
+      "power": 0.9167324711999999,
+      "displayPower": 0.9179999999999999,
+      "factor": 1.6666666666666667,
+      "rpmLimited": 0,
+      "powerLimited": 0
+    }
+  },
+  {
+    "id": "drill",
+    "kind": "cut",
+    "input": {
+      "mode": 1,
+      "metric": false,
+      "speed": 100,
+      "d": 0.25,
+      "z": 2,
+      "chip": 0.002,
+      "doc": 0.5,
+      "woc": 0.125,
+      "k": 0.75,
+      "thin": false,
+      "maxRPM": 8100,
+      "maxHP": 30,
+      "torque": 0
+    },
+    "expected": {
+      "rpm": 1527.887452,
+      "feed": 6.1115498079999995,
+      "mrr": 0.2999999996697017,
+      "power": 0.22499999975227628,
+      "displayPower": 0.22499999999999998,
+      "factor": 1,
+      "rpmLimited": 0,
+      "powerLimited": 0
+    }
+  },
+  {
+    "id": "turn-CSS",
+    "kind": "cut",
+    "input": {
+      "mode": 2,
+      "metric": false,
+      "speed": 180,
+      "d": 1.2,
+      "z": 3,
+      "chip": 0.006,
+      "doc": 0.05,
+      "woc": 0.125,
+      "k": 1.1,
+      "thin": false,
+      "maxRPM": 8100,
+      "maxHP": 30,
+      "torque": 0
+    },
+    "expected": {
+      "rpm": 572.9577945,
+      "feed": 3.437746767,
+      "mrr": 0.648,
+      "power": 0.7128000000000001,
+      "displayPower": 0.7150000000000001,
+      "factor": 1,
+      "rpmLimited": 0,
+      "powerLimited": 0
+    }
+  },
+  {
+    "id": "rpm-limit",
+    "kind": "cut",
+    "input": {
+      "mode": 0,
+      "metric": false,
+      "speed": 800,
+      "d": 0.5,
+      "z": 3,
+      "chip": 0.004,
+      "doc": 0.5,
+      "woc": 0.125,
+      "k": 0.3,
+      "thin": false,
+      "maxRPM": 3500,
+      "maxHP": 30,
+      "torque": 0
+    },
+    "expected": {
+      "rpm": 3500,
+      "feed": 42.0,
+      "mrr": 2.625,
+      "power": 0.7875,
+      "displayPower": 0.789,
+      "factor": 1.1547005383792517,
+      "rpmLimited": 1,
+      "powerLimited": 0
+    }
+  },
+  {
+    "id": "hp-limit",
+    "kind": "cut",
+    "input": {
+      "mode": 0,
+      "metric": false,
+      "speed": 800,
+      "d": 0.5,
+      "z": 3,
+      "chip": 0.004,
+      "doc": 0.5,
+      "woc": 0.125,
+      "k": 0.3,
+      "thin": false,
+      "maxRPM": 8100,
+      "maxHP": 1.375,
+      "torque": 0
+    },
+    "expected": {
+      "rpm": 6111.549808,
+      "feed": 73.33333333333334,
+      "mrr": 4.583333333333334,
+      "power": 1.3750000000000002,
+      "displayPower": 1.3739999999999999,
+      "factor": 1.1547005383792517,
+      "rpmLimited": 0,
+      "powerLimited": 1
+    }
+  },
+  {
+    "id": "rpm-and-torque",
+    "kind": "cut",
+    "input": {
+      "mode": 0,
+      "metric": false,
+      "speed": 800,
+      "d": 0.5,
+      "z": 3,
+      "chip": 0.004,
+      "doc": 0.5,
+      "woc": 0.125,
+      "k": 1.25,
+      "thin": false,
+      "maxRPM": 4000,
+      "maxHP": 30,
+      "torque": 0.65
+    },
+    "expected": {
+      "rpm": 4000,
+      "feed": 6.336633663366336,
+      "mrr": 0.396039603960396,
+      "power": 0.495049504950495,
+      "displayPower": 0.5,
+      "factor": 1.1547005383792517,
+      "rpmLimited": 1,
+      "powerLimited": 1
+    }
+  },
+  {
+    "id": "1/4-20 UNC",
+    "kind": "thread",
+    "input": {
+      "name": "1/4-20 UNC",
+      "major": 0.25,
+      "pitch": 0.05,
+      "metric": false,
+      "e1": 0,
+      "drill": 0
+    },
+    "expected": {
+      "pitchDiameter": 0.21752404736,
+      "minor": 0.195873412265,
+      "cut75": 0.201286075,
+      "cut50": 0.21752405,
+      "form75": 0.2245,
+      "form50": 0.23299999999999998
+    }
+  },
+  {
+    "id": "#10-32 UNF",
+    "kind": "thread",
+    "input": {
+      "name": "#10-32 UNF",
+      "major": 0.19,
+      "pitch": 0.03125,
+      "metric": false,
+      "e1": 0,
+      "drill": 0
+    },
+    "expected": {
+      "pitchDiameter": 0.1697025296,
+      "minor": 0.156170882665625,
+      "cut75": 0.15955379687500001,
+      "cut50": 0.16970253125,
+      "form75": 0.1740625,
+      "form50": 0.179375
+    }
+  },
+  {
+    "id": "1-1/4-8 UN",
+    "kind": "thread",
+    "input": {
+      "name": "1-1/4-8 UN",
+      "major": 1.25,
+      "pitch": 0.125,
+      "metric": false,
+      "e1": 0,
+      "drill": 0
+    },
+    "expected": {
+      "pitchDiameter": 1.1688101184,
+      "minor": 1.1146835306625,
+      "cut75": 1.1282151875,
+      "cut50": 1.168810125,
+      "form75": 1.18625,
+      "form50": 1.2075
+    }
+  },
+  {
+    "id": "M8 × 1.25",
+    "kind": "thread",
+    "input": {
+      "name": "M8 × 1.25",
+      "major": 8.0,
+      "pitch": 1.25,
+      "metric": true,
+      "e1": 0,
+      "drill": 0
+    },
+    "expected": {
+      "pitchDiameter": 7.188101184,
+      "minor": 6.646835306625,
+      "cut75": 6.75,
+      "cut50": 7.18810125,
+      "form75": 7.3625,
+      "form50": 7.575
+    }
+  },
+  {
+    "id": "M12 × 1.5",
+    "kind": "thread",
+    "input": {
+      "name": "M12 × 1.5",
+      "major": 12.0,
+      "pitch": 1.5,
+      "metric": true,
+      "e1": 0,
+      "drill": 0
+    },
+    "expected": {
+      "pitchDiameter": 11.0257214208,
+      "minor": 10.37620236795,
+      "cut75": 10.5,
+      "cut50": 11.0257215,
+      "form75": 11.235,
+      "form50": 11.49
+    }
+  },
+  {
+    "id": "1/2-14 NPT",
+    "kind": "thread",
+    "input": {
+      "name": "1/2-14 NPT",
+      "major": 0.8355714285714285,
+      "pitch": 0.07142857142857142,
+      "metric": false,
+      "e1": 0.7784285714285714,
+      "drill": 0.71875
+    },
+    "expected": {
+      "pitchDiameter": 0.7784285714285714,
+      "minor": 0.7212857142857142,
+      "drill": 0.71875
+    }
+  },
+  {
+    "id": "bolt-offset",
+    "kind": "bolt",
+    "input": {
+      "count": 6,
+      "d": 4,
+      "x": 1,
+      "y": -2,
+      "start": 30
+    },
+    "expected": {
+      "x0": 2.7320508075688776,
+      "y0": -1.0,
+      "x1": 1.0000000000000002,
+      "y1": 0.0,
+      "x2": -0.7320508075688774,
+      "y2": -1.0,
+      "x3": -0.7320508075688772,
+      "y3": -3.0,
+      "x4": 0.9999999999999997,
+      "y4": -4.0,
+      "x5": 2.7320508075688767,
+      "y5": -3.000000000000001
+    }
+  }
+]

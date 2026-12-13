@@ -1,0 +1,59 @@
+name: SpeedCut
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  SpeedCut:
+    type: application
+    platform: iOS
+    info:
+      path: SpeedCut/Info.plist
+      properties:
+        UIAppFonts: [inter500.ttf, inter700.ttf, jet700.ttf]
+        UILaunchScreen: {}
+        CFBundleDisplayName: SpeedCut
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortraitUpsideDown]
+    sources:
+      - path: SpeedCut
+        excludes: [PrivacyInfo.xcprivacy]
+      - path: SpeedCut/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.laura.speedcut
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: 1
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  SpeedCutTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/SpeedCutTests
+      - path: ../shared-spec/cnc_vectors.json
+        buildPhase: resources
+    dependencies:
+      - target: SpeedCut
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.laura.speedcut.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/SpeedCut.app/SpeedCut"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  SpeedCut:
+    build:
+      targets:
+        SpeedCut: all
+    test:
+      targets:
+        - SpeedCutTests

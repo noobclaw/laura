@@ -1,0 +1,15 @@
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/key.properties
+android/*.jks
+android/**/build/
+android/.idea/
+ios/*.xcodeproj/
+ios/*.xcresult/
+ios/build/
+ios/SpeedCut/Info.plist
+**/xcuserdata/
+*.p8
+*.p12
+.DS_Store
