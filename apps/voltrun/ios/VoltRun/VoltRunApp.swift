@@ -69,7 +69,7 @@ func field(_ label:String,_ value:String,_ go:@escaping ()->Void) -> some View {
         }.padding(.horizontal,11).padding(.vertical,9).frame(maxWidth:.infinity,minHeight:70,alignment:.leading).card(input,13)
     }
 }
-func badge(_ pass:Bool,_ label:String) -> some View {
+func statusBadge(_ pass:Bool,_ label:String) -> some View {
     let c = pass ? green : bad
     return HStack(spacing:4) { pic(pass ? "check" : "close",c,15); txt(label,12,c) }
         .padding(.vertical,5).padding(.horizontal,8).background(c.opacity(0.13)).cornerRadius(7)
@@ -230,7 +230,7 @@ struct Home: View {
                     HStack {
                         txt("NEC \(r.target)%",14,hint)
                         let ok = r.percent <= Double(r.target)
-                        badge(ok,t(ok ? "pass" : "high"))
+                        statusBadge(ok,t(ok ? "pass" : "high"))
                     }
                 }.padding(.top,32).padding(.horizontal,60)
             }.overlay(alignment:.topTrailing) { pic("info",hint,18).padding(16) }.card()
@@ -266,7 +266,7 @@ struct Home: View {
             if s.pro {
                 HStack {
                     txt(fmt(r.fill,1)+"%",25)
-                    badge(r.fits,r.fits ? "OK" : t("high"))
+                    statusBadge(r.fits,r.fits ? "OK" : t("high"))
                     Spacer()
                     txt("\(r.limit)% "+t("max_label"),13,hint)
                 }
@@ -382,7 +382,7 @@ struct Home: View {
             feature("share",t("share"))
             feature("shield",t("zero"))
             Divider()
-            if s.pro { badge(true,t("forever")) }
+            if s.pro { statusBadge(true,t("forever")) }
             else {
                 txt(s.product?.displayPrice ?? "$19.99",42)
                 txt(t("once"),14,hint)
