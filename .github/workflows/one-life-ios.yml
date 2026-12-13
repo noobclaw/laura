@@ -1,0 +1,284 @@
+name: One Life iOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Trusted branch or tag in noobclaw/80-10
+        type: string
+        required: true
+        default: feat/ios-global-i18n
+      bundle_id:
+        description: iOS bundle identifier
+        type: string
+        required: true
+        default: com.noobclaw.onelife
+      upload:
+        description: Upload the verified IPA to TestFlight
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      IOS_BUNDLE_ID: ${{ inputs.bundle_id }}
+      CREATOR_SHA: cc65c3665539e996c076fa8202dee8531b8770e7e956f0c68f610537735d640c
+    steps:
+      - name: Resolve a trusted source ref before checkout
+        id: source
+        env:
+          SOURCE_REF: ${{ inputs.ref }}
+        run: |
+          [[ "$IOS_BUNDLE_ID" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]]
+          git check-ref-format "refs/heads/$SOURCE_REF"
+          # Never build pull-request refs from forks with signing credentials.
+          sha=$(git ls-remote --exit-code https://github.com/noobclaw/80-10.git \
+            "refs/heads/$SOURCE_REF" "refs/tags/$SOURCE_REF" "refs/tags/$SOURCE_REF^{}" |
+            awk -v head="refs/heads/$SOURCE_REF" -v tag="refs/tags/$SOURCE_REF" '
+              $2 == head { branch = $1 }
+              $2 == tag { object = $1 }
+              $2 == tag "^{}" { commit = $1 }
+              END { print branch ? branch : (commit ? commit : object) }')
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          mkdir "$RUNNER_TEMP/logs"
+          echo "Source: noobclaw/80-10@$sha" | tee "$RUNNER_TEMP/logs/build.log"
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: noobclaw/80-10
+          ref: ${{ steps.source.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Select Xcode and stage the accepted runtime data
+        run: |
+          xcode=$(python3 - <<'PY'
+          import re, pathlib
+          apps = pathlib.Path('/Applications').glob('Xcode_*.app')
+          versions = {tuple(map(int, p.stem[6:].split('.'))): p for p in apps
+                      if re.fullmatch(r'Xcode_\d+(\.\d+)*', p.stem)}
+          print(versions[max(versions)])
+          PY
+          )
+          sudo xcode-select --switch "$xcode/Contents/Developer"
+          build_number=$(date -u +%y%m%d%H%M)
+          echo "IOS_BUILD=$build_number" >> "$GITHUB_ENV"
+          echo "Build: $IOS_BUNDLE_ID ($build_number)" | tee -a "$RUNNER_TEMP/logs/build.log"
+          xcodebuild -version | tee -a "$RUNNER_TEMP/logs/build.log"
+          xcrun --sdk iphoneos --show-sdk-version
+          # Work entirely in a disposable copy. Never regenerate or edit the checked-in data.
+          mkdir "$RUNNER_TEMP/game"
+          git archive HEAD assets settings native tools qa package.json tsconfig.json delivery/Data.js |
+            tar -x -C "$RUNNER_TEMP/game"
+          cd "$RUNNER_TEMP/game"
+          echo '91722bd054e4f4a84940ee7c8028d9b2d63517334be0b1804d063b243595035e  delivery/Data.js' | shasum -a 256 -c -
+          ln -s ../../delivery/Data.js assets/scripts/Data.js
+
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        id: creator
+        with:
+          path: ${{ runner.temp }}/creator.zip
+          key: creator-3.8.8-macos-${{ env.CREATOR_SHA }}
+      - name: Fetch and verify Cocos Creator 3.8.8
+        timeout-minutes: 20
+        run: |
+          cd "$RUNNER_TEMP"
+          if [[ ! -f creator.zip ]]; then
+            curl -fsSL --retry 4 --retry-all-errors --connect-timeout 30 --speed-limit 10240 --speed-time 90 \
+              https://download.cocos.com/CocosCreator/v3.8.8/CocosCreator-v3.8.8-mac-121518.zip -o creator.zip
+          fi
+          echo "$CREATOR_SHA  creator.zip" | shasum -a 256 -c -
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        if: steps.creator.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/creator.zip
+          key: creator-3.8.8-macos-${{ env.CREATOR_SHA }}
+      - name: Install Creator
+        run: |
+          ditto -x -k "$RUNNER_TEMP/creator.zip" "$RUNNER_TEMP/editor"
+          echo "COCOS_CREATOR=$RUNNER_TEMP/editor/CocosCreator.app" >> "$GITHUB_ENV"
+
+      - name: Check iOS, Phase B, translations, ads and privacy
+        working-directory: ${{ runner.temp }}/game
+        run: |
+          node qa/check-ios.cjs
+          node qa/check-phase-b.cjs
+          node qa/check-i18n.cjs
+          node qa/check-ads.cjs
+          plutil -lint native/engine/ios/PrivacyInfo.xcprivacy
+
+      - name: Run engine checks and export Xcode project with Creator
+        working-directory: ${{ runner.temp }}/game
+        timeout-minutes: 12
+        run: |
+          # These read independent inputs. Both must succeed before compiling.
+          node tools/check-engine.cjs &
+          checks=$!
+          # tools/ios_export.py supplies CMake with the active SDK's swiftc.
+          python3 tools/editor.py ios 2>&1 | tee -a "$RUNNER_TEMP/logs/build.log"
+          wait "$checks"
+          stage=(build/ios-*)
+          test -s "$stage/build/ios/proj/OneLife.xcodeproj/project.pbxproj"
+          echo "PROJECT=$PWD/$stage/build/ios/proj/OneLife.xcodeproj" >> "$GITHUB_ENV"
+
+      - name: Collect Creator diagnostics
+        if: failure()
+        run: |
+          grep -Eai 'error:|missing class|validation failed|failed to|cmake-err' \
+            "$RUNNER_TEMP"/game/build/ios-*/creator.log | grep -Eiv 'password|token|secret|authorization|cookie|https?://' |
+            cut -c1-400 | tail -65 | tee -a "$RUNNER_TEMP/logs/build.log" || true
+
+      - name: Prepare App Store Connect key and persistent development identity
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          P12_B64: ${{ secrets.IOS_DEV_CERT_P12 }}
+          P12_PASS: ${{ secrets.IOS_CERT_PASSWORD }}
+        run: |
+          umask 077
+          : "${ASC_KEY_P8:?}" "${P12_B64:?}" "${P12_PASS:?}"
+          mkdir -p ~/asc
+          printf '%s' "$ASC_KEY_P8" > ~/asc/AuthKey.p8
+          printf '%s' "$P12_B64" | base64 -D > ~/asc/dev.p12
+          pass=$(openssl rand -hex 32)
+          security create-keychain -p "$pass" build.keychain
+          security set-keychain-settings -lut 7200 build.keychain
+          security unlock-keychain -p "$pass" build.keychain
+          security import ~/asc/dev.p12 -k build.keychain -P "$P12_PASS" -T /usr/bin/codesign -f pkcs12 >/dev/null
+          rm -f ~/asc/dev.p12
+          security list-keychains -d user -s build.keychain login.keychain
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pass" build.keychain >/dev/null
+
+      - name: Archive and export App Store IPA with automatic signing
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          : "${TEAM_ID:?}" "${ASC_KEY_ID:?}" "${ASC_ISSUER_ID:?}"
+          cd "$RUNNER_TEMP"
+          auth=(-allowProvisioningUpdates -authenticationKeyPath ~/asc/AuthKey.p8
+                -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          # Artifacts do not get GitHub's automatic secret masking.
+          redact() {
+            python3 -u -c '
+          import os, sys
+          ids = [os.environ[k] for k in ("TEAM_ID", "ASC_KEY_ID", "ASC_ISSUER_ID")]
+          for line in sys.stdin:
+              for value in ids:
+                  line = line.replace(value, "***")
+              print(line, end="")
+          '
+          }
+          xcodebuild -quiet -project "$PROJECT" -scheme OneLife-mobile \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$PWD/DerivedData" -archivePath "$PWD/OneLife.xcarchive" \
+            archive ARCHS=arm64 ONLY_ACTIVE_ARCH=NO DEVELOPMENT_TEAM="$TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic "${auth[@]}" 2>&1 | redact | tee logs/archive.log
+
+          cat > ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$PWD/OneLife.xcarchive" \
+            -exportOptionsPlist "$PWD/ExportOptions.plist" -exportPath "$PWD/ipa" \
+            "${auth[@]}" 2>&1 | redact | tee logs/export.log
+
+      - name: Verify distribution signature and packaged app
+        run: |
+          cd "$RUNNER_TEMP"
+          exec > >(tee logs/verify.log) 2>&1
+          cp ipa/*.ipa OneLife.ipa
+          stat -f 'IPA bytes: %z' OneLife.ipa
+          unzip -q OneLife.ipa -d verify
+          app=(verify/Payload/*.app)
+          test "${#app[@]}" -eq 1
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv --verbose=4 "$app" 2>&1 | grep '^Authority=Apple Distribution:' >/dev/null
+          info="$app/Info.plist"
+          test "$(plutil -extract CFBundleIdentifier raw "$info")" = "$IOS_BUNDLE_ID"
+          test "$(plutil -extract CFBundleVersion raw "$info")" = "$IOS_BUILD"
+          xcrun lipo "$app/$(plutil -extract CFBundleExecutable raw "$info")" -verify_arch arm64
+          plutil -lint "$app/PrivacyInfo.xcprivacy"
+          test -s "$app/Assets.car"
+          test -s "$app/assets/main/cc.config.json"
+          echo "Verified Apple Distribution, $IOS_BUNDLE_ID, build $IOS_BUILD, arm64"
+
+      - name: Upload verified IPA
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: OneLife-iOS-${{ env.IOS_BUILD }}-ipa
+          path: ${{ runner.temp }}/OneLife.ipa
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: OneLife-iOS-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/logs/*.log
+          if-no-files-found: warn
+
+      - name: Upload to TestFlight
+        if: ${{ inputs.upload == true }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          umask 077
+          IPA="$RUNNER_TEMP/OneLife.ipa"
+          # altool looks for the key under ~/.appstoreconnect/private_keys/AuthKey_<ID>.p8
+          mkdir -p ~/.appstoreconnect/private_keys
+          cp ~/asc/AuthKey.p8 ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          # altool exits 0 even when it prints an ERROR (e.g. no App Store
+          # Connect record for the bundle id), which let a failed upload show
+          # as a green step. Capture its output and judge that instead.
+          set +e
+          out=$(xcrun altool --upload-app -f "$IPA" -t ios \
+              --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1)
+          rc=$?
+          set -e
+          echo "$out"
+          if [ $rc -ne 0 ] || echo "$out" | grep -q "ERROR:"; then
+            echo "altool failed — falling back to fastlane pilot"
+            node -e '
+              const fs = require("fs"), os = require("os");
+              fs.writeFileSync(os.homedir() + "/asc/key.json", JSON.stringify({
+                key_id: process.env.ASC_KEY_ID,
+                issuer_id: process.env.ASC_ISSUER_ID,
+                key: fs.readFileSync(os.homedir() + "/asc/AuthKey.p8", "utf8"),
+                in_house: false,
+              }));
+            '
+            fastlane pilot upload --ipa "$IPA" \
+              --api_key_path ~/asc/key.json \
+              --skip_waiting_for_build_processing true
+          fi
+
+      - name: Remove temporary signing material
+        if: always()
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+        run: |
+          security delete-keychain build.keychain >/dev/null 2>&1 || true
+          rm -f ~/asc/{dev.p12,AuthKey.p8,key.json} ~/.appstoreconnect/private_keys/"AuthKey_${ASC_KEY_ID}.p8"
