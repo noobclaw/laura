@@ -48,7 +48,7 @@ struct Setups: View {
                     VStack(alignment:.leading,spacing:9) {
                         Text(m.name).font(ui(19)).padding(.trailing,22)
                         Text(num(m.rpm)+" RPM  •  "+raw(m.hp)+" HP").font(ui(14)).foregroundStyle(Color.muted)
-                        if on { badge("● "+s.t("active")) }
+                        if on { StatusBadge(text:"● "+s.t("active")) }
                     }.frame(maxWidth:.infinity,alignment:.leading).multilineTextAlignment(.leading)
                 }.padding(.horizontal,10).padding(.vertical,10).frame(minHeight:141).contentShape(Rectangle())
             }
