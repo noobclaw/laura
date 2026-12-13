@@ -1,0 +1,5 @@
+android/gradlew text eol=lf
+*.png binary
+*.jar binary
+*.ttf binary
+*.ps1 text eol=lf

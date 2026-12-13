@@ -1,0 +1,215 @@
+[
+  {
+    "id": "offset-10",
+    "input": {
+      "height": 6,
+      "angle": 10
+    },
+    "expected": {
+      "travel": 34.552622898861806,
+      "shrink": 0.5249319811555454
+    }
+  },
+  {
+    "id": "offset-22.5",
+    "input": {
+      "height": 6,
+      "angle": 22.5
+    },
+    "expected": {
+      "travel": 15.678755578516517,
+      "shrink": 1.1934742042779483
+    }
+  },
+  {
+    "id": "offset-30",
+    "input": {
+      "height": 6,
+      "angle": 30
+    },
+    "expected": {
+      "travel": 12.000000000000002,
+      "shrink": 1.6076951545867357
+    }
+  },
+  {
+    "id": "offset-45",
+    "input": {
+      "height": 6,
+      "angle": 45
+    },
+    "expected": {
+      "travel": 8.485281374238571,
+      "shrink": 2.48528137423857
+    }
+  },
+  {
+    "id": "saddle",
+    "input": {
+      "height": 4
+    },
+    "expected": {
+      "travel": 10,
+      "shrink": 0.75
+    }
+  },
+  {
+    "id": "stub",
+    "input": {
+      "height": 18,
+      "deduct": 6,
+      "radius": 5
+    },
+    "expected": {
+      "travel": 12,
+      "gain": 2.146018366025517
+    }
+  },
+  {
+    "id": "drop-1-Cu",
+    "input": {
+      "phase": 1,
+      "metal": "Cu",
+      "volts": 240,
+      "load": 40,
+      "feet": 125,
+      "gauge": "8"
+    },
+    "expected": {
+      "drop": 7.813446396123561,
+      "percent": 3.2556026650514838,
+      "branch": 0,
+      "total": 1,
+      "min3": 17916.666666666668,
+      "min5": 10750
+    }
+  },
+  {
+    "id": "drop-3-Al",
+    "input": {
+      "phase": 3,
+      "metal": "Al",
+      "volts": 480,
+      "load": 150,
+      "feet": 300,
+      "gauge": "2/0"
+    },
+    "expected": {
+      "drop": 12.414548934635611,
+      "percent": 2.5863643613824188,
+      "branch": 1,
+      "total": 1,
+      "min3": 114748.36549999999,
+      "min5": 68849.01929999999
+    }
+  },
+  {
+    "id": "drop-1-Al",
+    "input": {
+      "phase": 1,
+      "metal": "Al",
+      "volts": 120,
+      "load": 30,
+      "feet": 200,
+      "gauge": "10"
+    },
+    "expected": {
+      "drop": 24.508670520231213,
+      "percent": 20.423892100192678,
+      "branch": 0,
+      "total": 0,
+      "min3": 70666.66666666667,
+      "min5": 42400
+    }
+  },
+  {
+    "id": "fill-EMT",
+    "input": {
+      "race": "EMT",
+      "gauge": "1",
+      "count": 1,
+      "trade": "1/2″"
+    },
+    "expected": {
+      "fill": 51.381578947368425,
+      "limit": 53,
+      "fits": 1
+    }
+  },
+  {
+    "id": "fill-PVC40",
+    "input": {
+      "race": "PVC40",
+      "gauge": "4",
+      "count": 2,
+      "trade": "3/4″"
+    },
+    "expected": {
+      "fill": 32.44094488188976,
+      "limit": 31,
+      "fits": 0
+    }
+  },
+  {
+    "id": "fill-RMC",
+    "input": {
+      "race": "RMC",
+      "gauge": "8",
+      "count": 3,
+      "trade": "3/4″"
+    },
+    "expected": {
+      "fill": 20,
+      "limit": 40,
+      "fits": 1
+    }
+  },
+  {
+    "id": "amp-Cu",
+    "input": {
+      "metal": "Cu",
+      "gauge": "14",
+      "ambient": 40,
+      "ccc": 5
+    },
+    "expected": {
+      "base60": 15,
+      "adjusted60": 9.84,
+      "base75": 20,
+      "adjusted75": 14.080000000000002,
+      "base90": 25,
+      "adjusted90": 18.2
+    }
+  },
+  {
+    "id": "amp-Al",
+    "input": {
+      "metal": "Al",
+      "gauge": "500",
+      "ambient": 45,
+      "ccc": 9
+    },
+    "expected": {
+      "base60": 260,
+      "adjusted60": 129.22,
+      "base75": 310,
+      "adjusted75": 177.93999999999997,
+      "base90": 350,
+      "adjusted90": 213.14999999999998
+    }
+  },
+  {
+    "id": "power",
+    "input": {
+      "volts": 480,
+      "load": 32,
+      "pf": 0.85,
+      "eff": 0.92,
+      "hp": 25
+    },
+    "expected": {
+      "kw": 22.613655244799997,
+      "fla": 28.686014938831278
+    }
+  }
+]

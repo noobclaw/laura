@@ -1,0 +1,11 @@
+**/.gradle/
+**/build/
+*.xcodeproj/
+*.xcresult/
+*.jks
+*.p12
+*.p8
+key.properties
+local.properties
+.idea/
+.DS_Store
