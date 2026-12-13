@@ -1,7 +1,25 @@
+import SwiftUI
 import XCTest
 @testable import SpeedCut
 
 final class SpeedCutTests: XCTestCase {
+    @MainActor
+    func testStatusBadgeLayouts() async {
+        let shop = Shop()
+        shop.work = Workshop()
+        let result = shop.cut.solve(shop.machine,guardPower:shop.pro)
+        XCTAssertFalse(result.rpmLimited || result.powerLimited)
+
+        // Measuring forces SwiftUI to build both the OK and active machine badges.
+        let host = UIHostingController(rootView: VStack {
+            Readout(r:result)
+            Setups()
+        }.environment(shop))
+        let size = host.sizeThatFits(in: CGSize(width:390,height:2000))
+        XCTAssertGreaterThan(size.height,0)
+        XCTAssertTrue(size.height.isFinite)
+    }
+
     struct Fixture: Decodable {
         let kind, id: String
         let input: Input
