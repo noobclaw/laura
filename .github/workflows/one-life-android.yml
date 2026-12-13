@@ -54,7 +54,7 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - name: Install Android toolchain and stage accepted runtime data
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "cmake;3.22.1" "ndk;28.2.13676358"
+          sdkmanager "platforms;android-36" "build-tools;35.0.0" "cmake;3.22.1" "ndk;28.2.13676358"
           test -f "$ANDROID_HOME/ndk/28.2.13676358/source.properties"
           test "$(git rev-parse HEAD)" = "${{ steps.source.outputs.sha }}"
           mkdir "$RUNNER_TEMP/game"
