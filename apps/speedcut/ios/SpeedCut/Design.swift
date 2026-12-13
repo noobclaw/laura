@@ -85,9 +85,12 @@ func option(_ title:String,_ image:String = "",detail:String = "",color:Color = 
         }.padding(.horizontal,14).padding(.vertical,8).frame(minHeight:56).contentShape(Rectangle())
     }
 }
-func badge(_ s:String) -> some View {
-    Text(s).font(ui(12)).foregroundStyle(Color.safe).padding(.horizontal,6).padding(.vertical,3)
-        .box(.safe.opacity(0.11),.safe.opacity(0.35),7)
+struct StatusBadge: View {
+    let text: String
+    var body: some View {
+        Text(text).font(ui(12)).foregroundStyle(Color.safe).padding(.horizontal,6).padding(.vertical,3)
+            .box(.safe.opacity(0.11),.safe.opacity(0.35),7)
+    }
 }
 func rule() -> some View { Rectangle().fill(Color.edge).frame(height:1) }
 func entry(_ label:String,_ value:Binding<String>,text:Bool = false) -> some View {
