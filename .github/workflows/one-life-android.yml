@@ -1,0 +1,158 @@
+name: One Life Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Trusted Android branch in noobclaw/80-10
+        type: string
+        required: true
+        default: feat/android-play-i18n
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: macos-15
+    timeout-minutes: 100
+    defaults:
+      run:
+        shell: bash
+    env:
+      CREATOR_SHA: cc65c3665539e996c076fa8202dee8531b8770e7e956f0c68f610537735d640c
+    steps:
+      - name: Resolve the trusted release source
+        id: source
+        env:
+          SOURCE_REF: ${{ inputs.ref }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main && "$SOURCE_REF" == feat/android-play-i18n ]]
+          sha=$(git ls-remote --exit-code https://github.com/noobclaw/80-10.git "refs/heads/$SOURCE_REF" | awk '{print $1}')
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Source: noobclaw/80-10@$sha" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "ANDROID_BUILD=$((120000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: noobclaw/80-10
+          ref: ${{ steps.source.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+      - name: Install Android toolchain and stage accepted runtime data
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "cmake;3.22.1" "ndk;28.2.13676358"
+          test -f "$ANDROID_HOME/ndk/28.2.13676358/source.properties"
+          test "$(git rev-parse HEAD)" = "${{ steps.source.outputs.sha }}"
+          mkdir "$RUNNER_TEMP/game"
+          git archive HEAD assets settings native tools qa package.json tsconfig.json delivery/Data.js |
+            tar -x -C "$RUNNER_TEMP/game"
+          cd "$RUNNER_TEMP/game"
+          echo '91722bd054e4f4a84940ee7c8028d9b2d63517334be0b1804d063b243595035e  delivery/Data.js' | shasum -a 256 -c -
+          ln -s ../../delivery/Data.js assets/scripts/Data.js
+
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        id: creator
+        with:
+          path: ${{ runner.temp }}/creator.zip
+          key: creator-3.8.8-macos-${{ env.CREATOR_SHA }}
+      - name: Fetch and verify Cocos Creator 3.8.8
+        timeout-minutes: 20
+        run: |
+          cd "$RUNNER_TEMP"
+          if [[ ! -f creator.zip ]]; then
+            curl -fsSL --retry 4 --retry-all-errors --connect-timeout 30 --speed-limit 10240 --speed-time 90 \
+              https://download.cocos.com/CocosCreator/v3.8.8/CocosCreator-v3.8.8-mac-121518.zip -o creator.zip
+          fi
+          echo "$CREATOR_SHA  creator.zip" | shasum -a 256 -c -
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        if: steps.creator.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/creator.zip
+          key: creator-3.8.8-macos-${{ env.CREATOR_SHA }}
+      - name: Install Creator
+        run: |
+          ditto -x -k "$RUNNER_TEMP/creator.zip" "$RUNNER_TEMP/editor"
+          echo "COCOS_CREATOR=$RUNNER_TEMP/editor/CocosCreator.app" >> "$GITHUB_ENV"
+
+      - name: Check native bridge, Phase B, translations and ads
+        working-directory: ${{ runner.temp }}/game
+        run: |
+          node qa/check-android.cjs
+          node qa/check-ios.cjs
+          node qa/check-phase-b.cjs
+          node qa/check-i18n.cjs
+          node qa/check-ads.cjs
+
+      - name: Export Android project
+        working-directory: ${{ runner.temp }}/game
+        timeout-minutes: 15
+        run: |
+          python3 tools/android_export.py
+          projects=(build/android-*/build/android/proj)
+          test "${#projects[@]}" = 1
+          test -x "$projects/gradlew"
+          echo "PROJECT=$PWD/$projects" >> "$GITHUB_ENV"
+
+      - name: Collect Creator diagnostics
+        if: failure()
+        run: |
+          grep -Eai 'error:|missing class|validation failed|failed to|sdk path' \
+            "$RUNNER_TEMP"/game/build/android-*/creator.log | grep -Eiv 'password|token|secret|authorization|cookie|https?://' |
+            cut -c1-400 | tail -65 || true
+
+      - name: Bundle and verify release with the upload key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          umask 077
+          : "${KEYSTORE_B64:?}" "${ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD:?}" \
+            "${ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS:?}" "${ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD:?}"
+          cd "$PROJECT"
+          export ORG_GRADLE_PROJECT_RELEASE_STORE_FILE="$RUNNER_TEMP/upload.keystore"
+          trap 'rm -f "$ORG_GRADLE_PROJECT_RELEASE_STORE_FILE"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 -D > "$ORG_GRADLE_PROJECT_RELEASE_STORE_FILE"
+          unset KEYSTORE_B64
+          ./gradlew bundleRelease --no-daemon --max-workers=3 --console=plain
+          bundles=(build/*/outputs/bundle/release/*.aab)
+          test "${#bundles[@]}" = 1
+          test -s "$bundles"
+          mkdir "$RUNNER_TEMP/out"
+          aab="$RUNNER_TEMP/out/OneLife-Android-$ANDROID_BUILD.aab"
+          cp "$bundles" "$aab"
+          jarsigner -J-Duser.language=en -verify "$aab" | tee "$RUNNER_TEMP/verify.txt"
+          grep -Fq 'jar verified.' "$RUNNER_TEMP/verify.txt"
+          ! grep -Eiq 'unsigned entries|jar is unsigned' "$RUNNER_TEMP/verify.txt" || exit 1
+          expected=$(keytool -exportcert -keystore "$ORG_GRADLE_PROJECT_RELEASE_STORE_FILE" \
+            -storepass:env ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD -alias "$ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS" |
+            shasum -a 256 | awk '{print $1}')
+          actual=$(keytool -printcert -jarfile "$aab" -rfc | openssl x509 -outform DER |
+            shasum -a 256 | awk '{print $1}')
+          test "$actual" = "$expected"
+          unzip -tq "$aab"
+          unzip -Z1 "$aab" | grep -Fx 'base/lib/arm64-v8a/libcocos.so'
+          echo "Verified upload certificate SHA-256: $actual" | tee -a "$GITHUB_STEP_SUMMARY"
+          cd "$RUNNER_TEMP/out"
+          shasum -a 256 *.aab | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload signed Android App Bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: OneLife-Android-${{ env.ANDROID_BUILD }}-aab
+          path: ${{ runner.temp }}/out/*.aab
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
