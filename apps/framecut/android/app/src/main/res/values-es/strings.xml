@@ -1,0 +1,96 @@
+<resources>
+    <string formatted="false" name="stairs">Escaleras</string>
+    <string formatted="false" name="rafters">Cabios</string>
+    <string formatted="false" name="projects">Proyectos</string>
+    <string formatted="false" name="stair">Zanca de escalera</string>
+    <string formatted="false" name="roof">Cabios de techo</string>
+    <string formatted="false" name="rise">Altura total</string>
+    <string formatted="false" name="tread">Huella</string>
+    <string formatted="false" name="target">Contrahuella ideal</string>
+    <string formatted="false" name="thickness">Grosor de huella</string>
+    <string formatted="false" name="flush">Montaje a ras</string>
+    <string formatted="false" name="standard">Estándar</string>
+    <string formatted="false" name="cuts">Cortes de zanca</string>
+    <string formatted="false" name="risers">Contrahuellas</string>
+    <string formatted="false" name="treads">Huellas</string>
+    <string formatted="false" name="length">Zanca</string>
+    <string formatted="false" name="throat">Garganta 2×12</string>
+    <string formatted="false" name="pass">CUMPLE</string>
+    <string formatted="false" name="check">REVISAR</string>
+    <string formatted="false" name="limit">Compruebe normas y cargas antes de cortar. Solo se evalúan contrahuella, huella y garganta.</string>
+    <string formatted="false" name="bottom">Primera altura</string>
+    <string formatted="false" name="run">Proyección</string>
+    <string formatted="false" name="marks">Marcas de borde</string>
+    <string formatted="false" name="pitch">Pendiente</string>
+    <string formatted="false" name="span">Luz</string>
+    <string formatted="false" name="ridge">Grosor de cumbrera</string>
+    <string formatted="false" name="overhang">Alero</string>
+    <string formatted="false" name="spacing">Entre ejes</string>
+    <string formatted="false" name="seat">Asiento</string>
+    <string formatted="false" name="depth">Canto del cabio</string>
+    <string formatted="false" name="common">Común</string>
+    <string formatted="false" name="hip">Limatesa</string>
+    <string formatted="false" name="valley">Limahoya</string>
+    <string formatted="false" name="jack">Corto</string>
+    <string formatted="false" name="difference">Diferencia</string>
+    <string formatted="false" name="angles">Plomo / asiento</string>
+    <string formatted="false" name="tail">Cola</string>
+    <string formatted="false" name="total">Común con cola</string>
+    <string formatted="false" name="bird">Entalladura</string>
+    <string formatted="false" name="heel">Altura de talón</string>
+    <string formatted="false" name="hap">Altura sobre solera</string>
+    <string formatted="false" name="hipRun">Proyección diagonal</string>
+    <string formatted="false" name="layout">Trazado</string>
+    <string formatted="false" name="copy">Copiar</string>
+    <string formatted="false" name="copied">Medidas copiadas</string>
+    <string formatted="false" name="settings">Ajustes</string>
+    <string formatted="false" name="language">Idioma</string>
+    <string formatted="false" name="privacy">Privacidad</string>
+    <string formatted="false" name="metric">Métrico (mm)</string>
+    <string formatted="false" name="reset">Restablecer ejemplo</string>
+    <string formatted="false" name="feet">Pies</string>
+    <string formatted="false" name="inch">Pulgadas</string>
+    <string formatted="false" name="fraction">Fracción</string>
+    <string formatted="false" name="apply">Aplicar</string>
+    <string formatted="false" name="cancel">Cancelar</string>
+    <string formatted="false" name="invalid">Revise las medidas</string>
+    <string formatted="false" name="expand">Ampliar</string>
+    <string formatted="false" name="save">Guardar proyecto</string>
+    <string formatted="false" name="name">Nombre del proyecto</string>
+    <string formatted="false" name="newjob">Nuevo proyecto</string>
+    <string formatted="false" name="openjob">Abrir</string>
+    <string formatted="false" name="deletejob">Eliminar proyecto</string>
+    <string formatted="false" name="history">Historial</string>
+    <string formatted="false" name="rev">Rev</string>
+    <string formatted="false" name="empty">Guarde con el marcador. Tres proyectos gratis.</string>
+    <string formatted="false" name="overwrite">El mismo nombre reemplaza el trazado actual.</string>
+    <string formatted="false" name="sheet">Hoja de corte</string>
+    <string formatted="false" name="export">Exportar hoja</string>
+    <string formatted="false" name="print">Imprimir</string>
+    <string formatted="false" name="lumber">Madera</string>
+    <string formatted="false" name="width">Ancho de escalera</string>
+    <string formatted="false" name="nominal">Grosor nominal</string>
+    <string formatted="false" name="boardWidth">Ancho nominal</string>
+    <string formatted="false" name="stock">Largo</string>
+    <string formatted="false" name="count">Tablas</string>
+    <string formatted="false" name="waste">Añadir 10% de merma</string>
+    <string formatted="false" name="estimate">Pies tablares</string>
+    <string formatted="false" name="featureRoof">Limatesa, limahoya, cortos y entalles</string>
+    <string formatted="false" name="featureJobs">Proyectos y revisiones sin límite</string>
+    <string formatted="false" name="featurePrint">Hojas imprimibles</string>
+    <string formatted="false" name="featureWood">Cálculo de materiales</string>
+    <string formatted="false" name="once">Pago único</string>
+    <string formatted="false" name="forever">Acceso de por vida</string>
+    <string formatted="false" name="unlock">Desbloquear FrameCut Pro</string>
+    <string formatted="false" name="restore">Restaurar compras</string>
+    <string formatted="false" name="pending">Compra pendiente</string>
+    <string formatted="false" name="notfound">No hay compras</string>
+    <string formatted="false" name="storeerror">Tienda no disponible. Reintente.</string>
+    <string formatted="false" name="fileerror">No se pudo completar la operación.</string>
+    <string formatted="false" name="support">Soporte</string>
+    <string formatted="false" name="commonTitle">Cabio común</string>
+    <string formatted="false" name="hipTitle">Cabio de limatesa</string>
+    <string formatted="false" name="valleyTitle">Cabio de limahoya</string>
+    <string formatted="false" name="jackTitle">Cabio corto</string>
+    <string formatted="false" name="badSeat">No queda altura sobre la solera. Reduzca el asiento o aumente el canto.</string>
+</resources>

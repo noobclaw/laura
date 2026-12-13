@@ -1,0 +1,96 @@
+<resources>
+    <string formatted="false" name="stairs">Escadas</string>
+    <string formatted="false" name="rafters">Caibros</string>
+    <string formatted="false" name="projects">Projetos</string>
+    <string formatted="false" name="stair">Longarina de escada</string>
+    <string formatted="false" name="roof">Caibros do telhado</string>
+    <string formatted="false" name="rise">Altura total</string>
+    <string formatted="false" name="tread">Piso</string>
+    <string formatted="false" name="target">Espelho desejado</string>
+    <string formatted="false" name="thickness">Espessura do piso</string>
+    <string formatted="false" name="flush">Montagem rente</string>
+    <string formatted="false" name="standard">Padrão</string>
+    <string formatted="false" name="cuts">Cortes da longarina</string>
+    <string formatted="false" name="risers">Espelhos</string>
+    <string formatted="false" name="treads">Pisos</string>
+    <string formatted="false" name="length">Longarina</string>
+    <string formatted="false" name="throat">Garganta 2×12</string>
+    <string formatted="false" name="pass">OK</string>
+    <string formatted="false" name="check">REVER</string>
+    <string formatted="false" name="limit">Confira normas locais e cargas antes do corte. Só se avaliam espelho, piso e garganta.</string>
+    <string formatted="false" name="bottom">Primeira altura</string>
+    <string formatted="false" name="run">Projeção</string>
+    <string formatted="false" name="marks">Marcas da borda</string>
+    <string formatted="false" name="pitch">Inclinação</string>
+    <string formatted="false" name="span">Vão</string>
+    <string formatted="false" name="ridge">Espessura da cumeeira</string>
+    <string formatted="false" name="overhang">Beiral</string>
+    <string formatted="false" name="spacing">Entre eixos</string>
+    <string formatted="false" name="seat">Apoio</string>
+    <string formatted="false" name="depth">Altura do caibro</string>
+    <string formatted="false" name="common">Comum</string>
+    <string formatted="false" name="hip">Espigão</string>
+    <string formatted="false" name="valley">Rincão</string>
+    <string formatted="false" name="jack">Curto</string>
+    <string formatted="false" name="difference">Diferença</string>
+    <string formatted="false" name="angles">Prumo / apoio</string>
+    <string formatted="false" name="tail">Cauda</string>
+    <string formatted="false" name="total">Comum com cauda</string>
+    <string formatted="false" name="bird">Entalhe</string>
+    <string formatted="false" name="heel">Altura do talão</string>
+    <string formatted="false" name="hap">Altura sobre apoio</string>
+    <string formatted="false" name="hipRun">Diagonal</string>
+    <string formatted="false" name="layout">Traçado</string>
+    <string formatted="false" name="copy">Copiar</string>
+    <string formatted="false" name="copied">Medidas copiadas</string>
+    <string formatted="false" name="settings">Ajustes</string>
+    <string formatted="false" name="language">Idioma</string>
+    <string formatted="false" name="privacy">Privacidade</string>
+    <string formatted="false" name="metric">Métrico (mm)</string>
+    <string formatted="false" name="reset">Redefinir exemplo</string>
+    <string formatted="false" name="feet">Pés</string>
+    <string formatted="false" name="inch">Polegadas</string>
+    <string formatted="false" name="fraction">Fração</string>
+    <string formatted="false" name="apply">Aplicar</string>
+    <string formatted="false" name="cancel">Cancelar</string>
+    <string formatted="false" name="invalid">Confira as medidas</string>
+    <string formatted="false" name="expand">Ampliar</string>
+    <string formatted="false" name="save">Salvar projeto</string>
+    <string formatted="false" name="name">Nome do projeto</string>
+    <string formatted="false" name="newjob">Novo projeto</string>
+    <string formatted="false" name="openjob">Abrir</string>
+    <string formatted="false" name="deletejob">Excluir projeto</string>
+    <string formatted="false" name="history">Histórico</string>
+    <string formatted="false" name="rev">Rev</string>
+    <string formatted="false" name="empty">Salve pelo marcador. Três projetos grátis.</string>
+    <string formatted="false" name="overwrite">O mesmo nome substitui o traçado atual.</string>
+    <string formatted="false" name="sheet">Plano de corte</string>
+    <string formatted="false" name="export">Exportar plano</string>
+    <string formatted="false" name="print">Imprimir</string>
+    <string formatted="false" name="lumber">Madeira</string>
+    <string formatted="false" name="width">Largura da escada</string>
+    <string formatted="false" name="nominal">Espessura nominal</string>
+    <string formatted="false" name="boardWidth">Largura nominal</string>
+    <string formatted="false" name="stock">Comprimento</string>
+    <string formatted="false" name="count">Tábuas</string>
+    <string formatted="false" name="waste">Incluir 10% de perda</string>
+    <string formatted="false" name="estimate">Pés-tabua</string>
+    <string formatted="false" name="featureRoof">Espigão, rincão, curtos e entalhes</string>
+    <string formatted="false" name="featureJobs">Projetos e revisões ilimitados</string>
+    <string formatted="false" name="featurePrint">Planos para impressão</string>
+    <string formatted="false" name="featureWood">Estimativas de materiais</string>
+    <string formatted="false" name="once">Compra única</string>
+    <string formatted="false" name="forever">Acesso vitalício</string>
+    <string formatted="false" name="unlock">Desbloquear FrameCut Pro</string>
+    <string formatted="false" name="restore">Restaurar compras</string>
+    <string formatted="false" name="pending">Compra pendente</string>
+    <string formatted="false" name="notfound">Compra não encontrada</string>
+    <string formatted="false" name="storeerror">Loja indisponível. Tente de novo.</string>
+    <string formatted="false" name="fileerror">Falha na operação.</string>
+    <string formatted="false" name="support">Suporte</string>
+    <string formatted="false" name="commonTitle">Caibro comum</string>
+    <string formatted="false" name="hipTitle">Caibro de espigão</string>
+    <string formatted="false" name="valleyTitle">Caibro de rincão</string>
+    <string formatted="false" name="jackTitle">Caibro curto</string>
+    <string formatted="false" name="badSeat">Sem altura sobre o apoio. Reduza o assento ou aumente a altura do caibro.</string>
+</resources>

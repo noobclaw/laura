@@ -1,0 +1,96 @@
+<resources>
+    <string formatted="false" name="stairs">Treppen</string>
+    <string formatted="false" name="rafters">Sparren</string>
+    <string formatted="false" name="projects">Projekte</string>
+    <string formatted="false" name="stair">Treppenwange</string>
+    <string formatted="false" name="roof">Dachsparren</string>
+    <string formatted="false" name="rise">Gesamthöhe</string>
+    <string formatted="false" name="tread">Auftritt</string>
+    <string formatted="false" name="target">Sollsteigung</string>
+    <string formatted="false" name="thickness">Stufendicke</string>
+    <string formatted="false" name="flush">Bündige Montage</string>
+    <string formatted="false" name="standard">Standard</string>
+    <string formatted="false" name="cuts">Wangenschnitte</string>
+    <string formatted="false" name="risers">Steigungen</string>
+    <string formatted="false" name="treads">Auftritte</string>
+    <string formatted="false" name="length">Wange</string>
+    <string formatted="false" name="throat">Resthöhe 2×12</string>
+    <string formatted="false" name="pass">OK</string>
+    <string formatted="false" name="check">PRÜFEN</string>
+    <string formatted="false" name="limit">Vor dem Zuschnitt Vorschriften und Lasten prüfen. Nur Steigung, Auftritt und Resthöhe geprüft.</string>
+    <string formatted="false" name="bottom">Erste Steigung</string>
+    <string formatted="false" name="run">Lauflänge</string>
+    <string formatted="false" name="marks">Kantenmarken</string>
+    <string formatted="false" name="pitch">Neigung</string>
+    <string formatted="false" name="span">Spannweite</string>
+    <string formatted="false" name="ridge">Firstbrettdicke</string>
+    <string formatted="false" name="overhang">Überstand</string>
+    <string formatted="false" name="spacing">Achsabstand</string>
+    <string formatted="false" name="seat">Sitzschnitt</string>
+    <string formatted="false" name="depth">Sparrenhöhe</string>
+    <string formatted="false" name="common">Normal</string>
+    <string formatted="false" name="hip">Grat</string>
+    <string formatted="false" name="valley">Kehle</string>
+    <string formatted="false" name="jack">Schifter</string>
+    <string formatted="false" name="difference">Schiftermaß</string>
+    <string formatted="false" name="angles">Lot / Sitz</string>
+    <string formatted="false" name="tail">Sparrenschwanz</string>
+    <string formatted="false" name="total">Inkl. Überstand</string>
+    <string formatted="false" name="bird">Kerve</string>
+    <string formatted="false" name="heel">Kervenhöhe</string>
+    <string formatted="false" name="hap">Höhe über Auflager</string>
+    <string formatted="false" name="hipRun">Diagonale</string>
+    <string formatted="false" name="layout">Anriss</string>
+    <string formatted="false" name="copy">Kopieren</string>
+    <string formatted="false" name="copied">Maße kopiert</string>
+    <string formatted="false" name="settings">Einstellungen</string>
+    <string formatted="false" name="language">Sprache</string>
+    <string formatted="false" name="privacy">Datenschutz</string>
+    <string formatted="false" name="metric">Metrisch (mm)</string>
+    <string formatted="false" name="reset">Beispiel zurücksetzen</string>
+    <string formatted="false" name="feet">Fuß</string>
+    <string formatted="false" name="inch">Zoll</string>
+    <string formatted="false" name="fraction">Bruch</string>
+    <string formatted="false" name="apply">Übernehmen</string>
+    <string formatted="false" name="cancel">Abbrechen</string>
+    <string formatted="false" name="invalid">Maße prüfen</string>
+    <string formatted="false" name="expand">Vergrößern</string>
+    <string formatted="false" name="save">Projekt speichern</string>
+    <string formatted="false" name="name">Projektname</string>
+    <string formatted="false" name="newjob">Neues Projekt</string>
+    <string formatted="false" name="openjob">Öffnen</string>
+    <string formatted="false" name="deletejob">Projekt löschen</string>
+    <string formatted="false" name="history">Versionsverlauf</string>
+    <string formatted="false" name="rev">Stand</string>
+    <string formatted="false" name="empty">Mit Lesezeichen speichern. Drei Projekte gratis.</string>
+    <string formatted="false" name="overwrite">Gleicher Name ersetzt den aktuellen Entwurf.</string>
+    <string formatted="false" name="sheet">Zuschnittliste</string>
+    <string formatted="false" name="export">Liste exportieren</string>
+    <string formatted="false" name="print">Drucken</string>
+    <string formatted="false" name="lumber">Holzbedarf</string>
+    <string formatted="false" name="width">Treppenbreite</string>
+    <string formatted="false" name="nominal">Nenndicke</string>
+    <string formatted="false" name="boardWidth">Nennbreite</string>
+    <string formatted="false" name="stock">Brettlänge</string>
+    <string formatted="false" name="count">Bretter</string>
+    <string formatted="false" name="waste">10% Verschnitt</string>
+    <string formatted="false" name="estimate">Brettfuß</string>
+    <string formatted="false" name="featureRoof">Grat, Kehle, Schifter und Kerve</string>
+    <string formatted="false" name="featureJobs">Unbegrenzte Projekte und Versionen</string>
+    <string formatted="false" name="featurePrint">Druckbare Zuschnittlisten</string>
+    <string formatted="false" name="featureWood">Holz- und Materialbedarf</string>
+    <string formatted="false" name="once">Einmalkauf</string>
+    <string formatted="false" name="forever">Dauerhafter Zugriff</string>
+    <string formatted="false" name="unlock">FrameCut Pro freischalten</string>
+    <string formatted="false" name="restore">Käufe wiederherstellen</string>
+    <string formatted="false" name="pending">Kauf ausstehend</string>
+    <string formatted="false" name="notfound">Kein Kauf gefunden</string>
+    <string formatted="false" name="storeerror">Store nicht verfügbar. Erneut versuchen.</string>
+    <string formatted="false" name="fileerror">Vorgang fehlgeschlagen.</string>
+    <string formatted="false" name="support">Hilfe</string>
+    <string formatted="false" name="commonTitle">Normalsparren</string>
+    <string formatted="false" name="hipTitle">Gratsparren</string>
+    <string formatted="false" name="valleyTitle">Kehlsparren</string>
+    <string formatted="false" name="jackTitle">Schiftersparren</string>
+    <string formatted="false" name="badSeat">Keine Resthöhe über dem Auflager. Sitz kürzen oder Sparrenhöhe erhöhen.</string>
+</resources>

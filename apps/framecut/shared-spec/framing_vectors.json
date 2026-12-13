@@ -1,0 +1,383 @@
+[
+  {
+    "id": "deck",
+    "kind": "stair",
+    "input": {
+      "rise": 109.5,
+      "tread": 10.5,
+      "target": 7.25,
+      "flush": 0,
+      "thickness": 1
+    },
+    "expected": {
+      "risers": 15,
+      "riser": 7.3,
+      "treads": 14,
+      "run": 147,
+      "unit": 12.7882758807,
+      "length": 191.82413821,
+      "angle": 34.80849815,
+      "seatAngle": 55.19150185,
+      "throat": 5.2562287743,
+      "pass": 1,
+      "comfort": 25.1,
+      "bottom": 6.3
+    }
+  },
+  {
+    "id": "flush",
+    "kind": "stair",
+    "input": {
+      "rise": 108,
+      "tread": 10,
+      "target": 7.25,
+      "flush": 1,
+      "thickness": 1.25
+    },
+    "expected": {
+      "risers": 15,
+      "riser": 7.2,
+      "treads": 15,
+      "run": 150,
+      "unit": 12.3223374406,
+      "length": 184.835061609,
+      "angle": 35.7538872544,
+      "seatAngle": 54.2461127456,
+      "throat": 5.4069527415,
+      "pass": 1,
+      "comfort": 24.4,
+      "bottom": 5.95
+    }
+  },
+  {
+    "id": "limit",
+    "kind": "stair",
+    "input": {
+      "rise": 93,
+      "tread": 10,
+      "target": 7.75,
+      "flush": 0,
+      "thickness": 1
+    },
+    "expected": {
+      "risers": 12,
+      "riser": 7.75,
+      "treads": 11,
+      "run": 110,
+      "unit": 12.6515809289,
+      "length": 151.8189711466,
+      "angle": 37.775684306,
+      "seatAngle": 52.224315694,
+      "throat": 5.1242833456,
+      "pass": 1,
+      "comfort": 25.5,
+      "bottom": 6.75
+    }
+  },
+  {
+    "id": "tall",
+    "kind": "stair",
+    "input": {
+      "rise": 96,
+      "tread": 10,
+      "target": 8,
+      "flush": 0,
+      "thickness": 1
+    },
+    "expected": {
+      "risers": 12,
+      "riser": 8,
+      "treads": 11,
+      "run": 110,
+      "unit": 12.8062484749,
+      "length": 153.6749816984,
+      "angle": 38.6598082541,
+      "seatAngle": 51.3401917459,
+      "throat": 5.0030495245,
+      "pass": 0,
+      "comfort": 26,
+      "bottom": 7
+    }
+  },
+  {
+    "id": "shortTread",
+    "kind": "stair",
+    "input": {
+      "rise": 84,
+      "tread": 9.5,
+      "target": 7,
+      "flush": 0,
+      "thickness": 1
+    },
+    "expected": {
+      "risers": 12,
+      "riser": 7,
+      "treads": 11,
+      "run": 104.5,
+      "unit": 11.8004237212,
+      "length": 141.6050846545,
+      "angle": 36.3843518158,
+      "seatAngle": 53.6156481842,
+      "throat": 5.6146091385,
+      "pass": 0,
+      "comfort": 23.5,
+      "bottom": 6
+    }
+  },
+  {
+    "id": "thinThroat",
+    "kind": "stair",
+    "input": {
+      "rise": 120,
+      "tread": 16,
+      "target": 10,
+      "flush": 0,
+      "thickness": 1
+    },
+    "expected": {
+      "risers": 12,
+      "riser": 10,
+      "treads": 11,
+      "run": 176,
+      "unit": 18.8679622641,
+      "length": 226.4155471694,
+      "angle": 32.0053832081,
+      "seatAngle": 57.9946167919,
+      "throat": 2.7700169599,
+      "pass": 0,
+      "comfort": 36,
+      "bottom": 9
+    }
+  },
+  {
+    "id": "halfUp",
+    "kind": "stair",
+    "input": {
+      "rise": 105,
+      "tread": 10,
+      "target": 6,
+      "flush": 0,
+      "thickness": 1
+    },
+    "expected": {
+      "risers": 18,
+      "riser": 5.8333333333,
+      "treads": 17,
+      "run": 170,
+      "unit": 11.5770366579,
+      "length": 208.3866598417,
+      "angle": 30.2564371635,
+      "seatAngle": 59.7435628365,
+      "throat": 6.2112897448,
+      "pass": 1,
+      "comfort": 21.6666666667,
+      "bottom": 4.8333333333
+    }
+  },
+  {
+    "id": "gable16",
+    "kind": "roof",
+    "input": {
+      "span": 288,
+      "pitch": 6,
+      "ridge": 1.5,
+      "overhang": 12,
+      "spacing": 16,
+      "seat": 3.5,
+      "depth": 7.25
+    },
+    "expected": {
+      "run": 143.25,
+      "unit": 13.416407865,
+      "common": 160.1583688884,
+      "tail": 13.416407865,
+      "total": 173.5747767534,
+      "angle": 26.5650511771,
+      "seatAngle": 63.4349488229,
+      "hipUnit": 18,
+      "hipRun": 202.5860928099,
+      "hip": 214.875,
+      "jack": 17.88854382,
+      "seatCut": 3.5,
+      "heel": 1.75,
+      "hap": 6.3557464184
+    }
+  },
+  {
+    "id": "gable24",
+    "kind": "roof",
+    "input": {
+      "span": 360,
+      "pitch": 8,
+      "ridge": 1.5,
+      "overhang": 24,
+      "spacing": 24,
+      "seat": 5.5,
+      "depth": 9.25
+    },
+    "expected": {
+      "run": 179.25,
+      "unit": 14.4222051019,
+      "common": 215.431688709,
+      "tail": 28.8444102037,
+      "total": 244.2760989127,
+      "angle": 33.690067526,
+      "seatAngle": 56.309932474,
+      "hipUnit": 18.7616630393,
+      "hipRun": 253.4977810554,
+      "hip": 280.2523416494,
+      "jack": 28.8444102037,
+      "seatCut": 5.5,
+      "heel": 3.6666666667,
+      "hap": 7.450449766
+    }
+  },
+  {
+    "id": "noRidge",
+    "kind": "roof",
+    "input": {
+      "span": 240,
+      "pitch": 5,
+      "ridge": 0,
+      "overhang": 0,
+      "spacing": 16,
+      "seat": 3.5,
+      "depth": 5.5
+    },
+    "expected": {
+      "run": 120,
+      "unit": 13,
+      "common": 130,
+      "tail": 0,
+      "total": 130,
+      "angle": 22.619864948,
+      "seatAngle": 67.380135052,
+      "hipUnit": 17.691806013,
+      "hipRun": 169.7056274848,
+      "hip": 176.9180601295,
+      "jack": 17.3333333333,
+      "seatCut": 3.5,
+      "heel": 1.4583333333,
+      "hap": 4.5
+    }
+  },
+  {
+    "id": "valley",
+    "kind": "roof",
+    "input": {
+      "span": 324.5,
+      "pitch": 12,
+      "ridge": 1.75,
+      "overhang": 18,
+      "spacing": 24,
+      "seat": 3.5,
+      "depth": 11.25
+    },
+    "expected": {
+      "run": 161.375,
+      "unit": 16.9705627485,
+      "common": 228.218713628,
+      "tail": 25.4558441227,
+      "total": 253.6745577507,
+      "angle": 45,
+      "seatAngle": 45,
+      "hipUnit": 20.7846096908,
+      "hipRun": 228.218713628,
+      "hip": 279.5096990714,
+      "jack": 33.941125497,
+      "seatCut": 3.5,
+      "heel": 3.5,
+      "hap": 12.4099025767
+    }
+  },
+  {
+    "id": "hip",
+    "kind": "roof",
+    "input": {
+      "span": 192,
+      "pitch": 4.5,
+      "ridge": 3.5,
+      "overhang": 16,
+      "spacing": 16,
+      "seat": 5.5,
+      "depth": 7.25
+    },
+    "expected": {
+      "run": 94.25,
+      "unit": 12.816005618,
+      "common": 100.6590441245,
+      "tail": 17.0880074906,
+      "total": 117.7470516152,
+      "angle": 20.5560452196,
+      "seatAngle": 69.4439547804,
+      "hipUnit": 17.5570498661,
+      "hipRun": 133.2896282537,
+      "hip": 137.8959958232,
+      "jack": 17.0880074906,
+      "seatCut": 5.5,
+      "heel": 2.0625,
+      "hap": 5.6805033942
+    }
+  },
+  {
+    "id": "birdsmouth",
+    "kind": "roof",
+    "input": {
+      "span": 288,
+      "pitch": 9,
+      "ridge": 1.5,
+      "overhang": 8,
+      "spacing": 24,
+      "seat": 5.5,
+      "depth": 11.25
+    },
+    "expected": {
+      "run": 143.25,
+      "unit": 15,
+      "common": 179.0625,
+      "tail": 10,
+      "total": 189.0625,
+      "angle": 36.8698976458,
+      "seatAngle": 53.1301023542,
+      "hipUnit": 19.2093727123,
+      "hipRun": 202.5860928099,
+      "hip": 229.3118867531,
+      "jack": 30,
+      "seatCut": 5.5,
+      "heel": 4.125,
+      "hap": 9.9375
+    }
+  },
+  {
+    "id": "deckStock",
+    "kind": "lumber",
+    "input": {
+      "width": 36,
+      "nominal": 2,
+      "boardWidth": 12,
+      "feet": 16,
+      "waste": 0
+    },
+    "expected": {
+      "count": 4,
+      "boardFeet": 32,
+      "estimate": 128
+    }
+  },
+  {
+    "id": "waste",
+    "kind": "lumber",
+    "input": {
+      "width": 48.0625,
+      "nominal": 2,
+      "boardWidth": 10,
+      "feet": 14,
+      "waste": 1
+    },
+    "expected": {
+      "count": 5,
+      "boardFeet": 23.3333333333,
+      "estimate": 128.3333333333
+    }
+  }
+]

@@ -1,0 +1,96 @@
+<resources>
+    <string formatted="false" name="stairs">계단</string>
+    <string formatted="false" name="rafters">서까래</string>
+    <string formatted="false" name="projects">프로젝트</string>
+    <string formatted="false" name="stair">계단 옆판</string>
+    <string formatted="false" name="roof">지붕 서까래</string>
+    <string formatted="false" name="rise">전체 높이</string>
+    <string formatted="false" name="tread">디딤판 깊이</string>
+    <string formatted="false" name="target">목표 단높이</string>
+    <string formatted="false" name="thickness">디딤판 두께</string>
+    <string formatted="false" name="flush">평면 장착</string>
+    <string formatted="false" name="standard">표준</string>
+    <string formatted="false" name="cuts">옆판 절단</string>
+    <string formatted="false" name="risers">챌판</string>
+    <string formatted="false" name="treads">디딤판</string>
+    <string formatted="false" name="length">계단 옆판</string>
+    <string formatted="false" name="throat">2×12 잔여 폭</string>
+    <string formatted="false" name="pass">통과</string>
+    <string formatted="false" name="check">확인</string>
+    <string formatted="false" name="limit">절단 전 지역 규정과 하중을 확인하세요. 단높이, 디딤판, 잔여 폭만 검사합니다.</string>
+    <string formatted="false" name="bottom">첫 단 높이</string>
+    <string formatted="false" name="run">수평 길이</string>
+    <string formatted="false" name="marks">모서리 표시</string>
+    <string formatted="false" name="pitch">경사</string>
+    <string formatted="false" name="span">경간</string>
+    <string formatted="false" name="ridge">용마루 두께</string>
+    <string formatted="false" name="overhang">처마 돌출</string>
+    <string formatted="false" name="spacing">중심 간격</string>
+    <string formatted="false" name="seat">받침 길이</string>
+    <string formatted="false" name="depth">서까래 깊이</string>
+    <string formatted="false" name="common">보통</string>
+    <string formatted="false" name="hip">추녀</string>
+    <string formatted="false" name="valley">골</string>
+    <string formatted="false" name="jack">덧서까래</string>
+    <string formatted="false" name="difference">길이 차</string>
+    <string formatted="false" name="angles">수직 / 받침</string>
+    <string formatted="false" name="tail">꼬리 길이</string>
+    <string formatted="false" name="total">꼬리 포함</string>
+    <string formatted="false" name="bird">새부리 홈</string>
+    <string formatted="false" name="heel">홈 높이</string>
+    <string formatted="false" name="hap">깔도리 위 높이</string>
+    <string formatted="false" name="hipRun">대각선 길이</string>
+    <string formatted="false" name="layout">배치</string>
+    <string formatted="false" name="copy">복사</string>
+    <string formatted="false" name="copied">치수 복사됨</string>
+    <string formatted="false" name="settings">설정</string>
+    <string formatted="false" name="language">언어</string>
+    <string formatted="false" name="privacy">개인정보 처리방침</string>
+    <string formatted="false" name="metric">미터법 (mm)</string>
+    <string formatted="false" name="reset">예제 초기화</string>
+    <string formatted="false" name="feet">피트</string>
+    <string formatted="false" name="inch">인치</string>
+    <string formatted="false" name="fraction">분수</string>
+    <string formatted="false" name="apply">적용</string>
+    <string formatted="false" name="cancel">취소</string>
+    <string formatted="false" name="invalid">치수 확인</string>
+    <string formatted="false" name="expand">확대</string>
+    <string formatted="false" name="save">프로젝트 저장</string>
+    <string formatted="false" name="name">프로젝트 이름</string>
+    <string formatted="false" name="newjob">새 프로젝트</string>
+    <string formatted="false" name="openjob">열기</string>
+    <string formatted="false" name="deletejob">프로젝트 삭제</string>
+    <string formatted="false" name="history">수정 기록</string>
+    <string formatted="false" name="rev">버전</string>
+    <string formatted="false" name="empty">북마크로 저장하세요. 프로젝트 3개까지 무료입니다.</string>
+    <string formatted="false" name="overwrite">같은 이름은 덮어씁니다.</string>
+    <string formatted="false" name="sheet">절단표</string>
+    <string formatted="false" name="export">절단표 내보내기</string>
+    <string formatted="false" name="print">인쇄</string>
+    <string formatted="false" name="lumber">목재 견적</string>
+    <string formatted="false" name="width">계단 폭</string>
+    <string formatted="false" name="nominal">공칭 두께</string>
+    <string formatted="false" name="boardWidth">공칭 폭</string>
+    <string formatted="false" name="stock">판 길이</string>
+    <string formatted="false" name="count">수량</string>
+    <string formatted="false" name="waste">여유분 10% 추가</string>
+    <string formatted="false" name="estimate">보드피트</string>
+    <string formatted="false" name="featureRoof">추녀, 골, 덧서까래 및 홈</string>
+    <string formatted="false" name="featureJobs">무제한 프로젝트 및 기록</string>
+    <string formatted="false" name="featurePrint">인쇄용 절단표</string>
+    <string formatted="false" name="featureWood">목재 및 자재 견적</string>
+    <string formatted="false" name="once">일회성 구매</string>
+    <string formatted="false" name="forever">평생 이용</string>
+    <string formatted="false" name="unlock">FrameCut Pro 잠금 해제</string>
+    <string formatted="false" name="restore">구매 복원</string>
+    <string formatted="false" name="pending">구매 대기 중</string>
+    <string formatted="false" name="notfound">구매 내역 없음</string>
+    <string formatted="false" name="storeerror">스토어 연결 실패. 다시 시도하세요.</string>
+    <string formatted="false" name="fileerror">작업 실패.</string>
+    <string formatted="false" name="support">지원</string>
+    <string formatted="false" name="commonTitle">보통 서까래</string>
+    <string formatted="false" name="hipTitle">추녀</string>
+    <string formatted="false" name="valleyTitle">골 서까래</string>
+    <string formatted="false" name="jackTitle">덧서까래</string>
+    <string formatted="false" name="badSeat">깔도리 위에 남는 높이가 없습니다. 받침을 줄이거나 서까래 깊이를 늘리세요.</string>
+</resources>

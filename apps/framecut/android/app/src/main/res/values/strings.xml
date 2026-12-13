@@ -1,0 +1,96 @@
+<resources>
+    <string formatted="false" name="stairs">Stairs</string>
+    <string formatted="false" name="rafters">Rafters</string>
+    <string formatted="false" name="projects">Projects</string>
+    <string formatted="false" name="stair">Stair Stringer</string>
+    <string formatted="false" name="roof">Roof Rafters</string>
+    <string formatted="false" name="rise">Total Rise</string>
+    <string formatted="false" name="tread">Tread Run</string>
+    <string formatted="false" name="target">Target riser</string>
+    <string formatted="false" name="thickness">Tread thickness</string>
+    <string formatted="false" name="flush">Flush mount</string>
+    <string formatted="false" name="standard">Standard</string>
+    <string formatted="false" name="cuts">Stringer Cuts</string>
+    <string formatted="false" name="risers">Risers</string>
+    <string formatted="false" name="treads">Treads</string>
+    <string formatted="false" name="length">Stringer</string>
+    <string formatted="false" name="throat">2×12 Throat</string>
+    <string formatted="false" name="pass">PASS</string>
+    <string formatted="false" name="check">CHECK</string>
+    <string formatted="false" name="limit">Check local codes and loads before cutting. This checks rise, tread and throat only.</string>
+    <string formatted="false" name="bottom">Bottom rise</string>
+    <string formatted="false" name="run">Horizontal run</string>
+    <string formatted="false" name="marks">Edge marks</string>
+    <string formatted="false" name="pitch">Pitch</string>
+    <string formatted="false" name="span">Span</string>
+    <string formatted="false" name="ridge">Ridge thickness</string>
+    <string formatted="false" name="overhang">Overhang</string>
+    <string formatted="false" name="spacing">On center</string>
+    <string formatted="false" name="seat">Seat cut</string>
+    <string formatted="false" name="depth">Rafter depth</string>
+    <string formatted="false" name="common">Common</string>
+    <string formatted="false" name="hip">Hip</string>
+    <string formatted="false" name="valley">Valley</string>
+    <string formatted="false" name="jack">Jack</string>
+    <string formatted="false" name="difference">Jack Diff</string>
+    <string formatted="false" name="angles">Plumb / Seat</string>
+    <string formatted="false" name="tail">Tail length</string>
+    <string formatted="false" name="total">Common + tail</string>
+    <string formatted="false" name="bird">Birdsmouth</string>
+    <string formatted="false" name="heel">Heel height</string>
+    <string formatted="false" name="hap">Height above plate</string>
+    <string formatted="false" name="hipRun">Diagonal run</string>
+    <string formatted="false" name="layout">Layout</string>
+    <string formatted="false" name="copy">Copy</string>
+    <string formatted="false" name="copied">Measurements copied</string>
+    <string formatted="false" name="settings">Settings</string>
+    <string formatted="false" name="language">Language</string>
+    <string formatted="false" name="privacy">Privacy Policy</string>
+    <string formatted="false" name="metric">Metric (mm)</string>
+    <string formatted="false" name="reset">Reset example</string>
+    <string formatted="false" name="feet">Feet</string>
+    <string formatted="false" name="inch">Inches</string>
+    <string formatted="false" name="fraction">Fraction</string>
+    <string formatted="false" name="apply">Apply</string>
+    <string formatted="false" name="cancel">Cancel</string>
+    <string formatted="false" name="invalid">Check dimensions</string>
+    <string formatted="false" name="expand">Enlarge</string>
+    <string formatted="false" name="save">Save project</string>
+    <string formatted="false" name="name">Project name</string>
+    <string formatted="false" name="newjob">New project</string>
+    <string formatted="false" name="openjob">Open</string>
+    <string formatted="false" name="deletejob">Delete project</string>
+    <string formatted="false" name="history">Revision History</string>
+    <string formatted="false" name="rev">Rev</string>
+    <string formatted="false" name="empty">Save a layout with the bookmark. Three projects are free.</string>
+    <string formatted="false" name="overwrite">Saving the same name replaces the current layout.</string>
+    <string formatted="false" name="sheet">Cut Sheet</string>
+    <string formatted="false" name="export">Export Cut Sheet</string>
+    <string formatted="false" name="print">Print</string>
+    <string formatted="false" name="lumber">Lumber Estimate</string>
+    <string formatted="false" name="width">Stair width</string>
+    <string formatted="false" name="nominal">Nominal thickness</string>
+    <string formatted="false" name="boardWidth">Nominal width</string>
+    <string formatted="false" name="stock">Board length</string>
+    <string formatted="false" name="count">Boards</string>
+    <string formatted="false" name="waste">Add 10% waste</string>
+    <string formatted="false" name="estimate">Board feet</string>
+    <string formatted="false" name="featureRoof">Hip, Valley, Jack &amp; Birdsmouth</string>
+    <string formatted="false" name="featureJobs">Unlimited Projects &amp; Revisions</string>
+    <string formatted="false" name="featurePrint">Printable Cut Sheets</string>
+    <string formatted="false" name="featureWood">Lumber &amp; Material Estimates</string>
+    <string formatted="false" name="once">One-time unlock</string>
+    <string formatted="false" name="forever">Lifetime access</string>
+    <string formatted="false" name="unlock">Unlock FrameCut Pro</string>
+    <string formatted="false" name="restore">Restore Purchases</string>
+    <string formatted="false" name="pending">Purchase pending</string>
+    <string formatted="false" name="notfound">No purchase found</string>
+    <string formatted="false" name="storeerror">Store unavailable. Try again.</string>
+    <string formatted="false" name="fileerror">Could not complete the operation.</string>
+    <string formatted="false" name="support">Support</string>
+    <string formatted="false" name="commonTitle">Common Rafter</string>
+    <string formatted="false" name="hipTitle">Hip Rafter</string>
+    <string formatted="false" name="valleyTitle">Valley Rafter</string>
+    <string formatted="false" name="jackTitle">Jack Rafter</string>
+    <string formatted="false" name="badSeat">Seat cut leaves no height above the plate. Reduce the seat or increase rafter depth.</string>
+</resources>

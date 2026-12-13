@@ -1,0 +1,96 @@
+<resources>
+    <string formatted="false" name="stairs">Escaliers</string>
+    <string formatted="false" name="rafters">Chevrons</string>
+    <string formatted="false" name="projects">Projets</string>
+    <string formatted="false" name="stair">Limon d’escalier</string>
+    <string formatted="false" name="roof">Chevrons de toit</string>
+    <string formatted="false" name="rise">Hauteur totale</string>
+    <string formatted="false" name="tread">Giron</string>
+    <string formatted="false" name="target">Hauteur visée</string>
+    <string formatted="false" name="thickness">Épaisseur de marche</string>
+    <string formatted="false" name="flush">Pose affleurante</string>
+    <string formatted="false" name="standard">Standard</string>
+    <string formatted="false" name="cuts">Coupes du limon</string>
+    <string formatted="false" name="risers">Contremarches</string>
+    <string formatted="false" name="treads">Marches</string>
+    <string formatted="false" name="length">Limon</string>
+    <string formatted="false" name="throat">Collet 2×12</string>
+    <string formatted="false" name="pass">OK</string>
+    <string formatted="false" name="check">VÉRIFIER</string>
+    <string formatted="false" name="limit">Vérifiez règles locales et charges avant la coupe. Seuls hauteur, giron et collet sont contrôlés.</string>
+    <string formatted="false" name="bottom">Première hauteur</string>
+    <string formatted="false" name="run">Projection</string>
+    <string formatted="false" name="marks">Repères de rive</string>
+    <string formatted="false" name="pitch">Pente</string>
+    <string formatted="false" name="span">Portée</string>
+    <string formatted="false" name="ridge">Épaisseur de faîtage</string>
+    <string formatted="false" name="overhang">Débord</string>
+    <string formatted="false" name="spacing">Entraxe</string>
+    <string formatted="false" name="seat">Assise</string>
+    <string formatted="false" name="depth">Hauteur de chevron</string>
+    <string formatted="false" name="common">Droit</string>
+    <string formatted="false" name="hip">Arêtier</string>
+    <string formatted="false" name="valley">Noue</string>
+    <string formatted="false" name="jack">Empanon</string>
+    <string formatted="false" name="difference">Écart des empanons</string>
+    <string formatted="false" name="angles">Aplomb / assise</string>
+    <string formatted="false" name="tail">Queue</string>
+    <string formatted="false" name="total">Droit avec queue</string>
+    <string formatted="false" name="bird">Entaille</string>
+    <string formatted="false" name="heel">Hauteur du talon</string>
+    <string formatted="false" name="hap">Hauteur sur sablière</string>
+    <string formatted="false" name="hipRun">Diagonale</string>
+    <string formatted="false" name="layout">Tracé</string>
+    <string formatted="false" name="copy">Copier</string>
+    <string formatted="false" name="copied">Mesures copiées</string>
+    <string formatted="false" name="settings">Réglages</string>
+    <string formatted="false" name="language">Langue</string>
+    <string formatted="false" name="privacy">Confidentialité</string>
+    <string formatted="false" name="metric">Métrique (mm)</string>
+    <string formatted="false" name="reset">Réinitialiser</string>
+    <string formatted="false" name="feet">Pieds</string>
+    <string formatted="false" name="inch">Pouces</string>
+    <string formatted="false" name="fraction">Fraction</string>
+    <string formatted="false" name="apply">Appliquer</string>
+    <string formatted="false" name="cancel">Annuler</string>
+    <string formatted="false" name="invalid">Vérifiez les mesures</string>
+    <string formatted="false" name="expand">Agrandir</string>
+    <string formatted="false" name="save">Enregistrer le projet</string>
+    <string formatted="false" name="name">Nom du projet</string>
+    <string formatted="false" name="newjob">Nouveau projet</string>
+    <string formatted="false" name="openjob">Ouvrir</string>
+    <string formatted="false" name="deletejob">Supprimer le projet</string>
+    <string formatted="false" name="history">Historique</string>
+    <string formatted="false" name="rev">Rév</string>
+    <string formatted="false" name="empty">Enregistrez via le signet. Trois projets gratuits.</string>
+    <string formatted="false" name="overwrite">Le même nom remplace le tracé actuel.</string>
+    <string formatted="false" name="sheet">Fiche de coupe</string>
+    <string formatted="false" name="export">Exporter la fiche</string>
+    <string formatted="false" name="print">Imprimer</string>
+    <string formatted="false" name="lumber">Bois nécessaire</string>
+    <string formatted="false" name="width">Largeur d’escalier</string>
+    <string formatted="false" name="nominal">Épaisseur nominale</string>
+    <string formatted="false" name="boardWidth">Largeur nominale</string>
+    <string formatted="false" name="stock">Longueur</string>
+    <string formatted="false" name="count">Planches</string>
+    <string formatted="false" name="waste">Ajouter 10% de chute</string>
+    <string formatted="false" name="estimate">Pieds-planche</string>
+    <string formatted="false" name="featureRoof">Arêtiers, noues, empanons et entailles</string>
+    <string formatted="false" name="featureJobs">Projets et versions illimités</string>
+    <string formatted="false" name="featurePrint">Fiches imprimables</string>
+    <string formatted="false" name="featureWood">Estimation des matériaux</string>
+    <string formatted="false" name="once">Achat unique</string>
+    <string formatted="false" name="forever">Accès à vie</string>
+    <string formatted="false" name="unlock">Débloquer FrameCut Pro</string>
+    <string formatted="false" name="restore">Restaurer les achats</string>
+    <string formatted="false" name="pending">Achat en attente</string>
+    <string formatted="false" name="notfound">Aucun achat</string>
+    <string formatted="false" name="storeerror">Boutique indisponible. Réessayez.</string>
+    <string formatted="false" name="fileerror">Opération impossible.</string>
+    <string formatted="false" name="support">Assistance</string>
+    <string formatted="false" name="commonTitle">Chevron droit</string>
+    <string formatted="false" name="hipTitle">Arêtier</string>
+    <string formatted="false" name="valleyTitle">Chevron de noue</string>
+    <string formatted="false" name="jackTitle">Empanon</string>
+    <string formatted="false" name="badSeat">Hauteur restante nulle ou négative. Réduisez l’assise ou augmentez la hauteur du chevron.</string>
+</resources>

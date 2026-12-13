@@ -1,0 +1,96 @@
+<resources>
+    <string formatted="false" name="stairs">Scale</string>
+    <string formatted="false" name="rafters">Travetti</string>
+    <string formatted="false" name="projects">Progetti</string>
+    <string formatted="false" name="stair">Cosciale scala</string>
+    <string formatted="false" name="roof">Travetti del tetto</string>
+    <string formatted="false" name="rise">Altezza totale</string>
+    <string formatted="false" name="tread">Pedata</string>
+    <string formatted="false" name="target">Alzata ideale</string>
+    <string formatted="false" name="thickness">Spessore gradino</string>
+    <string formatted="false" name="flush">Montaggio a filo</string>
+    <string formatted="false" name="standard">Standard</string>
+    <string formatted="false" name="cuts">Tagli del cosciale</string>
+    <string formatted="false" name="risers">Alzate</string>
+    <string formatted="false" name="treads">Pedate</string>
+    <string formatted="false" name="length">Cosciale</string>
+    <string formatted="false" name="throat">Sezione residua 2×12</string>
+    <string formatted="false" name="pass">OK</string>
+    <string formatted="false" name="check">VERIFICA</string>
+    <string formatted="false" name="limit">Controllare norme locali e carichi prima del taglio. Verifica limitata ad alzata, pedata e sezione residua.</string>
+    <string formatted="false" name="bottom">Prima alzata</string>
+    <string formatted="false" name="run">Proiezione</string>
+    <string formatted="false" name="marks">Segni sul bordo</string>
+    <string formatted="false" name="pitch">Pendenza</string>
+    <string formatted="false" name="span">Luce</string>
+    <string formatted="false" name="ridge">Spessore colmo</string>
+    <string formatted="false" name="overhang">Sporto</string>
+    <string formatted="false" name="spacing">Interasse</string>
+    <string formatted="false" name="seat">Appoggio</string>
+    <string formatted="false" name="depth">Altezza travetto</string>
+    <string formatted="false" name="common">Comune</string>
+    <string formatted="false" name="hip">Displuvio</string>
+    <string formatted="false" name="valley">Compluvio</string>
+    <string formatted="false" name="jack">Corto</string>
+    <string formatted="false" name="difference">Differenza</string>
+    <string formatted="false" name="angles">Piombo / sede</string>
+    <string formatted="false" name="tail">Coda</string>
+    <string formatted="false" name="total">Comune con coda</string>
+    <string formatted="false" name="bird">Intaglio</string>
+    <string formatted="false" name="heel">Altezza tallone</string>
+    <string formatted="false" name="hap">Altezza sopra appoggio</string>
+    <string formatted="false" name="hipRun">Diagonale</string>
+    <string formatted="false" name="layout">Tracciato</string>
+    <string formatted="false" name="copy">Copia</string>
+    <string formatted="false" name="copied">Misure copiate</string>
+    <string formatted="false" name="settings">Impostazioni</string>
+    <string formatted="false" name="language">Lingua</string>
+    <string formatted="false" name="privacy">Privacy</string>
+    <string formatted="false" name="metric">Metrico (mm)</string>
+    <string formatted="false" name="reset">Ripristina esempio</string>
+    <string formatted="false" name="feet">Piedi</string>
+    <string formatted="false" name="inch">Pollici</string>
+    <string formatted="false" name="fraction">Frazione</string>
+    <string formatted="false" name="apply">Applica</string>
+    <string formatted="false" name="cancel">Annulla</string>
+    <string formatted="false" name="invalid">Verifica le misure</string>
+    <string formatted="false" name="expand">Ingrandisci</string>
+    <string formatted="false" name="save">Salva progetto</string>
+    <string formatted="false" name="name">Nome progetto</string>
+    <string formatted="false" name="newjob">Nuovo progetto</string>
+    <string formatted="false" name="openjob">Apri</string>
+    <string formatted="false" name="deletejob">Elimina progetto</string>
+    <string formatted="false" name="history">Cronologia</string>
+    <string formatted="false" name="rev">Rev</string>
+    <string formatted="false" name="empty">Salva con il segnalibro. Tre progetti gratuiti.</string>
+    <string formatted="false" name="overwrite">Lo stesso nome sostituisce il tracciato.</string>
+    <string formatted="false" name="sheet">Distinta tagli</string>
+    <string formatted="false" name="export">Esporta distinta</string>
+    <string formatted="false" name="print">Stampa</string>
+    <string formatted="false" name="lumber">Stima legname</string>
+    <string formatted="false" name="width">Larghezza scala</string>
+    <string formatted="false" name="nominal">Spessore nominale</string>
+    <string formatted="false" name="boardWidth">Larghezza nominale</string>
+    <string formatted="false" name="stock">Lunghezza</string>
+    <string formatted="false" name="count">Tavole</string>
+    <string formatted="false" name="waste">Aggiungi 10% di scarto</string>
+    <string formatted="false" name="estimate">Piedi tavolari</string>
+    <string formatted="false" name="featureRoof">Displuvi, compluvi, corti e intagli</string>
+    <string formatted="false" name="featureJobs">Progetti e revisioni illimitati</string>
+    <string formatted="false" name="featurePrint">Distinte stampabili</string>
+    <string formatted="false" name="featureWood">Stime dei materiali</string>
+    <string formatted="false" name="once">Acquisto unico</string>
+    <string formatted="false" name="forever">Accesso a vita</string>
+    <string formatted="false" name="unlock">Sblocca FrameCut Pro</string>
+    <string formatted="false" name="restore">Ripristina acquisti</string>
+    <string formatted="false" name="pending">Acquisto in attesa</string>
+    <string formatted="false" name="notfound">Nessun acquisto</string>
+    <string formatted="false" name="storeerror">Store non disponibile. Riprova.</string>
+    <string formatted="false" name="fileerror">Operazione non riuscita.</string>
+    <string formatted="false" name="support">Assistenza</string>
+    <string formatted="false" name="commonTitle">Travetto comune</string>
+    <string formatted="false" name="hipTitle">Travetto di displuvio</string>
+    <string formatted="false" name="valleyTitle">Travetto di compluvio</string>
+    <string formatted="false" name="jackTitle">Travetto corto</string>
+    <string formatted="false" name="badSeat">Nessuna altezza sopra l’appoggio. Ridurre la sede o aumentare l’altezza del travetto.</string>
+</resources>
