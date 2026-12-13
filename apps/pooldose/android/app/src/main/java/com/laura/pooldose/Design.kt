@@ -113,7 +113,7 @@ fun Modifier.padX() = padding(horizontal=20.dp)
             Gap(4)
             Txt((if(z==1) "✓ " else "")+t(zones[z]),12,colors[z],mod=Modifier.clip(CircleShape).background(colors[z].copy(alpha=.14f)).padding(horizontal=11.dp,vertical=5.dp))
         }
-        Line(Modifier.align(Alignment.BottomCenter).widthIn(max=288.dp).padding(bottom=9.dp,horizontal=3.dp)) {
+        Line(Modifier.align(Alignment.BottomCenter).widthIn(max=288.dp).padding(start=3.dp,end=3.dp,bottom=9.dp)) {
             Txt("-0.6",13,white,false); Txt("+0.6",13,white,false)
         }
     }
