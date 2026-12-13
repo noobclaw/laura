@@ -1,0 +1,560 @@
+{
+  "version": 1,
+  "tolerance": 0.02,
+  "units": "lsi, zone, carbonate [pH,F,CH,TA,CYA,TDS], zone -1/0/1. Dose [US gal,positive change,TA] returns fl oz for liquids, lb for salt/boric, oz wt otherwise. Shapes [L or D,W or A,depth,B] in ft return US gal. FC [CYA,SWG 0/1] returns ppm.",
+  "vectors": [
+    {
+      "id": "balanced",
+      "checks": [
+        {
+          "op": "lsi",
+          "args": [
+            7.8,
+            66,
+            320,
+            90,
+            70,
+            3200
+          ],
+          "expected": -0.07860872
+        },
+        {
+          "op": "zone",
+          "args": [
+            7.8,
+            66,
+            320,
+            90,
+            70,
+            3200
+          ],
+          "expected": 0
+        },
+        {
+          "op": "carbonate",
+          "args": [
+            7.8,
+            66,
+            320,
+            90,
+            70,
+            3200
+          ],
+          "expected": 65.5
+        }
+      ]
+    },
+    {
+      "id": "corrosive",
+      "checks": [
+        {
+          "op": "lsi",
+          "args": [
+            7.1,
+            50,
+            80,
+            35,
+            160,
+            700
+          ],
+          "expected": -3.23976716
+        },
+        {
+          "op": "zone",
+          "args": [
+            7.1,
+            50,
+            80,
+            35,
+            160,
+            700
+          ],
+          "expected": -1
+        },
+        {
+          "op": "carbonate",
+          "args": [
+            7.1,
+            50,
+            80,
+            35,
+            160,
+            700
+          ],
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "id": "scaling",
+      "checks": [
+        {
+          "op": "lsi",
+          "args": [
+            8,
+            94,
+            600,
+            180,
+            50,
+            6000
+          ],
+          "expected": 0.98766626
+        },
+        {
+          "op": "zone",
+          "args": [
+            8,
+            94,
+            600,
+            180,
+            50,
+            6000
+          ],
+          "expected": 1
+        },
+        {
+          "op": "carbonate",
+          "args": [
+            8,
+            94,
+            600,
+            180,
+            50,
+            6000
+          ],
+          "expected": 162
+        }
+      ]
+    },
+    {
+      "id": "swg",
+      "checks": [
+        {
+          "op": "lsi",
+          "args": [
+            7.5,
+            80,
+            350,
+            90,
+            60,
+            3000
+          ],
+          "expected": -0.15406235
+        },
+        {
+          "op": "zone",
+          "args": [
+            7.5,
+            80,
+            350,
+            90,
+            60,
+            3000
+          ],
+          "expected": 0
+        },
+        {
+          "op": "carbonate",
+          "args": [
+            7.5,
+            80,
+            350,
+            90,
+            60,
+            3000
+          ],
+          "expected": 71.1
+        }
+      ]
+    },
+    {
+      "id": "spa102",
+      "checks": [
+        {
+          "op": "lsi",
+          "args": [
+            7.6,
+            102,
+            180,
+            80,
+            0,
+            1000
+          ],
+          "expected": 0.03108976
+        },
+        {
+          "op": "zone",
+          "args": [
+            7.6,
+            102,
+            180,
+            80,
+            0,
+            1000
+          ],
+          "expected": 0
+        },
+        {
+          "op": "carbonate",
+          "args": [
+            7.6,
+            102,
+            180,
+            80,
+            0,
+            1000
+          ],
+          "expected": 80
+        }
+      ]
+    },
+    {
+      "id": "liquid",
+      "checks": [
+        {
+          "op": "liquid10",
+          "args": [
+            15000,
+            2,
+            90
+          ],
+          "expected": 38.4
+        },
+        {
+          "op": "liquid125",
+          "args": [
+            12500,
+            3,
+            100
+          ],
+          "expected": 38.4
+        }
+      ]
+    },
+    {
+      "id": "hypo",
+      "checks": [
+        {
+          "op": "hypo65",
+          "args": [
+            20000,
+            4,
+            90
+          ],
+          "expected": 16.4
+        },
+        {
+          "op": "hypo73",
+          "args": [
+            7500,
+            2,
+            100
+          ],
+          "expected": 2.745
+        }
+      ]
+    },
+    {
+      "id": "acidPH",
+      "checks": [
+        {
+          "op": "acid31",
+          "args": [
+            15000,
+            0.2,
+            90
+          ],
+          "expected": 16.2
+        },
+        {
+          "op": "acid14",
+          "args": [
+            15000,
+            0.2,
+            90
+          ],
+          "expected": 32.4
+        },
+        {
+          "op": "acid14",
+          "args": [
+            10000,
+            0.4,
+            20
+          ],
+          "expected": 24
+        },
+        {
+          "op": "acid31",
+          "args": [
+            10000,
+            0.2,
+            240
+          ],
+          "expected": 24
+        }
+      ]
+    },
+    {
+      "id": "acidTA",
+      "checks": [
+        {
+          "op": "ta31",
+          "args": [
+            8000,
+            15,
+            100
+          ],
+          "expected": 30.72
+        },
+        {
+          "op": "ta14",
+          "args": [
+            8000,
+            15,
+            100
+          ],
+          "expected": 61.44
+        }
+      ]
+    },
+    {
+      "id": "bases",
+      "checks": [
+        {
+          "op": "baking",
+          "args": [
+            15000,
+            20,
+            80
+          ],
+          "expected": 67.2
+        },
+        {
+          "op": "ash",
+          "args": [
+            12500,
+            0.4,
+            80
+          ],
+          "expected": 12
+        }
+      ]
+    },
+    {
+      "id": "hardness",
+      "checks": [
+        {
+          "op": "calcium77",
+          "args": [
+            18000,
+            30,
+            90
+          ],
+          "expected": 108
+        },
+        {
+          "op": "calcium100",
+          "args": [
+            10000,
+            10,
+            90
+          ],
+          "expected": 14.88
+        }
+      ]
+    },
+    {
+      "id": "stabilizer",
+      "checks": [
+        {
+          "op": "stabilizer",
+          "args": [
+            20000,
+            20,
+            90
+          ],
+          "expected": 52
+        },
+        {
+          "op": "boric",
+          "args": [
+            10000,
+            50,
+            90
+          ],
+          "expected": 24
+        }
+      ]
+    },
+    {
+      "id": "salt",
+      "checks": [
+        {
+          "op": "salt",
+          "args": [
+            15000,
+            600,
+            90
+          ],
+          "expected": 75.15
+        },
+        {
+          "op": "salt",
+          "args": [
+            10000,
+            1000,
+            90
+          ],
+          "expected": 83.5
+        }
+      ]
+    },
+    {
+      "id": "shapes",
+      "checks": [
+        {
+          "op": "rect",
+          "args": [
+            30,
+            15,
+            4.5,
+            0
+          ],
+          "expected": 15148.053
+        },
+        {
+          "op": "roundpool",
+          "args": [
+            20,
+            0,
+            4.5,
+            0
+          ],
+          "expected": 10575.33600466
+        },
+        {
+          "op": "oval",
+          "args": [
+            30,
+            15,
+            4.5,
+            0
+          ],
+          "expected": 11897.25300525
+        },
+        {
+          "op": "kidney",
+          "args": [
+            32,
+            12,
+            5,
+            17
+          ],
+          "expected": 15619.32576
+        }
+      ]
+    },
+    {
+      "id": "targets",
+      "checks": [
+        {
+          "op": "minimum",
+          "args": [
+            60,
+            0
+          ],
+          "expected": 5
+        },
+        {
+          "op": "target",
+          "args": [
+            60,
+            0
+          ],
+          "expected": 7
+        },
+        {
+          "op": "slam",
+          "args": [
+            60,
+            0
+          ],
+          "expected": 24
+        },
+        {
+          "op": "minimum",
+          "args": [
+            70,
+            1
+          ],
+          "expected": 4
+        },
+        {
+          "op": "target",
+          "args": [
+            70,
+            1
+          ],
+          "expected": 5
+        },
+        {
+          "op": "slam",
+          "args": [
+            70,
+            1
+          ],
+          "expected": 28
+        },
+        {
+          "op": "minimum",
+          "args": [
+            10,
+            0
+          ],
+          "expected": 2
+        },
+        {
+          "op": "target",
+          "args": [
+            10,
+            0
+          ],
+          "expected": 4
+        },
+        {
+          "op": "slam",
+          "args": [
+            10,
+            0
+          ],
+          "expected": 10
+        },
+        {
+          "op": "minimum",
+          "args": [
+            90,
+            1
+          ],
+          "expected": 5
+        },
+        {
+          "op": "target",
+          "args": [
+            90,
+            1
+          ],
+          "expected": 7
+        },
+        {
+          "op": "slam",
+          "args": [
+            90,
+            1
+          ],
+          "expected": 36
+        }
+      ]
+    }
+  ]
+}

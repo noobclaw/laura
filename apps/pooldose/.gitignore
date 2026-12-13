@@ -1,0 +1,16 @@
+android/.gradle/
+android/.kotlin/
+**/build/
+**/local.properties
+**/key.properties
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+*.xcresult/
+*.xcodeproj/
+**/DerivedData/
+ios/PoolDose/Info.plist
+.idea/
+.DS_Store

@@ -1,0 +1,71 @@
+name: PoolDose CI
+on:
+  push:
+    branches: [app/pooldose]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          ./scripts/verify_math.ps1
+          ./scripts/verify_resources.ps1
+  android:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build and run JUnit and lint
+        working-directory: android
+        run: bash ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease :app:bundleRelease
+      - name: Audit both packaged manifests
+        run: |
+          set -euo pipefail
+          for variant in debug release; do
+            apk="android/app/build/outputs/apk/$variant/app-$variant.apk"
+            perms=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$apk" | grep '^uses-permission')
+            echo "$variant $perms"
+            test "$perms" = "uses-permission: name='com.android.vending.BILLING'"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PoolDose-Android-CI
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/reports/
+  ios:
+    needs: checks
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Run XCTest
+        run: |
+          set -euo pipefail
+          id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for k,v in json.load(sys.stdin)["devices"].items() if "iOS" in k for d in v if d["name"].startswith("iPhone")))')
+          xcodebuild -project PoolDose.xcodeproj -scheme PoolDose -configuration Debug \
+            -destination "platform=iOS Simulator,id=$id" -resultBundlePath PoolDose.xcresult \
+            CODE_SIGNING_ALLOWED=NO test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PoolDose-XCTest
+          path: ios/PoolDose.xcresult
+          if-no-files-found: ignore
