@@ -1,0 +1,74 @@
+name: PegBurst taptap_io
+on:
+  workflow_dispatch:
+  push:
+    paths: ['apps/pegburst/**', 'privacy/pegburst/**', '.github/workflows/pegburst-*.yml']
+  pull_request:
+    paths: ['apps/pegburst/**', 'privacy/pegburst/**', '.github/workflows/pegburst-*.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/pegburst
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      TAPTAP_IO_LISTING_URL: ${{ vars.PEGBURST_TAPTAP_IO_LISTING_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: python tools/build_platform.py --platform taptap_io
+      - name: Build APK
+        env:
+          SIGNING_B64: ${{ secrets.PEGBURST_KEYSTORE_BASE64 }}
+          SIGNING_ALIAS: ${{ secrets.PEGBURST_KEY_ALIAS }}
+          SIGNING_PASSWORD: ${{ secrets.PEGBURST_STORE_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.PEGBURST_KEY_PASSWORD }}
+          TAPTAP_CLIENT_ID: ${{ secrets.PEGBURST_TAPTAP_ID }}
+          TAPTAP_CLIENT_TOKEN: ${{ secrets.PEGBURST_TAPTAP_TOKEN }}
+        run: |
+          if [ -n "$SIGNING_B64" ]; then
+            export SIGNING_PATH="$RUNNER_TEMP/pegburst.jks"
+            echo "$SIGNING_B64" | base64 -d > "$SIGNING_PATH"
+            gradle -p platforms/android -Ptarget=taptap_io assembleRelease
+          else
+            gradle -p platforms/android -Ptarget=taptap_io assembleDebug
+          fi
+      - name: Check v2 signature, certificate and permissions
+        env:
+          EXPECTED: ${{ vars.PEGBURST_TAPTAP_CERT_MD5 }}
+        run: |
+          set -euo pipefail
+          apk=$(find platforms/android/app/build/outputs/apk -name '*.apk' -print -quit)
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee signature.txt
+          grep -E 'Verified using v2 scheme .*true' signature.txt
+          md5=$(awk '/certificate MD5 digest/ {print $NF;exit}' signature.txt)
+          [[ "$md5" =~ ^[0-9a-fA-F]{32}$ ]]
+          if [[ "$apk" == *release* ]]; then
+            expected=$(echo "$EXPECTED" | tr -d ':' | tr 'A-F' 'a-f')
+            test "$md5" = "$expected"
+          fi
+          "$tools/aapt" dump permissions "$apk" > permissions.txt
+          if grep -q com.android.vending.BILLING permissions.txt; then exit 1; fi
+          md5sum "$apk" >> signature.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pegburst-taptap_io
+          if-no-files-found: error
+          path: |
+            apps/pegburst/platforms/android/app/build/outputs/apk/**/*.apk
+            apps/pegburst/signature.txt
+            apps/pegburst/dist/taptap_io/manifest.json

@@ -1,0 +1,40 @@
+# PegBurst: Pachinko Rogue
+
+A portrait, offline pachinko strategy game. The application identifier is `com.laura.pegburst`. All gameplay, art and audio are local. Table 1 and Daily are free indefinitely.
+
+## Play locally
+
+Open [qa/play.html](qa/play.html) directly in a modern browser for an offline game. This self-contained preview has no store bridge. Regenerate it after source edits with `python tools/preview.py`. File-based storage is browser-specific.
+
+From this directory run `python -m http.server 8040 --bind 127.0.0.1` and open [the game](http://127.0.0.1:8040/src/). A loopback server is needed for JavaScript modules and the language file. No account or runtime package installation is required. The source preview uses the iOS layout with an unavailable store.
+
+Choose a gem from the tray and tap a socket. A gold ring marks a fusion. Undo or reset before launch. Slide along the rail and release to drop. Move the paddle while the ball falls. The double arrow resolves a shot with the current paddle position. In Codex, pick a table, change a starting peg or configure an unlocked mode. Gear opens Settings and pauses play. Home in Settings abandons the current run. Closing the app saves it.
+
+## Build and check
+
+Python 3.12 and Playwright are used for verification. The browser runner selects installed Chrome on Windows and Playwright Chromium elsewhere.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tools/check_l10n.py
+python tools/build_platform.py --all
+python tests/run_headless_suite.py
+```
+
+Each target is rebuilt under `dist/<platform>` with `manifest.json` covering each payload file. Use `--platform ios`, `android`, `taptap_cn` or `taptap_io` to build just one. Generated bundles are ignored in source control. The four web outputs are inputs to native builds or H5 packaging. The runner loads those outputs over an ephemeral loopback port, exercises Chrome and writes evidence to `qa/evidence`.
+
+## Native packaging
+
+- **iOS** — On macOS run `xcodegen generate` in `platforms/ios` after building the web payload. Open the generated project, set a development team and archive. The workflow builds an unsigned archive. The SwiftUI shell serves packaged resources only on 127.0.0.1 port 48723. The fixed origin keeps local storage stable.
+- **Android** — Install JDK 17, SDK 35, build tools 35.0.0 and Gradle 8.11.1. From here run `gradle -p platforms/android -Ptarget=android bundleDebug` or `gradle -p platforms/android -Ptarget=taptap_io assembleDebug`. The Play source set uses Billing 7.1.1 as specified. Recheck the billing version and target API deadlines before submission.
+- **TapTap global** — Configure `TAPTAP_CLIENT_ID` and `TAPTAP_CLIENT_TOKEN` for the SDK. Release CI checks v2, the expected certificate MD5 and absence of Play billing permission. Recovery queries unfinished purchases. Cross-device restore of previously finished orders needs store sandbox verification.
+- **TapTap CN** — Package the contents of `dist/taptap_cn/pkg` with entry `pegburst/index.html`. The container must inject `tap`. Set `TAPTAP_CN_AD_UNIT` before packaging to offer optional video rescue. Without a configured unit the button stays hidden. Local play does not require the bridge.
+
+## Distribution settings
+
+Set platform listing URLs with `IOS_LISTING_URL`, `ANDROID_LISTING_URL`, `TAPTAP_IO_LISTING_URL` and `TAPTAP_CN_LISTING_URL`. Use the same names prefixed with `PEGBURST_` for workflow variables, including the CN ad unit. Defaults use Play's package detail page and external store searches for the other three. Feedback and the standalone privacy page use `support@256btc.com`. Confirm this mailbox and publish the page under `https://256btc.com/privacy/pegburst/` before distribution.
+
+For signed Android builds set repository secrets `PEGBURST_KEYSTORE_BASE64`, `PEGBURST_KEY_ALIAS`, `PEGBURST_STORE_PASSWORD` and `PEGBURST_KEY_PASSWORD`. TapTap global uses secrets `PEGBURST_TAPTAP_ID`, `PEGBURST_TAPTAP_TOKEN` and variable `PEGBURST_TAPTAP_CERT_MD5`. Without a keystore the Android workflows produce debug builds. Create the four products from PLAN.md on each supported store. The app disables purchases until localized prices arrive.
+
+See [acceptance](ACCEPTANCE.md), [test cases](TEST-CASES.md), [design](PLAN.md), [asset ledger](ASSETS-LICENSE.csv) and [review notes](store/review-notes.md).

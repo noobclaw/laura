@@ -1,0 +1,11 @@
+dist/
+__pycache__/
+.gradle/
+build/
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+*.xcodeproj/
+DerivedData/
+local.properties

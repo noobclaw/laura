@@ -1,0 +1,35 @@
+name: PegBurst ios
+on:
+  workflow_dispatch:
+  push:
+    paths: ['apps/pegburst/**', 'privacy/pegburst/**', '.github/workflows/pegburst-*.yml']
+  pull_request:
+    paths: ['apps/pegburst/**', 'privacy/pegburst/**', '.github/workflows/pegburst-*.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: apps/pegburst
+    env:
+      IOS_LISTING_URL: ${{ vars.PEGBURST_IOS_LISTING_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: brew install xcodegen
+      - run: python tools/build_platform.py --platform ios
+      - run: |
+          cd platforms/ios
+          xcodegen generate
+          xcodebuild -project PegBurst.xcodeproj -scheme PegBurst -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -archivePath "$PWD/build/PegBurst.xcarchive" archive
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pegburst-ios-unsigned
+          if-no-files-found: error
+          path: |
+            apps/pegburst/platforms/ios/build/PegBurst.xcarchive
+            apps/pegburst/dist/ios/manifest.json

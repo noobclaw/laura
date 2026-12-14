@@ -1,0 +1,90 @@
+{
+  "undo": {
+    "matches": 1000,
+    "n": 1000
+  },
+  "tables": [
+    {
+      "table": 1,
+      "n": 40,
+      "randomWinRate": 0.275,
+      "synergyWinRate": 1,
+      "gap": 0.725,
+      "shots": 335,
+      "steps": 186248
+    },
+    {
+      "table": 2,
+      "n": 40,
+      "randomWinRate": 0.1,
+      "synergyWinRate": 1,
+      "gap": 0.9,
+      "shots": 343,
+      "steps": 169176
+    },
+    {
+      "table": 3,
+      "n": 40,
+      "randomWinRate": 0.075,
+      "synergyWinRate": 1,
+      "gap": 0.925,
+      "shots": 337,
+      "steps": 179360
+    },
+    {
+      "table": 4,
+      "n": 40,
+      "randomWinRate": 0.075,
+      "synergyWinRate": 1,
+      "gap": 0.925,
+      "shots": 340,
+      "steps": 153688
+    },
+    {
+      "table": 5,
+      "n": 40,
+      "randomWinRate": 0.425,
+      "synergyWinRate": 1,
+      "gap": 0.575,
+      "shots": 337,
+      "steps": 239008
+    }
+  ],
+  "economy": [
+    {
+      "rewarded": false,
+      "ads": 0,
+      "daily": 30,
+      "duplicates": 0,
+      "wins": 30,
+      "badges": 425,
+      "criteria": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "rewarded": true,
+      "ads": 180,
+      "daily": 30,
+      "duplicates": 0,
+      "wins": 30,
+      "badges": 425,
+      "criteria": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "external": {
+    "ios": "https://apps.apple.com/us/search?term=PegBurst",
+    "android": "https://play.google.com/store/apps/details?id=com.laura.pegburst",
+    "taptap_cn": "https://www.taptap.cn/search/PegBurst",
+    "taptap_io": "https://www.taptap.io/search/PegBurst"
+  },
+  "chrome": "158.0.8127.108"
+}

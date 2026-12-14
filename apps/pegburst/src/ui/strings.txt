@@ -1,0 +1,70 @@
+lang|English|繁體中文|简体中文|日本語|한국어|Deutsch|Français|Español|Português (Brasil)|Italiano
+drop|DROP IN|開始投球|开始投球|スタート|시작|LOS GEHT’S|JOUER|JUGAR|JOGAR|GIOCA
+table|Table|桌台|桌台|テーブル|테이블|Tisch|Table|Mesa|Mesa|Tavolo
+daily|Daily|每日挑戰|每日挑战|デイリー|일일 도전|Täglich|Défi du jour|Diario|Diário|Giornaliera
+codex|Codex|圖鑑|图鉴|図鑑|도감|Kodex|Codex|Códice|Guia|Codice
+shop|Shop|商店|商店|ショップ|상점|Shop|Boutique|Tienda|Loja|Negozio
+promise|Table 1 Free Forever · One-time {price} Full Unlock|第 1 桌永久免費 · 一次 {price} 全解鎖|第 1 桌永久免费 · 一次 {price} 全解锁|台1は永久無料 · {price} で全解除（買い切り）|1번 테이블 평생 무료 · {price} 한 번에 전체 해제|Tisch 1 dauerhaft gratis · Alles einmalig für {price}|Table 1 gratuite à vie · Tout pour {price} en un achat|Mesa 1 gratis siempre · Todo por {price} en un pago|Mesa 1 grátis para sempre · Tudo por {price} uma vez|Tavolo 1 gratis per sempre · Tutto a {price} una volta
+free|Table 1 Free Forever|第 1 桌永久免費|第 1 桌永久免费|台1は永久無料|1번 테이블 평생 무료|Tisch 1 dauerhaft gratis|Table 1 gratuite à vie|Mesa 1 gratis siempre|Mesa 1 grátis para sempre|Tavolo 1 gratis per sempre
+banner|Table 1 Free Forever · One-Time Unlock|第 1 桌永久免費 · 一次買斷|第 1 桌永久免费 · 一次买断|台1は永久無料 · 買い切り|1번 테이블 평생 무료 · 한 번 결제|Tisch 1 dauerhaft gratis · Einmalkauf|Table 1 gratuite à vie · Achat unique|Mesa 1 gratis siempre · Pago único|Mesa 1 grátis para sempre · Compra única|Tavolo 1 gratis per sempre · Acquisto unico
+settings|Settings|設定|设置|設定|설정|Einstellungen|Réglages|Ajustes|Configurações|Impostazioni
+language|Language|語言|语言|言語|언어|Sprache|Langue|Idioma|Idioma|Lingua
+privacy|Privacy Policy|隱私權政策|隐私政策|プライバシーポリシー|개인정보 처리방침|Datenschutz|Confidentialité|Privacidad|Privacidade|Informativa privacy
+sound|Sound|音效|音效|効果音|효과음|Ton|Son|Sonido|Som|Suoni
+music|Music|音樂|音乐|音楽|음악|Musik|Musique|Música|Música|Musica
+haptics|Haptics|觸覺回饋|触感反馈|触覚|진동|Vibration|Vibrations|Vibración|Vibração|Vibrazione
+reducedMotion|Reduce motion|減少動態|减少动态|動きを減らす|동작 줄이기|Bewegung reduzieren|Réduire les animations|Reducir movimiento|Reduzir movimento|Riduci movimento
+reducedFlash|Reduce flashes|減少閃光|减少闪光|点滅を減らす|섬광 줄이기|Blitze reduzieren|Réduire les flashs|Reducir destellos|Reduzir flashes|Riduci lampi
+store|Store: # items|商店：# 項|商店：# 项|ストア：# 件|상점 상품 #개|Shop mit # Artikeln|Boutique · # articles|Tienda · # artículos|Loja · # itens|Negozio · # articoli
+share|Share|分享|分享|シェア|공유|Teilen|Partager|Compartir|Compartilhar|Condividi
+rate|Rate us|給我們評分|给我们评分|評価する|평가하기|Bewerten|Donner une note|Calificar|Avaliar|Valuta
+feedback|Feedback|意見回饋|意见反馈|ご意見|의견 보내기|Feedback|Votre avis|Comentarios|Opinião|Commenti
+restore|Restore purchases|恢復購買|恢复购买|購入を復元|구매 복원|Käufe wiederherstellen|Restaurer les achats|Restaurar compras|Restaurar compras|Ripristina acquisti
+retry|Retry|重試|重试|再試行|다시 시도|Erneut versuchen|Réessayer|Reintentar|Tentar de novo|Riprova
+offline|Store unavailable|商店無法使用|商店不可用|ストアに接続できません|상점 연결 불가|Shop nicht verfügbar|Boutique indisponible|Tienda no disponible|Loja indisponível|Negozio non disponibile
+full|Full Unlock|全部解鎖|全部解锁|全解除|전체 해제|Vollversion|Version complète|Versión completa|Versão completa|Versione completa
+includes|Tables 2–5 · 4 characters · Endless · Custom seeds|桌台 2–5 · 4 角色 · 無盡 · 自訂種子|桌台 2–5 · 4 角色 · 无尽 · 自定义种子|台2〜5 · 4キャラ · 無限 · シード指定|2~5번 · 캐릭터 4명 · 무한 · 시드 지정|Tische 2–5 · 4 Figuren · Endlos · Startwerte|Tables 2–5 · 4 héros · Infini · Graines|Mesas 2–5 · 4 héroes · Infinito · Semillas|Mesas 2–5 · 4 heróis · Infinito · Sementes|Tavoli 2–5 · 4 eroi · Infinito · Semi
+pack|Neon Arcade + 20 peg variants|霓虹街機 + 20 種釘子|霓虹街机 + 20 种钉子|ネオン台＋20種のピン|네온 + 핀 20종|Neonhalle + 20 Varianten|Arcade néon + 20 variantes|Neón + 20 variantes|Neon + 20 variantes|Neon + 20 varianti
+reroll|Refresh draft|刷新選項|刷新选项|候補を更新|선택 갱신|Neue Auswahl|Renouveler|Renovar|Renovar|Rinnova
+owned|Owned|已擁有|已拥有|購入済み|보유 중|Gekauft|Acquis|En propiedad|Adquirido|Acquistato
+walnut|Walnut Parlor|胡桃木客廳|胡桃木客厅|クルミの間|호두나무 응접실|Walnusssalon|Salon en noyer|Salón de nogal|Salão de nogueira|Salone di noce
+neon|Neon Arcade|霓虹街機|霓虹街机|ネオン街|네온 아케이드|Neonhalle|Arcade néon|Arcade de neón|Fliperama neon|Sala neon
+brass|Brass Clockwork|黃銅發條|黄铜发条|真鍮の時計|황동 시계|Messinguhrwerk|Horloge de laiton|Reloj de latón|Relógio de latão|Orologio d’ottone
+magma|Magma Foundry|岩漿鑄造廠|岩浆铸造厂|溶岩工房|용암 주조소|Magmagießerei|Forge de magma|Fundición de magma|Fundição de magma|Fonderia di magma
+orbital|Zero-G Orbital|零重力軌道|零重力轨道|無重力軌道|무중력 궤도|Schwerelos|Orbite zéro G|Órbita cero G|Órbita zero G|Orbita zero G
+base|Gemstone|寶石|宝石|宝石|보석|Edelstein|Gemme|Gema|Gema|Gemma
+split|Split Prism|分裂稜鏡|分裂棱镜|分裂プリズム|분열 프리즘|Spaltprisma|Prisme double|Prisma doble|Prisma duplo|Prisma doppio
+crit|Amber Bumper|琥珀彈板|琥珀弹板|琥珀バンパー|호박 범퍼|Bernsteinpuffer|Butoir d’ambre|Rebote ámbar|Rebatedor âmbar|Respingente
+magnet|Vortex Core|漩渦核心|漩涡核心|渦の核|소용돌이 핵|Wirbelkern|Cœur vortex|Núcleo vórtice|Núcleo vórtice|Nucleo vortice
+flame|Ember Furnace|烈焰爐|烈焰炉|残り火の炉|불씨 용광로|Glutofen|Four à braises|Horno de brasas|Forno de brasas|Fornace
+meteor|Meteor Forge|流星熔爐|流星熔炉|流星の炉|유성 대장간|Meteorofen|Forge stellaire|Forja astral|Forja astral|Forgia astrale
+coil|Storm Coil|風暴線圈|风暴线圈|嵐のコイル|폭풍 코일|Sturmspule|Bobine d’orage|Bobina de tormenta|Bobina de tempestade|Bobina di tempesta
+solar|Solar Magnet|太陽磁鐵|太阳磁铁|太陽磁石|태양 자석|Sonnenmagnet|Aimant solaire|Imán solar|Ímã solar|Magnete solare
+nova|Nova Prism|新星稜鏡|新星棱镜|新星プリズム|신성 프리즘|Novaprisma|Prisme nova|Prisma nova|Prisma nova|Prisma nova
+evolution|EVOLUTION|奇觀進化|奇观进化|進化|진화|EVOLUTION|ÉVOLUTION|EVOLUCIÓN|EVOLUÇÃO|EVOLUZIONE
+place|Tap a gem · Gold rings fuse|點寶石 · 金環可融合|点宝石 · 金环可融合|宝石をタップ · 金の輪で融合|보석 선택 · 금색은 융합|Stein wählen · Gold fusioniert|Touchez une gemme · Or = fusion|Elige gema · Oro = fusión|Toque na gema · Ouro = fusão|Tocca gemma · Oro = fusione
+aim|Drag to aim · Release to drop|拖曳瞄準 · 放手投球|拖动瞄准 · 松手投球|ドラッグで狙い、離して投球|끌어 조준하고 놓기|Ziehen und loslassen|Glissez et relâchez|Arrastra y suelta|Arraste e solte|Trascina e rilascia
+paddle|Slide to rescue|滑動救球|滑动救球|スライドで救出|밀어 구출|Zum Retten wischen|Glissez pour sauver|Desliza para salvar|Deslize para salvar|Scorri per salvare
+undo|Undo|復原|撤销|戻す|실행 취소|Zurück|Annuler|Deshacer|Desfazer|Annulla
+reset|Reset|重設|重置|リセット|초기화|Zurücksetzen|Réinitialiser|Reiniciar|Reiniciar|Ripristina
+round|Round|回合|回合|ラウンド|라운드|Runde|Manche|Ronda|Rodada|Turno
+clear|Round clear|回合通關|回合过关|クリア|라운드 성공|Geschafft|Manche réussie|Ronda superada|Rodada vencida|Turno superato
+won|Boss defeated|首領擊破|首领击破|ボス撃破|보스 격파|Boss besiegt|Boss vaincu|Jefe derrotado|Chefe derrotado|Boss sconfitto
+lost|Run complete|本局結束|本局结束|結果|결과|Spielende|Partie terminée|Fin de partida|Fim de jogo|Fine partita
+next|Continue|繼續|继续|続ける|계속|Weiter|Continuer|Continuar|Continuar|Continua
+home|Home|首頁|首页|ホーム|홈|Startseite|Accueil|Inicio|Início|Home
+score|Score|分數|分数|スコア|점수|Punkte|Score|Puntos|Pontos|Punti
+peak|Best multiplier|最高倍率|最高倍率|最大倍率|최고 배율|Bester Faktor|Meilleur facteur|Mejor factor|Maior fator|Fattore massimo
+watch|Watch video · +1 ball|觀看影片 · +1 球|观看视频 · +1 球|動画を見る · +1球|영상 보기 · +1개|Video ansehen · +1 Kugel|Voir la vidéo · +1 bille|Ver vídeo · +1 bola|Ver vídeo · +1 bola|Guarda video · +1 sfera
+endless|Endless Overdrive|無盡超載|无尽超载|無限加速|무한 가속|Endlosmodus|Mode infini|Modo infinito|Modo infinito|Modalità infinita
+seed|Custom seed|自訂種子|自定义种子|シード指定|시드 지정|Startwert|Graine|Semilla|Semente|Seme
+hero|Character|角色|角色|キャラ|캐릭터|Figur|Personnage|Personaje|Personagem|Personaggio
+spark|Spark|火花|火花|火花|불꽃|Funke|Étincelle|Chispa|Faísca|Scintilla
+mint|Goldsmith|金匠|金匠|金細工師|금세공사|Goldschmied|Orfèvre|Orfebre|Ourives|Orafo
+orbit|Orbiter|星使|星使|星の使者|별지기|Sternläufer|Astro|Astral|Astral|Astrale
+twins|Twins|雙子|双子|双子|쌍둥이|Zwillinge|Jumeaux|Gemelos|Gêmeos|Gemelli
+starter|Starting peg|起始釘子|起始钉子|初期ピン|시작 핀|Startstein|Gemme initiale|Ficha inicial|Pino inicial|Perno iniziale
+close|Close|關閉|关闭|閉じる|닫기|Schließen|Fermer|Cerrar|Fechar|Chiudi
+boss|Boss|首領|首领|ボス|보스|Boss|Boss|Jefe|Chefe|Boss
+resume|Resume|繼續遊戲|继续游戏|再開|이어하기|Fortsetzen|Reprendre|Reanudar|Retomar|Riprendi
+help|Split · Chain · Pull ×2 · Ignite|分裂 · 連鎖 · 吸引 ×2 · 點燃|分裂 · 连锁 · 吸引 ×2 · 点燃|分裂 · 連鎖 · 吸引 ×2 · 発火|분열 · 연쇄 · 흡인 ×2 · 점화|Teilen · Kette · Sog ×2 · Feuer|Division · Chaîne · Aimant ×2 · Feu|División · Cadena · Imán ×2 · Fuego|Divisão · Cadeia · Ímã ×2 · Fogo|Divisione · Catena · Magnete ×2 · Fuoco

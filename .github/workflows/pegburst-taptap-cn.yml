@@ -1,0 +1,30 @@
+name: PegBurst taptap_cn
+on:
+  workflow_dispatch:
+  push:
+    paths: ['apps/pegburst/**', 'privacy/pegburst/**', '.github/workflows/pegburst-*.yml']
+  pull_request:
+    paths: ['apps/pegburst/**', 'privacy/pegburst/**', '.github/workflows/pegburst-*.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/pegburst
+    env:
+      TAPTAP_CN_AD_UNIT: ${{ vars.PEGBURST_TAPTAP_CN_AD_UNIT }}
+      TAPTAP_CN_LISTING_URL: ${{ vars.PEGBURST_TAPTAP_CN_LISTING_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/build_platform.py --platform taptap_cn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pegburst-taptap-cn
+          if-no-files-found: error
+          path: |
+            apps/pegburst/dist/taptap_cn
