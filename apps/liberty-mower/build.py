@@ -25,7 +25,7 @@ esb = shlex.split(os.environ.get('ESBUILD', 'npx esbuild'))
 cmd = esb + [os.path.join(T, 'src', 'main.js'), '--bundle', '--format=iife', '--minify', '--target=es2020', '--legal-comments=none',
              '--outfile=build/bundle.js', '--log-level=warning', '--define:__TAP__=' + ('true' if os.environ.get('SPIN_TAP') else 'false')] + [f'--alias:{k}=./vendor/{v}' for k, v in ALIAS.items()]
 TAP = bool(os.environ.get('SPIN_TAP'))  # TapTap mini-game build: tools/taptap/esb.mjs (platform swap, split 3D chunk)
-if TAP: cmd = ['node', os.path.join(D, 'tools', 'taptap', 'esb.mjs'), D, os.environ.get('SPIN_TAPTAP_PORTRAIT_UNIT', '').strip(), os.environ.get('SPIN_TAP_VERSION', 'V1.0.0'), os.environ.get('SPIN_TAPTAP_LANDSCAPE_UNIT', '').strip()]
+if TAP: cmd = ['node', os.path.join(D, 'tools', 'taptap', 'esb.mjs'), D, os.environ.get('SPIN_TAPTAP_PORTRAIT_UNIT', '').strip(), os.environ.get('SPIN_TAP_VERSION', 'V1.0.2'), os.environ.get('SPIN_TAPTAP_LANDSCAPE_UNIT', '').strip()]
 r = subprocess.run(cmd, cwd=D, capture_output=True, text=True)
 if r.returncode: print(r.stdout, r.stderr); sys.exit(1)
 if TAP: print(r.stdout.strip())
@@ -40,9 +40,9 @@ with open(os.path.join(D, 'src', 'spin-mower-logo.svg'), 'rb') as logo:
     logo_url = 'data:image/svg+xml;base64,' + base64.b64encode(logo.read()).decode('ascii')
 shell = shell.replace('__SPIN_MOWER_LOGO__', logo_url)
 out = shell.replace('/*__LEGACY__*/', legacy.replace('</script', '<\\/script')).replace('/*__BUNDLE__*/', bundle.replace('</script', '<\\/script'))
-if TAP:  # the game script is build/tap/game.js (an ES module with a lazily loaded chunk), not inlined
+if TAP:  # the game script is build/tap/game.js (a classic script with a lazy 3D chunk), not inlined
     if '<script>\n/*__BUNDLE__*/\n</script>' not in shell: sys.exit('bundle placeholder changed in src/shell.html')
-    out = shell.replace('<script>\n/*__BUNDLE__*/\n</script>', '<script type="module" src="game.js"></script>').replace('/*__LEGACY__*/', legacy.replace('</script', '<\\/script'))
+    out = shell.replace('<script>\n/*__BUNDLE__*/\n</script>', '<script src="game.js"></script>').replace('/*__LEGACY__*/', legacy.replace('</script', '<\\/script'))
     open(os.path.join(D, 'build', 'tap', 'index.html'), 'w', encoding='utf-8').write(out)
 else:
     open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(out)

@@ -14,5 +14,21 @@
 "看視頻領經驗書": "Vidéo : livres d'XP",
 "看視頻領金幣": "Vidéo : pièces",
 "金幣翻倍了": "Pièces doublées",
-"免費": "Gratuit"
+"免費": "Gratuit",
+"3D 初始化失敗": "Échec de l’initialisation 3D",
+"3D 檔案載入失敗": "Échec du chargement du fichier 3D",
+"3D 載入逾時（20 秒）": "Délai de chargement 3D dépassé (20 s)",
+"WebGL2 無法使用": "WebGL2 indisponible",
+"無法啟動 WebGL2，請更新系統或 WebView": "WebGL2 ne démarre pas. Mettez à jour le système ou WebView.",
+"啟動失敗": "Échec du démarrage",
+"啟動報告": "Rapport de démarrage",
+"請重新載入，若仍無法遊玩，請截圖回報。": "Rechargez le jeu. Si le problème persiste, envoyez-nous une capture d’écran.",
+"就緒": "Prêt",
+"模型": "Modèles",
+"像素比": "Densité de pixels",
+"存檔同步": "Synchro sauvegarde",
+"寫入失敗": "Échecs d’écriture",
+"關閉": "Fermer",
+"重新載入": "Recharger",
+"啟動超過 15 秒": "Le démarrage dépasse 15 secondes"
 }

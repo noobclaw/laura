@@ -14,5 +14,21 @@
 "看視頻領經驗書": "Watch a video: XP books",
 "看視頻領金幣": "Watch a video: coins",
 "金幣翻倍了": "Coins doubled",
-"免費": "Free"
+"免費": "Free",
+"3D 初始化失敗": "3D initialization failed",
+"3D 檔案載入失敗": "Could not load the 3D file",
+"3D 載入逾時（20 秒）": "3D loading timed out (20 s)",
+"WebGL2 無法使用": "WebGL2 unavailable",
+"無法啟動 WebGL2，請更新系統或 WebView": "Could not start WebGL2. Update your system or WebView.",
+"啟動失敗": "Startup failed",
+"啟動報告": "Startup report",
+"請重新載入，若仍無法遊玩，請截圖回報。": "Reload the game. If the issue persists, send us a screenshot.",
+"就緒": "Ready",
+"模型": "Models",
+"像素比": "Pixel ratio",
+"存檔同步": "Save sync",
+"寫入失敗": "Failed writes",
+"關閉": "Close",
+"重新載入": "Reload",
+"啟動超過 15 秒": "Startup took over 15 seconds"
 }

@@ -14,5 +14,21 @@
 "看視頻領經驗書": "Video ansehen: EP-Bücher",
 "看視頻領金幣": "Video ansehen: Münzen",
 "金幣翻倍了": "Münzen verdoppelt",
-"免費": "Gratis"
+"免費": "Gratis",
+"3D 初始化失敗": "3D-Initialisierung fehlgeschlagen",
+"3D 檔案載入失敗": "3D-Datei konnte nicht geladen werden",
+"3D 載入逾時（20 秒）": "3D-Ladezeit überschritten (20 s)",
+"WebGL2 無法使用": "WebGL2 nicht verfügbar",
+"無法啟動 WebGL2，請更新系統或 WebView": "WebGL2 startet nicht. Bitte System oder WebView aktualisieren.",
+"啟動失敗": "Start fehlgeschlagen",
+"啟動報告": "Startbericht",
+"請重新載入，若仍無法遊玩，請截圖回報。": "Bitte neu laden. Falls das Problem bleibt, sende uns einen Screenshot.",
+"就緒": "Bereit",
+"模型": "Modelle",
+"像素比": "Pixelverhältnis",
+"存檔同步": "Spielstand-Sync",
+"寫入失敗": "Schreibfehler",
+"關閉": "Schließen",
+"重新載入": "Neu laden",
+"啟動超過 15 秒": "Start dauert länger als 15 Sekunden"
 }

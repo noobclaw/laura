@@ -1,6 +1,6 @@
 name: Spin Mower TapTap H5
 
-# 我的刀盾 (apps/liberty-mower) as a TapTap H5 mini-game for mainland China (no in-app purchases, rewarded videos).
+# 暴走割草机 (apps/liberty-mower) as a TapTap H5 mini-game for mainland China (no in-app purchases, rewarded videos).
 # unit tests -> web build must stay byte-identical to the committed index.html (the iOS app ships that file)
 # -> TapTap build with fake ad units -> Playwright smoke with a fake `tap` (portrait, landscape, and no-ad-unit)
 # -> TapTap package with the real ad units -> artifact.
@@ -13,7 +13,7 @@ on:
       version:
         description: 'TapTap package version (V x.y.z, new number for every upload)'
         required: true
-        default: 'V1.0.1'
+        default: 'V1.0.2'
   push:
     branches: [claude/spin-mower-taptap]
     paths:
@@ -22,7 +22,7 @@ on:
 
 env:
   APP: apps/liberty-mower
-  VERSION: ${{ inputs.version || 'V1.0.1' }}
+  VERSION: ${{ inputs.version || 'V1.0.2' }}
   ESBUILD: /tmp/tools/node_modules/.bin/esbuild
   ACORN: /tmp/tools/node_modules/acorn
 

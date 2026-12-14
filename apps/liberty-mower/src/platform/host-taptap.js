@@ -15,7 +15,7 @@ import { AD_RULES, SHOP_KEYS, TAP_DAILY, adsLeft, claimAd, shopGift, doubleGift,
 const UNIT_P = __SPIN_TAP_UNIT__, UNIT_L = __SPIN_TAP_UNIT_L__;
 const land = () => innerWidth > innerHeight;
 const unitNow = () => land() ? (UNIT_L || UNIT_P) : (UNIT_P || UNIT_L);
-const VERSION = __SPIN_TAP_VERSION__;    // esbuild define: package version, e.g. 'V1.0.1'
+const VERSION = __SPIN_TAP_VERSION__;    // esbuild define: package version, e.g. 'V1.0.2'
 const host = () => window.tap;
 window.SPIN_VERSION = VERSION;
 
@@ -87,8 +87,16 @@ fit(); addEventListener('resize', fit);
 function late() {
   const fx = document.getElementById('optFx');
   if (fx && fx.parentNode && !document.getElementById('tapVersion')) {
-    const v = document.createElement('div'); v.id = 'tapVersion'; v.textContent = '版本' + ' ' + VERSION;
-    v.style.cssText = 'width:100%;text-align:center;font-size:12px;opacity:.6;margin-top:8px'; fx.parentNode.appendChild(v);
+    const v = document.createElement('button'); v.id = 'tapVersion'; v.textContent = '版本' + ' ' + VERSION;
+    v.style.cssText = 'background:none;border:0;color:#bfcbff;font-size:13px;min-height:32px;touch-action:manipulation';
+    let taps = 0, last = 0;
+    v.onclick = () => {
+      const now = performance.now();
+      taps = now - last < 1000 ? taps + 1 : 1;
+      last = now;
+      if (taps === 5) { taps = 0; window.__tapReport(); }
+    };
+    document.getElementById('setSheet').appendChild(v);
   }
   setTimeout(() => { try { instance(); } catch (e) { } }, 2500);
 }
