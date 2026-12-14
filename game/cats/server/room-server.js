@@ -96,9 +96,11 @@ function options(o) {
     mode:['infection','basic','double','reverse','team'].includes(o.mode)?o.mode:'infection'};
   for(const [k,min,max,d] of [['maxPlayers',2,16,6],['dogs',1,3,1],['ammo',1,99,5],
     ['prep',5,999999,60],['seek',10,999999,300],['reveal',5,999999,30],
-    ['meowEvery',5,600,45],['boardEvery',1,600,30],['fHorror',0,3,0],['fMosaic',0,3,0]])
+    ['meowEvery',defaults.cat.forcedMeowMinSec,600,defaults.cat.forcedMeowSec],['boardEvery',1,600,30],['fHorror',0,3,0],['fMosaic',0,3,0]])
     s[k]=Math.round(clamp(o[k],min,max,d));
-  for(const k of ['night','breedEyes','paintAids','knockNoise','forcedMeow','board','unlimited','fMono'])s[k]=!!o[k];
+  for(const k of ['night','breedEyes','paintAids','knockNoise','board','unlimited','fMono'])s[k]=!!o[k];
+  s.forcedMeow=o.forcedMeow!==false && o.forcedMeow!==0 && o.meowEvery!==0;
+  if(!s.forcedMeow)s.meowEvery=0;
   if(s.mode==='reverse')s.seek=90;
   return s;
 }
@@ -121,17 +123,38 @@ function updateStamina(p,dt,speed,walkSpeed) {
     if(p.stamina>=.35)p.exhausted=false;
   }
 }
-function movement(old,v,dt,plan) {
+function movement(old,v,dt,plan,hider) {
   if(!v || ![v.x,v.y,v.z,v.yaw].every(Number.isFinite))return old;
   const dist=Math.hypot(v.x-old.x,v.y-old.y,v.z-old.z);
   const {x0,x1,z0,z1}=plan.bounds;
   if(dist>Math.min(2,dt)*9+.55 || v.x<x0||v.x>x1||v.z<z0||v.z>z1||v.y<-.1||v.y>plan.ceiling)return old;
-  if(v.cling && !plan.blocks.some(p=>!p.noClimb&&v.y>=p.y0&&v.y<=p.maxClimbY+.001&&
-    v.x>=p.x0-.02&&v.x<=p.x1+.02&&v.z>=p.z0-.02&&v.z<=p.z1+.02))return old;
-  if(!v.air&&plan.blocks.some(p=>p.noTop&&v.x>p.x0&&v.x<p.x1&&v.z>p.z0&&v.z<p.z1&&Math.abs(v.y-p.y1)<.05))return old;
-  if(!v.cling&&plan.blocks.some(b=>b.dynamicProp&&v.y<b.y1-.02&&v.x>b.x0&&v.x<b.x1&&v.z>b.z0&&v.z<b.z1))return old;
   const vec=a=>Array.isArray(a)&&a.length===3&&a.every(x=>Number.isFinite(x)&&Math.abs(x)<=1.001);
   const cling=vec(v.cling?.n)&&vec(v.cling?.f)?{n:v.cling.n,f:v.cling.f}:null;
+  const radius=(hider?defaults.cat:defaults.dog).bodyRad-.002;
+  if(v.cling){
+    if(!cling)return old;
+    const [nx,ny,nz]=cling.n;
+    if(Math.abs(nx)+Math.abs(ny)+Math.abs(nz)!==1||![nx,ny,nz].every(Number.isInteger))return old;
+    const x=v.x-nx*.015,y=v.y-ny*.015,z=v.z-nz*.015;
+    if(!plan.blocks.some(p=>!p.noClimb && x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1&&y>p.y0&&y<p.y1 &&
+        (ny ? ny===-1&&!p.noTop&&Math.abs(p.y0-v.y)<.02 :
+          v.y<=p.maxClimbY+.001&&Math.abs(nx?v.x-p[nx>0?'x1':'x0']:v.z-p[nz>0?'z1':'z0'])<.02)))return old;
+  }
+  // Sweep at sub-radius intervals. Climb coordinates are surface contacts,
+  // so offset them to the outside of the face before testing the path.
+  const center=(a,c)=>[a.x+(c?.n[0]||0)*(radius+.004),a.y,a.z+(c?.n[2]||0)*(radius+.004)];
+  const a=center(old,old.cling),b=center(v,cling),out=[];
+  const count=Math.max(1,Math.ceil(Math.hypot(...b.map((x,i)=>x-a[i]))/.09));
+  const height=clamp(v.height,hider ? .18 : .6,2.6,1);
+  for(let i=1;i<=count;i++){
+    const [x,y,z]=a.map((u,j)=>u+(b[j]-u)*i/count);
+    if(!cling&&!v.air && plan.blocks.some(p=>p.noTop&&Math.abs(y-p.y1)<.025&&
+       Math.hypot(Math.max(0,p.x0-x,x-p.x1),Math.max(0,p.z0-z,z-p.z1))<radius))return old;
+    if(cling||(old.cling && i<count)){
+      // A ceiling attachment or a mantle is not a standing capsule.
+      if(plan.blocks.some(p=>x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1&&y>p.y0+.001&&y<p.y1-.001))return old;
+    }else if(D.pushOut(plan.blocks,x,z,radius,y+defaults.move.stepUp,y+height,out,null,null,defaults.move.stepUp))return old;
+  }
   return {x:v.x,y:v.y,z:v.z,yaw:v.yaw%(Math.PI*2),pitch:clamp(v.pitch,-1.56,1.56,0),
     speed:clamp(v.speed,0,6),pose:poses.includes(v.pose)?v.pose:'stand',amount:clamp(v.amount,0,1,1),
     flat:!!v.flat,air:!!v.air,cling,eye:clamp(v.eye,.76,1.34,1.16),height:clamp(v.height,.09,2.6,1)};
@@ -190,7 +213,7 @@ function room(code,opts,remove){
     Object.assign(rules.dog,{startAmmo:settings.ammo,unlimited:settings.unlimited});
     rules.overlooked.boardEverySec=settings.boardEvery;
     return {map:settings.map,mode:settings.mode,prepSec:settings.prep,seekSec:settings.seek,
-      ammoText:settings.unlimited?'無限彈':'限彈 '+settings.ammo+' 發',
+      meowEvery:settings.meowEvery,ammoText:settings.unlimited?'無限彈':'限彈 '+settings.ammo+' 發',
       filters:[settings.fMono&&'單色',settings.fHorror&&'恐怖',settings.fMosaic&&'馬賽克'].filter(Boolean)};
   }
   let summary=configure();
@@ -209,6 +232,11 @@ function room(code,opts,remove){
   function spawnDog(i){
     const [x,z,y]=D.dogPad(i,settings.map);
     return {...body(x,z,D.layouts[settings.map].dogYaw),y};
+  }
+  function respawnHunter(p,i){
+    const v=spawnDog(i);
+    Object.assign(v,D.hunterSpawn(layout,layout.blocks,v.x,v.z,v.y,v.yaw,rules.dog.bodyRad));
+    p.hunter=v;p.hunterSpawn={...v};p.moved=Date.now();
   }
   function reset(p){
     resetStamina(p);
@@ -298,14 +326,14 @@ function room(code,opts,remove){
       if(st.phase==='seek'){
         for(const q of Object.values(st.players))q.missStreak=q.overheatUntil=0;
         scoreAt=0;callAt=settings.meowEvery;
-        if(st.mode==='double')all().forEach((p,i)=>{p.hunter=spawnDog(i);p.hunterSpawn=spawnDog(0);});
+        if(st.mode==='double')all().forEach(respawnHunter);
       }
     }
     for(const e of r.events){
       if(e.type==='out')members.get(e.cat).clones=[];
       if(e.type==='infected'){
         const p=members.get(e.cat);
-        p.hunter=spawnDog(0);p.hunterSpawn={...p.hunter};
+        respawnHunter(p,all().indexOf(p));
       }
     }
     if(action.type==='overlook'){
@@ -476,13 +504,13 @@ function room(code,opts,remove){
       const field=p.hunter?'hunter':'v';
       const old=p[field],dt=Math.max(0,(now-p.moved)/1000);
       const hider=cat&&!s.hunter;
-      let next=movement(old,m.v,dt,layout),limited=false;
+      let next=movement(old,m.v,dt,layout,hider),limited=false;
       if(hider&&p.exhausted&&next!==old){
         const dx=next.x-old.x,dz=next.z-old.z,distance=Math.hypot(dx,dz);
         const cap=rules.cat.walkSpeed*1.25,limit=cap*Math.min(dt,2);
         if(distance>limit){
           // Recheck collisions at the shortened endpoint as well as the requested one.
-          next=movement(old,{...next,x:old.x+dx*limit/distance,z:old.z+dz*limit/distance},dt,layout);
+          next=movement(old,{...next,x:old.x+dx*limit/distance,z:old.z+dz*limit/distance},dt,layout,hider);
           limited=true;
         }
         if(next!==old)next.speed=Math.min(next.speed,cap);

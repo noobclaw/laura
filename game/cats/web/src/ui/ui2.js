@@ -5,15 +5,15 @@
   'use strict';
   var SG = (window.SG = window.SG || {}), G, bus, ui, E, h, show, root, hud, els = {};
   var T = {
-    zh: { create: '建立房間', find: '尋找房間', options: '設定', quit: '結束遊戲', maps: '地圖', mode: '遊戲模式', prep: '繪畫時間（秒）', seek: '搜索時間（秒）', reveal: '對答案時間（秒）', meow: '強制挑釁間隔（秒）', board: '向獵犬顯示遺漏排行榜', on: '開啟', off: '關閉', start: '開始遊戲', back: '返回', filters: '篩選', mono: '單色', horror: '恐怖', mosaic: '像素（馬賽克）', map: '地圖', random: '隨機', soon: '準備中',
+    zh: { create: '建立房間', find: '尋找房間', options: '設定', quit: '結束遊戲', maps: '地圖', mode: '遊戲模式', prep: '繪畫時間（秒）', seek: '搜索時間（秒）', reveal: '對答案時間（秒）', meow: '挑釁時間 (秒)', doubleW:'雙擊 W', runHint:'連按兩次 W 或 ↑，第二下按住快跑，放開停止。', board: '向獵犬顯示遺漏排行榜', on: '開啟', off: '關閉', start: '開始遊戲', back: '返回', filters: '篩選', mono: '單色', horror: '恐怖', mosaic: '像素（馬賽克）', map: '地圖', random: '隨機', soon: '準備中',
       basic: '基本', infection: '感染', double: '雙重', basicD: '獵犬數量固定，被找到的躲藏者出局。<br>時間到還有躲藏者沒被找到，躲藏方獲勝。', infectionD: '被抓到就會變成獵犬。<br>躲到最後即可勝利。', doubleD: '一開始所有人一起躲藏。<br>之後所有人一起找，最先找到所有人的獲勝。',
-      custom: '自訂規則', night: '夜晚模式（關燈，獵犬有手電筒）', breedEyes: '犬種有不同的視角高度', paintAids: '塗色輔助：環境色建議＋花紋筆', knockNoise: '撞倒東西的聲音會引來獵犬', unlimited: '彈藥不限量', ammo: '彈藥數', dogs: '獵犬數量',
+      custom: '自訂規則', night: '夜晚模式（關燈，獵犬有手電筒）', breedEyes: '犬種有不同的視角高度', paintAids: '塗色輔助：花紋筆', knockNoise: '撞倒東西的聲音會引來獵犬', unlimited: '彈藥不限量', ammo: '彈藥數', dogs: '獵犬數量',
       lottery: '獵犬抽選', stand: '請站在這裡', ready: '人在大廳', body: '身體類型', lobbyTip: '站到墊子上＝報名當獵犬（鬼）。倒數結束時抽選。', users: '玩家管理', friends: '好友列表', audio: '聲音', video: '圖像', general: '一般', faq: '常見問題', master: '主音量', sfx: '音效', amb: '環境音', quality: '畫質', low: '低', high: '高', res: '解析度縮放', shadows: '陰影', post: '後製（泛光、陰影感）', lang: '語言', sens: '滑鼠靈敏度', invert: '反轉 Y 軸', fov: '獵犬視野（FOV）',
       noNet: '連線失敗', quitWeb: '在瀏覽器裡請直接關閉分頁。', nofriends: '好友列表需要連線功能，尚未完成。', k_chat: '聊天', k_taunt: '挑釁', k_pose: '姿勢', k_paint: '繪畫模式', k_lock: '鎖定朝向', k_tags: '切換名牌顯示', k_thru: '切換穿透描繪', k_mic: '麥克風', k_ear: '耳機', k_fire: '開火', k_third: '第三人稱', k_jump: '跳', k_crouch: '蹲', k_run: '跑', climb: '攀爬', free: '切換到自由鏡頭', watch: '看其他玩家', next: '換人', rel: '放開', down: '往下', up: '往上', cancel: '取消', more: '更多姿勢', eyedrop: '按住預覽 · 放開吸色', brush: '筆刷大小', shade: '陰影', camrot: '鏡頭旋轉', zoom: '縮放', skip: '好了／跳過' },
-    ja: { create: 'サーバーを立てる', find: 'サーバーを探す', options: '設定', quit: 'ゲーム終了', maps: 'マップ', mode: 'ゲームモード', prep: 'ペイント時間（秒）', seek: '探索時間（秒）', reveal: '答え合わせ時間（秒）', meow: '強制挑発の間隔（秒）', board: '見落としランキングを犬に表示', on: 'オン', off: 'オフ', start: 'ゲーム開始', back: '戻る', filters: 'フィルター', mono: 'モノクロ', horror: 'ホラー', mosaic: 'モザイク', map: 'マップ', random: 'ランダム', soon: '準備中',
+    ja: { create: 'サーバーを立てる', find: 'サーバーを探す', options: '設定', quit: 'ゲーム終了', maps: 'マップ', mode: 'ゲームモード', prep: 'ペイント時間（秒）', seek: '探索時間（秒）', reveal: '答え合わせ時間（秒）', meow: '挑発時間 (秒)', doubleW:'W 2回', runHint:'W または ↑ を2回押し、2回目を押し続けると走ります。', board: '見落としランキングを犬に表示', on: 'オン', off: 'オフ', start: 'ゲーム開始', back: '戻る', filters: 'フィルター', mono: 'モノクロ', horror: 'ホラー', mosaic: 'モザイク', map: 'マップ', random: 'ランダム', soon: '準備中',
       basic: 'ベーシック', infection: '増え鬼', double: 'ダブル', basicD: '犬の数は固定。見つかった猫は脱落。<br>時間切れまで隠れきれば猫チームの勝ち。', infectionD: '捕まると犬になる。<br>最後まで隠れきれば勝ち。', doubleD: '最初は全員で隠れる。<br>その後は全員で探し、最初に全員を見つけた人の勝ち。',
       custom: 'カスタムルール', lottery: '鬼の抽選', stand: 'ここに立ってください', ready: '人がロビーにいます', body: 'ボディタイプ', users: 'ユーザー管理', friends: 'フレンド', audio: 'サウンド', video: 'グラフィック', general: 'ゲーム全般', faq: 'よくある質問', master: 'マスター音量', sfx: '効果音', amb: '環境音', lang: '言語', sens: 'マウス感度', invert: 'Y軸反転', fov: '犬の視野（FOV）', k_chat: 'チャット', k_taunt: '挑発', k_pose: 'ポーズ', k_paint: 'ペイントモード', k_lock: '回転ロック', k_tags: '名札の切り替え', k_thru: '貫通描画の切り替え', climb: 'よじ登る', free: 'フリーカメラに切り替え', rel: '放開', down: '往下', up: '往上', cancel: 'キャンセル' },
-    en: { create: 'Create room', find: 'Find room', options: 'Settings', quit: 'Quit', maps: 'Maps', mode: 'Game mode', prep: 'Painting time (s)', seek: 'Search time (s)', reveal: 'Reveal time (s)', meow: 'Forced taunt interval (s)', board: 'Show overlooked ranking to dogs', on: 'On', off: 'Off', start: 'Start game', back: 'Back', filters: 'Filters', mono: 'Monochrome', horror: 'Horror', mosaic: 'Mosaic', map: 'Map', random: 'Random', soon: 'coming',
+    en: { create: 'Create room', find: 'Find room', options: 'Settings', quit: 'Quit', maps: 'Maps', mode: 'Game mode', prep: 'Painting time (s)', seek: 'Search time (s)', reveal: 'Reveal time (s)', meow: 'Taunt interval (s)', doubleW:'Double W', runHint:'Double-tap W or ↑ and hold the second press to run.', board: 'Show overlooked ranking to dogs', on: 'On', off: 'Off', start: 'Start game', back: 'Back', filters: 'Filters', mono: 'Monochrome', horror: 'Horror', mosaic: 'Mosaic', map: 'Map', random: 'Random', soon: 'coming',
       basic: 'Basic', infection: 'Infection', double: 'Double', basicD: 'Fixed number of dogs; a found cat is out.<br>If any cat is still hidden when time runs out, the cats win.', infectionD: 'If you are caught you become a dog.<br>Stay hidden to the end to win.', doubleD: 'Everyone hides together first.<br>Then everyone searches; the first to find all the others wins.',
       custom: 'Custom rules', lottery: 'Dog lottery', stand: 'Stand here', ready: 'in the lobby', body: 'Body type', users: 'Players', friends: 'Friends', audio: 'Audio', video: 'Graphics', general: 'General', faq: 'FAQ', master: 'Master volume', sfx: 'Effects', amb: 'Ambience', lang: 'Language', sens: 'Mouse sensitivity', invert: 'Invert Y', fov: 'Dog field of view', k_chat: 'Chat', k_taunt: 'Taunt', k_pose: 'Pose', k_paint: 'Paint mode', k_lock: 'Rotation lock', k_tags: 'Name tags', k_thru: 'See-through painting', climb: 'Climb', free: 'Free camera', rel: 'Release', down: 'Down', up: 'Up', cancel: 'Cancel' }
   };
@@ -78,12 +78,12 @@
   };
   Object.keys(labels).forEach(function (k) { ['zh','ja','en'].forEach(function (lang,i) { T[lang][k] = labels[k][i]; }); });
   Object.assign(T.en, {
-    lobbyTip:'Stand on the mat to play as a dog.', night:'Night mode', breedEyes:'Breed-specific eye height', paintAids:'Colour suggestions and patterns', knockNoise:'Noise attracts dogs', ammo:'Ammo', dogs:'Dogs',
+    lobbyTip:'Stand on the mat to play as a dog.', night:'Night mode', breedEyes:'Breed-specific eye height', paintAids:'Pattern brush', knockNoise:'Noise attracts dogs', ammo:'Ammo', dogs:'Dogs',
     noNet:'Use Find room to join friends or host on your local network.', quitWeb:'Close this tab to quit.', nofriends:'Friends require online play.', quality:'Quality', low:'Low', high:'High', res:'Render scale', shadows:'Shadows', post:'Post-processing',
     k_fire:'Fire', k_third:'Third person', k_jump:'Jump', k_crouch:'Crouch', k_run:'Run', free:'Free camera', watch:'Spectate', next:'Next player', skip:'Skip', eyedrop:'Hold · release to sample', brush:'Brush size', shade:'Shadows', camrot:'Orbit', zoom:'Zoom'
   });
   Object.assign(T.ja, {
-    lobbyTip:'犬（鬼）になるにはマットに乗ってください。', night:'夜間モード', breedEyes:'犬種ごとに視点を変える', paintAids:'配色と模様の補助', knockNoise:'物音で犬を引き寄せる', ammo:'弾数', dogs:'犬の数',
+    lobbyTip:'犬（鬼）になるにはマットに乗ってください。', night:'夜間モード', breedEyes:'犬種ごとに視点を変える', paintAids:'模様ブラシ', knockNoise:'物音で犬を引き寄せる', ammo:'弾数', dogs:'犬の数',
     noNet:'ルームを探す画面から友達と遊べます。', quitWeb:'タブを閉じて終了します。', nofriends:'フレンド機能はオンライン専用です。', quality:'画質', low:'低', high:'高', res:'解像度', shadows:'影', post:'ポスト処理',
     k_fire:'発射', k_third:'三人称', k_jump:'ジャンプ', k_crouch:'しゃがむ', k_run:'走る', watch:'観戦', next:'次の人', skip:'スキップ', eyedrop:'離すと採色', brush:'ブラシの太さ', shade:'影', camrot:'視点回転', zoom:'ズーム'
   });
@@ -104,7 +104,7 @@
     function draw() { sp.textContent = fmt ? fmt(get()) : get(); } function step(d) { var i = vals.indexOf(get()); set(vals[(i + d + vals.length) % vals.length]); draw(); if (SG.audio) SG.audio.play('click'); }
     r.querySelector('.pv').onclick = function () { step(-1); }; r.querySelector('.nx').onclick = function () { step(1); }; draw(); r.draw = draw; return r;
   }
-  function num(S, parent, label, k, min, max) { var r = h('div', 'numf', '<label>' + label + '</label><input type="number" min="' + min + '" max="' + max + '">', parent), i = r.lastChild; i.dataset.f = k; i.value = S[k]; i.onchange = function () { S[k] = Math.max(min, Math.min(max, Math.round(+i.value || 0))); i.value = S[k]; if (k === 'meowEvery') S.forcedMeow = S[k] > 0; }; i.addEventListener('keydown', function (e) { e.stopPropagation(); }); return r; }
+  function num(S, parent, label, k, min, max) { var r = h('div', 'numf', '<label>' + label + '</label><input type="number" min="' + min + '" max="' + max + '">', parent), i = r.lastChild; i.dataset.f = k; i.value = S[k]; i.onchange = function () { S[k] = Math.max(min, Math.min(max, Math.round(+i.value || 0))); i.value = S[k];  }; i.addEventListener('keydown', function (e) { e.stopPropagation(); }); return r; }
   function tog(parent, label, k, obj, on) { obj = obj || G.settings; return cyc(parent, label, [false, true], function () { return !!obj[k]; }, function (v) { obj[k] = v; if (on) on(v); }, function (v) { return v ? t('on') : t('off'); }); }
 
   /* ------------------------------------------------------------------ main menu (on the title) */
@@ -163,6 +163,7 @@
     }
     if(!r.ammoText)return add('規則未提供');
     add('躲 '+r.prepSec+'s / 找 '+r.seekSec+'s');
+    if(r.meowEvery!=null)add('挑釁 '+(r.meowEvery?r.meowEvery+'s':t('off')));
     add(r.ammoText,'supply');
     if(r.filters.length)for(const f of r.filters)add(f+'濾鏡','filter');
     else add('無濾鏡');
@@ -348,7 +349,18 @@
     h('h4','',editing?'選擇地圖':'<i>2</i> 選擇地圖',card);
     mapList(card,S);
     h('h4','',editing?'遊戲模式':'<i>3</i> 遊戲模式',card);
-    const modes=h('div','modegrid','',card),cap=h('div','modecap2','',card);
+    const row=h('div','mode-row','',card),modes=h('select','','',row);
+    modes.dataset.f='mode';modes.setAttribute('aria-label',t('mode'));
+    const interval=num(S,row,t('meow'),'meowEvery',0,600).lastChild;
+    interval.id='taunt-seconds';interval.previousElementSibling.htmlFor=interval.id;
+    interval.value=S.forcedMeow?S.meowEvery:0;
+    interval.onchange=()=>{
+      const v=Math.max(0,Math.min(600,Math.round(+interval.value||0)));
+      S.forcedMeow=v>0;
+      S.meowEvery=v?Math.max(SG.RULES.cat.forcedMeowMinSec,v):0;
+      interval.value=S.meowEvery;
+    };
+    const cap=h('div','modecap2','',card);
     const footer=h('footer','','',card),brief=h('div','','',footer);
     const summary=h('div','summary','',brief),more=h('button','more','⚙️ 更多規則與濾鏡',brief);
     const advanced=h('div','advanced','',card),L=h('div','','',advanced),M=h('div','','',advanced);
@@ -361,13 +373,12 @@
     function update(){
       const filters=[S.fMono&&t('mono'),S.fHorror&&t('horror'),S.fMosaic&&t('mosaic')].filter(Boolean);
       summary.textContent='目前規則：躲 '+S.prep+'s · 找 '+(S.mode==='reverse'?90:S.seek)+'s · '+
-        (S.unlimited?'無限彈':S.ammo+' 發')+' · '+(filters.join(' / ')||'無濾鏡');
+        '挑釁 '+(S.forcedMeow?S.meowEvery+'s':t('off'))+' · '+(S.unlimited?'無限彈':S.ammo+' 發')+' · '+(filters.join(' / ')||'無濾鏡');
     }
     card.addEventListener('click',update);
     card.addEventListener('change',update);
     h('h5','','時間與計分',L);
     num(S,L, t('prep'), 'prep', 5, 999999); var seekInput = num(S,L, t('seek'), 'seek', 10, 999999).lastChild; num(S,L, t('reveal'), 'reveal', 5, 999999);
-    if (!S.forcedMeow) S.meowEvery0 = 0; var mi = num(S,L, t('meow'), 'meowEvery', 0, 600); if (!S.forcedMeow) mi.lastChild.value = 0; mi.lastChild.onchange = function () { var v = Math.max(0, Math.min(600, Math.round(+mi.lastChild.value || 0))); if (v > 0 && v < SG.RULES.cat.forcedMeowMinSec) v = SG.RULES.cat.forcedMeowMinSec; S.forcedMeow = v > 0; if (v > 0) S.meowEvery = v; mi.lastChild.value = v; };
     tog(L, t('board'), 'board',S).dataset.k = 'board'; num(S,L, t('boardEvery'), 'boardEvery', 1, 600);
     var d=M;h('h5','','環境與輔助',M);
     ['night', 'breedEyes', 'paintAids', 'knockNoise'].forEach(function (k) { tog(d, t(k), k,S).dataset.k = k; });
@@ -386,12 +397,10 @@
     h('h5','',t('filters'),M).title=t('filterHint');
     tog(M, t('mono'), 'fMono',S).dataset.k = 'fMono'; var LV = t('levels');
     [['fHorror', 'horror'], ['fMosaic', 'mosaic']].forEach(function (f) { cyc(M, t(f[1]), [0, 1, 2, 3], function () { return +S[f[0]] || 0; }, function (v) { S[f[0]] = v; }, function (v) { return LV[v]; }).dataset.k = f[0]; });
-    for(const id of MODES){
-      const b=h('button','',t(id),modes);b.dataset.mode=id;
-      b.onclick=()=>{S.mode=id;drawCap();};
-    }
+    for(const id of MODES)modes.add(new Option(t(id),id));
+    modes.value=S.mode;
+    modes.onchange=()=>{S.mode=modes.value;drawCap();};
     function drawCap() {
-      for(const x of modes.children)x.classList.toggle('on',x.dataset.mode===S.mode);
       dogInput.disabled = S.mode==='team'||S.mode==='double';
       dogInput.value = dogInput.disabled?'':S.dogs;
       dogInput.placeholder = dogInput.disabled?'—':'';
@@ -416,7 +425,7 @@
       h('div', 'faq', O.lang === 'ja'
         ? '<p><b>猫（隠れる側）</b><br>R でポーズ、F でペイント。スペースを押してプレビューし、離して採色します。3 で障害物越しに塗れます。</p><p><b>犬（鬼）</b><br>隠れた猫を探しましょう。犬の視界に入っても気づかれない猫にはポイントが入ります。</p><p>' + t('noNet') + '</p>'
         : '<p><b>Cats (hiders)</b><br>Hold R to pose. Press F to paint, then hold Space to preview and release to sample a colour. Press 3 to paint through objects.</p><p><b>Dogs (seekers)</b><br>Find the hidden cats. Cats earn points for staying still in sight without being spotted.</p><p>' + t('noNet') + '</p>', P);
-    } else if (tab === 'faq') h('div', 'faq', '<p><b>Q. 怎麼玩？</b><br>貓咪（躲藏者）：在繪畫時間裡找地方、擺姿勢（按住 ' + key('R') + '）、把自己塗成背景的顏色（' + key('F') + '）。獵犬（鬼）：搜索時間裡用漆彈槍找出躲藏者，限彈時打空會少一發，打中補一發。無限彈時連續打空 3 槍會過熱 2.5 秒。</p><p><b>Q. 分數是什麼？</b><br>獵犬的畫面裡有你、卻沒發現你，你的分數就一直漲；獵犬正對著你時每一跳 45 分。移動中不算分。</p><p><b>Q. 可以爬牆嗎？</b><br>可以。靠近任何東西按 ' + key(t('space')) + ' 就黏上去，' + key(t('space')) + ' 上、' + key('Ctrl') + ' 下、' + key('Shift') + ' 放開。黏著不動也不會滑下來。</p><p><b>Q. 被東西擋住畫不到？</b><br>按 ' + key('3') + ' 開啟穿透描繪。</p><p><b>Q. 可以連線嗎？</b><br>從「尋找房間」加入，或由桌面版開局域網房間。</p>', P);
+    } else if (tab === 'faq') h('div', 'faq', '<p><b>'+key(t('doubleW'))+' · '+t('k_run')+'</b><br>'+t('runHint')+'</p><p><b>Q. 怎麼玩？</b><br>貓咪（躲藏者）：在繪畫時間裡找地方、擺姿勢（按住 ' + key('R') + '）、把自己塗成背景的顏色（' + key('F') + '）。獵犬（鬼）：搜索時間裡用漆彈槍找出躲藏者，限彈時打空會少一發，打中補一發。無限彈時連續打空 3 槍會過熱 2.5 秒。</p><p><b>Q. 分數是什麼？</b><br>獵犬的畫面裡有你、卻沒發現你，你的分數就一直漲；獵犬正對著你時每一跳 45 分。移動中不算分。</p><p><b>Q. 可以爬牆嗎？</b><br>可以。靠近任何東西按 ' + key(t('space')) + ' 就黏上去，' + key(t('space')) + ' 上、' + key('Ctrl') + ' 下、' + key('Shift') + ' 放開。黏著不動也不會滑下來。</p><p><b>Q. 被東西擋住畫不到？</b><br>按 ' + key('3') + ' 開啟穿透描繪。</p><p><b>Q. 可以連線嗎？</b><br>從「尋找房間」加入，或由桌面版開局域網房間。</p>', P);
   }
 
   /* ------------------------------------------------------------------ HUD: right-edge key column, bottom-centre clone slots + context keys */
@@ -489,6 +498,7 @@
           row('Right',t('k_lock'),G.viewLock,t('right'))+row('2',t('k_tags'),G.tags)+
           row('3',t('k_thru'),G.seeThrough!==false)+row('5',t('free'));
         if(st.phase==='prep') s+=row('Y',t('skip'));
+        if(st.phase==='seek'&&!G.paint.on&&!me.cling)s+=row('W',t('k_run'),false,t('doubleW'));
       } else s+=(st.phase==='prep'?row('F','塗鴉整活'):'')+row('Left',t('k_fire'),false,t('left'))+row('Right',t('k_third'),G.third,t('right'))+
         row('E',t('rear'))+row('2',t('k_tags'),G.tags);
       if(G.net) s+=row('V',t('k_mic'))+row('B',t('k_ear'));
@@ -531,7 +541,7 @@
       s+=cap('1','挑釁 (×2倍分)')+cap('Right','鎖定朝向',t('right'))+cap('5','自由鏡頭偷看')+space(t('jumpWall'));
     } else {
       if(me.cling)s+=space(t('kickOff'))+cap('WASD',t('climbWall'))+cap('Shift',t('rel'));
-      else s+=space(t(me.team==='cat'?'jumpWall':'k_jump'))+cap('Control',t('k_crouch'),'Ctrl')+cap('Shift',t('k_run'));
+      else s+=space(t(me.team==='cat'?'jumpWall':'k_jump'))+cap('Control',t('k_crouch'),'Ctrl')+cap('W',t('k_run'),t('doubleW'));
     }
     c.innerHTML=s+'</div>'; slotTimers(); highlight();
     for(const b of c.querySelectorAll('[data-view]'))b.onclick=()=>{G.inspectPaint(b.dataset.view);b.blur();};
@@ -702,6 +712,7 @@
       for (const event of ['keyup','mousedown','mouseup']) window.addEventListener(event,highlight);
       window.addEventListener('blur',()=>{held.clear();highlight();});
       ['mode', 'phase', 'viewlock', 'third', 'tags', 'seethrough', 'paintmode', 'cling', 'spectate', 'follow', 'respawn', 'decoy', 'infected', 'role', 'pose'].forEach(function (ev) { bus.on(ev, function () { setTimeout(function () { keycol(); cbar(); }, 0); }); });
+      bus.on('role',()=>{held.clear();hover=amtPose=null;show(els.pw2,false);});
       bus.on('phase', function (d) { if (els.bp) show(els.bp,false); if (d.phase === 'reveal') show(els.pw2, false); });
       bus.on('mode', function (d) { page = 0; if (d.mode === 'title') buildMenu(); show(els.pw2, false); lobbyHud(); });
       var n = 0; bus.on('frame', function () { if (G.lobby || !els.lobby.classList.contains('hide')) lobbyHud(); if (++n % 12 === 0) slotTimers(); });

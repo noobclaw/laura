@@ -319,12 +319,13 @@
       // Raycaster sorts by distance stably. Restore native order at shared edges.
       if(hits.length-start>1)hits.push(...hits.splice(start).sort((a,b)=>a.faceIndex-b.faceIndex));
     };
-    function background(origin,dir){
+    const propRay=new THREE.Raycaster();
+    function background(origin,dir,nearby){
       ray.set(origin,dir);
       if(Math.abs(dir.lengthSq()-1)>1e-10)ray.direction.normalize();
       rgb.setHex(0x98d9ff);
       let best=Infinity,first=Infinity;
-      trace(ray,0,Infinity,THREE.FrontSide,(face,d,h,j,k,p,bary)=>{
+      trace(ray,0,nearby?10:Infinity,THREE.FrontSide,(face,d,h,j,k,p,bary)=>{
         if(d===best&&face>=first)return false;
         const u=uv.getX(h)*bary.x+uv.getX(j)*bary.y+uv.getX(k)*bary.z;
         const v=uv.getY(h)*bary.x+uv.getY(j)*bary.y+uv.getY(k)*bary.z;
@@ -333,9 +334,17 @@
         if(pixels[o+3]<92)return false;
         best=d;first=face;
         rgb.setRGB(pixels[o]/255,pixels[o+1]/255,pixels[o+2]/255,THREE.SRGBColorSpace);
-        rgb.r*=color.getX(h);rgb.g*=color.getY(h);rgb.b*=color.getZ(h);
+        const tint=THREE.Triangle.getInterpolatedAttribute(color,h,j,k,bary,new THREE.Vector3());
+        rgb.r*=tint.x;rgb.g*=tint.y;rgb.b*=tint.z;
         return true;
       });
+      if(nearby){
+        propRay.set(origin,ray.direction);propRay.far=Math.min(6,best);
+        const prop=propRay.intersectObject(dynProps,true)[0];
+        if(prop){best=prop.distance;rgb.copy(prop.object.material.color);}
+        nearby.distance=best;
+        if(!Number.isFinite(best))return null;
+      }
       return rgb.convertLinearToSRGB().toArray().map(x=>Math.round(x*255));
     }
     var sun=new THREE.DirectionalLight(0xfff6ea,1.05), hemi=new THREE.HemisphereLight(0xfffdf8,0xf3ece4,1.72);
@@ -420,14 +429,14 @@
 
     function groundAt(x, z, y, rad) { // highest surface under the footprint that is not above y
       var g = base(x, z); rad = rad || 0;
-      for (var i = 0; i < platforms.length; i++) { var p = platforms[i]; if (x > p.x0 - rad && x < p.x1 + rad && z > p.z0 - rad && z < p.z1 + rad && !p.wall && p.y1 <= y + 0.001 && p.y1 > g) g = p.y1; }
+      for (var i = 0; i < platforms.length; i++) { var p = platforms[i]; if (x > p.x0 - rad && x < p.x1 + rad && z > p.z0 - rad && z < p.z1 + rad && !p.wall && !p.noTop && p.y1 <= y + 0.001 && p.y1 > g) g = p.y1; }
       return g;
     }
     /* would a body of radius rad standing at height y collide? returns the blocking platform, or true for the outer bounds */
     function blocked(x, z, y, rad, step, height) {
       if (x < bounds.x0 + rad || x > bounds.x1 - rad || z < bounds.z0 + rad || z > bounds.z1 - rad) return true;
       if (base(x, z) > y + step) return true;
-      for (var i = 0; i < platforms.length; i++) { var p = platforms[i]; if (p.y1 <= y + step) continue; if (p.y0 >= y + (height || 0.3)) continue; if (x > p.x0 - rad && x < p.x1 + rad && z > p.z0 - rad && z < p.z1 + rad) return p; }
+      for (var i = 0; i < platforms.length; i++) { var p = platforms[i]; if (!SG.bodyOverlap(p,y,height||.3,step)) continue; if (x > p.x0 - rad && x < p.x1 + rad && z > p.z0 - rad && z < p.z1 + rad) return p; }
       return false;
     }
     /* first wall between two points (third-person camera): returns 0..1 along a->b */

@@ -9,6 +9,63 @@
     street:[[11,5.0,2.8],[2.7,1,-2.3],82]
   };
   const cs=.25;
+  // Test continuous slabs instead of three isolated rays (thin rails can
+  // fall between rays). Only ordinary steps may enter the lower slab.
+  api.bodyOverlap=function(p,y,height,step){
+    const low=y+.001,high=y+height;
+    if(p.y0>=high || p.y1<=low)return false;
+    // Clip each slice against the solid. The head clearance is needed
+    // even for a thin horizontal shelf between the usual sample heights.
+    const knee=y+height*.30,shoulder=y+height*.78;
+    const floor=p.noTop?low:y+step+.00001;
+    return (p.y0<knee && p.y1>floor) ||
+      (p.y0<shoulder && p.y1>Math.max(knee,floor)) ||
+      (p.y0<high && p.y1>Math.max(shoulder,floor));
+  };
+  api.pushOut=function(P, x, z, r, y0, y1, out, qx, qz, step) { // a circle against the solids between two heights: moved out along the shortest way
+    var hit = null;
+    for (var i = 0; i < P.length; i++) { var p = P[i]; if (!api.bodyOverlap(p,y0-step,y1-y0+step,step)) continue; if (x < p.x0 - r || x > p.x1 + r || z < p.z0 - r || z > p.z1 + r) continue;
+      var cx = x < p.x0 ? p.x0 : x > p.x1 ? p.x1 : x, cz = z < p.z0 ? p.z0 : z > p.z1 ? p.z1 : z, ex = x - cx, ez = z - cz, d2 = ex * ex + ez * ez;
+      if (d2 >= r * r) continue; hit = p;
+      if (d2 > 1e-10) { var d = Math.sqrt(d2), k = (r - d) / d; x += ex * k; z += ez * k; }
+      else { // the centre itself is inside (a thin post entered in one step): go back out on the side it came from, never pop through to the far side
+        var done = false; if (qx != null) { var bx = qx < p.x0 ? p.x0 : qx > p.x1 ? p.x1 : qx, bz = qz < p.z0 ? p.z0 : qz > p.z1 ? p.z1 : qz, fx2 = qx - bx, fz2 = qz - bz, fl = Math.hypot(fx2, fz2); if (fl > 1e-6) { x = bx + fx2 / fl * r; z = bz + fz2 / fl * r; done = true; } }
+        if (!done) { var l = x - p.x0, rr = p.x1 - x, n = z - p.z0, f = p.z1 - z, m = Math.min(l, rr, n, f); if (m === l) x = p.x0 - r; else if (m === rr) x = p.x1 + r; else if (m === n) z = p.z0 - r; else z = p.z1 + r; } } }
+    out[0] = x; out[1] = z; return hit;
+  };
+
+  // Only structural faces can back a prop. Extending a box to one face
+  // can expose a second seam at the corner. Repeat until bounds are stable.
+  function sealGaps(blocks,bounds){
+    const walls=blocks.filter(p=>p.wall||p.kind==='wall'||p.kind==='building');
+    let changed;
+    do {
+      changed=false;
+      for(const p of blocks){
+        if(p.walkableTop||p.wall)continue;
+        const box={...p};
+        function seal(axis,side,face){
+          const edge=axis+side,gap=(face-box[edge])*(side?1:-1);
+          if(gap<0||gap>=.52-1e-8)return;
+          const next=(side?Math.max:Math.min)(p[edge],face);
+          if(next!==p[edge])changed=true;
+          p[edge]=next;
+          p.noTop=p.byWall=true;
+        }
+        for(const axis of ['x','z']){
+          const other=axis==='x'?'z':'x';
+          for(const side of [0,1])seal(axis,side,bounds[axis+side]);
+          for(const w of walls){
+            if(w===p||w.y0>=box.y1||w.y1<=box.y0||
+               w[other+'1']<=box[other+'0']||w[other+'0']>=box[other+'1'])continue;
+            seal(axis,0,w[axis+'1']);seal(axis,1,w[axis+'0']);
+            if(w[axis+'0']<box[axis+'1']&&w[axis+'1']>box[axis+'0'])p.noTop=p.byWall=true;
+          }
+        }
+        if(p.byWall)p.maxClimbY=Math.min(p.maxClimbY,p.y1-.06);
+      }
+    }while(changed);
+  }
   function prepare(id,L){
     const b=L.bounds,nx=Math.round((b.x1-b.x0)/cs),nz=Math.round((b.z1-b.z0)/cs),layer=nx*nz;
     const ok=new Uint8Array(layer*2),g=new Float32Array(ok.length);
@@ -37,6 +94,7 @@
     for(const x of [b.x0,b.x1])L.blocks.push(limit(x-.025,b.z0,x+.025,b.z1));
     for(const z of [b.z0,b.z1])L.blocks.push(limit(b.x0,z-.025,b.x1,z+.025));
     function limit(x0,z0,x1,z1){return {x0,x1,z0,z1,y0:-4,y1:L.ceiling,kind:'limit',noClimb:true,noTop:true,wall:true};}
+    sealGaps(L.blocks,b);
     ok.fill(1,0,layer);
     // Feet meet each riser one body radius before the centre crosses it.
     // Keep a separate lower path under the balcony.
@@ -71,7 +129,9 @@
     const reachable=new Uint8Array(ok.length),q=[origin];
     reachable[origin]=1;
     for(let i=0;i<q.length;i++)api.neighbors(nav,q[i],c=>{if(!reachable[c]){reachable[c]=1;q.push(c);}});
+    // Isolated voids behind furniture are not navigable from the entry.
     nav.reachable=reachable;
+    ok.set(reachable);
     const upper=nearest(0,id==='house'?-8.55:-3,2.24,0,reachable);
     if(g[upper]<2)throw Error('Unreachable balcony '+id);
     const tour=[origin,upper],dist=new Float32Array(ok.length).fill(Infinity);
@@ -158,9 +218,20 @@
     const hi=(x,a)=>Math.floor((x+radius-a)/cs-.5);
     for(const {block:b} of props){
       for(let i=lo(b.x0,x0);i<=hi(b.x1,x0);i++)
-        for(let j=lo(b.z0,z0);j<=hi(b.z1,z0);j++)ok[i+j*nx]=0;
+        for(let j=lo(b.z0,z0);j<=hi(b.z1,z0);j++){
+          const x=x0+(i+.5)*cs,z=z0+(j+.5)*cs;
+          const dx=Math.max(0,b.x0-x,x-b.x1),dz=Math.max(0,b.z0-z,z-b.z1);
+          if(dx*dx+dz*dz<radius*radius-1e-9)ok[i+j*nx]=0;
+        }
     }
-    return {...plan.nav,ok,prev:null,q:null};
+    const nav={...plan.nav,ok,prev:null,q:null};
+    const q=[plan.tour[0]],seen=new Uint8Array(ok.length);
+    seen[q[0]]=1;
+    for(let i=0;i<q.length;i++)api.neighbors(nav,q[i],c=>{
+      if(!seen[c]){seen[c]=1;q.push(c);}
+    });
+    nav.reachable=seen;ok.set(seen);
+    return nav;
   };
   // Called only for a manual whistle. Return a normal, single score event
   // separately so it cannot double itself or bypass the ten-second cooldown.
@@ -178,6 +249,25 @@
     const boosted=st.players[event.cat]?.tauntBoostUntil>st.seekElapsed;
     dispatch(event);
     if(boosted)dispatch(event);
+  };
+  // Pad candidates must fit both the body and the swept eye, even with
+  // round-specific props. Snap only at spawn, never on a live reconnect.
+  api.hunterSpawn=function(plan,blocks,x,z,y,yaw,r,eyeF=.65){
+    const N=plan.nav,out=[],sin=Math.sin(yaw),cos=Math.cos(yaw);
+    let best=null,dist=Infinity;
+    for(let c=0;c<N.layer;c++)if(N.reachable[c]){
+      const [a,b,h]=N.point(c),d=(a-x)**2+(b-z)**2+(h-y)**2;
+      if(d>=dist)continue;
+      api.pushOut(blocks,a,b,r+.01,h,h+1.48,out,null,null,0);
+      const [u,v]=out;
+      if(Math.hypot(u-a,v-b)>.1 || api.pushOut(blocks,u,v,r,h,h+1.48,out,null,null,0))continue;
+      let clear=true;
+      for(let i=0;i<=8;i++)if(api.pushOut(blocks,u+sin*i*eyeF/8,v+cos*i*eyeF/8,
+          .16,h+.60,h+1.50,out,null,null,0)){clear=false;break;}
+      if(clear){best={x:u,y:h,z:v};dist=d;}
+    }
+    if(!best)throw Error('No clear hunter spawn');
+    return best;
   };
   api.dogPad=(i,id=api.room.map)=>{
     const [x,z,y]=api.layouts[id].pad;

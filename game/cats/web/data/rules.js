@@ -31,8 +31,9 @@ window.SG_RULES = {
   "meowRange": 18,
   "maxDecoys": 2,
   "decoyCooldownSec": 30,
+  "bodyRad": 0.32,
   "bumpRadius": 0.28,
-  "forcedMeowSec": 45,
+  "forcedMeowSec": 30,
   "forcedMeowMinSec": 5,
   "embedRatio": 0.6,
   "embedSec": 3,
@@ -72,7 +73,7 @@ window.SG_RULES = {
    "husky": 1.18
   },
   "runSpeed": 5.4,
-  "bodyRad": 0.33
+  "bodyRad": 0.35
  },
  "overlooked": {
   "tickEverySec": 0.5,

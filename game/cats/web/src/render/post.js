@@ -175,19 +175,52 @@
     var flat = new THREE.AmbientLight(0xffffff, Math.PI); flat.layers.set(2);
     this.flatLight = flat;
     function lin2srgb(v) { v /= 255; return Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); }
-    this.renderAlbedo = function (scene, camera, w, h, out, mode) { // mode: undefined = unlit albedo (sRGB bytes), 'raw' = unlit, linear bytes, 'lit' = with the real lights, before any grading
-      if (rtPick.width !== w || rtPick.height !== h) rtPick.setSize(w, h);
-      var env = scene.environment, bg = scene.background, mask = camera.layers.mask, lit = mode === 'lit';
-      var det = window.SG && SG.detailU ? SG.detailU.value : 1; if (!lit && window.SG && SG.detailU) SG.detailU.value = 0; // base colour only: no dirt, no grain
-      if (!lit) { scene.environment = null; camera.layers.mask = 1 | 4; }
-      var sh = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false;
-      R.setRenderTarget(rtPick); R.setClearColor(0x808080, 1); R.clear(); R.render(scene, camera);
-      out = out || new Uint8Array(w * h * 4);
-      R.readRenderTargetPixels(rtPick, 0, 0, w, h, out);
-      R.setRenderTarget(null);
-      scene.environment = env; scene.background = bg; camera.layers.mask = mask; R.shadowMap.autoUpdate = sh; if (window.SG && SG.detailU) SG.detailU.value = det;
-      if (mode !== 'raw') for (var i = 0; i < out.length; i += 4) { out[i] = lin2srgb(out[i]); out[i + 1] = lin2srgb(out[i + 1]); out[i + 2] = lin2srgb(out[i + 2]); }
-      return out;
+    // Compile the same atlas UV transform and vertex tint as the world,
+    // without lighting, metallic attenuation, glow or wet-paint highlights.
+    // Convert before quantizing: linear 8-bit targets crush dark pigments.
+    const pigments=new WeakMap();
+    function pigment(src,atlas){
+      let m=pigments.get(src);
+      if(!m){
+        m=new THREE.MeshBasicMaterial({map:src.map,vertexColors:src.vertexColors,
+          side:src.side,alphaTest:src.alphaTest,alphaMap:src.alphaMap,fog:false});
+        m.customProgramCacheKey=()=>atlas?'pigment-'+src.customProgramCacheKey():'pigment';
+        m.onBeforeCompile=shader=>{
+          if(atlas)src.onBeforeCompile(shader);
+          shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>',
+            'gl_FragColor = sRGBTransferOETF(gl_FragColor);');
+        };
+        src.addEventListener('dispose',()=>m.dispose());
+        pigments.set(src,m);
+      }
+      m.color.copy(src.color);m.visible=src.visible;
+      return m;
+    }
+    this.renderAlbedo = function(scene,camera,w,h,out,mode){
+      const prev=R.getRenderTarget(),mask=camera.layers.mask,sh=R.shadowMap.autoUpdate,env=scene.environment;
+      const clear=R.getClearColor(new THREE.Color()),alpha=R.getClearAlpha(),swapped=[];
+      if(rtPick.width!==w||rtPick.height!==h)rtPick.setSize(w,h);
+      try{
+        if(mode!=='lit')scene.environment=null;
+        if(!mode){
+          camera.layers.set(0);
+          scene.traverseVisible(o=>{
+            if(!o.isMesh||!o.layers.test(camera.layers)||!o.material?.color)return;
+            swapped.push([o,o.material]);
+            o.material=pigment(o.material,!!o.geometry.attributes.tile);
+          });
+        }else if(mode==='raw')camera.layers.mask=1|4;
+        R.shadowMap.autoUpdate=false;
+        R.setRenderTarget(rtPick);R.setClearColor(0x808080,1);R.clear();R.render(scene,camera);
+        out=out||new Uint8Array(w*h*4);
+        R.readRenderTargetPixels(rtPick,0,0,w,h,out);
+        if(mode==='lit')for(let i=0;i<out.length;i+=4)for(let j=i;j<i+3;j++)out[j]=lin2srgb(out[j]);
+        return out;
+      }finally{
+        for(const [o,m] of swapped)o.material=m;
+        scene.environment=env;camera.layers.mask=mask;R.shadowMap.autoUpdate=sh;
+        R.setClearColor(clear,alpha);R.setRenderTarget(prev);
+      }
     };
     var pickCam = new THREE.PerspectiveCamera(), px = new Uint8Array(4);
     this.pick = function (scene, camera, nx, ny, viewW, viewH, mode) { // colour under a screen pixel: 'lit' (as rendered, before grading) or unlit surface colour

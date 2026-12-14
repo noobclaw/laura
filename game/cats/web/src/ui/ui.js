@@ -55,7 +55,7 @@
         if(d.on){refreshSug();markTool();P.size.set(G.paint.size*100);}
         if (G.state && G.state.phase === 'prep') setGuide(G.guide);
       });
-      bus.on('picked', function (d) { G.paint.luminous = false; markTool(); P.setRGB(d.rgb,d.preview); P.rough.set(d.rough); P.metal.set(d.metal); addRecent(d.rgb); });
+      bus.on('picked', function (d) { G.paint.luminous = false; markTool(); P.setRGB(d.rgb); P.rough.set(d.rough); P.metal.set(d.metal); addRecent(d.rgb); });
       bus.on('wheel', function (d) { if (!(G.me && G.me.team === 'cat' && G.state.phase !== 'reveal')) return; if (!d.open && ui.hoverPose && !els.pw.classList.contains('hide')) G.setPose(ui.hoverPose); if (d.open) ui.hoverPose = null; show(els.pw, d.open); });
       bus.on('brush', function (d) { var v = Math.max(RULES.paint.brushMinCm, Math.min(RULES.paint.brushMaxCm, G.paint.size * 100 + d.d * 100)); G.paint.size = v / 100; P.size.set(v); });
       bus.on('tool', function () { markTool(); });
@@ -331,8 +331,8 @@
   function hints(side, phase) {
     var k = function (a, b) { return '<span><span class="key">' + a + '</span> ' + b + '</span>'; };
     els.hints.innerHTML = phase === 'reveal' || ui.spect ? k('WASD', '飛行') + k('空白／C', '升降') + k('拖曳', '轉頭') + k('Enter', phase === 'reveal' ? '回標題' : '看結果') : side === 'cat'
-      ? (G.paint.on ? k('左鍵', '塗') + k('空白', '放開吸色') + k('右鍵拖曳', '筆刷大小') + k('中鍵拖曳', '轉鏡頭') + k('滾輪', '遠近') : k('WASD', '移動') + k('空白', '跳') + k('Ctrl', '壓低') + k('R', '姿勢') + k('F', '塗色') + k('右鍵', '鎖定視角') + k('1', '口哨') + k('2', '名牌') + k('3', '透視')) + (phase === 'prep' ? k('Enter', '好了') : '')
-      : k('WASD', '移動') + k('滑鼠', '看') + k('左鍵', '開火') + k('右鍵', '第三人稱') + k('空白', '跳') + k('Ctrl', '蹲') + k('Esc', '選單');
+      ? (G.paint.on ? k('左鍵', '塗') + k('空白', '放開吸色') + k('右鍵拖曳', '筆刷大小') + k('中鍵拖曳', '轉鏡頭') + k('滾輪', '遠近') : k('WASD', '移動') + k(SG.ui2.t('doubleW'),SG.ui2.t('k_run')) + k('空白', '跳') + k('Ctrl', '壓低') + k('R', '姿勢') + k('F', '塗色') + k('右鍵', '鎖定視角') + k('1', '口哨') + k('2', '名牌') + k('3', '透視')) + (phase === 'prep' ? k('Enter', '好了') : '')
+      : k('WASD', '移動') + k(SG.ui2.t('doubleW'),SG.ui2.t('k_run')) + k('滑鼠', '看') + k('左鍵', '開火') + k('右鍵', '第三人稱') + k('空白', '跳') + k('Ctrl', '蹲') + k('Esc', '選單');
   }
   function setRole(team) { // HUD layout for the side the player is on right now (changes mid-round in infection / double)
     var cat = team === 'cat', ph = G.state ? G.state.phase : 'prep'; ui.role = team;
@@ -343,10 +343,10 @@
     show(els.warm,!cat&&ph==='prep');
     if(ph==='reveal'&&G.state.battle?.half===1)els.vote.textContent='換邊 Enter';
     if(!cat&&ph==='prep')els.vote.textContent=G.net?'投票跳過 Y':'直接開找 Enter';
-    if (!cat) { els.pp.classList.add('off'); paintUI(false); show(els.pw, false); balls(); }
-    hints(team, ph); show(els.myScore, cat && ph === 'seek'); if (!cat) els.vig.style.opacity = 0;
+    if (!cat) { ui.spect=false; els.pp.classList.add('off'); paintUI(false); show(els.pw, false); balls(); }
+    hints(team, ph); show(els.myScore, cat && ph === 'seek'); show(els.vig,cat); if (!cat) { els.vig.style.opacity = 0; els.vig.classList.remove('aim'); }
     var gm = G.state?.battle?'team':G.reverse ? 'reverse' : G.state ? G.state.mode : 'basic'; els.modecap.innerHTML = '<b>' + SG.ui2.t(gm) + '</b>' + SG.ui2.t(gm + 'D');
-    var aids = !!G.settings.paintAids; els.tools.style.setProperty('grid-template-columns', 'repeat(' + (aids ? 8 : 7) + ',1fr)', 'important'); show(els.sug, aids); var pb = els.tools.querySelector('[data-tool=pattern]'); if (pb) show(pb, aids); if (!aids) G.paint.pattern = '';
+    var aids = !!G.settings.paintAids; els.tools.style.setProperty('grid-template-columns', 'repeat(' + (aids ? 8 : 7) + ',1fr)', 'important'); var pb = els.tools.querySelector('[data-tool=pattern]'); if (pb) show(pb, aids); if (!aids) G.paint.pattern = '';
   }
   function onMode(d) {
     // Position after the action bar so it can serve as our CSS anchor.
@@ -618,7 +618,15 @@
     els.chip=dock.querySelector('i');
     dock.firstChild.onclick=dock.lastChild.onclick=e=>{bus.emit('foldPaint');e.currentTarget.blur();};
     var pp = els.pp = h('div', 'pp panel off', '', root);
-    els.sug = h('div', 'sug', '', pp); ['腳下', '背後', '左邊', '右邊'].forEach(function (n) { var d = h('div', 'hit', '<i></i>' + n, els.sug); d.onclick = function () { if (d.rgb) { P.setRGB(d.rgb, true); addRecent(d.rgb); } }; });
+    els.sugTitle=h('strong','sug-title','',pp);
+    els.sug=h('div','sug','',pp);
+    for(let i=0;i<6;i++){
+      const chip=h('button','hit','<i></i><span></span>',els.sug);
+      chip.onclick=()=>{
+        if(!chip.rgb)return;
+        P.setRGB(chip.rgb);addRecent(chip.rgb);chip.blur();
+      };
+    }
     var wr = h('div', 'wheelrow', '', pp), wh = h('div', 'wheel hit', '<canvas width="132" height="132"></canvas><div class="dot"></div>', wr), cv = wh.firstChild, cx = cv.getContext('2d'), dot = wh.lastChild;
     var vb = h('div', 'vbar hit', '<div class="dot"></div>', wr), vdot = vb.firstChild, pv = h('div', 'prev', '<div class="sw"><button title="切回上一色"></button></div><input maxlength="7" spellcheck="false">', wr), sw = pv.firstChild, hexIn = pv.lastChild;
     const alpha=P.opacity=h('input','abar','',wr);
@@ -734,14 +742,27 @@
     function sw1(c, pop) { var e = h('i', c ? 'hit' + (pop ? ' pop' : '') : 'empty', '', els.sws); if (c) { e.style.background = css(c); e.dataset.rgb = c.join(','); e.onclick = function () { P.setRGB(c); }; } }
   }
   function addRecent(c) { if (recent[0] && recent[0].join() === c.join()) return; recent = [c].concat(recent.filter(function (r) { return r.join() !== c.join(); })).slice(0, 20); recent.pop1 = true; drawSwatches(); }
-  let lastSuggestion;
-  function refreshSug() {
-    if(!G.settings.paintAids || !G.paint.on || !G.me)return;
+  let lastSuggestion,lastYaw,lastTime;
+  function refreshSug(){
+    if(!G.paint.on||!G.me)return;
     lastSuggestion=G.me.c.center(new THREE.Vector3());
-    var s = G.suggest(); [].forEach.call(els.sug.children, function (d, i) { if (s[i]) { d.rgb = s[i]; d.firstChild.style.background = css(s[i]); } }); }
+    lastYaw=G.me.yaw;lastTime=G.simT;
+    const labels=({en:['Floor','Back','Left','Right','Front','Nearby colours'],
+      ja:['足元','後ろ','左','右','前','周囲のおすすめ色']})[G.opts.lang]||
+      ['腳下','背後','左邊','右邊','前方','附近顏色推薦'];
+    els.sugTitle.textContent=labels[5];
+    const colors=G.suggest();
+    Array.from(els.sug.children).forEach((chip,i)=>{
+      const rgb=chip.rgb=colors[i];show(chip,!!rgb);
+      if(!rgb)return;
+      chip.firstChild.style.background=css(rgb);
+      chip.lastChild.textContent=labels[G.suggestionLabels[i]];
+      chip.title=hex(rgb).toUpperCase();
+    });
+  }
   function updateSuggestions(){
-    if(G.settings.paintAids && G.paint.on && G.me &&
-      (!lastSuggestion || lastSuggestion.distanceToSquared(G.me.c.center())>.25))refreshSug();
+    if(G.paint.on&&G.me&&(!lastSuggestion||G.simT-lastTime>.18&&
+      (lastSuggestion.distanceToSquared(G.me.c.center())>.01||Math.abs(lastYaw-G.me.yaw)>.12)))refreshSug();
   }
   ui.P = P; ui.refreshSug = refreshSug;
 
@@ -752,11 +773,11 @@
   }
   function openModal(kind) {
     var p = els.modal.firstChild, K = function (k) { return '<span class="key">' + k + '</span>'; };
-    if (kind === 'help') p.innerHTML = '<h3>'+SG.ui2.t('controls')+'</h3><p>'+K('H')+' '+SG.ui2.t('spawn')+' · '+K('Q')+' '+SG.ui2.t('cloneRule')+'</p><h5 class="c">' + IC.cat + ' 貓咪（躲藏者）</h5><table>' +
+    if (kind === 'help') p.innerHTML = '<h3>'+SG.ui2.t('controls')+'</h3><p>'+K(SG.ui2.t('doubleW'))+' '+SG.ui2.t('runHint')+'</p><p>'+K('H')+' '+SG.ui2.t('spawn')+' · '+K('Q')+' '+SG.ui2.t('cloneRule')+'</p><h5 class="c">' + IC.cat + ' 貓咪（躲藏者）</h5><table>' +
       '<tr><td>' + K('W') + K('A') + K('S') + K('D') + '</td><td>移動（以鏡頭方向為準）</td></tr><tr><td>' + K('空白') + '</td><td>跳。朝牆跳會貼在牆上，' + K('空白') + ' 跳開、'+K('WASD')+' 爬牆、' + K('Shift') + ' 放開</td></tr>' +
-      '<tr><td>' + K('R') + '</td><td>按住開姿勢輪，放開選定</td></tr><tr><td>' + K('C') + '</td><td>按住壓低（慢慢走，不算逃跑）</td></tr><tr><td>' + K('F') + '</td><td>開關塗色；左鍵在身上塗，' + K('空白') + ' 放開吸取材質主色（加 ' + K('Shift') + ' 精確取單一畫面像素），右鍵拖曳調筆刷，中鍵或 Alt + 左鍵轉視角，Alt + 右鍵或滾輪縮放</td></tr>' +
+      '<tr><td>' + K('R') + '</td><td>按住開姿勢輪，放開選定</td></tr><tr><td>' + K('C') + '</td><td>按住壓低（慢慢走，不算逃跑）</td></tr><tr><td>' + K('F') + '</td><td>開關塗色；左鍵在身上塗，' + K('空白') + ' 放開吸取準星中心原色，右鍵拖曳調筆刷，中鍵或 Alt + 左鍵轉視角，Alt + 右鍵或滾輪縮放</td></tr>' +
       '<tr><td>' + K('Ctrl') + '+' + K('Z') + '</td><td>復原</td></tr><tr><td>' + K('1') + ' ' + K('Q') + ' ' + K('X') + '</td><td>口哨叫／放分身／收回分身</td></tr><tr><td>右鍵</td><td>鎖定／解鎖身體朝向</td></tr></table>' +
-      '<h5 class="d">' + IC.dog + ' 獵犬（鬼）</h5><table><tr><td>' + K('W') + K('A') + K('S') + K('D') + '</td><td>移動</td></tr><tr><td>滑鼠／方向鍵</td><td>看四周</td></tr><tr><td>左鍵</td><td>漆彈槍開火：限彈時打空或打分身少一發，打中本體多一發，每 ' + RULES.dog.shotIntervalSec + ' 秒一發</td></tr><tr><td>右鍵</td><td>第一／第三人稱</td></tr><tr><td>' + K('空白') + ' ' + K('Ctrl') + '</td><td>跳／蹲</td></tr></table><div class="row"></div>';
+      '<h5 class="d">' + IC.dog + ' 獵犬（鬼）</h5><table><tr><td>' + K('W') + K('A') + K('S') + K('D') + '</td><td>移動</td></tr><tr><td>滑鼠／← →</td><td>看四周</td></tr><tr><td>左鍵</td><td>漆彈槍開火：限彈時打空或打分身少一發，打中本體多一發，每 ' + RULES.dog.shotIntervalSec + ' 秒一發</td></tr><tr><td>右鍵</td><td>第一／第三人稱</td></tr><tr><td>' + K('空白') + ' ' + K('Ctrl') + '</td><td>跳／蹲</td></tr></table><div class="row"></div>';
     else {
       p.innerHTML = '<h3>房主設定</h3><div class="set"></div><div class="row"></div>';
       var b = p.querySelector('.set'), S = G.settings, R0 = window.SG_RULES;
@@ -768,7 +789,7 @@
       tg('彈藥不限量', 'unlimited'); tg('強制口哨叫', 'forcedMeow'); sl('口哨叫間隔', 'meowEvery', R0.cat.forcedMeowMinSec, 120);
       tg('鬼看得到「眼皮底下」排行', 'board');
       h('h5', '', '自訂規則（我們自己加的，預設全關）', b);
-      tg('夜晚模式（關燈，鬼有手電筒）', 'night'); tg('犬種有不同的視角高度', 'breedEyes'); tg('塗色輔助：環境色建議＋花紋筆', 'paintAids'); tg('撞倒東西的聲音會引來鬼', 'knockNoise');
+      tg('夜晚模式（關燈，鬼有手電筒）', 'night'); tg('犬種有不同的視角高度', 'breedEyes'); tg('塗色輔助：花紋筆', 'paintAids'); tg('撞倒東西的聲音會引來鬼', 'knockNoise');
       h('div', 'note', '聞一聞、嘲諷加分、換位加分：還沒做。', b);
       h('h5', '', '畫面與聲音', b);
       slider(b, '音量', { wide: true, min: 0, max: 100, value: SG.audio ? SG.audio.volume * 100 : 70, on: function (v) { if (SG.audio) SG.audio.setVolume(v / 100); } });
