@@ -1,12 +1,13 @@
 @font-face { font-family: "SushiTC"; src: url("../fonts/NotoSansTC-Regular.otf") format("opentype"); font-display: block; }
 :root {
+  --ui-font: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "OPPO Sans", "Vivo Sans", "Noto Sans CJK SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Arial, "SushiTC", system-ui, -apple-system, sans-serif;
   --ink: #fff; --ink2: #d2dfef; --line: #ffffff29; --glass: rgba(15, 23, 36, .85);
   --orange: #ffab52; --blue: #2f7de1; --sky: #84caff; --red: #ff665d;
   --cat2: var(--orange); --dog2: var(--sky); --cat: var(--blue); --matcha: #208bc3;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #141820; font-family: "Segoe UI", Arial, "SushiTC", sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #141820; font-family: var(--ui-font); color: var(--ink); user-select: none; -webkit-user-select: none; }
 #gl { position: fixed; top:0;right:0;bottom:0;left:0; width: 100%; height: 100%; display: block; }
 #ui { position: fixed; top:0;right:0;bottom:0;left:0; pointer-events: none; overflow: hidden; }
 #ui button, #ui input, #ui .hit { pointer-events: auto; font-family: inherit; }
@@ -32,7 +33,7 @@ button:active:not(:disabled) { translate: 0 1px; }
 .btn.cat:hover, .mm .btn:first-child:hover { background: #ffc47a; border-color: #fff3cd; }
 .btn.dog, .maplist .on, .side .on, .tools button.on, .tabs b.on { background: var(--blue); border-color: #87cfff; }
 .key { display: inline-block; white-space: nowrap; min-width: 24px; padding: 1px 6px; border-radius: 5px;
-  font: 700 13px/20px Arial, "SushiTC", sans-serif; text-align: center; color: #142031; background: #edf5ff; }
+  font: 700 13px/20px var(--ui-font); text-align: center; color: #142031; background: #edf5ff; }
 
 /* Title. Leave the middle and lower right clear for the live cast. */
 #title, #hud { position: absolute; top:0;right:0;bottom:0;left:0; }
@@ -41,7 +42,7 @@ button:active:not(:disabled) { translate: 0 1px; }
 .logo { display: flex; gap: .18em; margin-top: 6.5vh; font-size: min(13vh,14vw); filter: drop-shadow(0 .055em .07em #10182988); }
 .tile { position: relative; width: 1em; height: 1em; }
 .tile b { position: absolute; top:0;right:0;bottom:0;left:0; display: grid; place-items: center; line-height: 1;
-  font: 400 .92em/1 SushiTC, sans-serif; padding-bottom: .1em; -webkit-text-stroke: .035em; }
+  font: 400 .92em/1 var(--ui-font); padding-bottom: .1em; -webkit-text-stroke: .035em; }
 .ear { position: absolute; bottom: 0; width: 100%; height: 120%; overflow: visible; }
 .t1 b, .t3 b { border-radius: 28%; background: linear-gradient(#ffb75b, #ff872e); font-size: .77em; }
 .t3 b { background: linear-gradient(#60c8ff, #2381ed); }
@@ -121,7 +122,7 @@ button:active:not(:disabled) { translate: 0 1px; }
 .team svg.off { opacity: .4; }
 .team .doghead.me { filter: drop-shadow(0 0 2px white); }
 .team.d svg { color: var(--red); }
-.team .num, .team em { margin: 0 5px; font: 15px Arial, SushiTC; }
+.team .num, .team em { margin: 0 5px; font: 15px var(--ui-font); }
 .plaque { gap: 8px; padding: 6px 14px; }
 .plaque .tm { font: bold 29px/1.15 Arial; font-variant-numeric: tabular-nums; }
 .hourglass { color: var(--orange); font-size: 22px; }
@@ -793,6 +794,13 @@ dialog.invite .close {min-width:38px;top:6px;right:7px}
 .touch #title .mm .web-quit {display:none}
 .party-profile,.party-links,.deal,.party-rewards,.merch,.scores>div {display:flex;align-items:center;gap:8px}
 .party-profile {position:absolute;left:5.4%;top:5%;background:#11233be6;border-radius:24px;padding:5px 7px;border:1px solid #ffffff40}
+.coin-ic {white-space:nowrap}
+.coin-ic::before {
+  content:"";display:inline-block;width:1.08em;height:1.08em;vertical-align:-.16em;margin-right:.28em;
+  border-radius:50%;border:1px solid #9b5005;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23a65507' d='m10 3 2 4.5 5 .6-3.7 3.5.9 5-4.2-2.4-4.2 2.4.9-5L3 8.1l5-.6Z'/%3E%3C/svg%3E") center/90% no-repeat,linear-gradient(145deg,#fff6a4,#ffd452 42%,#f59e0b 85%);
+  box-shadow:inset 0 0 0 1px #fff29a,0 1px 1px #74340099;
+}
 .party-profile img {width:32px;height:32px;border-radius:50%}
 .party-profile input {width:106px;border:0;background:transparent;padding:6px;color:#ffce88;font-weight:bold;text-align:center}
 .party-profile button {border-radius:22px;color:#93fff2;background:#146065;font-size:14px;padding:8px}
@@ -837,8 +845,9 @@ dialog.poster canvas {display:block;margin:0 auto 10px;width:min(100%,calc((100v
 .touch .touch-keys {position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,auto);gap:7px}
 .touch-keys button,.quip,.aid {border-radius:24px;background:#102a46dd;border:1px solid #d6efffaa;font-size:14px;min-height:44px;padding:6px 12px;font-weight:bold}
 .touch-keys button:last-child,.aid {background:#ffc26b;color:#102644}
-.touch #hud .keycol,.touch #hud .cbar,.touch #hud .guide,.touch #hud .modecap,.touch #hud .lot,.touch #hud .ehint,.touch #hud .warm,.touch #hud .ctx,.touch #hud .poses,.touch #hud .posehint,.touch #hud .tabhint,#hud.revealing .touch-keys,#hud.revealing .touch-pad,#hud.revealing .quip,#hud.revealing .quips,#hud.revealing .aid,#hud.picker-open .touch-pad,#hud.picker-open .touch-keys,#hud.picker-open .quip,.touch #hud.online.with-room .touch-keys {display:none!important}
-.touch #hud .bodyb {left:18px;top:154px}
+.touch #hud .keycol,.touch #hud .cbar,.touch #hud .guide,.touch #hud .modecap,.touch #hud .lot,.touch #hud .ehint,.touch #hud .warm,.touch #hud .ctx,.touch #hud .poses,.touch #hud .posehint,.touch #hud .tabhint,#hud.revealing .touch-keys,#hud.revealing .touch-pad,#hud.revealing .quip,#hud.revealing .quips,#hud.revealing .aid,#hud.picker-open .touch-pad,#hud.picker-open .touch-keys,#hud.picker-open .quip {display:none!important}
+.touch #hud .bodyb,.touch #hud .solo-rules {left:18px;top:172px;min-height:44px;background:#10233bea;padding:6px 10px;border-radius:14px}
+.touch #hud .solo-rules {position:absolute;left:132px;pointer-events:auto}
 .touch .touch-pad,.touch .touch-keys {z-index:10}
 .touch #hud .sus {bottom:174px}
 .touch #hud .mapcard {width:144px}
@@ -899,7 +908,7 @@ dialog.poster canvas {display:block;margin:0 auto 10px;width:min(100%,calc((100v
   .touch .corner .minimap {flex:none;width:29vh;max-width:136px}
   .touch .corner .minimap span {font-size:10px}
   .touch .mapcard b {font-size:14px}
-  .touch #hud .bodyb {top:178px}
+  .touch #hud .bodyb,.touch #hud .solo-rules {top:178px}
   .touch .online.inlobby .mapcard {width:120px}
   .touch .online.inlobby .mapcard b {font-size:13px}
   dialog.poster[open] {display:grid;grid-template-columns:minmax(0,1fr) 172px;grid-template-rows:1fr auto auto 1fr;align-items:center;gap:12px;width:min(96vw,calc(178vh - var(--tap-top) + 100px));width:min(96vw,calc(178dvh - var(--tap-top) + 100px))}
@@ -1012,4 +1021,161 @@ html:not(.touch) .quips {left:14px;bottom:132px}
     .hs .host .maplist button {font-size:12px}
     #hud .result {width:49vw}
   }
+}
+
+/* Mobile party entry and host sheet */
+#tap-gate {position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 100%,#236380,#112743 60%,#0a1528)}
+#tap-gate div {width:88vw;max-width:440px;border:1px solid #a6eaff55;background:#142a43dc;padding:24px;border-radius:26px;box-shadow:0 16px 60px #05142b99}
+#tap-gate strong {font-size:38px}
+#tap-gate h1 {font-size:24px;margin:8px}
+#tap-gate p {line-height:1.7;color:#d0edff}
+#tap-gate a {display:inline-block;background:#67f7d5;color:#093748;font-weight:bold;padding:12px 22px;border-radius:24px;text-decoration:none}
+.tap-host dialog.party-invite {margin:auto;width:86vw;max-width:420px;padding:15px}
+.tap-host .party-invite .room-code {color:#ffca72;font-size:34px}
+.tap-host .party-invite .invite-caption {font-size:15px;color:#e5f7ff;margin:8px 0}
+.tap-host .party-invite .mp-buttons {display:grid;grid-template-columns:1fr auto}
+.tap-host .party-invite .tap-invite {grid-column:1/-1}
+#title .web-quit,.touch [data-act=hs-back] .key,.touch [data-act=op-back] .key {display:none}
+.touch #title .mm {top:auto;bottom:18px;bottom:max(18px,env(safe-area-inset-bottom));width:232px;width:clamp(232px,30vw,286px);gap:8px}
+.touch #title .mm,.touch #title .party-profile {left:22px;left:max(22px,env(safe-area-inset-left),3.5%)}
+.touch #title .mm .btn {height:48px;font-size:17px;font-size:clamp(16px,2.1vw,19px);font-weight:800;border-radius:15px;box-shadow:0 3px 8px #07182546,inset 0 -3px #07142938}
+.touch #title .mm [data-act=mm-create] {background:linear-gradient(#ffb347,#ff8c2b);color:#1a2330}
+.touch #title .mm [data-act=mm-find] {background:linear-gradient(#379aff,#2678e6)}
+.touch #title .mm [data-act=mm-options] {height:42px;font-size:16px;order:2}
+.touch #title .party-links {display:grid;grid-template-columns:1.13fr 1fr;gap:6px}
+.touch #title .mm .party-links .btn {height:42px;font-size:15px;padding:0 3px;gap:0}
+.touch #title .party-profile {top:12px;top:max(12px,env(safe-area-inset-top));height:38px;font-size:14.5px;gap:5px;white-space:nowrap}
+.touch .party-profile input {width:96px;font-size:14.5px;padding:3px}
+.touch .party-profile button {font-size:13.5px;padding:5px 10px;font-weight:bold}
+.touch #title .logo {font-size:44px;font-size:clamp(42px,11.5vh,54px);margin-top:10px;margin-top:max(10px,2.5vh)}
+.touch #title .sub {font-size:13px}
+.touch #title .locale {right:var(--tap-right);right:max(14px,var(--tap-right));top:12px;top:max(12px,env(safe-area-inset-top));font-size:14px;padding:6px 10px;border-radius:12px}
+@media(max-width:780px){
+  .touch #title .party-profile input {width:70px}
+  .touch #title .logo,.touch #title .sub {transform:translateX(12px)}
+  .touch #title .locale {width:88px;padding:6px}
+}
+@media(max-width:655px){
+  .touch #title .locale {right:14px;top:var(--tap-top);top:max(12px,var(--tap-top))}
+}
+@media(max-height:560px) and (orientation:landscape){
+  .touch #ui .find-box,.touch #ui .room-card,.touch .boutique-grid,.touch #hud .plaque {font-size:15px}
+  .touch #ui .host header,.touch #ui .find-box h3,.touch #ui dialog h3,.touch #ui .pause-panel h2,.touch #hud .room-card strong,.touch #hud .result h2 {font-size:20px;font-weight:800}
+  .touch #ui .find-box .btn,.touch #ui .find-box input:not([type=checkbox]),.touch #ui .find-box select,.touch #ui .boutique .btn,.touch #hud .room-card .btn,.touch #ui .pause-panel .btn,.touch #hud .result button,.touch #ui .op .side button {font-size:15px;font-weight:600;min-height:38px}
+  .touch #hud .room-card .room-start .btn,.touch #ui .find-box .cat,.touch #ui .find-box .room-row .btn {font-size:17px;min-height:42px;border-radius:13px}
+  .touch #hud .result td,.touch #hud .result p,.touch #hud .room-card .roster>div {font-size:15px}
+}
+#ui .hs .host.compact {display:grid;width:92vw;max-width:640px;grid-template-columns:37% minmax(0,1fr);gap:8px 16px;padding:10px 16px 14px;border-radius:22px;font-size:15px;align-items:center}
+#ui .host.compact [hidden] {display:none!important}
+.host.compact header,.host.compact .advanced {grid-column:1/-1}
+.host.compact header {font-size:21px}
+.host.compact .roomfields {display:block}
+#ui .host.compact h4 {display:block;font-size:15px;color:#bfe3ff;margin:4px 0;line-height:18px}
+.host.compact h4 i,.host.compact .modecap2,.host.compact .summary {display:none}
+.host.compact .mp-buttons,.host.compact .seats {display:flex;gap:5px;flex-wrap:nowrap}
+#ui .host.compact .btn,#ui .host.compact input:not([type=checkbox]),#ui .host.compact select {font-size:15px;font-weight:600;min-height:38px;padding:4px 8px;border-radius:13px}
+#ui .host.compact .seats button,#ui .host.compact .mp-buttons button {padding:4px 1px;flex:1 1 auto;white-space:nowrap;letter-spacing:-.5px}
+#ui .host.compact .mode-row {width:100%;margin:0}
+#ui .host.compact footer {margin:8px 0 0;height:auto;padding:0;border:0;flex-wrap:nowrap}
+#ui .host.compact footer .big {font-size:17px;min-height:42px;flex:1;background:linear-gradient(#ffbc53,#ff8c2b);color:#172235}
+#ui .host.compact .more {font-size:15px;padding:8px 0}
+.host.compact .room-options {grid-column:1/-1;display:grid}
+.host.compact .room-options>div {flex-wrap:wrap}
+.host.compact .room-options label {font-size:15px}
+.map-picked {display:grid;position:relative;gap:8px;min-width:0;width:100%;padding:8px;border:1px solid #91cfff59;border-radius:17px;background:#081b32a6;font-size:16px}
+#ui .map-picked .mapimg,#ui .map-picked .dice {height:112px;object-fit:cover;border-radius:12px}
+.map-picked .map-badge {top:14px;left:14px;font-size:12px}
+.map-picked span {display:block;padding:9px;background:#2479df;border-radius:12px;font-size:15px;font-weight:bold}
+#ui dialog.map-picker {width:90vw;max-width:620px;padding:12px 16px}
+.map-picker .maplist {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.map-picker .maplist button {position:relative;font-size:15px;padding:4px}
+.map-picker .maplist .on {border-color:#ffc162;color:#ffce86}
+.map-picker .mapimg,.map-picker .dice {width:100%;height:64px;display:grid;place-items:center;object-fit:cover;border-radius:8px}
+.map-picker .dice {font-size:32px;background:#526fa9}
+.map-picker .map-badge {position:absolute;left:6px;top:6px;margin:0}
+.map-picker .deal:not(:empty) {margin-top:8px;justify-content:center}
+
+/* Touch actions are measured from the same thumb origin for all three tools. */
+.touch #hud .touch-keys {display:block;position:absolute;bottom:18px;right:18px;bottom:max(18px,env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right));width:210px;height:210px;max-width:none;pointer-events:none}
+/* Leave the room card clear while keeping jump accessible to online players. */
+.touch #hud.online.with-room>.touch-keys {right:calc(39vw + 28px);right:calc(clamp(296px,39vw,360px) + 28px)}
+.touch #hud .radial,.touch .paint-side .size-dot {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;text-align:center;border-radius:50%;border:1.5px solid #ffffffc9;background:linear-gradient(#28496adc,#122844e8);backdrop-filter:blur(6px);color:white;padding:0;line-height:1.1;font-size:11px;font-weight:800;min-width:0;min-height:0;box-shadow:0 3px 9px #04162b4a,inset 0 2px #ffffff2e;touch-action:none;transition:transform .09s}
+.touch #hud .touch-keys button.radial {position:absolute;min-width:0}
+.radial svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.35;stroke-linecap:round;stroke-linejoin:round}
+.touch #hud .radial.primary {font-size:12px;gap:4px;color:#291a0f;background:linear-gradient(155deg,#ffca68,#ffb84d 34%,#f47c2a);border:3px solid white;box-shadow:0 0 0 3px #ffb34ccc,0 0 22px #ffac40b0,inset 0 -4px #cc531e44}
+.radial.primary svg {width:28px;height:28px}
+.touch #hud .radial:active,.touch .paint-side button:active,.touch .paint-colors button:active {transform:scale(.92)}
+.touch #hud .sus {bottom:232px}
+.touch #hud.painting .touch-pad,.touch #hud.painting .quip,.touch #hud.painting .quips,.touch #hud.painting>.touch-keys,.touch #hud.painting .corner,.touch #hud.painting .cbar,.touch .paint-dock,.touch .brush-tip,.touch #ui .pp,.touch-paint-hud,.palette-close {display:none!important}
+.touch #hud.painting .touch-paint-hud {display:block!important}
+.paint-actions,.paint-side,.paint-colors,.touch-paint-hud .stamps {position:absolute;display:flex;align-items:center;gap:6px;z-index:12}
+.paint-actions {right:16px;right:max(16px,env(safe-area-inset-right));top:56px;top:max(56px,var(--tap-top))}
+.paint-actions b,.paint-colors,.touch-paint-hud .stamps {border-radius:24px;background:#102643e8;border:1px solid #ffffff65;padding:7px 10px;box-shadow:0 4px 12px #08172e48}
+.paint-actions b {font-size:13px;white-space:nowrap}
+.touch #hud .paint-actions .btn {position:static;transform:none;border-radius:24px;padding:7px 12px;font-weight:bold;font-size:14px;min-height:38px}
+.touch #hud .paint-actions .aid {color:#182235;background:linear-gradient(#ffe680,#ffb749);border-color:#fff0ab}
+.paint-actions .aid svg {width:1.3em;height:1.3em;vertical-align:-.28em;margin-right:4px;fill:currentColor}
+.touch #hud .paint-actions .finish {font-size:16px;background:linear-gradient(#42e19b,#108452);color:white;border:2px solid #bdffdc;box-shadow:0 3px 10px #063a3655}
+.paint-side {gap:8px;top:50%;transform:translateY(-50%);left:14px;left:max(14px,env(safe-area-inset-left));flex-direction:column}
+.touch .paint-side .size-dot {width:42px;height:42px}
+.paint-side i {background:currentColor;border-radius:50%}
+.touch #hud .paint-keys .primary {background:linear-gradient(#25758a,#0e344d);color:white;box-shadow:0 0 0 3px #54efe099,0 3px 12px #07162b65}
+.touch #hud .touch-paint-hud .selected {background:linear-gradient(#85ffee,#18caba);color:#08334a;border-color:white;box-shadow:0 0 0 2px #0c9186,0 0 16px #72ffedb5}
+.paint-colors,.touch-paint-hud .stamps {left:50%;transform:translateX(-50%);padding:6px 9px;gap:9px}
+.paint-colors {bottom:12px;bottom:max(12px,env(safe-area-inset-bottom))}
+.paint-colors>div {display:flex;gap:5px}
+.paint-colors .nearby {border-right:1px solid #ffffff77;padding-right:9px}
+.paint-colors button {position:relative;width:25px;height:25px;padding:0;border-radius:50%;border:2px solid white;box-shadow:0 1px 4px #06132466}
+.nearby button:before {content:'✦';position:absolute;right:-3px;top:-6px;color:#fff6ac;text-shadow:0 1px 3px black;font-size:13px}
+.paint-colors .palette-btn {width:auto;height:34px;padding:0 9px;border-radius:20px;background:#285680;font-weight:bold;font-size:14px;white-space:nowrap}
+.touch-paint-hud .stamps,.touch-paint-hud .stamps b {display:none}
+.touch-paint-hud.show-stamps .stamps {display:flex;bottom:68px;bottom:max(68px,calc(env(safe-area-inset-bottom) + 56px))}
+.touch-paint-hud .stamps button {width:38px;height:38px;border-radius:50%}
+.touch #ui .pp.mobile-open {display:flex!important;left:72px;right:auto;top:60px;width:220px;transform:none;padding:12px;gap:8px;overflow:visible}
+.touch #ui .pp.mobile-open>* {display:none}
+.touch #ui .pp.mobile-open .wheelrow,.touch #ui .pp.mobile-open .materials {display:flex;gap:12px;align-items:center}
+.touch .pp.mobile-open .alpha,.touch .pp.mobile-open .prev,.touch .pp.mobile-open .sl:not([data-s=rough]) {display:none}
+.touch #ui .pp.mobile-open .sl.wide {width:100%;grid-template-columns:56px 1fr 32px}
+.touch #ui .pp.mobile-open .palette-close {display:block!important;position:absolute;right:-10px;top:2px;width:32px;height:32px;background:#174a6c;border:1px solid white;border-radius:50%;font-size:20px}
+.touch .loupe {width:94px;height:94px;border-width:3px}
+@media(max-width:830px){
+  .paint-colors .nearby button:nth-child(n+5) {display:none}
+  .paint-colors>div {gap:4px}
+  .paint-colors button {width:24px;height:24px}
+  .paint-colors {left:45%;gap:5px}
+  .touch-paint-hud .stamps {left:48%}
+}
+@media(max-width:710px){
+  .paint-colors {left:43%}
+  .touch #ui .pp.mobile-open {left:66px;width:200px;top:58px}
+  .touch #hud .paint-actions {top:61px}
+  .touch-paint-hud .stamps button {width:34px;height:34px}
+}
+@media(max-height:560px) and (orientation:landscape){
+  .touch #hud .room-card {grid-template-columns:minmax(0,1fr) auto;width:39vw;min-width:296px;max-width:355px;align-items:center;gap:4px}
+  .touch #hud .room-card>* {grid-column:1/-1}
+  .touch #hud .room-card strong {grid-column:1;grid-row:1}
+  .touch #hud .room-card .edit-rules {grid-column:2;grid-row:1}
+  .touch #hud .room-card .roster {max-height:110px}
+  .touch #hud .room-card .room-start {flex-wrap:nowrap}
+  .touch #hud .room-card .room-start button {padding:4px}
+}
+
+.touch #hud .ammo {bottom:74px;left:164px;padding:4px 12px;border-radius:24px}
+.touch #hud .ammo .n {font-size:20px}
+.touch #hud .ammo .balls,.touch #hud.painting .ammo {display:none}
+.touch #hud .ammo.unlimited {display:none}
+.touch #hud .game-actions {gap:5px}
+.touch #hud .game-actions .btn {font-size:15px;padding:5px 9px}
+.touch #hud .game-actions .vote {position:absolute;right:0;top:48px;white-space:nowrap}
+.touch #hud.inlobby .game-actions .vote {position:static}
+.touch #hud.revealing .game-actions .vote {display:none}
+@media(max-height:560px){#hud.revealing .game-actions .vote {display:none}}
+.touch #hud .top {gap:6px}
+@media(max-width:760px){
+  .touch #hud .team {max-width:116px;overflow:hidden;padding:5px;gap:2px}
+  .touch #hud .team svg {width:16px;height:16px}
+  .touch #hud .team.d {max-width:72px}
+  .touch #hud .plaque {gap:4px;padding:6px}
+  .touch #hud .plaque .tm {font-size:23px}
 }

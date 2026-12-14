@@ -12,7 +12,7 @@ try{esbuild=require('esbuild');}
 catch{esbuild=require(path.join(modules,'esbuild/lib/main.js'));}
 const web=path.resolve(import.meta.dirname,'..'),version=process.argv[2];
 if(!/^V\d+\.\d+\.\d+$/.test(version))throw Error('Usage: node tools/build_taptap_h5.mjs V1.0.0');
-const output=path.resolve(web,'../desktop/dist/taptap-h5'),name='cats-taptap-h5-'+version;
+const output=path.join(process.env.HOME,'Desktop','猫躲狗找'),name='cats-taptap-h5-'+version;
 fs.mkdirSync(output,{recursive:true});
 const tmp=fs.mkdtempSync(path.join(output,'.build-')),root=path.join(tmp,name);
 const env=k=>process.env['CATS_TAPTAP_'+k]?.trim()||'';
@@ -72,96 +72,120 @@ SOFTWARE. */`;
   return esbuild.buildSync({stdin:{contents,resolveDir:path.dirname(file)},bundle:true,banner:{js:license},
     write:false,target:'es2017',format:'iife',legalComments:'inline'}).outputFiles[0].text;
 }
-function transform(){
-  const js=(file,src)=>esbuild.transformSync(src,{loader:'js',target:'es2017',charset:'utf8',
-    minifyWhitespace:file==='vendor/three.min.js',legalComments:'inline',sourcefile:file}).code;
-  const read=file=>fs.readFileSync(path.join(root,file),'utf8');
-  const write=(file,text)=>fs.writeFileSync(path.join(root,file),text);
-  const manifest=JSON.parse(read('maps/manifest.json')),house=manifest.find(e=>e.id==='house');
-  const scene=js(house.file,read(house.file));
-  write(house.file,scene);
-  // Pin the transformed bytes in both packaged copies of the manifest.
-  house.bytes=Buffer.byteLength(scene);
-  house.sha256=createHash('sha256').update(scene).digest('hex');
-  write('maps/manifest.json',JSON.stringify(manifest));
-  write('data/maps-manifest.js','(typeof module==="object"?module.exports:window.SG).mapManifest='+JSON.stringify(manifest)+';');
-  // Standalone map-loader consumers have no compat script. Verify that their
-  // fallback stays identical, then omit the redundant copy from the H5 build.
-  const helper=read('src/platform/compat.js').match(/SG\.portableSha256=function\(bytes\)\{[\s\S]*?\n  \};/)[0];
-  const standalone='if(!SG.portableSha256)'+helper;
-  for(const file of fs.readdirSync(root,{recursive:true})){
-    if(!file.endsWith('.js')||file===house.file)continue;
-    let src=read(file);
-    if(file==='src/render/map-loader.js'){
-      if(!src.includes(standalone))throw Error('Standalone SHA-256 helper drift');
-      src=src.replace(standalone,'');
-    }
-    if(file==='src/platform/compat.js')src+='\n'+gzipFallback();
-    let code=js(file,src);
-    // A minified ternary before a decimal (including GLSL) looks like optional
-    // chaining to byte scanners. Spell those fractions with a leading zero.
-    if(file==='vendor/three.min.js'||file==='src/render/room.js')
-      code=code.replace(/\?\.(?=\d+:)/g,'?0.');
-    write(file,code);
+// Use the installed parser, or the Acorn shipped with the standalone Node runtime.
+function parser(){
+  try{return require('acorn');}catch{
+    const source=process.binding('natives')['internal/deps/acorn/acorn/dist/acorn'];
+    if(!source)throw Error('Install acorn to validate the package');
+    const exports={};
+    new Script(source).runInNewContext({exports,module:{exports}});
+    return exports;
   }
-  const css=esbuild.transformSync(read('css/ui.css'),{loader:'css',target:['chrome80'],charset:'utf8'});
-  if(css.warnings.length)throw Error(JSON.stringify(css.warnings));
-  write('css/ui.css',css.code);
+}
+const acorn=parser();
+const read=file=>fs.readFileSync(path.join(web,file),'utf8');
+function write(file,body){
+  const dest=path.join(root,file);
+  fs.mkdirSync(path.dirname(dest),{recursive:true});
+  fs.writeFileSync(dest,body);
 }
 function validateJS(src,file,inline=false){
+  acorn.parse(src,{ecmaVersion:inline?5:2017,sourceFile:file});
   new Script(src,{filename:file});
-  const modern=/\?\.|\?\?|\|\|=|&&=/.exec(src);
-  if(modern)throw Error(file+' unsupported operator at '+modern.index+': '+modern[0]);
-  if(inline&&/=>|\b(?:const|let|async|await)\b|`/.test(src))throw Error(file+' non-ES5 boot');
 }
+const options={loader:'js',target:'es2017',charset:'utf8',minifyWhitespace:true,minifySyntax:true,legalComments:'none'};
+const js=(source,extra={})=>esbuild.transformSync(source,{...options,...extra}).code.replace(/\?\.(?=\d)/g,'?0.');
 function validateCSS(css){
   if(/:has\(|:is\(|(?:^|[;{\s])inset\s*:/m.test(css))throw Error('Unsupported CSS');
-  const lines=css.split('\n').map(line=>line.trim());
+  const parts=css.split(/[{};]/).map(s=>s.trim());
   let fallbacks=0;
-  lines.forEach((line,i)=>{
+  parts.forEach((line,i)=>{
     if(!line.includes('dvh'))return;
-    if(lines[i-1]!==line.replaceAll('dvh','vh'))throw Error('Missing vh fallback: '+line);
+    if(parts[i-1]!==line.replaceAll('dvh','vh'))throw Error('Missing vh fallback: '+line);
     fallbacks++;
   });
   if(fallbacks<7)throw Error('Missing dynamic viewport rules');
   return fallbacks;
 }
-function validate(html){
-  const external=/<script\b[^>]*\bsrc\s*=\s*["']?\s*(?:https?:|\/\/)/i;
-  if(!html.includes('<script src="src/net/tap-battle.js"></script>'))throw Error('Missing TapBattle transport');
-  if(!/<script src="src\/platform\/compat.js"><\/script>\s*<script src="src\/platform\/adapter.js/.test(html))throw Error('Boot order');
-  if(external.test(html))throw Error('External script');
-  for(const [,file] of html.matchAll(/<script\b[^>]*\bsrc=["']([^"'?]+)/gi)){
-    if(!fs.existsSync(path.join(root,file)))throw Error('Missing '+file);
+const inlineScripts=html=>[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+function transform(){
+  const configScript='<script>window.CATS_TAPTAP='+JSON.stringify(config).replaceAll('<','\\u003c')+';</script>';
+  // Only the source/legacy client ships SushiTC. Remove its entire boot wait here.
+  const html=read('index.html')
+    .replace(/^  var f = document\.fonts .*SushiTC.*\n  var done = .*\n  f\.then\(.*$/m,'  go();')
+    .replace('<!-- tap-config -->',()=>configScript)
+    .replace('if (window.__ready || window.__error)',"if (document.getElementById('tap-gate') || window.__ready || window.__error)");
+  const inline=inlineScripts(html);
+  inline.forEach((m,i)=>validateJS(m[1],'inline '+i,true));
+  const tags=[...html.matchAll(/<script(?: src="([^"?]+)(?:\?[^"]*)?")?>([\s\S]*?)<\/script>/g)];
+  const start=tags.findIndex(m=>m[1]==='src/platform/compat.js');
+  const last=tags.findIndex(m=>m[1]==='src/game.js');
+  const files=tags.map(m=>m[1]).filter(Boolean);
+  if(start<0||last<=start||!files.includes('src/net/tap-battle.js')||!files.includes('vendor/three.min.js'))throw Error('Boot order');
+  const sources=new Map();
+  for(const dir of ['src','data','vendor']){
+    for(const name of fs.readdirSync(path.join(web,dir),{recursive:true})){
+      if(!name.endsWith('.js'))continue;
+      const file=dir+'/'+name,source=read(file);
+      validateJS(js(source),file);
+      sources.set(file,source);
+    }
   }
+  if(sources.size!==31||inline.length!==5)throw Error('Review input script inventory');
+  const three='vendor/three.min.js';
+  write(three,'/*! '+read('vendor/THREE-LICENSE.txt')+' */\n'+js(sources.get(three)));
+  const gzip=gzipFallback(),license=gzip.match(/\/\*![\s\S]*?\*\//)[0];
+  const manifest=JSON.parse(read('maps/manifest.json'));
+  const house=manifest.find(e=>e.id==='house');
+  // The house is already initialized in the bundle. Keep its resource metadata
+  // relative to the packaged module, without a self-referential bundle digest.
+  house.file='app.min.js';house.embedded=true;
+  delete house.bytes;delete house.sha256;
+  sources.set('data/maps-manifest.js','window.SG.mapManifest='+JSON.stringify(manifest)+';');
+  write('maps/manifest.json',JSON.stringify(manifest));
+  const parts=[];
+  for(const [,file,body] of tags.slice(start,last+1)){
+    if(file===three)continue;
+    if(file&&!sources.has(file))throw Error('Missing '+file);
+    parts.push(file?sources.get(file):body);
+    if(file==='src/platform/compat.js')parts.push(gzip);
+  }
+  const app=js('(function(){\n'+parts.join('\n;\n')+'\n})();',{minify:true,minifyIdentifiers:true});
+  write('app.min.js',license+'\n'+app);
+  const scripts='<script src="vendor/three.min.js"></script><script src="app.min.js"></script>';
+  const page=html.slice(0,tags[start].index)+scripts+html.slice(tags[last].index+tags[last][0].length);
+  write('index.html',page.replace(/<!--[\s\S]*?-->/g,'').replace(/>\s+</g,'><').trim());
+  const ui=read('css/ui.css').replace(/@font-face\s*\{\s*font-family:\s*"SushiTC";[^}]*\}/,'');
+  const css=esbuild.transformSync(ui,{loader:'css',target:'chrome80',charset:'utf8',legalComments:'none',minifyWhitespace:true});
+  if(css.warnings.length)throw Error(JSON.stringify(css.warnings));
+  write('css/ui.css',css.code);
+  return {sourceJS:sources.size,sourceInline:inline.length};
 }
 try{
-  for(const dir of ['src','fonts','vendor','css','data','maps','assets/ATTRIBUTION.md','assets/cartoon_city/ATTRIBUTION.md']){
-    fs.cpSync(path.join(web,dir),path.join(root,dir),{recursive:true,filter:file=>{
-      const n=path.basename(file);
-      return !n.startsWith('.')&&!['city_pack.js','world_packs.js'].includes(n)&&
-        !(config.cdn&&/^(gallery|garden)\.pack\.json$/.test(n));
-    }});
-  }
-  transform();
-  const html=fs.readFileSync(path.join(web,'index.html'),'utf8').replace('<!-- tap-config -->',
-    ()=>'<script>window.CATS_TAPTAP='+JSON.stringify(config).replaceAll('<','\\u003c')+';</script>');
-  validate(html);fs.writeFileSync(path.join(root,'index.html'),html);
+  fs.cpSync(path.join(web,'maps'),path.join(root,'maps'),{recursive:true,filter:f=>!path.basename(f).startsWith('.')});
+  const counts=transform();
   const file=name+'.zip',zip=path.join(tmp,file);
   execFileSync('zip',['-Xqr',file,name],{cwd:tmp});
   const entries=execFileSync('unzip',['-Z1',zip],{encoding:'utf8'}).trim().split('\n');
-  if(!entries.every(e=>e.startsWith(name+'/')&&!e.includes('..')))throw Error('Archive root');
+  const allowed=/^(?:index\.html|app\.min\.js|vendor\/(?:three\.min\.js)?|css\/(?:ui\.css)?|maps\/.*)?$/;
+  if(!entries.every(e=>e.startsWith(name+'/')&&!e.includes('..')&&allowed.test(e.slice(name.length+1))))throw Error('Unexpected archive entry');
   const unpack=entry=>execFileSync('unzip',['-p',zip,entry],{encoding:'utf8',maxBuffer:32*1024*1024});
   const index=unpack(name+'/index.html');
-  validate(index);
   const scripts=entries.filter(e=>e.endsWith('.js'));
+  if(scripts.length!==2||!/<script>window.CATS_TAPTAP=.*?<\/script><script src="vendor\/three.min.js"><\/script><script src="app.min.js"><\/script>/.test(index)
+    ||(index.match(/<script\b/g)||[]).length!==5)throw Error('Unexpected script order');
   for(const entry of scripts)validateJS(unpack(entry),entry);
-  const inline=[...index.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+  const inline=inlineScripts(index);
   inline.forEach((m,i)=>validateJS(m[1],'inline '+i,true));
-  const fallbacks=validateCSS(unpack(name+'/css/ui.css'));
+  const css=unpack(name+'/css/ui.css');
+  if(/@font-face|NotoSansTC/i.test(css)||/document\.fonts|SushiTC/.test(index))throw Error('Unexpected font dependency');
+  const fallbacks=validateCSS(css);
+  const maps=JSON.parse(unpack(name+'/maps/manifest.json'));
+  if(maps.length!==5||maps.some(m=>!entries.includes(name+'/'+m.file)||!entries.includes(name+'/'+m.thumb)))
+    throw Error('Missing map or thumbnail');
   const bytes=fs.readFileSync(zip);
-  if(bytes.length>=15*1024*1024)throw Error('ZIP must be under 15 MiB');
+  if(bytes.length>=4.8*1024*1024)throw Error('ZIP must be under 4.8 MiB');
   fs.renameSync(zip,path.join(output,file));
-  console.log({file,js:scripts.length,inline:inline.length,fallbacks,entries:entries.length,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),
-    cloud:config.cdn?'CDN':'bundled on demand',externalScripts:0});
+  console.log({file,...counts,js:scripts.length,inline:inline.length,fallbacks,entries:entries.length,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),
+    cloud:'bundled on demand',externalScripts:0});
 }finally{fs.rmSync(tmp,{recursive:true,force:true});}

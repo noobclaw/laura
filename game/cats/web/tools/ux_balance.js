@@ -209,14 +209,14 @@ async function play(p) {
   await p.keyboard.press('h');assert.equal(await p.locator('.kc').count(),1);
   await p.locator('.kc').click();assert(await p.locator('.kc').count()>5);
   await p.locator(space).tap();assert(await ev(()=>g.me.vy>0));await ev(()=>g.step(1.2));
-  for(const [k,id] of [['Shift','Shift'],['Control','Control'],['q','Q'],['x','X'],['2','2']]) {
+  for(const [k,id] of [['Control','Control'],['q','Q'],['x','X'],['2','2']]) {
     const key=p.locator('[data-bind="'+id+'"]');
     await p.keyboard.down(k);await wait(30);
     assert(await key.evaluate(el=>el.classList.contains('pressed')),id);
     await p.keyboard.up(k);assert(!await key.evaluate(el=>el.classList.contains('pressed')));
   }
   await p.keyboard.press('2');
-  check('touch jump, H toggle, Shift Ctrl Q X 2 highlights',true);
+  check('touch jump, H toggle, Ctrl Q X 2 highlights',true);
   await paint(p);
   await guide.locator('button').click();await guide.waitFor({state:'hidden'});
   await climb(p,'cat');
@@ -227,15 +227,16 @@ async function play(p) {
   await jumping(p,'dog');
   const bob=await ev(()=>{
     at(-8.8,0,0,Math.PI/2);g.keys.w=true;
-    let max=0;
+    let max=0,peak=0;
     for(let i=0;i<150;i++){
       g.keys.Shift=i>=90;g.step(1/60);
+      if(i>=90)peak=Math.max(peak,g.me.speed);
       max=Math.max(max,Math.abs(SG.camera.position.y-g.me.y-g.me.eyeH-(g.me.ryOff||0)));
     }
     g.keys.w=g.keys.Shift=false;
-    return {travel:g.me.x+8.8,fp:g.me.fp,max};
+    return {travel:g.me.x+8.8,fp:g.me.fp,max,peak};
   });
-  check('dog walk and sprint camera',bob.fp&&bob.travel>6&&bob.max<.003,bob);
+  check('dog Shift keeps walking pace and steady camera',Math.abs(bob.peak-3.38)<.01&&bob.fp&&bob.travel>6&&bob.max<.003,bob);
   await ev(()=>{at(-1.44,0,-6.4,Math.PI);g.step(.2);});
   await p.keyboard.down('w');await p.locator(space).click();
   await ev(()=>g.step(38/60));

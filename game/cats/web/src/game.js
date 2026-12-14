@@ -15,13 +15,13 @@
     paint: { on: false, mirror:false, opacity: RULES.paint.opacity, rgb: [47, 75, 124], rough: 0.73, luminous: false, metal: 0, size: RULES.paint.brushDefaultCm / 100, hard: true, tool: 'brush', undo: [], last: null },
     shots: [], marks: [], confetti: [], decoys: [], cloneId:0, decoyCd: 0, decoySlots: [{ cd: 0, e: null }, { cd: 0, e: null }], guide: 0, hitstop: 0, labels: []
   });
-  G.opts = { sens: 1, invertY: false, fov: 105, res: 1, shadows: true, post: true, lang: SG.i18n.lang, sfx: 1, amb: 0.3, music: 0.125, searchMusic: false, fpsCap: 0, showFps: false, quality: Q.get('q') === 'low' ? 'low' : 'high' };
+  G.opts = { optsVer: 2, sens: 1, invertY: false, fov: 105, res: 1, shadows: true, post: true, lang: SG.i18n.lang, sfx: 1, amb: 0.3, music: 0.125, searchMusic: false, fpsCap: 0, showFps: false, quality: Q.get('q') === 'low' ? 'low' : 'high' };
   const platform=SG.platform,store=platform.storage;
   Object.assign(G.opts,{vibration:true,master:.7,touch:matchMedia('(pointer: coarse)').matches||'ontouchstart' in window});
-  if(platform.android)Object.assign(G.opts,{quality:'low',shadows:false,post:false,res:.85});
   try{
     const saved=JSON.parse(store.getItem('cats.opts'));
     for(const k of Object.keys(G.opts)){
+      if(saved?.optsVer!==2 && ['optsVer','quality','res','shadows','post'].includes(k))continue;
       if(k!=='lang'&&typeof saved?.[k]===typeof G.opts[k]&&
         (typeof saved[k]!=='number'||Number.isFinite(saved[k])))G.opts[k]=saved[k];
     }
@@ -41,15 +41,8 @@
   SG.boot = function (onProgress) {
     canvas = document.getElementById('gl');
     var low=G.opts.quality==='low';
-    // Post chooses its attachment type once, during construction. Keep this
-    // compatibility override confined to this Android context and that call.
-    const gl=platform.android&&low&&canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
-    const extension=gl&&gl.getExtension;
-    if(gl)gl.getExtension=function(name){
-      return /^EXT_color_buffer_(half_)?float$/.test(name)?null:extension.call(this,name);
-    };
-    try{post=SG.post=new SG.Post(canvas,{low});}
-    finally{if(gl)delete gl.getExtension;}
+    if(platform.isTapBuild && !window.tap){platform.showGate();return;}
+    post=SG.post=new SG.Post(canvas,{low});
     scene = SG.scene = new THREE.Scene();
     camera = SG.camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.06, 160);
     camera.layers.enable(1);
@@ -60,11 +53,9 @@
       vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: 'varying vec3 vP; void main(){ vec3 d=normalize(vP); vec3 c=mix(vec3(0.28,0.22,0.21),vec3(0.55,0.66,0.76),smoothstep(-0.3,0.6,d.y)); c+=vec3(12.0,11.5,10.5)*smoothstep(0.96,0.98,dot(d,normalize(vec3(-0.6,0.6,0.9)))); c+=vec3(6.,7.,8.)*smoothstep(0.976,0.99,dot(d,normalize(vec3(0.8,0.4,0.2)))); c+=vec3(1.6,1.2,0.7)*smoothstep(0.9,0.99,d.y); gl_FragColor=vec4(c,1.); }'
     })));
-    if(!platform.android||!low){
-      var pm = new THREE.PMREMGenerator(post.renderer);
-      scene.environment = pm.fromScene(es, 0.03).texture; scene.environmentIntensity = 0.55;
-      pm.dispose();
-    }
+    var pm = new THREE.PMREMGenerator(post.renderer);
+    scene.environment = pm.fromScene(es, 0.03).texture; scene.environmentIntensity = 0.55;
+    pm.dispose();
     var T = SG.bootT = { t0: performance.now() };
     function stage(frac, text, fn) { return function (next) { if (window.__error) return;
       if (frac < 1 && onProgress) onProgress(frac, text);
@@ -92,6 +83,15 @@
         function frame(now) {
           if (G.opts.fpsCap && now - last < 1000 / G.opts.fpsCap - 1) { requestAnimationFrame(frame); return; }
           var raw = Math.max(0, Math.min(0.1, (now - last) / 1000)), dt = raw; last = now; G.ft = G.ft == null ? raw : G.ft + (raw - G.ft) * 0.08; G.ftMax = Math.max((G.ftMax || 0) * 0.995, raw);
+          const playing=G.mode==='play' && !G.paused && !G.menuOpen && !G.lobby &&
+            !platform.hidden && !G.fly && ['prep','seek'].includes(G.state?.phase);
+          if(!playing || G.ft<=.030) slowSince=null;
+          else if(slowSince===null) slowSince=now;
+          else if(now-slowSince>3000 && dynScale>.75){
+            dynScale=dynScale===1 ? .85 : .75;
+            slowSince=now;
+            resize();
+          }
           // Only movement is subdivided. AI, skinning and UI run once per frame.
           const begin=performance.now();
           try {
@@ -110,9 +110,13 @@
     ];
     (function run(i) { if (i < steps.length) steps[i](function () { run(i + 1); }); })(0);
   };
+  let dynScale=1,slowSince=null;
+  document.addEventListener('visibilitychange',()=>{slowSince=null;});
   function resize() {
-    var w = window.innerWidth, h = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, G.opts.quality==='low'?1.0:1.65);
-    post.setSize(w, h, dpr * G.opts.res,G.opts.quality); camera.aspect = w / h; camera.updateProjectionMatrix(); G.vw = w; G.vh = h;
+    var w = window.innerWidth, h = window.innerHeight, maxDpr = G.opts.quality==='low' ? 1.5 : platform.android ? 2 : 2.25;
+    const native=Math.min(devicePixelRatio||1,maxDpr)*G.opts.res;
+    const dpr=Math.min(native,Math.max(1.4,native*dynScale));
+    post.setSize(w, h, dpr,G.opts.quality); camera.aspect = w / h; camera.updateProjectionMatrix(); G.vw = w; G.vh = h;
   }
 
   /* ------------------------------------------------------------------ entities */
@@ -165,42 +169,8 @@
     vertexShader:`varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:`varying vec2 v;void main(){gl_FragColor=vec4(.06,.035,.02,.32*(1.-smoothstep(.0,.25,dot(v,v))));}`
   });
-  // Count physical down edges only. A release ends the run, but keeps the first tap.
-  let tapKey=null, tapTime=0, sprintKey=null;
-  function stopSprint(){ tapKey=sprintKey=null; }
-  function forwardPress(k,time){
-    const me=G.me;
-    if(!['w','ArrowUp'].includes(k)){tapKey=null;return;}
-    if(G.fly||G.paint.on||me.out||me.cling||me.exhausted||G.keys.Control||G.keys.c){
-      stopSprint();return;
-    }
-    if(tapKey===k && time>=tapTime && time-tapTime<=320){
-      sprintKey=k;tapKey=null;
-    }else{tapKey=k;tapTime=time;}
-  }
-  function running(allowed){
-    if(!allowed || !G.keys[sprintKey])sprintKey=null;
-    return !!sprintKey;
-  }
   function resetStamina(e) {
     e.stamina = 1; e.exhausted = false; e.staminaDelay = 0;
-  }
-  // Only the local cat and solo cats simulate sprint input. Hunters use their own movement.
-  function catPace(e, dt, moving, sprint) {
-    if (moving && sprint && !e.exhausted) {
-      e.staminaDelay = .38;
-      e.stamina -= dt / 2.4;
-      if (e.stamina > 1e-9) return RULES.cat.runSpeed;
-      e.stamina = 0;
-      e.exhausted = true;
-      if (e === G.me) { stopSprint(); G.touchSprint=false; bus.emit('exhausted'); }
-    } else {
-      const rest = Math.max(0, dt - e.staminaDelay);
-      e.staminaDelay = Math.max(0, e.staminaDelay - dt);
-      e.stamina = Math.min(1, e.stamina + rest * (moving ? .34 : .42));
-      if (e.stamina >= .35) e.exhausted = false;
-    }
-    return RULES.cat.walkSpeed * (e.exhausted ? .86 : 1);
   }
   function spawn(id, spec, team, o) {
     o = o || {};
@@ -268,7 +238,6 @@
     return !!(above?.wall && above.y1-p.y0>=height);
   }
   function clearEnts() {
-    stopSprint();
     room.seal(false);G.nextMeow=0; G.tags=false;
     G.botRoute=null; G.posterTime=0; G.wanted=[]; G.reverse=false;
     G.pendingReveal=null;G.paintArm=null;
@@ -484,7 +453,7 @@
     if(G.lobby)placeMat();
   });
   function placeMat(){
-    if (!lobbyMat) { var cv = document.createElement('canvas'); cv.width = cv.height = 512; var g = cv.getContext('2d'); g.fillStyle = '#2f6f6a'; g.fillRect(16, 16, 480, 480); g.strokeStyle = '#fff3d6'; g.lineWidth = 14; g.strokeRect(40, 40, 432, 432); g.fillStyle = '#fff3d6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '84px SushiTC, sans-serif'; g.fillText(SG.i18n.t('mat1'),256,205,375);g.fillText(SG.i18n.t('mat2'),256,305,375);
+    if (!lobbyMat) { var cv = document.createElement('canvas'); cv.width = cv.height = 512; var g = cv.getContext('2d'); g.fillStyle = '#2f6f6a'; g.fillRect(16, 16, 480, 480); g.strokeStyle = '#fff3d6'; g.lineWidth = 14; g.strokeRect(40, 40, 432, 432); g.fillStyle = '#fff3d6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '84px '+getComputedStyle(document.body).fontFamily; g.fillText(SG.i18n.t('mat1'),256,205,375);g.fillText(SG.i18n.t('mat2'),256,305,375);
       var tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; lobbyMat = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.9, transparent: true, polygonOffset: true, polygonOffsetFactor: -4 })); lobbyMat.rotation.x = -Math.PI / 2; lobbyMat.rotation.z = Math.PI / 2; }
     lobbyMat.scale.setScalar(G.lobby.r); lobbyMat.position.set(G.lobby.x, room.groundAt(G.lobby.x, G.lobby.z, G.lobby.y+.24, 0) + 0.012, G.lobby.z); scene.add(lobbyMat);placeRules();
   }
@@ -494,7 +463,7 @@
       const cv=document.createElement('canvas');cv.width=512;cv.height=160;
       const ctx=cv.getContext('2d');ctx.fillStyle='#18354f';ctx.roundRect(4,4,504,152,38);
       ctx.fill();ctx.strokeStyle='#61ffda';ctx.lineWidth=8;ctx.stroke();
-      ctx.fillStyle='#fff5c2';ctx.font='bold 74px SushiTC, sans-serif';ctx.textAlign='center';ctx.fillText('E  '+SG.i18n.t('rules'),256,105,466);
+      ctx.fillStyle='#fff5c2';ctx.font='bold 74px '+getComputedStyle(document.body).fontFamily;ctx.textAlign='center';ctx.fillText((G.opts.touch?'⚙ ':'E  ')+SG.i18n.t('rules'),256,105,466);
       const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;
       const sign=new THREE.Sprite(new THREE.SpriteMaterial({map}));
       sign.scale.set(1.4,.44,1);sign.position.y=1.28;ruleStand.add(sign);
@@ -1111,7 +1080,7 @@
       } var RL = RULES.bot.relocateEverySec;
       if (c.reloT == null) c.reloT = RL[0] + rnd() * (RL[1] - RL[0]);
       watchCat(c,dt);
-      const pace = catPace(c, dt, !!c.walk, c.walk?.panic);
+      const pace = RULES.cat.walkSpeed;
       if (c.walk) {
         var w=c.walk, pt=w.path[w.i], dx=pt[0]-c.x, dz=pt[1]-c.z, l=Math.hypot(dx,dz);
         if(l<.18) { w.i++; if(w.i<w.path.length) return; }
@@ -1746,7 +1715,7 @@
   function mobileGesture(c) { return !!(SG.POSE_INFO[c.pose] && SG.POSE_INFO[c.pose].walkable); }
   G.setPose = function (name) { if (!G.me || G.me.team !== 'cat' || G.me.out) return; if (G.paint.on && name !== 'stand') G.setPaintMode(false); var me=G.me;
     if(!me.cling && me.h<me.standH-.01 && name!==me.c.pose && room.blocked(me.x,me.z,me.y,me.standR,me.step,me.standH)) return;
-    stopSprint(); G.viewLock = false; me.c.setPose(name); bus.emit('pose', { pose: name }); if (name !== 'stand' && G.guide === 1) setGuide(2); };
+    G.viewLock = false; me.c.setPose(name); bus.emit('pose', { pose: name }); if (name !== 'stand' && G.guide === 1) setGuide(2); };
   function meowFrom(e, forced, taunt) {
     bus.emit('meow', { y:e.y,x: e.x, z: e.z, id: e.id, forced: !!forced, me: e === G.me });
     dogsOf().forEach(function (d) {
@@ -1879,7 +1848,7 @@
       if (G.stroking) pushUndo(G.me.c.endStroke());
       G.orbiting = G.zooming = G.sizing = false;
     }
-    stopSprint(); P.on = on; P.sampling=false; loupeSample=null; G.stroking = false;
+    P.on = on; P.sampling=false; loupeSample=null; G.stroking = false;
     if (on && !G.me.c._fx) G.fx.attach(G.me.c);
     if (on) G.poseDrag=false;
     bus.emit('paintmode', { on: on });
@@ -1947,6 +1916,10 @@
     if (!G.seeThrough && segSolid(camera.position, hit.point, 0.03)) hit.blocked = true;
     return hit;
   }
+  G.canPaintAt=function(x,y){
+    const hit=G.me && brushHit(x,y);
+    return !!hit && !hit.blocked;
+  };
   // Reflect in the character's local YZ plane, even while clinging or orbiting.
   function paired(c,pt,stamp,draw) {
     if(!G.paint.mirror) return draw(pt);
@@ -2089,8 +2062,8 @@
     if (G.guide===3) setGuide(4);
     return rgb;
   };
-  G.loupeAt = function (x,y) {
-    loupeSample=sampleSurface(x,y,true,true);
+  G.loupeAt = function (x,y,unlit=true) {
+    loupeSample=sampleSurface(x,y,unlit,true);
     return lpPx;
   };
   G.setEars = function (flat) { if (G.me && G.me.team === 'cat') { G.me.c.earFlat = !!flat; bus.emit('ears', { flat: !!flat }); } };
@@ -2168,7 +2141,7 @@
       if(escaped && G.mode==='play' && !G.menuOpen)bus.emit('menu');
     });
     G.stopInput=()=>{
-      stopSprint();G.touchSprint=false;
+      G.touchSprint=false;
       G.keys={};G.mouse.down.fill(false);G.paintArm=null;G.paint.sampling=false;
       G.poseDrag=G.orbiting=G.sizing=G.zooming=false;
       if(G.stroking && G.me){G.stroking=false;pushUndo(G.me.c.endStroke());}
@@ -2186,8 +2159,6 @@
         }
         if(quips&&k==='Escape'){quips.classList.add('hide');return;}
       }
-      forwardPress(k,e.timeStamp);
-      if(k==='Control'||k==='c'||k==='r'||k==='5'||k==='s'||k==='ArrowDown')stopSprint();
       if(k==='h'&&!G.paint.on&&!e.repeat){G.unstuckToSpawn();return;}
       if (k === 'Tab' || k === ' ' || k === 'Alt') e.preventDefault();
       if(G.reverse && G.state.phase==='seek'){
@@ -2250,7 +2221,6 @@
       } else if (me.team === 'dog') { if (k === ' ' && !e.repeat && !me.cling) jump(); if (k === 'Shift' && me.cling && !G.paint.on) release(me); }
     });
     window.addEventListener('keyup', function (e) { var k = e.key.length === 1 ? e.key.toLowerCase() : e.key; G.keys[k] = false;
-      if(k===sprintKey)stopSprint();
       if(k===' ' && G.paint.sampling) {
         G.paint.sampling=false;
         if(!G.paint.sampleClicked && G.paint.on && !G.fly && G.mode==='play') G.pickAt(G.mouse.x,G.mouse.y);
@@ -2463,8 +2433,6 @@
         if (!G.net && Lb.t <= 0) { const side=soloLobbySide(); bus.emit('lottery', { side }); G.start(side); return; } }
       if (!G.net && st.phase !== 'lobby') { var mode0 = G.mode; dispatch({ type: 'tick', dt: dt }); if (me!==G.me || !G.state || G.mode !== mode0 || (G.state.phase === 'lobby' && st.phase !== 'lobby')) return; st = G.state; } // the round ended inside this tick (reveal -> lobby clears the state): stop here, the next frame starts clean. (Core.apply always returns a fresh copy, so compare the phase, not the object)
       var dcd = 0, dfree = false; G.decoySlots.forEach(function (sl) { sl.cd = Math.max(0, sl.cd - dt); if (!sl.e) { dcd = dfree ? Math.min(dcd, sl.cd) : sl.cd; dfree = true; } }); G.decoyCd = dcd; // shortest wait among the empty slots (0 when both clones are out)
-      if (G.fly && me?.team === 'cat' && !me.out && st.phase !== 'reveal' && !st.players.you.hunter)
-        catPace(me, dt, false, false);
       if (me && !me.out && st.phase !== 'reveal' && !G.fly) {
         var f = (k.w || k.ArrowUp ? 1 : 0) - (k.s || k.ArrowDown ? 1 : 0), s = (k.d ? 1 : 0) - (k.a ? 1 : 0);
         if (me.team === 'cat' && !st.players.you.hunter) {
@@ -2476,9 +2444,7 @@
           const crouch = !posed && !gesture && (k.c || k.Control);
           const turning = G.mouse.down[0] && !G.paint.on && !G.orbitDrag && (k.a || k.d) && !f;
           const forced = G.simT < me.kickUntil || me.spring;
-          const canRun = !forced && !me.cling && !posed && !crouch && !G.paint.on && !me.exhausted;
-          const sprint = running(f>0 && canRun) || (G.touchSprint && l > .01 && canRun);
-          const pace = catPace(me, dt, l > .01 && !turning, sprint);
+          const pace = RULES.cat.walkSpeed;
           G.looked = false;
           if (forced) { moveEnt(me,me.velx*dt,me.velz*dt,dt); }
           else if (me.cling) { if (!G.paint.on) clingMove(me, f, s, dt);
@@ -2488,11 +2454,6 @@
           else if (l > 0.01 || Math.hypot(me.velx || 0, me.velz || 0) > 0.05) {
             if (l > 0.01) { mvx /= l; mvz /= l; } else { mvx = mvz = 0; }
             var sp = posed ? (k.Alt ? RULES.cat.nudgeSpeed : RULES.cat.posedSpeed) : crouch ? RULES.cat.crouchSpeed : pace;
-            // Drop sprint momentum immediately on exhaustion, retaining normal acceleration elsewhere.
-            if (me.exhausted) {
-              const prior = Math.hypot(me.velx || 0, me.velz || 0);
-              if (prior > pace) { me.velx *= pace / prior; me.velz *= pace / prior; }
-            }
             // velocity eases toward the wanted velocity: quick start, a short skid when you let go
             var ka = 1 - Math.exp(-dt * (posed ? (l>.01 ? 13 : 24) : l > 0.01 ? RULES.cat.accel : RULES.cat.decel)); me.velx = (me.velx || 0) + (mvx * sp - (me.velx || 0)) * ka; me.velz = (me.velz || 0) + (mvz * sp - (me.velz || 0)) * ka;
             var vl = Math.hypot(me.velx, me.velz); if (l <= 0.01 && vl < (posed ? .05 : .25)) { me.velx = me.velz = 0; vl = 0; } sp = vl; if (vl > 1e-4) { mvx = me.velx / vl; mvz = me.velz / vl; }
@@ -2515,8 +2476,7 @@
           else if (st.phase === 'prep'||st.phase === 'seek') {
             me.hitWallX = me.hitWallZ = 0; me.hitPlat = null;
             const mx = Math.sin(yw) * f - Math.cos(yw) * s, mz = Math.cos(yw) * f + Math.sin(yw) * s, pl = Math.hypot(mx, mz);
-            const sprint = running(f>0 && !dcr) || (G.touchSprint && pl > .01 && !dcr);
-            const sp2 = (sprint ? RULES.dog.runSpeed : RULES.dog.speed) * (dcr ? RULES.dog.crouchSpeed : 1);
+            const sp2 = RULES.dog.speed * (dcr ? RULES.dog.crouchSpeed : 1);
             var qx = me.x, qz = me.z, dka = 1 - Math.exp(-dt * (pl > 0.01 ? RULES.cat.accel : RULES.cat.decel)); me.velx = (me.velx || 0) + ((pl > 0.01 ? mx / pl * sp2 : 0) - (me.velx || 0)) * dka; me.velz = (me.velz || 0) + ((pl > 0.01 ? mz / pl * sp2 : 0) - (me.velz || 0)) * dka; if (pl <= 0.01 && Math.hypot(me.velx, me.velz) < 0.2) me.velx = me.velz = 0; /* the dog eases into and out of its speed like the cat does: no instant starts, stops or reversals */ if (me.velx || me.velz) moveEnt(me, me.velx * dt, me.velz * dt, dt); if (me.hitWallX) me.velx = 0; if (me.hitWallZ) me.velz = 0; me.speed = Math.hypot(me.x - qx, me.z - qz) / Math.max(dt, 1e-4); stuckWatch(me, pl > 0.01, dt);
             if (me.air && pl>.01 && me.y-room.groundAt(me.x,me.z,me.y+.1,0)>.2) {
               // Animated ears can stop at the outer fence before the capsule hits.
@@ -2537,7 +2497,6 @@
           bus.emit(dog?'dogStep':'catStep',{pitch:me.alternate?1.06:.96});
         }
       }
-      if(sprintKey && (G.fly||G.paint.on||me.cling||me.out||me.speed<.01||me.spring||me.kickUntil>G.simT))stopSprint();
       if(!G.net){schedulePatrol(dt);
       G.ents.forEach(function (e) { if (e.bot && e.team === 'dog') botDog(e, dt); }); botRelocate(dt);}
       roundExtras(dt);
@@ -2761,7 +2720,7 @@
       const prior={vy:e.vy,air:e.air,speed:e.speed};
       e.x = c[0]; e.y = c[1]; e.z = c[2]; e.cling = { n: n, f: a === 1 ? [Math.sin(e.yaw), 0, Math.cos(e.yaw)] : [0, 1, 0] }; e.vy = 0; e.air = false; e.speed = 0;
       fitClimb(e); if (e === G.me && deepNow(e)) { e.cling = null; e.x = sx; e.y = sy; e.z = sz; Object.assign(e,prior); place(e); return false; } // no room on that wall for the body: do not stick
-      if (e === G.me) { stopSprint(); bus.emit('cling', { on: true }); } return true;
+      if (e === G.me) { bus.emit('cling', { on: true }); } return true;
     }
     return false;
   }
@@ -3361,7 +3320,7 @@
     var m = G.me, st = G.state;
     return { mode: G.mode, side: G.side, phase: st && st.phase, left: st && st.left, winner: st && st.winner, reason: st && st.reason, guide: G.guide, paintOn: G.paint.on,
       offFloor: cats().filter(function (c) { return c.bot && (c.cling || c.y - room.base(c.x, c.z) > 0.3); }).length, botCats: cats().filter(function (c) { return c.bot; }).length, gameMode: G.reverse?"reverse":st && st.mode, posterTime:G.posterTime, mirror:G.paint.mirror, lobby: G.lobby ? { t: G.lobby.t, on: G.lobby.on, n: G.lobby.n } : null, night: !!G.settings.night, splats: splatI, third: !!G.third, viewLock: !!G.viewLock, tags: !!G.tags, seeThrough: !!G.seeThrough,
-      me: m && { id: m.id, team: m.team, x: m.x, y: m.y, z: m.z, yaw: m.yaw, pose: m.c.pose, embed: !!m.embed, exposed: !!m.exposed, out: m.out, speed: m.speed, sprint: !!sprintKey || G.touchSprint, stamina: m.stamina, exhausted: m.exhausted, staminaDelay: m.staminaDelay, cling: !!m.cling, clingN: m.cling ? m.cling.n : null, size: m.size, painted: m.team === 'cat' ? m.c.paintedRatio() : 0, sus: m.sus, fly: !!G.fly },
+      me: m && { id: m.id, team: m.team, x: m.x, y: m.y, z: m.z, yaw: m.yaw, pose: m.c.pose, embed: !!m.embed, exposed: !!m.exposed, out: m.out, speed: m.speed, sprint: false, stamina: m.stamina, exhausted: m.exhausted, staminaDelay: m.staminaDelay, cling: !!m.cling, clingN: m.cling ? m.cling.n : null, size: m.size, painted: m.team === 'cat' ? m.c.paintedRatio() : 0, sus: m.sus, fly: !!G.fly },
       players: st && st.players, undo: G.paint.undo.length, decoys: G.decoys.length, shots: G.shots.length, room: room.stats, draw: post.sceneCalls, tris: post.sceneTris };
   };
 

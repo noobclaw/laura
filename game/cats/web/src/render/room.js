@@ -182,7 +182,9 @@
     g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
     g.setIndex(new THREE.BufferAttribute(decode(p.faces,Uint32Array),1));
     const trace=buildTree(g,p.chunks);
-    const tex=new THREE.Texture(img);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(16,SG.post.renderer.capabilities.getMaxAnisotropy());tex.needsUpdate=true;
+    const tex=new THREE.Texture(img);tex.colorSpace=THREE.SRGBColorSpace;tex.generateMipmaps=true;
+    tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;
+    tex.anisotropy=Math.min(16,SG.post.renderer.capabilities.getMaxAnisotropy());tex.needsUpdate=true;
     const mat=SG.matteMaterial({map:tex,roughness:.75,vertexColors:true});
     const side=p.side.toFixed(1);
     mat.customProgramCacheKey=()=>side;
@@ -191,7 +193,7 @@
       s.vertexShader='attribute float tile; varying vec2 cell;\n'+s.vertexShader.replace('#include <uv_vertex>',
         '#include <uv_vertex>\ncell=vec2(mod(tile,'+side+'),'+side+'-1.-floor(tile/'+side+'));');
       s.fragmentShader='varying vec2 cell;\n'+s.fragmentShader.replace('#include <map_fragment>',
-        'diffuseColor *= textureGrad(map,(cell+clamp(fract(vMapUv),.001,.999))/'+side+', dFdx(vMapUv)/'+side+',dFdy(vMapUv)/'+side+');');
+        'diffuseColor *= textureGrad(map,(cell+clamp(fract(vMapUv),.001,.999))/'+side+', dFdx(vMapUv)*0.82/'+side+',dFdy(vMapUv)*0.82/'+side+');');
     };
     // RGB atlases have no cut-outs. Opaque depth testing can reject hidden fragments.
     const ctx=document.createElement('canvas').getContext('2d');

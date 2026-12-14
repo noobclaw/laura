@@ -22,7 +22,7 @@ window.SG_RULES = {
   }
  ],
  "cat": {
-  "walkSpeed": 2.4,
+  "walkSpeed": 3.12,
   "crouchSpeed": 1,
   "jumpHeight": 1.18,
   "jumpHeightShortLeg": 0.9,
@@ -50,7 +50,7 @@ window.SG_RULES = {
   "embedMax": 0.3333
  },
  "dog": {
-  "speed": 2.6,
+  "speed": 3.38,
   "startAmmo": 5,
   "shotIntervalSec": 1.5,
   "missDelta": -1,
@@ -127,7 +127,7 @@ window.SG_RULES = {
   "dogSuspicionDecay": 0.35,
   "dogMismatchFloor": 0.045,
   "catMoveSuspicion": 3,
-  "patrolSpeed": 2.8,
+  "patrolSpeed": 3.4,
   "relocateEverySec": [
    35,
    70

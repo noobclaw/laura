@@ -53,7 +53,7 @@
     '}'].join('\n');
 
   var FS_FINAL = [
-    'uniform bool uFXAA;',
+    'uniform bool uFXAA; uniform float uSharp;',
     'uniform sampler2D tScene, tBloom, tAO; uniform vec2 uAOPx; uniform float uBloom, uExposure, uTime, uVignette, uAO, uSat, uFade, uMono, uHorror, uMosaic; uniform vec3 uTint;',
     'vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.,1.); }',
     'float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }',
@@ -75,6 +75,16 @@
     '      vec3 b=.5*a+.25*(texture(tScene,suv+dir*.5).rgb+texture(tScene,suv-dir*.5).rgb);',
     '      float m=dot(b,luma); c=mix(c,(m<lo||m>hi)?a:b,.8);',
     '    }',
+    '  }',
+    // Five-tap CAS. Bound the negative lobe per channel without clipping HDR highlights.
+    '  if(uSharp>0. && uMosaic<.5){',
+    '    vec2 px=1./vec2(textureSize(tScene,0));',
+    '    vec3 n=texture(tScene,suv+vec2(0.,px.y)).rgb, s=texture(tScene,suv-vec2(0.,px.y)).rgb;',
+    '    vec3 e=texture(tScene,suv+vec2(px.x,0.)).rgb, w=texture(tScene,suv-vec2(px.x,0.)).rgb;',
+    '    vec3 lo=min(c,min(min(n,s),min(e,w))), hi=max(c,max(max(n,s),max(e,w)));',
+    '    vec3 amp=sqrt(clamp(lo/max(hi,vec3(.0001)),0.,1.));',
+    '    vec3 weight=-amp*min(.2,uSharp*.5);',
+    '    c=max(vec3(0.),(c+weight*(n+s+e+w))/(1.+4.*weight));',
     '  }',
     '  float ao=0.; for(int y=-1;y<=1;y+=2) for(int x=-1;x<=1;x+=2) ao+=texture(tAO,vUv+vec2(float(x),float(y))*uAOPx).r; ao*=.25;',
     '  ao=mix(1.,ao,uAO); c*=mix(vec3(0.56,0.50,0.46),vec3(1.),ao);', // warm-tinted occlusion, never pure black
@@ -112,7 +122,7 @@
     var mDown = pass(FS_DOWN, { tSrc: { value: null }, uPx: { value: new THREE.Vector2() }, uThresh: { value: 0 } });
     var mUp = pass(FS_UP, { tSrc: { value: null }, tAdd: { value: null }, uPx: { value: new THREE.Vector2() } });
     var mFinal = pass(FS_FINAL, {
-      uFXAA:{value:!low},
+      uFXAA:{value:false}, uSharp:{value:.28},
       tScene: { value: null }, tBloom: { value: null }, tAO: { value: null }, uAOPx: { value: new THREE.Vector2() },
       uBloom: { value: 0.14 }, uExposure: { value: 0.96 }, uTime: { value: 0 }, uVignette: { value: 0.20 }, uAO: { value: 0.31 },
       uSat: { value: 1.07 }, uFade: { value: 1 }, uMono: { value: 0 }, uHorror: { value: 0 }, uMosaic: { value: 0 }, uTint: { value: new THREE.Vector3(1.02, 1.0, 0.97) }
@@ -128,12 +138,31 @@
       dpr = dpr || 1;
       if (W===Math.round(w*dpr) && H===Math.round(h*dpr) && low===!!opt.low) return;
       low=!!opt.low;
-      mFinal.uniforms.uFXAA.value=!low;
       W = Math.round(w * dpr); H = Math.round(h * dpr);
       R.setSize(W, H, false);
       if (rtScene) { rtScene.dispose(); rtAO.dispose(); mips.forEach(function (m) { m.d.dispose(); m.u.dispose(); }); }
-      var dt = new THREE.DepthTexture(W, H); dt.type = THREE.UnsignedIntType;
-      rtScene = rt(W, H, { depthBuffer: true, depthTexture: dt, samples: low ? 0 : 2 });
+      const samples=low ? 0 : Math.min(SG.platform.android ? 2 : 4,R.capabilities.maxSamples);
+      function probe(format,count){
+        const depthTexture=new THREE.DepthTexture(W,H,THREE.UnsignedIntType);
+        const target=rt(W,H,{type:format,depthBuffer:true,depthTexture,samples:count});
+        let ok=false;
+        try{
+          R.setRenderTarget(target);
+          ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+        }catch(err){console.warn('Framebuffer unavailable',format,count,err);}
+        finally{R.setRenderTarget(null);}
+        if(ok)return target;
+        target.dispose();
+        return null;
+      }
+      function choose(format){
+        return (samples && probe(format,samples)) || probe(format,0);
+      }
+      rtScene=(hf && choose(THREE.HalfFloatType)) || choose(THREE.UnsignedByteType);
+      if(!rtScene)throw Error('No complete scene framebuffer');
+      type=rtScene.texture.type;
+      this.hdr=type===THREE.HalfFloatType;
+      mFinal.uniforms.uFXAA.value=rtScene.samples===0;
       rtAO = new THREE.WebGLRenderTarget(W >> 1, H >> 1, { type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
       mips = [];
       for (var i = 0; i < NM; i++) mips.push({ d: rt(W >> (i + 2), H >> (i + 2)), u: rt(W >> (i + 2), H >> (i + 2)) });

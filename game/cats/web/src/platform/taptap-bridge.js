@@ -5,7 +5,9 @@
   const config=P.config=root.CATS_TAPTAP||{};
   SG.mapCdnBase=config.cdn||SG.mapCdnBase;
   P.android=/Android/i.test(navigator.userAgent);
-  if(!root.tap&&q.get('tapmock')==='1'){
+  P.isTapBuild=!!root.CATS_TAPTAP;
+  P.tapAuthed=false;
+  if(!P.isTapBuild&&!root.tap&&q.get('tapmock')==='1'){
     const mock=root.tap={mock:true,
       getMenuButtonBoundingClientRect:()=>({left:innerWidth-114,top:10,right:innerWidth-10,bottom:44,width:104,height:34}),
       setStorageSync:(k,v)=>sessionStorage.setItem(k,v),getStorageSync:k=>sessionStorage.getItem(k),
@@ -16,7 +18,7 @@
     mock.getOnlineBattleManager=()=>manager??=mockBattle(mock);
   }
   const tap=root.tap,t=(...args)=>SG.i18n.t(...args);
-  if(tap)P.name='taptap';
+  if(P.isTapBuild||tap)P.name='taptap';
   if(typeof tap?.getOnlineBattleManager==='function')P.getMapCdnBase=()=>'';
   // Same-origin, multi-tab test double. The registry stores only RoomInfo.
   // BroadcastChannel also echoes locally to exercise sender filtering.
@@ -172,13 +174,41 @@
     }
     P.safeArea=safeArea;safeArea();root.addEventListener('resize',safeArea);
   }
+  P.showGate=()=>{
+    if(document.getElementById('tap-gate'))return;
+    const gate=document.createElement('section');
+    gate.id='tap-gate';
+    gate.innerHTML='<div><strong>🐾</strong><h1></h1><p></p><a href="https://www.taptap.cn/app/1162490"></a></div>';
+    gate.querySelector('h1').textContent=t('tapOnly');
+    gate.querySelector('p').textContent=t('tapOpenHint');
+    gate.querySelector('a').textContent='💚 '+t('tapOpen');
+    document.body.appendChild(gate);
+    document.getElementById('boot').hidden=true;
+    gate.querySelector('a').focus();
+  };
+  async function profile(){
+    const info=await request(tap,'getUserInfo');
+    const u=info?.userInfo||info;
+    if(!P.setProfile(u?.nickName||u?.nickname||u?.name,u?.avatarUrl||u?.avatar))return false;
+    P.tapAuthed=true;
+    SG.bus?.emit('tapProfile');
+    return true;
+  }
+  if(P.isTapBuild && tap?.getUserInfo)profile().catch(()=>{});
+  let pendingLogin;
   P.login=async()=>{
     try{
-      let res=tap.login?await request(tap,'login'):{};
-      if(tap.getUserInfo)res=await request(tap,'getUserInfo');
-      const u=res?.userInfo||res;
-      return P.setProfile(u?.nickName||u?.nickname||u?.name,u?.avatarUrl||u?.avatar);
+      if(tap?.login)await request(tap,'login');
+      if(tap?.getUserInfo)return await profile();
+      if(tap?.login)P.tapAuthed=true;
+      return P.tapAuthed;
     }catch{return false;}
+  };
+  P.ensureTapAccount=async()=>{
+    if(!P.isTapBuild||P.tapAuthed)return true;
+    if(!pendingLogin)pendingLogin=P.login();
+    try{return !!(await pendingLogin);}
+    finally{pendingLogin=null;}
   };
   function parse(query){
     const q=new URLSearchParams(query?.sceneParam||query||'');

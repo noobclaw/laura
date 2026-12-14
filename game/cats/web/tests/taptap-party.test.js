@@ -25,7 +25,7 @@ function fixture(coins=90){
     createInterstitialAd:()=>({show:()=>calls.push('interstitial')})
   };
   const g={mode:'title',pick:{cat:{breed:'mochi'}},opts:{},settings:{map:'house',mode:'basic',maxPlayers:6}};
-  const ctx={tap,innerWidth:844,location:{search:'',href:'https://example.org/'},URLSearchParams,URL,crypto,
+  const ctx={tap,CATS_TAPTAP:{},innerWidth:844,location:{search:'',href:'https://example.org/'},URLSearchParams,URL,crypto,
     setTimeout,clearTimeout,Date:{now:()=>now},navigator:{language:'en',userAgent:'Android; wv'},
     addEventListener(){},localStorage:{getItem:k=>local.get(k),setItem:(k,v)=>local.set(k,v)},
     document:{documentElement:{style:{setProperty:(k,v)=>variables[k]=v},classList:{add(){}}},
@@ -594,4 +594,29 @@ test('TapTap without a manager or configured server rejects online requests befo
   ctx.CATS_TAPTAP={};
   vm.runInContext(read('net/net'),ctx);
   assert.equal(ctx.SG.net.canOnline(),false);
+});
+
+test('TapTap guests can watch a rewarded video before account consent and retry a declined login',async()=>{
+  const {P,tap}=fixture();
+  assert.equal(P.isTapBuild,true);
+  assert.equal(P.tapAuthed,false);
+  assert.equal(await P.ads.showRewarded(),true);
+  let requests=0;
+  tap.login=o=>{requests++;o.fail({errMsg:'declined'});};
+  assert.deepEqual(await Promise.all([P.ensureTapAccount(),P.ensureTapAccount()]),[false,false]);
+  assert.equal(requests,1);
+  assert.equal(P.tapAuthed,false);
+  tap.login=o=>{requests++;o.success({});};
+  tap.getUserInfo=o=>o.success({userInfo:{nickName:'小蓝'}});
+  assert.equal(await P.ensureTapAccount(),true);
+  assert.equal(P.tapAuthed,true);
+  assert.equal(await P.ensureTapAccount(),true);
+  assert.equal(requests,2);
+});
+
+test('generated mobile rules match the canonical walk and patrol speeds',()=>{
+  const rules=require('../data/rules.json'),ctx={window:{}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../data/rules.js'),'utf8'),ctx);
+  assert.deepEqual(JSON.parse(JSON.stringify(ctx.window.SG_RULES)),rules);
+  assert.deepEqual([rules.cat.walkSpeed,rules.dog.speed,rules.bot.patrolSpeed],[3.12,3.38,3.4]);
 });

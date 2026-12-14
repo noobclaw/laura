@@ -10,7 +10,7 @@
     ctx.drawImage(img,(img.width-w/scale)/2,(img.height-h/scale)/2,w/scale,h/scale,x,y,w,h);
   }
   function text(ctx,str,x,y,size,color='#fff',width=450){
-    ctx.fillStyle=color;ctx.font='bold '+size+'px "Segoe UI", Arial, SushiTC, sans-serif';
+    ctx.fillStyle=color;ctx.font='bold '+size+'px '+getComputedStyle(document.body).fontFamily;
     ctx.fillText(String(str),x,y,width);
   }
   function compose(r,title,nameOf){
@@ -39,9 +39,17 @@
     text(ctx,s.players.you.score+' '+t('points')+'   +'+r.amount*(r.double?2:1)+' '+t('coins'),765,551,25,orange,300);
     const room=g.net;
     if(room){
-      text(ctx,'# '+room.code,765,646,44);
-      const url=new URL(SG.net.base(room.url));url.search=SG.platform.card().query;
-      const svg=SG.ui2.qrSVG(url.href);
+      const tap=SG.platform.isTapBuild||SG.platform.name==='taptap';
+      text(ctx,'# '+room.code,765,tap?613:646,44,'white',284);
+      let href;
+      if(tap){
+        href='https://www.taptap.cn/app/1162490';
+        text(ctx,t('tapSearch'),765,661,25,sky,284);
+      }else{
+        const url=new URL(SG.net.base(room.url));url.search=SG.platform.card().query;
+        href=url.href;
+      }
+      const svg=SG.ui2.qrSVG(href);
       if(svg){
         // Same numeric QR path as the invitation. Four pixels per module.
         const path=new DOMParser().parseFromString(svg,'image/svg+xml').querySelector('path');
@@ -60,10 +68,10 @@
     },
     controls(parent,r,title,nameOf){
       const {h}=SG.ui,row=h('div','party-rewards','',parent);
-      const double=h('button','btn cat','',row);
+      const double=h('button','btn cat coin-ic','',row);
       function draw(){
         double.disabled=r.double;
-        double.textContent='🪙 +'+r.amount*(r.double?2:1)+(r.double?'  2× ✓':'  🎬 '+t('doubleCoins'));
+        double.textContent='+'+r.amount*(r.double?2:1)+(r.double?'  2× ✓':'  🎬 '+t('doubleCoins'));
       }
       draw();double.onclick=async()=>{double.disabled=true;await SG.party.double(r);draw();};
       h('button','btn dog','📸 '+t('partyPoster'),row).onclick=()=>{
