@@ -32,10 +32,106 @@
     el.value=G.opts.lang;el.onchange=()=>SG.i18n.set(el.value);
     return el;
   }
+  const party=SG.party,platform=SG.platform;
+  function action(parent,label,fn,cls=''){
+    const b=h('button','btn '+cls,'',parent);
+    b.textContent=label;b.onclick=fn;return b;
+  }
+  function profile(ti){
+    els.profile?.remove();
+    const box=els.profile=h('div','party-profile','',ti),id=platform.getIdentity();
+    if(id.avatar){
+      const img=h('img','','',box);img.referrerPolicy='no-referrer';
+      img.onerror=()=>img.remove();img.src=id.avatar;
+    }
+    const field=h('input','','',box);
+    field.value=id.nickname;field.maxLength=20;field.setAttribute('aria-label',t('myName'));
+    field.onchange=()=>{platform.setProfile(field.value);field.value=platform.getIdentity().nickname;};
+    els.balance=h('span','balance','🪙 '+party.data.coins,box);
+    if(window.tap?.login||window.tap?.getUserInfo)action(box,t('tapSync'),async e=>{
+      e.target.disabled=true;
+      if(!await platform.login())ui.toast(t('tapFailed'));
+      profile(ti);
+    },'sync');
+  }
+  function shop(board=false){
+    const d=dialog(t('shopTitle')+'  ·  '+party.data.coins+' '+t('coins'));
+    d.classList.add('boutique');
+    const grid=h('div','boutique-grid','',d);
+    const goods=h('section','','',grid),rank=h('section','','',grid);
+    const tabs=h('div','mp-buttons','',rank),scores=h('div','scores','',rank);
+    async function list(friends){
+      const count=++request;
+      for(const b of tabs.children)b.classList.toggle('dog',b===tabs.children[+!friends]);
+      scores.replaceChildren();h('b','',t('rankHead'),scores);
+      const rows=friends?await platform.friends():party.data.records;
+      if(count!==request)return;
+      if(friends&&!rows.length)h('small','',t('localOnly'),scores);
+      const entries=Array.isArray(rows)?rows.slice():[];
+      if(!entries.length||friends&&!entries.some(x=>x.name===platform.getIdentity().nickname))
+        entries.push({name:platform.getIdentity().nickname,overlookScore:party.data.overlookScore,wins:party.data.wins});
+      entries.sort((a,b)=>b.overlookScore-a.overlookScore).slice(0,10).forEach((e,i)=>{
+        const row=h('div','','',scores);
+        h('span','','',row).textContent=(i+1)+'  '+(e.name||e.nickname||'—');
+        h('b','','',row).textContent=(+e.overlookScore||0)+' / '+(+e.wins||0);
+      });
+    }
+    let request=0;
+    action(tabs,t('friendsRank'),()=>list(true));action(tabs,t('localRank'),()=>list(false));
+    list(true);
+    if(board){rank.classList.add('featured');rank.scrollIntoView({block:'nearest'});}
+    function stock(){
+      els.balance.textContent='🪙 '+party.data.coins;
+      d.firstChild.textContent=t('shopTitle')+'  ·  '+party.data.coins+' '+t('coins');
+      goods.replaceChildren();h('b','',t('trials'),goods);
+      for(const id of party.items){
+        const row=h('div','merch','',goods),spec=SG.CATS[id],e=party.item(id);
+        row.dataset.item=id;
+        row.append(spec?SG.poseIcon('stand',{size:64,spec,ears:'up',yaw:.32,pitch:.16}):SG.stampIcon(id));
+        const name=h('span','','',row);name.textContent=spec?SG.i18n.label(spec.name):t(id);
+        if(e.owned)h('b','',t('forever'),row);
+        else{
+          if(e.trials)h('small','',t('remaining',e.trials),name);
+          const buy=async coins=>{
+            if(await party.unlock(id,coins))stock();
+            else{
+              row.classList.add('failed');
+              goods.firstChild.textContent=t(coins?'poor':'noReward');
+            }
+          };
+          action(row,'▶ '+e.views+'/3',()=>buy(false),'dog').title=t('watchAd');
+          action(row,'🪙 '+party.price(id),()=>buy(true)).title=t('forever');
+        }
+      }
+    }
+    stock();
+  }
+  function wishButton(parent){
+    const label='🎯 '+t(party.data.wish?party.data.wish+'Team':'wishTitle');
+    const button=action(parent,label,wish,'wish');
+    button.disabled=!!party.data.wish;
+    return button;
+  }
+  function wish(){
+    const d=dialog('🎯 '+t('wishTitle'));
+    d.classList.add('wish-picker');
+    h('p','',t('wishNote'),d);
+    for(const side of ['cat','dog']){
+      const row=h('div','mp-buttons','',d);
+      h('b','',t(side+'Team'),row);
+      for(const coins of [false,true])action(row,coins?'🪙 80':'▶ '+t('watchAd'),async()=>{
+        if(await party.wish(side,coins)){
+          d.close();
+          const button=hud.querySelector(G.net?'.room-card .wish':'.game-actions .wish');
+          if(button){button.textContent='🎯 '+t(side+'Team');button.disabled=true;}
+        }else d.querySelector('p').textContent=t(coins?'poor':'noReward');
+      },coins?'':'dog');
+    }
+  }
   function buildMenu() {
     const ti=E.title;
     els.mm?.remove();els.langs?.remove();
-    els.langs=localePicker(ti);
+    els.langs=localePicker(ti);profile(ti);
     var m = els.mm = h('div', 'mm', '', ti);
     [['create', openHost], ['find',openFind], ['options', function () { openOptions('audio'); }],
      ['quit', function () { if (G.electron) window.close(); else ui.toast(t('quitWeb')); }]
@@ -43,8 +139,17 @@
       var x = h('button', 'btn', menuLabel(b[0]), m);
       x.dataset.act = 'mm-' + b[0]; x.onclick = b[1];
     });
+    if(!G.electron)m.querySelector('[data-act=mm-quit]').classList.add('web-quit');
+    const row=h('div','party-links','',m);
+    action(row,'🛍 '+t('shopTitle'),()=>shop(),'shop');
+    action(row,'🏆 '+t('boardTitle'),()=>shop(true),'party-board');
   }
-  function info(title, text) { var m = h('div', 'ov2', '<div class="panel box"><h3>' + title + '</h3><p>' + text + '</p></div>', root); h('button', 'btn', t('back'), m.firstChild).onclick = function () { m.remove(); }; }
+  function info(title,text){
+    const m=h('div','ov2','<div class="panel box"></div>',root);
+    h('h3','','',m.firstChild).textContent=title;
+    h('p','','',m.firstChild).textContent=text;
+    action(m.firstChild,t('back'),()=>m.remove());
+  }
 
   /* ------------------------------------------------------------------ room settings */
   function roomFields(parent){
@@ -52,27 +157,33 @@
     const options=h('div','room-options',`
       <div><input class="room-name" aria-label="${t('roomName')}" maxlength="22" value="${t('defaultName')}">
       <label>${t('people')} <input type="number" min="2" max="16" value="6"></label>
-      <label><input type="checkbox" checked> ${t('public')}</label><label><input type="checkbox"> ${t('bots')}</label></div>
+      <label><input type="checkbox" checked> ${t('public')}</label><label><input type="checkbox" checked> ${t('bots')}</label></div>
       <div><input type="password" maxlength="64" autocomplete="new-password" aria-label="${t('password')}" placeholder="${t('password')} · ${t('optional')}">
       <select aria-label="${t('region')}"></select></div>`,box);
     const [name,count,pub,bots,password]=options.querySelectorAll('input');
     const region=options.querySelector('select'),hint=h('small','','',box);
     for(const node of SG.platform.getRegions().slice(1))region.add(new Option(t(node.id),node.id));
+    const seats=h('div','seats','',options);options.prepend(seats);
+    const mark=()=>{for(const b of seats.children)b.classList.toggle('dog',+count.value===+b.dataset.seats);};
+    for(const n of [2,6,12])action(seats,t('seats'+n),()=>{count.value=n;mark();}).dataset.seats=n;
+    count.oninput=mark;
+    count.onchange=()=>{count.value=Math.max(2,Math.min(16,Math.round(+count.value)));mark();};
     let selected=0;
     ['solo','online','local'].forEach((key,index)=>{
       const b=h('button','btn',t(key),box.children[1]);
       b.dataset.host=index;
       b.onclick=()=>{
         selected=index;
-        for(const el of box.querySelectorAll('button'))el.classList.toggle('dog',el===b);
+        for(const el of box.querySelectorAll('[data-host]'))el.classList.toggle('dog',el===b);
         options.hidden=!index;region.hidden=index!==1;hint.textContent='';
       };
-      if(!index)b.onclick();
+      if(index===1)b.onclick();
     });
+    mark();
     return async function(){
       if(!selected)return G.enterLobby();
       hint.textContent=t('connecting');
-      await SG.net.create({...G.settings,name:name.value,maxPlayers:+count.value,public:pub.checked,
+      await SG.net.create({...G.settings,partyPass:party.pass(G.settings.map),name:name.value,maxPlayers:+count.value,public:pub.checked,
         bots:bots.checked,password:password.value,region:region.value},selected===2);
     };
   }
@@ -161,8 +272,9 @@
   }
   async function share(code,url,lan){
     const link=new URL(SG.net.base(url));
-    if(lan)link.searchParams.set('lan','1');
     if(code)link.searchParams.set('room',code);
+    if(lan)link.searchParams.set('lan','1');
+    else if(code)link.searchParams.set('region',G.net?.region||'asia-east');
     const d=dialog(code?t('scan'):t('lan'));
     if(lan&&link.origin===location.origin&&['localhost','127.0.0.1'].includes(link.hostname)){
       try{
@@ -176,7 +288,13 @@
     h('p','','',d).textContent=link.href;
     if(['localhost','127.0.0.1','[::1]'].includes(link.hostname))h('small','',t('loopback'),d);
     const buttons=h('div','mp-buttons','',d);
-    if(code){const b=h('button','btn',t('copyCode'),buttons);b.onclick=()=>copy(code,b);}
+    if(code){
+      d.classList.add('party-invite');
+      const card=()=>platform.card(G.net||{code,lan});
+      const caption=h('div','invite-caption','',d);caption.textContent=card().title;
+      action(buttons,'💚 '+t('tapInvite'),()=>{if(!platform.share(card()))caption.textContent=t('tapFailed');},'tap-invite');
+      action(buttons,'📋 '+t('copyParty'),e=>copy(card().title+' '+link.href,e.currentTarget),'copy-party');
+    }
     const b=h('button','btn cat',t('copyLink'),buttons);b.onclick=()=>copy(link.href,b);
   }
   function openFind(invite){
@@ -323,10 +441,12 @@
       if(code.value&&!/^[A-HJ-NP-Z2-9]{5}$/.test(code.value))return error(Error(t('badCode')));
       share(row?.code||code.value,row?.ws||N.origin,true);
     };
-    measure();refresh(!!invite?.lan);code.focus();
+    measure();
+    if(!invite?.code){refresh(!!invite?.lan);code.focus();}
     if(invite?.code){
       code.value=invite.code;
-      join(code.value,{ws:N.origin,proto:N.PROTO_VERSION});
+      party.invite();
+      join(code.value,{ws:invite.lan?N.origin:N.nodes(invite.region||'all')[0]||N.address(),proto:N.PROTO_VERSION});
     }
   }
   function multiplayerHUD(){
@@ -366,7 +486,8 @@
       badges(card,m.summary,true);
       if(session.host)h('button','btn edit-rules',t('edit'),card).onclick=()=>openHost();
       const invites=h('div','mp-buttons','',card);
-      const invite=h('button','btn code','<b>'+m.code+'</b>',invites);
+      const invite=h('button','btn code','<b></b>',invites);
+      invite.firstChild.textContent=m.code;
       invite.title=t('copyCode');invite.onclick=()=>copy(m.code,invite);
       h('button','btn share',t('share'),invites).onclick=()=>share(m.code,session.url,!!session.lan);
       const rows=h('div','roster','',card);
@@ -376,10 +497,13 @@
         h('small','','',row).textContent=(a.id===(session.host?'you':m.host)?t('owner')+' ':'')+(a.mat?t('enrolled')+' ':'')+(a.ready?t('readyUp'):'');
         if(session.host&&a.id!=='you')h('button','btn',t('kick'),row).onclick=()=>net.send({type:'kick',id:a.id});
       }
-      const actions=h('div','mp-buttons','',card);
+      if(m.settings.mode!=='double')wishButton(card);
+      const actions=h('div','mp-buttons room-start','',card);
       if(session.host)h('button','btn cat',t('start'),actions).onclick=()=>{net.move();net.send({type:'start'});};
       h('button','btn dog',m.actors.find(a=>a.id==='you').ready?t('unready'):t('readyUp'),actions).onclick=()=>net.vote();
       h('button','btn',t('leave'),actions).onclick=()=>G.toTitle();
+      if(session.host&&party.maps.includes(m.settings.map)&&!party.allowed(m.settings.map))
+        action(card,t('treatMap'),openHost,'cat');
       h('small','','T '+t('k_chat')+'　V '+t('k_mic')+'　B '+t('k_ear'),card);
     }
   }
@@ -453,6 +577,7 @@
     G.unlockPointer();G.stopInput();
     const editing=G.lobby&&(!G.net||G.net.host);
     const S=editing?{...G.settings}:G.settings;
+    let treat;
     const o=els.hs=h('div','ov2 hs','',root);
     const card=h('div','host panel','',o);
     const title=h('header','',editing?t('host'):t('create'),card);
@@ -467,6 +592,25 @@
     if(editing)o.dataset.edit=G.net?'online':'solo';
     h('h4','',(editing?'':'<i>2</i> ')+t('choose'),card);
     mapList(card,S);
+    const deal=h('div','deal','',card);
+    function offer(){
+      deal.replaceChildren();
+      delete deal.dataset.error;
+      if(!party.maps.includes(S.map)||(editing?!G.net:card.querySelector('[data-host].dog')?.dataset.host==='0'))return;
+      const id=S.map,e=party.item(id);
+      if(e.owned||e.trials){h('b','',e.owned?t('forever'):t('remaining',e.trials),deal);return;}
+      async function buy(coins){
+        if(await party.unlock(id,coins)){
+          if(!coins)treat=id;
+          offer();
+        }else deal.dataset.error=t(coins?'poor':'noReward');
+      }
+      action(deal,'▶ '+t('treatMap'),()=>buy(false),'dog treat');
+      action(deal,'🪙 600 · '+t('forever'),()=>buy(true));
+    }
+    card.querySelector('.maplist').addEventListener('click',offer);
+    card.querySelector('.roomfields .mp-buttons')?.addEventListener('click',offer);
+    offer();
     h('h4','',(editing?'':'<i>3</i> ')+t('mode'),card);
     const row=h('div','mode-row','',card),modes=h('select','','',row);
     modes.dataset.f='mode';modes.setAttribute('aria-label',t('mode'));
@@ -509,7 +653,18 @@
     st.dataset.act='hs-start';
     st.onclick=async()=>{
       st.disabled=true;
-      try{await create();o.remove();els.hs=null;}
+      try{
+        if(S.map==='random'){
+          const pool=SG.maps.filter(id=>party.allowed(id));
+          S.map=pool[Math.floor(Math.random()*pool.length)];
+        }
+        const hosting=editing?!!G.net:card.querySelector('[data-host].dog')?.dataset.host!=='0';
+        if(hosting&&!party.allowed(S.map)){deal.scrollIntoView({block:'nearest'});deal.dataset.error=t('passNeeded');return;}
+        S.partyPass=party.pass(S.map);
+        await create();
+        if(G.net&&treat===S.map)SG.net.send({type:'treat',map:S.map,pass:S.partyPass});
+        o.remove();els.hs=null;
+      }
       catch(e){if(e.name==='AbortError')return;(card.querySelector('.roomfields small')||h('small','','',footer)).textContent=e.message;}
       finally{st.disabled=false;}
     };
@@ -537,9 +692,9 @@
     var sl = function (label, min, max, val, fmt, on) { return ui.slider(P, label, { wide: true, min: min, max: max, value: val, fmt: fmt, on: on }); }, pc = function (v) { return Math.round(v) + '%'; };
     if (tab === 'users') h('p','','',P).textContent=G.state?G.state.order.map(id=>G.ent(id)?.name||id).join(' · '):t('empty');
     if (tab === 'friends') h('p', '', t('nofriends'), P);
-    if (tab === 'audio') { sl(t('master'), 0, 100, A ? A.volume * 100 : 70, pc, function (v) { if (A) A.setVolume(v / 100); }).row.dataset.s = 'master'; sl(t('sfx'), 0, 100, O.sfx * 100, pc, function (v) { O.sfx = v / 100; if (A) A.setLevel('sfx', O.sfx); }).row.dataset.s = 'sfx'; sl(t('amb'), 0, 100, O.amb * 100, pc, function (v) { O.amb = v / 100; if (A) A.setLevel('amb', O.amb); }).row.dataset.s = 'amb'; sl(t('music'), 0, 100, O.music * 100, pc, function (v) { O.music = v / 100; if (A) { A.levels.mus = O.music; if (A.mus && A.mus.gainNode) A.mus.gainNode.gain.value = O.music; } }).row.dataset.s = 'music'; tog(P, t('searchMusic'), 'searchMusic', O).dataset.k = 'searchMusic'; }
+    if (tab === 'audio') { sl(t('master'), 0, 100, A ? A.volume * 100 : 70, pc, function (v) { if (A) A.setVolume(O.master=v / 100); }).row.dataset.s = 'master'; sl(t('sfx'), 0, 100, O.sfx * 100, pc, function (v) { O.sfx = v / 100; if (A) A.setLevel('sfx', O.sfx); }).row.dataset.s = 'sfx'; sl(t('amb'), 0, 100, O.amb * 100, pc, function (v) { O.amb = v / 100; if (A) A.setLevel('amb', O.amb); }).row.dataset.s = 'amb'; sl(t('music'), 0, 100, O.music * 100, pc, function (v) { O.music = v / 100; if (A) { A.levels.mus = O.music; if (A.mus && A.mus.gainNode) A.mus.gainNode.gain.value = O.music; } }).row.dataset.s = 'music'; tog(P, t('searchMusic'), 'searchMusic', O).dataset.k = 'searchMusic'; }
     if (tab === 'video') { cyc(P, t('quality'), ['low', 'high'], function () { return O.quality; }, function (v) { O.quality = v; G.applyOpts(); }, function (v) { return t(v); }); sl(t('res'), 50, 150, O.res * 100, pc, function (v) { O.res = v / 100; G.applyOpts(); }).row.dataset.s = 'res'; tog(P, t('shadows'), 'shadows', O, G.applyOpts).dataset.k = 'shadows'; tog(P, t('post'), 'post', O, G.applyOpts).dataset.k = 'post'; cyc(P, t('fps'), [0, 60, 120, 144], function () { return O.fpsCap; }, function (v) { O.fpsCap = v; }, function (v) { return v ? v + ' fps' : t('uncapped'); }).dataset.k = 'fpsCap'; tog(P, t('fpsOn'), 'showFps', O).dataset.k = 'showFps'; }
-    if (tab === 'general') { localePicker(h('label','',t('lang')+' ',P)); sl(t('sens'), 30, 300, O.sens * 100, pc, function (v) { O.sens = v / 100; }).row.dataset.s = 'sens'; tog(P, t('invert'), 'invertY', O).dataset.k = 'invertY'; sl(t('fov'), 80, 110, O.fov, function (v) { return Math.round(v) + '°'; }, function (v) { O.fov = Math.round(v); }).row.dataset.s = 'fov'; }
+    if (tab === 'general') {tog(P,t('touchHud'),'touch',O,()=>SG.touch.refresh());tog(P,t('vibration'),'vibration',O); localePicker(h('label','',t('lang')+' ',P)); sl(t('sens'), 30, 300, O.sens * 100, pc, function (v) { O.sens = v / 100; }).row.dataset.s = 'sens'; tog(P, t('invert'), 'invertY', O).dataset.k = 'invertY'; sl(t('fov'), 80, 110, O.fov, function (v) { return Math.round(v) + '°'; }, function (v) { O.fov = Math.round(v); }).row.dataset.s = 'fov'; }
     if(tab==='faq')h('div','faq','<p>'+t('runHint')+'</p><p>'+t('faqCats')+'</p><p>'+t('faqDogs')+'</p>',P);
   }
 
@@ -692,6 +847,14 @@
 
   /* ------------------------------------------------------------------ lobby HUD + body picker */
   function lobbyHud() {
+    if(G.lobby&&!G.net&&party.supportsWish()){
+      if(!els.soloWish||!els.lobby.dataset.built){
+        els.soloWish?.remove();
+        els.soloWish=wishButton(E.actions);
+      }
+    }else if(els.soloWish){
+      els.soloWish.remove();els.soloWish=null;
+    }
     var L = G.lobby, el = els.lobby; hud.classList.toggle('inlobby', !!L); show(el, !!L); if (!L) { if (els.bp) show(els.bp, false); return; }
     if(!G.net){show(E.vote,true);const txt=t('instant')+' (Enter)';if(E.vote.textContent!==txt)E.vote.textContent=txt;}
     if (!el.dataset.built) { el.dataset.built = 1; el.innerHTML = '<div class="mapcard panel"><img><b>' + t(SG.room.map) + '</b></div><div class="cnt"><b></b><small></small></div><div class="lot"><b></b><small></small><p></p></div>'; el.querySelector('img').src = G.mapImage(); var bb = h('button', 'btn bodyb', key('B') + ' ' + t('body'), el); bb.dataset.act = 'body'; bb.onclick = function () { bodyPicker(); bb.blur(); }; }
@@ -797,8 +960,9 @@
     for(const v of ['low','high'])select.add(new Option(t(v),v));
     select.value=O.quality;select.onchange=()=>{O.quality=select.value;G.applyOpts();};
     range('res','res',50,150,O.res,v=>{O.res=v;G.applyOpts();});
+    toggle('touch','touchHud');toggle('vibration');
     toggle('shadows');toggle('post');toggle('showFps','fpsOn');
-    range('master','master',0,100,A.volume,v=>A.setVolume(v));
+    range('master','master',0,100,A.volume,v=>A.setVolume(O.master=v));
     range('sfx','sfx',0,100,O.sfx,v=>A.setLevel('sfx',O.sfx=v));
     range('music','music',0,100,O.music,v=>{
       O.music=A.levels.mus=v;if(A.mus?.gainNode)A.mus.gainNode.gain.value=v;
@@ -807,9 +971,16 @@
   }
 
   SG.ui2 = {
-    prepareMap,
+    prepareMap,dialog,shop,qrSVG,sendKey,
     invite(params){
-      if(params.has('room')||params.has('lan'))openFind({lan:params.has('lan'),code:params.get('room')?.toUpperCase()});
+      if(!params.has('room')&&!params.has('lan'))return;
+      const code=params.get('room')?.toUpperCase();
+      if(code&&!/^[A-HJ-NP-Z2-9]{5}$/.test(code))return;
+      if(G.net?.code===code&&code&&(!params.has('region')||G.net.region===params.get('region'))&&!!G.net.lan===params.has('lan'))return;
+      els.closeFind?.();els.hs?.remove();els.hs=null;els.op?.remove();els.op=null;
+      document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+      if(G.mode==='play')G.toTitle();
+      openFind({lan:params.has('lan'),code,region:params.get('region')});
     },
     t: t, openHost: openHost, openOptions: openOptions,
     init: function () {

@@ -394,7 +394,7 @@
     if (!cat) { ui.spect=false; els.pp.classList.add('off'); paintUI(false); show(els.pw, false); balls(); }
     hints(team, ph); show(els.myScore, cat && ph === 'seek'); show(els.vig,cat); if (!cat) { els.vig.style.opacity = 0; els.vig.classList.remove('aim'); }
     var gm = G.state?.battle?'team':G.reverse ? 'reverse' : G.state ? G.state.mode : 'basic'; els.modecap.innerHTML = '<b>' + SG.ui2.t(gm) + '</b>' + SG.ui2.t(gm + 'D');
-    var aids = !!G.settings.paintAids; els.tools.style.setProperty('grid-template-columns', 'repeat(' + (aids ? 8 : 7) + ',1fr)', 'important'); var pb = els.tools.querySelector('[data-tool=pattern]'); if (pb) show(pb, aids); if (!aids) G.paint.pattern = '';
+    var aids = !!G.settings.paintAids||SG.party.aided; els.tools.style.setProperty('grid-template-columns', 'repeat(' + (aids ? 8 : 7) + ',1fr)', 'important'); var pb = els.tools.querySelector('[data-tool=pattern]'); if (pb) show(pb, aids); if (!aids) G.paint.pattern = '';
   }
   function onMode(d) {
     // Position after the action bar so it can serve as our CSS anchor.
@@ -458,8 +458,18 @@
     });
     els.result.querySelectorAll('[data-like]').forEach(b=>{b.disabled=b.dataset.like==='you';b.onclick=()=>SG.net.like(b.dataset.like);});
     var r = els.result.lastChild; h('button', 'btn ' + (G.side === 'cat' ? 'cat' : 'dog'), b?.half===1?tr('nextRound'):G.net?tr('voteLobby'):tr('again'), r).onclick = function () { if(G.net||b?.half===1)G.skip();else G.start(G.side); }; h('button', 'btn', tr('main'), r).onclick = function () { G.toTitle(); };
+    if(b?.half!==1){
+      const reward=SG.party.finish(b?b.winner===b.sides.you:won,mine.score,mine.hits||mine.found.length);
+      SG.poster.controls(els.result,reward,title,nameOf);
+    }
     show(els.result, true);
     els.tags.innerHTML = ''; ui.tagEls = [];
+    if(G.opts.touch){
+      els.answer.replaceChildren();
+      for(const [key,cls] of [['answer',''],['safe','safe'],['found','found']]){
+        const node=h(cls?'span':'b',cls,'',els.answer);node.textContent=tr(key);
+      }
+    }
     els.result.classList.remove('mini'); if (!els.result.querySelector('.tabhint')) h('div', 'tabhint', '<span class="key">Tab</span> '+tr('fold')+'', els.result);
     // name tags: name, 眼皮底下 score, 👍 count; for the hunters also how far away and, off screen, which way
     G.ents.forEach(function (en) { if (!en.c.root.visible) return; var pl = st.players[en.id] || st.players[en.pid] || {}, dogT = en.team === 'dog';
@@ -784,6 +794,7 @@
       b.dataset.stamp = id; b.appendChild(SG.stampIcon(id));
       b.onclick = function () {
         var p = G.paint;
+        if(!SG.party.wear(id))return SG.ui2.shop();
         p.stamp = p.stamp === id ? null : id;
         p.tool = 'brush'; p.pattern = '';
         var pat = tl.querySelector('[data-tool=pattern]');

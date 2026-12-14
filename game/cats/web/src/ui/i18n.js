@@ -3,6 +3,56 @@
   'use strict';
   const languages={'zh-CN':'简体中文','zh-TW':'繁體中文',en:'English',ja:'日本語'};
   const table={
+    "tapFailed":["平台服务暂不可用","平台服務暫不可用","Service unavailable","サービスを利用できません"],
+    "inviteText":["房号 {0} · {1} · {2} · {3}/{4} 人，缺 {5} 人上车","房號 {0} · {1} · {2} · {3}/{4} 人，缺 {5} 人上車","Room {0} · {1} · {2} · {3}/{4} players, {5} seats open","部屋 {0} · {1} · {2} · {3}/{4} 人、あと {5} 人"],
+    "adPreview":["激励视频 · 开发预览","獎勵影片 · 開發預覽","Rewarded ad · Preview","報酬動画・テスト"],
+    "adFinish":["完成观看","完成觀看","Finish video","最後まで見る"],
+    "adExit":["提前关闭","提前關閉","Close early","中断"],
+    "poor":["派对币不足","派對幣不足","Not enough coins","コインが足りません"],
+    "noReward":["未完成观看或已达上限，未发奖","未看完或已達上限，未發獎","Incomplete or capped · no reward","未完了または上限に達しました"],
+    "passNeeded":["请房主续请客券或换内置地图","請房主續請客券或換內建地圖","Host needs a pass or a built-in map","ホストのチケットか内蔵マップが必要です"],
+    "treated":["🎉 {0} 请全房畅玩新图！","🎉 {0} 請全房暢玩新圖！","🎉 New map hosted by {0}!","🎉 {0} が新マップに招待！"],
+    "shopTitle":["派对装扮","派對裝扮","Party shop","パーティー衣装"],
+    "boardTitle":["派对榜","派對榜","Rankings","ランキング"],
+    "tapSync":["TapTap 同步昵称","TapTap 同步暱稱","TapTap sign in","TapTap 同期"],
+    "myName":["昵称","暱稱","Nickname","ニックネーム"],
+    "seats2":["双人成双 (2人)","雙人成雙 (2人)","Duo (2)","ペア (2人)"],
+    "seats6":["好友小队 (6人)","好友小隊 (6人)","Squad (6)","チーム (6人)"],
+    "seats12":["热闹大派对 (12人)","熱鬧大派對 (12人)","Party (12)","大集合 (12人)"],
+    "treatMap":["房主看广告请全房畅玩云端新图 3 局","房主看廣告請全房暢玩雲端新圖 3 局","Watch to host 3 cloud rounds","動画で全員を新マップに3回招待"],
+    "tapInvite":["TapTap 邀请好友","TapTap 邀請好友","Invite via TapTap","TapTap に招待"],
+    "copyParty":["复制群聊开黑口令","複製群聊開黑口令","Copy group invite","招待文をコピー"],
+    "forever":["永久解锁","永久解鎖","Permanent","永久解放"],
+    "remaining":["还可用 {0} 局","還可用 {0} 局","{0} rounds left","残り {0} 回"],
+    "trials":["看视频试用 3 局 · 累计 3 次永久解锁","看影片試用 3 局 · 累計 3 次永久解鎖","3 rounds per video · 3 videos to keep","動画で3回体験・動画3本で永久解放"],
+    "coins":["派对币","派對幣","Coins","コイン"],
+    "friendsRank":["好友派对榜","好友派對榜","Friends","フレンド"],
+    "localRank":["本机高光榜","本機高光榜","Local best","自己ベスト"],
+    "rankHead":["眼皮底下最高分 / 胜场","眼皮底下最高分 / 勝場","Top stealth / Wins","最高スコア / 勝利"],
+    "localOnly":["暂无好友数据，显示本机成绩","暫無好友資料，顯示本機成績","No friend scores yet · local stats","フレンド記録なし・自分の成績"],
+    "wishTitle":["下局阵营心愿券","下局陣營心願券","Next team wish","次の陣営を希望"],
+    "wishNote":["优先分配，未如愿保留到下局","優先分配，未如願保留到下局","Priority pick · keep until matched","優先抽選・当選まで有効"],
+    "watchAd":["看视频","看影片","Watch video","動画を見る"],
+    "aidTitle":["一键环境底色 + 花纹笔","一鍵環境底色 + 花紋筆","Auto tint + pattern","環境色＋柄ブラシ"],
+    "freeOnce":["首次免费","首次免費","First free","初回無料"],
+    "touchHud":["触控操作","觸控操作","Touch HUD","タッチ操作"],
+    "vibration":["触觉震动","觸覺震動","Vibration","振動"],
+    "quip0":["哈哈从我脸上走过去了！","哈哈從我臉上走過去了！","Ha! Walked right over me!","顔の上を通ったよ！"],
+    "quip1":["别看这边，这儿没猫！","別看這邊，這兒沒貓！","No cats here, look away!","こっちに猫はいないよ！"],
+    "quip2":["救命啊快跑！","救命啊快跑！","Help! Run!","助けて、逃げて！"],
+    "quip3":["这伪装简直绝了！","這偽裝簡直絕了！","That disguise is brilliant!","その変装すごい！"],
+    "quip4":["有本事出来单挑！","有本事出來單挑！","Come face me one on one!","出てきて勝負だ！"],
+    "quip5":["来中间集合合影！","來中間集合合影！","Group photo in the middle!","真ん中で記念撮影！"],
+    "quipTitle":["互怼","互嗆","Chat","一言"],
+    "paintShort":["画画","畫畫","Paint","塗る"],
+    "rotateShort":["转视角","轉視角","Orbit","回転"],
+    "fireShort":["开火","開火","Fire","発射"],
+    "doubleCoins":["看视频领 2× 派对币","看影片領 2× 派對幣","Double coins","動画でコイン2倍"],
+    "partyPoster":["派对海报","派對海報","Party poster","記念写真"],
+    "postMoment":["发 TapTap 动态","發 TapTap 動態","Post to TapTap","TapTap に投稿"],
+    "savePoster":["保存海报","儲存海報","Save poster","画像を保存"],
+    "sneakStar":["眼皮底下王","眼皮底下王","Stealth star","隠れ名人"],
+    "hunterStar":["最佳猎手","最佳獵手","Top hunter","名ハンター"],
     "gallery":["彩绘积木美术馆","彩繪積木美術館","Toy Art Gallery","積み木ミュージアム"],
     "garden":["和风樱花游乐园","和風櫻花遊樂園","Sakura Toy Garden","桜の和風パーク"],
     "mapLocal":["内置","內建","Built-in","内蔵"],
@@ -505,7 +555,7 @@
   function set(value){
     lang=Object.hasOwn(languages,value)?value:detect(value);
     index=Object.keys(languages).indexOf(lang);
-    try{localStorage.setItem('cats.lang',lang);}catch{}
+    try{SG.platform.storage.setItem('cats.lang',lang);}catch{}
     document.documentElement.lang=lang;
     document.title=t('title');
     if(SG.game?.opts)SG.game.opts.lang=lang;
@@ -521,6 +571,6 @@
   SG.i18n={t,label,languages,detect,set,get lang(){return lang;},
     onChange(draw){listeners.add(draw);return ()=>listeners.delete(draw);}};
   let saved;
-  try{saved=localStorage.getItem('cats.lang');}catch{}
+  try{saved=SG.platform.storage.getItem('cats.lang');}catch{}
   set(saved||navigator.language);
 })(window.SG ||= {});

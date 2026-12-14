@@ -9,8 +9,8 @@
   const preset=desktop?.defaultServerUrl||'wss://256btc.com/ws';
   const origin=/^https?:$/.test(location.protocol)?location.origin.replace(/^http/,'ws')+'/ws':preset;
   const N=SG.net={preset,origin,PROTO_VERSION};
-  let G,bus,ws,timer,retry,saveTimer,ops=[],address=desktop?preset:origin;
-  try{address=localStorage.getItem('cats.server')||address;}catch{}
+  let G,bus,ws,timer,retry,saveTimer,ops=[],address=SG.platform.config?.server||(desktop?preset:origin);
+  try{address=SG.platform.storage.getItem('cats.server')||address;}catch{}
   N.address=()=>address;
   N.setAddress=value=>{
     let url;
@@ -18,7 +18,7 @@
     if(!/^wss?:$/.test(url.protocol)||url.username||url.password||url.hash)throw problem('badUrl');
     if(url.pathname==='/')url.pathname='/ws';
     address=url.href;
-    try{localStorage.setItem('cats.server',address);}catch{}
+    try{SG.platform.storage.setItem('cats.server',address);}catch{}
     return address;
   };
   function notify(text){SG.ui.toast(text);}
@@ -49,23 +49,29 @@
   function flush(){
     while(ops.length)N.send({type:'paint',ops:ops.splice(0,100)});
   }
-  function png(bytes,n){
+  function snapshotImage(bytes,n){
     const cv=document.createElement('canvas');cv.width=cv.height=n;
     cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(bytes.buffer,bytes.byteOffset,bytes.length),n,n),0,0);
-    return cv.toDataURL('image/png');
+    const small=document.createElement('canvas');small.width=small.height=512;
+    small.getContext('2d').drawImage(cv,0,0,512,512);
+    try{
+      const data=small.toDataURL('image/webp',.86);
+      if(data.startsWith('data:image/webp;'))return data;
+    }catch{}
+    return small.toDataURL('image/png');
   }
   N.clearPaint=()=>{clearTimeout(saveTimer);ops.length=0;};
   // The recipient reconciles small animation/interpolation differences after a replay.
   N.dogSkin=seed=>{
     const c=G.me.c;
-    N.send({type:'skin',dogSeed:seed,hideFace:!!c.blank,alb:png(c.alb,c.A),orm:png(c.orm,c.A)});
+    N.send({type:'skin',dogSeed:seed,hideFace:!!c.blank,alb:snapshotImage(c.alb,c.A),orm:snapshotImage(c.orm,c.A)});
   };
   N.snapshot=()=>{
     if(!G.net||!G.me||G.me.out||(G.me.team==='dog'&&G.state.phase==='seek')||!['lobby','prep','seek'].includes(G.state?.phase))return;
     const c=G.me.c;
     if(c._fx?.fillJob)G.fx.finishFill(c);
     clearTimeout(saveTimer);N.move();flush();
-    N.send({type:'skin',dogSkin:G.me.team==='dog',hideFace:!!c.blank,alb:png(c.alb,c.A),orm:png(c.orm,c.A)});
+    N.send({type:'skin',dogSkin:G.me.team==='dog',hideFace:!!c.blank,alb:snapshotImage(c.alb,c.A),orm:snapshotImage(c.orm,c.A)});
   };
   function schedule(){
     clearTimeout(saveTimer);saveTimer=setTimeout(N.snapshot,300);
@@ -78,9 +84,9 @@
   };
   async function unpack(src,n){
     const img=new Image();img.src=src;await img.decode();
-    if(img.width!==n||img.height!==n)throw Error('atlas size');
+    if(img.width!==img.height||![512,1024].includes(img.width))throw Error('atlas size');
     const cv=document.createElement('canvas');cv.width=cv.height=n;
-    const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);
+    const ctx=cv.getContext('2d');ctx.drawImage(img,0,0,n,n);
     return ctx.getImageData(0,0,n,n).data;
   }
   async function skin(m){
@@ -152,8 +158,9 @@
   }
   function relay(id,msg){if(!G.net?.peers.includes(id))return;N.send({type:'rtc',id,signal:JSON.stringify(msg)});}
   function volume(l){
-    l.audio.volume=muted?0:Math.max(0,1-distance(G.ent(l.id+'#h')||G.ent(l.id))/12)**2;
+    l.audio.volume=muted||SG.platform.hidden?0:Math.max(0,1-distance(G.ent(l.id+'#h')||G.ent(l.id))/12)**2;
   }
+  N.refreshVolume=()=>links.forEach(volume);
   function link(id,out){
     const key=id+out;
     if(links.has(key))return links.get(key);
@@ -236,6 +243,7 @@
         if(session!==G.net||!ws)return;
       }
       session.peers=m.st.order.filter(id=>id!==session.id&&!m.st.players[id].bot&&m.st.players[id].connected);
+      session.players=session.peers.length+1;
       translate(m);session.host=m.host===session.id;
       G.networkFrame(m);peers();return;
     }
@@ -263,6 +271,9 @@
       case 'dry':return bus.emit('dryfire');
       case 'notice':return notify(t(m.reason,m.name));
       case 'kicked':G.toTitle();return bus.emit('networkError',t('kicked'));
+      case 'quick':
+        m.text=t('quip'+m.index);
+        // fall through to the regular speech bubble and chat ribbon
       case 'chat':
         bus.emit('say',{...m,ms:5500});bus.emit('message',m);return;
       case 'meow':return whistle(m.id,m.forced);
@@ -291,7 +302,7 @@
       socket.onopen=()=>{
         if(done)return;
         socket.send(JSON.stringify({...request,proto:PROTO_VERSION,
-          nickname:listing?undefined:SG.platform.getIdentity().nickname}));
+          nickname:listing?undefined:SG.platform.displayName()}));
         request=null;
       };
       socket.onmessage=e=>{
@@ -305,6 +316,7 @@
           joined=true;ws=socket;
           if(m.region==='lan')lan ||= {url:N.base(url)};
           G.net={...m,url,lan,peers:[],saved:G.net?.saved||G.settings};
+          if(SG.party?.data.wish)N.send({type:'wish',side:SG.party.data.wish});
           clearInterval(timer);timer=setInterval(()=>{N.move();flush();},60);
           finish(null,m.code);return;
         }

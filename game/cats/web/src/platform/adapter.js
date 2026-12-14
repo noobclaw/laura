@@ -8,25 +8,46 @@
     return;
   }
   const SG = root.SG ||= {};
+  const storage = {
+    getItem(key){try{return root.localStorage.getItem(key);}catch{return null;}},
+    setItem(key,value){try{root.localStorage.setItem(key,String(value));return true;}catch{return false;}}
+  };
   let identity;
   function getIdentity() {
     if (!identity) {
       let id, nickname;
       try {
-        id = localStorage.getItem('cats.id');
-        nickname = localStorage.getItem('cats.nickname');
+        id = storage.getItem('cats.id');
+        nickname = storage.getItem('cats.nickname');
       } catch {}
       id ||= Array.from(crypto.getRandomValues(new Uint8Array(12)), n=>n.toString(16).padStart(2,'0')).join('');
       nickname = nickname?.trim().slice(0,20) || 'Paw-' + id.slice(0,5);
       try {
-        localStorage.setItem('cats.id',id);
-        localStorage.setItem('cats.nickname',nickname);
+        storage.setItem('cats.id',id);
+        storage.setItem('cats.nickname',nickname);
       } catch {}
       identity = {id,nickname};
     }
     return {...identity};
   }
   SG.platform = {
+    storage,
+    // Represent a synced avatar on the wire without distributing profile URLs.
+    displayName(){
+      const {nickname,avatar}=getIdentity();
+      if(!avatar)return nickname;
+      const icons=['🐱','🐶','🐾','🐯','🐼','🦊','🐰','🐹'];
+      let hash=0;
+      for(const ch of avatar)hash=(hash*31+ch.codePointAt(0))>>>0;
+      return icons[hash%icons.length]+' '+nickname;
+    },
+    setProfile(nickname,avatar=''){
+      nickname=String(nickname||'').replace(/[<>&\x00-\x1f]/g,'').trim().slice(0,20);
+      if(!nickname)return false;
+      identity={...getIdentity(),nickname,avatar:typeof avatar==='string'&&/^https:\/\//i.test(avatar)?avatar:''};
+      storage.setItem('cats.nickname',nickname);
+      return true;
+    },
     name: root.CATS_DESKTOP ? 'electron' : 'web', PROTO_VERSION, getIdentity,
     // Optional per-region overrides, e.g. SG.regionServers.eu = 'wss://…/ws'.
     getMapCdnBase(){return SG.mapCdnBase||'';},

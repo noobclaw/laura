@@ -1,0 +1,272 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {chromium}=require('playwright');
+const out=process.env.CATS_EVIDENCE||'/Users/taogege/.gemini/antigravity/brain/67319dc4-0117-4a40-abdf-485680f4e1c5/scratch/taptap_evidence';
+fs.mkdirSync(out,{recursive:true});
+const viewport={width:844,height:390},errors=[],result={viewport,hasTouch:true,errors,safe:{}};
+const file=name=>path.join(out,name+'.png');
+function fake({name,query,coins}){
+  const memory=window.mirror={'cats.nickname':name,'cats.lang':'zh-CN'};
+  if(coins!=null)memory['cats.party.v1']=JSON.stringify({coins,items:{},records:[]});
+  window.tap={
+    getMenuButtonBoundingClientRect:()=>({left:730,top:10,width:104,height:34,right:834,bottom:44}),
+    getStorageSync:k=>memory[k],setStorageSync:(k,v)=>memory[k]=v,
+    login:o=>o.success({}),getUserInfo:o=>o.success({userInfo:{nickName:name+'喵'}}),
+    getLaunchOptionsSync:()=>({query}),onShow:f=>tap.show=f,onHide:f=>tap.hide=f,
+    shareAppMessage:o=>{tap.share=o;},onShareAppMessage:f=>tap.card=f,
+    vibrateShort:()=>tap.buzz=(tap.buzz||0)+1,openMoment:o=>tap.moment=o.filePath,
+    saveImageToPhotosAlbum:o=>{tap.album=o.filePath;o.success();},
+    setUserCloudStorage:o=>tap.cloud=o.KVDataList,
+    leaderboard:{submitScore:o=>tap.stats=o,getFriends:o=>o.success([{name:'奶酪队长',overlookScore:36,wins:4},{name:'阿布',overlookScore:21,wins:2}])}
+  };
+  document.addEventListener('DOMContentLoaded',()=>{
+    const cap=document.createElement('div');cap.textContent='•••  │  ◉';
+    cap.style.cssText='position:fixed;z-index:999;right:10px;top:10px;width:104px;height:34px;line-height:32px;text-align:center;border-radius:19px;background:#0d152abf;border:1px solid #fffa;color:white;pointer-events:none';
+    document.body.append(cap);
+  });
+}
+async function safe(p,key){
+  const hit=await p.evaluate(()=>{
+    const r=tap.getMenuButtonBoundingClientRect();
+    return [...document.querySelectorAll('button,input,select,[role=button],.hit')].filter(b=>{
+      const s=getComputedStyle(b),a=b.getBoundingClientRect();
+      return s.visibility==='visible'&&s.pointerEvents!=='none'&&a.width&&a.height&&a.right>r.left&&a.left<r.right&&a.bottom>r.top&&a.top<r.bottom;
+    }).map(b=>b.outerHTML.slice(0,90));
+  });
+  console.log(key,hit);result.safe[key]=hit.length;assert.deepEqual(hit,[]);
+  const scopes={home:'#title',solo:'.game-actions',wish:'.wish-picker',create:'.host',shop:'.boutique',invite:'.party-invite',lobby:'.room-card',result:'.result',poster:'.poster',paint:'.touch-keys'};
+  if(scopes[key]){
+    const collisions=await p.locator(scopes[key]).evaluate(el=>{
+      const buttons=[...el.querySelectorAll('button,input,select')].filter(b=>b.offsetWidth&&getComputedStyle(b).visibility==='visible');
+      const pairs=[];
+      buttons.forEach((b,i)=>{
+        const a=b.getBoundingClientRect();
+        for(const other of buttons.slice(i+1)){
+          const c=other.getBoundingClientRect();
+          if(Math.min(a.right,c.right)-Math.max(a.left,c.left)>1&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>1)
+            pairs.push([b.textContent,other.textContent]);
+        }
+      });
+      return pairs;
+    });
+    assert.deepEqual(collisions,[],key+' controls overlap '+JSON.stringify(collisions));
+    (result.buttons||={})[key]=collisions.length;
+  }
+}
+async function run(){
+  const service=(await import('../../server/room-server.js')).createRoomServer({web:process.env.CATS_WEB});
+  const {port}=await service.listen(0,'127.0.0.1');
+  const site='http://127.0.0.1:'+port+'/?admock=1&q=low';
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--disable-background-timer-throttling']});
+  result.chrome=browser.version();
+  let p,received=[];
+  async function client(name,query,coins){
+    const page=await browser.newPage({viewport,isMobile:true,hasTouch:true,locale:'zh-CN',permissions:['clipboard-read','clipboard-write']});
+    page.setDefaultTimeout(12000);
+    page.on('pageerror',e=>{errors.push(String(e));console.log(e.stack);});
+    page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.log(m.text());}});
+    page.on('websocket',ws=>ws.on('framereceived',({payload})=>{
+      if(typeof payload==='string'&&payload.startsWith('{"type":"skin"'))received.push({name,...JSON.parse(payload)});
+    }));
+    await page.addInitScript(fake,{name,query,coins});await page.goto(site);
+    await page.waitForFunction(()=>window.__ready||window.__error);
+    assert.equal(await page.evaluate(()=>window.__error),undefined);
+    await page.evaluate(async()=>{SG.game.opts.fpsCap=24;await document.fonts.ready;});
+    return page;
+  }
+  const tap=sel=>p.locator(sel).first().tap();
+  async function shot(key,name){
+    await p.waitForTimeout(280);await safe(p,key);return p.screenshot({path:name?file(name):undefined});
+  }
+  try{
+    const desktop=await browser.newPage({viewport:{width:1280,height:720}});
+    await desktop.goto(site.split('?')[0]);
+    await desktop.waitForFunction(()=>window.__ready||window.__error);
+    result.desktop=await desktop.evaluate(()=>[SG.platform.name,SG.game.opts.touch,!!window.__ready]);
+    assert.deepEqual(result.desktop,['web',false,true]);
+    await desktop.close();
+    const android=await browser.newPage({viewport,hasTouch:true,isMobile:true,userAgent:'Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/133 Mobile Safari/537.36'});
+    android.on('pageerror',err=>errors.push(String(err)));
+    await android.goto(site.split('?')[0]+'?tapmock=1');
+    await android.waitForFunction(()=>window.__ready||window.__error);
+    assert.equal(await android.evaluate(()=>window.__error),undefined);
+    result.android=await android.evaluate(()=>{
+      const {quality,post,shadows,touch}=SG.game.opts;
+      return {quality,post,shadows,touch,host:SG.platform.name};
+    });
+    assert.deepEqual(result.android,{quality:'low',post:false,shadows:false,touch:true,host:'taptap'});
+    await android.close();
+    // Separate returning player so the shop purchase does not seed the new-player check.
+    p=await client('布丁',{},260);
+    const balance=()=>p.locator('.party-profile .balance').innerText();
+    assert.equal(await balance(),'🪙 260');
+    await tap('.party-links .shop');await tap('[data-item=shades] button:last-child');
+    await tap('.boutique .close');
+    assert.equal(await balance(),'🪙 80');
+    await tap('[data-act=mm-create]');await tap('[data-host="0"]');await tap('[data-act=hs-start]');
+    await p.waitForSelector('.game-actions .wish');
+    await shot('solo','07_solo_lobby_wish');
+    await tap('.game-actions .wish');await safe(p,'wish');
+    await tap('.wish-picker .mp-buttons:last-child button:last-child');
+    await p.waitForFunction(()=>SG.party.data.wish==='dog');
+    assert.deepEqual(await p.evaluate(()=>[SG.game.lobby.on,SG.party.data.coins]),[false,0]);
+    await p.keyboard.press('Enter');
+    const started=()=>p.evaluate(()=>[SG.game.state.phase,SG.game.me.team,JSON.parse(mirror['cats.party.v1']).wish]);
+    result.solo={enter:await started()};
+    assert.deepEqual(result.solo.enter,['prep','dog',null]);
+    await p.evaluate(()=>{SG.game.toTitle();SG.game.enterLobby();});
+    await tap('.game-actions .wish');await tap('.wish-picker .dog');await tap('dialog:last-of-type .cat');
+    await p.waitForFunction(()=>SG.party.data.wish==='cat');
+    await p.evaluate(()=>{
+      const g=SG.game,l=g.lobby;
+      g.place('you',l.x,l.y,l.z,0);g.step(.05);
+      if(!l.on)throw Error('expected player on hunter pad');
+      l.t=.01;g.step(.05);
+    });
+    result.solo.countdown=await started();
+    assert.deepEqual(result.solo.countdown,['prep','cat',null]);
+    await p.close();
+    p=await client('橘子');
+    await tap('.sync');
+    assert.equal(await p.inputValue('.party-profile input'),'橘子喵');
+    await p.locator('.party-links .party-board').tap();await tap('.boutique .close');
+    assert.equal(await balance(),'🪙 120');
+    await shot('home','01_taptap_home_and_capsule_safe');
+    await p.evaluate(()=>tap.hide());await p.waitForFunction(()=>SG.audio.ctx.state==='suspended');
+    await p.evaluate(()=>tap.show({}));await p.waitForFunction(()=>SG.audio.ctx.state==='running');
+    result.audio='running → suspended → running';
+    await tap('[data-act=mm-options]');await safe(p,'settings');await tap('[data-act=op-back]');
+    await tap('[data-act=mm-find]');await safe(p,'find');await tap('.find-box .back');
+    await tap('.party-links .shop');await tap('[data-item=origami] .dog');await tap('dialog:last-of-type .cat');
+    await p.waitForFunction(()=>SG.party.item('origami').trials===3);
+    assert(await p.evaluate(()=>mirror['cats.party.v1']===localStorage.getItem('cats.party.v1')));
+    await tap('.boutique .mp-buttons button:last-child');await tap('.boutique .mp-buttons button:first-child');
+    await shot('shop','04_party_shop_and_leaderboard');await tap('.boutique .close');
+    await tap('[data-act=mm-create]');
+    for(const n of [2,12,6]){
+      await tap('[data-seats="'+n+'"]');assert.equal(await p.inputValue('.room-options [type=number]'),String(n));
+    }
+    await p.fill('.room-options [type=number]','16');await tap('[data-seats="6"]');
+    assert(await p.locator('.room-options [type=checkbox]').last().isChecked());
+    await tap('[data-map=gallery]');
+    await shot('create','02_party_create_2_to_16_and_treat');
+    await tap('.treat');await tap('dialog .btn:last-child');
+    assert(!await p.evaluate(()=>SG.party.allowed('gallery')));
+    await tap('.treat');await tap('dialog .cat');
+    await p.waitForFunction(()=>SG.party.allowed('gallery'));
+    await p.locator('.room-options [type=checkbox]').last().uncheck();
+    await tap('.more[aria-controls=host-options]');await p.fill('[data-f=seek]','10');await tap('.more[aria-controls=host-options]');
+    await tap('[data-act=hs-start]');await p.waitForFunction(()=>SG.game.net?.initialized);
+    const code=await p.evaluate(()=>SG.game.net.code);
+    const a=await client('团子',{room:code,region:'asia-east'}),b=await client('可可');
+    await b.evaluate(room=>tap.show({query:{room,region:'asia-east'}}),code);
+    for(const page of [p,a,b]){
+      await page.waitForFunction(()=>SG.game.net?.players===3&&!!SG.game.lobby);
+      assert.equal(await page.evaluate(()=>SG.room.map),'gallery');
+    }
+    result.room={code,cold:true,hot:true,players:3,map:'gallery'};
+    assert(!await a.evaluate(()=>SG.party.allowed('gallery')));
+    assert(!await b.evaluate(()=>SG.party.allowed('gallery')));
+    await safe(p,'lobby');
+    await tap('.room-card .share');await tap('.tap-invite');await tap('.copy-party');await p.waitForTimeout(1450);
+    result.share=await p.evaluate(async()=>({query:tap.share.query,capsule:tap.card().query,copy:await navigator.clipboard.readText()}));
+    assert.equal(result.share.query,'room='+code+'&region=asia-east');assert.equal(result.share.query,result.share.capsule);
+    assert(result.share.copy.includes('3/6'));
+    await shot('invite','03_taptap_invite_and_multi_friends_lobby');
+    await tap('dialog .close');await tap('.wish');await tap('dialog .dog');await tap('dialog:last-of-type .cat');
+    await p.waitForFunction(()=>SG.party.data.wish==='cat');
+    await tap('.room-start .cat');
+    await p.waitForFunction(()=>SG.game.state.phase==='prep');
+    assert.deepEqual(await p.evaluate(()=>[SG.game.me.team,SG.party.data.wish,SG.party.pass('gallery')]),['cat',null,2]);
+    await safe(p,'prep');
+    const dog=await a.evaluate(()=>SG.game.me.team==='dog')?a:b;
+    const other=dog===a?b:a;
+    await safe(dog,'dog');
+    const third=await dog.evaluate(()=>SG.game.third);
+    await dog.locator('[data-key=Right]').tap();
+    assert.notEqual(await dog.evaluate(()=>SG.game.third),third);
+    await dog.locator('[data-key=Left]').tap();
+    const cdp=await p.context().newCDPSession(p);
+    const point=(x,y,id=1)=>({x,y,id});
+    async function touch(type,...touchPoints){await cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints});}
+    const r=await p.locator('.touch-pad').boundingBox();
+    const pos=()=>p.evaluate(()=>[SG.game.me.x,SG.game.me.z,SG.game.cam.yaw]);
+    const before=await pos();
+    // Pure lateral input cannot satisfy the keyboard's forward-only condition.
+    const x=r.x+r.width/2,y=r.y+r.height/2;
+    assert.equal(await p.evaluate(()=>SG.game.me.stamina),1);
+    await touch('Start',point(x,y));await touch('Move',point(x-r.width*.45,y));
+    const run=await p.waitForFunction(()=>{
+      const {me,touchSprint}=SG.game,runSpeed=SG.RULES.cat.runSpeed;
+      // Velocity approaches the target exponentially. Sample actual displacement per tick.
+      if(touchSprint&&Math.abs(me.speed-runSpeed)<.01&&me.stamina<1)
+        return {speed:me.speed,runSpeed,stamina:me.stamina};
+    },null,{timeout:5000});
+    result.sprint=await run.jsonValue();
+    assert(Math.abs(result.sprint.speed-result.sprint.runSpeed)<.01&&result.sprint.stamina<1);
+    console.log('sprint',result.sprint);
+    await touch('End');
+    assert.equal(await p.evaluate(()=>SG.game.touchSprint),false);
+    await touch('Start',point(610,150));await touch('Move',point(665,170));await touch('End');
+    const after=await pos();assert.notDeepEqual(before.slice(0,2),after.slice(0,2));assert.notEqual(before[2],after[2]);
+    result.movement={before,after};
+    await p.locator('[data-key=k_pose]').tap();await safe(p,'pose');
+    await p.locator('.pw2 [data-pose=kneel]').first().tap();
+    await p.locator('[data-key="1"]').tap();
+    await tap('[data-key=F]');await p.waitForFunction(()=>SG.game.paint.on);
+    await tap('.aid');await p.waitForFunction(()=>SG.party.aided);
+    const orig=await p.evaluate(()=>SG.game.cam.dist);
+    await touch('Start',point(380,180),point(490,180,2));await touch('Move',point(345,180),point(525,180,2));await touch('End');
+    assert.notEqual(await p.evaluate(()=>SG.game.cam.dist),orig);
+    await touch('Start',point(421,193));await touch('Move',point(448,203));await touch('End');
+    await tap('.quip');await tap('.quips button:nth-child(4)');await p.waitForSelector('.mp-message:not(.hide)');
+    assert(await p.isDisabled('.quip'));
+    await other.waitForFunction(()=>document.querySelector('.mp-message').textContent.includes(SG.i18n.t('quip3')));
+    await p.waitForTimeout(450);
+    await shot('paint','05_mobile_touch_paint_and_quickchat');
+    const metric=await p.evaluate(()=>{
+      const c=SG.game.me.c;SG.net.snapshot();
+      const cv=document.createElement('canvas');cv.width=cv.height=c.A;
+      const size=bytes=>{
+        cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(bytes),c.A,c.A),0,0);
+        return atob(cv.toDataURL().split(',')[1]).length;
+      };
+      return {png:size(c.alb)+size(c.orm),id:SG.game.net.id,n:c.A};
+    });
+    await other.waitForFunction(()=>SG.game.ents.some(e=>e.pid!=='you'&&e.aligned&&e.c.A===1024));
+    await p.waitForTimeout(600);
+    const skin=received.filter(m=>m.name!=='橘子'&&m.id===metric.id).at(-1);assert(skin);
+    const bytes=s=>Buffer.from(s.split(',')[1],'base64').length;
+    const webp=bytes(skin.alb)+bytes(skin.orm);
+    assert(1-webp/metric.png>=.85);
+    assert(skin.alb.startsWith('data:image/webp'));
+    const dims=await a.evaluate(async src=>{const i=new Image();i.src=src;await i.decode();return [i.width,i.height];},skin.alb);
+    assert.deepEqual(dims,[512,512]);assert.equal(metric.n,1024);
+    result.skin={...metric,dims,webp,savedPercent:+((1-webp/metric.png)*100).toFixed(2)};
+    console.log(result.skin);
+    await tap('[data-key=F]');
+    for(const page of [p,a,b])await page.evaluate(()=>SG.net.vote());
+    await p.waitForFunction(()=>SG.game.state.phase==='seek');
+    await safe(p,'seek');
+    await p.waitForFunction(()=>SG.game.state.phase==='reveal',null,{timeout:30000});
+    await p.waitForTimeout(750);
+    const score=await shot('result');
+    await tap('.party-rewards .cat');await tap('dialog .cat');
+    await p.waitForFunction(()=>SG.party.data.lastResult.double);
+    await tap('.party-rewards .dog');await tap('.poster .moment');await tap('.poster .save');
+    result.poster=await p.evaluate(()=>{
+      const cv=document.querySelector('.poster canvas');
+      return [cv.width,cv.height,tap.moment===cv.toDataURL(),tap.album===tap.moment,tap.buzz,tap.stats?.wins];
+    });
+    assert.deepEqual(result.poster.slice(0,4),[1280,720,true,true]);
+    const poster=await shot('poster');
+    // Contact sheet made from the two actual phone captures and measured wire sizes.
+    const sheet=await browser.newPage({viewport:{width:844,height:828}});
+    await sheet.setContent('<body style="margin:0;background:#102641;color:white;font:bold 17px/48px system-ui;text-align:center"><img style="display:block" src="data:image/png;base64,'+score.toString('base64')+'">1024² PNG  '+metric.png+' B　→　512² WebP  '+webp+' B　·　−'+result.skin.savedPercent+'%　/　1280 × 720<img style="display:block" src="data:image/png;base64,'+poster.toString('base64')+'">');
+    await sheet.screenshot({path:file('06_result_2x_poster_moment_webp')});
+    assert.deepEqual(errors,[]);
+    console.log(result);fs.writeFileSync(path.join(out,'verify.json'),JSON.stringify(result,null,2));
+  }catch(e){await p?.screenshot({path:path.join(out,'debug.jpg')});throw e;}
+  finally{await browser.close();await service.close();}
+}
+run().catch(e=>{console.error(e);process.exitCode=1;});
