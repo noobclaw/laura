@@ -1,0 +1,9 @@
+dist/
+__pycache__/
+*.pyc
+.gradle/
+build/
+*.xcodeproj/
+*.xcarchive/
+*.jks
+local.properties

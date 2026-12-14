@@ -1,0 +1,36 @@
+name: MeadowHex iPhone archive
+on:
+  workflow_dispatch:
+  push:
+    tags: ['meadowhex-v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: apps/meadowhex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: brew install xcodegen
+      - run: python tools/build_platform.py --target ios
+        env:
+          IOS_REVIEW_URL: ${{ vars.IOS_REVIEW_URL }}
+      - name: Build device archive for signing
+        run: |
+          cd platforms/ios
+          xcodegen generate
+          xcodebuild archive -project MeadowHex.xcodeproj -scheme MeadowHex -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/MeadowHex.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
+          ditto -c -k --keepParent "$RUNNER_TEMP/MeadowHex.xcarchive" MeadowHex-unsigned.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meadowhex-iphone
+          if-no-files-found: error
+          path: apps/meadowhex/platforms/ios/MeadowHex-unsigned.zip

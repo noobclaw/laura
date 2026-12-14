@@ -1,0 +1,25 @@
+name: MeadowHex
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+targets:
+  MeadowHex:
+    type: application
+    platform: iOS
+    sources:
+      - path: .
+        excludes: ["project.yml", "Info.plist", "*.xcodeproj", "build"]
+      - path: ../../dist/ios
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        INFOPLIST_FILE: Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.laura.meadowhex
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"

@@ -1,0 +1,28 @@
+name: MeadowHex TapTap CN H5
+on:
+  workflow_dispatch:
+  push:
+    tags: ['meadowhex-v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: apps/meadowhex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/build_platform.py --target taptap_cn
+        env:
+          TAPTAP_AD_UNIT: ${{ vars.TAPTAP_AD_UNIT }}
+          TAPTAP_CN_REVIEW_URL: ${{ vars.TAPTAP_CN_REVIEW_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meadowhex-taptap-cn
+          if-no-files-found: error
+          path: apps/meadowhex/dist/taptap_cn/pkg/

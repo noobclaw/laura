@@ -1,0 +1,31 @@
+name: MeadowHex checks
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['apps/meadowhex/**', 'privacy/meadowhex/**', '.github/workflows/meadowhex-*.yml']
+  push:
+    paths: ['apps/meadowhex/**', 'privacy/meadowhex/**', '.github/workflows/meadowhex-*.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: apps/meadowhex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/check_l10n.py
+      - run: python tools/build_platform.py --all
+      - run: python tests/run_headless_suite.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meadowhex-evidence
+          if-no-files-found: error
+          path: apps/meadowhex/qa/evidence/

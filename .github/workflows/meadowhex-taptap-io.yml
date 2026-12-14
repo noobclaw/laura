@@ -1,0 +1,68 @@
+name: MeadowHex TapTap Global APK
+on:
+  workflow_dispatch:
+  push:
+    tags: ['meadowhex-v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: apps/meadowhex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: python tools/build_platform.py --target taptap_io
+        env:
+          TAPTAP_IO_REVIEW_URL: ${{ vars.TAPTAP_IO_REVIEW_URL }}
+      - name: Sign distribution
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
+          ANDROID_KEYSTORE_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_KEY_PASSWORD }}
+          TAPTAP_CLIENT_TOKEN: ${{ secrets.TAPTAP_CLIENT_TOKEN }}
+          TAPTAP_CLIENT_ID: ${{ vars.TAPTAP_CLIENT_ID }}
+          TAPTAP_PAYMENT_MODULE: ${{ vars.TAPTAP_PAYMENT_MODULE }}
+        run: |
+          set -euo pipefail
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/meadowhex.jks"
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$TAPTAP_CLIENT_ID" && test -n "$TAPTAP_CLIENT_TOKEN" || exit 1
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
+          cd platforms/android
+          gradle --no-daemon :app:assembleRelease -Ptarget=taptap_io
+          apk=app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk" | tee signature.txt
+          grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' signature.txt
+          grep -i 'certificate MD5 digest' signature.txt
+          md5sum "$apk" >> signature.txt
+          apkanalyzer manifest print "$apk" > manifest.txt
+          if grep -F 'com.android.vending.BILLING' manifest.txt; then exit 1; fi
+          unzip -Z1 "$apk" > files.txt
+          if grep -E '^lib/' files.txt | grep -Ev '^lib/arm64-v8a/'; then exit 1; fi
+          apkanalyzer dex packages --defined-only "$apk" > packages.txt
+          if grep -F 'com.android.billingclient' packages.txt; then exit 1; fi
+          grep -F 'com.taptap.payment.iap' packages.txt
+          grep -E '^lib/' files.txt >> signature.txt || echo 'No JNI libraries' >> signature.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meadowhex-taptap-io
+          if-no-files-found: error
+          path: |
+            apps/meadowhex/platforms/android/app/build/outputs/apk/release/app-release.apk
+            apps/meadowhex/platforms/android/signature.txt
