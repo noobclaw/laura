@@ -1,0 +1,52 @@
+[
+  {
+    "id": "house",
+    "builtin": true,
+    "version": "20261214p3",
+    "file": "src/render/unity_scenes/house.js",
+    "thumb": "maps/thumbs/house.webp",
+    "bytes": 773818,
+    "sha256": "31e7d934e8ad27e6354b1fa7837c19df3cd27f2824912625074eb0cadbc054aa",
+    "triangles": 55241
+  },
+  {
+    "id": "market",
+    "builtin": true,
+    "version": "20261214p3",
+    "file": "maps/market.pack.json",
+    "thumb": "maps/thumbs/market.webp",
+    "bytes": 3060816,
+    "sha256": "599728cb8162bf3b143f28bf0aaa7697ff1363d34472b478628769103798e0f6",
+    "triangles": 263467
+  },
+  {
+    "id": "street",
+    "builtin": true,
+    "version": "20261214p3",
+    "file": "maps/street.pack.json",
+    "thumb": "maps/thumbs/street.webp",
+    "bytes": 800600,
+    "sha256": "c968a6fcd39883af5621acd16b6bf0ea3c51cb39417824e5426f73289aea71a7",
+    "triangles": 133840
+  },
+  {
+    "id": "gallery",
+    "builtin": false,
+    "version": "20261214p3",
+    "file": "maps/gallery.pack.json",
+    "thumb": "maps/thumbs/gallery.webp",
+    "bytes": 364572,
+    "sha256": "efc3898fb1b8999d2784784fd0603d38aa1c7f26aa8abf6b82fc606169ef7d38",
+    "triangles": 23232
+  },
+  {
+    "id": "garden",
+    "builtin": false,
+    "version": "20261214p3",
+    "file": "maps/garden.pack.json",
+    "thumb": "maps/thumbs/garden.webp",
+    "bytes": 359688,
+    "sha256": "068dc6acc2b4006d41421e48126a184c8f8d70a520f965a8e769edde4100b817",
+    "triangles": 36444
+  }
+]

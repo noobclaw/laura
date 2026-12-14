@@ -670,10 +670,15 @@ function createRoomServer({web=WEB}={}){
     }
   }
   const root=fs.realpathSync(web);
-  const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.otf':'font/otf','.json':'application/json','.txt':'text/plain'};
+  const mime={'.webp':'image/webp','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.otf':'font/otf','.json':'application/json','.txt':'text/plain'};
   const server=http.createServer((req,res)=>{
-    function reply(status,body='',type='text/plain'){res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-cache, no-store, must-revalidate','X-Content-Type-Options':'nosniff'});res.end(body);}
+    let cache='no-cache, no-store, must-revalidate';
+    function reply(status,body='',type='text/plain'){res.writeHead(status,{'Content-Type':type,'Cache-Control':cache,'X-Content-Type-Options':'nosniff'});res.end(body);}
     if(!['GET','HEAD'].includes(req.method))return reply(405);
+    try{
+      const target=decodeURIComponent(req.url.split('?')[0]);
+      if(!target.startsWith('/')||target.includes('\\')||target.split('/').includes('..'))return reply(404);
+    }catch{return reply(400);}
     let file;
     try{file=decodeURIComponent(new URL(req.url,'http://localhost').pathname);}catch{return reply(400);}
     // Only a local browser on a LAN-enabled listener can ask for the share address.
@@ -688,10 +693,16 @@ function createRoomServer({web=WEB}={}){
     if(file==='/api/rooms')return reply(200,JSON.stringify(list()),'application/json');
     if(file==='/favicon.ico')return reply(204);
     if(file==='/')file='/index.html';
+    if(file==='/api/maps')file='/maps/manifest.json';
+    const mapFile=/^\/maps\/(manifest\.json|[a-z0-9_-]{1,32}\.pack\.json|thumbs\/[a-z0-9_-]{1,32}\.webp)$/.test(file);
+    if(mapFile){
+      res.setHeader('Access-Control-Allow-Origin','*');
+      cache=file.endsWith('manifest.json')?'no-cache':'public, max-age=3600';
+    }
     const type=mime[path.extname(file)];
-    if(!type||!/^\/(index\.html$|(src|vendor|fonts|css|data)\/)/.test(file)||file.includes('\0'))return reply(404);
+    if(!type||!mapFile&&!/^\/(index\.html$|(src|vendor|fonts|css|data)\/)/.test(file)||file.includes('\0'))return reply(404);
     fs.realpath(path.join(root,file),(err,real)=>{
-      if(err||!real.startsWith(root+path.sep))return reply(404);
+      if(err||!real.startsWith(root+path.sep)||mapFile&&real!==path.join(root,file))return reply(404);
       fs.readFile(real,(e,data)=>e?reply(404):reply(200,data,type));
     });
   });

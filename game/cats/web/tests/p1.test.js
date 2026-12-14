@@ -19,7 +19,7 @@ function connected(nav,points){
   return seen.size;
 }
 for(const id of D.maps){
-  const L=D.layouts[id],N=L.nav,points=L.tour.concat(original[id]);
+  const L=D.layouts[id],N=L.nav,baseline=original[id]||[],points=L.tour.concat(baseline);
   const cells=connected(N,points);
   let extended=0;
   for(const [i,b] of L.blocks.entries()){
@@ -58,7 +58,7 @@ for(const id of D.maps){
       assert.ok(!boxes.some(p=>p.y0<1.5&&p.y1>.6&&a>p.x0-.1&&a<p.x1+.1&&b>p.z0-.1&&b<p.z1+.1));
     }
   }
-  console.log('PASS',id,{cells,extended,worst,rounds:256,originalGoals:original[id].length,goals:L.tour.length,obstructedPads:9});
+  console.log('PASS',id,{cells,extended,worst,rounds:256,originalGoals:baseline.length,goals:L.tour.length,obstructedPads:9});
 }
 for(const y of [.03,.53,.98]){
   const box={x0:0,x1:.02,z0:-1,z1:1,y0:y,y1:y+.01,noTop:true},out=[];

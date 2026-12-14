@@ -41,7 +41,7 @@
   }
   N.move=()=>{
     const e=G.me;
-    if(!G.net?.initialized||performance.now()<G.net.unstuckUntil||!e||G.state.phase==='reveal'||e.out)return;
+    if(!G.net?.initialized||G.net.mapRequest||performance.now()<G.net.unstuckUntil||!e||G.state.phase==='reveal'||e.out)return;
     N.send({type:'move',phase:G.state.phase,breed:G.pick.cat.breed,dog:G.pick.dog.breed,size:e.size,
       v:{x:e.x,y:e.y,z:e.z,yaw:e.yaw,pitch:e.pitch||0,speed:e.speed,pose:e.c.pose,amount:e.c.poseAmount,
         flat:e.c.earFlat,air:e.air,eye:e.eyeH,height:e.h,cling:e.cling?{n:e.cling.n,f:e.cling.f}:null}});
@@ -222,9 +222,19 @@
     }catch{notify(t('micError'));}
     finally{asking=false;}
   };
-  function receive(m){
+  async function receive(m){
     const session=G.net;
     if(m.type==='state'){
+      if(!SG.mapLoader.isLoaded(m.settings.map)){
+        try{
+          await SG.ui2.prepareMap(m.settings.map,session.lan?N.base(session.url):undefined,session);
+        }catch(err){
+          if(session===G.net&&ws)G.toTitle();
+          if(err.name==='AbortError')return;
+          throw err;
+        }
+        if(session!==G.net||!ws)return;
+      }
       session.peers=m.st.order.filter(id=>id!==session.id&&!m.st.players[id].bot&&m.st.players[id].connected);
       translate(m);session.host=m.host===session.id;
       G.networkFrame(m);peers();return;
@@ -305,7 +315,7 @@
       socket.onclose=()=>{
         if(!joined)return finish('noNet');
         if(socket!==ws||!G.net)return;
-        ws=null;clearInterval(timer);dropVoice();N.clearPaint();
+        ws=null;G.net.mapRequest?.abort();clearInterval(timer);dropVoice();N.clearPaint();
         const session=G.net;
         notify(t('reconnecting'));
         let n=0;
@@ -371,6 +381,7 @@
     }catch{if(hosted===service)setTimeout(()=>releaseHost(service),4000);}
   }
   N.leave=()=>{
+    G.net?.mapRequest?.abort();
     N.cancel();clearTimeout(retry);clearInterval(timer);N.clearPaint();dropVoice();
     if(hosted&&G.net?.lan?.token){const service=hosted;setTimeout(()=>releaseHost(service),250);}
     N.send({type:'leave'});ws?.close();ws=null;

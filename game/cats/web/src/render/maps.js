@@ -1,12 +1,15 @@
 /* Shared metric plan. The local server reads only data and pure round helpers. */
 (function (api) {
   'use strict';
-  api.maps=['house','market','street'];
+  if(typeof module==='object')api.mapManifest=require('../../data/maps-manifest.js').mapManifest;
+  api.maps=api.mapManifest.map(e=>e.id);
   if(typeof module==='object')api.layouts=require('./unity_scenes/plans.js').layouts;
   api.mapViews={
     house:[[3.55,2.65,8.41],[-.8,1.0,3.2],66],
-    market:[[.25,3.18,8.25],[-2.4,1.28,-.45],77],
-    street:[[11,5.0,2.8],[2.7,1,-2.3],82]
+    market:[[.25,3.18,8.25],[-2.4,2.1,-.45],73],
+    gallery:[[-1.8,4.12,10.62],[0,.62,-3.8],63],
+    garden:[[-2,6.8,11],[0,1.55,-2],70],
+    street:[[11,5.0,2.8],[2.7,2.3,-2.3],77]
   };
   const cs=.25;
   // Test continuous slabs instead of three isolated rays (thin rails can
@@ -86,11 +89,11 @@
       return p;
     });
     L.boundary=[];
-    if(id!=='house')for(const side of [0,1]){
+    if(id!=='house'&&id!=='gallery')for(const side of [0,1]){
       L.boundary.push({axis:'x',at:b['x'+side],a:b.z0,end:b.z1,y:0},
                       {axis:'z',at:b['z'+side],a:b.x0,end:b.x1,y:0});
     }
-    L.ceiling=Math.max(14,...L.blocks.map(p=>p.y1+3));
+    L.ceiling=id==='gallery'?4.9:Math.max(14,...L.blocks.map(p=>p.y1+3));
     for(const x of [b.x0,b.x1])L.blocks.push(limit(x-.025,b.z0,x+.025,b.z1));
     for(const z of [b.z0,b.z1])L.blocks.push(limit(b.x0,z-.025,b.x1,z+.025));
     function limit(x0,z0,x1,z1){return {x0,x1,z0,z1,y0:-4,y1:L.ceiling,kind:'limit',noClimb:true,noTop:true,wall:true};}
@@ -132,7 +135,7 @@
     // Isolated voids behind furniture are not navigable from the entry.
     nav.reachable=reachable;
     ok.set(reachable);
-    const upper=nearest(0,id==='house'?-8.55:-3,2.24,0,reachable);
+    const upper=nearest(0,id==='house'?-8.55:id==='gallery'?-7:-3,2.24,0,reachable);
     if(g[upper]<2)throw Error('Unreachable balcony '+id);
     const tour=[origin,upper],dist=new Float32Array(ok.length).fill(Infinity);
     for(let i=0;i<24;i++){
@@ -183,11 +186,13 @@
   // Quarter-metre ground cells, clear of the entire lottery square, gates
   // and spawn sites. Keep these separate from the (shared) static nav mesh.
   const sites={
+    garden:[[11.375,-10.625],[-11.375,-10.625],[12.625,9.375],[-12.625,1.875],[-0.625,-9.125],[12.125,-0.625],[-8.125,7.875],[-5.375,-1.625],[5.625,-2.875],[5.375,-9.875],[6.625,2.375],[-12.625,-3.375]],
+    gallery:[[-10.625,-9.625],[8.375,-7.125],[-11.625,8.375],[10.625,3.875],[-11.125,-0.625],[-2.125,-7.125],[5.625,-0.875],[11.625,-2.125],[-5.375,0.625],[0.375,-2.375],[3.125,-7.375],[-5.375,8.125]],
     house:[[1.125,0.125],[7.125,-2.875],[9.625,-2.875],[-0.125,-5.375],[0.125,-2.875],[-9.125,2.125],[0.375,-9.625],[11.375,5.125],[-6.625,2.125],[-1.375,0.625],[-5.375,-5.125],[-5.375,-7.625]],
     market:[[11.125,-9.875],[-11.375,9.875],[10.125,-7.625],[-0.125,-4.375],[10.875,8.875],[3.625,-11.875],[-8.125,5.125],[8.125,3.625],[9.875,-12.125],[-3.125,-4.625],[2.375,-4.625],[7.875,-1.875]],
     street:[[-9.125,-4.375],[9.125,-4.375],[-11.875,9.125],[-6.875,-3.375],[6.375,-3.375],[-9.375,8.875],[9.375,8.875],[-9.125,3.375],[9.125,3.375],[-1.125,11.625],[12.625,0.625],[-6.375,-9.125]]
   };
-  const themes={house:['balloon','gift','cushion'],market:['urn','melon','pouf'],street:['gift','cone','balloon','stool']};
+  const themes={gallery:['urn','gift','balloon'],garden:['melon','cushion','stool'],house:['balloon','gift','cushion'],market:['urn','melon','pouf'],street:['gift','cone','balloon','stool']};
   const candy=[0xff528c,0xffdf39,0x36dba6,0x34bcff,0xff7045,0xa384ff];
   api.randomClusters=function(map,seed){
     if(!seed)return [];

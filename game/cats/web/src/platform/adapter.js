@@ -29,6 +29,7 @@
   SG.platform = {
     name: root.CATS_DESKTOP ? 'electron' : 'web', PROTO_VERSION, getIdentity,
     // Optional per-region overrides, e.g. SG.regionServers.eu = 'wss://…/ws'.
+    getMapCdnBase(){return SG.mapCdnBase||'';},
     getRegions() {
       const fallback = SG.net?.address() || root.CATS_DESKTOP?.defaultServerUrl || 'wss://256btc.com/ws';
       return regions.map(id=>({id,url:SG.regionServers?.[id] || fallback}));

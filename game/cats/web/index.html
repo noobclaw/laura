@@ -38,39 +38,39 @@
   setTimeout(() => fail(window.SG?.i18n?.t('bootTimeout')||'WebGL timeout'), 45000);
 })();
 </script>
-<link rel="stylesheet" href="css/ui.css?v=20261214p2">
+<link rel="stylesheet" href="css/ui.css?v=20261214p3">
 </head>
 <body>
 <canvas id="gl"></canvas>
 <div id="ui"></div>
 <div id="boot"><b>貓躲狗找</b><div class="bar"><i></i></div><span>載入中…</span></div>
-<script src="src/platform/adapter.js?v=20261214p2"></script>
-<script src="src/ui/i18n.js?v=20261214p2"></script>
+<script src="src/platform/adapter.js?v=20261214p3"></script>
+<script src="src/ui/i18n.js?v=20261214p3"></script>
 <script>
   document.querySelector('#boot b').textContent=SG.i18n.t('title');
   document.querySelector('#boot span').textContent=SG.i18n.t('loading');
 </script>
-<script src="vendor/three.min.js?v=20261214p2"></script>
-<script src="data/rules.js?v=20261214p2"></script>
-<script src="src/core/rules.js?v=20261214p2"></script>
-<script src="src/render/tex.js?v=20261214p2"></script>
-<script src="src/render/geo.js?v=20261214p2"></script>
-<script src="src/render/post.js?v=20261214p2"></script>
-<script src="src/render/critter.js?v=20261214p2"></script>
-<script src="src/render/paintfx.js?v=20261214p2"></script>
+<script src="vendor/three.min.js?v=20261214p3"></script>
+<script src="data/rules.js?v=20261214p3"></script>
+<script src="src/core/rules.js?v=20261214p3"></script>
+<script src="src/render/tex.js?v=20261214p3"></script>
+<script src="src/render/geo.js?v=20261214p3"></script>
+<script src="src/render/post.js?v=20261214p3"></script>
+<script src="src/render/critter.js?v=20261214p3"></script>
+<script src="src/render/paintfx.js?v=20261214p3"></script>
 <script>SG.unityPacks={};</script>
-<script src="src/render/unity_scenes/plans.js"></script>
-<script src="src/render/unity_scenes/house.js"></script>
-<script src="src/render/unity_scenes/market.js"></script>
-<script src="src/render/unity_scenes/street.js"></script>
-<script src="src/render/maps.js?v=20261214p2"></script>
-<script src="src/render/room.js?v=20261214p2"></script>
-<script src="src/audio/audio.js?v=20261214p2"></script>
-<script src="src/audio/music.js?v=20261214p2"></script>
-<script src="src/ui/ui.js?v=20261214p2"></script>
-<script src="src/ui/ui2.js?v=20261214p2"></script>
-<script src="src/net/net.js?v=20261214p2"></script>
-<script src="src/game.js?v=20261214p2"></script>
+<script src="src/render/unity_scenes/plans.js?v=20261214p3"></script>
+<script src="src/render/unity_scenes/house.js?v=20261214p3"></script>
+<script src="data/maps-manifest.js?v=20261214p3"></script>
+<script src="src/render/map-loader.js?v=20261214p3"></script>
+<script src="src/render/maps.js?v=20261214p3"></script>
+<script src="src/render/room.js?v=20261214p3"></script>
+<script src="src/audio/audio.js?v=20261214p3"></script>
+<script src="src/audio/music.js?v=20261214p3"></script>
+<script src="src/ui/ui.js?v=20261214p3"></script>
+<script src="src/ui/ui2.js?v=20261214p3"></script>
+<script src="src/net/net.js?v=20261214p3"></script>
+<script src="src/game.js?v=20261214p3"></script>
 <script>
 (function () {
   var T0 = performance.now(), B = document.getElementById('boot');

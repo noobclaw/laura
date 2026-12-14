@@ -3,6 +3,10 @@
   'use strict';
   var SG = (window.SG = window.SG || {});
   var root, G, RULES, bus, els = {};
+  function esc(s){
+    const entities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+    return String(s).replace(/[&<>"']/g,c=>entities[c]);
+  }
   function h(tag, cls, html, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
   function show(e, on) { e.classList.toggle('hide', !on); }
   var IC = {
@@ -38,6 +42,7 @@
   }
 
   var ui = (SG.ui = {
+    esc,
     init: function () {
       root = document.getElementById('ui'); G = SG.game; RULES = SG.RULES; bus = SG.bus;
       buildTitle(); buildHud(); buildPaint(); buildModals();
@@ -91,7 +96,7 @@
       bus.on('cloneEmbed', function () { toast(tr('stuck')); els.toast.classList.add('red'); setTimeout(function () { els.toast.classList.remove('red'); }, 2300); });
       bus.on('denied', function () { toast(G.decoyCd > 0 ? tr('cloneWait',Math.ceil(G.decoyCd)) : tr('cloneMax')); });
       bus.on('cling', function (d) { ui.cling = d.on; if (ui.hints) ui.hints(); if (d.on) toast(tr('clingTip')); });
-      bus.on('praise', function (d) { var e = els.praise || (els.praise = h('div', 'praise', '', els.toast.parentNode)); e.className = 'praise'; void e.offsetWidth; e.innerHTML = '<b>' + d.word + '</b><small>'+tr('painted')+' ' + d.painted + '%</small>'; e.className = 'praise on lv' + d.level; clearTimeout(e._t); e._t = setTimeout(function () { e.className = 'praise'; }, d.level >= 5 ? 2200 : 1400); });
+      bus.on('praise', function (d) { var e = els.praise || (els.praise = h('div', 'praise', '', els.toast.parentNode)); e.className = 'praise'; void e.offsetWidth; e.innerHTML = '<b>' + esc(d.word) + '</b><small>'+tr('painted')+' ' + d.painted + '%</small>'; e.className = 'praise on lv' + d.level; clearTimeout(e._t); e._t = setTimeout(function () { e.className = 'praise'; }, d.level >= 5 ? 2200 : 1400); });
       bus.on('whiteLeft', function (d) { if (els.wl && els.wl._pct != null && els.wl._pct - d.pct >= 1) { var w = els.wl; w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump'); } if (els.wl) els.wl._pct = d.pct; });
       bus.on('whiteLeft', function (d) { if (!els.wl) return; els.wl.querySelector('u').style.width = d.pct + '%'; els.wl.querySelector('span').textContent = d.pct + '%'; els.wl.classList.toggle('done', d.pct <= 2); });
       bus.on('paintView', function () { // one read per displayed frame, after post-processing
@@ -138,7 +143,7 @@
         if (ui.role !== 'cat' && !els.rank.classList.contains('hide') && els.rank.innerHTML && G.simT - (ui.rankAt || -99) < G.settings.boardEvery) return; ui.rankAt = G.simT; // hunters get the ranking only every 30 s (host setting), as in the original
         var on = G.state.phase === 'seek' && (ui.role === 'cat' || G.settings.board); show(els.rank, on); if (!on) return;
         var P = G.state.players, ids = Object.keys(P).filter(function (id) { return P[id].team === 'cat' || P[id].score > 0 || G.state.mode === 'double'; }).sort(function (a, b) { return P[b].score - P[a].score; }).slice(0, 7);
-        els.rank.innerHTML = '<h4>'+tr('rank')+'</h4>' + ids.map(function (id, i) { return '<div class="' + (id === G.me.pid ? 'me' : '') + '"><u>' + (i + 1) + '</u><span>' + nameOf(id) + '</span><b>' + P[id].score + '</b></div>'; }).join('');
+        els.rank.innerHTML = '<h4>'+tr('rank')+'</h4>' + ids.map(function (id, i) { return '<div class="' + (id === G.me.pid ? 'me' : '') + '"><u>' + (i + 1) + '</u><span>' + esc(nameOf(id)) + '</span><b>' + P[id].score + '</b></div>'; }).join('');
       });
       bus.on('blast', function (d) { if (d.me) { els.cross.classList.remove('fire'); void els.cross.offsetWidth; els.cross.classList.add('fire'); } });
       bus.on('tags', function (d) { if(G.state.phase==='reveal'){els.tags.style.visibility=d.on?'':'hidden';return;} liveLabels(G.state.phase);toast(d.on ? tr('tagsOn') : tr('tagsOff')); });
@@ -168,7 +173,7 @@
   var bubs = [];
   function bubble(en, text, ms) { if (!en) return; bubs = bubs.filter(function (b) { if (b.en === en) { b.el.remove(); return false; } return true; }); var el = h('div', 'bub', '', els.bubbles);el.textContent=text; bubs.push({ en: en, el: el, t: (ms || 2200) / 1000 }); }
   function pop(text, x, y, cls) { var el = h('div', 'pop ' + (cls || ''), text, els.hud); el.style.left = x + 'px'; el.style.top = y + 'px'; setTimeout(function () { el.remove(); }, 900); }
-  function banner(text) { var el = h('div', G.me && G.me.team === 'dog' ? 'banner found' : 'banner', text, els.hud); setTimeout(function () { el.remove(); }, 1900); }
+  function banner(text) { var el = h('div', G.me && G.me.team === 'dog' ? 'banner found' : 'banner', esc(text), els.hud); setTimeout(function () { el.remove(); }, 1900); }
   ui.bubble = bubble;
   function nameOf(id) { var e = G.ent(id); return e ? e.name : id; }
   var toastT;
@@ -300,7 +305,7 @@
       list.forEach(function(c,i){
         var card=h('figure','', '',cards), thumb=h('figure','','',strip);
         card.appendChild(c.photo);
-        h('figcaption','','<b>0'+(i+1)+'</b>'+c.name,card);
+        h('figcaption','','<b>0'+(i+1)+'</b>'+esc(c.name),card);
         var copy=document.createElement('canvas'); copy.width=copy.height=180;
         copy.getContext('2d').drawImage(c.photo,0,0,180,180);
         thumb.dataset.cat=c.id; thumb.appendChild(copy);
@@ -426,12 +431,12 @@
     if (dbl) { won = e.winner === 'you'; title = tr('win',nameOf(e.winner)); cls = won ? 'cats' : 'dogs'; }
     else { won = (mine.team === 'cat' && !mine.hunter) === (e.winner === 'cats'); if (st.mode === 'infection' && mine.hunter && G.side === 'cat') won = false; title = e.winner === 'cats' ? tr('catsWin') : tr('dogsWin'); cls = e.winner; }
     var rows = st.order.filter(id=>G.ent(id)?.team==='cat').map(function (id) {
-      var p = st.players[id]; if (dbl) return '<tr><td>' + nameOf(id)+'　👁 '+(p.overlooks||0)+'</td><td>'+tr('found')+' ' + p.found.length + '</td><td class="n">'+tr('missed')+' ' + p.score + ' '+tr('points')+'</td></tr>';
-      return '<tr><td>' + nameOf(id)+'　👁 '+(p.overlooks||0) + (st.lastCat === id && st.mode === 'infection' ? tr('longest') : '') + '</td><td>' + (p.out ? '✕ '+tr('found') : '○ '+tr('safe')) + '</td><td class="n">'+tr('missed')+' ' + p.score + ' '+tr('points')+'</td></tr>'; }).join('');
+      var p = st.players[id]; if (dbl) return '<tr><td>' + esc(nameOf(id))+'　👁 '+(p.overlooks||0)+'</td><td>'+tr('found')+' ' + p.found.length + '</td><td class="n">'+tr('missed')+' ' + p.score + ' '+tr('points')+'</td></tr>';
+      return '<tr><td>' + esc(nameOf(id))+'　👁 '+(p.overlooks||0) + (st.lastCat === id && st.mode === 'infection' ? tr('longest') : '') + '</td><td>' + (p.out ? '✕ '+tr('found') : '○ '+tr('safe')) + '</td><td class="n">'+tr('missed')+' ' + p.score + ' '+tr('points')+'</td></tr>'; }).join('');
     if(G.net)rows=st.order.map(id=>{
       const p=st.players[id],c=G.ent(id);
       const result=dbl?tr('found')+' '+p.found.length:c?.team==='dog'?tr('hits')+' '+p.hits:p.out?tr('found'):tr('safe');
-      return '<tr><td>'+nameOf(id)+(c?.team==='cat'?'　👁 '+(p.overlooks||0):'')+'</td><td>'+result+'</td><td>'+p.score+' '+tr('points')+'</td><td><button class="btn" data-like="'+id+'">👍 '+(G.likes[id]||0)+'</button></td></tr>';
+      return '<tr><td>'+esc(nameOf(id))+(c?.team==='cat'?'　👁 '+(p.overlooks||0):'')+'</td><td>'+result+'</td><td>'+p.score+' '+tr('points')+'</td><td><button class="btn" data-like="'+esc(id)+'">👍 '+(G.likes[id]||0)+'</button></td></tr>';
     }).join('');
     const b=st.battle;
     if(b){
@@ -440,10 +445,10 @@
       cls=b.winner==='A'?'cats':'dogs';
       rows=st.order.slice().sort((a,c)=>b.points[c]-b.points[a]).map(id=>{
         const p=st.players[id];
-        return '<tr><td>'+b.sides[id]+' · '+nameOf(id)+'</td><td>'+(p.team==='cat'?'👁 '+(p.overlooks||0)+(p.out?' '+tr('found'):' '+tr('survived')):tr('hits')+' '+p.hits)+'</td><td>'+b.points[id]+' '+tr('points')+'</td>'+(G.net?'<td><button class="btn" data-like="'+id+'">👍 '+(G.likes[id]||0)+'</button></td>':'')+'</tr>';
+        return '<tr><td>'+b.sides[id]+' · '+esc(nameOf(id))+'</td><td>'+(p.team==='cat'?'👁 '+(p.overlooks||0)+(p.out?' '+tr('found'):' '+tr('survived')):tr('hits')+' '+p.hits)+'</td><td>'+b.points[id]+' '+tr('points')+'</td>'+(G.net?'<td><button class="btn" data-like="'+esc(id)+'">👍 '+(G.likes[id]||0)+'</button></td>':'')+'</tr>';
       }).join('');
     }
-    els.result.innerHTML = '<h2 class="' + cls + '">' + title + '</h2><p>' + why + '・' + (b?(b.half===1?tr('nextHalf'):'MVP '+nameOf(b.mvp)):dbl ? (won ? tr('won') : tr('lost')) : (won ? tr('teamWon') : tr('teamLost'))) + '</p><table>' + rows + '</table><div class="row"></div>';
+    els.result.innerHTML = '<h2 class="' + cls + '">' + esc(title) + '</h2><p>' + esc(why) + '・' + (b?(b.half===1?tr('nextHalf'):'MVP '+esc(nameOf(b.mvp))):dbl ? (won ? tr('won') : tr('lost')) : (won ? tr('teamWon') : tr('teamLost'))) + '</p><table>' + rows + '</table><div class="row"></div>';
     const ids=b?st.order.slice().sort((x,y)=>b.points[y]-b.points[x]):st.order.filter(id=>G.net||G.ent(id)?.team==='cat');
     els.result.querySelectorAll('tr').forEach((row,i)=>{
       const id=ids[i];
@@ -458,7 +463,7 @@
     els.result.classList.remove('mini'); if (!els.result.querySelector('.tabhint')) h('div', 'tabhint', '<span class="key">Tab</span> '+tr('fold')+'', els.result);
     // name tags: name, 眼皮底下 score, 👍 count; for the hunters also how far away and, off screen, which way
     G.ents.forEach(function (en) { if (!en.c.root.visible) return; var pl = st.players[en.id] || st.players[en.pid] || {}, dogT = en.team === 'dog';
-      var t = h('div', 'tag ' + (dogT ? 'dogt' : en.found ? 'found' : 'safe'), '<i class="arr">➤</i><b>' + (dogT ? tr('hunter')+' ' : en.found ? '✕ ' : '○ ') + en.name + '</b>' + (dogT ? '' : '<small><span class="sc">' + (pl.score || 0) + ' '+tr('points')+'　👁 '+(pl.overlooks||0)+'</span><span class="lk">👍 ' + ((G.likes || {})[en.id] || 0) + '</span><span class="ds"></span></small>'), els.tags); ui.tagEls.push([en, t]); });
+      var t = h('div', 'tag ' + (dogT ? 'dogt' : en.found ? 'found' : 'safe'), '<i class="arr">➤</i><b>' + (dogT ? tr('hunter')+' ' : en.found ? '✕ ' : '○ ') + esc(en.name) + '</b>' + (dogT ? '' : '<small><span class="sc">' + (pl.score || 0) + ' '+tr('points')+'　👁 '+(pl.overlooks||0)+'</span><span class="lk">👍 ' + ((G.likes || {})[en.id] || 0) + '</span><span class="ds"></span></small>'), els.tags); ui.tagEls.push([en, t]); });
   }
   // Keep labels in the open part of the playfield. Off-screen cats still get
   // a direction marker for seekers. Give projected labels priority over arrows.
@@ -524,7 +529,7 @@
       }
       const q=G.project(e);
       if(!q.vis||q.y<36||q.y>G.vh||q.x<48||q.x>edge-65)continue;
-      const t=labels[e.id]||(labels[e.id]=h('div','tag '+(e.team==='dog'?'dogt':'safe'),e.name,els.bubbles));
+      const t=labels[e.id]||(labels[e.id]=h('div','tag '+(e.team==='dog'?'dogt':'safe'),esc(e.name),els.bubbles));
       t.style.left=q.x+'px';t.style.top=q.y+'px';
       if(t.getBoundingClientRect().right<edge-4)keep.add(e.id);
     }
@@ -636,7 +641,7 @@
   function lineup(d) {
     var names = { stand: tr('pose0'), crouch: tr('pose1') }; SG.POSE_LIST.forEach(function (p) { names[p[0]] = SG.i18n.label(p[1]); });
     var list = d.kind === 'cat' ? SG.CATS : d.kind === 'dog' ? SG.DOGS : null, s = '', keys = list ? Object.keys(list) : d.kind === 'pose3' ? [[0, names[d.pose] + ' · '+tr('front')], [0, tr('sideView')], [0, tr('backView')]] : SG.POSE_LIST.slice(d.row * 3, d.row * 3 + 3);
-    keys.forEach(function (k) { s += '<div style="position:absolute;transform:translateX(-50%)">' + (list ? '<b>' + SG.i18n.label(list[k].name) + '</b><small>' + SG.i18n.label(list[k].tag) + '</small>' : '<b>' + SG.i18n.label(k[1]) + '</b>') + '</div>'; });
+    keys.forEach(function (k) { s += '<div style="position:absolute;transform:translateX(-50%)">' + (list ? '<b>' + esc(SG.i18n.label(list[k].name)) + '</b><small>' + esc(SG.i18n.label(list[k].tag)) + '</small>' : '<b>' + esc(SG.i18n.label(k[1])) + '</b>') + '</div>'; });
     els.cap.innerHTML = s; show(els.cap, true); show(els.title, false);
     function posn() { SG.camera.updateMatrixWorld(true); [].forEach.call(els.cap.children, function (c, i) { var e = G.ents[i]; if (e) c.style.left = G.project(e).x + 'px'; }); }
     setTimeout(posn, 300); setTimeout(posn, 1500);

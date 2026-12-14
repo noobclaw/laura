@@ -84,7 +84,7 @@
 
   /* ------------------------------------------------------------------ entities */
   var postDef = null;
-  G.applyOpts = function () { var O = G.opts; if (!postDef) postDef = [post.final.uBloom.value, post.final.uAO.value]; resize(); if(O.shadows&&!room.sunLight.castShadow)room.sunLight.shadow.needsUpdate=true; room.sunLight.castShadow = !!O.shadows; post.final.uBloom.value = O.post ? postDef[0] : 0; post.final.uAO.value = O.post ? postDef[1] : 0; };
+  G.applyOpts = function () { var O = G.opts; if (!postDef) postDef = [post.final.uBloom.value, post.final.uAO.value]; resize(); room.shadowQuality(O.quality==='low'); if(O.shadows&&!room.sunLight.castShadow)room.sunLight.shadow.needsUpdate=true; room.sunLight.castShadow = !!O.shadows; post.final.uBloom.value = O.post ? postDef[0] : 0; post.final.uAO.value = O.post ? postDef[1] : 0; };
   /* top-down picture of the map for the lobby card and the room settings (ceilings cut away) */
   const previews={};
   function switchMap(id){
@@ -97,23 +97,7 @@
   function chooseMap(){
     return G.settings.map==='random'?SG.maps[Math.floor(rnd()*SG.maps.length)]:G.settings.map;
   }
-  // Cache one perspective photo per map for the picker. The lobby and minimap
-  // retain a separate orthographic projection for locating the player.
-  const photos={};
-  G.mapPhoto=function(id){
-    if(photos[id])return photos[id];
-    const [eye,look,fov]=SG.mapViews[id],world=new THREE.Scene();
-    world.environment=scene.environment;
-    const exhibit=SG.buildRoom(world,{map:id});
-    const cam=new THREE.PerspectiveCamera(fov,16/9,.045,160);
-    cam.layers.enable(1);cam.position.set(...eye);cam.lookAt(...look);
-    const cv=document.createElement('canvas');cv.width=768;cv.height=432;
-    try{
-      exhibit.seal(false);post.render(world,cam,0);
-      cv.getContext('2d').drawImage(post.renderer.domElement,0,0,cv.width,cv.height);
-      return photos[id]=cv.toDataURL('image/webp',.97);
-    }finally{exhibit.dispose();}
-  };
+  G.mapPhoto=id=>SG.mapLoader.getEntry(id).thumb;
   G.mapImage = function (id) {
     if(id&&previews[id])return previews[id];
     if(!id&&room.previewVersion===room.layoutVersion)return room.preview;
@@ -495,8 +479,11 @@
     const [x,z,y]=room.plan.pad;
     return {x,y,z:z-1.1,yaw:0};
   }
-  G.enterLobby = function (online) {
-    switchMap(chooseMap());
+  G.enterLobby = function (online,id=chooseMap()) {
+    if(!SG.mapLoader.isLoaded(id)){
+      return SG.ui2.prepareMap(id).then(()=>G.enterLobby(online,id));
+    }
+    switchMap(id);
     room.seal(false);G.mapImage(room.map);
     clearEnts(); G.mode = 'play'; G.roundT = 0; G.cam.free = null; G.fly = null; G.third = false; G.paint.on = false; G.paint.undo = []; G.decoyCd = 0; G.decoySlots = [{ cd: 0, e: null }, { cd: 0, e: null }]; G.viewLock = false; G.side = 'cat'; G.guide = 9;G.tags=true;
     var WS = SG.WS, n = RULES.solo.botCatsWhenCat + RULES.solo.botDogsWhenCat, players = [{ id: 'you', team: 'cat' }], i;
@@ -558,10 +545,17 @@
     bus.emit('body',{breed:breed,size:size});
   };
   function botName(k,i){ return SG.i18n.label(SG.CATS[k].name)+' '+(i+1); }
-  G.start = function (side, breed, quick, online, first) {
+  G.start = function (side, breed, quick, online, first, id) {
+    if(online||(!first&&!G.lobby)){
+      id??=chooseMap();
+      if(!SG.mapLoader.isLoaded(id))return SG.ui2.prepareMap(id).then(
+        ()=>G.start(side,breed,quick,online,first,id),
+        err=>{if(err.name!=='AbortError')throw err;G.toTitle();}
+      );
+    }
     if(G.lobby&&G.paint.on&&!online)G.setPaintMode(false);
     const preview=G.lobby?.dogArt;
-    if(online||(!first&&!G.lobby))switchMap(chooseMap()); G.mile = 0; G.runK = 0;
+    if(online||(!first&&!G.lobby))switchMap(id); G.mile = 0; G.runK = 0;
     // A fresh cast on each quick start, with reproducible rounds for ?seed=.
     if (quick && !Q.has('seed')) rnd=SG.rng(Math.floor(Math.random()*2147483646)+1);
     G.paint.stamp=null; G.hitstop=0; G.stroking=G.orbiting=G.sizing=G.zooming=false;
@@ -1073,7 +1067,7 @@
         var clone=cloneOf(c);
         if(clone){
           clone.x=.72;clone.y=room.deck[0].y1;
-          clone.z=SG.layouts[room.map].deck.z;place(clone);
+          clone.z=(room.deck[0].z0+room.deck[0].z1)/2;place(clone);
           if(validAnchor(clone,clone.x,clone.y,clone.z) && embedRatio(clone)<.001){
             G.decoys.push(clone); c.leftClone=true; bus.emit('trick',{id:c.id});
           } else {scene.remove(clone.c.root); clone.c.dispose();}

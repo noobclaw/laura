@@ -53,12 +53,29 @@
     '}'].join('\n');
 
   var FS_FINAL = [
+    'uniform bool uFXAA;',
     'uniform sampler2D tScene, tBloom, tAO; uniform vec2 uAOPx; uniform float uBloom, uExposure, uTime, uVignette, uAO, uSat, uFade, uMono, uHorror, uMosaic; uniform vec3 uTint;',
     'vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.,1.); }',
     'float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }',
     'void main(){',
     '  vec2 suv=vUv; if(uMosaic>0.5){ vec2 g=vec2(textureSize(tScene,0))/uMosaic; suv=(floor(vUv*g)+0.5)/g; }', // host filter: mosaic
     '  vec3 c=texture(tScene,suv).rgb;',
+    // Luma gradient from four bilinear taps, then filter along the edge.
+    '  if(uFXAA && uMosaic<.5){',
+    '    vec2 px=1./vec2(textureSize(tScene,0)); vec3 luma=vec3(.299,.587,.114);',
+    '    float nw=dot(texture(tScene,suv+px*vec2(-.5,.5)).rgb,luma);',
+    '    float ne=dot(texture(tScene,suv+px*.5).rgb,luma);',
+    '    float sw=dot(texture(tScene,suv-px*.5).rgb,luma);',
+    '    float se=dot(texture(tScene,suv+px*vec2(.5,-.5)).rgb,luma);',
+    '    float hi=max(max(nw,ne),max(sw,se)),lo=min(min(nw,ne),min(sw,se));',
+    '    if(hi-lo>max(.022,.13*hi)){',
+    '      vec2 dir=vec2(nw+ne-sw-se,nw+sw-ne-se);',
+    '      dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+.04*hi+.005),-6.,6.)*px;',
+    '      vec3 a=.5*(texture(tScene,suv+dir/6.).rgb+texture(tScene,suv-dir/6.).rgb);',
+    '      vec3 b=.5*a+.25*(texture(tScene,suv+dir*.5).rgb+texture(tScene,suv-dir*.5).rgb);',
+    '      float m=dot(b,luma); c=mix(c,(m<lo||m>hi)?a:b,.8);',
+    '    }',
+    '  }',
     '  float ao=0.; for(int y=-1;y<=1;y+=2) for(int x=-1;x<=1;x+=2) ao+=texture(tAO,vUv+vec2(float(x),float(y))*uAOPx).r; ao*=.25;',
     '  ao=mix(1.,ao,uAO); c*=mix(vec3(0.56,0.50,0.46),vec3(1.),ao);', // warm-tinted occlusion, never pure black
     '  c+=min(texture(tBloom,vUv).rgb,vec3(0.55))*uBloom;', // capped: glow, never a white-out
@@ -95,6 +112,7 @@
     var mDown = pass(FS_DOWN, { tSrc: { value: null }, uPx: { value: new THREE.Vector2() }, uThresh: { value: 0 } });
     var mUp = pass(FS_UP, { tSrc: { value: null }, tAdd: { value: null }, uPx: { value: new THREE.Vector2() } });
     var mFinal = pass(FS_FINAL, {
+      uFXAA:{value:!low},
       tScene: { value: null }, tBloom: { value: null }, tAO: { value: null }, uAOPx: { value: new THREE.Vector2() },
       uBloom: { value: 0.14 }, uExposure: { value: 0.96 }, uTime: { value: 0 }, uVignette: { value: 0.20 }, uAO: { value: 0.31 },
       uSat: { value: 1.07 }, uFade: { value: 1 }, uMono: { value: 0 }, uHorror: { value: 0 }, uMosaic: { value: 0 }, uTint: { value: new THREE.Vector3(1.02, 1.0, 0.97) }
@@ -110,6 +128,7 @@
       dpr = dpr || 1;
       if (W===Math.round(w*dpr) && H===Math.round(h*dpr) && low===!!opt.low) return;
       low=!!opt.low;
+      mFinal.uniforms.uFXAA.value=!low;
       W = Math.round(w * dpr); H = Math.round(h * dpr);
       R.setSize(W, H, false);
       if (rtScene) { rtScene.dispose(); rtAO.dispose(); mips.forEach(function (m) { m.d.dispose(); m.u.dispose(); }); }

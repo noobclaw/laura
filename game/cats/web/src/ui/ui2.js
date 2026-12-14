@@ -383,6 +383,47 @@
       h('small','','T '+t('k_chat')+'　V '+t('k_mic')+'　B '+t('k_ear'),card);
     }
   }
+  async function prepareMap(id,baseUrl,session){
+    const loader=SG.mapLoader,entry=loader.getEntry(id);
+    if(!entry)throw Error(t('mapError'));
+    const modal=h('dialog','map-download','',document.body);
+    const title=h('h3','','',modal),bar=h('progress','','',modal),detail=h('p','','',modal);
+    const cancel=h('button','btn',t('cancel'),modal),retry=h('button','btn cat',t('mapRetry'),modal);
+    const controller=new AbortController(),signal=controller.signal;
+    if(session)session.mapRequest=controller;
+    cancel.onclick=()=>controller.abort();
+    modal.oncancel=e=>{e.preventDefault();controller.abort();};
+    function onProgress({loaded,total,frac}){
+      bar.value=frac;
+      detail.textContent=Math.floor(frac*100)+'% · '+(loaded/1e6).toFixed(2)+' / '+(total/1e6).toFixed(2)+' MB';
+    }
+    try{
+      if(!entry.builtin&&loader.getStatus(id)!=='cached')modal.showModal();
+      for(;;){
+        signal.throwIfAborted();
+        title.textContent=t('mapLoading')+' · '+t(id);
+        retry.hidden=true;
+        onProgress({loaded:0,total:entry.bytes,frac:0});
+        try{
+          await loader.ensureMap(id,{baseUrl,signal,onProgress});
+          signal.throwIfAborted();
+          return;
+        }catch(err){
+          signal.throwIfAborted();
+          if(!modal.open)modal.showModal();
+          title.textContent=t('mapError')+' · '+t(id);
+          retry.hidden=false;
+          await new Promise(resolve=>{
+            retry.onclick=resolve;
+            signal.onabort=resolve;
+          });
+        }
+      }
+    }finally{
+      modal.remove();
+      if(session)session.mapRequest=null;
+    }
+  }
   function mapList(parent,S){
     const ls=h('div','maplist','',parent);
     for(const id of MAPS){
@@ -396,6 +437,13 @@
       const img=h('img','mapimg','',b);
       img.src=G.mapPhoto(id);img.alt=t(id);
       h('span','',t(id),b);
+      const badge=h('small','map-badge','',b),entry=SG.mapLoader.getEntry(id);
+      function drawBadge(){
+        const ready=['cached','ready'].includes(SG.mapLoader.getStatus(id));
+        badge.textContent=entry.builtin?t('mapLocal'):ready?t('mapCached'):t('mapCloud',(entry.bytes/1e6).toFixed(1));
+        badge.classList.toggle('cloud',!entry.builtin&&!ready);
+      }
+      drawBadge();SG.mapLoader.scanned.then(drawBadge);
       }
       b.onclick=()=>{S.map=id;ls.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));};
     }
@@ -410,7 +458,11 @@
     const title=h('header','',editing?t('host'):t('create'),card);
     const create=editing?()=>{
       if(G.net)SG.net.send({type:'settings',settings:S});
-      else {Object.assign(G.settings,S);G.enterLobby();}
+      else {
+        const previous=G.settings;
+        G.settings=S;
+        return Promise.resolve(G.enterLobby()).catch(err=>{G.settings=previous;throw err;});
+      }
     }:roomFields(card);
     if(editing)o.dataset.edit=G.net?'online':'solo';
     h('h4','',(editing?'':'<i>2</i> ')+t('choose'),card);
@@ -458,7 +510,7 @@
     st.onclick=async()=>{
       st.disabled=true;
       try{await create();o.remove();els.hs=null;}
-      catch(e){(card.querySelector('.roomfields small')||h('small','','',footer)).textContent=e.message;}
+      catch(e){if(e.name==='AbortError')return;(card.querySelector('.roomfields small')||h('small','','',footer)).textContent=e.message;}
       finally{st.disabled=false;}
     };
     h('h5','',t('filters'),M).title=t('filterHint');
@@ -719,7 +771,7 @@
     const back=action('lobby',t('toLobby')+(G.net?.host?' · '+t('bringAll'):''),()=>{
       resume();
       if(G.net){if(!G.lobby)SG.net.send({type:'lobby'});}
-      else G.enterLobby();
+      else Promise.resolve(G.enterLobby()).catch(err=>{if(err.name!=='AbortError')throw err;});
     });
     back.disabled=!!G.net&&!G.net.host&&!G.lobby;
     action('help',t('controls'),()=>ui.openModal('help'));
@@ -755,6 +807,7 @@
   }
 
   SG.ui2 = {
+    prepareMap,
     invite(params){
       if(params.has('room')||params.has('lan'))openFind({lan:params.has('lan'),code:params.get('room')?.toUpperCase()});
     },

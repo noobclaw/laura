@@ -3,13 +3,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const src = path.resolve(__dirname, '../web');
 const dst = path.join(__dirname, 'app');
-const roots = ['index.html', 'css', 'src', 'data', 'fonts', 'vendor'];
+const roots = ['index.html', 'css', 'src', 'data', 'maps', 'fonts', 'vendor'];
 const skip = new Set(['city_pack.js', 'world_packs.js', 'tools', 'tests', 'node_modules', 'package.json', 'package-lock.json', 'progress.md', '.DS_Store']);
 function runtime(file) {
   const name = path.basename(file);
   if (skip.has(name) || name.startsWith('.')) return false;
   const stat = fs.lstatSync(file);
-  return stat.isDirectory() || (stat.isFile() && /\.(html|css|js|otf|txt)$/i.test(name));
+  return stat.isDirectory() || (stat.isFile() && /\.(html|css|js|json|webp|otf|txt)$/i.test(name));
 }
 for (const name of roots) fs.accessSync(path.join(src, name));
 fs.rmSync(dst, { recursive: true, force: true });

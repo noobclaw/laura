@@ -767,3 +767,14 @@ dialog.invite { width:min(350px,92vw); padding:24px; text-align:center; color:wh
   #title .locale { top:6px; right:6px; font-size:13px; padding:5px }
   .logo { margin-top:max(10vh,56px);font-size:min(10vh,11vw) }
 }
+
+.host .maplist { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.host .mapimg,.host .dice { height:clamp(72px,13.6vh,134px) }
+.map-badge { position:absolute;top:10px;left:10px;background:#113e42ed;color:#9bffda;font:700 12px/1.8 system-ui;padding:0 8px;border-radius:8px;box-shadow:0 1px 5px #10213b40 }
+.map-badge.cloud { background:#142950ed;color:#c7eaff }
+.map-download { color:#eefaff;background:#172c49;border:1px solid #ffffff38;border-radius:20px;text-align:center;padding:24px 32px;min-width:min(360px,80vw) }
+.map-download::backdrop { background:#07182fb3 }
+.map-download progress { width:100%;accent-color:#60e3c2 }
+.map-download p { font-variant-numeric:tabular-nums }
+.map-download button { margin:4px }
+.map-download button[hidden] { display:none }

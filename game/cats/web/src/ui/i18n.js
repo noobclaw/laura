@@ -3,6 +3,14 @@
   'use strict';
   const languages={'zh-CN':'简体中文','zh-TW':'繁體中文',en:'English',ja:'日本語'};
   const table={
+    "gallery":["彩绘积木美术馆","彩繪積木美術館","Toy Art Gallery","積み木ミュージアム"],
+    "garden":["和风樱花游乐园","和風櫻花遊樂園","Sakura Toy Garden","桜の和風パーク"],
+    "mapLocal":["内置","內建","Built-in","内蔵"],
+    "mapCloud":["云端 · {0} MB","雲端 · {0} MB","Cloud · {0} MB","クラウド · {0} MB"],
+    "mapCached":["已缓存","已快取","Cached","保存済み"],
+    "mapLoading":["正在载入地图","正在載入地圖","Loading map","マップ読み込み中"],
+    "mapError":["地图加载失败","地圖載入失敗","Map load failed","マップを読み込めません"],
+    "mapRetry":["重试","重試","Retry","再試行"],
     "failure": ["加载失败","載入失敗","Loading failed","読み込みに失敗しました"],
     "retry": ["重新加载","重新載入","Reload","再読み込み"],
     "bootTimeout": ["启动超时，请检查资源和 WebGL","啟動逾時，請檢查資源與 WebGL","Startup timed out. Check resources and WebGL.","起動時間を超えました。リソースと WebGL を確認してください"],
