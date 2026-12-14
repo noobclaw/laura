@@ -3,6 +3,7 @@
 Strokes are sent as synchronous mouse events and the game is paused at once, so the picture shows the paint as it is
 the moment it is laid down, then half settled (0.75 s), then settled (3 s); then a fill wipe caught half way."""
 import sys, json, pathlib
+from chrome_path import chrome_path
 from playwright.sync_api import sync_playwright
 ARGS = ["--no-sandbox", "--disable-gpu-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--allow-file-access-from-files"]
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); extra = sys.argv[2] if len(sys.argv) > 2 else ""
@@ -13,7 +14,7 @@ JS = """(function(){var G=SG.game,c=G.me.c,cam=SG.camera,cv=document.getElementB
  window.__stroke=function(pts,rgb,size){G.setColor(rgb);if(size)G.paint.size=size;ev('mousedown',pts[0][0],pts[0][1]);for(var i=1;i<pts.length;i++)ev('mousemove',pts[i][0],pts[i][1]);ev('mouseup',pts[pts.length-1][0],pts[pts.length-1][1]);};
  return {x0:x0,y0:y0,x1:x1,y1:y1};})()"""
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=ARGS)
+    b = p.chromium.launch(executable_path=chrome_path(), headless=True, args=ARGS)
     pg = b.new_page(viewport={"width": 1280, "height": 720}); logs = []
     pg.on("pageerror", lambda e: logs.append("pageerror: " + str(e))); pg.on("console", lambda m: logs.append(m.text) if m.type == "error" else None)
     pg.goto(root.as_uri() + "?shot=paintblank&nolock=1&dist=1.6" + extra)

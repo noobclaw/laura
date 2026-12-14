@@ -4,6 +4,7 @@ metallic of the surface it lies on, seen by a hunter from 3 m: mean abs differen
 the picture with the cat and the picture without it, over the pixels the cat covers. Walls (3 lighting spots), floors and
 ceilings (the plainest patches found automatically). Must stay <= 4. usage: camocheck.py [OUT.json] [pose]"""
 import sys, json, pathlib
+from chrome_path import chrome_path
 from playwright.sync_api import sync_playwright
 ARGS = ["--no-sandbox", "--disable-gpu-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--allow-file-access-from-files"]
 root = pathlib.Path(__file__).resolve().parent.parent / "index.html"
@@ -37,7 +38,7 @@ JS = r"""(pose) => { const G=SG.game, W=SG.WS, post=SG.post, out=[]; G.settings.
  for (const c of pick3(ce)) { m.cling=null; m.c.setPose('stand'); m.x=c.x; m.z=c.z; m.y=c.y-0.58; G.tryAttach(m,0,0,[[1,1]]); if(!m.cling){ out.push({spot:'ceiling', kind:'ceiling', err:'could not attach'}); continue; } G.step(0.1); measure('ceiling '+(c.x/W).toFixed(1)+','+(c.z/W).toFixed(1)+' y '+c.y.toFixed(2), 'ceiling', [0,-1,0], c.pk); }
  return {out, floorsFound:fl.length, ceilingsFound:ce.length}; }"""
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=ARGS)
+    b = p.chromium.launch(executable_path=chrome_path(), headless=True, args=ARGS)
     pg = b.new_page(viewport={"width": 960, "height": 540}); logs = []
     pg.on("pageerror", lambda e: logs.append("pageerror: " + str(e)))
     pg.goto(root.as_uri() + "?shot=room&nolock=1"); pg.wait_for_function("window.__ready===true || window.__error", timeout=180000)

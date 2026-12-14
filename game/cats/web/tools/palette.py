@@ -2,6 +2,7 @@
 """Palette strip per area: top-down unlit albedo of each area, binned into 24 hues x 2 lightness bands (plus neutrals).
 A bin counts when it covers at least 0.3 % of the area. Writes /tmp/webshots/r2/palette-<tag>.png and prints the counts."""
 import pathlib, sys, json, base64
+from chrome_path import chrome_path
 from playwright.sync_api import sync_playwright
 ARGS = ["--no-sandbox", "--disable-gpu-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
 root = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else pathlib.Path(__file__).resolve().parent.parent / "index.html"; tag = sys.argv[1] if len(sys.argv) > 1 else "after"
@@ -15,7 +16,7 @@ JS = """(AREAS) => { const S=SG.WS||1, out={}, cv=document.createElement('canvas
   g.fillStyle='#000'; g.fillText(n+'  '+hues+' 色相', 6, k*34+26); keep.forEach((kk, j) => { const e=bins[kk]; g.fillStyle='rgb('+Math.round(e[1]/e[0])+','+Math.round(e[2]/e[0])+','+Math.round(e[3]/e[0])+')'; g.fillRect(120+j*15, k*34+8, 14, 24); }); });
  return {out, url:cv.toDataURL()}; }"""
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=ARGS)
+    b = p.chromium.launch(executable_path=chrome_path(), headless=True, args=ARGS)
     pg = b.new_page(viewport={"width": 640, "height": 360}); pg.goto(root.as_uri() + "?q=low&nolock=1&shot=room"); pg.wait_for_function("window.__ready===true||window.__error", timeout=240000); pg.evaluate("SG.game.paused=true")
     r = pg.evaluate(JS, AREAS); b.close()
 pathlib.Path("/tmp/webshots/r2").mkdir(parents=True, exist_ok=True); open("/tmp/webshots/r2/palette-%s.png" % tag, "wb").write(base64.b64decode(r["url"].split(",")[1])); print(tag, json.dumps(r["out"], ensure_ascii=False))

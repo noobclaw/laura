@@ -7,6 +7,7 @@ largest change of camera velocity between two frames (limit 3 m/s per frame = a 
 frame rhythm (16.7 / 22 / 8 / 33 ms mixed). Also: in paint mode with no input the camera must not move at all, and the dog's
 first-person camera must follow the body without jolts. usage: smoothcheck.py [OUT.json]"""
 import sys, json, pathlib
+from chrome_path import chrome_path
 from playwright.sync_api import sync_playwright
 ARGS = ["--no-sandbox", "--disable-gpu-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--allow-file-access-from-files"]
 root = pathlib.Path(__file__).resolve().parent.parent / "index.html"
@@ -29,7 +30,7 @@ JS = r"""(opt) => { const G=SG.game, cam=SG.camera, W=SG.WS; G.settings.mode='ba
   return {mode:opt.side+(opt.third?' third person':'')+(run?' run':' walk')+(opt.uneven?' uneven frames':' 60 fps'), seconds:+t.toFixed(1), frames, distM:+dist.toFixed(1), worstUnexplainedCamMoveCm:+(worstExcess*100).toFixed(2), whereExcess:wE, worstVelocityChangeMps:+worstJolt.toFixed(2), whereJolt:wJ}; }"""
 out = []
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=ARGS)
+    b = p.chromium.launch(executable_path=chrome_path(), headless=True, args=ARGS)
     pg = b.new_page(viewport={"width": 480, "height": 270}); logs = []
     pg.on("pageerror", lambda e: logs.append("pageerror: " + str(e)))
     pg.goto(root.as_uri() + "?shot=room&nolock=1&q=low"); pg.wait_for_function("window.__ready===true || window.__error", timeout=180000)

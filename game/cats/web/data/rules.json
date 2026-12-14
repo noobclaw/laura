@@ -23,11 +23,11 @@
   "cat": {
     "walkSpeed": 2.4,
     "crouchSpeed": 1.0,
-    "jumpHeight": 1.1,
-    "jumpHeightShortLeg": 0.8,
+    "jumpHeight": 1.18,
+    "jumpHeightShortLeg": 0.90,
     "clingSpeed": 1.6,
     "stillSpeed": 0.05,
-    "meowRange": 12,
+    "meowRange": 18,
     "maxDecoys": 2,
     "decoyCooldownSec": 30,
     "bumpRadius": 0.28,
@@ -43,8 +43,8 @@
     ],
     "accel": 16,
     "decel": 10,
-    "posedSpeed": 0.8,
-    "nudgeSpeed": 0.15,
+    "posedSpeed": 0.56,
+    "nudgeSpeed": 0.12,
     "embedMax": 0.3333
   },
   "dog": {
@@ -58,23 +58,20 @@
     "pelletGravity": 2.5,
     "range": 25,
     "lowAmmoWarn": 1,
-    "eyeHeightDefault": 1.55,
-    "eyeHeightRear": 1.62,
-    "crouchEye": 1.0,
+    "eyeHeightDefault": 1.16,
+    "eyeHeightRear": 1.34,
+    "crouchEye": 0.76,
     "crouchSpeed": 0.5,
-    "jumpHeight": 0.55,
+    "jumpHeight": 0.90,
     "pellets": 7,
     "spreadRad": 0.035,
     "eyeHeight": {
-      "shiba": 0.62,
-      "corgi": 0.4,
-      "bull": 0.5,
-      "poodle": 0.86,
-      "dachs": 0.36,
-      "husky": 0.72
+      "shiba": 1.16,
+      "corgi": 1.04,
+      "husky": 1.18
     },
     "runSpeed": 5.4,
-    "bodyRad": 0.18
+    "bodyRad": 0.33
   },
   "overlooked": {
     "tickEverySec": 0.5,
@@ -94,7 +91,7 @@
   "paint": {
     "textureSize": 1024,
     "brushMinCm": 1,
-    "brushMaxCm": 20,
+    "brushMaxCm": 32,
     "brushDefaultCm": 7,
     "opacity": 1,
     "hardnessHard": 0.85,

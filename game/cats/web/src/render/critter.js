@@ -1,9 +1,5 @@
-/* 貓躲狗找 — the animals.
-   Cats (the hiders) are a blank canvas: ONE continuous smooth skin (rounded-slab torso that runs straight into a
-   plain head, short thick legs, thin ears, a tail), smooth-skinned to a small skeleton, with two built-in shape
-   targets ("log": head drawn into the body line, "ball") so a pose can become a really simple shape. Everything on
-   the body is in the paint atlas; there are no dark features.
-   Dogs keep their older look (lathe parts on rigid bones) but go through the same mesh / atlas / paint pipeline. */
+/* 貓躲狗找 — paintable vinyl bipeds. The skin, UV atlas, picking and contact solver
+   share the same bind mesh. Older slab/lathe builds remain available to preview tools. */
 (function () {
   'use strict';
   var SG = (window.SG = window.SG || {});
@@ -33,48 +29,55 @@
   /* cats are flat, ground-hugging mats with a cat's outline: len/hw/hh = slab length, half width, half thickness; plan = how round the
      corners are seen from above; stub = length of the four little legs; headW/H/D = the low head bump at the front. `leg` is only the
      jump class game.js reads (< 0.1 = low jumper). Top of the back when standing = stub + 2 * hh. */
-  var TAB = { len: 0.07, r0: 0.045, r1: 0.036, up: 90, curl: 0, flat: 0.3, y: 0 }; // default tail: a short flat tab at the rear, in the plane of the body
-  function tab(k) { return { len: TAB.len * k, r0: TAB.r0 * k, r1: TAB.r1 * k, up: 90, curl: 0, flat: 0.3, y: 0 }; }
-  /* jelly figures (owner 2026-11-25, concept JARM/JSIZE): a soft white "dango" — a round body with a round head on it, two small ears,
-     two short arms, two stubby feet, no tail. Rb/Rh = body / head radius, hc = head centre above the body centre, neck = how soft the
-     waist between them is. Standing height at size 1 is about 0.9 m (owner: not too small, or hiding gets too easy).
-     bellyR/headR/leg are kept for game.js (collision radius, jump class). */
-  var JT = { len: 0.05, r0: 0.02, r1: 0.016, up: 90, curl: 0, none: true, y: 0 };
+  // Metres in bind space. Hips at y=0, +Z forward. Keep the jelly flag for saved builds.
+  function vinyl(name, tag, coat, options) {
+    var dog = coat !== 'jcat';
+    var s = Object.assign({
+      name:name, tag:tag, coat:coat, kind:dog?'dog':'cat', jelly:true,
+      Rb:.165, Rh:.207, hc:.566, leg:.451, legRad:dog?.079:.072, arm:.448, armR:dog?.064:.058,
+      scale:.77, depth:dog?.74:.56, headDepth:dog?.78:.70, wide:1.12, shoulder:.158, hip:.092,
+      ear:{type:'point', h:.166, w:.095, spread:.61, tilt:15},
+      tail:dog?{len:.30,r0:.047,r1:.041,up:107,curl:28}:false,
+      eye:.026, snout:.114, collar:dog?'red':null
+    },options);
+    s.bellyR=s.chestR=s.hipR=s.Rb; s.headR=s.headW=s.Rh; s.len=.75;
+    return s;
+  }
   var CATS = {
-    mochi: { name: '糰子', tag: '圓頭', kind: 'cat', jelly: true, Rb: 0.245, Rh: 0.178, hc: 0.394, neck: 0.075, depth: 0.5, wide: 1.14, tall: 1.14, arm: 0.26, armR: 0.0696, foot: 0.087, ear: { type: 'point', h: 0.1, w: 0.052, spread: 0.55, tilt: 18 }, tail: JT, coat: 'jcat' },
-    daifuku: { name: '大福', tag: '矮胖', kind: 'cat', jelly: true, Rb: 0.27, Rh: 0.19, hc: 0.334, neck: 0.11, depth: 0.5, wide: 1.14, tall: 1.14, arm: 0.247, armR: 0.0754, foot: 0.0928, ear: { type: 'round', h: 0.075, w: 0.056, spread: 0.56, tilt: 22 }, tail: JT, coat: 'jcat' },
-    azuki: { name: '小豆', tag: '小隻', kind: 'cat', jelly: true, scale: 0.82, Rb: 0.245, Rh: 0.185, hc: 0.404, neck: 0.075, depth: 0.5, wide: 1.14, tall: 1.14, arm: 0.247, armR: 0.0696, foot: 0.087, ear: { type: 'point', h: 0.11, w: 0.054, spread: 0.55, tilt: 16 }, tail: JT, coat: 'jcat' }
+    mochi:vinyl('長腿貓仔','標準','jcat'),
+    daifuku:vinyl('圓滾胖貓','豐滿','jcat',{scale:.79,depth:.65,headDepth:.73,Rb:.284,Rh:.232,hc:.585,leg:.409,legRad:.109,arm:.367,armR:.085,shoulder:.215,hip:.132,
+      ear:{type:'point',h:.147,w:.105,spread:.62,tilt:26}}),
+    tofu:vinyl('方塊貓磚','方塊','jcat',{scale:.765,depth:.54,headDepth:.68,square:6,Rb:.212,Rh:.22,leg:.422,shoulder:.192,hip:.112,
+      ear:{type:'point',h:.145,w:.092,spread:.67,tilt:10}}),
+    origami:vinyl('稜角折紙貓','折面','jcat',{faceted:true,Rb:.19,wide:1.25,headDepth:.56,depth:.53,
+      ear:{type:'point',h:.214,w:.116,spread:.67,tilt:13}}),
+    muscle:vinyl('猛男肌肉貓','健美','jcat',{muscle:true,Rb:.196,Rh:.178,wide:1.18,depth:.62,
+      shoulder:.291,armR:.107,arm:.472,legRad:.087,hip:.103,hc:.583,headDepth:.67}),
+    azuki:vinyl('迷你小貓','迷你','jcat',{scale:.56,depth:.55,Rh:.235,ear:{type:'round',h:.153,w:.108,spread:.71,tilt:32}}),
+    octopus:vinyl('章魚觸手貓','觸手','jcat',{octopus:true,Rb:.244,Rh:.268,hc:.61,wide:1.1,
+      depth:.52,headDepth:.59,shoulder:.19,hip:.076,leg:.296,arm:.334,armR:.065,scale:.85,
+      ear:{type:'round',h:.125,w:.088,spread:.71,tilt:25}})
   };
-  Object.keys(CATS).forEach(function (k) { var c = CATS[k]; c.bellyR = c.chestR = c.hipR = c.Rb; c.headR = c.headW = c.Rh; c.leg = 0.18; c.len = 2 * c.Rb; });
-  /* hunters: the same jelly figure with floppy ears, a snout, dark eyes and the toy paint blaster held in front */
   var DOGS = {
-    shiba: { name: '小柴', tag: '柴色', kind: 'dog', jelly: true, Rb: 0.255, Rh: 0.185, hc: 0.404, neck: 0.075, depth: 0.5, wide: 1.14, tall: 1.14, arm: 0.247, armR: 0.0696, foot: 0.0928, snout: 0.075, ear: { type: 'flop', h: 0.13, w: 0.06, spread: 0.95, tilt: 168 }, tail: JT, eye: 0.02, coat: 'jshiba' },
-    corgi: { name: '短短', tag: '橘白', kind: 'dog', jelly: true, Rb: 0.27, Rh: 0.18, hc: 0.364, neck: 0.09, depth: 0.5, wide: 1.14, tall: 1.14, arm: 0.234, armR: 0.0725, foot: 0.0957, snout: 0.07, ear: { type: 'point', h: 0.11, w: 0.06, spread: 0.62, tilt: 20 }, tail: JT, eye: 0.02, coat: 'jcorgi' },
-    husky: { name: '阿雪', tag: '灰白', kind: 'dog', jelly: true, Rb: 0.255, Rh: 0.185, hc: 0.404, neck: 0.075, depth: 0.5, wide: 1.14, tall: 1.14, arm: 0.247, armR: 0.0696, foot: 0.0928, snout: 0.08, ear: { type: 'point', h: 0.1, w: 0.056, spread: 0.6, tilt: 16 }, tail: JT, eye: 0.02, eyeColor: 0x6fb7e8, coat: 'jhusky' }
+    shiba:vinyl('柴犬獵手','柴色','jshiba',{scale:1.08,Rb:.18,Rh:.224,shoulder:.175,ear:{type:'point',h:.156,w:.101,spread:.61,tilt:18}}),
+    corgi:vinyl('柯基獵手','短腿','jcorgi',{scale:1.10,Rb:.22,Rh:.231,leg:.338,legRad:.094,hip:.112,shoulder:.19,collar:'bell',
+      ear:{type:'flop',h:.202,w:.1,spread:.86,tilt:141}}),
+    husky:vinyl('二哈獵手','藍眼','jhusky',{scale:1.08,Rb:.185,Rh:.222,shoulder:.18,eye:.034,eyeColor:0x39bafa,collar:'scarf'})
   };
-  Object.keys(DOGS).forEach(function (k) { var c = DOGS[k]; c.bellyR = c.chestR = c.hipR = c.Rb; c.headR = c.headW = c.Rh; c.leg = 0.18; c.len = 2 * c.Rb; });
-  SG.JELLY_CATS = CATS; SG.JELLY_DOGS = DOGS; // owner 2026-11-26: the jelly cats and dogs are kept aside; for now the game follows the original (people)
-  /* owner 2026-11-26 「模型和原版一樣都是人」: a smooth white glossy mannequin, person-sized (about 1.7 m once the plan scale 1.5 is applied).
-     Our own shape: an egg head with no face, a soft torso, mitten hands, rounded feet. hunters are the same figure holding the paint gun. */
-  var HU = { kind: 'cat', jelly: true, human: true, coat: 'blank', tail: JT, ear: { type: 'none', w: 0, h: 0, spread: 0, tilt: 0 }, Rb: 0.12, Rh: 0.08, hc: 0.47, neck: 0.04, depth: 0.7, arm: 0.48, armR: 0.035, foot: 0.04 };
-  function human(o) { var c = {}; Object.keys(HU).forEach(function (k) { c[k] = HU[k]; }); Object.keys(o).forEach(function (k) { c[k] = o[k]; }); c.bellyR = c.chestR = c.hipR = c.Rb; c.headR = c.headW = c.Rh; c.leg = 0.38; c.len = 0.2; return c; }
-  CATS = { person: human({ name: '人偶', tag: '標準' }), plump: human({ name: '圓滾', tag: '胖胖', girth: 1.28 }), lanky: human({ name: '高瘦', tag: '細長', girth: 0.86, height: 1.06 }) };
-  DOGS = { hunter: human({ name: '獵人', tag: '持槍', kind: 'dog' }), hunter2: human({ name: '獵人', tag: '圓滾', kind: 'dog', girth: 1.2 }) };
-  SG.CATS = CATS; SG.DOGS = DOGS;
+  SG.CATS = SG.JELLY_CATS = CATS;
+  SG.DOGS = SG.JELLY_DOGS = DOGS;
   /* ears / tail / collar can be chosen separately from the build */
   SG.CRITTER_OPTIONS = {
-    cat: { ear: [['', '原本'], ['point', '立耳'], ['fold', '摺耳'], ['big', '大耳'], ['round', '圓耳']], tail: [['', '短尾'], ['none', '無尾'], ['long', '長尾'], ['fluffy', '粗尾'], ['curl', '捲尾']] },
-    dog: { ear: [['', '原本'], ['point', '立耳'], ['flop', '垂耳'], ['fold', '摺耳']], tail: [['', '原本'], ['curl', '捲尾'], ['nub', '短尾'], ['long', '長尾'], ['pom', '毛球尾']], collar: [['', '無'], ['red', '紅項圈'], ['bell', '鈴鐺'], ['scarf', '領巾']] }
+    cat: { ear: [['', '原本'], ['point', '立耳'], ['fold', '摺耳'], ['big', '大耳'], ['round', '圓耳']] },
+    dog: { ear: [['', '原本'], ['point', '立耳'], ['flop', '垂耳'], ['fold', '摺耳']], tail: [['', '原本'], ['curl', '捲尾'], ['nub', '短尾'], ['long', '長尾'], ['pom', '毛球尾']], collar: [['', '原本'], ['red', '紅項圈'], ['bell', '鈴鐺'], ['scarf', '領巾']] }
   };
   SG.makeSpec = function (base, o) {
     o = o || {}; var S = {}, k; for (k in base) S[k] = base[k];
     var HR = S.headR, L = S.len, dog = S.kind === 'dog', lr = dog ? S.legRad : S.legRad * 0.8;
     var E = { point: { type: 'point', h: HR * 0.6, w: HR * 0.42, spread: 0.72, tilt: dog ? 28 : 34 }, fold: { type: 'tab', h: HR * 0.36, w: HR * 0.4, spread: 0.76, tilt: dog ? 60 : 52 }, big: { type: 'point', h: HR * 0.95, w: HR * 0.52, spread: 0.72, tilt: 36 }, round: { type: 'round', h: HR * 0.42, w: HR * 0.42, spread: 0.74, tilt: 44 }, flop: { type: 'flop', h: HR * 0.8, w: HR * 0.46, spread: 0.8, tilt: 102 } };
-    /* cats: every tail is carried low (never up in the air); the long ones are a deliberate choice */
-    var T = dog ? { long: { len: L * 0.3, r0: lr * 0.7, r1: lr * 0.45, up: 92, curl: 2, flat: 0.5, y: 0 }, nub: { len: 0.05, r0: lr * 0.8, r1: lr * 0.7, up: 90, curl: 0, flat: 0.5, y: 0 }, curl: { len: L * 0.24, r0: lr, r1: lr * 0.9, up: 108, curl: 28, flat: 0.5, y: 0.01 }, pom: { len: L * 0.18, r0: lr * 0.6, r1: lr * 1.2, up: 100, curl: 0, bushy: true, flat: 0.8, y: 0.01 } }
-      : { long: { len: L * 0.7, r0: lr * 0.75, r1: lr * 0.5, up: 90, curl: 0, flat: 0.5, y: 0 }, bob: tab(1), none: { len: 0.05, r0: 0.02, r1: 0.016, up: 90, curl: 0, none: true, y: 0 }, fluffy: { len: L * 0.55, r0: lr * 1.0, r1: lr * 1.6, up: 90, curl: 0, bushy: true, flat: 0.45, y: 0 }, curl: { len: L * 0.6, r0: lr * 0.75, r1: lr * 0.55, up: 100, curl: 34, flat: 0.6, y: 0 } };
+    var T = { long: { len: L * 0.3, r0: lr * 0.7, r1: lr * 0.45, up: 92, curl: 2, flat: 0.5, y: 0 }, nub: { len: 0.05, r0: lr * 0.8, r1: lr * 0.7, up: 90, curl: 0, flat: 0.5, y: 0 }, curl: { len: L * 0.24, r0: lr, r1: lr * 0.9, up: 108, curl: 28, flat: 0.5, y: 0.01 }, pom: { len: L * 0.18, r0: lr * 0.6, r1: lr * 1.2, up: 100, curl: 0, bushy: true, flat: 0.8, y: 0.01 } };
     if (o.ear && E[o.ear]) { S.ear = E[o.ear]; S.earPom = false; }
-    if (o.tail && T[o.tail]) { S.tail = T[o.tail]; S.tailPomOff = !T[o.tail].pom; }
+    if (dog && o.tail && T[o.tail]) { S.tail = T[o.tail]; S.tailPomOff = !T[o.tail].pom; }
     if (o.collar) S.collar = o.collar;
     return S;
   };
@@ -125,64 +128,73 @@
     pawsup: { label: '斜靠', hint: '斜 ↔ 貼牆', amt: 0.5, f: function (a) { return { pivot: [-lerp(38, 84, a), 0, 0], leg: [0, 0] }; } },
     roll: { label: '打滾', amt: 0.3, emote: true, f: function () { return { pivot: [0, 0, 180], leg: [1.4, 1.4] }; } }
   };
-  /* jelly poses: the original's fixed poses (no free stretching, owner 2026-11-25). S = whole-figure scale (volume kept roughly the same),
-     leg [arms, feet]: 0 = drawn into the body. Arms: sh/el (mirrored for R), feet: hp. */
+  // Local rotations in degrees. Paired limbs mirror about the sagittal plane.
+  function pose(label,hint,f,walkable,amt) {
+    return {label:label,hint:hint,f:f,walkable:!!walkable,amt:amt==null?.5:amt};
+  }
+  // Aim the two bones independently, then express the second rotation in elbow space.
+  function reach(p,side,upper,lower){
+    var down=new THREE.Vector3(0,-1,0);
+    function aim(dir){return new THREE.Quaternion().setFromUnitVectors(down,new THREE.Vector3(...dir).normalize());}
+    function angles(q){var v=new THREE.Euler().setFromQuaternion(q,'YXZ');return [v.x/D2R,v.y/D2R,v.z/D2R];}
+    var u=aim(upper);
+    p['sh'+side]=angles(u);
+    p['el'+side]=angles(u.invert().multiply(aim(lower)));
+    return p;
+  }
+  function idle(a,D) {
+    if (D.dog) {
+      var p=reach({},'L',[-.032,-.181,.142],[.035,.022,.21]);
+      return reach(p,'R',[.032,-.181,.142],[-.035,.022,.21]);
+    }
+    return {sh:[3,0,-D.splay],el:[-12,0,4]};
+  }
   var JPOSE = {
-    stand: { label: '站立', amt: 0.5, f: function (a, D) { return D.dog ? { sh: [-62, 0, 28], el: [-38, 0, 0] } : {}; } },
-    crouch: { label: '壓低', amt: 0.5, f: function () { return { S: [1.06, 0.84, 1.06] }; } },
-    ball: { label: '縮成球', hint: '鬆 ↔ 緊', amt: 0.6, f: function (a) { return { leg: [0, 0], S: [lerp(1.05, 1.0, a), lerp(0.9, 0.84, a), lerp(1.05, 1.0, a)], neck: [lerp(8, 22, a), 0, 0] }; } },
-    loaf: { label: '壓低', hint: '微扁 ↔ 很扁', amt: 0.5, f: function (a) { return { leg: [0, 0.3], S: [lerp(1.08, 1.2, a), lerp(0.84, 0.68, a), lerp(1.08, 1.2, a)] }; } },
-    bolster: { label: '側躺', hint: '伸手 ↔ 收手', amt: 0.6, f: function (a) { var lg = a > 0.5 ? 0 : 1; return { pivot: [0, 0, 90], leg: [lg, lg], S: [1, lerp(1, 0.88, a), 1] }; } },
-    pancake: { label: '攤平', hint: '厚 ↔ 薄', amt: 0.7, f: function (a) { return { leg: [0, 0], S: [lerp(1.3, 1.62, a), lerp(0.56, 0.36, a), lerp(1.3, 1.62, a)] }; } },
-    arch: { label: '趴下', hint: '手放下 ↔ 手往前', amt: 0.5, f: function (a) { return { pivot: [86, 0, 0], sh: [-lerp(60, 165, a), 0, 0], leg: [1, 0] }; } },
-    lsit: { label: '坐下', hint: '直 ↔ 後仰', amt: 0.4, f: function (a) { return { pivot: [-lerp(8, 28, a), 0, 0], hp: [-85, 0, 0], sh: [0, 0, 14] }; } },
-    tall: { label: '舉手', hint: '斜 ↔ 直', amt: 0.6, f: function (a) { return { sh: [0, 0, -lerp(115, 160, a)], S: [0.96, 1.06, 0.96] }; } },
-    drape: { label: '掛邊', hint: '斜掛 ↔ 垂直', amt: 0.7, f: function (a) { return { chest: [lerp(40, 95, a), 0, 0], sh: [-lerp(30, 70, a), 0, 0] }; } },
-    sit: { label: '抬頭', hint: '低 ↔ 高', amt: 0.5, f: function (a) { return { neck: [-lerp(12, 38, a), 0, 0], head: [-lerp(4, 14, a), 0, 0] }; } },
-    side: { label: '側傾', hint: '微傾 ↔ 很斜', amt: 0.5, f: function (a) { return { pivot: [0, 0, lerp(25, 62, a)], sh: [0, 0, 20] }; } },
-    sphinx: { label: '趴臥', hint: '低頭 ↔ 仰頭', amt: 0.5, f: function (a) { return { pivot: [84, 0, 0], neck: [-lerp(0, 40, a), 0, 0], sh: [-90, 0, 10], leg: [1, 0] }; } },
-    stretch: { label: '伸懶腰', hint: '小 ↔ 大', amt: 0.5, f: function (a) { return { sh: [-lerp(120, 172, a), 0, -12], S: [0.95, lerp(1.04, 1.1, a), 0.95] }; } },
-    belly: { label: '翻肚', hint: '收手 ↔ 張開', amt: 0.4, f: function (a) { return { pivot: [-86, 0, 0], sh: [0, 0, -lerp(10, 80, a)], hp: [-lerp(10, 40, a), 0, 0] }; } },
-    curl: { label: '抱膝', hint: '鬆 ↔ 緊', amt: 0.6, f: function (a) { return { chest: [lerp(12, 32, a), 0, 0], neck: [lerp(8, 20, a), 0, 0], sh: [-lerp(40, 70, a), 0, 24], el: [-lerp(50, 85, a), 0, 0] }; } },
-    box: { label: '扁平', hint: '略扁 ↔ 很扁', amt: 0.6, f: function (a) { return { leg: [0, 0], S: [lerp(1.12, 1.24, a), 1.02, lerp(0.7, 0.56, a)] }; } },
-    pawsup: { label: '揮手', amt: 0.6, f: function (a) { return { shR: [0, 0, lerp(100, 140, a)], elR: [0, 0, -25] }; } },
-    roll: { label: '打滾', amt: 0.3, emote: true, f: function () { return { pivot: [0, 0, 180] }; } }
+    stand:pose('站立','',idle),
+    crouch:pose('壓低','',function(a,D){return Object.assign(idle(a,D),{hp:[-64,0,-12],kn:[116,0,0],ank:[-52,0,0],chest:[25,0,0],neck:[-23,0,0],S:[1.03,.87,1.03]});}),
+    tuck:pose('縮成肉團','鬆 ↔ 緊',function(a,D){return {m:[1,0,0],leg:[.001,.001],S:[1,.93-.16*a,1],neck:[D.square?0:8,0,0],earLS:TINY,earRS:TINY};}),
+    splits:pose('一字馬劈腿','左右 ↔ 前後',function(a){return {hpL:[0,90*a,-90],hpR:[0,90*a,90],sh:[0,0,-78],el:[0,0,-26],head:[-14,0,9]};},false,0),
+    handstand:pose('倒立','併腿 ↔ 張腿',function(a,D){var k=Math.max(1,.455/D.arm);return {pivot:[0,0,180],shLS:[1,k,1],shRS:[1,k,1],sh:[0,0,-160],el:[0,0,-23],hp:[0,0,-4-42*a],earLS:[.7,.28,.65],earRS:[.7,.28,.65]};}),
+    starfish:pose('仰躺大字','收攏 ↔ 展開',function(a){return {pivot:[-90,0,0],sh:[0,-13,-51-89*a],hp:[16,0,-10-46*a],S:[1,1,.8]};},false,.72),
+    prone:pose('趴平貼地','貼身 ↔ 前伸',function(a){return {pivot:[90,0,0],sh:[-15+30*a,0,-14-151*a],el:[0,0,-13*a],hp:[-12,0,-12],ank:[72,0,0],S:[1,1,.74]};},false,.96),
+    tpose:pose('魔性 T 字','併腳 ↔ 跨立',function(a){return {sh:[0,0,-90],hp:[0,0,-22*a]};},false,0),
+    squat:pose('深蹲','淺 ↔ 深',function(a){var b=65+a*52;return {hp:[-b,-39,0],kn:[b+43,0,0],ank:[-43,0,0],sh:[-80,0,-23],el:[-32,0,0],chest:[21,0,0],neck:[-32,0,0]};},false,.93),
+    kneel:pose('乖巧跪坐','挺直 ↔ 低頭',function(a){return {hp:[-65,0,-8],kn:[155,0,0],ank:[77,0,0],chest:[7,0,0],neck:[a*26,0,0],sh:[-12,0,-10],el:[-48,0,36]};}),
+    facepalm:pose('捂臉走','下巴 ↔ 額頭',function(a,D){return reach({head:[8,0,8],shR:[2,0,D.splay],elR:[-12,0,-5]},'L',[-.042,.16*a-.04,.23],[.14,.202,.015]);},true),
+    point:pose('指人走','向下 ↔ 向上',function(a,D){return {shL:[-55-70*a,0,0],shR:[12,0,D.splay],head:[0,-12,0]};},true),
+    bothUp:pose('雙手舉高','張開 ↔ 併攏',function(a){return {sh:[0,0,-124-40*a],el:[0,0,-14],head:[-12,0,0]};},true,.9),
+    pawsup:pose('招手挑釁','左 ↔ 右',function(a,D){return {shR:[-8,0,127],elR:[-4,0,18+52*a],shL:[0,0,-D.splay],head:[0,0,12]};},true),
+    akimbo:pose('囂張叉腰','得意 ↔ 囂張',function(a){var p={chest:[-7,0,0],head:[-a*32,0,-7],hp:[0,0,-11]};
+      [-1,1].forEach(function(s){reach(p,s<0?'L':'R',[s*.205,-.096,-.014],[-s*.154,-.105,.102]);});return p;},true),
+    flamingo:pose('金雞獨立','低 ↔ 高',function(a){return {hpR:[-70-57*a,32,0],knR:[118,0,-28],sh:[0,0,-88],head:[-12,0,-14]};}),
+    leanBack:pose('極限後仰','微仰 ↔ 下腰',function(a){var b=25+70*a;return {pivot:[-b,0,0],hp:[b-25,0,-12],kn:[38,0,0],ank:[-13,0,0],sh:[-29,0,-46],neck:[-14,0,0]};},false,.82),
+    bend:pose('直角鞠躬','淺 ↔ 直角',function(a,D){var b=35+a*55,k=D.leg/(D.arm+.107);return {pivot:[b,0,0],hp:[-b,0,0],sh:[-b,0,-8],shLS:[1,k,1],shRS:[1,k,1]};},false,1),
+    crossLeg:pose('盤腿打坐','放鬆 ↔ 入定',function(a){
+      // Cross at different heights, then counter-rotate each ankle so the
+      // long toes lie across the opposite shin instead of sticking straight up.
+      return {hpL:[-94,-21,0],hpR:[-73,21,0],knL:[22,0,115],knR:[-12,0,-115],
+        ankL:[72,-98,-116],ankR:[73,92,97],sh:[-20,0,-26],el:[-48,0,36],head:[a*22,0,0]};
+    }),
+    wallSplat:pose('壁虎貼牆','收 ↔ 張開',function(a){return {sh:[-12,0,-123],el:[-24,0,-22],hp:[-12,0,-23-a*40],kn:[16,0,16],S:[1,1,.64]};}),
+    roll:{label:'打滾',amt:.3,emote:true,f:function(){return {pivot:[0,0,180]};}}
   };
-  /* owner 2026-11-26: the figures are people now, so the wheel holds the original's human poses (names from the owner's screenshot of page 1
-     and the 23 June update for page 2, original-evidence.md section 8). The joint angles are our own. Degrees, 'YXZ'; L/R keys are one side only. */
-  var HPOSE = {
-    stand: { label: '站立', amt: 0.5, f: function (a, D) { return D.dog ? { sh: [-62, 0, 20], el: [-40, 0, 0] } : {}; } },
-    crouch: { label: '蹲', amt: 0.5, f: function () { return { hp: [-70, 0, 4], kn: [110, 0, 0], chest: [18, 0, 0], sh: [-20, 0, 6] }; } },
-    kneel: { label: '跪坐', hint: '直 ↔ 前傾', amt: 0.3, f: function (a) { return { hp: [-88, 0, 0], kn: [162, 0, 0], chest: [lerp(0, 25, a), 0, 0], sh: [-18, 0, 6], el: [-35, 0, 0] }; } },
-    lieBack: { label: '仰躺', hint: '手貼身 ↔ 手張開', amt: 0.3, f: function (a) { return { pivot: [-90, 0, 0], sh: [0, 0, -lerp(6, 75, a)], hp: [0, 0, -4] }; } },
-    bend: { label: '彎腰', hint: '小 ↔ 大', amt: 0.5, f: function (a) { var b = lerp(30, 65, a); return { body: [b, 0, 0], hp: [-b - 6, 0, 0], chest: [lerp(10, 25, a), 0, 0], sh: [-lerp(20, 45, a), 0, 4], neck: [-lerp(15, 30, a), 0, 0] }; } },
-    raiseArm: { label: '舉臂', hint: '斜 ↔ 直', amt: 0.6, f: function (a) { return { shR: [0, 0, lerp(130, 172, a)], shL: [0, 0, -6] }; } },
-    akimbo: { label: '叉腰', amt: 0.5, f: function () { return { sh: [8, 0, -42], el: [0, -20, 88] }; } },
-    bothUp: { label: '雙手過頭', hint: '斜 ↔ 直', amt: 0.6, f: function (a) { return { sh: [0, 0, -lerp(140, 176, a)], S: [0.98, 1.03, 0.98] }; } },
-    curl: { label: '蜷縮', hint: '鬆 ↔ 緊', amt: 0.6, f: function (a) { return { hp: [-lerp(105, 128, a), 0, 6], kn: [lerp(125, 150, a), 0, 0], chest: [lerp(25, 45, a), 0, 0], neck: [lerp(10, 25, a), 0, 0], sh: [-lerp(40, 62, a), 0, 18], el: [-lerp(60, 95, a), 0, 0] }; } },
-    prone: { label: '趴平', hint: '手放身旁 ↔ 手往前', amt: 0.3, f: function (a) { return { pivot: [90, 0, 0], sh: [-lerp(5, 170, a), 0, -6], neck: [-10, 0, 0] }; } },
-    tuck: { label: '蜷身', hint: '鬆 ↔ 緊', amt: 0.6, f: function (a) { return { hp: [-lerp(120, 138, a), 0, 0], kn: [lerp(140, 158, a), 0, 0], chest: [lerp(45, 70, a), 0, 0], neck: [lerp(20, 40, a), 0, 0], sh: [-lerp(70, 95, a), 0, 10], el: [-lerp(80, 110, a), 0, 0], S: [1, 0.96, 1] }; } },
-    leanBack: { label: '後仰', hint: '小 ↔ 大', amt: 0.5, f: function (a) { var b = lerp(16, 34, a); return { body: [-b, 0, 0], hp: [b - lerp(10, 30, a), 0, 0], kn: [lerp(15, 45, a), 0, 0], chest: [-lerp(10, 25, a), 0, 0], neck: [-lerp(8, 20, a), 0, 0], sh: [lerp(10, 30, a), 0, -10] }; } },
-    leanSide: { label: '斜身', hint: '微 ↔ 大', amt: 0.5, f: function (a) { var b = lerp(14, 30, a); return { body: [0, 0, b], hpL: [0, 0, -b + 3], hpR: [0, 0, -b - 3], chest: [0, 0, lerp(8, 20, a)], neck: [0, 0, -lerp(4, 12, a)], shL: [0, 0, -lerp(20, 50, a)] }; } },
-    armLean: { label: '單臂靠', hint: '低 ↔ 高', amt: 0.5, f: function (a) { return { shL: [0, 0, -lerp(70, 115, a)], elL: [0, 0, -12], chest: [0, 0, -lerp(6, 14, a)], hpR: [0, 0, 8], shR: [0, 0, 4] }; } },
-    squat: { label: '深蹲', hint: '淺 ↔ 深', amt: 0.6, f: function (a) { return { hp: [-lerp(90, 122, a), 0, 12], kn: [lerp(105, 145, a), 0, 0], chest: [lerp(18, 32, a), 0, 0], sh: [-lerp(50, 80, a), 0, 8], el: [-20, 0, 0] }; } },
-    crossLeg: { label: '盤腿', amt: 0.5, f: function () { return { hp: [-88, 0, -52], kn: [135, 0, 0], ft: [0, 0, 0], sh: [-22, 0, 10], el: [-55, 0, 0] }; } },
-    oneLeg: { label: '單腳', hint: '低 ↔ 高', amt: 0.5, f: function (a) { return { hpR: [-lerp(40, 85, a), 0, 0], knR: [lerp(60, 110, a), 0, 0], sh: [0, 0, -lerp(30, 70, a)] }; } },
-    tpose: { label: 'T 字', amt: 0.5, f: function () { return { sh: [0, 0, -88] }; } },
-    splits: { label: '劈腿', hint: '前後 ↔ 左右', amt: 0.2, f: function (a) { return a < 0.5 ? { hpL: [-86, 0, 0], hpR: [84, 0, 0], sh: [0, 0, -60] } : { hp: [0, 0, -86], sh: [0, 0, -60] }; } },
-    fold: { label: '前彎', hint: '小 ↔ 大', amt: 0.6, f: function (a) { var b = lerp(80, 110, a); return { body: [b, 0, 0], hp: [-b, 0, 0], chest: [lerp(10, 25, a), 0, 0], sh: [-lerp(70, 100, a), 0, 4], neck: [lerp(5, 20, a), 0, 0] }; } },
-    roll: { label: '打滾', amt: 0.3, emote: true, f: function () { return { pivot: [0, 0, 180] }; } }
+  function PT(S) { return S && S.jelly ? JPOSE : CPOSE; }
+  var ALIAS = {
+    hind:'bothUp', hang:'bend', lieBack:'starfish', raiseArm:'pawsup', leanSide:'leanBack', armLean:'wallSplat',
+    oneLeg:'flamingo', fold:'bend', ball:'tuck', loaf:'squat', pancake:'prone', bolster:'splits',
+    arch:'prone', lsit:'crossLeg', tall:'bothUp', drape:'bend', sit:'kneel', side:'leanBack',
+    sphinx:'prone', stretch:'bothUp', belly:'starfish', curl:'tuck', box:'tuck'
   };
-  ['ball', 'loaf', 'bolster', 'pancake', 'arch', 'lsit', 'tall', 'drape', 'sit', 'side', 'sphinx', 'stretch', 'belly', 'box', 'pawsup'].forEach(function (k) { if (!HPOSE[k]) HPOSE[k] = JPOSE[k] && { label: JPOSE[k].label, amt: JPOSE[k].amt, f: { ball: HPOSE.curl.f, loaf: HPOSE.crouch.f, bolster: HPOSE.lieBack.f, pancake: HPOSE.prone.f, arch: HPOSE.prone.f, lsit: HPOSE.kneel.f, tall: HPOSE.bothUp.f, drape: HPOSE.fold.f, sit: HPOSE.kneel.f, side: HPOSE.leanSide.f, sphinx: HPOSE.prone.f, stretch: HPOSE.bothUp.f, belly: HPOSE.lieBack.f, box: HPOSE.tpose.f, pawsup: HPOSE.raiseArm.f }[k] }; }); // old names still work (decoys, title screen, saved games)
-  Object.keys(HPOSE).forEach(function (k) { if (!POSES[k]) POSES[k] = {}; }); // the human names are valid pose names too
-  function PT(S) { return S && S.human ? HPOSE : S && S.jelly ? JPOSE : CPOSE; }
-  var ALIAS = { hind: 'tall', hang: 'drape' };
-  Object.keys(CPOSE).forEach(function (k) { if (!POSES[k]) POSES[k] = {}; }); // every name is a valid pose for both kinds
-  POSES.tall = POSES.hind; POSES.drape = POSES.hang; POSES.lsit = POSES.sit; POSES.ball = POSES.curl; POSES.bolster = POSES.sphinx; POSES.pancake = POSES.sphinx;
   SG.POSES = POSES;
-  SG.POSE_PAGES = [['kneel', 'lieBack', 'bend', 'raiseArm', 'akimbo', 'bothUp', 'curl', 'prone'], ['tuck', 'leanBack', 'leanSide', 'armLean', 'squat', 'crossLeg', 'oneLeg', 'tpose', 'splits', 'fold']]; // the original's two pages
-  SG.POSE_INFO = {}; Object.keys(HPOSE).forEach(function (k) { SG.POSE_INFO[k] = { label: HPOSE[k].label, amount: HPOSE[k].amt, hint: HPOSE[k].hint || '' }; });
-  SG.POSE_LIST = [['stand', '站立']].concat(SG.POSE_PAGES[0].concat(SG.POSE_PAGES[1]).map(function (k) { return [k, HPOSE[k].label]; }));
+  SG.POSE_PAGES = [['tuck','splits','handstand','starfish','prone','tpose','squat','kneel'],
+    ['facepalm','point','bothUp','pawsup','akimbo','flamingo','leanBack','bend','crossLeg','wallSplat']];
+  SG.POSE_INFO = {};
+  Object.keys(ALIAS).concat(Object.keys(JPOSE)).forEach(function(k){
+    var p=JPOSE[ALIAS[k]||k];
+    if(!POSES[k]) POSES[k]={};
+    SG.POSE_INFO[k]={walkable:!!p.walkable,label:p.label,amount:p.amt,hint:p.hint};
+  });
+  SG.POSE_LIST = [['stand','站立']].concat(SG.POSE_PAGES.flat().map(function(k){return [k,JPOSE[k].label];}));
 
   /* =====================================================================================================
      mesh builder: joints + charts (vertices with skin weights and chart-space UVs) -> packed atlas, typed arrays,
@@ -467,120 +479,149 @@
     return D;
   }
 
-  /* ---------- jelly figures ----------
-     one continuous skin for body + head (a tube of rings along y whose radius is the smooth union of the two circles), with arms, feet,
-     ears (and a dog's snout) as small tubes on their own joints. Joint names match the mat cats, so poses and animation keep working. */
-  function buildHuman(S, B) {
-    var u = 1 / 1.5, G0 = S.girth || 1, H0 = S.height || 1, i, D = {}; // figures are built in metres and stored in plan units (the game scales everything by 1.5)
-    function m(v) { return v * u; }
-    B.MP = [{}, {}, {}]; B.MN = [{}, {}, {}];
-    var hipY = m(0.84 * H0), yN = m(0.52 * H0), hcY = m(0.68 * H0), hR = m(0.152 * H0);
-    B.joint('body', null); B.joint('hip', 'body', 0, m(-0.05), 0); B.joint('chest', 'body', 0, m(0.22 * H0), 0);
-    B.joint('neck', 'chest', 0, yN - m(0.22 * H0), 0); B.joint('head', 'neck', 0, hcY - yN - m(0.03), 0);
-    // torso keys [y, half width, half depth] in metres from the pelvis centre
-    var K = [[-0.19, 0, 0], [-0.165, 0.15, 0.11], [-0.09, 0.212, 0.148], [0.04, 0.2, 0.142], [0.18, 0.19, 0.134], [0.26, 0.228, 0.13], [0.32, 0.262, 0.124], [0.375, 0.25, 0.116], [0.425, 0.198, 0.106], [0.465, 0.15, 0.1], [0.5, 0.116, 0.097], [0.53, 0.1, 0.095], [0.57, 0.1, 0.1]]; // the original's figure: a soft inflated body, sloping shoulders flowing into a short thick neck, a big round head
-    function key(y, c) { var yy = y / u / H0; if (yy <= K[0][0] || yy >= K[K.length - 1][0] + 0.03) return 0; for (var j = 0; j < K.length - 1; j++) if (yy <= K[j + 1][0]) { var a = K[j], b = K[j + 1], t = (yy - a[0]) / (b[0] - a[0]), w = t * t * (3 - 2 * t); var gf = 1 + ((c === 1 ? G0 : Math.sqrt(G0)) - 1) * (1 - sstep(0.4, 0.5, yy)); return m(lerp(a[c], b[c], w)) * gf; } return m(K[K.length - 1][c]); }
-    function smax(a, b, k) { var h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; }
-    function head(y, c) { var d = (y - hcY) / hR; if (Math.abs(d) >= 1) return 0; var r = Math.sqrt(1 - d * d), egg = 1 - 0.02 * d; return m(c === 1 ? 0.15 : 0.148) * H0 * r * egg; }
-    var y0 = m(-0.19 * H0), y1 = hcY + hR, NRg = 80, rings = [];
-    for (i = 0; i <= NRg; i++) { var t = i / NRg, y = y0 + (y1 - y0) * (0.5 - 0.5 * Math.cos(PI * t)), end = i === 0 || i === NRg;
-      rings.push({ y: y, rx: end ? 0 : Math.max(0.002, smax(key(y, 1), head(y, 1), m(0.06))), rz: end ? 0 : Math.max(0.002, smax(key(y, 2), head(y, 2), m(0.06))), e: 2 }); }
-    var chain = ['hip', 'body', 'chest', 'neck', 'head'], bz = [m(-0.12), m(0.06), m(0.3) * H0, hcY - m(0.06)], bw = [m(0.08), m(0.1), m(0.08), m(0.05)];
-    var GT = tubeGrid(B.jmap.body.w, rings, 48, -PI / 2, function (rg) { return chainW(chain, bz, bw, rg.y); });
-    var kb = 8, kt = NRg - 10;
-    B.gridChart('bottom', GT, 0, kb, 'planar', { ax: [0, 2], flip: true, dens: 0.8 });
-    B.gridChart('body', GT, kb, kt, 'unroll', { dens: 1.15 });
-    B.gridChart('top', GT, kt, NRg, 'planar', { ax: [0, 2], dens: 1.1 });
-    function tube(jn, name, prof, k2, wfn, M) {
-      var R = prof.map(function (p) { return { y: p[0], rx: p[1], rz: p[1] * (p[2] || 1), e: 2 }; });
-      var g = tubeGrid(M || B.jmap[jn].w, R, 16, 0, wfn || function () { return [[jn, 1]]; });
-      B.gridChart(name, g, 0, g.NR, 'unroll', { dens: k2 || 0.9 }); return g;
+  // One continuous pelvis-to-crown surface, with a second indexed shape for the cushion.
+  function buildVinyl(S, B) {
+    var dog=S.kind==='dog', square=S.square, R=S.Rb, H=S.Rh, hc=S.hc, dp=S.depth;
+    var ay=.289, neck=.384, head=hc-.094, W=H*S.wide, top=hc+H;
+    B.MP=[{},{},{}]; B.MN=[{},{},{}];
+    B.joint('body',null);
+    B.joint('hip','body'); B.joint('chest','body',0,.108,0);
+    B.joint('neck','chest',0,neck-.108,0); B.joint('head','neck',0,head-neck,0);
+
+    // Radius, altitude, depth. A broad shoulder tapers into a short load-bearing neck.
+    var hd=S.headDepth*S.wide;
+    var profile=[
+      [0,-.09,0],[R*.64,-.072,R*.66],[R*.92,-.025,R*.88],[R,.069,R],
+      [R*(square?1:.95),.185,R*.94],[S.shoulder+.026,.262,R*.83],
+      [S.shoulder+.005,.304,R*.72],[.136,.346,.116],[.124,.377,.109],
+      [W*.78,hc-H*.69,H*.7],[W,hc-H*.18,H*.98],[W*.97,hc+H*.28,H*.94],
+      [W*.79,hc+H*.68,H*.77],[W*.46,hc+H*.92,H*.45],[0,top,0]
+    ];
+    if(S.muscle)profile.splice(3,6,[.146,.063,.155],[.182,.154,.212],[.30,.222,.244],
+      [.338,.287,.23],[.291,.331,.19],[.132,.39,.117]);
+    if(square) profile.splice(7,7,[.155,.349,.153],[.143,.371,.143],[W*.89,.392,H*.9],
+      [W,.439,H],[W,top-.069,H],[W*.94,top-.018,H*.94],[W*.73,top-.002,H*.74]);
+    var curve=new THREE.CatmullRomCurve3(profile.map(function(p){return new THREE.Vector3().fromArray(p);}));
+    var rings=[],ball=[],N=S.faceted?32:72,segments=S.faceted?8:56;
+    for(var i=0;i<=N;i++){
+      var p=curve.getPointAt(i/N), a=PI*i/N, f=2/(square||2.25);
+      rings.push({rx:p.x,y:p.y,rz:p.z*lerp(dp,hd,sstep(.34,hc-.04,p.y)),e:square||2.32});
+      var radius=(square?.303:R*.45+.236)*spow(Math.sin(a),f);
+      ball.push({rx:radius,y:.285-.36*spow(Math.cos(a),f),rz:radius*.95,e:square||2.25});
     }
-    function blend(a, b, y0b, y1b) { return function (rg) { var w = sstep(y0b, y1b, rg.y); return w > 0.999 ? [[a, 1]] : w < 0.001 ? [[b, 1]] : [[a, w], [b, 1 - w]]; }; }
-    // arms: shoulder -> elbow 0.29 -> wrist 0.56 -> mitten tip 0.72 (metres), hanging a little out from the body
-    var uA = m(0.24 * H0), fA = m(0.2 * H0), hA = m(0.13 * H0), aR = m(0.085) * Math.sqrt(G0);
-    [['shL', 'elL', -1, 'armL'], ['shR', 'elR', 1, 'armR']].forEach(function (A) {
-      B.joint(A[0], 'chest', A[2] * m(0.2) * G0, m(0.07 * H0), 0, 0, 0, A[2] * 8); /* the arm top sits inside the sloping shoulder, so the shoulder flows into the arm */ B.joint(A[1], A[0], 0, -uA, 0);
-      var P = [[m(0.1), 0], [m(0.088), aR * 0.62], [m(0.06), aR * 1.02], [m(0.02), aR * 1.12], [-uA * 0.3, aR * 1.0], [-uA * 0.6, aR * 0.92], [-uA, aR * 0.8], [-uA - fA * 0.45, aR * 0.84], [-uA - fA, aR * 0.8], [-uA - fA - hA * 0.3, aR * 0.92, 0.8], [-uA - fA - hA * 0.62, aR * 0.88, 0.78], [-uA - fA - hA * 0.9, aR * 0.6, 0.78], [-uA - fA - hA, 0]];
-      tube(A[0], A[3], P, 0.9, blend(A[0], A[1], -uA * 1.12, -uA * 0.82));
+    var chain=['hip','body','chest','neck','head'];
+    var G=tubeGrid(B.jmap.body.w,rings,segments,-PI/2,function(r){
+      return chainW(chain,[.016,.148,neck-.038,head],[.09,.11,.064,.081],r.y);
     });
-    // legs: hip -> knee 0.41 -> ankle 0.80, a rounded foot forward
-    var tL = m(0.39 * H0), sL = m(0.36 * H0), lR = m(0.118) * Math.sqrt(G0);
-    [['hpL', 'knL', -1, 'legL', 'footL'], ['hpR', 'knR', 1, 'legR', 'footR']].forEach(function (F) {
-      B.joint(F[0], 'hip', F[2] * m(0.098) * G0, m(-0.04), 0); B.joint(F[1], F[0], 0, -tL, 0);
-      var P = [[m(0.09), 0], [m(0.075), lR * 0.6], [m(0.045), lR * 0.9], [0, lR], [-tL * 0.5, lR * 0.86], [-tL, lR * 0.68], [-tL - sL * 0.3, lR * 0.8], [-tL - sL * 0.8, lR * 0.74], [-tL - sL, lR * 0.72], [-tL - sL - m(0.045), lR * 0.45], [-tL - sL - m(0.06), 0]];
-      tube(F[0], F[3], P, 0.9, blend(F[0], F[1], -tL * 1.12, -tL * 0.85));
-      var fm = B.jmap[F[1]].w.clone().multiply(new THREE.Matrix4().makeTranslation(0, -sL + m(0.01), -m(0.05))).multiply(new THREE.Matrix4().makeRotationX(-PI / 2));
-      tube(F[1], F[4], [[m(0.03), 0], [m(0.01), m(0.075), 0.7], [-m(0.04), m(0.08), 0.66], [-m(0.09), m(0.07), 0.62], [-m(0.12), m(0.045), 0.6], [-m(0.135), 0]], 0.8, null, fm);
-    });
-    B.joint('t0', 'hip', 0, 0, -m(0.1), 90, 0, 0); for (i = 1; i < 4; i++) B.joint('t' + i, 't' + (i - 1), 0, -0.01, 0);
-    var groundY = -hipY;
-    D.L = m(0.22); D.leg = hipY; D.tuck = 0.02; D.hy = hcY; D.hH = hR; D.zH = 0; D.hW = m(0.1); D.hD = m(0.11); D.zF = m(0.11); D.hh = hipY; D.dog = S.kind === 'dog'; D.dp = 0.7; D.Rb = m(0.17); D.human = true;
-    D.eyeP = [m(0.04), hcY + m(0.02), m(0.1)]; D.noseP = [0, hcY, m(0.11)]; D.mouthP = [0, hcY - m(0.05), m(0.1)];
-    D.gunY = m(0.18); D.gunZ = m(0.2); D.muzzleP = [0, D.gunY + 0.066, D.gunZ + 0.26];
-    D.shoulder = m(0.4); D.top = y1; D.eye = hcY + m(0.02); D.zb3 = 0; D.vol = m(0.07) * 1.5 * 1.5; D.ground = groundY;
-    B.D = D; B.body = GT;
-    return D;
-  }
-  function buildJelly(S, B) {
-    var Rb = S.Rb, Rh = S.Rh, hc = S.hc, kN = S.neck, dog = S.kind === 'dog', i, D = {}, W = S.wide || 1, RbY = Rb * (S.tall || 1), dp = S.depth; // owner 2026-11-26: flatter, wider and a little taller than a ball
-    B.MP = [{}, {}, {}]; B.MN = [{}, {}, {}]; // no shape targets
-    var yN = hc - Rh * 0.82, yH = hc - Rh * 0.45;
-    B.joint('body', null); B.joint('hip', 'body', 0, -0.1, 0); B.joint('chest', 'body', 0, 0.06, 0);
-    B.joint('neck', 'chest', 0, yN - 0.06, 0); B.joint('head', 'neck', 0, yH - yN, 0);
-    function smax(a, b, k) { var h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; }
-    function rad(y) { var a = Math.abs(y) < RbY ? Rb * Math.sqrt(1 - y * y / (RbY * RbY)) : RbY - Math.abs(y), d = y - hc, b = Math.abs(d) < Rh ? Math.sqrt(Rh * Rh - d * d) : -Rh + (Rh - Math.abs(d)); return Math.max(0, smax(a, b, kN)); }
-    var y0 = -RbY, y1 = hc + Rh, NRg = 64, rings = [];
-    for (i = 0; i <= NRg; i++) { var t = i / NRg, y = y0 + (y1 - y0) * (0.5 - 0.5 * Math.cos(PI * t)), r = (i === 0 || i === NRg) ? 0 : rad(y); rings.push({ y: y, rx: r * W, rz: r * dp, e: 2 }); }
-    var chain = ['hip', 'body', 'chest', 'neck', 'head'], bz = [-0.12, 0.05, yN - 0.015, yH], bw = [0.06, 0.07, 0.05, 0.04];
-    var G = tubeGrid(B.jmap.body.w, rings, 44, -PI / 2, function (rg) { return chainW(chain, bz, bw, rg.y); });
-    var kb = 9, kt = NRg - 10;
-    B.gridChart('bottom', G, 0, kb, 'planar', { ax: [0, 2], flip: true, dens: 0.8 });
-    B.gridChart('body', G, kb, kt, 'unroll', { dens: 1.15 });
-    B.gridChart('top', G, kt, NRg, 'planar', { ax: [0, 2], dens: 1.1 });
-    // a small tube on a joint, pointing down its -y: rings [y, r] then a round end
-    function tube(jn, name, prof, k2, wfn, M) {
-      var R = prof.map(function (p) { return { y: p[0], rx: p[1], rz: p[1] * (p[2] || 1), e: 2 }; });
-      var g = tubeGrid(M || B.jmap[jn].w, R, 14, 0, wfn || function () { return [[jn, 1]]; });
-      B.gridChart(name, g, 0, g.NR, 'unroll', { dens: k2 || 0.9 }); return g;
+    G.M=[tubeGrid(B.jmap.body.w,ball,segments,-PI/2),null,null];
+    B.gridChart('bottom',G,0,6,'planar',{ax:[0,2],flip:true});
+    B.gridChart('body',G,6,N-8,'unroll',{dens:1.14});
+    B.gridChart('top',G,N-8,N,'planar',{ax:[0,2]});
+
+    function tube(j,name,rows,weights,offset){
+      var m=B.jmap[j].w;
+      if(offset) m=m.clone().multiply(new THREE.Matrix4().makeTranslation(...offset));
+      var grid=tubeGrid(m,rows.map(function(p){return {y:p[0],rx:p[1],rz:p[2]||p[1],cz:p[3]||0};}),S.faceted?7:20,-PI/2,
+        weights||function(){return [[j,1]];});
+      // Fade the proximal cap normals into the torso's local tangent field.
+      // Keep the distal rings independent so elbows and knees still articulate.
+      if (/^(arm|leg)/.test(name)) {
+        var arm=name.startsWith('arm'), v=new THREE.Vector3(), n=new THREE.Vector3();
+        for(var i=0;i<5*(grid.NA+1)*3;i+=3) {
+          v.fromArray(grid.P,i);
+          var blend=1-sstep(.012,.116,(arm?ay:0)-v.y);
+          v.set(v.x, (v.y-(arm?.252:.07))*1.6,v.z/(dp*dp)).normalize();
+          n.fromArray(grid.N,i).lerp(v,.69*blend).normalize().toArray(grid.N,i);
+        }
+      }
+      B.gridChart(name,grid,0,grid.NR,'unroll',{dens:.9});
     }
-    function capProf(L, r0, r1, top) { var P = [[top, 0], [top * 0.6, r0 * 0.75], [0, r0]], n = 5, j; for (j = 1; j <= n; j++) P.push([-(L - r1) * j / n, lerp(r0, r1, j / n)]); for (j = 1; j <= 4; j++) { var be = j / 4 * PI / 2; P.push([-(L - r1) - r1 * Math.sin(be), r1 * Math.cos(be)]); } P[P.length - 1][1] = 0; return P; }
-    // arms: from the sides of the body, tilted outwards; elbow half way
-    var aL = S.arm, aR = S.armR, ay = RbY * 0.42, ax = Rb * Math.sqrt(1 - 0.42 * 0.42) * 0.9 * W, az = 0.01;
-    [['shL', 'elL', -1, 'armL'], ['shR', 'elR', 1, 'armR']].forEach(function (A) {
-      var sj = B.joint(A[0], 'chest', A[2] * ax, ay - 0.06, az, 0, 0, A[2] * 48); B.joint(A[1], A[0], 0, -aL * 0.48, 0);
-      tube(A[0], A[3], capProf(aL, aR, aR * 1.08, 0.035).map(function (q) { return [q[0], q[1], 0.82]; }), 0.9, function (rg) { var w = sstep(-aL * 0.62, -aL * 0.34, rg.y); return w > 0.999 ? [[A[0], 1]] : w < 0.001 ? [[A[1], 1]] : [[A[0], w], [A[1], 1 - w]]; });
-    });
-    // feet: stubby, just poking out under the body
-    var fr = S.foot;
-    [['hpL', 'knL', -1, 'footL'], ['hpR', 'knR', 1, 'footR']].forEach(function (F) {
-      B.joint(F[0], 'hip', F[2] * Rb * 0.5 * W, -RbY + Rb * 0.28 + 0.1, 0.03); B.joint(F[1], F[0], 0, -0.03, 0);
-      tube(F[0], F[3], [[0.045, 0], [0.03, fr * 0.7, 0.8], [0, fr, 0.8], [-0.03, fr * 1.02, 0.8], [-0.05, fr * 0.92, 0.8], [-0.065, fr * 0.6, 0.8], [-0.074, 0]], 0.8);
-    });
-    // no tail: the joints are there for the animation code, with nothing on them
-    B.joint('t0', 'hip', 0, 0.05, -Rb * dp * 0.9, 90, 0, 0); for (i = 1; i < 4; i++) B.joint('t' + i, 't' + (i - 1), 0, -0.012, 0);
-    // ears
-    var E = S.ear, flop = E.type === 'flop', round = E.type === 'round';
-    [-1, 1].forEach(function (s) {
-      var ex = s * Rh * E.spread * W, ey = flop ? hc + Rh * 0.35 : hc + Math.sqrt(Math.max(0, Rh * Rh - ex * ex / (W * W))) - 0.012, ez = -0.01, nm = s < 0 ? 'earL' : 'earR', hj = B.jmap.head.w.elements;
-      var ej = B.joint(nm, 'head', ex - hj[12], ey - hj[13], ez - hj[14], 0, 0, -s * (flop ? E.tilt : E.tilt));
-      var P = [[-0.02, 0]], n = 6, j; for (j = 0; j <= n; j++) { var t2 = j / n, w = round ? E.w * Math.sqrt(Math.max(0, 1 - t2 * t2 * 0.92)) : E.w * (Math.pow(1 - t2, 0.85) * 0.9 + 0.1 * (1 - t2)); P.push([-0.01 + (E.h + 0.01) * t2, w, flop ? 0.38 : 0.55]); }
-      P.push([E.h + 0.008, 0]);
-      tube(nm, nm, P, 0.8);
-    });
-    if (dog) { // snout: a short soft tube forward from the face
-      var hm = B.jmap.head.w.clone().multiply(new THREE.Matrix4().makeTranslation(0, hc - 0.035 - yH, Rh * dp * 0.8)).multiply(new THREE.Matrix4().makeRotationX(-PI / 2));
-      tube('head', 'snout', [[0.01, 0], [0, 0.05], [-0.03, 0.058], [-S.snout + 0.03, 0.054], [-S.snout + 0.012, 0.042], [-S.snout, 0]], 0.9, null, hm);
+    // Four curved tubes per hip. Rotate each cross section along the bend
+    // so even the upturned tips have usable UVs and a rounded silhouette.
+    function tentacles(side,s,hip,knee,ankle,half){
+      const steps=28, slices=20, V=THREE.Vector3;
+      for(let i=0;i<4;i++){
+        // Stagger the front and back arcs so the silhouette reads from both sides.
+        const [dx,z,y]=[[.012,.175,-.235],[.317,.076,-.165],
+          [.174,-.105,-.222],[.003,-.18,-.182]][i];
+        const x=s*dx;
+        const path=new THREE.CubicBezierCurve3(
+          new V(x*.19,.063,z*.22),new V(x*.29,-.145,z*.42),
+          new V(x*.62,-.36,z*.87),new V(x,y,z));
+        const points=new Float64Array((steps+1)*(slices+1)*3);
+        const across=new V(-z,0,x).normalize(), along=new V(), ring=new V();
+        for(let k=0;k<=steps;k++){
+          const t=k/steps, center=path.getPointAt(t), tangent=path.getTangentAt(t);
+          along.crossVectors(tangent,across).normalize();
+          const radius=(.099-.046*t)*Math.sqrt(Math.min(1,t*8,(1-t)*7));
+          for(let a=0;a<=slices;a++){
+            const phi=2*PI*a/slices;
+            ring.copy(center).addScaledVector(across,Math.cos(phi)*radius)
+              .addScaledVector(along,Math.sin(phi)*radius).applyMatrix4(B.jmap[hip].w)
+              .toArray(points,3*(k*(slices+1)+a));
+          }
+        }
+        const normals=gridNormals(points,steps,slices,new Float64Array(points.length));
+        B.gridChart('tentacle'+i+side,{P:points,N:normals,NA:slices,NR:steps,
+          flip:gridFlip(points,normals,steps,slices),
+          W:k=>chainW([hip,knee,ankle],[half,2*half],[.065,.048],S.leg*k/steps)
+        },0,steps,'unroll',{dens:.9});
+      }
     }
-    D.L = 2 * Rb; D.leg = 0.18; D.tuck = 0.03; D.hy = hc; D.hH = Rh; D.zH = 0; D.hW = Rh * W; D.hD = Rh * dp; D.zF = Rh * dp + (dog ? S.snout : 0); D.hh = RbY * 0.9; D.dog = dog; D.dp = dp; D.Rb = Rb;
-    D.eyeP = [Rh * 0.38 * W, hc + 0.035, Rh * dp * 0.97]; D.noseP = [0, hc - 0.035, Rh * dp * 0.8 + (dog ? S.snout : 0.2) - 0.004]; D.mouthP = [0, hc - 0.075, Rh * dp * 0.8 + (dog ? S.snout * 0.6 : 0.2)];
-    D.gunY = -0.04; D.gunZ = Rb * dp + 0.05; D.muzzleP = [0, D.gunY + 0.066, D.gunZ + 0.26];
-    D.shoulder = Rb + ay; D.top = hc + Rh; D.eye = hc + 0.035; D.zb3 = 0; D.vol = 4 / 3 * PI * (Rb * Rb * RbY + Rh * Rh * Rh * 0.8) * W * dp;
-    B.D = D; B.body = G;
-    return D;
+    function limb(side,s,arm){
+      var j=(arm?'sh':'hp')+side,k=(arm?'el':'kn')+side,end=(arm?'paw':'ank')+side;
+      var L=arm?S.arm:S.leg-.056, r=arm?S.armR:S.legRad, half=L*.51;
+      B.joint(j,arm?'chest':'hip',s*(arm?S.shoulder:S.hip),arm?ay-.108:0,.003);
+      B.joint(k,j,0,-half,0); B.joint(end,k,0,half-L,0);
+      if(S.octopus&&!arm)return tentacles(side,s,j,k,end,half);
+      var rows=[[r*1.12,0],[r*.94,.59*r],[r*.57,.96*r],[0,r*1.09],[-L*.22,r*1.04],
+        [-half+.045,r*.95],[-half+.022,r*.91],[-half,r*.9],[-half-.022,r*.91],[-half-.045,r*.95],
+        [-L*.73,r*.99],[-L*.92,r*.85],[-L,r*.72],[-L-.022,0]];
+      if(S.muscle&&arm)rows=rows.map(([y,width],i)=>{
+        const bulge=[1,1.45,1.4,1.27,1.32,1.21,.98,.83,.96,1.08,1.05,.91,.85,1][i];
+        return [y,width*bulge,width*.86];
+      });
+      tube(j,(arm?'arm':'leg')+side,rows,function(p){return chainW([j,k],[half],[.056],-p.y);});
+      if(arm){
+        tube(end,'paw'+side,[[.05,0],[.036,.055,.05],[0,.079,.069],[-.043,.085,.075],[-.078,.071,.062],[-.1,.045,.04],[-.109,0]]);
+        tube(end,'thumb'+side,[[.04,0],[.027,.026],[0,.034],[-.031,.029],[-.047,0]],null,[-s*.053,-.008,.043]);
+      }else{
+        var w=r*1.17;
+        tube(end,'foot'+side,[[.064,0],[.048,w*.64,.07,.012],[.024,w*.91,.115,.037],
+          [-.008,w,.132,.045],[-.042,w*.94,.125,.045],[-.054,w*.68,.096,.045],[-.056,0,0,.045]]);
+      }
+    }
+    [-1,1].forEach(function(s){
+      var side=s<0?'L':'R', E=S.ear, flop=E.type==='flop', round=E.type==='round', w=E.w,h=E.h;
+      limb(side,s,true); limb(side,s,false);
+      var j='ear'+side;
+      B.joint(j,'head',s*W*E.spread,hc-head+H*(flop?.4:square?.8:round?.53:.59),-.012,0,0,-s*E.tilt);
+      var ear=[[-.049,0],[-.033,w*.78,w*.52],[0,w,w*.63]];
+      for(var t=1;t<10;t++){
+        var u=t/10, b=round||flop?Math.sqrt(1-u*u):Math.pow(1-u,.72);
+        ear.push([u*h,w*b,w*b*(flop?.43:.67)]);
+      }
+      ear.push([h,0]); tube(j,j,ear);
+    });
+    if(dog){
+      var T=S.tail, len=T.len, names=['t0','t1','t2','t3'], rows=[[.032,0]];
+      B.joint('t0','hip',0,.043,-R*dp*.82,T.up,0,0);
+      for(i=1;i<4;i++) B.joint('t'+i,'t'+(i-1),0,-len/4,0);
+      for(i=0;i<=20;i++)rows.push([-len*i/20,lerp(T.r0,T.r1,i/20)]);
+      rows.push([-len-T.r1*.7,T.r1*.72],[-len-T.r1,0]);
+      tube('t0','tail',rows,function(p){return chainW(names,[.25,.5,.75],[.125,.125,.125],-p.y/len);});
+    }
+    var sn=H*hd*.83;
+    if(dog) tube('head','snout',[[.068,0],[.054,.073,.075],[.016,.113,.104],[-.023,.111,.099],[-.053,.083,.078],[-.065,0]],null,[0,hc-head-.044,sn]);
+    var gz=R*dp+.151;
+    B.D={dog:dog,square:square,L:2*R,leg:S.leg,tuck:0,hy:hc,hH:H,zH:0,hW:W,hD:H*hd,zF:H*hd,hh:R,dp:dp,Rb:R,
+      arm:S.arm,splay:R>.25?26:square?21:14,eyeP:[W*.445,hc+.026,H*hd*.874],noseP:[0,hc-.019,sn+.099],
+      mouthP:[0,hc-.088,sn+.068],gunY:.085,gunZ:gz,muzzleP:[0,.151,gz+.26],
+      shoulder:S.leg+ay,top:top,eye:hc+.026,zb3:0,vol:PI*(R*R*.45+W*H*H*1.33)};
+    B.body=G;
+    return B.D;
   }
 
-  /* ---------- dogs: lathe parts on rigid joints (the older look) ---------- */
   function lathe(B, name, jn, o) {
     var tw = o.tw || 96, th = o.th || 64, su = o.su || 20, sv = o.sv || 12, sx = o.sx || 1, sz = o.sz || 1, prof = o.prof, g = 4;
     var m = new THREE.Matrix4().compose(new THREE.Vector3().fromArray(o.pos || [0, 0, 0]), new THREE.Quaternion().setFromEuler(new THREE.Euler((o.rot ? o.rot[0] : 0) * D2R, (o.rot ? o.rot[1] : 0) * D2R, (o.rot ? o.rot[2] : 0) * D2R)), new THREE.Vector3(1, 1, 1));
@@ -688,11 +729,11 @@
   var BPC = {};
   function blueprint(S, A) {
     var key = A + ':' + JSON.stringify(S); if (BPC[key]) return BPC[key];
-    var B = new Builder(A), canvas = !S.legacy, D = canvas ? (S.human ? buildHuman(S, B) : S.jelly ? buildJelly(S, B) : buildCat(S, B)) : buildDog(S, B);
+    var B = new Builder(A), canvas = !S.legacy, D = canvas ? (S.jelly ? buildVinyl(S, B) : buildCat(S, B)) : buildDog(S, B);
     var nv = B.P.length / 3, nt = B.I.length / 3, i, k, g = Math.max(2, Math.round((canvas ? 8 : 4) * (A || 1024) / 1024)), AA = A || 1024; // gutter: wide enough that distant mip levels do not pull in the neighbouring chart
-    if (canvas) { var lo = 100, hi = 4000; for (i = 0; i < 18; i++) { var mid = (lo + hi) / 2; if (pack(B, mid, AA, g)) lo = mid; else hi = mid; } pack(B, lo, AA, g); B.ppu = lo; }
+    if (canvas) { var lo = 1, hi = 4000; for (i = 0; i < 18; i++) { var mid = (lo + hi) / 2; if (pack(B, mid, AA, g)) lo = mid; else hi = mid; } pack(B, lo, AA, g); B.ppu = lo; }
     else if (!pack(B, 0, AA, g)) console.warn('critter atlas full', S.name);
-    var bp = { key: key, canvas: canvas, D: D, nv: nv, nt: nt, A: A, ppu: B.ppu || 0, tailN: canvas ? 4 : B.tailN };
+    var bp = { key: key, canvas: canvas, D: D, nv: nv, nt: nt, A: A, ppu: B.ppu || 0, tailN: canvas ? (B.jmap.t0 ? 4 : 0) : B.tailN };
     bp.pos = new Float32Array(B.P); bp.nrm = new Float32Array(B.N); bp.idx = nv > 65535 ? new Uint32Array(B.I) : new Uint16Array(B.I);
     bp.uv = new Float32Array(nv * 2); bp.si = new Uint16Array(nv * 4); bp.sw = new Float32Array(nv * 4);
     for (i = 0; i < nv; i++) {
@@ -812,6 +853,7 @@
     opt = opt || {};
     var S = this.spec = spec, self = this, i;
     this.kind = S.kind;
+    if (S.kind === 'cat') this.flatN = {value:new THREE.Vector3(0,1,0)};
     this.root = new THREE.Group();      // world position + yaw
     this.pivot = new THREE.Group();     // pose rotation + shape + ground offset
     this.root.add(this.pivot);
@@ -821,25 +863,51 @@
     this.look = [0, 0]; this.lookTo = [0, 0]; this.eyesOpen = 1; this.wag = 0;
     var bare = !!opt.bare, A = this.A = bare ? 0 : (opt.atlas || 1024);
     var bp = this.bp = blueprint(S, A), cv = this.canvas = bp.canvas; this.tailN = bp.tailN;
-    var dogc = cv && S.kind === 'dog'; this._ear = cv && !dogc ? 'flat' : 'up'; this.rearUp = 0;
+    var dogc = cv && S.kind === 'dog'; this._ear = 'up'; this.rearUp = 0;
     this.glow = { value: new THREE.Color(0, 0, 0) }; this.rim = { value: cv ? 0 : 0.2 }; // rim: only the old lathe dogs (spec.legacy) have the fur sheen
     if (bare) this.mat = new THREE.MeshBasicMaterial();
     else {
       this.alb = new Uint8Array(A * A * 4).fill(255);
       this.orm = new Uint8Array(A * A * 4);
-      var rb = Math.round((this.spec && this.spec.jelly ? 0.3 : cv ? 0.9 : 0.82) * 255); // jelly bodies are glossy vinyl like the original's figures (owner 2026-11-26 video)
+      var rb = Math.round((this.spec && this.spec.jelly ? 0.205 : cv ? 0.9 : 0.82) * 255); // jelly bodies are glossy vinyl like the original's figures (owner 2026-11-26 video)
       for (i = 0; i < A * A * 4; i += 4) { this.orm[i] = 255; this.orm[i + 1] = rb; this.orm[i + 2] = 0; this.orm[i + 3] = 255; }
       this.texA = new THREE.DataTexture(this.alb, A, A, THREE.RGBAFormat); this.texA.colorSpace = THREE.SRGBColorSpace;
       this.texO = new THREE.DataTexture(this.orm, A, A, THREE.RGBAFormat);
-      [this.texA, this.texO].forEach(function (t) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; });
-      this.mat = new THREE.MeshStandardMaterial({ map: this.texA, roughnessMap: this.texO, metalnessMap: this.texO, roughness: 1, metalness: 1 });
+      [this.texA, this.texO].forEach(function (t) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(16, SG.post.renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; });
+      this.mat = new THREE.MeshPhysicalMaterial({ flatShading:!!S.faceted, clearcoat: S.jelly ? .72 : 0, clearcoatRoughness:.12, map: this.texA, roughnessMap: this.texO, metalnessMap: this.texO, roughness: 1, metalness: 1 });
       if (!cv) this.mat.envMapIntensity = 0.9;
       this.mat.onBeforeCompile = function (sh) {
+        if (self.flatN) {
+          sh.uniforms.uBackingNormal = self.flatN;
+          // PaintFX supplies the wet atlas flag. Decoys and remote snapshots
+          // without this atlas still carry roughness (blank vinyl is .205).
+          sh.fragmentShader = sh.fragmentShader
+            .replace('#include <common>', '#include <common>\nuniform vec3 uBackingNormal;')
+            .replace('#include <normal_fragment_maps>', [
+              '#include <normal_fragment_maps>',
+              'bool sgMatte = roughnessFactor >= 0.45;',
+              '#ifdef SG_PAINT_FX',
+              'sgMatte = sgMatte && sgW.b > 0.5;',
+              '#endif',
+              'vec3 backing = mat3(viewMatrix) * uBackingNormal;',
+              'if (sgMatte) normal = normalize(mix(normal, backing, 0.96));'
+            ].join('\n'))
+            .replace('#include <lights_physical_fragment>', [
+              '#include <lights_physical_fragment>',
+              '#ifdef USE_CLEARCOAT',
+              'if (sgMatte) material.clearcoat = 0.0;',
+              '#endif'
+            ].join('\n'))
+            .replace('#include <aomap_fragment>', [
+              '#include <aomap_fragment>',
+              'if (sgMatte) { reflectedLight.indirectSpecular *= 0.04; reflectedLight.directSpecular *= 0.04; }'
+            ].join('\n'));
+        }
         sh.uniforms.uGlow = self.glow; sh.uniforms.uRim = self.rim;
         sh.vertexShader = sh.vertexShader.replace('#include <skinnormal_vertex>', SKIN_N);
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uGlow; uniform float uRim;').replace('#include <opaque_fragment>', (cv ? '' : DOG_F) + GLOW_F + '#include <opaque_fragment>');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uGlow; uniform float uRim;').replace('#include <opaque_fragment>', (cv ? 'outgoingLight += diffuseColor.rgb * (1.0 - texture2D(roughnessMap, vRoughnessMapUv).r) * 0.68;\n' : DOG_F) + GLOW_F + '#include <opaque_fragment>');
       };
-      this.mat.customProgramCacheKey = function () { return cv ? 'critter-canvas' : 'critter-dog'; };
+      this.mat.customProgramCacheKey = function () { return self.flatN ? 'critter-cat' : cv ? 'critter-canvas' : 'critter-dog'; };
     }
     // skeleton
     var jl = this.jl = [], names = this.names = []; this.ji = {};
@@ -861,7 +929,7 @@
     var sk = this.skin = new THREE.SkinnedMesh(geo, this.mat); sk.frustumCulled = false;
     sk.bind(new THREE.Skeleton(jl, jl.map(function (g, q) { return new THREE.Matrix4().fromArray(bp.inv0, q * 16); })), new THREE.Matrix4());
     this.root.add(sk); this.meshes.push(sk); sk.userData.critter = this;
-    sk.castShadow = true; sk.receiveShadow = true;
+    sk.castShadow = false; sk.receiveShadow = true;
     this.parts = bp.parts.map(function (b) { return { name: b.name, rx: b.rx, ry: b.ry, tw: b.tw, th: b.th, mesh: self.root, samples: new Float32Array(b.sv.length * 3), c: new THREE.Vector3(), r: 0, bp: b, tp: null, tpVer: -1, bVer: -1 }; });
     // face details: dogs only. A cat has nothing on it that is not paintable skin.
     this.eyes = []; this.face = [];
@@ -915,25 +983,54 @@
     this.root.add(fs); fs.userData.noShadow = true; fs.receiveShadow = true;
   };
 
-  /* flat dogs: small dark eyes, a nose, a tongue that only comes out at a run, and the toy paint blaster riding on the back */
+  /* Dog face and accessories share a skinned draw call. */
   P._flatDogFace = function () {
     var S = this.spec, self = this, D = this.bp.D, head = this.joints.head, body = this.joints.body, hw = this.bp.rest0, hi = this.ji.head * 16, hx = hw[hi + 12], hy = hw[hi + 13], hz = hw[hi + 14];
     var dark = new THREE.MeshStandardMaterial({ color: S.eyeColor || 0x1b1512, roughness: 0.2 }), nose = new THREE.MeshStandardMaterial({ color: 0x241a18, roughness: 0.3 });
-    if (!S.human) [-1, 1].forEach(function (s) {
+    [-1, 1].forEach(function (s) {
       var eg = new THREE.Group(); eg.position.set(s * D.eyeP[0] - hx, D.eyeP[1] - hy, D.eyeP[2] - hz); head.add(eg);
-      var e = new THREE.Mesh(new THREE.SphereGeometry(S.eye || 0.013, 12, 8), dark); e.scale.set(1, 0.7, 1); e.layers.set(3); eg.add(e); self.decos.push(e); self.eyes.push(eg);
+      var e = new THREE.Mesh(new THREE.SphereGeometry(S.eye || 0.013, 12, 8), dark); e.scale.set(1, 1.18, 1); e.layers.set(3); eg.add(e); self.decos.push(e); self.eyes.push(eg);
+      if(S.eyeColor) self._deco(eg,new THREE.SphereGeometry(.017,16,12),nose,-s*.007,.004,.028);
+      self._deco(eg,new THREE.SphereGeometry(0.007,8,6),new THREE.MeshStandardMaterial({color:0xffffff}),-.008,.012,S.eyeColor?.043:.024);
     });
-    if (!S.human) { this.nose = this._deco(head, new THREE.SphereGeometry(0.02, 12, 8), nose, D.noseP[0] - hx, D.noseP[1] - hy, D.noseP[2] - hz); this.nose.scale.set(1.2, 0.6, 0.9);
+    this.nose = this._deco(head, new THREE.SphereGeometry(.029, 16, 12), nose, D.noseP[0] - hx, D.noseP[1] - hy, D.noseP[2] - hz); this.nose.scale.set(1.2, 0.6, 0.9);
     var tg = this._deco(head, SG.geo.rbox(0.04, 0.008, 0.06, 0.003), new THREE.MeshStandardMaterial({ color: 0xe8788a, roughness: 0.45 }), D.mouthP[0] - hx, D.mouthP[1] - hy, D.mouthP[2] - hz);
-    tg.scale.set(1, 1, 0.01); this.tongue = tg; this.tongue0 = tg.position.clone(); this.tongueFlat = true; }
-    if (S.collar === 'bell') this._deco(this.joints.neck, new THREE.SphereGeometry(0.02, 10, 8), new THREE.MeshStandardMaterial({ color: 0xd9a93a, roughness: 0.3, metalness: 0.8 }), 0, D.hh * 0.7 + 0.02, 0);
-    if (S.gun !== false) { // a chunky toy blaster on a saddle: base, body, barrel with a fat muzzle ring, paint tank
+    tg.scale.set(1, 1, 0.01); this.tongue = tg; this.tongue0 = tg.position.clone(); this.tongueFlat = true;
+    if (S.collar) {
+      var band = new THREE.MeshStandardMaterial({ color: S.collar === 'red' ? 0xed3940 : 0x2379bb });
+      var ring = this._deco(this.joints.neck, new THREE.TorusGeometry(.133,.027,12,40), band, 0, -.021, 0);
+      ring.rotation.x = PI / 2; ring.scale.y = .95;
+      if(S.collar==='scarf'){
+        band.color.setHex(0xe63961);
+        self._deco(this.joints.neck,new THREE.ConeGeometry(.108,.17,3),band,0,-.103,.148).rotation.x=Math.PI;
+      }
+      var badge=new THREE.MeshStandardMaterial({color:0xffba24});
+      if(S.collar==='bell') {
+        self._deco(this.joints.neck,new THREE.SphereGeometry(.05,20,16),badge,0,-.091,.166);
+        self._deco(this.joints.neck,new THREE.TorusGeometry(.049,.005,8,24),band,0,-.094,.166).rotation.x=PI/2;
+      }
+      self._deco(this.joints.neck,new THREE.CylinderGeometry(.053,.053,.024,6),badge,0,-.069,.164).rotation.x=PI/2;
+      self._deco(this.joints.neck,new THREE.SphereGeometry(.022,12,8),band,0,-.069,.179);
+
+    }
+    if (S.gun !== false) { // Handheld paint toy
       var y0 = D.gunY, gz = D.gunZ || 0, M = function (geo, col, x, y, z, rx, r) { var m = self._deco(body, geo, new THREE.MeshStandardMaterial({ color: col, roughness: r || 0.5 }), x, y, z + gz); if (rx) m.rotation.x = rx; return m; };
       M(new THREE.CylinderGeometry(0.055, 0.07, 0.03, 16), 0x3a3f46, 0, y0 + 0.012, 0.0);
-      M(SG.geo.rbox(0.075, 0.06, 0.17, 0.016), 0xf29a4a, 0, y0 + 0.06, 0.02);
-      M(new THREE.CylinderGeometry(0.02, 0.02, 0.14, 12), 0x596270, 0, y0 + 0.066, 0.17, Math.PI / 2, 0.35);
-      M(new THREE.CylinderGeometry(0.03, 0.03, 0.035, 14), 0x2f4b7c, 0, y0 + 0.066, 0.243, Math.PI / 2);
-      M(new THREE.SphereGeometry(0.042, 14, 10), 0x4aa3e0, 0, y0 + 0.118, -0.02, 0, 0.25);
+      M(SG.geo.rbox(0.147, 0.109, 0.183, 0.03), 0xf29a4a, 0, y0 + 0.06, 0.02);
+      M(new THREE.CylinderGeometry(0.038, 0.038, 0.14, 20), 0x596270, 0, y0 + 0.066, 0.17, Math.PI / 2, 0.35);
+      M(new THREE.CylinderGeometry(0.058, 0.058, 0.051, 24), 0x2f4b7c, 0, y0 + 0.066, 0.243, Math.PI / 2);
+      M(new THREE.CylinderGeometry(0.039, 0.039, 0.01, 20), 0xffc337, 0, y0 + 0.066, 0.269, Math.PI / 2);
+      M(new THREE.SphereGeometry(.073,20,16),0x27bbda,0,y0+.148,-.02,0,.25);
+      this.paintBeads=[];
+      for(var i=0;i<24;i++){
+        var bead=M(new THREE.SphereGeometry(.014,10,8),[0xff3962,0x39f8cf,0xffce28,0x8a53ff,0x32aaff][i%5],
+          i<16?(i%2?-.073:.073):.041*Math.cos(i*2.4),y0+(i<16?.036+.045*(i%4<2):.066+.041*Math.sin(i*2.4)),i<16?-.038+.019*(i>>1):.275);
+        bead.scale.setScalar(.0001); this.paintBeads.push(bead);
+      }
+      [0xff3e71,0x23dfbe,0xffce20,0xff5177].forEach(function(col,i){
+        M(new THREE.SphereGeometry(.019,10,8),col,i%2?.058:-.064,y0+.109,.074-i*.035).scale.y=1.45;
+        M(new THREE.SphereGeometry(.012,10,8),col,.048*Math.cos(i*1.6),y0+.066+.048*Math.sin(i*1.6),.266);
+      });
     }
     var ident = new THREE.Matrix4(), objs = this.decos;
     var g = SG.geo.merge(objs.map(function (o) { return [o.geometry, null, o.material.color]; })), n = g.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), k = 0;
@@ -974,6 +1071,7 @@
   }
   /* c.setPose(name, amount): amount 0..1 is optional (each pose has its own default); it can also be changed later through c.poseAmount */
   P.setPose = function (name, amount) {
+    this._measurement=null;
     if (!POSES[name]) return;
     var d = PT(this.spec)[ALIAS[name] || name];
     if (name !== this.pose || amount != null) this.poseAmount = amount != null ? clamp(+amount, 0, 1) : d ? d.amt : 0.5;
@@ -985,17 +1083,22 @@
     var S = this.spec, cv = this.canvas, posed = this.pose !== 'stand' && this.pose !== 'crouch', P0, done = true, i, n, v, sc, T = S.tail, tm = this.tailMode;
     var PTb = PT(S); if (cv) P0 = (PTb[ALIAS[this.pose] || this.pose] || PTb.stand).f(clamp(+this.poseAmount || 0, 0, 1), this.bp.D); else P0 = POSES[this.pose] || POSES.stand;
     if (cv && this.rearUp > 0 && !posed) { var ru = clamp(this.rearUp, 0, 1), Q = {}; for (var qk in P0) Q[qk] = P0[qk]; if (S.jelly) { Q.S = [1 - 0.06 * ru, 1 + 0.16 * ru, 1 - 0.06 * ru]; Q.neck = [-14 * ru, 0, 0]; } else { Q.pivot = [-38 * ru, 0, 0]; Q.chest = [-42 * ru, 0, 0]; Q.neck = [36 * ru, 0, 0]; Q.head = [34 * ru, 0, 0]; } P0 = Q; } // c.rearUp 0..1: the front end lifts to look over things
-    if (cv && S.jelly && this.climb && !posed) { var Qc = {}; for (var qc in P0) Qc[qc] = P0[qc]; Qc.S = [1.08, 1.07, 0.84]; Qc.sh = [-12, 0, -122]; Qc.el = [0, 0, -18]; Qc.hp = [0, 0, -24]; P0 = Qc; } // owner 2026-11-26: climbing a wall the body is pulled up, flatter and wider, arms reaching up, feet spread
+    if (cv && S.jelly && this.climb && !posed) { var Qc = {}; for (var qc in P0) Qc[qc] = P0[qc]; Qc.S=[1.04,.94,.72]; Qc.sh=[19,0,-121]; Qc.el=[11,0,-21]; Qc.hp=[-38,0,-48]; Qc.kn=[5,0,24]; P0 = Qc; } // owner 2026-11-26: climbing a wall the body is pulled up, flatter and wider, arms reaching up, feet spread
     for (i = 0; i < this.names.length; i++) {
       n = this.names[i]; v = poseEuler(P0, n); sc = null;
       var c0 = n.charAt(0), c1 = n.charAt(1);
       if (cv) {
         if (c0 === 't' && n.length === 2) {
           var ti = +c1;
-          if (posed) { var mode = tm || 'tuck'; if (mode === 'tuck') { v = ZERO3; if (ti === 0) sc = TINY; } else if (mode === 'straight') v = ti === 0 ? [90 - T.up, 0, 0] : ZERO3; else v = ti === 0 ? [28, 0, 0] : [56, 0, 0]; }
+          // Seated hips are almost on the floor. Bend sideways behind the pelvis
+          // instead of curling the tip back between the crossed ankles.
+          if (S.jelly && (this.pose === 'crossLeg' || this.pose === 'lsit')) {
+            v = ti === 0 ? [56-T.up,0,32] : [ti === 1 ? 15 : 0,0,18];
+            if (ti === 0 && (!tm || tm === 'tuck')) sc = [.84,.58,.84];
+          } else if (posed) { var mode = tm || 'tuck'; if (mode === 'tuck') { v = ZERO3; if (ti === 0) sc = TINY; } else if (mode === 'straight') v = ti === 0 ? [90 - T.up, 0, 0] : ZERO3; else v = ti === 0 ? [112-T.up, 0, 0] : [50, 0, 0]; }
           else if (!v) v = ti === 0 ? ZERO3 : [T.curl, 0, 0];
-          if (T.none && ti === 0) sc = TINY;
-        } else if (c0 === 'e' && c1 === 'a') { if (posed && this._ear === 'flat') { v = [-95, 0, 0]; sc = TINY; } }
+          if ((T.none || P0.m) && ti === 0) sc = TINY;
+        } else if (c0 === 'e' && c1 === 'a') { if (this._ear === 'flat') { v = [-106, 0, 0]; sc = [.85, .68, .45]; } }
         else if (P0.leg && n.length === 3 && ((c0 === 's' && c1 === 'h') || (c0 === 'h' && c1 === 'p'))) { var lg = P0.leg[c0 === 's' ? 0 : 1]; if (lg <= 0.001) sc = TINY; else if (lg !== 1) { var th = lg < 1 ? lerp(0.3, 1, sstep(0, 0.8, lg)) : 1; sc = [th, lg, th]; } }
       } else {
         if (tm && posed && n.length === 2 && c0 === 't') v = tm === 'tuck' ? TUCK[Math.min(3, +c1)] : tm === 'straight' ? ZERO3 : CURL3;
@@ -1026,7 +1129,7 @@
     var g = this.skin.geometry; g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true;
   };
   P._pose = function () {
-    for (var i = 0; i < this.jl.length; i++) { var j = this.jl[i]; j.quaternion.copy(j.userData.q0).multiply(this.cq[i]); j.scale.copy(this.cs[i]); }
+    for (var i = 0; i < this.jl.length; i++) { var j = this.jl[i]; if (this.spec.jelly && this.names[i].startsWith('ear')) j.position.y=this.bp.joints[i].pos[1]-.285*this.cm[0]; j.quaternion.copy(j.userData.q0).multiply(this.cq[i]); j.scale.copy(this.cs[i]); }
     this.pivot.quaternion.copy(this.pq); this.pivot.scale.copy(this.ps); this._off.set(0, 0, 0); this.bob = 0;
   };
   P._limbs = function () {
@@ -1063,7 +1166,7 @@
     // keep the lowest point of the body on the surface it stands on (floor, wall or ceiling: the root's own "up"), whatever the pose
     var target = -this._minY, d; if (this._airK > 0.001 && this._lift0 > target) target += (this._lift0 - target) * this._airK; // in the air the body keeps its standing height over the root; the legs are free
     d = target - this.liftY;
-    if (snap || Math.abs(d) < 2e-5) { this.liftY = target; this._grounded = true; } else { this.liftY += d * 0.5; this._grounded = false; }
+    if (snap || this.spec.jelly || Math.abs(d) < 2e-5) { this.liftY = target; this._grounded = true; } else { this.liftY += d * 0.5; this._grounded = false; }
     var po = this.pivot.position; po.set(this._off.x, this.liftY + this.bob + this._off.y, this._off.z);
     var PV2 = this.PV;
     for (i = 0; i < this.parts.length; i++) { var pt = this.parts[i], sv = pt.bp.sv, sm = pt.samples; for (k = 0; k < sv.length; k++) { var a = sv[k] * 3; sm[k * 3] = PV2[a] + po.x; sm[k * 3 + 1] = PV2[a + 1] + po.y; sm[k * 3 + 2] = PV2[a + 2] + po.z; } }
@@ -1081,8 +1184,12 @@
     if (this.blank && this.faceSkin.visible) this.faceSkin.visible = false;
     var sig = this.pose + '|' + this.poseAmount + '|' + this.tailMode + '|' + this._ear + '|' + (this.frozen ? 1 : 0) + '|' + (this.rearUp || 0) + '|' + (this.climb ? 1 : 0);
     if (sig !== this._sig) { this._sig = sig; this._still = false; }
-    var busy = this.fidget > 0;
-    if (this.frozen && this._still && !busy) return; // a frozen, settled animal costs nothing and moves nothing
+    const idle = this.frozen || (this.speed < .001 && !this.air && !this.squash && !this.turn);
+    const motion=[this.scanYaw,this.tilt,this.wag,this.earFlat,this.earMode,this.eyesOpen,this.root.rotation.y].join('|');
+    if(!idle || this._motion!==motion){this._motion=motion;this._still=false;this._rest=0;}
+    var busy = this.fidget > 0 || !!this._stroke;
+    if(busy) this._still=false;
+    if (idle && this._still && !busy) return; // a frozen, settled animal costs nothing and moves nothing
     this.t += dt;
     var settled = this._blend(1 - Math.exp(-dt * 9));
     this._pose();
@@ -1090,16 +1197,19 @@
     else this._animate(dt, r, posed, this._stroke ? 0 : 1);
     this._morph(); this._limbs();
     var J = this.joints;
-    if (this.fidget > 0) { this.fidget -= dt; var fq = Math.sin(this.fidget * 26) * 0.35; if (J.earL) { addRot(J.earL, fq, 0, 0); } addRot(J['t' + (this.tailN - 1)], 0, 0, fq * 1.4); if (cv) addRot(J.body, 0, fq * 0.03, fq * 0.05); } // a tell: a quick twitch
+    if (this.fidget > 0) { this.fidget -= dt; var fq = Math.sin(this.fidget * 26) * 0.35; if (J.earL) { addRot(J.earL, fq, 0, 0); } if (this.tailN) addRot(J['t' + (this.tailN - 1)], 0, 0, fq * 1.4); if (cv) addRot(J.body, 0, fq * 0.03, fq * 0.05); } // a tell: a quick twitch
     if (this.faceMat) this.faceSkin.visible = !this.blank && this.eyesOpen > 0.5 && (!cv || this.am[0] + this.am[1] + this.am[2] < 0.3); // the face and the blaster do not follow the shape targets, so they hide when the body becomes a ball or a roll
     this._solve(false);
-    if (this.frozen && settled && !busy && this._grounded) this._still = true;
+    if (idle && settled && !busy && this._grounded) {
+      this._rest=(this._rest||0)+dt;
+      if(this.frozen || this._rest>.32)this._still=true;
+    }
   };
 
   P._animate = function (dt, r, posed, live) {
     var S = this.spec, J = this.joints, cv = this.canvas, dog = this.kind === 'dog', A = this.an, i, k, t = this.t, TN = this.tailN;
     var RU = (SG.RULES && SG.RULES[dog ? 'dog' : 'cat']) || {}, vWalk = (dog ? RU.speed : RU.walkSpeed) || 2.4, vRun = RU.runSpeed || 5;
-    var sp = Math.max(0, this.speed || 0), crouch = this.pose === 'crouch', loco = !posed && sp > 0.05, moving = sp > 0.05;
+    var sp = Math.max(0, this.speed || 0), crouch = this.pose === 'crouch', loco = (!posed || (S.jelly && SG.POSE_INFO[this.pose] && SG.POSE_INFO[this.pose].walkable)) && sp > 0.05, moving = sp > 0.05;
     var e12 = 1 - Math.exp(-dt * 12), e8 = 1 - Math.exp(-dt * 8);
     var acc = dt > 0 ? clamp((sp - A.psp) / dt, -40, 40) : 0; A.psp = sp; A.acc += (acc - A.acc) * e12; A.sp += (sp - A.sp) * e12;
     var turn = clamp(this.turn || 0, -9, 9); A.turn += (turn - A.turn) * e12;
@@ -1109,33 +1219,47 @@
     A.run += ((crouch ? 0 : sstep(vWalk + (vRun - vWalk) * 0.3, vWalk + (vRun - vWalk) * 0.72, sp)) - A.run) * e8;
     var wT = A.loco * (1 - A.run) + A.shuf * 0.45 * (1 - A.loco), wG = A.loco * A.run, sc = this.scale;
     var LG = cv ? this.bp.D.leg : S.leg, fT = clamp(sp / ((0.3 + 1.1 * LG) * sc), 2.4, cv ? 7.5 : 6.4), fG = clamp(sp / ((0.9 + 2.4 * LG) * sc), 2.4, 4.2), f = lerp(fT, fG, A.run), md = this.madd; md[0] = md[1] = md[2] = 0;
+    if(S.jelly) f=this.climb ? 1.72 : lerp(clamp(sp/(1.16*sc),1.7,2.9),clamp(sp/(1.28*sc),3.6,4.7),A.run);
     if (!loco && A.shuf > 0.01) f = 5;
     if (A.loco > 0.01 || A.shuf > 0.01) this.walk += dt * PI * 2 * f;
     var ph = this.walk, hS = Math.sqrt(Math.max(0.05, LG) / 0.18), pitch = 0, roll = 0, sx = 1, sy = 1, sz = 1, s, c, e, lift;
     var hasEar = !!J.earL, flop = S.ear && S.ear.type === 'flop';
-    if (S.human && wT + wG > 0.003) { // a person walking / running: legs swing with a knee bend on the way through, arms swing against them
-      var wH = Math.min(1, wT + wG), RH = A.run, sH = Math.sin(ph), cH = Math.cos(ph), ampL = (crouch ? 0.32 : 0.42) + 0.26 * RH;
-      addRot(J.hpL, -sH * ampL * wH, 0, 0); addRot(J.hpR, sH * ampL * wH, 0, 0);
-      addRot(J.knL, Math.max(0, cH) * (0.55 + 0.6 * RH) * wH, 0, 0); addRot(J.knR, Math.max(0, -cH) * (0.55 + 0.6 * RH) * wH, 0, 0);
-      if (!dog) { addRot(J.shL, sH * (0.34 + 0.4 * RH) * wH, 0, 0); addRot(J.shR, -sH * (0.34 + 0.4 * RH) * wH, 0, 0); addRot(J.elL, -(0.12 + 0.9 * RH) * wH, 0, 0); addRot(J.elR, -(0.12 + 0.9 * RH) * wH, 0, 0); } // a hunter keeps both hands on the gun
-      addRot(J.chest, 0, sH * 0.08 * wH, 0); addRot(J.hip, 0, -sH * 0.1 * wH, 0); addRot(J.head, 0, -sH * 0.05 * wH, 0);
-      roll += sH * 0.025 * wH; pitch += 0.1 * RH * wH;
-      this.bob += Math.abs(cH) * (0.012 + 0.025 * RH) * wH;
-      wT = 0; wG = 0;
-    }
-    if (S.jelly && wT + wG > 0.003) { // owner 2026-11-26: a soft, cute waddle (the jelly is a little biped, not a four-legged mat)
-      var wJ = Math.min(1, wT + wG), R = A.run, amp = (crouch ? 0.6 : 1) * (0.8 + 0.5 * R), sP = Math.sin(ph), cP = Math.cos(ph), up2 = Math.cos(ph * 2);
-      roll += sP * (0.15 + 0.05 * R) * wJ * amp; // rock from one foot onto the other
-      pitch += (0.05 + 0.13 * R) * wJ; // lean into a run
-      addRot(J.body, 0, sP * 0.07 * wJ, 0); // a little twist with each step
-      addRot(J.hpL, -sP * 0.55 * wJ * amp, 0, Math.max(0, -cP) * 0.12 * wJ); addRot(J.hpR, sP * 0.55 * wJ * amp, 0, -Math.max(0, cP) * 0.12 * wJ); // short feet paddle
-      J.hpL.scale.y *= 1 - Math.max(0, cP) * 0.25 * wJ; J.hpR.scale.y *= 1 - Math.max(0, -cP) * 0.25 * wJ; // the lifted foot tucks up
-      addRot(J.shL, sP * (0.5 + 0.4 * R) * wJ, 0, -(0.12 + Math.abs(sP) * 0.22) * wJ); addRot(J.shR, -sP * (0.5 + 0.4 * R) * wJ, 0, (0.12 + Math.abs(sP) * 0.22) * wJ); // arms swing and flap out
-      addRot(J.elL, Math.max(0, sP) * 0.35 * wJ, 0, 0); addRot(J.elR, Math.max(0, -sP) * 0.35 * wJ, 0, 0);
-      addRot(J.head, Math.sin(ph * 2 - 0.7) * 0.06 * wJ, -sP * 0.06 * wJ, -Math.sin(ph - 0.6) * 0.12 * wJ); // the head lags the rock, like something soft on top
-      this.bob += Math.abs(sP) * (0.03 + 0.03 * R) * wJ * amp;
-      sy *= 1 - up2 * 0.055 * wJ; sx *= 1 + up2 * 0.03 * wJ; sz *= 1 + up2 * 0.03 * wJ; // squash as a foot lands, stretch between steps
-      if (hasEar) { e = Math.sin(ph * 2 + 1.2) * 0.16 * wJ; if (flop) { addRot(J.earL, 0, 0, -Math.abs(e) * 2); addRot(J.earR, 0, 0, Math.abs(e) * 2); } else { addRot(J.earL, e, 0, -e * 0.5); addRot(J.earR, e, 0, e * 0.5); } }
+    if (S.jelly && wT + wG > 0.003) {
+      var wJ = Math.min(1, wT + wG), R = A.run, sP = Math.sin(ph), cP = Math.cos(ph), up2 = Math.cos(ph * 2);
+      var gait=wJ*(1-A.air)*(crouch ? .34 : 1), stride=sP*gait, gesture=ALIAS[this.pose]||this.pose;
+      if(this.climb){
+        // Opposite hands and feet reach together. Local +Z points into the surface.
+        for(i=0;i<2;i++){
+          var side=i?'R':'L', sign=i?1:-1;
+          addRot(J['sh'+side],-.16*stride*sign,0,.46*stride);
+          addRot(J['el'+side],.25*stride*sign,0,-.28*stride);
+          addRot(J['hp'+side],-.26*stride*sign,0,.48*stride);
+          addRot(J['kn'+side],.32*stride*sign,0,-.36*stride);
+        }
+        addRot(J.hip,0,.12*stride,.11*stride);
+      }else{
+        roll += stride*(.025+.009*R);
+        pitch += (.03+.075*R)*gait;
+        addRot(J.hip,0,.06*stride,-.019*stride);
+        addRot(J.body,0,-.023*stride,0);
+        for(i=0;i<2;i++){
+          side=i?'R':'L'; sign=i?1:-1;
+          var swing=sign*stride,knee=Math.max(0,-sign*cP)*gait*(.78+.49*R);
+          addRot(J['hp'+side],swing*(.48+.21*R)-knee*.72,0,sign*.065*gait);
+          addRot(J['kn'+side],knee,0,0);
+          addRot(J['ank'+side],-swing*.49-knee*.24,0,0);
+          if(!dog && (!posed || (i && (gesture==='facepalm'||gesture==='point')))){
+            addRot(J['sh'+side],-swing*(.72+.35*R)+.33*R*gait,0,sign*(.12+.24*R)*gait);
+            addRot(J['el'+side],-Math.max(0,swing)*(.43+.55*R),0,0);
+          }
+        }
+        if(gesture==='pawsup')addRot(J.elR,0,0,.52*Math.sin(t*17)*gait);
+        if(gesture==='bothUp'){addRot(J.elR,0,0,.27*stride);addRot(J.elL,0,0,.27*stride);}
+        addRot(J.head,Math.sin(ph*2-.7)*.021*gait-.04*R*gait,-stride*.024,-stride*.031);
+        sy*=1-up2*.009*gait; sx*=1+up2*.005*gait; sz*=1+up2*.005*gait;
+        for(k=0;k<TN;k++)addRot(J['t'+k],Math.cos(ph-k*.5)*.14*gait,0,.24*Math.sin(ph-k*.64)*gait);
+      }
+      if (hasEar) { e = Math.sin(ph * 2 + 1.2) * 0.04 * wJ; if (flop) { addRot(J.earL, 0, 0, -Math.abs(e) * 2); addRot(J.earR, 0, 0, Math.abs(e) * 2); } else { addRot(J.earL, e, 0, -e * 0.5); addRot(J.earR, e, 0, e * 0.5); } }
       wT = 0; wG = 0;
     }
     if (wT > 0.003) { // trot: diagonal pairs, quick and bouncy, hips wiggle, tail whips
@@ -1169,26 +1293,36 @@
       for (k = 1; k < TN; k++) addRot(J['t' + k], Math.sin(ph - 0.7 * k - 1) * 0.22 * wG - (cv ? S.tail.curl * D2R * 0.8 * wG : 0), 0, 0);
       if (hasEar) { if (flop) { e = (0.55 + 0.45 * Math.sin(ph + 1)) * 1.0 * wG; addRot(J.earL, 0, 0, -e); addRot(J.earR, 0, 0, e); } else { e = (-0.55 + Math.sin(ph * 2) * 0.12) * wG; addRot(J.earL, e, 0, 0); addRot(J.earR, e, 0, 0); } }
     }
-    if (this.tongue && this.tongueFlat) { var tf2 = this.tongue; tf2.scale.set(1, 1, 0.01 + 1.3 * wG); tf2.rotation.set(0.25 * wG, Math.sin(ph * 0.5) * 0.7 * wG, 0); tf2.position.z = this.tongue0.z + 0.03 * wG; tf2.position.x = Math.sin(ph * 0.5) * 0.02 * wG; }
+    if (this.tongue && this.tongueFlat) { var tf2 = this.tongue; tf2.scale.set(1, 1, 1 + A.run * A.loco); tf2.rotation.set(0.25 * wG, Math.sin(ph * 0.5) * 0.7 * wG, 0); tf2.position.z = this.tongue0.z + 0.03 * wG; tf2.position.x = Math.sin(ph * 0.5) * 0.02 * wG; }
     else if (this.tongue) { var tg = this.tongue, tw = Math.sin(ph * 0.5); tg.scale.set(1, 1, 1 + 1.4 * wG); tg.rotation.set(0.5 - 0.25 * wG, tw * 0.9 * wG, Math.sin(ph) * 0.3 * wG); tg.position.x = this.tongue0.x + tw * S.muzzleR * 0.45 * wG; }
     if (!posed) { // lean into turns, the spine bends into them, the tail lags behind
       roll += clamp(-A.turn * 0.05 * (0.25 + Math.min(1.6, A.sp / 2.2)), -0.5, 0.5) * (0.2 + 0.8 * A.loco) * (cv ? 0.4 : 1);   // a mat turns by pivoting flat
       var yb = clamp(A.turn * (cv ? 0.075 : 0.045), -0.45, 0.45) * (0.4 + 0.6 * A.loco);
       addRot(J.chest, 0, yb, 0); addRot(J.hip, 0, -yb * 0.9, 0); addRot(J.head, 0, yb * 1.1, 0);
     }
+    if (S.jelly && !posed) roll=clamp(roll,-.035,.035);
     var lagT = posed ? 0 : clamp(-A.turn * 0.13, -0.9, 0.9);
     this.lagV = (this.lagV || 0) + ((lagT - (this.lag || 0)) * 60 - (this.lagV || 0) * 7) * dt; this.lag = (this.lag || 0) + this.lagV * dt;
     if (Math.abs(this.lag) > 0.003) for (k = 0; k < TN; k++) addRot(J['t' + k], 0, 0, this.lag * (0.5 + k * 0.3));
     // speeding up tips the nose down, braking sits back on the haunches with the front legs braced (a skid), then it springs back
     var brake = posed ? 0 : clamp(-A.acc / 12, 0, 1) * clamp(A.sp / 1.2, 0, 1), go = posed ? 0 : clamp(A.acc / 14, 0, 1);
     A.bk += (brake - A.bk) * (1 - Math.exp(-dt * (brake > A.bk ? 30 : 7)));
-    A.pv += ((-A.bk * 0.3 + go * 0.14 - A.p) * 160 - A.pv * 15) * dt; A.p += A.pv * dt; pitch += A.p;
-    if (A.bk > 0.01) { e = A.bk; addRot(J.shL, -e * 0.7, 0, 0); addRot(J.shR, -e * 0.7, 0, 0); addRot(J.hpL, -e * 0.55, 0, 0); addRot(J.hpR, -e * 0.55, 0, 0); J.hpL.scale.y *= 1 - e * 0.22; J.hpR.scale.y *= 1 - e * 0.22; sz *= 1 - e * 0.07; sy *= 1 - e * 0.04; if (hasEar && !flop) { addRot(J.earL, -e * 0.5, 0, 0); addRot(J.earR, -e * 0.5, 0, 0); } }
+    A.pv += ((-A.bk * 0.3 + go * 0.14 - A.p) * 160 - A.pv * 15) * dt; A.p += A.pv * dt; pitch += A.p * (S.jelly ? .22 : 1);
+    if (!dog && !this.climb && A.bk > 0.01) { e = A.bk; addRot(J.shL, -e * 0.7, 0, 0); addRot(J.shR, -e * 0.7, 0, 0); addRot(J.hpL, -e * 0.55, 0, 0); addRot(J.hpR, -e * 0.55, 0, 0); J.hpL.scale.y *= 1 - e * 0.22; J.hpR.scale.y *= 1 - e * 0.22; sz *= 1 - e * 0.07; sy *= 1 - e * 0.04; if (hasEar && !flop) { addRot(J.earL, -e * 0.5, 0, 0); addRot(J.earR, -e * 0.5, 0, 0); } }
     // in the air: pop off the ground, stretch on the way up, reach for the floor on the way down
     var yw = this.root.position.y, vy = dt > 0 ? clamp((yw - A.py) / dt, -12, 12) : 0; A.py = yw; var inAir = this.air > 0.02 ? 1 : 0; if (!inAir) vy = 0;
     A.vy += (vy - A.vy) * (1 - Math.exp(-dt * 20)); if (inAir && !A.wasAir) A.launch = 1; A.wasAir = inAir;
     A.air += (inAir - A.air) * (1 - Math.exp(-dt * 16));
-    if (cv) { // a jumping mat is a tossed pancake: it flips in the air and settles flat when it lands
+    if(S.jelly) {
+      if(!this.climb && A.air>.002){
+        var jump=A.air;
+        addRot(J.hpL,-1.05*jump,0,-.28*jump); addRot(J.knL,1.24*jump,0,0);
+        addRot(J.hpR,.37*jump,0,.22*jump); addRot(J.knR,.8*jump,0,0);
+        if(!dog&&!posed){addRot(J.shL,-.35*jump,0,-1.34*jump);addRot(J.shR,-.45*jump,0,1.82*jump);}
+        if(TN) addRot(J.t0,.34*jump,0,0);
+        pitch+=.14*jump;
+      }
+    } else if (cv) { // a jumping mat is a tossed pancake: it flips in the air and settles flat when it lands
       if (inAir) { A.airT = (A.airT || 0) + dt; if (A.airT > 0.07) A.flip = (A.flip || 0) + dt * PI * 2 / 0.85; }
       else { A.airT = 0; if (A.flip) { var ft = Math.round(A.flip / (PI * 2)) * PI * 2; A.flip += (ft - A.flip) * (1 - Math.exp(-dt * 18)); if (Math.abs(ft - A.flip) < 0.002) A.flip = 0; } }
       if (A.flip) pitch -= A.flip;
@@ -1204,9 +1338,9 @@
     if (this.squash > 0) { this.squash = Math.max(0, this.squash - dt * 5.5); var q2 = Math.sin(this.squash * PI) * (cv ? 0.45 : 0.26); sy *= 1 - q2; sx *= 1 + q2 * 0.45; sz *= 1 + q2 * 0.45; } // splat
     if (this.jig > 0) { this.jig = Math.max(0, this.jig - dt * 2.4); var wj = Math.sin(t * 24) * this.jig * (cv ? 0.09 : 0.05); sy *= 1 + wj; sx *= 1 - wj * 0.55; sz *= 1 - wj * 0.55; } // jelly wobble while being painted (owner 2026-11-26: painting must feel good)
     if (this._emote && live) { roll += Math.sin(t * 3.4) * 0.95; addRot(J.shL, Math.sin(t * 6.8) * 0.3, 0, 0); addRot(J.shR, -Math.sin(t * 6.8) * 0.3, 0, 0); addRot(J.hpL, -Math.sin(t * 6.8) * 0.25, 0, 0); addRot(J.hpR, Math.sin(t * 6.8) * 0.25, 0, 0); }
-    if (this.tilt) addRot(J.head, 0, 0, this.tilt);
+    if (this.tilt || this.scanYaw || this.scanPitch) addRot(J.head, -(this.scanPitch || 0), this.scanYaw || 0, this.tilt || 0);
     if (live) { // idle life: only ever on a body that is not frozen
-      var br = Math.sin(t * 2.2);
+      var br = Math.sin(t * 2.2) * (1 - A.loco);
       if (cv) { J.chest.scale.x *= 1 + br * 0.008; J.chest.scale.y *= 1 + br * 0.01; J.body.scale.x *= 1 + br * 0.008; J.body.scale.y *= 1 + br * 0.01; }
       else { J.chest.scale.setScalar(1 + br * 0.012); J.body.scale.set(1 + br * 0.01, 1 + br * 0.014, 1); }
       this.flickT -= dt; if (this.flickT < 0) { this.flickT = 2.5 + r() * 4; this.flick = 1; }
@@ -1215,7 +1349,7 @@
       for (k = 0; k < TN; k++) addRot(J['t' + k], 0, 0, tw2 * (0.5 + k * 0.35) * (dog && !this.wag ? 0.5 : 1));
       this.twitchT -= dt; if (this.twitchT < 0) { this.twitchT = 2 + r() * 5; this.twitch = 1; this.twSide = r() < 0.5 ? 'earL' : 'earR'; }
       this.twitch = Math.max(0, (this.twitch || 0) - dt * 5);
-      if (this.twitch > 0 && J[this.twSide]) { addRot(J[this.twSide], Math.sin(this.twitch * 12) * 0.3, 0, 0); if (cv && !moving) addRot(J[this.twSide === 'earL' ? 'hpR' : 'shL'], Math.sin(this.twitch * 12) * 0.5, 0, 0); } // an ear, and a corner of the mat
+      if (this.twitch > 0 && J[this.twSide]) { addRot(J[this.twSide], Math.sin(this.twitch * 12) * 0.3, 0, 0); if (cv && !S.jelly && !moving) addRot(J[this.twSide === 'earL' ? 'hpR' : 'shL'], Math.sin(this.twitch * 12) * 0.5, 0, 0); } // an ear, and a corner of the mat
       this.blinkT -= dt; if (this.blinkT < 0) this.blinkT = 2.2 + r() * 4;
       var bl = this.blinkT < 0.14 ? 0.12 : 1;
       this.lookT -= dt; if (this.lookT < 0) { this.lookT = 1.5 + r() * 3.5; this.lookTo = [(r() - 0.5) * 0.7, (r() - 0.5) * 0.3]; }
@@ -1283,8 +1417,8 @@
     return { distance: dist, point: ray.origin.clone().addScaledVector(ray.direction, dist), object: this.skin, part: part, faceIndex: bt, face: { normal: nrm } };
   };
   /* 3D brush: every texel within `radius` of the world point is painted, on every part — seams and joints just work */
-  /* pat (optional): { type: 'stripe'|'check'|'wood'|'tatami', dir, perp (world unit vectors: along / across the stroke), rgb2, scale } */
-  P.paint = function (wp, radius, rgb, rough, metal, hard, pat) {
+  /* pat (optional): { type: 'stripe'|'check'|'wood'|'dots', dir, perp (world unit vectors: along / across the stroke), rgb2, scale } */
+  P.paint = function (wp, radius, rgb, rough, metal, hard, pat, opacity) {
     if (!this.alb) return false;
     var A = this.A, alb = this.alb, orm = this.orm, any = false, R = radius / this.scale, R2 = R * R, po = this.pivot.position;
     hard = hard == null ? 0.7 : hard;
@@ -1309,22 +1443,25 @@
           if (d2 > R2) continue;
           if (!saved) { this._save(pi); saved = true; }
           var d = Math.sqrt(d2), a = d <= inner ? 1 : 1 - (d - inner) / span;
-          a = a * a * (3 - 2 * a);
+          a = a * a * (3 - 2 * a) * (opacity ?? 1);
           var o = row + i * 4;
           if (pat) { // pattern coordinates are world-space, so the pattern runs unbroken across body parts
             var sC = tp[k] * dlx + tp[k + 1] * dly + tp[k + 2] * dlz + dof, tC = tp[k] * plx + tp[k + 1] * ply + tp[k + 2] * plz + pof, m = 0, v;
             if (pat.type === 'stripe') m = Math.floor(tC / sc) & 1;
             else if (pat.type === 'check') m = (Math.floor(sC / sc) + Math.floor(tC / sc)) & 1;
             else if (pat.type === 'wood') { v = tC / sc * 2.2 + Math.sin(sC * 11) * 0.22 + Math.sin(sC * 3.1 + tC * 40) * 0.1; var fv = v - Math.floor(v), hv = Math.sin(Math.floor(v) * 127.1) * 43758.5; m = fv < 0.16 ? 1 : (hv - Math.floor(hv)) * 0.4; }
-            else { v = tC / 0.0055; m = (Math.floor(v) & 1) ? 0.4 : 0; var cv2 = sC / 0.034; if (cv2 - Math.floor(cv2) < 0.09) m = 0.75; }
+            else if (pat.type === 'dots') { var u=sC/sc, w=tC/sc; m=Math.hypot(u-Math.round(u),w-Math.round(w))<0.26 ? 1 : 0; }
             cr = rgb[0] + (c2[0] - rgb[0]) * m; cg = rgb[1] + (c2[1] - rgb[1]) * m; cb = rgb[2] + (c2[2] - rgb[2]) * m;
           }
           alb[o] += (cr - alb[o]) * a; alb[o + 1] += (cg - alb[o + 1]) * a; alb[o + 2] += (cb - alb[o + 2]) * a;
+          orm[o] += ((this._stroke && this._stroke.luminous ? 0 : 255) - orm[o]) * a;
           orm[o + 1] += (rb - orm[o + 1]) * a; orm[o + 2] += (mb - orm[o + 2]) * a;
+          if (this._fx && a > .35) this._fx.wet[o+2]=255;
           any = true;
         }
       }
     }
+    if (any && this._fx) this._fx.tex.needsUpdate=true;
     if (any) { this.texA.needsUpdate = true; this.texO.needsUpdate = true; }
     return any;
   };
@@ -1332,20 +1469,51 @@
     var st = this._stroke; if (!st || st.parts[pi]) return;
     var p = this.parts[pi], A = this.A, n = p.tw * 4, a = new Uint8Array(n * p.th), o = new Uint8Array(n * p.th);
     for (var j = 0; j < p.th; j++) { var off = ((p.ry + j) * A + p.rx) * 4; a.set(this.alb.subarray(off, off + n), j * n); o.set(this.orm.subarray(off, off + n), j * n); }
-    st.parts[pi] = { a: a, o: o };
+    var w = null;
+    if (this._fx) {
+      w = new Uint8Array(n * p.th);
+      for (j = 0; j < p.th; j++) {
+        off = ((p.ry + j) * A + p.rx) * 4;
+        w.set(this._fx.wet.subarray(off, off + n), j * n);
+      }
+    }
+    // Freeze the progress of older trails along with this part's texels.
+    // Undo can then resume them without replaying the cancelled stroke.
+    var trails = this._fx ? this._fx.drips.filter(function (d) {return d.pi === pi;})
+      .map(function (d) {return Object.assign({},d);}) : [];
+    st.parts[pi] = { a:a, o:o, wet:w, trails:trails, time:this._fx && this._fx.clock.t };
   };
-  P.beginStroke = function () { this._stroke = { parts: {} }; };
-  P.endStroke = function () { var s = this._stroke; this._stroke = null; return s && Object.keys(s.parts).length ? s : null; };
+  P.beginStroke = function (luminous) {
+    this._stroke = { parts: {}, luminous: !!luminous };
+  };
+  P.endStroke = function () { var s = this._stroke; this._stroke = null; if(s) for(var i in s.parts) delete s.parts[i].cover; return s && Object.keys(s.parts).length ? s : null; };
   P.undoStroke = function (st) {
     var A = this.A;
-    for (var pi in st.parts) { var p = this.parts[pi], n = p.tw * 4, rec = st.parts[pi]; for (var j = 0; j < p.th; j++) { var off = ((p.ry + j) * A + p.rx) * 4; this.alb.set(rec.a.subarray(j * n, j * n + n), off); this.orm.set(rec.o.subarray(j * n, j * n + n), off); } }
+    var fx = this._fx;
+    if (fx) fx.drips = fx.drips.filter(function (d) { return !st.parts[d.pi]; });
+    for (var pi in st.parts) {
+      var p = this.parts[pi], n = p.tw*4, rec = st.parts[pi];
+      // Do not revive wet timestamps after the texture clock has wrapped.
+      var dry = fx && fx.clock.t - rec.time >= 2;
+      for (var j = 0; j < p.th; j++) {
+        var off = ((p.ry+j)*A+p.rx)*4;
+        this.alb.set(rec.a.subarray(j*n, j*n+n), off);
+        this.orm.set(rec.o.subarray(j*n, j*n+n), off);
+        if (rec.wet) {
+          fx.wet.set(rec.wet.subarray(j*n, j*n+n), off);
+          if (dry) for (var i=off; i<off+n; i+=4) fx.wet[i] = fx.wet[i+1] = 0;
+        }
+      }
+      if (fx && !dry) fx.drips.push.apply(fx.drips,rec.trails);
+    }
+    if (fx) { fx.tex.needsUpdate = true; fx.live = true; }
     this.texA.needsUpdate = true; this.texO.needsUpdate = true;
   };
   P.copyPaintFrom = function (other) { if (other.A !== this.A || other.bp !== this.bp) console.warn('copyPaintFrom: different build or atlas size'); this.alb.set(other.alb); this.orm.set(other.orm); this.texA.needsUpdate = true; this.texO.needsUpdate = true; };
   P.fill = function (rgb, rough, metal) {
     if (this._stroke) for (var q = 0; q < this.parts.length; q++) this._save(q);
     var alb = this.alb, orm = this.orm, rb = Math.round(rough * 255), mb = Math.round(metal * 255);
-    for (var pi = 0; pi < this.parts.length; pi++) { var p = this.parts[pi]; for (var j = 0; j < p.th; j++) { var i = ((p.ry + j) * this.A + p.rx) * 4, e = i + p.tw * 4; for (; i < e; i += 4) { alb[i] = rgb[0]; alb[i + 1] = rgb[1]; alb[i + 2] = rgb[2]; orm[i + 1] = rb; orm[i + 2] = mb; } } }
+    for (var pi = 0; pi < this.parts.length; pi++) { var p = this.parts[pi]; for (var j = 0; j < p.th; j++) { var i = ((p.ry + j) * this.A + p.rx) * 4, e = i + p.tw * 4; for (; i < e; i += 4) { alb[i] = rgb[0]; alb[i + 1] = rgb[1]; alb[i + 2] = rgb[2]; orm[i] = 255; orm[i + 1] = rb; orm[i + 2] = mb; } } }
     this.texA.needsUpdate = true; this.texO.needsUpdate = true;
   };
   P.snapshot = function () { return { a: this.alb.slice(), o: this.orm.slice() }; };
@@ -1368,14 +1536,20 @@
     this.texA.needsUpdate = true;
   };
   /* fraction of texels that are no longer plain white (for the tutorial + stats) */
-  P.paintedRatio = function () {
-    var n = 0, tot = 0, alb = this.alb, A = this.A;
-    for (var pi = 0; pi < this.parts.length; pi++) {
-      var p = this.parts[pi];
-      for (var j = 0; j < p.th; j += 4) for (var i = 0; i < p.tw; i += 4) { var o = ((p.ry + j) * A + p.rx + i) * 4; tot++; if (alb[o] < 240 || alb[o + 1] < 240 || alb[o + 2] < 240) n++; }
+  // Includes fills, stamps, network paint and undo. Texture writes bump version.
+  P.paintStats = function () {
+    if(this._paintStats?.version===this.texA.version)return this._paintStats;
+    let r=0,g=0,b=0,n=0,total=0;
+    const a=this.alb;
+    for(const p of this.parts)for(let j=0;j<p.th;j+=4)for(let i=0;i<p.tw;i+=4){
+      const k=4*((p.ry+j)*this.A+p.rx+i);
+      total++;
+      if(a[k]>=240 && a[k+1]>=240 && a[k+2]>=240)continue;
+      r+=a[k];g+=a[k+1];b+=a[k+2];n++;
     }
-    return n / tot;
+    return this._paintStats={version:this.texA.version,ratio:n/(total||1),rgb:n?[r/n,g/n,b/n]:[255,255,255]};
   };
+  P.paintedRatio = function () {return this.paintStats().ratio;};
   /* world-space bounding spheres of the parts (ball hits, dog vision framing) */
   P.spheres = function () {
     var out = [], po = this.pivot.position;
@@ -1386,12 +1560,22 @@
   P.center = function (out) {
     out = out || new THREE.Vector3(); var b = this.ji.body * 16, po = this.pivot.position;
     this.root.updateWorldMatrix(true, false);
+    if(this.spec.jelly){
+      // The bind origin is now at the pelvis. Aim at the posed silhouette, not the hips.
+      this._bsphere();
+      return out.fromArray(this._bc).add(po).applyMatrix4(this.root.matrixWorld);
+    }
     return out.set(this.REL[b + 12] + po.x, this.REL[b + 13] + po.y, this.REL[b + 14] + po.z).applyMatrix4(this.root.matrixWorld);
   };
   /* size of the body as posed right now, in world units: { min, max, size } along the root's own axes (y = away from the surface it is on) */
   P.measure = function () {
+    const cache=this._measurement;
+    if(this.frozen && cache && this.ver===cache.ver && this.scale===cache.scale &&
+       this.pose===cache.pose && this.poseAmount===cache.amount && this.earFlat===cache.flat)return cache.bounds;
     this._bsphere(); var s = this.scale, mn = this._bmn, mx = this._bmx, po = this.pivot.position;
-    return { min: [(mn[0] + po.x) * s, (mn[1] + po.y) * s, (mn[2] + po.z) * s], max: [(mx[0] + po.x) * s, (mx[1] + po.y) * s, (mx[2] + po.z) * s], size: [(mx[0] - mn[0]) * s, (mx[1] - mn[1]) * s, (mx[2] - mn[2]) * s] };
+    const bounds={ min: [(mn[0] + po.x) * s, (mn[1] + po.y) * s, (mn[2] + po.z) * s], max: [(mx[0] + po.x) * s, (mx[1] + po.y) * s, (mx[2] + po.z) * s], size: [(mx[0] - mn[0]) * s, (mx[1] - mn[1]) * s, (mx[2] - mn[2]) * s] };
+    if(this.frozen)this._measurement={ver:this.ver,scale:this.scale,pose:this.pose,amount:this.poseAmount,flat:this.earFlat,bounds};
+    return bounds;
   };
   /* jump straight to the pose (no blending): for spawning already-posed bodies, icons and tests */
   P.settle = function () { this.madd[0] = this.madd[1] = this.madd[2] = 0; this._blend(1); this._morph(); this._pose(); this._limbs(); this._solve(true); };
@@ -1468,15 +1652,26 @@
     dachs: function (p, h, name, D) { var u = Math.max(under(p, D, name), (p[2] - (D.zH + D.hD * 0.3)) * 30 - (p[1] > D.hy ? 3 : 0)), c = mix3([112, 62, 36], [206, 150, 96], u), n = vnoise(p[0] * 90, p[1] * 90, p[2] * 90) * 10 - 5; return [c[0] + n, c[1] + n, c[2] + n]; },
     husky: function (p, h, name, D) { var mask = p[2] > D.zb4 ? (D.hW * 0.42 - Math.abs(p[0])) * 50 + (p[2] - D.zH) * 20 : -1, u = Math.max(under(p, D, name) + vnoise(p[0] * 20, p[1] * 20, p[2] * 20) * 0.8 - 0.4, mask, name === 'tail' ? (-p[2] - D.L / 2 - 0.07) * 50 : -1), c = mix3([96, 102, 112], [250, 250, 246], u), n = vnoise(p[0] * 90, p[1] * 90, p[2] * 90) * 10 - 5; if (name.indexOf('ear') === 0) c = [96, 102, 112]; return [c[0] + n, c[1] + n, c[2] + n]; }
   };
-  /* jelly coats. Cats: plain white with two light-grey eye dots, all of it paintable. Dogs: one soft colour, darker ears, light snout */
-  function jEyes(p, D, rgb) { var e = D.eyeP, dx = Math.abs(p[0]) - e[0], dy = p[1] - e[1]; return p[2] > D.hD * 0.45 && dx * dx / (0.017 * 0.017) + dy * dy / (0.024 * 0.024) < 1 ? rgb : null; }
+  // The full cat atlas is white, including the face and ears.
   var JCOATS = {
-    blank: function () { return [245, 245, 243]; },
-    jcat: function (p, h, name, D) { return (name === 'body' && jEyes(p, D, [132, 126, 118])) || [246, 245, 241]; },
-    jshiba: function (p, h, name, D) { if (name.indexOf('ear') === 0) return [150, 98, 58]; if (name === 'snout' || (name === 'body' && p[1] < 0 && p[2] > D.Rb * D.dp * 0.4)) return [248, 236, 214]; var n = vnoise(p[0] * 40, p[1] * 40, p[2] * 40) * 8 - 4; return [222 + n, 168 + n, 108 + n]; },
-    jcorgi: function (p, h, name, D) { if (name === 'snout' || (name === 'body' && p[2] > D.Rb * D.dp * 0.55 && Math.abs(p[0]) < 0.09)) return [252, 246, 236]; return [232, 150, 72]; },
-    jhusky: function (p, h, name, D) { if (name.indexOf('ear') === 0) return [96, 102, 112]; if (name === 'snout' || (name === 'body' && (p[1] < D.hy - 0.05 ? p[2] > D.Rb * D.dp * 0.4 : p[2] > D.hD * 0.5 && Math.abs(p[0]) < 0.07))) return [250, 250, 246]; return [120, 126, 136]; }
+    jcat: function () { return [255, 255, 255]; },
+    jshiba:function(p,h,n,D){return markings(p,n,D,0);},
+    jcorgi:function(p,h,n,D){return markings(p,n,D,1);},
+    jhusky:function(p,h,n,D){return markings(p,n,D,2);}
   };
+  function markings(p,n,D,breed){
+    var x=Math.abs(p[0]),y=p[1]-D.hy,z=p[2],white=[255,244,222];
+    var base=[[224,132,63],[246,149,47],[65,79,107]][breed];
+    if(n.startsWith('ear'))return z>.017 && x<D.hW*.84?[253,166,145]:base;
+    if(n==='snout'||/^(foot|paw|thumb)/.test(n))return white;
+    if(z>0 && n==='body'){
+      if(y<-.22 && x<D.Rb*.68)return white;
+      if(y>-.22 && (y<-.045+.05*Math.sin(x*10) || (breed && x<.028+Math.max(0,.08-y)*.21)))return white;
+      if(Math.hypot((x-.106)*.78,(y-.093)*1.32)<.026)return white;
+      if(breed===2 && Math.hypot(x-.112,y-.014)<.061)return white;
+    }
+    return base;
+  }
   P.applyCoat = function (fn) {
     var self = this, S = this.spec, ext = { len: S.len, headR: S.headR }, po = this.pivot.position;
     this.root.updateMatrixWorld(true);
@@ -1493,17 +1688,18 @@
     });
   };
   P.dispose = function () {
+    if (this._fx) this._fx.tex.dispose();
     if (this.texA) { this.texA.dispose(); this.texO.dispose(); } this.mat.dispose(); this.skin.geometry.dispose(); this.skin.skeleton.dispose();
     if (this.faceMat) { this.faceMat.dispose(); this.faceSkin.geometry.dispose(); this.faceSkin.skeleton.dispose(); this.decos.forEach(function (m) { m.geometry.dispose(); }); }
     this.parts.forEach(function (p) { p.tp = null; });
   };
 
   /* ---------- pose icons: a small picture of the real mesh in each pose, drawn on a 2D canvas (no extra GL context) ----------
-     SG.poseIcon(pose, { size = 96, spec = SG.CATS.person, amount, yaw = 0.75, pitch = 0.42, tail = 'tuck', ears = 'flat', color = '#f6f3ec', line = 'rgba(54,40,30,0.9)' }) -> canvas
+     SG.poseIcon(pose, { size = 96, spec = SG.CATS.mochi, amount, yaw = 0.75, pitch = 0.42, tail = 'tuck', ears = 'flat', color = '#f6f3ec', line = 'rgba(54,40,30,0.9)' }) -> canvas
      SG.poseIconURL(pose, opts) -> data URL (cached) */
   var ICONC = {}, ICONU = {};
   SG.poseIcon = function (pose, o) {
-    o = o || {}; var size = o.size || 96, spec = o.spec || CATS.person, yaw = o.yaw == null ? 0.75 : o.yaw, pit = o.pitch == null ? 0.42 : o.pitch, key = JSON.stringify(spec);
+    o = o || {}; var size = o.size || 96, spec = o.spec || CATS.mochi, yaw = o.yaw == null ? 0.75 : o.yaw, pit = o.pitch == null ? 0.42 : o.pitch, key = JSON.stringify(spec);
     var c = ICONC[key] || (ICONC[key] = new Critter(spec, { bare: true }));
     c.tailMode = o.tail || 'tuck'; c.earMode = o.ears || 'flat'; c.setPose(pose, o.amount); if (o.amount == null) c.setPose(pose, (PT(spec)[ALIAS[pose] || pose] || PT(spec).stand).amt); c.settle();
     var cvs = document.createElement('canvas'); cvs.width = cvs.height = size * 2;

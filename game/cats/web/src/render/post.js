@@ -22,7 +22,7 @@
     '  vec3 dx=abs(pr.z-p.z)<abs(p.z-pl.z)?pr-p:p-pl; vec3 dy=abs(pu.z-p.z)<abs(p.z-pd.z)?pu-p:p-pd;',
     '  vec3 n=normalize(cross(dx,dy));',
     '  float rnd=hash(gl_FragCoord.xy)*6.2831853, occ=0.;',
-    '  const int N=12;',
+    '  const int N=6;',
     '  for(int i=0;i<N;i++){',
     '    float fi=float(i)+0.5; float a=rnd+fi*2.39996; float z=fi/float(N); float rr=sqrt(1.-z*z);',
     '    vec3 dir=vec3(cos(a)*rr,sin(a)*rr,z);',
@@ -59,8 +59,8 @@
     'void main(){',
     '  vec2 suv=vUv; if(uMosaic>0.5){ vec2 g=vec2(textureSize(tScene,0))/uMosaic; suv=(floor(vUv*g)+0.5)/g; }', // host filter: mosaic
     '  vec3 c=texture(tScene,suv).rgb;',
-    '  float ao=0.; for(int y=-1;y<=2;y++) for(int x=-1;x<=2;x++) ao+=texture(tAO,vUv+(vec2(float(x),float(y))-0.5)*uAOPx).r; ao/=16.;',
-    '  ao=mix(1.,ao,uAO); c*=mix(vec3(0.42,0.30,0.24),vec3(1.),ao);', // warm-tinted occlusion, never pure black
+    '  float ao=0.; for(int y=-1;y<=1;y+=2) for(int x=-1;x<=1;x+=2) ao+=texture(tAO,vUv+vec2(float(x),float(y))*uAOPx).r; ao*=.25;',
+    '  ao=mix(1.,ao,uAO); c*=mix(vec3(0.56,0.50,0.46),vec3(1.),ao);', // warm-tinted occlusion, never pure black
     '  c+=min(texture(tBloom,vUv).rgb,vec3(0.55))*uBloom;', // capped: glow, never a white-out
     '  c*=uExposure; c=aces(c);',
     '  float l=dot(c,vec3(0.2126,0.7152,0.0722));',
@@ -71,14 +71,14 @@
     '  if(uMono>0.5) c=vec3(dot(c,vec3(0.3,0.59,0.11)));', // host filter: monochrome
     '  if(uHorror>0.5){ float hk=uHorror<1.5?0.62:uHorror<2.5?0.46:0.34; float hl=dot(c,vec3(0.3,0.59,0.11)); c=mix(c,vec3(hl),0.25)*hk*vec3(0.92,0.96,1.08); c*=mix(1.,smoothstep(1.05,0.1,dot(q,q)*2.2),0.55); }', // host filter 恐怖: darker, slightly drained, soft vignette; still navigable
     '  c=pow(c,vec3(1./2.2));',
-    '  c+=(hash(gl_FragCoord.xy+uTime)-0.5)/200.;',
+    '  c+=(hash(vUv*vec2(textureSize(tScene,0))+uTime)-0.5)/200.;',
     '  o=vec4(c*uFade,1.);',
     '}'].join('\n');
 
   SG.Post = function (canvas, opt) {
     opt = opt || {};
     var low = opt.low;
-    var R = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+    var R = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&](?:preserve=1(?:&|$)|shot=)/.test(location.search) });
     R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
     R.toneMapping = THREE.NoToneMapping;
     R.info.autoReset = false;
@@ -96,34 +96,36 @@
     var mUp = pass(FS_UP, { tSrc: { value: null }, tAdd: { value: null }, uPx: { value: new THREE.Vector2() } });
     var mFinal = pass(FS_FINAL, {
       tScene: { value: null }, tBloom: { value: null }, tAO: { value: null }, uAOPx: { value: new THREE.Vector2() },
-      uBloom: { value: 0.5 }, uExposure: { value: 0.92 }, uTime: { value: 0 }, uVignette: { value: 0.38 }, uAO: { value: 1.0 },
-      uSat: { value: 1.04 }, uFade: { value: 1 }, uMono: { value: 0 }, uHorror: { value: 0 }, uMosaic: { value: 0 }, uTint: { value: new THREE.Vector3(1.02, 1.0, 0.97) }
+      uBloom: { value: 0.14 }, uExposure: { value: 0.96 }, uTime: { value: 0 }, uVignette: { value: 0.20 }, uAO: { value: 0.31 },
+      uSat: { value: 1.07 }, uFade: { value: 1 }, uMono: { value: 0 }, uHorror: { value: 0 }, uMosaic: { value: 0 }, uTint: { value: new THREE.Vector3(1.02, 1.0, 0.97) }
     });
     this.final = mFinal.uniforms;
     this.ssao = mSSAO.uniforms;
-    var NM = 5;
+    var NM = 3;
     function rt(w, h, o) {
       return new THREE.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), Object.assign({ type: type, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }, o || {}));
     }
-    this.setSize = function (w, h, dpr) {
+    this.setSize = function (w, h, dpr, quality) {
+      if(quality) opt.low=quality==="low";
       dpr = dpr || 1;
-      R.setPixelRatio(1); R.setSize(w, h, false);
+      if (W===Math.round(w*dpr) && H===Math.round(h*dpr) && low===!!opt.low) return;
+      low=!!opt.low;
       W = Math.round(w * dpr); H = Math.round(h * dpr);
       R.setSize(W, H, false);
       if (rtScene) { rtScene.dispose(); rtAO.dispose(); mips.forEach(function (m) { m.d.dispose(); m.u.dispose(); }); }
       var dt = new THREE.DepthTexture(W, H); dt.type = THREE.UnsignedIntType;
-      rtScene = rt(W, H, { depthBuffer: true, depthTexture: dt, samples: low ? 0 : 4 });
+      rtScene = rt(W, H, { depthBuffer: true, depthTexture: dt, samples: low ? 0 : 2 });
       rtAO = new THREE.WebGLRenderTarget(W >> 1, H >> 1, { type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
       mips = [];
-      for (var i = 0; i < NM; i++) mips.push({ d: rt(W >> (i + 1), H >> (i + 1)), u: rt(W >> (i + 1), H >> (i + 1)) });
-      this.width = W; this.height = H;
+      for (var i = 0; i < NM; i++) mips.push({ d: rt(W >> (i + 2), H >> (i + 2)), u: rt(W >> (i + 2), H >> (i + 2)) });
+      this.samples=rtScene.samples; this.width = W; this.height = H;
     };
     function draw(mat, target) { quad.material = mat; R.setRenderTarget(target); R.render(qscene, qcam); }
     this.render = function (scene, camera, time) {
       R.info.reset(); R.setRenderTarget(rtScene); R.render(scene, camera);
       this.sceneCalls = R.info.render.calls; this.sceneTris = R.info.render.triangles;
       // SSAO
-      if (!low) {
+      if (!low && mFinal.uniforms.uAO.value) {
         mSSAO.uniforms.tDepth.value = rtScene.depthTexture;
         mSSAO.uniforms.uProj.value.copy(camera.projectionMatrix);
         mSSAO.uniforms.uInvProj.value.copy(camera.projectionMatrixInverse);
@@ -131,26 +133,44 @@
         draw(mSSAO, rtAO);
       }
       // bloom: down chain with prefilter on the first step, then tent up-sampling
-      var src = rtScene.texture, i;
+      var src = rtScene.texture, i, up=src;
+      if(mFinal.uniforms.uBloom.value){
       for (i = 0; i < NM; i++) {
-        mDown.uniforms.tSrc.value = src; mDown.uniforms.uThresh.value = i === 0 ? 1.9 : 0;
+        mDown.uniforms.tSrc.value = src; mDown.uniforms.uThresh.value = i === 0 ? 2.15 : 0;
         mDown.uniforms.uPx.value.set(1 / mips[i].d.width, 1 / mips[i].d.height);
         draw(mDown, mips[i].d); src = mips[i].d.texture;
       }
-      var up = mips[NM - 1].d.texture;
+      up = mips[NM - 1].d.texture;
       for (i = NM - 2; i >= 0; i--) {
         mUp.uniforms.tSrc.value = up; mUp.uniforms.tAdd.value = mips[i].d.texture;
         mUp.uniforms.uPx.value.set(1 / mips[i + 1].d.width, 1 / mips[i + 1].d.height);
         draw(mUp, mips[i].u); up = mips[i].u.texture;
       }
+      }
       var u = mFinal.uniforms;
       u.tScene.value = rtScene.texture; u.tBloom.value = up; u.tAO.value = rtAO.texture;
       u.uAOPx.value.set(1 / rtAO.width, 1 / rtAO.height); u.uTime.value = (time || 0) % 10;
-      if (low) u.uAO.value = 0;
-      draw(mFinal, null);
+      const ao=u.uAO.value;
+      if(low)u.uAO.value=0;
+      draw(mFinal,null);
+      u.uAO.value=ao;
     };
 
-    /* ---- albedo-only renders (eyedropper, auto-camouflage, dog vision). Layer 0 = world, 1 = fx + real lights, 2 = flat light ---- */
+    // Replay the final grading pass over just the requested pixel rectangle.
+    // rtScene survives presentation even when the browser discards the canvas.
+    const patch = new THREE.WebGLRenderTarget(1,1,{depthBuffer:false});
+    this.readDisplay = function(x,y,n,out){
+      if(patch.width!==n)patch.setSize(n,n);
+      patch.viewport.set(-x,-y,W,H);
+      const prev=R.getRenderTarget(),u=mFinal.uniforms,ao=u.uAO.value;
+      if(low)u.uAO.value=0;
+      try {
+        draw(mFinal,patch);
+        R.readRenderTargetPixels(patch,0,0,n,n,out);
+      } finally {u.uAO.value=ao;R.setRenderTarget(prev);}
+    };
+
+    /* ---- albedo-only renders (eyedropper, auto-camouflage, map preview). Layer 0 = world, 1 = fx + real lights, 2 = flat light ---- */
     var rtPick = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType });
     var flat = new THREE.AmbientLight(0xffffff, Math.PI); flat.layers.set(2);
     this.flatLight = flat;

@@ -3,6 +3,7 @@
 The simulation is advanced with SG.game.step() so results do not depend on how slowly SwiftShader renders.
 Sections: world cat dog modes. Screenshots go to /tmp/webshots/r2/test. Exit code 1 if any check fails."""
 import sys, json, time, pathlib, math
+from chrome_path import chrome_path
 from playwright.sync_api import sync_playwright
 ARGS = ["--no-sandbox", "--disable-gpu-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"]
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "index.html"
@@ -385,7 +386,7 @@ def world_run(pg):
 def main():
     which = sys.argv[1:] or ["world", "dog", "modes", "cat"]
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=ARGS)
+        b = p.chromium.launch(executable_path=chrome_path(), headless=True, args=ARGS)
         for w in which:
             pg = b.new_page(viewport={"width": W, "height": H}); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))

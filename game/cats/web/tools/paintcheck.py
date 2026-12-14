@@ -4,6 +4,7 @@ Draws a fast diagonal stroke in a few big mouse jumps and measures: continuity o
 dab cost, event cost, event->frame latency, sub-uploads; then takes close-ups (wet, settled), the fill wipe, the part fill,
 the unpainted highlight and the white-left number."""
 import sys, time, json, pathlib
+from chrome_path import chrome_path
 from playwright.sync_api import sync_playwright
 from PIL import Image
 ARGS = ["--no-sandbox", "--disable-gpu-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--allow-file-access-from-files"]
@@ -15,7 +16,7 @@ W, H = 1280, 720
 res = {}
 def raf(pg, n=2): pg.evaluate("new Promise(r=>{var n=%d;(function f(){if(n--<=0)r();else requestAnimationFrame(f)})()})" % n)
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=ARGS)
+    b = p.chromium.launch(executable_path=chrome_path(), headless=True, args=ARGS)
     pg = b.new_page(viewport={"width": W, "height": H}); logs = []
     pg.on("console", lambda m: logs.append(m.type + ": " + m.text) if m.type == "error" else None); pg.on("pageerror", lambda e: logs.append("pageerror: " + str(e)))
     pg.goto(root.as_uri() + "?shot=paintblank&nolock=1&breed=" + breed + extra)

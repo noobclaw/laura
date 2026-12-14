@@ -7,6 +7,7 @@
 
 Headless Chrome with software WebGL; one screenshot takes 2-3 s."""
 import sys, json, pathlib, time
+from chrome_path import chrome_path
 from playwright.sync_api import sync_playwright
 
 ARGS = ["--no-sandbox", "--disable-gpu-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--allow-file-access-from-files"]
@@ -16,7 +17,7 @@ PAGE = HERE / "critter_preview.html"
 
 class Studio:
     def __init__(self, p, w=1600, h=900, old=False):
-        self.b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=ARGS)
+        self.b = p.chromium.launch(executable_path=chrome_path(), headless=True, args=ARGS)
         self.pg = self.b.new_page(viewport={"width": w, "height": h})
         self.logs = []
         self.pg.on("console", lambda m: self.logs.append(m.type + ": " + m.text) if m.type in ("error", "warning") else None)

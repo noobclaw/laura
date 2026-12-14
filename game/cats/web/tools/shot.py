@@ -2,6 +2,7 @@
 """Capture a state of the game with headless Chrome (software WebGL).
 usage: shot.py OUT.png "shot=room&cam=..." [W H] [--eval "js"] [--wait SEC]"""
 import sys, time, pathlib
+from chrome_path import chrome_path
 from playwright.sync_api import sync_playwright
 ARGS = ["--no-sandbox", "--disable-gpu-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--allow-file-access-from-files"]
 def main():
@@ -12,7 +13,7 @@ def main():
     w, h = (int(a[2]), int(a[3])) if len(a) > 3 else (1600, 900)
     root = pathlib.Path(__file__).resolve().parent.parent / "index.html"
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=ARGS)
+        b = p.chromium.launch(executable_path=chrome_path(), headless=True, args=ARGS)
         pg = b.new_page(viewport={"width": w, "height": h})
         logs = []
         pg.on("console", lambda m: logs.append(m.type + ": " + m.text) if m.type in ("error", "warning") else None)

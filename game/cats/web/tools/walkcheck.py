@@ -4,11 +4,12 @@ along every wall / furniture edge of the walking grid; reports every stall longe
 the same with the bot dog's own AI for a while. Also: what the walking grid loses with a lower step-up height.
 usage: walkcheck.py [OUT.json] [maxEdgeGoals]"""
 import sys, json, pathlib
+from chrome_path import chrome_path
 from playwright.sync_api import sync_playwright
 ARGS = ["--no-sandbox", "--disable-gpu-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--allow-file-access-from-files"]
 root = pathlib.Path(__file__).resolve().parent.parent / "index.html"; mx = int(sys.argv[2]) if len(sys.argv) > 2 else 0
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=ARGS)
+    b = p.chromium.launch(executable_path=chrome_path(), headless=True, args=ARGS)
     pg = b.new_page(viewport={"width": 640, "height": 360}); logs = []
     pg.on("pageerror", lambda e: logs.append("pageerror: " + str(e)))
     pg.goto(root.as_uri() + "?shot=room&nolock=1&q=low"); pg.wait_for_function("window.__ready===true || window.__error", timeout=180000)

@@ -3,37 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>貓躲狗找</title>
-<link rel="stylesheet" href="css/ui.css">
+<title>貓躲狗找 — Cats Hide Dogs Seek</title>
+<script>
+(function () {
+  function fail(err) {
+    if (window.__ready || window.__error) return;
+    window.__error = String(err && err.stack || err);
+    function show() {
+      const boot = document.getElementById('boot');
+      const msg = boot.querySelector('span');
+      msg.setAttribute('role','alert');
+      msg.style.color = '#ff7878';
+      msg.textContent = '載入失敗 · ' + String(err && err.message || err).slice(0, 400);
+      const retry = document.createElement('button');
+      retry.textContent = '重新載入（清除快取）';
+      retry.onclick = function () {
+        const url = new URL(location.href);
+        url.searchParams.set('reload', Date.now());
+        // Electron only accepts the original file URL for its LAN bridge.
+        if (window.CATS_DESKTOP) location.reload();
+        else location.replace(url);
+      };
+      boot.appendChild(retry);
+    }
+    if (document.getElementById('boot')) show();
+    else document.addEventListener('DOMContentLoaded',show,{once:true});
+  }
+  window.bootFailure = fail;
+  window.addEventListener('error', function (e) {
+    if (e.target?.matches?.('script[src],link[rel=stylesheet]')) fail('無法載入 ' + (e.target.src || e.target.href));
+    else if (e.message) fail(e.error || e.message);
+  }, true);
+  window.addEventListener('unhandledrejection', e => fail(e.reason));
+  setTimeout(() => fail('啟動逾時，請檢查資源及 WebGL'), 45000);
+})();
+</script>
+<link rel="stylesheet" href="css/ui.css?v=20261213stamina">
 </head>
 <body>
 <canvas id="gl"></canvas>
 <div id="ui"></div>
 <div id="boot"><b>貓躲狗找</b><div class="bar"><i></i></div><span>載入中…</span></div>
-<script src="vendor/three.min.js"></script>
-<script src="data/rules.js"></script>
-<script src="src/core/rules.js"></script>
-<script src="src/render/tex.js"></script>
-<script src="src/render/geo.js"></script>
-<script src="src/render/post.js"></script>
-<script src="src/render/critter.js"></script>
-<script src="src/render/paintfx.js"></script>
-<script src="src/render/house.js"></script>
-<script src="src/render/annex.js"></script>
-<script src="src/render/decor.js"></script>
-<script src="src/render/room.js"></script>
-<script src="src/audio/audio.js"></script>
-<script src="src/audio/music.js"></script>
-<script src="src/ui/ui.js"></script>
-<script src="src/ui/ui2.js"></script>
-<script src="src/game.js"></script>
+<script src="vendor/three.min.js?v=20261213stamina"></script>
+<script src="data/rules.js?v=20261213stamina"></script>
+<script src="src/core/rules.js?v=20261213stamina"></script>
+<script src="src/render/tex.js?v=20261213stamina"></script>
+<script src="src/render/geo.js?v=20261213stamina"></script>
+<script src="src/render/post.js?v=20261213stamina"></script>
+<script src="src/render/critter.js?v=20261213stamina"></script>
+<script src="src/render/paintfx.js?v=20261213stamina"></script>
+<script>SG.unityPacks={};</script>
+<script src="src/render/unity_scenes/plans.js"></script>
+<script src="src/render/unity_scenes/house.js"></script>
+<script src="src/render/unity_scenes/market.js"></script>
+<script src="src/render/unity_scenes/street.js"></script>
+<script src="src/render/maps.js?v=20261213stamina"></script>
+<script src="src/render/room.js?v=20261213stamina"></script>
+<script src="src/audio/audio.js?v=20261213stamina"></script>
+<script src="src/audio/music.js?v=20261213stamina"></script>
+<script src="src/ui/ui.js?v=20261213stamina"></script>
+<script src="src/ui/ui2.js?v=20261213stamina"></script>
+<script src="src/net/net.js?v=20261213stamina"></script>
+<script src="src/game.js?v=20261213stamina"></script>
 <script>
 (function () {
   var T0 = performance.now(), B = document.getElementById('boot');
-  function go() { try { SG.boot(function (frac, text) { if (!B) return; B.querySelector('i').style.width = Math.round(frac * 100) + '%'; B.querySelector('span').textContent = text; if (frac >= 1) { window.__loadMs = Math.round(performance.now() - T0); B.remove(); B = null; } }); } catch (e) { console.error(e); window.__error = String(e && e.stack || e); } }
-  var f = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('40px SushiTC', '貓躲狗找台所'), document.fonts.ready]) : Promise.resolve();
-  var t = setTimeout(go, 4000), done = false;
-  f.then(function () { if (!done) { done = true; clearTimeout(t); go(); } }, function () { if (!done) { done = true; clearTimeout(t); go(); } });
+  async function go() {
+    if (window.__error) return;
+    try {
+      await SG.texturesReady;
+      SG.boot(function (frac, text) {
+        if (!B || window.__error) return;
+        B.querySelector('i').style.width = Math.round(frac * 100) + '%';
+        B.querySelector('span').textContent = text;
+        if (frac >= 1) {
+          window.__loadMs = Math.round(performance.now() - T0);
+          B.remove(); B = null;
+        }
+      });
+    } catch (err) { window.bootFailure(err); }
+  }
+  var f = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('40px SushiTC', '貓躲狗找'), document.fonts.ready]) : Promise.resolve();
+  var done = false, t = setTimeout(function () { done = true; go(); }, 4000);
+  f.then(function () { if (!done) { done = true; clearTimeout(t); go(); } }, window.bootFailure);
 })();
 </script>
 </body>

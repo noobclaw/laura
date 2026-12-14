@@ -2,6 +2,7 @@
 """Quick sanity of the flat bodies in the game (headless Chrome): cat walks, jumps, sticks to a wall, poses with amount, clone copies
 pose + paint; dog walks, rears up (C), fires at a posed cat 3 m ahead and it vanishes; reveal shows it again. usage: bodycheck.py OUTDIR"""
 import sys, json, pathlib
+from chrome_path import chrome_path
 from playwright.sync_api import sync_playwright
 ARGS = ["--no-sandbox", "--disable-gpu-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--allow-file-access-from-files"]
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
@@ -10,7 +11,7 @@ def check(name, ok, info=None):
     res[name] = [bool(ok), info]; print(("ok   " if ok else "FAIL ") + name, "" if info is None else json.dumps(info)[:300], flush=True)
     if not ok: fails.append(name)
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=ARGS)
+    b = p.chromium.launch(executable_path=chrome_path(), headless=True, args=ARGS)
     pg = b.new_page(viewport={"width": 1280, "height": 720}); logs = []
     pg.on("pageerror", lambda e: logs.append("pageerror: " + str(e))); pg.on("console", lambda m: logs.append(m.text) if m.type == "error" else None)
     pg.goto(root.as_uri() + "?shot=room&nolock=1"); pg.wait_for_function("window.__ready===true || window.__error", timeout=180000)

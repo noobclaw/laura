@@ -2,12 +2,13 @@
 """Three rounds in a row with the real frame loop: the lobby countdown must run, every phase must be reached, the loop must survive the end of a round.
 Regression test for the owner-reported freeze (lobby stuck at 20): reveal -> lobby cleared the round state in the middle of update(), the next line threw and the frame loop died."""
 import sys, json, pathlib
+from chrome_path import chrome_path
 from playwright.sync_api import sync_playwright
 ARGS = ["--no-sandbox","--disable-gpu-sandbox","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist","--autoplay-policy=no-user-gesture-required"]
 ROOT = pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else pathlib.Path(__file__).resolve().parent.parent / "index.html"
 ok=True
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=ARGS)
+    b = p.chromium.launch(executable_path=chrome_path(), headless=True, args=ARGS)
     pg = b.new_page(viewport={"width":1280,"height":720}); errs=[]
     pg.on("pageerror", lambda e: errs.append("PAGEERR "+str(e)))
     pg.on("console", lambda m: errs.append(m.type+" "+m.text) if m.type=="error" else None)
