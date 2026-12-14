@@ -9,17 +9,29 @@ targets:
     platform: iOS
     sources:
       - path: .
-        excludes: ["project.yml", "Info.plist", "*.xcodeproj", "build"]
+        excludes: ["project.yml", "Info.plist", "*.xcodeproj", "build", "PrivacyInfo.xcprivacy"]
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: ../../dist/ios
         type: folder
         buildPhase: resources
     settings:
       base:
+        GENERATE_INFOPLIST_FILE: "NO"
         INFOPLIST_FILE: Info.plist
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: "NO"
         PRODUCT_BUNDLE_IDENTIFIER: com.laura.meadowhex
         TARGETED_DEVICE_FAMILY: "1"
-        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MACCATALYST: "NO"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_VERSION: "5.0"
         MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
+schemes:
+  MeadowHex:
+    build:
+      targets:
+        MeadowHex: all
+    archive:
+      config: Release

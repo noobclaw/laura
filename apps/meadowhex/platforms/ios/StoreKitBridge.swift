@@ -1,8 +1,9 @@
+import Foundation
 import StoreKit
 
 @MainActor
 final class StoreKitBridge {
-    typealias Send = ([String: Any]) -> Void
+    typealias Send = @MainActor ([String: Any]) -> Void
     private let send: Send
     private let ids = ["full_unlock","biome_sakura","hint_pack_s","hint_pack_l"].map { "com.laura.meadowhex." + $0 }
     private var items = [String: Product]()

@@ -1,12 +1,14 @@
 import SwiftUI
 
 @main
+@MainActor
 struct MeadowHexApp: App {
     var body: some Scene {
         WindowGroup { GameRoot().ignoresSafeArea() }
     }
 }
 
+@MainActor
 struct GameRoot: View {
     @State private var loading = true
     var body: some View {

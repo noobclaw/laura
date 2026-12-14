@@ -1,7 +1,10 @@
+import Foundation
 import SwiftUI
+import UIKit
 import WebKit
 import StoreKit
 
+@MainActor
 struct WebGameView: UIViewRepresentable {
     @Binding var loading: Bool
     func makeCoordinator() -> Coordinator { Coordinator($loading) }
@@ -29,7 +32,7 @@ struct WebGameView: UIViewRepresentable {
         weak var web: WKWebView?
         let server = LocalServer()
         let loading: Binding<Bool>
-        var timeout: DispatchWorkItem?
+        var timeout: Task<Void, Never>?
         lazy var store = StoreKitBridge { [weak self] payload in
             guard let data = try? JSONSerialization.data(withJSONObject:payload) else { return }
             let json = String(decoding:data, as:UTF8.self)
@@ -41,11 +44,13 @@ struct WebGameView: UIViewRepresentable {
             retry { [weak self] in self?.server.stop(); self?.start() }
             try? server.start { [weak self] in self?.load() }
         }
-        private func retry(_ task: @escaping () -> Void) {
+        private func retry(_ task: @escaping @MainActor () -> Void) {
             timeout?.cancel()
-            let item = DispatchWorkItem(block:task)
-            timeout = item
-            DispatchQueue.main.asyncAfter(deadline:.now()+25, execute:item)
+            timeout = Task { @MainActor in
+                do { try await Task.sleep(for: .seconds(25)) } catch { return }
+                guard !Task.isCancelled else { return }
+                task()
+            }
         }
         func load() {
             loading.wrappedValue = true
@@ -54,7 +59,7 @@ struct WebGameView: UIViewRepresentable {
         }
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { load() }
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
-                     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+                     decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
             decisionHandler(action.request.url == LocalServer.origin ? .allow : .cancel)
         }
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -68,7 +73,10 @@ struct WebGameView: UIViewRepresentable {
                 loading.wrappedValue = false
                 store.connect()
             case "review":
-                if let scene = web?.window?.windowScene { SKStoreReviewController.requestReview(in:scene) }
+                if let scene = web?.window?.windowScene {
+                    if #available(iOS 18.0, *) { AppStore.requestReview(in: scene) }
+                    else { SKStoreReviewController.requestReview(in: scene) }
+                }
             case "open":
                 if let url = URL(string:value), ["https","mailto"].contains(url.scheme ?? "") {
                     UIApplication.shared.open(url)
