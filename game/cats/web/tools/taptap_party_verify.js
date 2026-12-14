@@ -1,11 +1,14 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');
+const graphics=process.platform==='darwin'?['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']:['--enable-unsafe-swiftshader'];
 const out=process.env.CATS_EVIDENCE||'/Users/taogege/.gemini/antigravity/brain/67319dc4-0117-4a40-abdf-485680f4e1c5/scratch/tap_battle_evidence';
 fs.mkdirSync(out,{recursive:true});
 const viewport={width:844,height:390},errors=[],result={viewport,hasTouch:true,errors,safe:{}};
 const file=name=>path.join(out,name+'.png');
 function fake({name,query,coins}){
+  // Legacy exercises explicitly configured WebSockets on the loopback service.
+  window.CATS_TAPTAP={server:location.origin.replace(/^http/,'ws')+'/ws'};
   const memory=window.mirror={'cats.nickname':name,'cats.lang':'zh-CN'};
   if(coins!=null)memory['cats.party.v1']=JSON.stringify({coins,items:{},records:[]});
   window.tap={
@@ -57,8 +60,8 @@ async function run(){
   const service=(await import('../../server/room-server.js')).createRoomServer({web:process.env.CATS_WEB});
   const {port}=await service.listen(0,'127.0.0.1');
   const site='http://127.0.0.1:'+port+'/?admock=1&q=low';
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--disable-background-timer-throttling']});
-  result.chrome=browser.version();
+  const browser=await chromium.launch({headless:true,args:[...graphics,'--disable-background-timer-throttling']});
+  result.chromium=browser.version();
   let p,received=[];
   async function client(name,query,coins){
     const page=await browser.newPage({viewport,isMobile:true,hasTouch:true,locale:'zh-CN',permissions:['clipboard-read','clipboard-write']});
@@ -274,7 +277,7 @@ async function run(){
 // previous WebSocket + platform-without-battle integration scenario.
 async function serverless(){
   const {execFileSync}=require('node:child_process'),http=require('node:http');
-  const name='cats-taptap-h5-V1.0.0',zip=path.resolve(__dirname,'../../desktop/dist/taptap-h5',name+'.zip');
+  const name='cats-taptap-h5-V1.0.1',zip=path.resolve(__dirname,'../../desktop/dist/taptap-h5',name+'.zip');
   const entries=execFileSync('unzip',['-Z1',zip],{encoding:'utf8'}).trim().split('\n');
   assert(entries.every(e=>e.startsWith(name+'/')&&!e.includes('..')));
   const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'cats-battle-'));
@@ -297,8 +300,8 @@ async function serverless(){
   assert.equal(server.listenerCount('upgrade'),0);
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const origin='http://127.0.0.1:'+server.address().port;
-  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
-  result.chrome=browser.version();
+  const browser=await chromium.launch({headless:true,args:[...graphics,'--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+  result.chromium=browser.version();
   const context=await browser.newContext({viewport,hasTouch:true,isMobile:true,locale:'zh-CN'});
   const pages=[],network=result.network={websocket:0,rtc:0,healthz:0,external:0};
   context.on('request',r=>{
@@ -306,7 +309,7 @@ async function serverless(){
     if(u.pathname==='/healthz')network.healthz++;
     if(/^https?:$/.test(u.protocol)&&u.origin!==origin)network.external++;
   });
-  async function client(nickname){
+  async function client(nickname,old=false){
     const p=await context.newPage();pages.push(p);
     p.setDefaultTimeout(18000);
     p.on('pageerror',e=>{errors.push(e.stack);console.log(e.stack);});
@@ -330,10 +333,42 @@ async function serverless(){
         document.body.append(cap);
       });
     },nickname);
-    await p.goto(origin+'/?tapmock=1&admock=1&q=low&nolock=1');
+    if(old)await p.route('**/css/ui.css*',async route=>{
+      // Emulate discarded declarations while keeping the archive's actual fallbacks.
+      const css=fs.readFileSync(path.join(root,'css/ui.css'),'utf8');
+      const body=css.replace(/@supports not \(width: min\(1px, 2px\)\)/,'@media all')
+        .replace(/^\s*[a-z-]+:[^;{}]*(?:dvh|\b(?:min|max|clamp)\()[^;{}]*;/gm,'');
+      assert(body.includes('@media all')&&!body.includes('dvh'));
+      await route.fulfill({body,contentType:'text/css'});
+    });
+    if(old)await p.addInitScript(()=>{
+      window.tap={getMenuButtonBoundingClientRect:()=>({left:730,top:10,width:104,height:34,right:834,bottom:44})};
+      const missing=[
+        [Object,'hasOwn'],[Object,'fromEntries'],[Array.prototype,'at'],[String.prototype,'at'],
+        [Object.getPrototypeOf(Uint8Array.prototype),'at'],[Array.prototype,'flat'],[Array.prototype,'flatMap'],
+        [String.prototype,'replaceAll'],[Promise,'allSettled'],[Promise,'any'],[window,'AggregateError'],
+        [Element.prototype,'replaceChildren'],[DocumentFragment.prototype,'replaceChildren'],
+        [Element.prototype,'matches'],[Element.prototype,'closest'],
+        [AbortSignal,'timeout'],[AbortSignal.prototype,'throwIfAborted'],[window,'structuredClone'],
+        [Crypto.prototype,'subtle'],[Crypto.prototype,'randomUUID'],
+        [HTMLDialogElement.prototype,'showModal'],[HTMLDialogElement.prototype,'close'],
+        [CanvasRenderingContext2D.prototype,'roundRect'],[Blob.prototype,'stream'],[window,'DecompressionStream']
+      ];
+      for(const [obj,key] of missing){
+        delete obj[key];
+        if(key in obj)throw Error('Failed to remove '+key);
+      }
+      window.removed=missing.length;
+      Object.defineProperty(navigator,'userAgent',{value:'Mozilla/5.0 (Linux; Android 9; wv) Chrome/75 Mobile'});
+    });
+    await p.goto(origin+'/?'+(old?'':'tapmock=1&')+'admock=1&q=low&nolock=1');
     await p.waitForFunction(()=>window.__ready||window.__error);
     assert.equal(await p.evaluate(()=>window.__error),undefined);
-    assert(await p.evaluate(async()=>{SG.game.opts.fpsCap=24;await document.fonts.ready;return SG.net.isTapBattle();}));
+    assert.equal(await p.evaluate(async legacy=>{
+      if(!legacy)SG.game.opts.fpsCap=24;
+      await document.fonts.ready;
+      return SG.net.isTapBattle();
+    },old),!old);
     return p;
   }
   const click=(p,selector)=>p.locator(selector).first().tap();
@@ -377,9 +412,88 @@ async function serverless(){
     await p.evaluate(()=>{SG.game.opts.touch=true;SG.touch.refresh();});
   }
   const phase=(p,name)=>p.waitForFunction(v=>SG.game.state?.phase===v,name);
+  async function oldWebView(){
+    const p=await client('小橘',true);
+    const old=result.oldWebView=await p.evaluate(()=>({
+      removed,platform:SG.platform.name,android:SG.platform.android,online:SG.net.canOnline(),
+      subtle:!!crypto.subtle,ready:!!window.__ready,maps:SG.maps.length
+    }));
+    assert.deepEqual(old,{removed:25,platform:'taptap',android:true,online:false,subtle:false,ready:true,maps:5});
+    assert.equal(await p.locator('[data-act=mm-find]:visible').count(),0);
+    await check(p,'old-title','08_old_title');
+    await click(p,'.party-links .shop');
+    await check(p,'old-shop','09_old_shop');
+    await click(p,'.boutique .close');
+    await p.waitForSelector('.boutique',{state:'detached'});
+    await click(p,'[data-act=mm-create]');
+    assert.deepEqual(await p.locator('[data-host]').evaluateAll(nodes=>nodes.map(n=>[n.dataset.host,n.classList.contains('dog')])),[['0',true]]);
+    assert.equal(await p.locator('.room-options:visible').count(),0);
+    for(const size of [2,12,6]){
+      await click(p,'[data-seats="'+size+'"]');
+      assert.equal(await p.inputValue('.seats input'),String(size));
+    }
+    await p.selectOption('[data-f=mode]','basic');
+    await click(p,'[data-map=gallery]');
+    await check(p,'old-host','10_old_host');
+    await click(p,'.host .more');await p.fill('[data-f=seek]','10');await click(p,'.host .more');
+    let release;
+    const hold=new Promise(resolve=>release=resolve);
+    await p.route('**/maps/gallery.pack.json*',async route=>{await hold;await route.continue();});
+    await click(p,'[data-act=hs-start]');
+    try{
+      await p.waitForSelector('.map-download[open]');
+      await check(p,'old-download','11_old_download');
+    }finally{release();}
+    await p.waitForFunction(()=>SG.game.lobby&&SG.room.map==='gallery');
+    old.seats=await p.evaluate(()=>SG.game.lobby.n);
+    assert.equal(old.seats,6);
+    await check(p,'old-lobby','12_old_lobby');
+    await click(p,'.game-actions .vote');await phase(p,'prep');
+    assert.equal(await p.evaluate(()=>SG.game.state.order.length),6);
+    await click(p,'.game-actions .vote');await phase(p,'seek');
+    await p.waitForSelector('.corner .rank:not(.hide)');
+    await check(p,'old-seek','13_old_seek');
+    const gaps=await p.evaluate(()=>{
+      const rect=sel=>document.querySelector(sel).getBoundingClientRect();
+      return [rect('.touch-pad').top-rect('.minimap').bottom,rect('.touch-keys').top-rect('.sus').bottom];
+    });
+    assert(gaps.every(gap=>gap>=0),'Touch controls obscured: '+gaps);
+    old.fps=await p.evaluate(async()=>{
+      const start=performance.now(),frames=SG.game.frames;
+      await new Promise(resolve=>setTimeout(resolve,2000));
+      return +((SG.game.frames-frames)*1000/(performance.now()-start)).toFixed(1);
+    });
+    await p.waitForFunction(()=>SG.game.state.phase==='reveal',null,{timeout:60000});
+    await check(p,'old-result','14_old_result');
+    old.round='lobby → prep → seek → reveal';
+    old.sizes=[old.seats];
+    for(const [size,map] of [[2,'market'],[12,'street']]){
+      await p.evaluate(()=>SG.game.toTitle());
+      await click(p,'[data-act=mm-create]');
+      await click(p,'[data-seats="'+size+'"]');
+      await click(p,'[data-map='+map+']');
+      await click(p,'[data-act=hs-start]');
+      await p.waitForFunction(id=>SG.game.lobby&&SG.room.map===id,map);
+      assert.equal(await p.evaluate(()=>SG.game.lobby.n),size);
+      await click(p,'.game-actions .vote');await phase(p,'prep');
+      assert.equal(await p.evaluate(()=>SG.game.state.order.length),size);
+      old.sizes.push(size);
+    }
+    await p.evaluate(()=>SG.ui2.prepareMap('garden'));
+    old.loaded=await p.evaluate(()=>SG.maps.filter(id=>SG.mapLoader.isLoaded(id)));
+    assert.equal(old.loaded.length,5);
+    assert.deepEqual(await p.evaluate(()=>attempts),{WebSocket:0,RTCPeerConnection:0});
+    assert.deepEqual(errors,[]);
+    await p.close();
+    pages.pop();
+  }
   try{
+    await oldWebView();
     const a=await client('布丁'),b=await client('团子');
     await both(a,'title','01_title');
+    await a.evaluate(()=>{tap.getUserInfo=()=>Promise.resolve({nickName:'布丁',avatarUrl:'https://example.invalid/avatar.png'});});
+    await click(a,'.party-profile .sync');
+    await a.waitForSelector('.party-profile .avatar');
     await click(a,'[data-act=mm-options]');await check(a,'options');
     await click(a,'.privacy-link');await both(a,'privacy','06_privacy_modal');
     await click(a,'dialog .close');await click(a,'[data-act=op-back]');
@@ -472,6 +586,13 @@ async function serverless(){
     }
     assert.deepEqual(network,{websocket:0,rtc:0,healthz:0,external:0});assert.deepEqual(errors,[]);
     console.log(JSON.stringify(result));
+    fs.writeFileSync(path.join(out,'serverless.json'),JSON.stringify(result,null,2));
+  }catch(err){
+    for(const [i,page] of pages.entries())if(!page.isClosed()){
+      console.log(await page.evaluate(()=>[window.__error,window.SG?.game?.state?.phase,document.body.innerText.slice(-400)]));
+      await page.screenshot({path:file('debug-'+i),timeout:5000}).catch(()=>{});
+    }
+    throw err;
   }finally{
     await browser.close();server.close();fs.rmSync(tmp,{recursive:true,force:true});
   }

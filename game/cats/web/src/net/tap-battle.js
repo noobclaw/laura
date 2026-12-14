@@ -13,7 +13,9 @@ const clean=(s,n)=>typeof s==='string'?s.replace(/[<>&\x00-\x1f]/g,'').trim().sl
 const problem=(reason,err)=>Object.assign(Error(SG.i18n.t(reason)),{reason,
   code:err?.errno??err?.code,msg:err?.errMsg??err?.msg});
 async function digest(value){
-  const data=await crypto.subtle.digest('SHA-256',encoder.encode(value));
+  const input=encoder.encode(value);
+  if(!(globalThis.crypto && crypto.subtle && crypto.subtle.digest))return SG.portableSha256(input);
+  const data=await crypto.subtle.digest('SHA-256',input);
   return Array.from(new Uint8Array(data),n=>n.toString(16).padStart(2,'0')).join('');
 }
 async function prepare(map){

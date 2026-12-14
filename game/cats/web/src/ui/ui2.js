@@ -40,7 +40,10 @@
   function profile(ti){
     els.profile?.remove();
     const box=els.profile=h('div','party-profile','',ti),id=platform.getIdentity();
-    if(id.avatar){
+    if(id.avatar&&platform.name==='taptap'){
+      // Use the same local icon as the roster. Never fetch a profile URL in game.
+      h('span','avatar','',box).textContent=Array.from(platform.displayName())[0];
+    }else if(id.avatar){
       const img=h('img','','',box);img.referrerPolicy='no-referrer';
       img.onerror=()=>img.remove();img.src=id.avatar;
     }
@@ -136,6 +139,7 @@
     [['create', openHost], ['find',openFind], ['options', function () { openOptions('audio'); }],
      ['quit', function () { if (G.electron) window.close(); else ui.toast(t('quitWeb')); }]
     ].forEach(function (b) {
+      if(b[0]==='find'&&!SG.net.canOnline())return;
       var x = h('button', 'btn', menuLabel(b[0]), m);
       x.dataset.act = 'mm-' + b[0]; x.onclick = b[1];
     });
@@ -152,6 +156,13 @@
   }
 
   /* ------------------------------------------------------------------ room settings */
+  function configureSolo(settings){
+    // Team and double have fixed rosters. Other modes reserve at least one cat.
+    const size=settings.mode==='double'?4:settings.mode==='team'?6:settings.soloSize;
+    const dogs=settings.mode==='team'?3:Math.min(size-1,settings.dogs);
+    if(settings.mode!=='team'&&settings.mode!=='double')settings.dogs=dogs;
+    Object.assign(SG.RULES.solo,{botDogsWhenCat:dogs,botCatsWhenCat:size-dogs-1,botCatsWhenDog:size-dogs});
+  }
   function roomFields(parent){
     const box=h('div','roomfields','<h4><i>1</i> '+t('playHow')+'</h4><div class="mp-buttons"></div>',parent);
     const options=h('div','room-options',`
@@ -162,15 +173,16 @@
       <select aria-label="${t('region')}"></select></div>`,box);
     const [name,count,pub,bots,password]=options.querySelectorAll('input');
     const region=options.querySelector('select'),hint=h('small','','',box);
-    const native=SG.net.isTapBattle();
-    if(!native)for(const node of SG.platform.getRegions().slice(1))region.add(new Option(t(node.id),node.id));
+    const native=SG.net.isTapBattle(),online=SG.net.canOnline();
+    if(online&&!native)for(const node of SG.platform.getRegions().slice(1))region.add(new Option(t(node.id),node.id));
     const seats=h('div','seats','',options);options.prepend(seats);
     const mark=()=>{for(const b of seats.children)b.classList.toggle('dog',+count.value===+b.dataset.seats);};
     for(const n of [2,6,12])action(seats,t('seats'+n),()=>{count.value=n;mark();}).dataset.seats=n;
     count.oninput=mark;
-    count.onchange=()=>{count.value=Math.max(2,Math.min(16,Math.round(+count.value)));mark();};
+    count.onchange=()=>{count.value=Math.max(2,Math.min(+count.max,Math.round(+count.value)));mark();};
     let selected=0;
-    (native?['solo','tapOnline']:['solo','online','local']).forEach((key,index)=>{
+    const modes=!online?['solo']:native?['solo','tapOnline']:['solo','online','local'];
+    modes.forEach((key,index)=>{
       const b=h('button','btn',t(key),box.children[1]);
       b.dataset.host=index;
       b.onclick=()=>{
@@ -178,10 +190,22 @@
         for(const el of box.querySelectorAll('[data-host]'))el.classList.toggle('dog',el===b);
         options.hidden=!index;region.hidden=native||index!==1;hint.textContent='';
       };
-      if(index===1)b.onclick();
+      if(index===(online?1:0))b.onclick();
     });
+    if(!online){
+      // Keep local party size separate from the hidden network fields.
+      box.insertBefore(seats,hint);
+      seats.appendChild(count.parentNode);
+      count.max=12;
+      count.value=G.settings.soloSize||6;
+    }
     mark();
     return async function(){
+      if(!online){
+        count.onchange();
+        G.settings.soloSize=+count.value;
+        configureSolo(G.settings);
+      }
       if(!selected)return G.enterLobby();
       hint.textContent=t('connecting');
       await SG.net.create({...G.settings,partyPass:party.pass(G.settings.map),name:name.value,maxPlayers:+count.value,public:pub.checked,
@@ -607,7 +631,12 @@
       else {
         const previous=G.settings;
         G.settings=S;
-        return Promise.resolve(G.enterLobby()).catch(err=>{G.settings=previous;throw err;});
+        if(S.soloSize)configureSolo(S);
+        return Promise.resolve(G.enterLobby()).catch(err=>{
+          G.settings=previous;
+          if(previous.soloSize)configureSolo(previous);
+          throw err;
+        });
       }
     }:roomFields(card);
     if(editing)o.dataset.edit=G.net?'online':'solo';
@@ -697,6 +726,8 @@
     modes.onchange=()=>{S.mode=modes.value;drawCap();};
     function drawCap() {
       dogInput.disabled = S.mode==='team'||S.mode==='double';
+      const seats=card.querySelector('.roomfields>.seats');
+      if(seats)seats.hidden=dogInput.disabled;
       dogInput.value = dogInput.disabled?'':S.dogs;
       dogInput.placeholder = dogInput.disabled?'—':'';
       seekInput.disabled = S.mode === 'reverse';
@@ -840,6 +871,7 @@
       if(me.cling)s+=space(t('kickOff'))+cap('WASD',t('climbWall'))+cap('Shift',t('rel'));
       else s+=space(t(me.team==='cat'?'jumpWall':'k_jump'))+cap('Control',t('k_crouch'),'Ctrl')+cap('W',t('k_run'),t('doubleW'));
     }
+    c.classList.toggle('with-views',!!G.paint.on&&!G.fly);
     c.innerHTML=s+'</div>'; slotTimers(); highlight();
     for(const b of c.querySelectorAll('[data-view]'))b.onclick=()=>{G.inspectPaint(b.dataset.view);b.blur();};
     markView();
@@ -921,9 +953,11 @@
       h('button','btn',t('back'),p).onclick=()=>show(p,false);
     }
     function mark(){
+      for(const row of els.bp.querySelectorAll('.breed'))row.classList.remove('selected');
       for(const b of els.bp.querySelectorAll('[data-body]')){
         const on=b.dataset.body===G.pick.cat.breed+':'+(G.pick.cat.size||1);
         b.classList.toggle('on',on);
+        if(on)b.parentNode.classList.add('selected');
         b.setAttribute('aria-pressed',on);
       }
     }
@@ -1000,6 +1034,7 @@
   SG.ui2 = {
     prepareMap,dialog,shop,qrSVG,sendKey,
     invite(params){
+      if(!SG.net.canOnline())return;
       if(!params.has('room')&&!params.has('lan'))return;
       const native=SG.net.isTapBattle(),raw=params.get('room');
       const code=native?raw:raw?.toUpperCase();
@@ -1013,8 +1048,22 @@
     },
     t: t, openHost: openHost, openOptions: openOptions,
     init: function () {
-      G = SG.game; bus = SG.bus; ui = SG.ui; E = ui.els; h = ui.h; show = ui.show; hud = E.hud; root = hud.parentNode;
+      G = SG.game; bus = SG.bus; ui = SG.ui; E = ui.els; h = ui.h; hud = E.hud; root = hud.parentNode;
       els.keycol = h('div', 'keycol', '', hud); els.cbar = h('div', 'cbar', '', hud); els.pw2 = h('div', 'pw2 hide', '', hud); els.lobby = h('div', 'lobbyhud hide', '', hud);
+      show=(el,on)=>{
+        ui.show(el,on);
+        if(el===els.pw2)root.classList.toggle('wheel-open',!!on);
+        if(el===els.bp)hud.classList.toggle('picker-open',!!on);
+        if(el===els.fps)root.classList.toggle('with-fps',!!on);
+        if(el.classList.contains('room-card'))hud.classList.toggle('with-room',!!on);
+      };
+      els.cbar.onmouseenter=()=>root.classList.add('bar-hover');
+      els.cbar.onmouseleave=()=>root.classList.remove('bar-hover');
+      // Overlays have multiple dismissal paths. Observe direct children only.
+      new MutationObserver(()=>{
+        root.classList.toggle('overlay-open',!!root.querySelector('.ov2'));
+        root.classList.toggle('paused',!!els.pause);
+      }).observe(root,{childList:true});
       buildMenu(); drawWheel(); multiplayerHUD();
       SG.i18n.onChange(()=>{
         buildMenu();drawWheel();keycol();cbar();

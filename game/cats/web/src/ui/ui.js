@@ -8,7 +8,15 @@
     return String(s).replace(/[&<>"']/g,c=>entities[c]);
   }
   function h(tag, cls, html, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
-  function show(e, on) { e.classList.toggle('hide', !on); }
+  // Mirror only the visibility changes that affect siblings or ancestors.
+  function show(e,on){
+    e.classList.toggle('hide',!on);
+    if(e===els.vote)root.classList.toggle('vote-hidden',!on);
+    if(e===els.chat)els.hud.classList.toggle('chat-open',!!on);
+    if(e===els.warm)els.hud.classList.toggle('warming',!!on);
+    if(e===els.ammo)els.hud.classList.toggle('with-ammo',!!on);
+    if(e===els.myScore)root.classList.toggle('with-score',!!on);
+  }
   var IC = {
     cat: '<svg class="ic cathead" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M2 11 2.4 3Q2.5 1 4.2 2L9 5.3Q12 4.6 15 5.3L19.8 2Q21.5 1 21.6 3L22 11Q25 21.6 12 22Q-1 21.6 2 11ZM6 12a1.4 1.8 0 1 0 2.8 0 1.4 1.8 0 1 0-2.8 0m9.2 0a1.4 1.8 0 1 0 2.8 0 1.4 1.8 0 1 0-2.8 0M10 15l2 2 2-2z"/></svg>',
     dog: '<svg class="ic doghead" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 8C2 21-2 13 1 7Q3 2 8 4Q12 2 16 4Q21 2 23 7C26 13 22 21 19 8L20 15Q20 22 12 22Q4 22 4 15ZM7 11a1.3 1.6 0 1 0 2.6 0 1.3 1.6 0 1 0-2.6 0m7.4 0a1.3 1.6 0 1 0 2.6 0 1.3 1.6 0 1 0-2.6 0M9 16Q9 14 12 14T15 16Q12 21 9 16Z"/></svg>',
@@ -480,7 +488,7 @@
     els.result.classList.remove('mini'); if (!els.result.querySelector('.tabhint')) h('div', 'tabhint', '<span class="key">Tab</span> '+tr('fold')+'', els.result);
     // name tags: name, 眼皮底下 score, 👍 count; for the hunters also how far away and, off screen, which way
     G.ents.forEach(function (en) { if (!en.c.root.visible) return; var pl = st.players[en.id] || st.players[en.pid] || {}, dogT = en.team === 'dog';
-      var t = h('div', 'tag ' + (dogT ? 'dogt' : en.found ? 'found' : 'safe'), '<i class="arr">➤</i><b>' + (dogT ? tr('hunter')+' ' : en.found ? '✕ ' : '○ ') + esc(en.name) + '</b>' + (dogT ? '' : '<small><span class="sc">' + (pl.score || 0) + ' '+tr('points')+'　👁 '+(pl.overlooks||0)+'</span><span class="lk">👍 ' + ((G.likes || {})[en.id] || 0) + '</span><span class="ds"></span></small>'), els.tags); ui.tagEls.push([en, t]); });
+      var t = h('div', 'tag ' + (dogT ? 'dogt' : en.found ? 'found detailed' : 'safe detailed'), '<i class="arr">➤</i><b>' + (dogT ? tr('hunter')+' ' : en.found ? '✕ ' : '○ ') + esc(en.name) + '</b>' + (dogT ? '' : '<small><span class="sc">' + (pl.score || 0) + ' '+tr('points')+'　👁 '+(pl.overlooks||0)+'</span><span class="lk">👍 ' + ((G.likes || {})[en.id] || 0) + '</span><span class="ds"></span></small>'), els.tags); ui.tagEls.push([en, t]); });
   }
   // Keep labels in the open part of the playfield. Off-screen cats still get
   // a direction marker for seekers. Give projected labels priority over arrows.
@@ -672,6 +680,8 @@
   ].map(v=>[v>>16,v>>8&255,v&255]);
   function paintUI(on,folded=false){
     els.hud.classList.toggle('painting',on);
+    document.body.classList.toggle('painting',on);
+    root.classList.toggle('palette-open',on&&!folded);
     els.pp.classList.toggle('off',!on||folded);
     show(els.dock,on);
     els.dock.firstChild.setAttribute('aria-expanded',String(on&&!folded));
@@ -683,6 +693,8 @@
     els.chip=dock.querySelector('i');
     dock.firstChild.onclick=dock.lastChild.onclick=e=>{bus.emit('foldPaint');e.currentTarget.blur();};
     var pp = els.pp = h('div', 'pp panel off', '', root);
+    pp.onmouseenter=()=>root.classList.add('palette-hover');
+    pp.onmouseleave=()=>root.classList.remove('palette-hover');
     els.sugTitle=h('strong','sug-title','',pp);
     els.sug=h('div','sug','',pp);
     for(let i=0;i<6;i++){

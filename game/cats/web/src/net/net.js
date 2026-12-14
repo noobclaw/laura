@@ -2,6 +2,8 @@
    fields, never user text or opaque WebRTC messages, to the game's "you". */
 (function(SG){
   'use strict';
+  // The submission archive can also open in a shell with no injected tap object.
+  if(window.CATS_TAPTAP && SG.platform.name==='web')SG.platform.name='taptap';
   const {PROTO_VERSION}=SG.platform;
   const {t}=SG.i18n;
   const problem=reason=>Object.assign(Error(t(reason)),{reason});
@@ -9,7 +11,8 @@
   const preset=desktop?.defaultServerUrl||'wss://256btc.com/ws';
   const origin=/^https?:$/.test(location.protocol)?location.origin.replace(/^http/,'ws')+'/ws':preset;
   const N=SG.net={preset,origin,PROTO_VERSION};
-  N.isTapBattle=()=>typeof window.tap?.getOnlineBattleManager==='function';
+  N.isTapBattle=()=>typeof (window.tap && window.tap.getOnlineBattleManager)==='function';
+  N.canOnline=()=>N.isTapBattle() || SG.platform.name!=='taptap' || Boolean(SG.platform.config && SG.platform.config.server);
   const restricted=()=>SG.platform.name==='taptap'||N.isTapBattle();
   let client,chain=Promise.resolve();
   function battle(){
@@ -369,7 +372,10 @@
     });
   }
   N.base=url=>N.isTapBattle()?location.href:new URL('/',url.replace(/^ws/,'http')).href;
-  N.list=(url=address,region)=>N.isTapBattle()?battle().list():connect(url,{type:'list',region});
+  N.list=(url=address,region)=>{
+    if(!N.canOnline())throw problem('noNet');
+    return N.isTapBattle()?battle().list():connect(url,{type:'list',region});
+  };
   N.nodes=region=>[...new Set(SG.platform.getRegions()
     .filter(n=>region==='all'||n.id===region).map(n=>n.url))];
   N.cancel=()=>{generation++;client?.cancel();for(const stop of pending)stop();};
@@ -384,11 +390,13 @@
     return battle().match({name:t('defaultName'),map:'house',maxPlayers:6,...options});
   };
   N.join=(code,url=address,password,direct=false)=> {
+    if(!N.canOnline())throw problem('noNet');
     begin();
     if(N.isTapBattle())return battle().join(code,password,direct);
     return connect(url,{type:'join',code:code.toUpperCase(),password});
   };
   N.create=async(settings,isLan)=>{
+    if(!N.canOnline())throw problem('noNet');
     const ticket=begin();
     if(N.isTapBattle())return battle().create(settings);
     const region=isLan?'lan':settings.region||'asia-east';

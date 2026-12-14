@@ -264,8 +264,9 @@ function battleLab(t){
       for(const other of channels)if(other!==this)setImmediate(()=>other.onmessage({data:structuredClone(data)}));
     }
   }
-  function open(name){
-    const ctx={crypto,URLSearchParams,URL,performance,setTimeout,clearTimeout,setInterval,clearInterval,
+  function open(name,secure=true){
+    const webCrypto=secure?crypto:{getRandomValues:crypto.getRandomValues.bind(crypto)};
+    const ctx={crypto:webCrypto,URLSearchParams,URL,performance,setTimeout,clearTimeout,setInterval,clearInterval,
       TextEncoder,atob,BroadcastChannel:Channel,innerWidth:844,location:{search:'?tapmock=1',href:'http://localhost/'},
       localStorage:{getItem:k=>registry.get(k),setItem:(k,v)=>registry.set(k,v)},navigator:{userAgent:''},
       addEventListener(){},document:{addEventListener(){},documentElement:{classList:{add(){}},style:{setProperty(){}}}},
@@ -273,7 +274,7 @@ function battleLab(t){
         i18n:{t:k=>k},mapLoader:{getEntry:()=>null,isLoaded:map=>map==='house'},ui2:{prepareMap:async map=>loaded.push(map)}}};
     const loaded=[],calls=[],messages=[],errors=[];
     ctx.window=ctx;vm.createContext(ctx);
-    for(const f of ['platform/adapter','platform/taptap-bridge','net/tap-battle'])vm.runInContext(read(f),ctx);
+    for(const f of ['platform/compat','platform/adapter','platform/taptap-bridge','net/tap-battle'])vm.runInContext(read(f),ctx);
     ctx.SG.platform.displayName=()=>name;
     const mgr=ctx.tap.getOnlineBattleManager();
     let listener;
@@ -298,7 +299,8 @@ const until=async fn=>{
   }
 };
 test('TapBattle callbacks, exact schema, code lookup, direct card, password, kick, leave and match',async t=>{
-  const open=battleLab(t),a=open('布丁'),b=open('团子');
+  // Exercise password interoperability with a guest on an insecure origin.
+  const open=battleLab(t),a=open('布丁'),b=open('团子',false);
   const code=await a.client.create({name:'派对',maxPlayers:16,map:'garden',password:'猫',partyPass:3});
   assert.match(code,/^[A-HJ-NP-Z2-9]{5}$/);assert.deepEqual(a.loaded,['garden']);
   const req=a.calls.find(([k])=>k==='createRoom')[1].data;
@@ -520,4 +522,76 @@ test('TapBattle all five modes, guest-free bot fill, map preload and host pass e
     assert.equal(a.messages.at(-1).reason,'passNeeded');
     assert.deepEqual(a.errors,[]);a.client.leave();
   }
+});
+
+test('old WebView: non-enumerable shims, iterables, abort, clones and portable SHA-256',async()=>{
+  const ctx={TextEncoder,DOMException,setTimeout,crypto:{subtle:crypto.subtle}};
+  ctx.window=ctx;
+  vm.createContext(ctx);
+  vm.runInContext(`
+    delete globalThis.crypto.subtle;
+    delete window.globalThis;
+    class AbortSignal {}
+    class AbortController {
+      constructor(){this.signal=new AbortSignal();}
+      abort(reason){this.signal.aborted=true;this.signal.reason=reason;}
+    }
+    window.AbortSignal=AbortSignal;
+    for(const [obj,key] of [[Object,'hasOwn'],[Object,'fromEntries'],[String.prototype,'at'],
+      [Array.prototype,'at'],[Object.getPrototypeOf(Uint8Array.prototype),'at'],
+      [Array.prototype,'flat'],[Array.prototype,'flatMap'],[String.prototype,'replaceAll'],
+      [Promise,'allSettled'],[Promise,'any'],[window,'AggregateError'],[window,'structuredClone']])
+      delete obj[key];
+  `,ctx);
+  vm.runInContext(read('platform/compat'),ctx);
+  const run=code=>vm.runInContext(code,ctx);
+  assert(run('globalThis===window && !crypto.subtle'));
+  assert(run("!Object.keys(Array.prototype).includes('at') && !Object.keys(Object).includes('hasOwn')"));
+  assert(run("Object.hasOwn(Object.fromEntries(new Map([['__proto__',4]])),'__proto__')"));
+  assert(run("[,1,[2,[3]]].flat(2).join()==='1,2,3' && [1,,2].flatMap(x=>[x,x]).join()==='1,1,2,2'"));
+  assert(run("[1,2].at(-1)===2 && '猫狗'.at(-2)==='猫' && new Uint16Array([7]).at(-1)===7"));
+  assert(run("'a.a'.replaceAll('.','!')==='a!a' && 'ab'.replaceAll('',(_,i)=>i)==='0a1b2'"));
+  assert.throws(()=>run("'cat'.replaceAll(/a/,'b')"),{name:'TypeError'});
+  assert.equal(await run("Promise.any([Promise.reject(1),Promise.resolve(2)])"),2);
+  await assert.rejects(run('Promise.any([])'),{name:'AggregateError'});
+  assert.equal(await run("Promise.allSettled([1,Promise.reject('x')]).then(r=>r[0].value+r[1].reason)"),'1x');
+  assert(run(`(()=>{
+    const a={map:new Map(),bytes:new Uint8Array([1,2])};a.map.set(a,a.bytes);
+    const b=structuredClone(a);
+    return b!==a&&b.bytes.buffer!==a.bytes.buffer&&b.map.get(b)===b.bytes;
+  })()`));
+  assert.match(ctx.crypto.randomUUID(),/^[a-f0-9]{8}-(?:[a-f0-9]{4}-)4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+  const signal=run('AbortSignal.timeout(0)');
+  signal.throwIfAborted();
+  await new Promise(resolve=>setTimeout(resolve,10));
+  assert.throws(()=>signal.throwIfAborted(),{name:'TimeoutError'});
+  for(const data of ['', 'abc','猫躲狗找','x'.repeat(56),'ab'.repeat(200)]){
+    assert.equal(ctx.SG.portableSha256(new TextEncoder().encode(data)),
+      require('node:crypto').createHash('sha256').update(data).digest('hex'));
+  }
+});
+
+test('TapTap without a manager or configured server rejects online requests before opening a socket',async()=>{
+  const {ctx,tap,P}=fixture();
+  let attempts=0;
+  ctx.WebSocket=function(){attempts++;};
+  vm.runInContext(read('net/net'),ctx);
+  const n=ctx.SG.net;
+  assert.equal(n.canOnline(),false);
+  assert.throws(()=>n.list(),{reason:'noNet'});
+  assert.throws(()=>n.join('ABCDE'),{reason:'noNet'});
+  await assert.rejects(n.create({}),{reason:'noNet'});
+  assert.equal(attempts,0);
+  tap.getOnlineBattleManager=()=>({});
+  assert(n.isTapBattle()&&n.canOnline());
+  delete tap.getOnlineBattleManager;
+  P.config.server='ws://localhost/ws';
+  assert(n.canOnline());
+  delete P.config.server;
+  P.name='web';
+  assert(n.canOnline());
+  delete ctx.tap;
+  ctx.CATS_TAPTAP={};
+  vm.runInContext(read('net/net'),ctx);
+  assert.equal(ctx.SG.net.canOnline(),false);
 });

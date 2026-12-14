@@ -47,8 +47,8 @@
   const scanned=Promise.all(SG.mapManifest.filter(e=>!e.builtin).map(async e=>{
     if(await read(e,true))cached.add(e.id);
   }));
-  // Non-secure LAN origins lack SubtleCrypto. SHA-256 on padded big-endian words.
-  function portableHash(bytes){
+  // Standalone consumers (including the isolated LAN loader) can omit the boot scripts.
+  if(!SG.portableSha256)SG.portableSha256=function(bytes){
     const data=new DataView(new ArrayBuffer((bytes.length+72)&~63));
     new Uint8Array(data.buffer).set(bytes);data.setUint8(bytes.length,128);
     data.setUint32(data.byteLength-4,bytes.length*8);
@@ -77,13 +77,13 @@
       [a,b,c,d,e,f,g,h].forEach((v,i)=>state[i]+=v);
     }
     return Array.from(state,x=>x.toString(16).padStart(8,'0')).join('');
-  }
+  };
   async function validate(data,e){
     const bytes=typeof data==='string'?new TextEncoder().encode(data):data;
     if(bytes.length!==e.bytes||bytes.length>limit)throw Error('Map size');
-    const digest=globalThis.crypto?.subtle?
+    const digest=globalThis.crypto && crypto.subtle && crypto.subtle.digest?
       Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join(''):
-      portableHash(bytes);
+      SG.portableSha256(bytes);
     if(digest!==e.sha256)throw Error('Map SHA-256');
     const text=new TextDecoder().decode(bytes),pack=JSON.parse(text);
     if(typeof pack.atlas!=='string'||!pack.atlas.startsWith('data:image/')||
