@@ -1,7 +1,7 @@
 'use strict';
 import dgram from 'dgram';
 import os from 'os';
-import {D} from './room-server.js';
+import {D,PROTO_VERSION} from './room-server.js';
 const PORT=18770;
 function networks(){
   return Object.entries(os.networkInterfaces()).flatMap(([name,addrs])=>
@@ -17,7 +17,10 @@ function broadcast(getRoom,{port=PORT,interval=700,address}={}){
   function refresh(){
     const data=getRoom();
     if(!data||closed||data.map!=null&&!D.maps.includes(data.map))return;
-    const buf=Buffer.from(JSON.stringify({cats:1,...data}));
+    const {code,name,host,port:httpPort,map,mode,players,maxPlayers,phase,locked}=data;
+    const buf=Buffer.from(JSON.stringify({cats:1,proto:PROTO_VERSION,region:'lan',locked:!!locked,
+      code,name,host,port:httpPort,map,mode,players,maxPlayers,phase,
+      prepSec:data.prepSec,seekSec:data.seekSec,meowEvery:data.meowEvery,ammoText:data.ammoText,filters:data.filters}));
     for(const target of targets)socket.send(buf,port,target,()=>{});
   }
   socket.on('error',()=>{}); // HTTP invitations still work if UDP is disabled.
@@ -40,15 +43,16 @@ function scan(onChange,{port=PORT,ttl=3200}={}){
     const url='http://'+remote.address+':'+m.port+'/';
     const {code,name,host,port,mode,players,maxPlayers,phase}=m;
     if(![code,name,host,mode,phase].every(s=>typeof s==='string'&&s.length<64)||![players,maxPlayers].every(Number.isInteger))return;
-    const data={code,name,host,port,url,mode,players,maxPlayers,phase};
-    const {map,prepSec,seekSec,ammoText,filters}=m;
-    // Ignore retired maps while accepting older announcements without badges.
-    if(map!=null&&!D.maps.includes(map))return;
-    if(D.maps.includes(map)&&
-       [prepSec,seekSec].every(n=>Number.isInteger(n)&&n>0&&n<=999999)&&
-       typeof ammoText==='string'&&/^(無限彈|限彈 [1-9][0-9]? 發)$/.test(ammoText)&&
-       Array.isArray(filters)&&filters.length<=3&&filters.every(f=>['單色','恐怖','馬賽克'].includes(f)))
-      Object.assign(data,{map,prepSec,seekSec,ammoText,filters});
+    if(m.map!=null&&!D.maps.includes(m.map))return;
+    const data={code,name,host,port,url,mode,players,maxPlayers,phase,map:m.map,
+      proto:Number.isInteger(m.proto)?m.proto:0,locked:m.locked===true,region:'lan'};
+    const {prepSec,seekSec,ammoText,filters,meowEvery}=m;
+    if([prepSec,seekSec].every(n=>Number.isInteger(n)&&n>0&&n<=999999)&&
+      typeof ammoText==='string'&&/^(無限彈|限彈 [1-9][0-9]? 發)$/.test(ammoText)&&
+      Array.isArray(filters)&&filters.length<=3&&filters.every(f=>['單色','恐怖','馬賽克'].includes(f))){
+      Object.assign(data,{prepSec,seekSec,ammoText,filters});
+      if(Number.isInteger(meowEvery))data.meowEvery=meowEvery;
+    }
     seen.set(url+code,{expires:Date.now()+ttl,data});
     refresh();
   });

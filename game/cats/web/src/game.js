@@ -15,7 +15,7 @@
     paint: { on: false, mirror:false, opacity: RULES.paint.opacity, rgb: [47, 75, 124], rough: 0.73, luminous: false, metal: 0, size: RULES.paint.brushDefaultCm / 100, hard: true, tool: 'brush', undo: [], last: null },
     shots: [], marks: [], confetti: [], decoys: [], cloneId:0, decoyCd: 0, decoySlots: [{ cd: 0, e: null }, { cd: 0, e: null }], guide: 0, hitstop: 0, labels: []
   });
-  G.opts = { sens: 1, invertY: false, fov: 105, res: 1, shadows: true, post: true, lang: 'zh', sfx: 1, amb: 0.3, music: 0.125, searchMusic: false, fpsCap: 0, showFps: false, quality: Q.get('q') === 'low' ? 'low' : 'high' };
+  G.opts = { sens: 1, invertY: false, fov: 105, res: 1, shadows: true, post: true, lang: SG.i18n.lang, sfx: 1, amb: 0.3, music: 0.125, searchMusic: false, fpsCap: 0, showFps: false, quality: Q.get('q') === 'low' ? 'low' : 'high' };
   var V = function (x, y, z) { return new THREE.Vector3(x, y, z); };
   var tmp = V(), tmp2 = V();
 
@@ -45,8 +45,8 @@
         catch (err) { window.bootFailure(err); }
       }, 0); }; }
     var steps = [
-      stage(0.15, '蓋房子…', function () { room = SG.room = SG.buildRoom(scene, { low: low }); T.build = Math.round(performance.now() - T.t0); }),
-      stage(0.7, '擺家具、開燈…', function () {
+      stage(0.15, SG.i18n.t('building'), function () { room = SG.room = SG.buildRoom(scene, { low: low }); T.build = Math.round(performance.now() - T.t0); }),
+      stage(0.7, SG.i18n.t('decorating'), function () {
     resize(); window.addEventListener('resize', resize);
         G.fx = new SG.PaintFX(post.renderer, scene);
         bindInput();
@@ -54,7 +54,7 @@
         if (SG.audio) SG.audio.init();
         if (SG.net) SG.net.init(G, bus);
         var shot = Q.get('shot');
-        if (shot && SHOTS[shot]) SHOTS[shot](); else toTitle();
+        if (shot && SHOTS[shot]) SHOTS[shot](); else {toTitle();SG.ui2.invite(Q);}
         var last = performance.now();
         function frame(now) {
           if (G.opts.fpsCap && now - last < 1000 / G.opts.fpsCap - 1) { requestAnimationFrame(frame); return; }
@@ -190,7 +190,7 @@
     var size = o.size || 1, c = new SG.Critter(spec, { seed: G.ents.length + 1, atlas: o.bot && team==='cat' ? 512 : RULES.paint.textureSize, scale: size });
     scene.add(c.root);
     if (team === 'cat') { c.faceSkin.visible = false; c.blank = true; c.rim.value = 0; c.mat.envMapIntensity = 1; } /* same shading as the scenery: no fur sheen, no extra reflection, so equal base colour + roughness looks equal */
-    var e = { size: size, id: id, c: c, spec: spec, team: team, bot: !!o.bot, x: o.x || 0, y: o.y || 0, z: o.z || 0, yaw: o.yaw || 0, vy: 0, vx: 0, vz: 0, speed: 0, air: false, out: false, name: o.name || spec.name,
+    var e = { size: size, id: id, c: c, spec: spec, team: team, bot: !!o.bot, x: o.x || 0, y: o.y || 0, z: o.z || 0, yaw: o.yaw || 0, vy: 0, vx: 0, vz: 0, speed: 0, air: false, out: false, name: o.name || SG.i18n.label(spec.name),
       rad: team === 'dog' ? RULES.dog.bodyRad : Math.max(0.12, spec.bellyR * 0.95 * (spec.scale || 1)) * size, step: 0.16 * SG.WS, sus: 0, decoyOf: o.decoyOf || null, pid: o.pid || id, breed: o.breed, eyeH0: (team === 'dog' && G.settings.breedEyes && RULES.dog.eyeHeight[o.breed]) || RULES.dog.eyeHeightDefault, eyeH: (team === 'dog' && G.settings.breedEyes && RULES.dog.eyeHeight[o.breed]) || RULES.dog.eyeHeightDefault };
     if (team === 'cat') resetStamina(e);
     if (o.pose) c.setPose(o.pose);
@@ -390,6 +390,7 @@
     G.unlockPointer();
     G.paint.on=false;G.stopInput();
     if(G.net) SG.net.leave();
+    document.querySelector('dialog[open]')?.close();
     G.paint.stamp=null; G.hitstop=0; G.stroking=G.orbiting=G.sizing=G.zooming=false;
     G.lobby = null; if (lobbyMat) scene.remove(lobbyMat,ruleStand);
     clearEnts(); switchMap('house'); G.mode = 'title'; G.side = null; G.state = null; G.fly = null;
@@ -450,13 +451,33 @@
   function dogsOf() { return G.ents.filter(function (e) { return e.team === 'dog'; }); }
   /* the lobby: everyone walks about as a cat; whoever stands on the mat when the countdown ends enters the hunter lottery */
   var lobbyMat = null,ruleStand;
+  SG.i18n.onChange(()=>{
+    if(!G.net&&G.mode==='play'&&!G.state?.battle){
+      for(const actor of G.ents){
+        if(actor.pid==='you')actor.name=SG.i18n.t('you');
+        else if(actor.bot)actor.name=SG.i18n.label(actor.spec.name)+(actor.name.match(/ [0-9]+$/)?.[0]||'');
+      }
+    }
+    if(!lobbyMat)return;
+    for(const item of [lobbyMat,ruleStand]){
+      scene.remove(item);
+      item.traverse(m=>{m.material?.map?.dispose();m.material?.dispose();if(!m.isSprite)m.geometry?.dispose();});
+    }
+    lobbyMat=ruleStand=null;
+    if(G.lobby)placeMat();
+  });
+  function placeMat(){
+    if (!lobbyMat) { var cv = document.createElement('canvas'); cv.width = cv.height = 512; var g = cv.getContext('2d'); g.fillStyle = '#2f6f6a'; g.fillRect(16, 16, 480, 480); g.strokeStyle = '#fff3d6'; g.lineWidth = 14; g.strokeRect(40, 40, 432, 432); g.fillStyle = '#fff3d6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '84px SushiTC, sans-serif'; g.fillText(SG.i18n.t('mat1'),256,205,375);g.fillText(SG.i18n.t('mat2'),256,305,375);
+      var tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; lobbyMat = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.9, transparent: true, polygonOffset: true, polygonOffsetFactor: -4 })); lobbyMat.rotation.x = -Math.PI / 2; lobbyMat.rotation.z = Math.PI / 2; }
+    lobbyMat.scale.setScalar(G.lobby.r); lobbyMat.position.set(G.lobby.x, room.groundAt(G.lobby.x, G.lobby.z, G.lobby.y+.24, 0) + 0.012, G.lobby.z); scene.add(lobbyMat);placeRules();
+  }
   function placeRules(){
     if(!ruleStand){
       ruleStand=new THREE.Group();
       const cv=document.createElement('canvas');cv.width=512;cv.height=160;
       const ctx=cv.getContext('2d');ctx.fillStyle='#18354f';ctx.roundRect(4,4,504,152,38);
       ctx.fill();ctx.strokeStyle='#61ffda';ctx.lineWidth=8;ctx.stroke();
-      ctx.fillStyle='#fff5c2';ctx.font='bold 74px SushiTC, sans-serif';ctx.textAlign='center';ctx.fillText('E  房主規則',256,105);
+      ctx.fillStyle='#fff5c2';ctx.font='bold 74px SushiTC, sans-serif';ctx.textAlign='center';ctx.fillText('E  '+SG.i18n.t('rules'),256,105,466);
       const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;
       const sign=new THREE.Sprite(new THREE.SpriteMaterial({map}));
       sign.scale.set(1.4,.44,1);sign.position.y=1.28;ruleStand.add(sign);
@@ -480,7 +501,7 @@
     clearEnts(); G.mode = 'play'; G.roundT = 0; G.cam.free = null; G.fly = null; G.third = false; G.paint.on = false; G.paint.undo = []; G.decoyCd = 0; G.decoySlots = [{ cd: 0, e: null }, { cd: 0, e: null }]; G.viewLock = false; G.side = 'cat'; G.guide = 9;G.tags=true;
     var WS = SG.WS, n = RULES.solo.botCatsWhenCat + RULES.solo.botDogsWhenCat, players = [{ id: 'you', team: 'cat' }], i;
     if(!online){
-      G.me = spawn('you', specOf('cat'), 'cat', { ...lobbySpawn(), name: '你', size: G.pick.cat.size || 1 });
+      G.me = spawn('you', specOf('cat'), 'cat', { ...lobbySpawn(), name: SG.i18n.t('you'), size: G.pick.cat.size || 1 });
       // Keep the path to the lottery and the sightline to the rule stand clear.
       const seats=[[-1.55,-1.4],[-1.55,-.6],[-1.55,.2],[-1.55,1],[-1.35,1.7],[-.55,1.7],[.25,1.7],[1.45,-1.5],[1.55,-.75],[1.55,0]];
       const [cx,cz,y]=room.plan.pad;
@@ -492,9 +513,7 @@
       G.state = Core.createState(players, RULES, rnd, 'basic'); // stays in phase 'lobby' until the lottery is over
     }
     G.lobby = { t: RULES.lobby.lotterySec, ...pad(room.plan.pad), r: 0.62 * WS, n: n + 1, on: false };
-    if (!lobbyMat) { var cv = document.createElement('canvas'); cv.width = cv.height = 512; var g = cv.getContext('2d'); g.fillStyle = '#2f6f6a'; g.fillRect(16, 16, 480, 480); g.strokeStyle = '#fff3d6'; g.lineWidth = 14; g.strokeRect(40, 40, 432, 432); g.fillStyle = '#fff3d6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '84px SushiTC, sans-serif'; g.fillText('請站在', 256, 205); g.fillText('這裡', 256, 305);
-      var tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; lobbyMat = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.9, transparent: true, polygonOffset: true, polygonOffsetFactor: -4 })); lobbyMat.rotation.x = -Math.PI / 2; lobbyMat.rotation.z = Math.PI / 2; }
-    lobbyMat.scale.setScalar(G.lobby.r); lobbyMat.position.set(G.lobby.x, room.groundAt(G.lobby.x, G.lobby.z, G.lobby.y+.24, 0) + 0.012, G.lobby.z); scene.add(lobbyMat);placeRules();
+    placeMat();
     room.setNight(false); G.cam.kk = G.cam.focusY = G.cam.boom = null;
     G.cam.yaw=online?-2.65:-Math.PI;G.cam.pitch=.16;G.cam.dist=2.5;
     if(!online)bus.emit('mode', { mode: 'play', side: 'cat', lobby: true, breed: G.pick.cat.breed, gameMode: G.settings.mode });
@@ -538,7 +557,7 @@
     if (P.on) P.hold = null;
     bus.emit('body',{breed:breed,size:size});
   };
-  function botName(k,i){ return SG.CATS[k].name+('一二三四五六七八九十'[i]||String(i+1))+'號'; }
+  function botName(k,i){ return SG.i18n.label(SG.CATS[k].name)+' '+(i+1); }
   G.start = function (side, breed, quick, online, first) {
     if(G.lobby&&G.paint.on&&!online)G.setPaintMode(false);
     const preview=G.lobby?.dogArt;
@@ -562,11 +581,11 @@
     function botCats(n, skip) { var pool = shuffled(CAT_KEYS.filter(function (k) { return k !== skip; })); while (pool.length < n) pool = pool.concat(shuffled(CAT_KEYS)); pool.slice(0, n).forEach(function (k, i) { var id = (mode === 'double' ? 'p' : 'cat') + i; var O = SG.CRITTER_OPTIONS.cat, sp = quick ? SG.CATS[k] : SG.makeSpec(SG.CATS[k], { ear: O.ear[Math.floor(rnd() * O.ear.length)][0] }); spawn(id, sp, 'cat', { bot: true, name: botName(k,i) }); players.push({ id: id, team: mode === 'double' ? undefined : 'cat', bot: true }); }); }
     function botDogs(n, from) { shuffled(DOG_KEYS).slice(0, n).forEach(function (k, i) { var id = 'dog' + (from + i), w0 = (from + i) ? ((from + i) * 19 + 3) % room.route.length : 0, w = SG.dogPad(from+i); var d = spawn(id, SG.DOGS[k], 'dog', { bot: true, ...pad(w), yaw: -Math.PI/2, breed: k }); d.wp0 = w0; players.push({ id: id, team: 'dog', bot: true }); }); }
     if (side === 'cat') {
-      G.me = spawn('you', specOf('cat'), 'cat', { ...pad(room.plan.start), yaw: room.plan.facing, name: '你', size: G.pick.cat.size || 1 }); players.push({ id: 'you', team: mode === 'double' ? undefined : 'cat' });
+      G.me = spawn('you', specOf('cat'), 'cat', { ...pad(room.plan.start), yaw: room.plan.facing, name: SG.i18n.t('you'), size: G.pick.cat.size || 1 }); players.push({ id: 'you', team: mode === 'double' ? undefined : 'cat' });
       botCats(mode==='team'?2:mode === 'double' ? 3 : RULES.solo.botCatsWhenCat, G.pick.cat.breed); if (mode !== 'double') botDogs(nd, 0);
       G.cam.yaw = room.plan.facing+Math.PI; G.cam.pitch = 0.30; G.cam.dist = 2.85;
     } else {
-      G.me = spawn('you', specOf('dog'), 'dog', { ...pad(SG.dogPad(0)), yaw: room.plan.dogYaw, name: '你', breed: G.pick.dog.breed }); G.me.pitch = 0; players.push({ id: 'you', team: 'dog' });
+      G.me = spawn('you', specOf('dog'), 'dog', { ...pad(SG.dogPad(0)), yaw: room.plan.dogYaw, name: SG.i18n.t('you'), breed: G.pick.dog.breed }); G.me.pitch = 0; players.push({ id: 'you', team: 'dog' });
       botCats(mode==='team'?3:RULES.solo.botCatsWhenDog); botDogs(nd - 1, 1); buildLauncher();
     }
     G.dogSpawn = room.plan.pad; G.side = side;
@@ -574,7 +593,7 @@
       const counts={cat:0,dog:0};
       for(const p of players)if(p.bot){
         const e=ent(p.id),squad=(p.team==='cat')!==!!first?'A':'B';
-        p.id=e.id=e.pid=squad+(++counts[p.team]);e.name=squad+'隊 · '+counts[p.team]+'號';
+        p.id=e.id=e.pid=squad+(++counts[p.team]);e.name=squad+' · '+counts[p.team];
       }
     }
     room.resetProps(G.roomSeed=1+Math.floor((Q.has("seed")?rnd():Math.random())*2147483646));
@@ -1028,7 +1047,7 @@
     e.panicPose=rnd()<.5?'bothUp':'facepalm';
     if(roomFor(e,e.x,e.y,e.z) && !room.blocked(e.x,e.z,e.y,e.rad,.01,e.standH)) e.c.setPose(e.panicPose);
     bus.emit('panic',{id:e.id,reason:reason});
-    bus.emit('say',{id:e.id,text:rnd()<.5?'被發現啦！':'快溜！'});
+    bus.emit('say',{id:e.id,text:rnd()<.5?SG.i18n.t('caughtMe'):SG.i18n.t('runAway')});
   }
   function watchCat(c,dt) {
     c.panicCd=Math.max(0,(c.panicCd||0)-dt);
@@ -1619,11 +1638,11 @@
       var odd=visible.filter(function(c){return ai.sus[c.id]>=.25 && ai.sus[c.id]<1 && eye.distanceTo(c.c.center(tmp))<4.6;});
       if(sure) {
         ai.mode='aim'; ai.target=sure; ai.wait=.8; ai.highT=0; d.c.tilt=d.c.scanYaw=0;
-        bus.emit('alert',{cat:sure.id}); bus.emit('say',{id:d.id,text:'找到你了！'});
+        bus.emit('alert',{cat:sure.id}); bus.emit('say',{id:d.id,text:SG.i18n.t('gotYou')});
       } else if(odd.length && !ai.stareCd) {
         ai.mode='stare'; ai.highT=0; ai.target=odd.includes(G.me)?G.me:odd[0];
         ai.stareT=ai.duration=1.6+rnd()*.8;
-        var lines=['嗯…這尊雕像剛才是不是眨眼了？','這個油桶長耳朵了？','味道怪怪的…'];
+        var lines=[SG.i18n.t('statue'),SG.i18n.t('barrel'),SG.i18n.t('smell')];
         bus.emit('say',{id:d.id,text:lines[Math.floor(rnd()*3)],ms:ai.duration*1000});
       }
     }
@@ -1641,7 +1660,7 @@
         ai.mode='patrol'; d.c.tilt=d.c.scanYaw=d.c.scanPitch=0; ai.stareCd=5;
         if(targets.includes(sc) && ai.sus[sc.id]<1) {
           ai.sus[sc.id]=0; ai.mode='dismiss'; ai.away=d.yaw+Math.PI; ai.wait=.69;
-          bus.emit('say',{id:d.id,text:rnd()<.5?'看錯了吧…':'只是個擺件'});
+          bus.emit('say',{id:d.id,text:rnd()<.5?SG.i18n.t('mistake'):SG.i18n.t('prop')});
           if(sc===G.me) bus.emit('escaped',{id:d.id});
         }
       }
@@ -1669,7 +1688,7 @@
       var WPS = patrolRoute(), w = WPS[ai.wp % WPS.length];
       if (ai.pathWp !== ai.wp || !ai.path) { ai.path = navPath(d.x, d.z, w[0], w[1], d.y,w[2]); ai.pathWp = ai.wp; ai.pi = 0; if (!ai.path) { ai.wp += 1; ai.path = null; return; } } // nowhere to stand there (upstairs, inside something): next goal
       var pt = ai.path[Math.min(ai.pi, ai.path.length - 1)]; tx = pt[0]; tz = pt[1];
-      if (Math.hypot(tx - d.x, tz - d.z) < 0.08) { ai.pi++; if (ai.pi >= ai.path.length) { ai.path = null; if (rnd() < 0.04 && ai.wp > 3) { ai.wp -= 2; bus.emit('say', { id: d.id, text: '再看一次' }); } else ai.wp += 1; ai.wait = rnd() < 0.3 ? 0.6 + rnd() * 0.9 : 0; ai.look = (rnd() - 0.5) * 2.4; } } }
+      if (Math.hypot(tx - d.x, tz - d.z) < 0.08) { ai.pi++; if (ai.pi >= ai.path.length) { ai.path = null; if (rnd() < 0.04 && ai.wp > 3) { ai.wp -= 2; bus.emit('say', { id: d.id, text: SG.i18n.t('againLook') }); } else ai.wp += 1; ai.wait = rnd() < 0.3 ? 0.6 + rnd() * 0.9 : 0; ai.look = (rnd() - 0.5) * 2.4; } } }
     if (ai.wait > 0) { ai.wait -= dt; d.speed = 0; d.rearT = ai.wait > 0.3 ? 1 : 0; d.pitch = 0.25; d.c.scanPitch=Math.atan(d.pitch); d.c.scanYaw=0; d.yaw += Math.sin(G.simT * 1.4) * dt * 0.9 + ai.look * dt * 0.4; return; }
     var want = Math.atan2(tx - d.x, tz - d.z); d.yaw = turn(d.yaw, want, dt * 9); var dA = want - d.yaw; while (dA > Math.PI) dA -= 2 * Math.PI; while (dA < -Math.PI) dA += 2 * Math.PI;
     var sp = RULES.bot.patrolSpeed * Math.max(0.15, Math.cos(dA)), px = d.x, pz = d.z;
@@ -1943,12 +1962,12 @@
   function touchFx(pt) { var c = G.me.c, c0 = c.center(tmp), P = G.paint; c.jig = Math.max(c.jig || 0, 0.7);
     for (var i = 0; i < 4; i++) { var nx = pt.x - c0.x, ny = pt.y - c0.y, nz = pt.z - c0.z, nl = Math.hypot(nx, ny, nz) || 1, k = 0.6 + rnd() * 0.6;
       G.fx.spray(pt, tmp2.set(nx / nl * k + (rnd() - 0.5) * 0.9, ny / nl * k + 0.9 + rnd() * 0.6, nz / nl * k + (rnd() - 0.5) * 0.9), P.rgb, P.size * (0.04 + rnd() * 0.05)); } }
-  var MILES = [[25, '不錯！'], [50, '漂亮！'], [75, '超讚！'], [90, '快好了！'], [98, '全身完成！']];
+  const MILES=[[25,'good'],[50,'nice'],[75,'great'],[90,'almost'],[98,'complete']];
   function milestone(pct) { var painted = 100 - pct, L = 0; for (var i = 0; i < MILES.length; i++) if (painted >= MILES[i][0]) L = i + 1;
     if (L <= (G.mile || 0)) return; G.mile = L; var me = G.me, c = me.c, c0 = c.center(tmp).clone(), P = G.paint, n = [8, 11, 15, 20, 36][L - 1], sp = L >= 5 ? 2.2 : 1.4;
     c.squash = L >= 5 ? 1 : 0.55 + L * 0.08; c.jig = 1;
     for (var j = 0; j < n; j++) { var a = rnd() * Math.PI * 2, u = 0.4 + rnd() * 0.8; G.fx.spray(c0, tmp2.set(Math.cos(a) * u * sp, (1.2 + rnd() * 1.4) * (L >= 5 ? 1.4 : 1), Math.sin(a) * u * sp), j % 3 === 2 && L >= 5 ? [255, 236, 150] : P.rgb, 0.012 + rnd() * 0.016 + L * 0.002); }
-    bus.emit('praise', { level: L, word: MILES[L - 1][1], painted: Math.min(100, Math.round(painted)) }); }
+    bus.emit('praise', { level: L, word: SG.i18n.t(MILES[L - 1][1]), painted: Math.min(100, Math.round(painted)) }); }
   function paintAt(x, y, first) {
     var P = G.paint, t0 = performance.now(), n0 = SP.n;
     if (P.pattern) return paintPattern(x, y, first);
@@ -2374,7 +2393,7 @@
     var msg = String(err && err.stack || err).split('\n').slice(0, 3).join(' | '); G.errors = (G.errors || 0) + 1; G.lastError = msg;
     if (errSeen[msg]) return; errSeen[msg] = 1; console.error(err);
     if (!errBox) { errBox = document.createElement('div'); errBox.id = 'errnote'; errBox.style.cssText = 'position:fixed;left:8px;bottom:8px;max-width:46vw;z-index:99;background:rgba(120,20,20,.85);color:#fff;font:12px/1.35 monospace;padding:6px 9px;border-radius:6px;pointer-events:none;white-space:pre-wrap'; document.body.appendChild(errBox); }
-    errBox.textContent = '遊戲發生錯誤（已自動繼續）：\n' + msg.slice(0, 400);
+    errBox.textContent = SG.i18n.t('frameError')+'\n' + msg.slice(0, 400);
   }
   function update(dt) {
     if(G.menuOpen && !G.net)return;
@@ -2582,7 +2601,7 @@
       var cat=alive[Math.floor(rnd()*alive.length)];
       if(cat) {
         meowFrom(cat,false,true);
-        bus.emit('say',{id:cat.id,text:rnd()<.5?'喵～找我呀！':'我在這兒呢！'});
+        bus.emit('say',{id:cat.id,text:rnd()<.5?SG.i18n.t('meow1'):SG.i18n.t('meow2')});
       }
       G.quietTime=0; G.tauntT=10+rnd()*6;
     }
@@ -3063,7 +3082,7 @@
   G.focusRevealCat=function(id){
     const e=ent(id);
     if(G.state?.phase!=='reveal'||!G.fly||e?.team!=='cat')return;
-    G.follow=null;focusCat(e,true);SG.ui.toast('正在查看：'+e.name+' 的躲藏點');
+    G.follow=null;focusCat(e,true);SG.ui.toast(SG.i18n.t('viewing',e.name));
   };
   function focusCat(best,manual){
       var target=cameraAnchor(best.c.center(V())), span=Math.max.apply(null,best.c.measure().size);

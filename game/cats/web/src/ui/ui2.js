@@ -4,90 +4,7 @@
 (function () {
   'use strict';
   var SG = (window.SG = window.SG || {}), G, bus, ui, E, h, show, root, hud, els = {};
-  var T = {
-    zh: { create: '建立房間', find: '尋找房間', options: '設定', quit: '結束遊戲', maps: '地圖', mode: '遊戲模式', prep: '繪畫時間（秒）', seek: '搜索時間（秒）', reveal: '對答案時間（秒）', meow: '挑釁時間 (秒)', doubleW:'雙擊 W', runHint:'連按兩次 W 或 ↑，第二下按住快跑，放開停止。', board: '向獵犬顯示遺漏排行榜', on: '開啟', off: '關閉', start: '開始遊戲', back: '返回', filters: '篩選', mono: '單色', horror: '恐怖', mosaic: '像素（馬賽克）', map: '地圖', random: '隨機', soon: '準備中',
-      basic: '基本', infection: '感染', double: '雙重', basicD: '獵犬數量固定，被找到的躲藏者出局。<br>時間到還有躲藏者沒被找到，躲藏方獲勝。', infectionD: '被抓到就會變成獵犬。<br>躲到最後即可勝利。', doubleD: '一開始所有人一起躲藏。<br>之後所有人一起找，最先找到所有人的獲勝。',
-      custom: '自訂規則', night: '夜晚模式（關燈，獵犬有手電筒）', breedEyes: '犬種有不同的視角高度', paintAids: '塗色輔助：花紋筆', knockNoise: '撞倒東西的聲音會引來獵犬', unlimited: '彈藥不限量', ammo: '彈藥數', dogs: '獵犬數量',
-      lottery: '獵犬抽選', stand: '請站在這裡', ready: '人在大廳', body: '身體類型', lobbyTip: '站到墊子上＝報名當獵犬（鬼）。倒數結束時抽選。', users: '玩家管理', friends: '好友列表', audio: '聲音', video: '圖像', general: '一般', faq: '常見問題', master: '主音量', sfx: '音效', amb: '環境音', quality: '畫質', low: '低', high: '高', res: '解析度縮放', shadows: '陰影', post: '後製（泛光、陰影感）', lang: '語言', sens: '滑鼠靈敏度', invert: '反轉 Y 軸', fov: '獵犬視野（FOV）',
-      noNet: '連線失敗', quitWeb: '在瀏覽器裡請直接關閉分頁。', nofriends: '好友列表需要連線功能，尚未完成。', k_chat: '聊天', k_taunt: '挑釁', k_pose: '姿勢', k_paint: '繪畫模式', k_lock: '鎖定朝向', k_tags: '切換名牌顯示', k_thru: '切換穿透描繪', k_mic: '麥克風', k_ear: '耳機', k_fire: '開火', k_third: '第三人稱', k_jump: '跳', k_crouch: '蹲', k_run: '跑', climb: '攀爬', free: '切換到自由鏡頭', watch: '看其他玩家', next: '換人', rel: '放開', down: '往下', up: '往上', cancel: '取消', more: '更多姿勢', eyedrop: '按住預覽 · 放開吸色', brush: '筆刷大小', shade: '陰影', camrot: '鏡頭旋轉', zoom: '縮放', skip: '好了／跳過' },
-    ja: { create: 'サーバーを立てる', find: 'サーバーを探す', options: '設定', quit: 'ゲーム終了', maps: 'マップ', mode: 'ゲームモード', prep: 'ペイント時間（秒）', seek: '探索時間（秒）', reveal: '答え合わせ時間（秒）', meow: '挑発時間 (秒)', doubleW:'W 2回', runHint:'W または ↑ を2回押し、2回目を押し続けると走ります。', board: '見落としランキングを犬に表示', on: 'オン', off: 'オフ', start: 'ゲーム開始', back: '戻る', filters: 'フィルター', mono: 'モノクロ', horror: 'ホラー', mosaic: 'モザイク', map: 'マップ', random: 'ランダム', soon: '準備中',
-      basic: 'ベーシック', infection: '増え鬼', double: 'ダブル', basicD: '犬の数は固定。見つかった猫は脱落。<br>時間切れまで隠れきれば猫チームの勝ち。', infectionD: '捕まると犬になる。<br>最後まで隠れきれば勝ち。', doubleD: '最初は全員で隠れる。<br>その後は全員で探し、最初に全員を見つけた人の勝ち。',
-      custom: 'カスタムルール', lottery: '鬼の抽選', stand: 'ここに立ってください', ready: '人がロビーにいます', body: 'ボディタイプ', users: 'ユーザー管理', friends: 'フレンド', audio: 'サウンド', video: 'グラフィック', general: 'ゲーム全般', faq: 'よくある質問', master: 'マスター音量', sfx: '効果音', amb: '環境音', lang: '言語', sens: 'マウス感度', invert: 'Y軸反転', fov: '犬の視野（FOV）', k_chat: 'チャット', k_taunt: '挑発', k_pose: 'ポーズ', k_paint: 'ペイントモード', k_lock: '回転ロック', k_tags: '名札の切り替え', k_thru: '貫通描画の切り替え', climb: 'よじ登る', free: 'フリーカメラに切り替え', rel: '放開', down: '往下', up: '往上', cancel: 'キャンセル' },
-    en: { create: 'Create room', find: 'Find room', options: 'Settings', quit: 'Quit', maps: 'Maps', mode: 'Game mode', prep: 'Painting time (s)', seek: 'Search time (s)', reveal: 'Reveal time (s)', meow: 'Taunt interval (s)', doubleW:'Double W', runHint:'Double-tap W or ↑ and hold the second press to run.', board: 'Show overlooked ranking to dogs', on: 'On', off: 'Off', start: 'Start game', back: 'Back', filters: 'Filters', mono: 'Monochrome', horror: 'Horror', mosaic: 'Mosaic', map: 'Map', random: 'Random', soon: 'coming',
-      basic: 'Basic', infection: 'Infection', double: 'Double', basicD: 'Fixed number of dogs; a found cat is out.<br>If any cat is still hidden when time runs out, the cats win.', infectionD: 'If you are caught you become a dog.<br>Stay hidden to the end to win.', doubleD: 'Everyone hides together first.<br>Then everyone searches; the first to find all the others wins.',
-      custom: 'Custom rules', lottery: 'Dog lottery', stand: 'Stand here', ready: 'in the lobby', body: 'Body type', users: 'Players', friends: 'Friends', audio: 'Audio', video: 'Graphics', general: 'General', faq: 'FAQ', master: 'Master volume', sfx: 'Effects', amb: 'Ambience', lang: 'Language', sens: 'Mouse sensitivity', invert: 'Invert Y', fov: 'Dog field of view', k_chat: 'Chat', k_taunt: 'Taunt', k_pose: 'Pose', k_paint: 'Paint mode', k_lock: 'Rotation lock', k_tags: 'Name tags', k_thru: 'See-through painting', climb: 'Climb', free: 'Free camera', rel: 'Release', down: 'Down', up: 'Up', cancel: 'Cancel' }
-  };
-  // Keep menu and input labels together across all three locales.
-  var labels = {
-    mirror:['對稱 M','対称 M','Flip M'],
-    'play-reverse':['直接開玩：逆算找貓','逆算チャレンジ','Reverse hunt'],
-    rear:['抬頭','背伸び','Rear up'],
-    reverse:['逆算挑戰','逆算チャレンジ','Reverse hunt'],
-    reverseD:['記住三張通緝照，90 秒內找出藏身的貓咪！','写真を覚えて90秒以内にネコを探せ！','Memorise the portraits. Find the cats in 90 seconds!'],
-    wanted:['本局通緝懸賞','指名手配','WANTED'],
-    caught:['已抓獲','確保済','CAUGHT'],
-    clues:['通緝線索','手がかり','Clues'],
-    skipPoster:['移動、開火或空白鍵跳過','移動・発射・スペースでスキップ','Move, fire or press Space to skip'],
-    'play-cat':['直接開玩：當貓躲藏','猫で隠れる','Hide as a cat'],
-    'play-dog':['直接開玩：當狗抓貓','犬で探す','Hunt as a dog'],
-    readyHunt:['躲好了！開找 (Enter)','準備OK！探索開始','Ready! Start Hunt'],
-    orbitBlank:['左鍵拖空白＝轉視角','背景を左ドラッグで回転','Left-drag background to orbit'],
-    opacity:['不透明度','不透明度','Opacity'],
-    stamps:['表情印章','顔スタンプ','Face stamps'],
-    eyes:['豆豆眼','まん丸目','Googly eyes'],shock:['驚恐臉','びっくり','Shock'],
-    catmouth:['貓貓嘴','猫の口','Whiskers'],shades:['酷墨鏡','サングラス','Shades'],
-    blush:['腮紅','ほっぺ','Blush'],question:['大問號','はてな','Question mark'],
-    changeQuality: ['重新載入後套用畫質','再読み込み後に画質を適用','Reload to apply quality'],
-    fly: ['飛行','飛行','Fly'], backToBody: ['回到身體','体に戻る','Return to body'],
-    lobbyOn: ['已站上墊子 · 按 F 為獵犬塗鴉','このラウンドは犬（鬼）です','You are a dog this round'],
-    house:['捉迷藏玩具洋館','かくれんぼおもちゃ館','Toy Mansion'],
-    market:['熱鬧奇幻市集','にぎやかな幻想市場','Fantasy Market'],
-    street:['潮玩步行商業街','ポップな歩行者天国','Pop Street'],
-    menu:['選單','メニュー','Menu'],pause:['暫停選單','一時停止','Paused'],
-    instant:['立即開始','今すぐ開始','Start now'],
-    resume:['繼續遊戲','再開','Resume'],quick:['快速設定','クイック設定','Quick settings'],
-    controls:['操作說明','操作方法','Controls'],toLobby:['返回房間大廳','ロビーへ','Return to lobby'],
-    leaveRoom:['離開房間 · 返回主選單','退室してタイトルへ','Leave room · Main menu'],
-    bringAll:['帶全員回大廳','全員でロビーへ','Bring everyone back'],
-    live:['線上對局仍在進行','オンライン対戦は進行中です','Online play continues'],
-    along:['沿牆移動','壁を移動','Move along wall'],
-    team:['隊伍戰','チーム戦','Team Battle'],
-    teamD:['兩局換邊，累計眼皮底下分。每人存活 +300，抓獲 +500。','攻守交代。生存 +300、発見 +500。','Switch sides after round one. Earn missed points, +300 per survivor and +500 per catch.'],
-    boardEvery: ['排行更新間隔（秒）','ランキング更新間隔（秒）','Ranking interval (s)'], limit: ['彈數限制','弾数制限','Limit ammo'], filterHint: ['只改變獵犬的視野，讓搜索更有挑戰性。','犬の視界だけを変えて、難易度を上げます。','These effects make it harder for dogs to spot cats.'],
-    levels: [['關閉','弱','中','強'],['オフ','弱','中','強'],['Off','Low','Medium','High']],
-    music: ['音樂','音楽','Music'], searchMusic: ['搜索時播放音樂（可能蓋過腳步聲）','探索中も音楽を流す（足音が聞きづらくなります）','Play music during search (may mask footsteps)'],
-    fps: ['幀率上限','フレームレート上限','Frame rate limit'], fpsOn: ['顯示 FPS（F3）','FPS 表示（F3）','Show FPS (F3)'], uncapped: ['不限','無制限','Unlimited'],
-    empty: ['建立房間後，這裡會列出所有玩家。','ルームを作成するとプレイヤーが表示されます。','Create a room to see the player list.'],
-    localeNote: ['選單與部分操作提示支援三種語言，其餘文字為繁體中文。','メニューと一部の操作説明以外は繁体字中国語です。','Menus and some controls are translated. Other text is in Traditional Chinese.'],
-    spawn:['回出生點','初期位置に戻る','Back to spawn'],
-    arrived:['已回到出生點！','初期位置に戻りました！','Back at spawn!'],
-    cloneRule:['分身能擋一槍，只有打中本體才會被抓。','分身は一発だけ防ぎます。本体に当たると捕まります。','A clone takes one shot. Only hitting the real cat counts as a catch.'],
-    popped:['💥 打爆了假分身！快找附近的本體！','💥 分身を撃破！近くの本体を探そう！','💥 Clone popped! Look nearby for the real cat!'],
-    saved:['🎭 分身替你擋了一槍！','🎭 分身が一発防いだ！','🎭 Your clone took the shot!'],
-    taunting:['挑釁口哨','挑発の口笛','Taunt'],forcedCall:['強制口哨','強制の口笛','Forced whistle'],
-    above:['高處','上方','Above'],
-    bearings:[['前方','右前方','右側','右後方','後方','左後方','左側','左前方'],
-      ['前','右前','右','右後ろ','後ろ','左後ろ','左','左前'],
-      ['Ahead','Front right','Right','Back right','Behind','Back left','Left','Front left']],
-    foldKeys:['收合鍵位','キーを隠す','Hide keys'], expandKeys:['展開鍵位','キーを表示','Show keys'],
-    clones:['分身','分身','Clones'], poseTip:['滾輪調幅度 · 左鍵拖曳微調朝向','ホイールで調整・ドラッグで回転','Scroll to adjust · Drag to turn'],
-    flip: ['點擊換頁','クリックで切替','Click to turn page'], ears: ['耳朵','耳','Ears'], flat: ['貼平','伏せる','Flat'], upright: ['立起','立てる','Up'],
-    kickOff:['跳開','壁ジャンプ','Jump off'], climbWall:['爬牆','壁登り','Climb'],
-    space: ['空白','スペース','Space'], right: ['右鍵','右クリック','RMB'], left: ['左鍵','左クリック','LMB'], dragR: ['右鍵拖','右ドラッグ','Drag RMB'], dragM: ['中鍵拖','中ドラッグ','Drag MMB'], wheel: ['滾輪','ホイール','Wheel'], twice: ['雙擊','ダブルクリック','Double-click'],
-    area: ['填滿這一塊','塗りつぶす','Fill area'], bare: ['顯示沒塗到的','塗り残し','Unpainted'], jumpWall: ['跳 / 貼牆','ジャンプ／壁に付く','Jump / cling'], turn: ['原地轉身','その場で回る','Turn in place'], host: ['房主設定','ルーム設定','Room settings']
-  };
-  Object.keys(labels).forEach(function (k) { ['zh','ja','en'].forEach(function (lang,i) { T[lang][k] = labels[k][i]; }); });
-  Object.assign(T.en, {
-    lobbyTip:'Stand on the mat to play as a dog.', night:'Night mode', breedEyes:'Breed-specific eye height', paintAids:'Pattern brush', knockNoise:'Noise attracts dogs', ammo:'Ammo', dogs:'Dogs',
-    noNet:'Use Find room to join friends or host on your local network.', quitWeb:'Close this tab to quit.', nofriends:'Friends require online play.', quality:'Quality', low:'Low', high:'High', res:'Render scale', shadows:'Shadows', post:'Post-processing',
-    k_fire:'Fire', k_third:'Third person', k_jump:'Jump', k_crouch:'Crouch', k_run:'Run', free:'Free camera', watch:'Spectate', next:'Next player', skip:'Skip', eyedrop:'Hold · release to sample', brush:'Brush size', shade:'Shadows', camrot:'Orbit', zoom:'Zoom'
-  });
-  Object.assign(T.ja, {
-    lobbyTip:'犬（鬼）になるにはマットに乗ってください。', night:'夜間モード', breedEyes:'犬種ごとに視点を変える', paintAids:'模様ブラシ', knockNoise:'物音で犬を引き寄せる', ammo:'弾数', dogs:'犬の数',
-    noNet:'ルームを探す画面から友達と遊べます。', quitWeb:'タブを閉じて終了します。', nofriends:'フレンド機能はオンライン専用です。', quality:'画質', low:'低', high:'高', res:'解像度', shadows:'影', post:'ポスト処理',
-    k_fire:'発射', k_third:'三人称', k_jump:'ジャンプ', k_crouch:'しゃがむ', k_run:'走る', watch:'観戦', next:'次の人', skip:'スキップ', eyedrop:'離すと採色', brush:'ブラシの太さ', shade:'影', camrot:'視点回転', zoom:'ズーム'
-  });
-  function t(k) { var L = T[SG.game.opts.lang] || T.zh; return L[k] || T.zh[k] || k; }
+  const {t}=SG.i18n;
   var MODES = ['infection','basic','double','team','reverse'], MAPS = [...SG.maps,'random'];
   var menuIcons = {
     create: 'M3 11 12 3l9 8M5 10v11h14V10M9 15h6m-3-3v6',
@@ -108,9 +25,17 @@
   function tog(parent, label, k, obj, on) { obj = obj || G.settings; return cyc(parent, label, [false, true], function () { return !!obj[k]; }, function (v) { obj[k] = v; if (on) on(v); }, function (v) { return v ? t('on') : t('off'); }); }
 
   /* ------------------------------------------------------------------ main menu (on the title) */
+  function localePicker(parent){
+    const el=h('select','locale','',parent);
+    el.dataset.k='lang';el.setAttribute('aria-label',t('lang'));
+    for(const [id,name] of Object.entries(SG.i18n.languages))el.add(new Option(name,id));
+    el.value=G.opts.lang;el.onchange=()=>SG.i18n.set(el.value);
+    return el;
+  }
   function buildMenu() {
-    var ti = E.title; document.documentElement.lang = G.opts.lang === 'zh' ? 'zh-Hant' : G.opts.lang;
-    if (els.mm) els.mm.remove(); if (els.langs) els.langs.remove();
+    const ti=E.title;
+    els.mm?.remove();els.langs?.remove();
+    els.langs=localePicker(ti);
     var m = els.mm = h('div', 'mm', '', ti);
     [['create', openHost], ['find',openFind], ['options', function () { openOptions('audio'); }],
      ['quit', function () { if (G.electron) window.close(); else ui.toast(t('quitWeb')); }]
@@ -123,198 +48,340 @@
 
   /* ------------------------------------------------------------------ room settings */
   function roomFields(parent){
-    const box=h('div','roomfields','<h4><i>1</i> 怎麼玩</h4><div class="mp-buttons"></div>'+
-      '<div class="room-options"><div><input aria-label="房間名稱" maxlength="22" value="彩虹貓咪同樂會">'+
-      '<label>人數 <input aria-label="人數上限" type="number" min="2" max="16" value="6"></label></div>'+
-      '<div><label><input type="checkbox" checked> 公開房間</label><label><input type="checkbox"> 補齊機器人</label></div></div>'+
-      '<small></small>',parent);
-    const items=box.querySelectorAll('input'),hint=box.lastChild;
+    const box=h('div','roomfields','<h4><i>1</i> '+t('playHow')+'</h4><div class="mp-buttons"></div>',parent);
+    const options=h('div','room-options',`
+      <div><input class="room-name" aria-label="${t('roomName')}" maxlength="22" value="${t('defaultName')}">
+      <label>${t('people')} <input type="number" min="2" max="16" value="6"></label>
+      <label><input type="checkbox" checked> ${t('public')}</label><label><input type="checkbox"> ${t('bots')}</label></div>
+      <div><input type="password" maxlength="64" autocomplete="new-password" aria-label="${t('password')}" placeholder="${t('password')} · ${t('optional')}">
+      <select aria-label="${t('region')}"></select></div>`,box);
+    const [name,count,pub,bots,password]=options.querySelectorAll('input');
+    const region=options.querySelector('select'),hint=h('small','','',box);
+    for(const node of SG.platform.getRegions().slice(1))region.add(new Option(t(node.id),node.id));
     let selected=0;
-    ['🎮 單機練習','🌐 線上開房','🏠 局域網開房'].forEach((name,index)=>{
-      const b=h('button','btn',name,box.children[1]);
+    ['solo','online','local'].forEach((key,index)=>{
+      const b=h('button','btn',t(key),box.children[1]);
       b.dataset.host=index;
       b.onclick=()=>{
         selected=index;
         for(const el of box.querySelectorAll('button'))el.classList.toggle('dog',el===b);
-        box.children[2].hidden=!index;
-        hint.textContent=!index?'':index===1?SG.net.address():
-          window.CATS_DESKTOP?'在這台電腦開房，朋友可用瀏覽器加入':'使用目前的房間伺服器，分享房號邀請朋友';
+        options.hidden=!index;region.hidden=index!==1;hint.textContent='';
       };
       if(!index)b.onclick();
     });
     return async function(){
       if(!selected)return G.enterLobby();
-      hint.textContent='正在連線…';
-      await SG.net.create({...G.settings,name:items[0].value,maxPlayers:+items[1].value,public:items[2].checked,bots:items[3].checked},selected===2);
+      hint.textContent=t('connecting');
+      await SG.net.create({...G.settings,name:name.value,maxPlayers:+count.value,public:pub.checked,
+        bots:bots.checked,password:password.value,region:region.value},selected===2);
     };
   }
-  function badges(parent,r,lobby=false){
+  function badges(parent,r){
     const wrap=h('div','rule-badges','',parent);
     const add=(text,kind='')=>h('b',kind,'',wrap).textContent=text;
-    if(!r)return add('規則未提供');
-    if(lobby&&MODES.includes(r.mode))add(t(r.mode));
-    if(SG.maps.includes(r.map)){
-      if(!lobby){
-        const img=h('img','city-thumb','',wrap);
-        img.src=G.mapImage(r.map);img.alt=t(r.map);img.width=56;img.height=42;
-        img.style.borderRadius='5px';
-      }
-      add(t(r.map),'place');
-    }
-    if(!r.ammoText)return add('規則未提供');
-    add('躲 '+r.prepSec+'s / 找 '+r.seekSec+'s');
-    if(r.meowEvery!=null)add('挑釁 '+(r.meowEvery?r.meowEvery+'s':t('off')));
-    add(r.ammoText,'supply');
-    if(r.filters.length)for(const f of r.filters)add(f+'濾鏡','filter');
-    else add('無濾鏡');
+    add(t(r.mode));add(t(r.map),'place');
+    add(t('hideTime')+' '+r.prepSec+'s / '+t('seekTime')+' '+r.seekSec+'s');
+    add(t('k_taunt')+' '+(r.meowEvery?r.meowEvery+'s':t('off')));
+    const count=r.ammoText.match(/\d+/);
+    add(count?t('rounds',count[0]):t('unlimited'),'supply');
+    for(const k of ['Mono','Horror','Mosaic'])if(G.settings['f'+k])add(t(k.toLowerCase()),'filter');
   }
-  function openFind(){
-    const D=window.CATS_DESKTOP,N=SG.net;
-    const o=h('div','ov2 finder','',root),panel=h('div','panel find-box',
-      '<header><h3>尋找房間</h3><button class="btn">Esc　返回</button></header>'+
-      '<div class="address"><label>伺服器</label><input aria-label="伺服器位址" spellcheck="false">'+
-      '<button class="btn">wss://256btc.com/ws</button><button class="btn">本機 127.0.0.1</button></div>'+
-      '<div class="join-code"><div><b>輸入房號</b><small>向房主索取 5 碼邀請碼</small></div>'+
-      '<input aria-label="5 碼房號" maxlength="5" placeholder="ABCDE" autocomplete="off"><button class="btn cat">快速加入</button></div>'+
-      '<div class="mp-tabs"><button class="btn">公開房間</button><button class="btn">局域網房間</button><button class="btn">↻　重新整理</button><label><input type="checkbox" checked> 只看等待中</label></div>'+
-      '<div class="room-list"></div><small role="status"></small>',o);
-    const [back,pub,local,quick,online,lan,renew]=panel.querySelectorAll('button');
-    const [server,code]=panel.querySelectorAll('input'),list=panel.querySelector('.room-list'),status=panel.lastChild;
-    let nearby=false,version=0,off;
-    server.value=N.address();
-    const close=els.closeFind=()=>{version++;off?.();o.remove();els.closeFind=null;};
-    back.onclick=close;
-    function error(e){status.textContent=e.message||'連線失敗';}
-    async function join(value,url){
-      if(!/^[A-HJ-NP-Z2-9]{5}$/i.test(value))return error(Error('請輸入有效的 5 碼房號'));
-      try{
-        if(!url)N.setAddress(server.value);
-        status.textContent='正在加入…';quick.disabled=true;
-        await N.join(value,url);close();
-      }catch(e){error(e);}finally{quick.disabled=false;}
+
+  // QR Model 2, version 5-L. One Reed-Solomon block, byte mode, mask 0.
+  function qrSVG(url){
+    const bytes=new TextEncoder().encode(url),bits=[];
+    if(bytes.length>106)return '';
+    function push(v,n){while(n)bits.push(v>>--n&1);}
+    push(4,4);push(bytes.length,8);
+    for(const byte of bytes)push(byte,8);
+    push(0,4);
+    for(let i=0;bits.length<108*8;i++)push(i%2?17:236,8);
+    function mul(x,y){
+      let v=0;
+      for(;y;y>>=1){if(y&1)v^=x;x=(x<<1)^(x&128?285:0);}
+      return v;
     }
-    const ages=new Map();
-    function lanInfo(rows){
-      for(const r of rows){
-        const a=ages.get(r.url+r.code);
-        if(a)r.age=Math.max(0,Math.floor((Date.now()-a)/1000));
-        else if(a===undefined){
-          ages.set(r.url+r.code,null);
-          N.list(r.url.replace(/^http:/,'ws:')+'ws').then(list=>{
-            const match=list.find(s=>s.code===r.code);
-            if(!match)return;
-            ages.set(r.url+r.code,Date.now()-1000*match.age);
-            if(nearby&&o.isConnected)display(lanInfo(latest));
-          }).catch(()=>{});
-        }
+    let poly=[1],root=1;
+    for(let i=0;i<26;i++){
+      poly=[...poly,0].map((v,j)=>v^mul(poly[j-1]||0,root));
+      root=mul(root,2);
+    }
+    const parity=Array(26).fill(0);
+    for(let i=0;i<bits.length;i+=8){
+      const v=bits.slice(i,i+8).reduce((n,b)=>2*n+b,0)^parity.shift();
+      parity.push(0);
+      for(let j=0;j<26;j++)parity[j]^=mul(poly[j+1],v);
+    }
+    parity.forEach(v=>push(v,8));
+    const n=37,m=Array.from({length:n},()=>Array(n).fill(null));
+    for(let i=0;i<n;i++)m[6][i]=m[i][6]=!(i%2);
+    for(const [x,y] of [[3,3],[3,33],[33,3],[30,30]]){
+      const align=x===30,r=align?2:4;
+      for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
+        const d=Math.max(Math.abs(i),Math.abs(j));
+        if(m[y+i]&&x+j>=0&&x+j<n)m[y+i][x+j]=align?d!==1:d!==2&&d!==4;
       }
-      return rows;
     }
-    const waiting=panel.querySelector('[type=checkbox]');
-    let latest=[];
-    waiting.onchange=()=>display(latest);
+    for(let i=0;i<15;i++){
+      const bit=(0x77c4>>i)&1;
+      if(i<8)m[i<6?i:i+1][8]=m[8][n-1-i]=bit;
+      else m[8][i===8?7:14-i]=m[n-15+i][8]=bit;
+    }
+    m[n-8][8]=1;
+    let offset=0,up=true;
+    for(let right=n-1;right>0;right-=2){
+      if(right===6)right--;
+      for(let k=0;k<n;k++)for(let x=right;x>=right-1;x--){
+        const y=up?n-1-k:k;
+        if(m[y][x]===null)m[y][x]=(bits[offset++]||0)^((x+y)%2===0);
+      }
+      up=!up;
+    }
+    let path='';
+    m.forEach((row,y)=>row.forEach((bit,x)=>{if(bit)path+='M'+x+' '+y+'h1v1h-1z';}));
+    return '<svg viewBox="-4 -4 45 45" shape-rendering="crispEdges"><rect x="-4" y="-4" width="45" height="45" fill="white"/><path fill="black" d="'+path+'"/></svg>';
+  }
+  function dialog(title){
+    const d=h('dialog','panel invite','',root);
+    h('h3','',title,d);
+    const close=h('button','btn close','×',d);
+    close.setAttribute('aria-label',t('back'));close.onclick=()=>d.close();
+    d.onclose=()=>d.remove();d.addEventListener('keydown',e=>e.stopPropagation());d.showModal();G.stopInput();G.unlockPointer();
+    return d;
+  }
+  async function copy(value,button){
+    try{await navigator.clipboard.writeText(value);}
+    catch{
+      const field=h('textarea','','',button.parentNode);field.value=value;field.select();
+      const ok=document.execCommand('copy');field.remove();
+      if(!ok)return window.prompt(t('copy'),value);
+    }
+    const label=button.innerHTML;button.disabled=true;button.textContent=t('copied');
+    setTimeout(()=>{button.disabled=false;button.innerHTML=label;},1300);
+  }
+  async function share(code,url,lan){
+    const link=new URL(SG.net.base(url));
+    if(lan)link.searchParams.set('lan','1');
+    if(code)link.searchParams.set('room',code);
+    const d=dialog(code?t('scan'):t('lan'));
+    if(lan&&link.origin===location.origin&&['localhost','127.0.0.1'].includes(link.hostname)){
+      try{
+        const ip=await fetch('/api/lan',{signal:AbortSignal.timeout(1500)}).then(r=>r.text());
+        if(/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip))link.hostname=ip;
+      }catch{} // Keep the loopback warning for listeners bound only to this computer.
+      if(!d.open)return;
+    }
+    h('div','qr',qrSVG(link.href)||t('longLink'),d);
+    if(code)h('strong','','',d).textContent=code;
+    h('p','','',d).textContent=link.href;
+    if(['localhost','127.0.0.1','[::1]'].includes(link.hostname))h('small','',t('loopback'),d);
+    const buttons=h('div','mp-buttons','',d);
+    if(code){const b=h('button','btn',t('copyCode'),buttons);b.onclick=()=>copy(code,b);}
+    const b=h('button','btn cat',t('copyLink'),buttons);b.onclick=()=>copy(link.href,b);
+  }
+  function openFind(invite){
+    const D=window.CATS_DESKTOP,N=SG.net;
+    const o=h('div','ov2 finder','',root),panel=h('div','panel find-box',`
+      <header><h3>${t('find')}</h3><button class="btn gear" aria-label="${t('server')}" aria-expanded="false">⚙</button><button class="btn back">Esc　${t('back')}</button></header>
+      <div class="address" hidden><input aria-label="${t('server')}" spellcheck="false">
+        <button class="btn">${N.preset}</button><button class="btn">${t('localhost')} 127.0.0.1</button></div>
+      <div class="room-bar">
+        <div class="tabs-pair"><button class="btn">${t('global')}</button><button class="btn">${t('lan')}</button></div>
+        <select aria-label="${t('region')}"></select><button class="btn share" hidden>${t('share')}</button>
+        <input class="code" aria-label="${t('enterCode')}" maxlength="5" placeholder="${t('code')}" autocomplete="off">
+        <button class="btn cat">${t('join')}</button><button class="btn renew" aria-label="${t('refresh')}" title="${t('refresh')}">↻</button>
+        <label><input type="checkbox" checked> ${t('onlyWaiting')}</label>
+      </div><div class="room-list"></div><small role="status"></small>`,o);
+    const [gear,back,pub,local,online,lan,shareBtn,quick,renew]=panel.querySelectorAll('button');
+    const [server,code,waiting]=panel.querySelectorAll('input'),region=panel.querySelector('select');
+    const list=panel.querySelector('.room-list'),status=panel.lastChild,address=panel.querySelector('.address');
+    let nearby=false,version=0,off,latest=[],joining=false,partial=false;
+    const latency=new Map();
+    server.value=N.address();
+    const close=els.closeFind=()=>{version++;off?.();N.cancel();o.remove();els.closeFind=els.refreshFind=null;};
+    els.refreshFind=()=>{
+      const value=code.value,filter=waiting.checked,area=region.value;
+      close();openFind({lan:nearby});
+      const next=root.querySelector('.finder');
+      next.querySelector('.code').value=value;
+      next.querySelector('[type=checkbox]').checked=filter;
+      if(!nearby&&area!=='all'){const select=next.querySelector('select');select.value=area;select.onchange();}
+    };
+    back.onclick=close;
+    gear.onclick=()=>{address.hidden=!address.hidden;gear.setAttribute('aria-expanded',!address.hidden);};
+    function error(e){status.textContent=e.message||t('noNet');}
+    function measure(){
+      region.replaceChildren();latency.clear();
+      for(const {id,url} of SG.platform.getRegions()){
+        const opt=new Option(t(id),id);region.add(opt);
+        if(!latency.has(url)){
+          const start=performance.now();
+          latency.set(url,fetch(N.base(url)+'healthz',{cache:'no-store',signal:AbortSignal.timeout(4000)})
+            .then(async r=>r.ok&&(await r.json()).ok?Math.max(1,Math.round(performance.now()-start))+' ms':'—').catch(()=>'—'));
+        }
+        latency.get(url).then(ms=>{opt.textContent=t(id)+' · '+ms;});
+      }
+    }
+    function ask(value,url){
+      const d=dialog(t('password'));
+      const field=h('input','','',d);field.type='password';field.maxLength=64;field.autocomplete='off';
+      field.setAttribute('aria-label',t('password'));
+      const hint=h('small','','',d);hint.setAttribute('role','alert');
+      const b=h('button','btn cat',t('join'),d);
+      field.onkeydown=e=>{if(e.key==='Enter')b.click();};
+      b.onclick=async()=>{
+        if(!field.value){hint.textContent=t('required');return;}
+        b.disabled=true;hint.textContent=t('connecting');
+        try{await N.join(value,url,field.value);d.close();close();}
+        catch(e){hint.textContent=e.message;field.select();b.disabled=false;}
+      };
+      d.addEventListener('close',()=>{if(o.isConnected&&b.disabled)N.cancel();});
+      field.focus();
+    }
+    async function join(value,row){
+      if(joining)return;
+      if(!/^[A-HJ-NP-Z2-9]{5}$/i.test(value))return error(Error(t('badCode')));
+      if(row&&row.proto!==N.PROTO_VERSION)return error(Error(t('version')));
+      if(row?.locked)return ask(value,row.ws);
+      if(!row&&nearby&&D)return error(Error(t('missing')));
+      const urls=row?[row.ws]:nearby?[N.origin]:N.nodes(region.value);
+      joining=quick.disabled=true;status.textContent=t('connecting');
+      try{
+        for(const url of urls){
+          try{await N.join(value,url);close();return;}
+          catch(e){
+            if(e.reason==='required'){status.textContent='';return ask(value,url);}
+            if(!['missing','timeout','noNet'].includes(e.reason)||url===urls.at(-1))throw e;
+          }
+        }
+      }catch(e){error(e);}finally{joining=quick.disabled=false;}
+    }
     function display(rows){
       latest=rows;
       if(waiting.checked)rows=rows.filter(r=>r.phase==='lobby');
       list.replaceChildren();
-      if(!rows.length){status.textContent=nearby?'正在搜尋同一網路的房間…':'暫無公開房間，可以建立房間邀請朋友。';return;}
-      status.textContent='共 '+rows.length+' 間房間';
-      h('div','room-row head','<span>房間名稱</span><span>房主</span><span>模式</span><span>人數</span><span>狀態</span>',list);
+      if(!joining)status.textContent=partial?t('partial'):rows.length?'':t(nearby?'noLan':'noRooms');
+      const head=h('div','room-row head','',list);
+      for(const label of [t('roomName'),t('region'),t('map')+' · '+t('mode'),t('people'),t('status')])h('span','',label,head);
       for(const r of rows){
         const row=h('div','room-row','',list);
-        const age=Number.isFinite(r.age)?' · '+Math.floor(r.age/60)+':'+String(r.age%60).padStart(2,'0'):'';
-        for(const v of [r.name+age,r.host,MODES.includes(r.mode)?t(r.mode):'—',r.players+' / '+r.maxPlayers,
-          ({lobby:'等待中',prep:'躲藏',seek:'搜索中',reveal:'對答案'})[r.phase]||'—']){
-          h('span','','',row).textContent=v;
-        }
-        const b=h('button','btn dog','加入',row);
-        badges(row,r);
-        b.disabled=r.phase!=='lobby'||r.players>=r.maxPlayers;
-        b.onclick=()=>join(r.code,nearby?r.url.replace(/^http:/,'ws:')+'ws':undefined);
+        const idle=r.phase==='lobby';
+        for(const v of [(r.locked?'🔒 ':'')+r.name,t(r.region),t(r.map)+' · '+t(r.mode),
+          r.players+'/'+r.maxPlayers,t(idle?'waiting':'playing')])h('span','','',row).textContent=v;
+        row.classList.toggle('idle',idle);
+        const b=h('button','btn dog',t('join'),row);
+        b.disabled=!idle||r.players>=r.maxPlayers;
+        b.onclick=()=>join(r.code,r);
       }
     }
     async function refresh(useLan){
-      const v=++version;nearby=useLan;off?.();off=null;
+      if(joining)return;
+      const v=++version;nearby=useLan;off?.();off=null;partial=false;
       online.classList.toggle('dog',!nearby);lan.classList.toggle('dog',nearby);
-      status.textContent='搜尋中…';list.replaceChildren();
+      region.hidden=nearby;shareBtn.hidden=!nearby;
+      status.textContent=t('searching');latest=[];list.replaceChildren();
       try{
-        if(nearby&&!D){
-          status.textContent='在瀏覽器開啟房主分享的 http://<LAN_IP>:<port>/ ，再輸入房號即可加入。';
-          return;
+        if(nearby&&D){
+          const update=rows=>{if(v===version)display(rows.map(r=>({...r,ws:r.url.replace(/^http/,'ws')+'ws'})));};
+          off=D.onLanRooms(update);update(await D.scanLanRooms());return;
         }
-        if(nearby)off=D.onLanRooms(rows=>{if(v===version)display(nearby?lanInfo(rows):rows);});
-        else server.value=N.setAddress(server.value);
-        const rows=await (nearby?D.scanLanRooms():N.list());
-        if(v===version)display(nearby?lanInfo(rows):rows);
-      }catch(e){if(v===version)error(e);}
+        if(nearby&&location.protocol==='file:')return display([]);
+        const id=nearby?'lan':region.value;
+        const result=await Promise.allSettled((nearby?[N.origin]:N.nodes(id)).map(async ws=>
+          (await N.list(ws,id)).map(r=>({...r,ws}))));
+        if(v!==version)return;
+        if(result.every(r=>r.status==='rejected'))throw result[0].reason;
+        partial=result.some(r=>r.status==='rejected');
+        display(result.flatMap(r=>r.value||[]));
+      }catch(e){if(v===version&&e.reason!=='cancel')error(e);}
     }
-    online.onclick=()=>refresh(false);lan.onclick=()=>refresh(true);renew.onclick=()=>refresh(nearby);
-    pub.onclick=()=>{server.value=N.preset;refresh(false);};
-    local.onclick=()=>{server.value='ws://127.0.0.1:18769/ws';refresh(false);};
-    server.onchange=()=>{try{N.setAddress(server.value);}catch(e){error(e);}};
-    server.onkeydown=e=>{if(e.key==='Enter')refresh(false);};
+    waiting.onchange=()=>display(latest);
+    online.onclick=region.onchange=()=>refresh(false);lan.onclick=()=>refresh(true);
+    renew.onclick=()=>{renew.disabled=true;setTimeout(()=>renew.disabled=false,2000);refresh(nearby);};
+    function change(value){
+      try{server.value=N.setAddress(value);measure();refresh(false);}catch{error(Error(t('badUrl')));}
+    }
+    pub.onclick=()=>change(N.preset);local.onclick=()=>change('ws://127.0.0.1:18769/ws');
+    server.onchange=()=>change(server.value);
+    server.onkeydown=e=>{if(e.key==='Enter')server.blur();};
     code.oninput=()=>{code.value=code.value.toUpperCase();};
     code.onkeydown=e=>{if(e.key==='Enter')quick.click();};
-    quick.onclick=()=>join(code.value);
-    refresh(false);code.focus();
+    const matched=()=>latest.find(r=>r.code===code.value);
+    quick.onclick=()=>join(code.value,matched());
+    shareBtn.onclick=()=>{
+      const row=matched()||(!code.value&&latest.length===1?latest[0]:null);
+      if(!row&&D){
+        if(!latest.length)return error(Error(t('noLan')));
+        const d=dialog(t('share'));
+        for(const item of latest){
+          const btn=h('button','btn','',d);btn.textContent=item.name+' · '+item.code;
+          btn.onclick=()=>{d.close();share(item.code,item.ws,true);};
+        }
+        return;
+      }
+      if(!row&&location.protocol==='file:')return error(Error(t('lanWeb')));
+      if(code.value&&!/^[A-HJ-NP-Z2-9]{5}$/.test(code.value))return error(Error(t('badCode')));
+      share(row?.code||code.value,row?.ws||N.origin,true);
+    };
+    measure();refresh(!!invite?.lan);code.focus();
+    if(invite?.code){
+      code.value=invite.code;
+      join(code.value,{ws:N.origin,proto:N.PROTO_VERSION});
+    }
   }
   function multiplayerHUD(){
     const net=SG.net;
     const card=h('div','panel room-card hide','',hud);
     const msg=h('div','mp-message hide','',hud);
-    let signature='',tid;
+    let signature='',tid,lastRoom;
+    SG.i18n.onChange(()=>{if(G.net&&lastRoom)renderRoom(lastRoom);});
     bus.on('message',m=>{
       msg.textContent=m.name+'　'+m.text;show(msg,true);
       clearTimeout(tid);tid=setTimeout(()=>show(msg,false),5500);
     });
-    bus.on('networkError',text=>info('連線提示',text));
+    bus.on('networkError',text=>info(t('netTitle'),text));
     bus.on('mode',()=>{
       if(els.hs?.dataset.edit==='online'&&!G.net){els.hs.remove();els.hs=null;}
-      signature='';show(card,false);show(msg,false);hud.classList.toggle('online',!!G.net);
+      signature='';lastRoom=null;show(card,false);show(msg,false);hud.classList.toggle('online',!!G.net);
       if(ui.liveTags){Object.values(ui.liveTags).forEach(e=>e.remove());ui.liveTags=null;}
     });
-    bus.on('room',m=>{
+    bus.on('room',renderRoom);
+    function renderRoom(m){
+      lastRoom=m;
       const session=G.net;
       if(els.hs?.dataset.edit&&(!G.lobby||!session.host)){els.hs.remove();els.hs=null;}
       if(!G.lobby){
         show(card,false);
         if(['prep','reveal'].includes(m.st.phase)){
           const need=Object.values(m.st.players).filter(p=>p.connected&&!p.bot);
-          const txt='投票跳過 Y　'+Object.keys(m.st.votes).filter(id=>m.st.players[id===session.id?'you':id]?.connected).length+'/'+need.length+' 已投票';
+          const txt=t('voteSkip')+'　'+Object.keys(m.st.votes).filter(id=>m.st.players[id===session.id?'you':id]?.connected).length+'/'+need.length;
           if(E.vote.textContent!==txt)E.vote.textContent=txt;
         }
         return;
       }
-      const key=JSON.stringify([m.host,m.code,m.summary,m.actors.map(p=>[p.id,p.ready,p.mat])]);
+      const key=JSON.stringify([G.opts.lang,m.host,m.code,m.summary,m.actors.map(p=>[p.id,p.ready,p.mat])]);
       if(key===signature)return;
       signature=key;show(card,true);card.replaceChildren();
-      h('strong','','',card).textContent=m.settings.name;
+      h('strong','','',card).textContent=(session.locked?'🔒 ':'')+m.settings.name;
       badges(card,m.summary,true);
-      if(session.host)h('button','btn edit-rules','修改規則',card).onclick=()=>openHost();
-      const invite=h('button','btn code','房號　<b>'+m.code+'</b>　複製',card);
-      function copy(value){
-        return async()=>{try{await navigator.clipboard.writeText(value);ui.toast('已複製');}catch{window.prompt('複製邀請',value);}};
-      }
-      invite.onclick=copy(m.code);
-      if(session.lan?.url){
-        h('small','','同一網路的朋友用瀏覽器開啟',card);
-        const url=h('button','btn lan-url','',card);
-        url.textContent=session.lan.url;url.onclick=copy(session.lan.url);
-        h('small','','線上預設　'+net.preset,card);
-      }
+      if(session.host)h('button','btn edit-rules',t('edit'),card).onclick=()=>openHost();
+      const invites=h('div','mp-buttons','',card);
+      const invite=h('button','btn code','<b>'+m.code+'</b>',invites);
+      invite.title=t('copyCode');invite.onclick=()=>copy(m.code,invite);
+      h('button','btn share',t('share'),invites).onclick=()=>share(m.code,session.url,!!session.lan);
       const rows=h('div','roster','',card);
       for(const a of m.actors){
         const row=h('div','','',rows);
-        h('span','','',row).textContent=(a.id==='you'?'你 · ':'')+a.name;
-        h('small','','',row).textContent=(a.id===(session.host?'you':m.host)?'房主 ':'')+(a.mat?'報名 ':'')+(a.ready?'已準備':'');
-        if(session.host&&a.id!=='you')h('button','btn','踢出',row).onclick=()=>net.send({type:'kick',id:a.id});
+        h('span','','',row).textContent=(a.id==='you'?t('you')+' · ':'')+a.name;
+        h('small','','',row).textContent=(a.id===(session.host?'you':m.host)?t('owner')+' ':'')+(a.mat?t('enrolled')+' ':'')+(a.ready?t('readyUp'):'');
+        if(session.host&&a.id!=='you')h('button','btn',t('kick'),row).onclick=()=>net.send({type:'kick',id:a.id});
       }
       const actions=h('div','mp-buttons','',card);
-      if(session.host)h('button','btn cat','開始遊戲',actions).onclick=()=>{net.move();net.send({type:'start'});};
-      h('button','btn dog',m.actors.find(a=>a.id==='you').ready?'取消準備':'準備',actions).onclick=()=>net.vote();
-      h('button','btn','離開',actions).onclick=()=>G.toTitle();
-      h('small','','T 聊天　 V 麥克風　 B 耳機',card);
-    });
+      if(session.host)h('button','btn cat',t('start'),actions).onclick=()=>{net.move();net.send({type:'start'});};
+      h('button','btn dog',m.actors.find(a=>a.id==='you').ready?t('unready'):t('readyUp'),actions).onclick=()=>net.vote();
+      h('button','btn',t('leave'),actions).onclick=()=>G.toTitle();
+      h('small','','T '+t('k_chat')+'　V '+t('k_mic')+'　B '+t('k_ear'),card);
+    }
   }
   function mapList(parent,S){
     const ls=h('div','maplist','',parent);
@@ -324,7 +391,7 @@
       b.style.gridColumn='auto';
       b.style.minWidth='0';
       if(id==='random'){
-        h('div','dice','🎲',b);h('span','','隨機地圖',b);
+        h('div','dice','🎲',b);h('span','',t('randomMap'),b);
       }else{
       const img=h('img','mapimg','',b);
       img.src=G.mapPhoto(id);img.alt=t(id);
@@ -340,15 +407,15 @@
     const S=editing?{...G.settings}:G.settings;
     const o=els.hs=h('div','ov2 hs','',root);
     const card=h('div','host panel','',o);
-    const title=h('header','',editing?'房主設定':'建立房間',card);
+    const title=h('header','',editing?t('host'):t('create'),card);
     const create=editing?()=>{
       if(G.net)SG.net.send({type:'settings',settings:S});
       else {Object.assign(G.settings,S);G.enterLobby();}
     }:roomFields(card);
     if(editing)o.dataset.edit=G.net?'online':'solo';
-    h('h4','',editing?'選擇地圖':'<i>2</i> 選擇地圖',card);
+    h('h4','',(editing?'':'<i>2</i> ')+t('choose'),card);
     mapList(card,S);
-    h('h4','',editing?'遊戲模式':'<i>3</i> 遊戲模式',card);
+    h('h4','',(editing?'':'<i>3</i> ')+t('mode'),card);
     const row=h('div','mode-row','',card),modes=h('select','','',row);
     modes.dataset.f='mode';modes.setAttribute('aria-label',t('mode'));
     const interval=num(S,row,t('meow'),'meowEvery',0,600).lastChild;
@@ -362,7 +429,7 @@
     };
     const cap=h('div','modecap2','',card);
     const footer=h('footer','','',card),brief=h('div','','',footer);
-    const summary=h('div','summary','',brief),more=h('button','more','⚙️ 更多規則與濾鏡',brief);
+    const summary=h('div','summary','',brief),more=h('button','more','⚙ '+t('moreRules'),brief);
     const advanced=h('div','advanced','',card),L=h('div','','',advanced),M=h('div','','',advanced);
     advanced.id='host-options';more.setAttribute('aria-controls',advanced.id);
     function expand(on){
@@ -372,21 +439,21 @@
     more.onclick=()=>expand(advanced.hidden);expand(!!editing);
     function update(){
       const filters=[S.fMono&&t('mono'),S.fHorror&&t('horror'),S.fMosaic&&t('mosaic')].filter(Boolean);
-      summary.textContent='目前規則：躲 '+S.prep+'s · 找 '+(S.mode==='reverse'?90:S.seek)+'s · '+
-        '挑釁 '+(S.forcedMeow?S.meowEvery+'s':t('off'))+' · '+(S.unlimited?'無限彈':S.ammo+' 發')+' · '+(filters.join(' / ')||'無濾鏡');
+      summary.textContent=t('hideTime')+' '+S.prep+'s · '+t('seekTime')+' '+(S.mode==='reverse'?90:S.seek)+'s · '+
+        t('k_taunt')+' '+(S.forcedMeow?S.meowEvery+'s':t('off'))+' · '+(S.unlimited?t('unlimited'):t('rounds',S.ammo))+' · '+(filters.join(' / ')||t('noFilters'));
     }
     card.addEventListener('click',update);
     card.addEventListener('change',update);
-    h('h5','','時間與計分',L);
+    h('h5','',t('timing'),L);
     num(S,L, t('prep'), 'prep', 5, 999999); var seekInput = num(S,L, t('seek'), 'seek', 10, 999999).lastChild; num(S,L, t('reveal'), 'reveal', 5, 999999);
     tog(L, t('board'), 'board',S).dataset.k = 'board'; num(S,L, t('boardEvery'), 'boardEvery', 1, 600);
-    var d=M;h('h5','','環境與輔助',M);
+    var d=M;h('h5','',t('assist'),M);
     ['night', 'breedEyes', 'paintAids', 'knockNoise'].forEach(function (k) { tog(d, t(k), k,S).dataset.k = k; });
     const dogInput=num(S,L, t('dogs'), 'dogs', 1, 3).lastChild;
     cyc(L, t('limit'), [false, true], function () { return !S.unlimited; }, function (v) { S.unlimited = !v; am.style.display = v ? '' : 'none'; }, function (v) { return v ? t('on') : t('off'); }).dataset.k = 'ammoLimit'; var am = num(S,L, t('ammo') + ' (1–99)', 'ammo', 1, 99); am.style.display = S.unlimited ? 'none' : ''; // the original's optional rule since 2.3.0, at the bottom of the list
     const bk=h('button','btn',key('Esc')+' '+t('back'),title);
-    bk.dataset.act='hs-back';bk.onclick=()=>{o.remove();els.hs=null;};
-    const st=h('button','btn cat big',editing?'套用規則':'開始遊戲',footer);
+    bk.dataset.act='hs-back';bk.onclick=()=>{SG.net.cancel();o.remove();els.hs=null;};
+    const st=h('button','btn cat big',editing?t('apply'):t('start'),footer);
     st.dataset.act='hs-start';
     st.onclick=async()=>{
       st.disabled=true;
@@ -416,16 +483,12 @@
     var bk = h('button', 'btn', key('Esc') + ' ' + t('back'), L); bk.dataset.act = 'op-back'; bk.onclick = function () { o.remove(); els.op = null; buildMenu(); };
     h('h3', '', t(tab), P);
     var sl = function (label, min, max, val, fmt, on) { return ui.slider(P, label, { wide: true, min: min, max: max, value: val, fmt: fmt, on: on }); }, pc = function (v) { return Math.round(v) + '%'; };
-    if (tab === 'users') { var st = G.state; h('p', '', st ? Object.keys(st.players).map(function (id) { var e = G.ent(id); return (e ? e.name : id) + (st.players[id].bot ? '（機器人）' : '（你，房主）'); }).join('<br>') : t('empty'), P); }
+    if (tab === 'users') h('p','','',P).textContent=G.state?G.state.order.map(id=>G.ent(id)?.name||id).join(' · '):t('empty');
     if (tab === 'friends') h('p', '', t('nofriends'), P);
     if (tab === 'audio') { sl(t('master'), 0, 100, A ? A.volume * 100 : 70, pc, function (v) { if (A) A.setVolume(v / 100); }).row.dataset.s = 'master'; sl(t('sfx'), 0, 100, O.sfx * 100, pc, function (v) { O.sfx = v / 100; if (A) A.setLevel('sfx', O.sfx); }).row.dataset.s = 'sfx'; sl(t('amb'), 0, 100, O.amb * 100, pc, function (v) { O.amb = v / 100; if (A) A.setLevel('amb', O.amb); }).row.dataset.s = 'amb'; sl(t('music'), 0, 100, O.music * 100, pc, function (v) { O.music = v / 100; if (A) { A.levels.mus = O.music; if (A.mus && A.mus.gainNode) A.mus.gainNode.gain.value = O.music; } }).row.dataset.s = 'music'; tog(P, t('searchMusic'), 'searchMusic', O).dataset.k = 'searchMusic'; }
     if (tab === 'video') { cyc(P, t('quality'), ['low', 'high'], function () { return O.quality; }, function (v) { O.quality = v; G.applyOpts(); }, function (v) { return t(v); }); sl(t('res'), 50, 150, O.res * 100, pc, function (v) { O.res = v / 100; G.applyOpts(); }).row.dataset.s = 'res'; tog(P, t('shadows'), 'shadows', O, G.applyOpts).dataset.k = 'shadows'; tog(P, t('post'), 'post', O, G.applyOpts).dataset.k = 'post'; cyc(P, t('fps'), [0, 60, 120, 144], function () { return O.fpsCap; }, function (v) { O.fpsCap = v; }, function (v) { return v ? v + ' fps' : t('uncapped'); }).dataset.k = 'fpsCap'; tog(P, t('fpsOn'), 'showFps', O).dataset.k = 'showFps'; }
-    if (tab === 'general') { cyc(P, t('lang'), ['zh', 'ja', 'en'], function () { return O.lang; }, function (v) { O.lang = v; buildMenu(); openOptions('general'); keycol(); cbar(); }, function (v) { return { zh: '繁體中文', ja: '日本語', en: 'English' }[v]; }).dataset.k = 'lang'; sl(t('sens'), 30, 300, O.sens * 100, pc, function (v) { O.sens = v / 100; }).row.dataset.s = 'sens'; tog(P, t('invert'), 'invertY', O).dataset.k = 'invertY'; sl(t('fov'), 80, 110, O.fov, function (v) { return Math.round(v) + '°'; }, function (v) { O.fov = Math.round(v); }).row.dataset.s = 'fov'; h('p', 'note', t('localeNote'), P); }
-    if (tab === 'faq' && O.lang !== 'zh') {
-      h('div', 'faq', O.lang === 'ja'
-        ? '<p><b>猫（隠れる側）</b><br>R でポーズ、F でペイント。スペースを押してプレビューし、離して採色します。3 で障害物越しに塗れます。</p><p><b>犬（鬼）</b><br>隠れた猫を探しましょう。犬の視界に入っても気づかれない猫にはポイントが入ります。</p><p>' + t('noNet') + '</p>'
-        : '<p><b>Cats (hiders)</b><br>Hold R to pose. Press F to paint, then hold Space to preview and release to sample a colour. Press 3 to paint through objects.</p><p><b>Dogs (seekers)</b><br>Find the hidden cats. Cats earn points for staying still in sight without being spotted.</p><p>' + t('noNet') + '</p>', P);
-    } else if (tab === 'faq') h('div', 'faq', '<p><b>'+key(t('doubleW'))+' · '+t('k_run')+'</b><br>'+t('runHint')+'</p><p><b>Q. 怎麼玩？</b><br>貓咪（躲藏者）：在繪畫時間裡找地方、擺姿勢（按住 ' + key('R') + '）、把自己塗成背景的顏色（' + key('F') + '）。獵犬（鬼）：搜索時間裡用漆彈槍找出躲藏者，限彈時打空會少一發，打中補一發。無限彈時連續打空 3 槍會過熱 2.5 秒。</p><p><b>Q. 分數是什麼？</b><br>獵犬的畫面裡有你、卻沒發現你，你的分數就一直漲；獵犬正對著你時每一跳 45 分。移動中不算分。</p><p><b>Q. 可以爬牆嗎？</b><br>可以。靠近任何東西按 ' + key(t('space')) + ' 就黏上去，' + key(t('space')) + ' 上、' + key('Ctrl') + ' 下、' + key('Shift') + ' 放開。黏著不動也不會滑下來。</p><p><b>Q. 被東西擋住畫不到？</b><br>按 ' + key('3') + ' 開啟穿透描繪。</p><p><b>Q. 可以連線嗎？</b><br>從「尋找房間」加入，或由桌面版開局域網房間。</p>', P);
+    if (tab === 'general') { localePicker(h('label','',t('lang')+' ',P)); sl(t('sens'), 30, 300, O.sens * 100, pc, function (v) { O.sens = v / 100; }).row.dataset.s = 'sens'; tog(P, t('invert'), 'invertY', O).dataset.k = 'invertY'; sl(t('fov'), 80, 110, O.fov, function (v) { return Math.round(v) + '°'; }, function (v) { O.fov = Math.round(v); }).row.dataset.s = 'fov'; }
+    if(tab==='faq')h('div','faq','<p>'+t('runHint')+'</p><p>'+t('faqCats')+'</p><p>'+t('faqDogs')+'</p>',P);
   }
 
   /* ------------------------------------------------------------------ HUD: right-edge key column, bottom-centre clone slots + context keys */
@@ -499,7 +562,7 @@
           row('3',t('k_thru'),G.seeThrough!==false)+row('5',t('free'));
         if(st.phase==='prep') s+=row('Y',t('skip'));
         if(st.phase==='seek'&&!G.paint.on&&!me.cling)s+=row('W',t('k_run'),false,t('doubleW'));
-      } else s+=(st.phase==='prep'?row('F','塗鴉整活'):'')+row('Left',t('k_fire'),false,t('left'))+row('Right',t('k_third'),G.third,t('right'))+
+      } else s+=(st.phase==='prep'?row('F',t('k_paint')):'')+row('Left',t('k_fire'),false,t('left'))+row('Right',t('k_third'),G.third,t('right'))+
         row('E',t('rear'))+row('2',t('k_tags'),G.tags);
       if(G.net) s+=row('V',t('k_mic'))+row('B',t('k_ear'));
     }
@@ -533,12 +596,12 @@
     s+='<div class="ctx">';
     if (G.fly) s+=cap('4',G.fly.hide?t('fly'):t('watch'))+cap('5',G.fly.hide?t('backToBody'):t('free'));
     else if (G.paint.on) {
-      const labels=({ja:['正面','側面','背面'],en:['Front','Side','Back']})[G.opts.lang]||['正面','側面','背面'];
+      const labels=[t('front'),t('sideView'),t('backView')];
       s+='<div class="views">'+cap('C','↻')+['front','side','back'].map((v,i)=>
         '<button class="cb" data-view="'+v+'">'+labels[i]+'</button>').join('')+'</div>';
-      s+=space('吸色')+cap('F','完成塗色');
+      s+=space(t('pick'))+cap('F',t('donePaint'));
     } else if(me.team==='cat'&&!me.out&&!me.cling&&st.phase==='seek'){
-      s+=cap('1','挑釁 (×2倍分)')+cap('Right','鎖定朝向',t('right'))+cap('5','自由鏡頭偷看')+space(t('jumpWall'));
+      s+=cap('1',t('taunt2'))+cap('Right',t('k_lock'),t('right'))+cap('5',t('peek'))+space(t('jumpWall'));
     } else {
       if(me.cling)s+=space(t('kickOff'))+cap('WASD',t('climbWall'))+cap('Shift',t('rel'));
       else s+=space(t(me.team==='cat'?'jumpWall':'k_jump'))+cap('Control',t('k_crouch'),'Ctrl')+cap('W',t('k_run'),t('doubleW'));
@@ -560,7 +623,7 @@
     var mk = function (pose, label, ang, cls) { var ic = pose === 'stand' ? '' : poseIcon(pose), b = h('button', 'seg ' + (cls || '') + (cur && cur.pose === pose ? ' cur' : ''), (ic ? '<img src="' + ic + '" alt="">' : '') + '<span>' + label + '</span>', w); b.dataset.pose = pose; b.style.left = Math.cos(ang) * 188 + 'px'; b.style.top = Math.sin(ang) * 188 + 'px'; b.onmouseenter = function () { setHover(b); }; b.onclick = function () { pick(pose); }; return b; };
     w.classList.toggle('dense',page===1);
     mk('stand', '✕ ' + t('cancel'), Math.PI / 2, 'cancel');
-    var NP = PG[page].length; for (var i = 0; i < NP; i++) { var p = PG[page][i]; if (p) mk(p, (INFO[p].walkable?'★ ':'')+INFO[p].label, Math.PI / 2 + (i + 1) * (Math.PI * 2 / (NP + 1))); }
+    var NP = PG[page].length; for (var i = 0; i < NP; i++) { var p = PG[page][i]; if (p) mk(p, (INFO[p].walkable?'★ ':'')+SG.i18n.label(INFO[p].label), Math.PI / 2 + (i + 1) * (Math.PI * 2 / (NP + 1))); }
     var c = G.me && G.me.c;
     var eb = h('button', 'more earb', 'E · ' + t('ears') + ' · ' + t(c && c.earFlat ? 'flat' : 'upright'), w.querySelector('.hub')); eb.dataset.act = 'ears'; eb.onclick = function (e) { e.stopPropagation(); G.setEars(!G.me.c.earFlat); hover = null; drawWheel(); };
     amount();
@@ -568,7 +631,7 @@
   function setHover(b) { hover = b ? b.dataset.pose : null; els.pw2.querySelectorAll('.seg').forEach(function (x) { x.classList.toggle('hov', x === b); }); amount(); }
   /* the bar in the hub: how far the hovered (or current) pose goes; the mouse wheel changes it while R is held */
   function amount() { var c = G.me && G.me.c, hub = els.pw2.querySelector('.amt'); if (!hub || !c) return; var pose = hover && hover !== 'stand' ? hover : c.pose, INFO = (SG.POSE_INFO || {})[pose], a = pose === c.pose ? c.poseAmount : (amtPose && amtPose[0] === pose ? amtPose[1] : INFO ? INFO.amount : 0.5);
-    hub.firstChild.style.width = Math.round((a == null ? 0.5 : a) * 100) + '%'; hub.style.visibility = pose === 'stand' || pose === 'crouch' ? 'hidden' : ''; els.pw2.querySelector('.amtl').textContent = pose === 'stand' || pose === 'crouch' ? '' : t('wheel') + ' · ' + (G.opts.lang === 'zh' && INFO && INFO.hint ? INFO.hint + ' ' : '') + Math.round((a == null ? 0.5 : a) * 100) + '%'; }
+    hub.firstChild.style.width = Math.round((a == null ? 0.5 : a) * 100) + '%'; hub.style.visibility = pose === 'stand' || pose === 'crouch' ? 'hidden' : ''; els.pw2.querySelector('.amtl').textContent = pose === 'stand' || pose === 'crouch' ? '' : t('wheel') + ' · ' + (G.opts.lang === 'zh-TW' && INFO && INFO.hint ? INFO.hint + ' ' : '') + Math.round((a == null ? 0.5 : a) * 100) + '%'; }
   function scrollAmount(dir) { var c = G.me && G.me.c; if (!c) return; var pose = hover && hover !== 'stand' ? hover : c.pose; if (pose === 'stand' || pose === 'crouch') return; var INFO = (SG.POSE_INFO || {})[pose];
     if (pose === c.pose) G.setPoseAmount(c.poseAmount + dir * 0.1); // the pose you are in changes live
     else { var a0 = amtPose && amtPose[0] === pose ? amtPose[1] : INFO ? INFO.amount : 0.5; amtPose = [pose, Math.max(0, Math.min(1, a0 + dir * 0.1))]; }
@@ -588,13 +651,13 @@
     el.querySelector('.bodyb .key').textContent=G.net?'J':'B';
     if(G.net){
       el.querySelector('.lot b').textContent=t('lottery');
-      el.querySelector('.lot small').textContent=L.on?'已報名':'站上地墊報名';
-      el.querySelector('.lot p').textContent=L.on&&G.settings.mode!=='double'?t('lobbyOn'):'房主開始或全員準備後抽選';
+      el.querySelector('.lot small').textContent=L.on?t('enrolled'):t('signUp');
+      el.querySelector('.lot p').textContent=L.on&&G.settings.mode!=='double'?t('lobbyOn'):t('draw');
       el.querySelector('.lot').classList.toggle('on',L.on);
       return;
     }
     if (!el.querySelector('.ehint')) h('div', 'ehint', key('E') + ' ' + t('host'), el);
-    el.querySelector('.lot b').textContent = Math.max(0, Math.ceil(L.t)); el.querySelector('.lot small').textContent = t('lottery'); el.querySelector('.lot p').textContent = L.on ? (G.settings.mode==='double'?'雙重模式 · 全員先躲再找':t('lobbyOn')) : t('lobbyTip'); el.querySelector('.lot').classList.toggle('on', !!L.on);
+    el.querySelector('.lot b').textContent = Math.max(0, Math.ceil(L.t)); el.querySelector('.lot small').textContent = t('lottery'); el.querySelector('.lot p').textContent = L.on ? (G.settings.mode==='double'?t('doubleTip'):t('lobbyOn')) : t('lobbyTip'); el.querySelector('.lot').classList.toggle('on', !!L.on);
   }
   function bodyPicker() {
     G.unlockPointer();G.stopInput();
@@ -604,12 +667,12 @@
       for(const [id,spec] of Object.entries(SG.CATS)){
         const row=h('div','breed','',grid);
         row.append(SG.poseIcon('stand',{size:64,spec,ears:'up',yaw:.32,pitch:.16}));
-        h('b','','',row).textContent=spec.name;
-        h('small','','',row).textContent=spec.tag;
+        h('b','','',row).textContent=SG.i18n.label(spec.name);
+        h('small','','',row).textContent=SG.i18n.label(spec.tag);
         for(const size of SG.RULES.cat.sizes){
           const b=h('button','','× '+size.toFixed(1),row);
           b.dataset.body=id+':'+size;
-          b.setAttribute('aria-label',spec.name+' × '+size.toFixed(1));
+          b.setAttribute('aria-label',SG.i18n.label(spec.name)+' × '+size.toFixed(1));
           b.onclick=()=>{G.setBody(id,size);mark();b.blur();};
         }
       }
@@ -692,11 +755,32 @@
   }
 
   SG.ui2 = {
+    invite(params){
+      if(params.has('room')||params.has('lan'))openFind({lan:params.has('lan'),code:params.get('room')?.toUpperCase()});
+    },
     t: t, openHost: openHost, openOptions: openOptions,
     init: function () {
       G = SG.game; bus = SG.bus; ui = SG.ui; E = ui.els; h = ui.h; show = ui.show; hud = E.hud; root = hud.parentNode;
       els.keycol = h('div', 'keycol', '', hud); els.cbar = h('div', 'cbar', '', hud); els.pw2 = h('div', 'pw2 hide', '', hud); els.lobby = h('div', 'lobbyhud hide', '', hud);
       buildMenu(); drawWheel(); multiplayerHUD();
+      SG.i18n.onChange(()=>{
+        buildMenu();drawWheel();keycol();cbar();
+        delete els.lobby.dataset.built;lobbyHud();
+        if(els.op)openOptions(els.op.querySelector('[data-tab].on').dataset.tab);
+        if(els.bp){const visible=!els.bp.classList.contains('hide');els.bp.remove();els.bp=null;if(visible)bodyPicker();}
+        if(els.hs){
+          const old=els.hs,fields=[...old.querySelectorAll('input,select')];
+          openHost();
+          els.hs.querySelector('[data-host].dog')?.classList.remove('dog');
+          els.hs.querySelector('[data-host="'+old.querySelector('[data-host].dog')?.dataset.host+'"]')?.click();
+          els.hs.querySelectorAll('input,select').forEach((el,i)=>{
+            const field=fields[i];
+            if(!field||el.classList.contains('room-name')&&field.defaultValue===field.value)return;
+            el.value=field.value;el.checked=field.checked;
+          });
+        }
+        els.refreshFind?.();
+      });
       bus.on('menu',pauseMenu);
       bus.on('mode',()=>{if(G.menuOpen)resume();});
       bus.on('wheel',d=>{if(d.open)G.unlockPointer();});
@@ -729,6 +813,7 @@
       window.addEventListener('keydown',e=>{
         const esc=e.key==='Escape',k=e.key.toLowerCase();
         const eat=()=>{e.stopImmediatePropagation();e.preventDefault();};
+        if(document.querySelector('dialog[open]'))return;
         if(esc && e.repeat){eat();return;}
         if(esc && els.closeFind){els.closeFind();eat();return;}
         if(G.menuOpen){
@@ -741,7 +826,7 @@
         }
         if(esc && els.bp && !els.bp.classList.contains('hide')){show(els.bp,false);eat();return;}
         if(els.hs||els.op){
-          if(esc){(els.hs||els.op).remove();els.hs=els.op=null;eat();}
+          if(esc){SG.net.cancel();(els.hs||els.op).remove();els.hs=els.op=null;eat();}
           else e.stopImmediatePropagation();
           return;
         }

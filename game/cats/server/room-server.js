@@ -9,6 +9,10 @@ const Core=bundled?require('../src/core/rules.js'):require('../web/src/core/rule
 const D=bundled?require('../src/render/maps.js'):require('../web/src/render/maps.js');
 const defaults=bundled?require('../data/rules.json'):require('../web/data/rules.json');
 const WEB=path.resolve(import.meta.dirname,bundled?'..':'../web');
+const {PROTO_VERSION,regions}=require(bundled?'../src/platform/adapter.js':'../web/src/platform/adapter.js');
+const hashPassword=value=>crypto.createHash('sha256').update(value).digest();
+const reject=(ws,reason)=>ws.send({type:'error',proto:PROTO_VERSION,reason,
+  text:reason==='version'?'Incompatible version. Update the game.':reason});
 const MAX = 12 * 1024 * 1024;
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const random = () => crypto.randomBytes(18).toString('hex');
@@ -91,7 +95,7 @@ function peer(socket, head, receive, departed) {
 }
 
 function options(o) {
-  const s={name:clean(o.name,22)||'貓咪同樂會',public:o.public!==false,bots:!!o.bots,
+  const s={name:clean(o.name,22)||'Paw Club',public:o.public!==false,bots:!!o.bots,
     map:o.map==='random'?D.maps[crypto.randomInt(D.maps.length)]:D.maps.includes(o.map)?o.map:D.maps[0],
     mode:['infection','basic','double','reverse','team'].includes(o.mode)?o.mode:'infection'};
   for(const [k,min,max,d] of [['maxPlayers',2,16,6],['dogs',1,3,1],['ammo',1,99,5],
@@ -207,7 +211,12 @@ function projection(o,d,b,map){
   return {distance,cos,off:distance*Math.sqrt(Math.max(0,1-cos*cos)),visible:clear(o,t,map)};
 }
 function room(code,opts,remove){
+  const {reserved,region:requested}=opts;
+  const region=requested==='lan'||regions.slice(1).includes(requested)?requested:'asia-east';
+  const digest=typeof opts.password==='string'&&opts.password?hashPassword(opts.password):null;
+  const metadata={proto:PROTO_VERSION,region,locked:!!digest};
   const settings=options(opts),rules=structuredClone(defaults);
+  opts=null; // Never retain the raw creation payload.
   function configure(){
     Object.assign(rules.round,{prepSec:settings.prep,seekSec:settings.seek,revealSec:settings.reveal});
     Object.assign(rules.dog,{startAmmo:settings.ammo,unlimited:settings.unlimited});
@@ -221,10 +230,10 @@ function room(code,opts,remove){
   const members=new Map(),reserve=random();
   let host=null,seed=0,seq=0,st,deadline=Date.now()+30000,last=Date.now(),scoreAt=0,callAt=0;
   const all=()=>[...members.values()], humans=()=>all().filter(p=>!p.bot&&p.ws);
-  const info=()=>({code,name:settings.name,host:members.get(host)?.name||'房主',players:humans().length,
+  const info=()=>({...metadata,code,name:settings.name,host:members.get(host)?.name||'Host',players:humans().length,
     maxPlayers:settings.maxPlayers,...summary,phase:st.phase,age:Math.floor((Date.now()-created)/1000)});
   function player(ws,bot=false){
-    const id='p'+(++seq),p={id,ws,bot,name:(bot?'豆豆':'玩家')+seq,token:random(),breed:breeds[0],dog:'shiba',size:1};
+    const id='p'+(++seq),p={id,ws,bot,name:(bot?'Bot ':'Player ')+seq,token:random(),breed:breeds[0],dog:'shiba',size:1};
     members.set(id,p);
     if(ws){ws.p=p;ws.room=api;}
     reset(p);return p;
@@ -257,7 +266,7 @@ function room(code,opts,remove){
   }
   function lobby(){
     for(const p of all())if(!p.ws)members.delete(p.id);else reset(p);
-    host=members.has(host)?host:humans()[0]?.id;
+    if(host&&!members.has(host))migrate();
     st=Core.createState(all(),rules,Math.random,'basic');layoutForRound(0);
   }
   // No hider-derived transforms, clones or paint are present on a hunter's wire in prep.
@@ -343,7 +352,7 @@ function room(code,opts,remove){
   function start(first){
     if(st.phase!=='lobby')return;
     if(settings.bots&&!first)while(members.size<settings.maxPlayers)player(null,true);
-    if(members.size<2)return send({type:'notice',text:'至少需要兩名玩家'});
+    if(members.size<2)return send({type:'notice',reason:'needTwo'});
     const pool=all();
     for(let i=pool.length-1;i>0;i--){
       const j=crypto.randomInt(i+1);
@@ -418,12 +427,17 @@ function room(code,opts,remove){
     }
     apply({type:'shoot',dog:p.id,now,hit,fleeing,decoy:slot!==null});
   }
+  function migrate(){
+    const next=humans()[0]; // Map iteration preserves original join order.
+    host=next?.id;
+    if(next)send({type:'notice',reason:'newHost',name:next.name,host});
+  }
   function leave(p,immediate=false){
     if(!p||!members.has(p.id))return;
     if(p.ws){p.ws.room=null;p.ws.p=null;p.ws=null;}
     if(!immediate&&st.phase!=='lobby'){p.until=Date.now()+10000;return;}
     p.until=0;p.token=null;
-    if(host===p.id)host=humans()[0]?.id;
+    if(host===p.id)migrate();
     if(!humans().length&&!all().some(q=>q.until))return remove();
     if(st.phase==='lobby'){
       members.delete(p.id);st=Core.createState(all(),rules,Math.random,'basic');sync();
@@ -437,12 +451,19 @@ function room(code,opts,remove){
   function join(ws,m){
     let p=m.token&&all().find(q=>q.token===m.token&&!q.ws&&q.until>Date.now());
     if(!p){
-      if(st.phase!=='lobby'||members.size>=settings.maxPlayers||(!host&&opts.reserved&&m.token!==reserve))
-        return ws.send({type:'error',text:'房間已滿、已開局或正在建立'});
+      if(st.phase!=='lobby')return reject(ws,'started');
+      if(members.size>=settings.maxPlayers)return reject(ws,'full');
+      const owner=reserved&&!host&&m.token===reserve;
+      if(!host&&reserved&&!owner)return reject(ws,'pending');
+      if(digest&&!owner&&m.type!=='create'){
+        if(!m.password||typeof m.password!=='string')return reject(ws,'required');
+        if(!crypto.timingSafeEqual(digest,hashPassword(m.password)))return reject(ws,'wrong');
+      }
       p=player(ws);host=host||p.id;
+      p.name=clean(m.nickname,20)||p.name;
       st=Core.createState(all(),rules,Math.random,'basic');
     }else{p.ws=ws;ws.room=api;ws.p=p;p.until=0;host=host||p.id;}
-    ws.send({type:'joined',id:p.id,token:p.token,code});
+    ws.send({type:'joined',...metadata,id:p.id,token:p.token,code});
     sync([],true,p);sync();
   }
   function message(p,m){
@@ -634,11 +655,18 @@ function createRoomServer({web=WEB}={}){
   const list=()=>[...rooms.values()].filter(r=>r.settings.public).map(r=>r.info());
   function receive(ws,m){
     if(ws.room)return ws.room.message(ws.p,m);
-    if(m.type==='list')return ws.send({type:'rooms',rooms:list()});
-    if(m.type==='create')m.code=createRoom(m.settings,false).code;
+    if(m.proto!==PROTO_VERSION)return reject(ws,'version');
+    if(m.type==='list'){
+      const rows=list().filter(r=>!m.region||(m.region==='all'?r.region!=='lan':r.region===m.region));
+      return ws.send({type:'rooms',proto:PROTO_VERSION,rooms:rows});
+    }
+    if(m.type==='create'){
+      const settings=m.settings||{};
+      m.code=createRoom({...settings,region:m.region??settings.region,password:m.password??settings.password},false).code;
+    }
     if(['create','join'].includes(m.type)){
       const r=rooms.get(m.code);
-      if(r)r.join(ws,m);else ws.send({type:'error',text:'找不到房間，請核對房號'});
+      if(r)r.join(ws,m);else reject(ws,'missing');
     }
   }
   const root=fs.realpathSync(web);
@@ -648,7 +676,15 @@ function createRoomServer({web=WEB}={}){
     if(!['GET','HEAD'].includes(req.method))return reply(405);
     let file;
     try{file=decodeURIComponent(new URL(req.url,'http://localhost').pathname);}catch{return reply(400);}
-    if(file==='/healthz')return reply(200,JSON.stringify({ok:true,rooms:rooms.size,players:[...clients].filter(c=>c.room).length}),'application/json');
+    // Only a local browser on a LAN-enabled listener can ask for the share address.
+    if(file==='/api/lan'){
+      const local=server.address();
+      if(local.address!=='0.0.0.0'||req.socket.remoteAddress!=='127.0.0.1'||
+        !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host||''))return reply(204);
+      return import('./lan.js').then(({lanIP})=>reply(200,lanIP()),()=>reply(204));
+    }
+    if(file==='/healthz')res.setHeader('Access-Control-Allow-Origin','*');
+    if(file==='/healthz')return reply(200,JSON.stringify({ok:true,proto:PROTO_VERSION,rooms:rooms.size,players:[...clients].filter(c=>c.room).length}),'application/json');
     if(file==='/api/rooms')return reply(200,JSON.stringify(list()),'application/json');
     if(file==='/favicon.ico')return reply(204);
     if(file==='/')file='/index.html';
@@ -694,4 +730,4 @@ function createRoomServer({web=WEB}={}){
   }
   return {server,listen,close,createRoom,list,summary:code=>rooms.get(code)?.info()};
 }
-export {createRoomServer, D, clear};
+export {createRoomServer, D, clear, PROTO_VERSION};

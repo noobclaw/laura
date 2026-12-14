@@ -2,16 +2,20 @@
    fields, never user text or opaque WebRTC messages, to the game's "you". */
 (function(SG){
   'use strict';
+  const {PROTO_VERSION}=SG.platform;
+  const {t}=SG.i18n;
+  const problem=reason=>Object.assign(Error(t(reason)),{reason});
   const desktop=window.CATS_DESKTOP;
   const preset=desktop?.defaultServerUrl||'wss://256btc.com/ws';
   const origin=/^https?:$/.test(location.protocol)?location.origin.replace(/^http/,'ws')+'/ws':preset;
-  const N=SG.net={preset,origin};
+  const N=SG.net={preset,origin,PROTO_VERSION};
   let G,bus,ws,timer,retry,saveTimer,ops=[],address=desktop?preset:origin;
   try{address=localStorage.getItem('cats.server')||address;}catch{}
   N.address=()=>address;
   N.setAddress=value=>{
-    const url=new URL(value.trim().replace(/^http/i,'ws'));
-    if(!/^wss?:$/.test(url.protocol)||url.username||url.password||url.hash)throw Error('請輸入 ws:// 或 wss:// 位址');
+    let url;
+    try{url=new URL(value.trim().replace(/^http/i,'ws'));}catch{throw problem('badUrl');}
+    if(!/^wss?:$/.test(url.protocol)||url.username||url.password||url.hash)throw problem('badUrl');
     if(url.pathname==='/')url.pathname='/ws';
     address=url.href;
     try{localStorage.setItem('cats.server',address);}catch{}
@@ -146,7 +150,7 @@
     mic?.getTracks().forEach(t=>t.stop());mic=null;
     for(const key of links.keys())closeLink(key);
   }
-  function relay(id,msg){N.send({type:'rtc',id,signal:JSON.stringify(msg)});}
+  function relay(id,msg){if(!G.net?.peers.includes(id))return;N.send({type:'rtc',id,signal:JSON.stringify(msg)});}
   function volume(l){
     l.audio.volume=muted?0:Math.max(0,1-distance(G.ent(l.id+'#h')||G.ent(l.id))/12)**2;
   }
@@ -164,9 +168,9 @@
     pc.ontrack=e=>{
       if(out)return;
       audio.srcObject=e.streams[0]||new MediaStream([e.track]);volume(l);
-      audio.play().catch(()=>notify('點一下遊戲畫面即可收聽語音'));
+      audio.play().catch(()=>notify(t('clickVoice')));
     };
-    pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')notify('語音連線不穩，仍可按 T 聊天');};
+    pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')notify(t('weakVoice'));};
     return l;
   }
   async function offer(id){
@@ -176,7 +180,7 @@
       for(const t of mic.getAudioTracks())pc.addTrack(t,mic);
       await pc.setLocalDescription(await pc.createOffer());
       relay(id,{out:true,sdp:pc.localDescription});
-    }catch{notify('目前無法傳送語音，可按 T 聊天');}
+    }catch{notify(t('noVoice'));}
   }
   async function signal(m){
     try{
@@ -194,28 +198,28 @@
           relay(m.id,{out:false,sdp:pc.localDescription});
         }
       }
-    }catch{notify('語音暫時無法使用，可按 T 聊天');}
+    }catch{notify(t('noVoice'));}
   }
   function peers(){
     for(const [key,l] of links)if(!G.net.peers.includes(l.id))closeLink(key);else volume(l);
     if(mic)for(const id of G.net.peers)offer(id);
   }
   N.voice=async k=>{
-    if(k==='b'){muted=!muted;peers();return notify(muted?'耳機已靜音':'耳機已開啟');}
+    if(k==='b'){muted=!muted;peers();return notify(muted?t('muted'):t('unmuted'));}
     if(mic){
       mic.getTracks().forEach(t=>t.stop());mic=null;
       for(const id of G.net.peers){relay(id,{out:true,stop:true});closeLink(id+true);}
-      return notify('麥克風已關閉');
+      return notify(t('micOff'));
     }
     if(asking)return;
     const session=G.net;asking=true;
     try{
       if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)
-        return notify('語音需要 HTTPS 或桌面版，可按 T 聊天');
+        return notify(t('secure'));
       const stream=await navigator.mediaDevices.getUserMedia({audio:true});
       if(session!==G.net)return stream.getTracks().forEach(t=>t.stop());
-      mic=stream;peers();notify('已開啟近距離語音，再按 V 關閉');
-    }catch{notify('無法使用麥克風，請檢查裝置與權限。仍可按 T 聊天');}
+      mic=stream;peers();notify(t('micOn'));
+    }catch{notify(t('micError'));}
     finally{asking=false;}
   };
   function receive(m){
@@ -247,8 +251,8 @@
       case 'paint':return paint(m);
       case 'blast':m.hit=local(m.hit);m.friend=local(m.friend);return G.networkBlast(m);
       case 'dry':return bus.emit('dryfire');
-      case 'notice':return notify(m.text);
-      case 'kicked':G.toTitle();return bus.emit('networkError','已被房主移出房間');
+      case 'notice':return notify(t(m.reason,m.name));
+      case 'kicked':G.toTitle();return bus.emit('networkError',t('kicked'));
       case 'chat':
         bus.emit('say',{...m,ms:5500});bus.emit('message',m);return;
       case 'meow':return whistle(m.id,m.forced);
@@ -257,62 +261,121 @@
         G.likes[m.id]=m.n;bus.emit('like',m);return;
     }
   }
-  function connect(url,request,lan){
+  let generation=0;
+  const pending=new Set();
+  function connect(url,request,lan=null){
     return new Promise((resolve,reject)=>{
-      const socket=new WebSocket(url);
-      let joined=false,chain=Promise.resolve();
-      const fail=text=>{clearTimeout(timeout);reject(Error(text));socket.close();};
-      const timeout=setTimeout(()=>fail('連線逾時，請確認伺服器位址'),8000);
-      socket.onopen=()=>socket.send(JSON.stringify(request));
+      const listing=request.type==='list';
+      let socket;
+      try{socket=new WebSocket(url);}catch{return reject(problem('badUrl'));}
+      let joined=false,done=false,chain=Promise.resolve();
+      function finish(error,value){
+        if(done)return;
+        done=true;clearTimeout(timeout);pending.delete(cancel);
+        if(!joined)socket.close();
+        if(error)reject(problem(error));else resolve(value);
+      }
+      const cancel=()=>finish('cancel');
+      if(!listing)pending.add(cancel);
+      const timeout=setTimeout(()=>finish('timeout'),8000);
+      socket.onopen=()=>{
+        if(done)return;
+        socket.send(JSON.stringify({...request,proto:PROTO_VERSION,
+          nickname:listing?undefined:SG.platform.getIdentity().nickname}));
+        request=null;
+      };
       socket.onmessage=e=>{
-        const m=JSON.parse(e.data);
-        if(m.type==='error')return fail(m.text);
-        if(m.type==='rooms'){clearTimeout(timeout);socket.close();return resolve(m.rooms);}
-        if(m.type==='joined'){
-          joined=true;clearTimeout(timeout);ws=socket;
+        if(done&&!joined)return;
+        let m;
+        try{m=JSON.parse(e.data);}catch{return finish('badData');}
+        if(!joined&&m.proto!==PROTO_VERSION)return finish('version');
+        if(m.type==='error')return finish(m.reason||'noNet');
+        if(listing&&m.type==='rooms')return finish(null,m.rooms);
+        if(!listing&&!joined&&m.type==='joined'){
+          joined=true;ws=socket;
+          if(m.region==='lan')lan ||= {url:N.base(url)};
           G.net={...m,url,lan,peers:[],saved:G.net?.saved||G.settings};
           clearInterval(timer);timer=setInterval(()=>{N.move();flush();},60);
-          resolve(m.code);return;
+          finish(null,m.code);return;
         }
         chain=chain.then(()=>{if(socket===ws)return receive(m);}).catch(error=>{
-          console.error('Room message',m.type,error);notify('連線資料異常');
+          console.error('Room message',m.type,error);notify(t('badData'));
         });
       };
       socket.onclose=()=>{
-        if(!joined)return fail('無法連線，請確認伺服器位址');
+        if(!joined)return finish('noNet');
         if(socket!==ws||!G.net)return;
-        ws=null;clearInterval(timer);dropVoice();
+        ws=null;clearInterval(timer);dropVoice();N.clearPaint();
         const session=G.net;
-        notify('連線中斷，正在重新加入…');
+        notify(t('reconnecting'));
         let n=0;
         async function resume(){
           if(G.net!==session)return;
           try{await connect(url,{type:'join',code:session.code,token:session.token},lan);}
-          catch{if(G.net!==session)return;
-            if(++n<4)retry=setTimeout(resume,1200);
-            else{G.toTitle();bus.emit('networkError','已離開房間，請重新加入');}}
+          catch(e){if(G.net!==session)return;
+            if(++n<4&&e.reason!=='version')retry=setTimeout(resume,1200);
+            else{G.toTitle();bus.emit('networkError',t(e.reason==='version'?'version':'disconnected'));}}
         }
         retry=setTimeout(resume,600);
       };
     });
   }
-  N.list=(url=address)=>connect(url,{type:'list'});
-  N.join=(code,url=address)=>connect(url,{type:'join',code:code.toUpperCase()},url!==address?{url:url.replace(/^ws/,'http').replace(/ws$/,'')}:null);
-  N.create=async(settings,isLan)=>{
-    if(isLan&&desktop){
-      const info=await desktop.startLanHost(settings);
-      try{return await connect(info.wsUrl,{type:'join',code:info.code,token:info.token},info);}
-      catch(e){await desktop.stopLanHost();throw e;}
-    }
-    if(isLan&&location.protocol==='file:')throw Error('請從房主的 HTTP 網址開啟，或使用桌面版');
-    return connect(isLan?origin:address,{type:'create',settings},isLan?{url:location.protocol==='file:'?'':location.origin+'/'}:null);
+  N.base=url=>new URL('/',url.replace(/^ws/,'http')).href;
+  N.list=(url=address,region)=>connect(url,{type:'list',region});
+  N.nodes=region=>[...new Set(SG.platform.getRegions()
+    .filter(n=>region==='all'||n.id===region).map(n=>n.url))];
+  N.cancel=()=>{generation++;for(const stop of pending)stop();};
+  function begin(){
+    if(G.net)G.toTitle();
+    N.cancel();
+    return generation;
+  }
+  N.join=(code,url=address,password)=> {
+    begin();
+    return connect(url,{type:'join',code:code.toUpperCase(),password});
   };
+  N.create=async(settings,isLan)=>{
+    const ticket=begin();
+    const region=isLan?'lan':settings.region||'asia-east';
+    if(isLan&&desktop){
+      // The existing shell owns one LAN service. Don't tear down another player's room.
+      if(hosted){
+        // Public lists omit private rooms. Check the service itself before reusing its port.
+        const health=await fetch(N.base(hosted.wsUrl)+'healthz',{signal:AbortSignal.timeout(3000)})
+          .then(r=>r.json()).catch(()=>null);
+        if(health?.rooms)throw problem('lanBusy');
+      }
+      if(ticket!==generation)throw problem('cancel');
+      hosted=null;
+      let info;
+      try{info=await desktop.startLanHost({...settings,region,proto:PROTO_VERSION});}
+      catch{throw problem('noNet');}
+      if(ticket!==generation){await desktop.stopLanHost();throw problem('cancel');}
+      hosted={wsUrl:info.wsUrl};
+      try{return await connect(info.wsUrl,{type:'join',code:info.code,token:info.token},info);}
+      catch(error){hosted=null;await desktop.stopLanHost();throw error;}
+    }
+    if(isLan&&location.protocol==='file:')throw problem('lanWeb');
+    const url=isLan?origin:N.nodes(region)[0]||address;
+    return connect(url,{type:'create',settings,region},isLan?{url:N.base(url)}:null);
+  };
+  let hosted;
+  // The desktop host stays alive across migration. Stop it once the room is empty.
+  async function releaseHost(service){
+    if(hosted!==service)return;
+    try{
+      const health=await fetch(N.base(service.wsUrl)+'healthz',{signal:AbortSignal.timeout(3000)}).then(r=>r.json());
+      if(hosted!==service)return;
+      if(!health.rooms){hosted=null;await desktop.stopLanHost();return;}
+      setTimeout(()=>releaseHost(service),4000);
+    }catch{if(hosted===service)setTimeout(()=>releaseHost(service),4000);}
+  }
   N.leave=()=>{
-    clearTimeout(retry);clearTimeout(saveTimer);clearInterval(timer);ops=[];dropVoice();
-    if(G.net?.lan?.token&&desktop)desktop.stopLanHost().catch(()=>{});
+    N.cancel();clearTimeout(retry);clearInterval(timer);N.clearPaint();dropVoice();
+    if(hosted&&G.net?.lan?.token){const service=hosted;setTimeout(()=>releaseHost(service),250);}
     N.send({type:'leave'});ws?.close();ws=null;
     if(G.net)G.settings=G.net.saved;
-    G.net=null;G.tags=false;G.roomSeed=null;
+    G.net=null;G.tags=false;G.roomSeed=null;G.likes={};G.liked=false;
   };
   N.init=(game,events)=>{
     G=game;bus=events;

@@ -17,10 +17,9 @@
     pat: '<svg class="ic" viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM9 9h6v6H9zM3 15h6v6H3zM15 15h6v6h-6z"/></svg>',
     eye: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 5C6.500 5 2.500 9.500 1.500 12c1 2.500 5 7 10.500 7s9.500-4.500 10.500-7C21.500 9.500 17.500 5 12 5zm0 11.200a4.200 4.200 0 1 1 0-8.400 4.200 4.200 0 0 1 0 8.400zm0-6.400a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400z"/></svg>'
   };
-  var PHASE = { prep: '躲藏準備', seek: '搜索中', reveal: '揭曉', lobby: '大廳' };
-  var GUIDE = ['用 <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> 走動，<span class="key">空白</span> 跳上家具，找個好位置', '按住 <span class="key">R</span>，移到姿勢上再放開', '按 <span class="key">F</span> 打開塗色', '按住 <span class="key">空白</span> 預覽，放開吸色，或點色票', '在自己身上按住左鍵塗色，中鍵拖曳可以轉視角', '很好！繼續塗到看不出來，準備好了按 <span class="key">Enter</span>'];
+  const tr=SG.i18n.t;
+  const phaseName=phase=>tr(phase+'Phase');
 
-  /* ---------- colour helpers ---------- */
   function hsv2rgb(h, s, v) { var f = function (n) { var k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))); }; return [f(5), f(3), f(1)]; }
   function rgb2hsv(r, g, b) { r /= 255; g /= 255; b /= 255; var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, hh = 0; if (d) { if (mx === r) hh = ((g - b) / d) % 6; else if (mx === g) hh = (b - r) / d + 2; else hh = (r - g) / d + 4; hh *= 60; if (hh < 0) hh += 360; } return [hh, mx ? d / mx : 0, mx]; }
   function hex(c) { return '#' + c.map(function (x) { return ('0' + Math.round(x).toString(16)).slice(-2); }).join(''); }
@@ -42,6 +41,7 @@
     init: function () {
       root = document.getElementById('ui'); G = SG.game; RULES = SG.RULES; bus = SG.bus;
       buildTitle(); buildHud(); buildPaint(); buildModals();
+      localize();SG.i18n.onChange(localize);
       bus.on('mode', onMode); bus.on('phase', onPhase); bus.on('frame', onFrame);bus.on('frame',updateSuggestions);
       bus.on('answer', function () { show(els.answer, true); });
       bus.on('guide', function (d) { setGuide(d.step); });
@@ -60,19 +60,19 @@
       bus.on('brush', function (d) { var v = Math.max(RULES.paint.brushMinCm, Math.min(RULES.paint.brushMaxCm, G.paint.size * 100 + d.d * 100)); G.paint.size = v / 100; P.size.set(v); });
       bus.on('tool', function () { markTool(); });
       bus.on('hit', function (d) { if (d.dog === 'you' && !RULES.dog.unlimited) { var ar = els.ammo.getBoundingClientRect(); pop('+1', ar.right + 4, ar.top, 'am'); }
-        if (d.dog !== 'you') toast(d.cat === 'you' ? (G.net?'被找到了！':'被找到了…按 Enter 看結果') : nameOf(d.cat) + ' 被找到了'); balls(); });
+        if (d.dog !== 'you') toast(d.cat === 'you' ? (G.net?tr('caughtMe'):tr('caughtMeSolo')) : tr('caughtOther',nameOf(d.cat))); balls(); });
       bus.on('miss', function (d) { if (d.dog === 'you' && !d.free && !SG.RULES.dog.unlimited) { var ar = els.ammo.getBoundingClientRect(); pop('−1', ar.right + 4, ar.top, 'am bad'); }
         if (d.dog === 'you') {
           if(d.overheated){
-            toast('連續打空 3 槍！彩彈槍冷卻 2.5 秒');
+            toast(tr('overheated'));
             bus.emit('dryfire');
-          }else if(d.free)toast(G.simT-G.splashAt<.5?'隊友上色！不扣彈藥':'沒打中（逃跑中的躲藏者不扣彈藥）');
-          else toast(RULES.dog.unlimited?'連續打空 '+G.state.players.you.missStreak+' / 3':'打空了，少一發');
+          }else if(d.free)toast(G.simT-G.splashAt<.5?tr('friendly'):tr('freeMiss'));
+          else toast(RULES.dog.unlimited?tr('miss')+' '+G.state.players.you.missStreak+' / 3':tr('minus'));
           els.ammo.classList.remove('shake'); void els.ammo.offsetWidth; els.ammo.classList.add('shake'); } balls(); });
-      bus.on('exhausted', () => toast('⚡ 體力耗盡！放開快跑恢復體力'));
-      bus.on('lowAmmo', function (d) { if (d.dog === 'you'&&!ui.syncAmmo) toast('只剩最後一發！'); });
-      bus.on('alert', function (d) { if (d.cat === 'you' || G.decoys.some(function (x) { return x.id === d.cat; })) toast('鬼盯上你了！'); });
-      bus.on('suspicion', function (d) { els.susBar.style.width = Math.min(100, d.v * 100) + '%'; els.sus.classList.toggle('seen', d.seen); els.susTx.textContent = d.seen ? '鬼正看著這邊' : '鬼沒看到你'; });
+      bus.on('exhausted', () => toast(tr('tired')));
+      bus.on('lowAmmo', function (d) { if (d.dog === 'you'&&!ui.syncAmmo) toast(tr('lastShot')); });
+      bus.on('alert', function (d) { if (d.cat === 'you' || G.decoys.some(function (x) { return x.id === d.cat; })) toast(tr('alert')); });
+      bus.on('suspicion', function (d) { els.susBar.style.width = Math.min(100, d.v * 100) + '%'; els.sus.classList.toggle('seen', d.seen); els.susTx.textContent = d.seen ? tr('seen') : tr('unseen'); });
       bus.on('end', function (d) { ui.lastEnd = d; });
       bus.on('spectate', function () { ui.spect = true; hints(G.side, G.state.phase); show(els.poses, false); show(els.acts, false); });
       bus.on('mode', function () { ui.spect = false; ovN = ovSum = 0; ovLast = -9; gain = 0; });
@@ -87,11 +87,11 @@
         }else if(cat==='you')toast(SG.ui2.t('saved'));
       });
       bus.on('room',()=>{if(ui.syncAmmo){ui.syncAmmo=false;balls();}});
-      bus.on('decoy', function (d) { toast(d.n ? SG.ui2.t('cloneRule') : '分身收回'); });
-      bus.on('cloneEmbed', function () { toast('⚠ 分身卡進物體裡了'); els.toast.classList.add('red'); setTimeout(function () { els.toast.classList.remove('red'); }, 2300); });
-      bus.on('denied', function () { toast(G.decoyCd > 0 ? '分身冷卻中 ' + Math.ceil(G.decoyCd) + ' 秒' : '分身已達上限'); });
-      bus.on('cling', function (d) { ui.cling = d.on; if (ui.hints) ui.hints(); if (d.on) toast('黏住了：空白 跳開、WASD 爬牆、Shift 放開'); });
-      bus.on('praise', function (d) { var e = els.praise || (els.praise = h('div', 'praise', '', els.toast.parentNode)); e.className = 'praise'; void e.offsetWidth; e.innerHTML = '<b>' + d.word + '</b><small>已塗 ' + d.painted + '%</small>'; e.className = 'praise on lv' + d.level; clearTimeout(e._t); e._t = setTimeout(function () { e.className = 'praise'; }, d.level >= 5 ? 2200 : 1400); });
+      bus.on('decoy', function (d) { toast(d.n ? SG.ui2.t('cloneRule') : tr('recall')); });
+      bus.on('cloneEmbed', function () { toast(tr('stuck')); els.toast.classList.add('red'); setTimeout(function () { els.toast.classList.remove('red'); }, 2300); });
+      bus.on('denied', function () { toast(G.decoyCd > 0 ? tr('cloneWait',Math.ceil(G.decoyCd)) : tr('cloneMax')); });
+      bus.on('cling', function (d) { ui.cling = d.on; if (ui.hints) ui.hints(); if (d.on) toast(tr('clingTip')); });
+      bus.on('praise', function (d) { var e = els.praise || (els.praise = h('div', 'praise', '', els.toast.parentNode)); e.className = 'praise'; void e.offsetWidth; e.innerHTML = '<b>' + d.word + '</b><small>'+tr('painted')+' ' + d.painted + '%</small>'; e.className = 'praise on lv' + d.level; clearTimeout(e._t); e._t = setTimeout(function () { e.className = 'praise'; }, d.level >= 5 ? 2200 : 1400); });
       bus.on('whiteLeft', function (d) { if (els.wl && els.wl._pct != null && els.wl._pct - d.pct >= 1) { var w = els.wl; w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump'); } if (els.wl) els.wl._pct = d.pct; });
       bus.on('whiteLeft', function (d) { if (!els.wl) return; els.wl.querySelector('u').style.width = d.pct + '%'; els.wl.querySelector('span').textContent = d.pct + '%'; els.wl.classList.toggle('done', d.pct <= 2); });
       bus.on('paintView', function () { // one read per displayed frame, after post-processing
@@ -103,16 +103,16 @@
         for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) { var o = ((N - 1 - j) * N + i) * 4; x.fillStyle = 'rgb(' + px[o] + ',' + px[o + 1] + ',' + px[o + 2] + ')'; x.fillRect(i * c, j * c, c, c); }
         var m = (5 * N + 5) * 4, col = 'rgb(' + px[m] + ',' + px[m + 1] + ',' + px[m + 2] + ')'; x.strokeStyle = '#000'; x.lineWidth = 3; x.strokeRect(5 * c - 0.5, 5 * c - 0.5, c + 1, c + 1); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.strokeRect(5 * c - 0.5, 5 * c - 0.5, c + 1, c + 1);
         els.loupe.style.borderColor = col; els.loupe.lastChild.textContent = '#' + [px[m], px[m + 1], px[m + 2]].map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('').toUpperCase(); });
-      bus.on('blocked', function () { toast('被東西擋住了：按 3 開啟「穿透描繪」就能隔著畫'); });
-      bus.on('shading', function (d) { toast(d.on ? '陰影：開' : '陰影：關（只看顏色）'); });
+      bus.on('blocked', function () { toast(tr('blocked')); });
+      bus.on('shading', function (d) { toast(d.on ? tr('shadeOn') : tr('shadeOff')); });
 
       bus.on('say', function (d) { bubble(G.ent(d.id), d.text, d.ms || 2200); });
       bus.on('like', function (d) { if(G.net){const b=els.result.querySelector('[data-like="'+d.id+'"]');if(b)b.textContent='👍 '+d.n;}  bubble(G.ent(d.id), '👍 +1', 1500); (ui.tagEls || []).forEach(function (p) { if (p[0].id === d.id) { var u = p[1].querySelector('.lk'); if (u) u.textContent = '👍 ' + d.n; } }); });
       bus.on('sidepanel', function () { els.result.classList.toggle('mini'); });
       bus.on('chat', function () { show(els.chat, true); els.chat.focus(); G.unlockPointer(); });
       bus.on('danger', function (d) { els.vig.style.opacity = Math.max(0, d.v - 0.2) * 0.9; els.vig.classList.toggle('aim', !!d.aim); });
-      bus.on('escaped', function () { banner('險些被識破！騙過獵犬了！'); });
-      bus.on('nearmiss', function (d) { banner(d.kind === 'dog' ? '鬼從你旁邊走過！' : '子彈擦過耳朵！'); });
+      bus.on('escaped', function () { banner(tr('escaped')); });
+      bus.on('nearmiss', function (d) { banner(d.kind === 'dog' ? tr('nearDog') : tr('nearShot')); });
       // Fold simultaneous ticks (including the two boosted dispatches) into one jump.
       var ovN=0, ovSum=0, ovLast=-9, rankT=0, gain=0;
       bus.on('score', function (d) {
@@ -138,29 +138,29 @@
         if (ui.role !== 'cat' && !els.rank.classList.contains('hide') && els.rank.innerHTML && G.simT - (ui.rankAt || -99) < G.settings.boardEvery) return; ui.rankAt = G.simT; // hunters get the ranking only every 30 s (host setting), as in the original
         var on = G.state.phase === 'seek' && (ui.role === 'cat' || G.settings.board); show(els.rank, on); if (!on) return;
         var P = G.state.players, ids = Object.keys(P).filter(function (id) { return P[id].team === 'cat' || P[id].score > 0 || G.state.mode === 'double'; }).sort(function (a, b) { return P[b].score - P[a].score; }).slice(0, 7);
-        els.rank.innerHTML = '<h4>遺漏排行</h4>' + ids.map(function (id, i) { return '<div class="' + (id === G.me.pid ? 'me' : '') + '"><u>' + (i + 1) + '</u><span>' + nameOf(id) + '</span><b>' + P[id].score + '</b></div>'; }).join('');
+        els.rank.innerHTML = '<h4>'+tr('rank')+'</h4>' + ids.map(function (id, i) { return '<div class="' + (id === G.me.pid ? 'me' : '') + '"><u>' + (i + 1) + '</u><span>' + nameOf(id) + '</span><b>' + P[id].score + '</b></div>'; }).join('');
       });
       bus.on('blast', function (d) { if (d.me) { els.cross.classList.remove('fire'); void els.cross.offsetWidth; els.cross.classList.add('fire'); } });
-      bus.on('tags', function (d) { if(G.state.phase==='reveal'){els.tags.style.visibility=d.on?'':'hidden';return;} liveLabels(G.state.phase);toast(d.on ? '名牌：顯示' : '名牌：隱藏'); });
-      bus.on('viewlock', function (d) { toast(d.on ? '視角鎖定：身體不再跟著鏡頭轉' : '視角鎖定解除'); });
-      bus.on('seethrough', function (d) { toast(d.on ? '透視自己：開' : '透視自己：關'); });
-      bus.on('follow', function (d) { toast(d.name ? '跟著 ' + d.name : '自由鏡頭'); });
-      bus.on('ctrlwarn', function () { toast('提醒：在瀏覽器分頁裡 Ctrl+W 會關掉分頁，壓低可以改用 C，或先按 F11 全螢幕'); });
-      bus.on('role', function (d) { setRole(d.team); toast(G.state.mode === 'infection' ? '你被找到了，現在你也是鬼！' : '換你當鬼去找別人'); });
-      bus.on('infected', function (d) { if (d.cat !== 'you' && G.me.team !== 'dog') toast(nameOf(d.cat) + ' 變成鬼了'); teamIcons(); });
+      bus.on('tags', function (d) { if(G.state.phase==='reveal'){els.tags.style.visibility=d.on?'':'hidden';return;} liveLabels(G.state.phase);toast(d.on ? tr('tagsOn') : tr('tagsOff')); });
+      bus.on('viewlock', function (d) { toast(d.on ? tr('lockOn') : tr('lockOff')); });
+      bus.on('seethrough', function (d) { toast(d.on ? tr('throughOn') : tr('throughOff')); });
+      bus.on('follow', function (d) { toast(d.name ? tr('follow')+' ' + d.name : tr('free')); });
+      bus.on('ctrlwarn', function () { toast(tr('ctrl')); });
+      bus.on('role', function (d) { setRole(d.team); toast(G.state.mode === 'infection' ? tr('infected') : tr('turnSeek')); });
+      bus.on('infected', function (d) { if (d.cat !== 'you' && G.me.team !== 'dog') toast(tr('newDog',nameOf(d.cat))); teamIcons(); });
       bus.on('out', function () { teamIcons(); });
-      bus.on('found', function (d) { teamIcons(); if (!G.me || G.me.team !== 'dog') return; var me = G.me.pid || G.me.id; banner(d.by === me ? '找到 ' + d.name + ' 了！' : (d.by ? nameOf(d.by) + ' 找到了 ' + d.name : d.name + ' 被找到了')); });
+      bus.on('found', function (d) { teamIcons(); if (!G.me || G.me.team !== 'dog') return; banner(d.by?tr('foundBy',nameOf(d.by),d.name):tr('caughtOther',d.name)); });
       /* (the 30 s board event is superseded by the live ranking panel on the left) */
       bus.on('heard',d=>{
         ui.heard=d;ui.heardT=2.6;
         updateHeard();show(els.heard,true);
       });
-      bus.on('meow', function (d) { if (d.forced && d.me) toast('強制口哨叫！'); });
-      bus.on('embed', function (d) { toast(d.state === 'warn' ? '身體嵌進去超過 1/3，這樣不允許！再不出來會被看見' : d.state === 'exposed' ? '你露出來了！鬼看得到你' : '好了，出來了'); });
-      bus.on('votes', function (d) { if (d.have < d.need) toast('跳過投票 ' + d.have + ' / ' + d.need); });
+      bus.on('meow', function (d) { if (d.forced && d.me) toast(tr('forced')); });
+      bus.on('embed', function (d) { toast(d.state === 'warn' ? tr('embedded') : d.state === 'exposed' ? tr('exposed') : tr('clear')); });
+      bus.on('votes', function (d) { if (d.have < d.need) toast(tr('votes')+' ' + d.have + ' / ' + d.need); });
       bus.on('lineup', lineup);
       bus.on('mirror',markTool);
-      bus.on('undo', function () { toast('復原一步'); });
+      bus.on('undo', function () { toast(tr('undone')); });
       root.addEventListener('mousemove', function (e) { ui.mx = e.clientX; ui.my = e.clientY; }, true);
       bus.on('foldPaint',()=>{if(G.paint.on)paintUI(true,!els.pp.classList.contains('off'));});
     }
@@ -176,15 +176,56 @@
   ui.toast = toast;
 
   /* ---------- title ---------- */
+  function localize(){
+    const logo=els.title.querySelector('.logo');
+    logo.setAttribute('aria-label',tr('title'));
+    const words=tr('logo');
+    logo.querySelectorAll('b').forEach((b,i)=>b.textContent=words[i]);
+    els.tCats.title=tr('catTeam');els.tDogs.title=tr('dogTeam');
+    els.menu.textContent='☰ '+tr('menu')+' (Esc)';
+    els.chat.placeholder=tr('chatHint');els.night.textContent=tr('nightLabel');
+    els.guide.lastChild.setAttribute('aria-label',tr('back'));
+    els.poses.querySelector('h4').innerHTML=IC.cat+tr('k_pose')+' <span class="key">R</span>';
+    for(const node of [els.pw,els.poses])for(const b of node.querySelectorAll('[data-pose]'))
+      b.textContent=SG.i18n.label(SG.POSE_INFO[b.dataset.pose].label);
+    els.bPaint.querySelector('.key').previousSibling.textContent=' '+tr('k_paint')+' ';
+    els.bMeow.firstChild.textContent=tr('whistle')+' ';
+    els.bDecoy.firstChild.textContent=tr('clones')+' ';
+    els.ammo.firstChild.textContent=tr('ammo');els.myScore.firstChild.textContent=tr('missed');
+    els.warm.firstChild.textContent=tr('prepPhase')+' ';els.warm.lastChild.textContent=' · '+tr('warm');
+    els.answer.innerHTML='<b>'+tr('answer')+'</b><span class="safe">'+tr('safe')+'</span><span class="found">'+tr('found')+'</span><span class="key">G</span>'+tr('like')+' <span class="key">5</span>'+tr('free');
+    for(const k of ['metal','rough','size'])P[k].label.textContent=tr(k);
+    els.wl.firstChild.textContent=tr('white');els.wl.lastChild.lastChild.textContent=' '+tr('showBare');
+    const sw=els.pp.querySelector('.sw');
+    sw.dataset.current=tr('current');sw.firstChild.dataset.previous='↶ '+tr('previous');sw.firstChild.title=tr('previous');
+    els.pp.querySelector('.vbar').title='V · '+tr('value');
+    const fold=root.querySelector('[data-act=fold-paint]');
+    fold.title='Tab · '+tr('palette');fold.nextElementSibling.title=tr('brush');
+    P.opacity.title='A · '+tr('opacity')+' '+P.opacity.value+'%';
+    markTool();refreshSug();
+    if(!els.modal.classList.contains('hide'))openModal('help');
+    const ranking=els.rank.querySelector('h4');
+    if(ranking)ranking.textContent=tr('rank');
+    clearLabels();
+    if(G.mode==='play'&&G.state){
+      const phase=G.state.phase;
+      els.ph.textContent=G.state.mode==='double'&&phase==='seek'?tr('groupSeek'):phaseName(phase);
+      els.mini.map=null;teamIcons();hints(ui.role,phase);setGuide(G.guide||0);
+      const mode=G.state.battle?'team':G.reverse?'reverse':G.state.mode;
+      els.modecap.innerHTML='<b>'+tr(mode)+'</b>'+tr(mode+'D');
+      els.vote.textContent=tr(G.lobby?'instant':phase==='prep'?(ui.role==='cat'?'readyHunt':'seekNow'):'skip')+' (Enter)';
+      if(phase==='reveal')result();
+    }
+  }
   function buildTitle() {
     var t = els.title = h('div', '', '', root); t.id = 'title';
     var logo = h('div', 'logo', '', t);
-    logo.setAttribute('role', 'img'); logo.setAttribute('aria-label', '貓躲狗找');
+    logo.setAttribute('role', 'img');
     var ears = [
       '<path fill="#ffab52" d="M5 44 7 6Q8 -1 15 3L39 23H61L85 3Q92 -1 93 6L95 44Z"/><path fill="#ffe2b9" d="M14 14 30 27H14ZM86 14 70 27H86Z"/>',
       '<path fill="#236acf" d="M30 28Q7 3-7 33C-32 85 6 95 16 52H84C94 95 132 85 107 33Q93 3 70 28Z"/>'
     ];
-    Array.from('貓躲狗找').forEach(function (ch, i) {
+    tr('logo').forEach(function (ch, i) {
       var tile = h('span', 'tile t' + (i + 1), '', logo);
       if (i % 2 === 0) tile.innerHTML = '<svg class="ear" viewBox="0 0 100 120">' + ears[i / 2] + '</svg>';
       h('b', '', ch, tile);
@@ -201,30 +242,30 @@
     els.tCats = h('div', 'team c', '', top);
     var pl = h('div', 'plaque', '<span class="ph"></span><span class="sep"></span>' + IC.hourglass + '<span class="tm"></span>', top); els.ph = pl.children[0]; els.tm = pl.lastChild;
     els.tDogs = h('div', 'team d', '', top);
-    els.tCats.title = '貓咪（躲藏者）'; els.tDogs.title = '獵犬（鬼）';
+    els.tCats.title = tr('catTeam'); els.tDogs.title = tr('dogTeam');
     els.actions=h('div','game-actions','',H);
-    els.vote = h('button', 'btn vote', '跳過 <span class="key">Enter</span>', els.actions); els.vote.dataset.act = 'vote'; els.vote.onclick = function () { G.skip(); els.vote.blur(); };
+    els.vote = h('button', 'btn vote', '<span class="key">Enter</span>', els.actions); els.vote.dataset.act = 'vote'; els.vote.onclick = function () { G.skip(); els.vote.blur(); };
     els.menu=h('button','btn menu-button','',els.actions);
     els.menu.dataset.act='pause';
     els.menu.onclick=()=>bus.emit('menu');
-    els.night = h('div', 'team nightb hide', '夜晚模式', H);
-    els.guide = h('div', 'guide panel', '<div class="steps"></div><div class="tx"></div><button aria-label="關閉提示">×</button>', H);
+    els.night = h('div', 'team nightb hide', tr('nightLabel'), H);
+    els.guide = h('div', 'guide panel', '<div class="steps"></div><div class="tx"></div><button >×</button>', H);
     els.guide.lastChild.onclick=e=>{ e.preventDefault(); e.stopPropagation(); els.guide.classList.add('faded'); };
     for (var i = 0; i < 5; i++) h('b', '', String(i + 1), els.guide.firstChild);
     els.sus = h('div', 'sus hide', IC.eye + '<span></span><div class="bar"><i></i></div>', H); els.susTx = els.sus.children[1]; els.susBar = els.sus.querySelector('i');
     els.hints = h('div', 'hints', '', H);
-    els.poses = h('div', 'poses panel', '<h4>' + IC.cat + '姿勢 <span class="key">R</span></h4>', H);
+    els.poses = h('div', 'poses panel', '<h4>' + IC.cat + '<span class="key">R</span></h4>', H);
     SG.POSE_LIST.forEach(function (p) { var b = h('button', '', p[1], els.poses); b.dataset.pose = p[0]; b.onclick = function () { G.setPose(p[0]); b.blur(); }; });
     var a = els.acts = h('div', 'acts', '', H);
-    els.bPaint = h('button', 'btn', IC.brush + ' 塗色 <span class="key">F</span>', a); els.bPaint.dataset.act = 'paint'; els.bPaint.onclick = function () { G.setPaintMode(!G.paint.on); els.bPaint.blur(); };
-    els.bMeow = h('button', 'btn', '口哨 <span class="key">1</span>', a); els.bMeow.onclick = function () { G.meow(); els.bMeow.blur(); };
-    els.bDecoy = h('button', 'btn', '分身 <span class="key">Q</span><span class="cd"></span>', a); els.bDecoy.onclick = function () { G.decoy(); els.bDecoy.blur(); };
+    els.bPaint = h('button', 'btn', IC.brush + ' <span class="key">F</span>', a); els.bPaint.dataset.act = 'paint'; els.bPaint.onclick = function () { G.setPaintMode(!G.paint.on); els.bPaint.blur(); };
+    els.bMeow = h('button', 'btn', ' <span class="key">1</span>', a); els.bMeow.onclick = function () { G.meow(); els.bMeow.blur(); };
+    els.bDecoy = h('button', 'btn', ' <span class="key">Q</span><span class="cd"></span>', a); els.bDecoy.onclick = function () { G.decoy(); els.bDecoy.blur(); };
     els.cross = h('div', 'cross hide', '', H);
-    els.ammo = h('div', 'ammo panel hide', '<em>彈藥</em><span class="n"></span><div class="balls"></div>', H);
+    els.ammo = h('div', 'ammo panel hide', '<em></em><span class="n"></span><div class="balls"></div>', H);
     els.tags = h('div', 'tags', '', H);
     els.board = h('div', 'board panel hide', '', H);
-    els.vig = h('div', 'vig', '', H); els.bubbles = h('div', 'tags', '', H); els.myScore = h('div', 'myscore hide', '<em>眼皮底下</em><strong hidden></strong><i></i><b>0</b>', H); els.modecap = h('div', 'modecap', '', H); els.rank = h('div', 'rank panel hide', '', H);
-    els.chat = h('input', 'chat hide', '', H); els.chat.maxLength = 40; els.chat.placeholder = '說點什麼…（Enter 送出）';
+    els.vig = h('div', 'vig', '', H); els.bubbles = h('div', 'tags', '', H); els.myScore = h('div', 'myscore hide', '<em>'+tr('missed')+'</em><strong hidden></strong><i></i><b>0</b>', H); els.modecap = h('div', 'modecap', '', H); els.rank = h('div', 'rank panel hide', '', H);
+    els.chat = h('input', 'chat hide', '', H); els.chat.maxLength = 40; els.chat.placeholder = tr('chatHint');
     els.chat.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') { if (els.chat.value.trim()) {if(G.net)SG.net.send({type:'chat',text:els.chat.value.trim()});else bubble(G.me, els.chat.value.trim(), 3500);} els.chat.value = ''; show(els.chat, false); els.chat.blur(); } if (e.key === 'Escape') { show(els.chat, false); els.chat.blur(); } });
     els.heard=h('div','heard hide',`
       <svg viewBox="-180 -180 360 360" fill="none" stroke-linecap="round" aria-hidden="true">
@@ -235,7 +276,7 @@
       </svg><b></b>`,H);
     els.cap = h('div', 'cap hide', '', root);
     els.toast = h('div', 'toast', '', root);
-    els.warm=h('div','warm hide','躲藏準備中 <b></b> · 按 F 可給自己畫鬼臉整活，或左鍵試槍熱身',H);
+    els.warm=h('div','warm hide',' <b></b> ',H);
     const stack=h('aside','corner','',H);
     els.battle=h('div','battle panel hide','',stack);
     stack.append(els.rank);
@@ -278,7 +319,7 @@
       if(card) card.classList.add('caught');
     });
     els.mvp=h('div','mvp hide','',H);
-    els.answer = h('div', 'answerbar hide', '<b>對答案</b><span class="safe">沒被找到</span><span class="found">被找到</span><span class="key">G</span>按讚 <span class="key">5</span>自由鏡頭', H);
+    els.answer = h('div', 'answerbar hide', '', H);
     els.result = h('div', 'result panel hide', '', H);
     // pose wheel
     els.pw = h('div', 'pw hide', '', H);
@@ -298,7 +339,7 @@
   }
   function teamIcons() {
     var st = G.state; if (!st) return;
-    if (st.mode === 'double') { var me2 = st.players.you; els.tCats.innerHTML = IC.cat + '<em>你找到</em> ' + me2.found.length + ' / ' + (st.order.length - 1); els.tDogs.innerHTML = IC.dog + '<em>你的彈藥</em> ' + (SG.RULES.dog.unlimited ? '∞' : me2.ammo); return; }
+    if (st.mode === 'double') { var me2 = st.players.you; els.tCats.innerHTML = IC.cat + '<em>'+tr('youFound')+'</em> ' + me2.found.length + ' / ' + (st.order.length - 1); els.tDogs.innerHTML = IC.dog + '<em>'+tr('yourAmmo')+'</em> ' + (SG.RULES.dog.unlimited ? '∞' : me2.ammo); return; }
     var c = '', d = '', n = 0;
     SGCore.list(st, 'cat').forEach(function (p) {
       c += p.out ? IC.cat.replace('ic cathead', 'ic cathead off') : IC.cat;
@@ -307,7 +348,7 @@
       n += p.ammo;
       d += p.id === 'you' ? IC.dog.replace('ic doghead', 'ic doghead me') : IC.dog;
     });
-    d += '<span class="num">' + (SG.RULES.dog.unlimited ? '∞' : '彈 ' + n) + '</span>';
+    d += '<span class="num">' + (SG.RULES.dog.unlimited ? '∞' : tr('ammo')+' ' + n) + '</span>';
     els.tCats.innerHTML = c; els.tDogs.innerHTML = d;
   }
   function balls() {
@@ -325,14 +366,16 @@
     els.guide.classList.remove('faded');
     clearTimeout(ui.guideTimer);
     ui.guideTimer=setTimeout(()=>els.guide.classList.add('faded'),6000);
-    els.guide.querySelector('.tx').innerHTML = GUIDE[Math.min(n, GUIDE.length - 1)];
+    els.guide.querySelector('.tx').innerHTML = tr('guide'+Math.min(n,5));
   }
   function markPose(p) { [].forEach.call(els.poses.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.pose === p); }); }
   function hints(side, phase) {
     var k = function (a, b) { return '<span><span class="key">' + a + '</span> ' + b + '</span>'; };
-    els.hints.innerHTML = phase === 'reveal' || ui.spect ? k('WASD', '飛行') + k('空白／C', '升降') + k('拖曳', '轉頭') + k('Enter', phase === 'reveal' ? '回標題' : '看結果') : side === 'cat'
-      ? (G.paint.on ? k('左鍵', '塗') + k('空白', '放開吸色') + k('右鍵拖曳', '筆刷大小') + k('中鍵拖曳', '轉鏡頭') + k('滾輪', '遠近') : k('WASD', '移動') + k(SG.ui2.t('doubleW'),SG.ui2.t('k_run')) + k('空白', '跳') + k('Ctrl', '壓低') + k('R', '姿勢') + k('F', '塗色') + k('右鍵', '鎖定視角') + k('1', '口哨') + k('2', '名牌') + k('3', '透視')) + (phase === 'prep' ? k('Enter', '好了') : '')
-      : k('WASD', '移動') + k(SG.ui2.t('doubleW'),SG.ui2.t('k_run')) + k('滑鼠', '看') + k('左鍵', '開火') + k('右鍵', '第三人稱') + k('空白', '跳') + k('Ctrl', '蹲') + k('Esc', '選單');
+    const items=phase==='reveal'||ui.spect?[['WASD','fly'],['Enter','main']]:
+      G.paint.on?[[tr('left'),'pen'],[tr('space'),'pick'],[tr('dragR'),'brush'],[tr('dragM'),'camrot'],[tr('wheel'),'zoom']]:
+      [['WASD','move'],[tr('doubleW'),'k_run'],[tr('space'),'k_jump'],['Ctrl','k_crouch'],
+        ...(side==='cat'?[['R','k_pose'],['F','k_paint'],['1','whistle']]:[[tr('left'),'k_fire'],[tr('right'),'k_third']])];
+    els.hints.innerHTML=items.map(([cap,label])=>k(cap,tr(label))).join('');
   }
   function setRole(team) { // HUD layout for the side the player is on right now (changes mid-round in infection / double)
     var cat = team === 'cat', ph = G.state ? G.state.phase : 'prep'; ui.role = team;
@@ -341,8 +384,8 @@
     clearLabels();
     show(els.cross,!cat&&ph!=='reveal');show(els.ammo,!cat&&ph==='seek');
     show(els.warm,!cat&&ph==='prep');
-    if(ph==='reveal'&&G.state.battle?.half===1)els.vote.textContent='換邊 Enter';
-    if(!cat&&ph==='prep')els.vote.textContent=G.net?'投票跳過 Y':'直接開找 Enter';
+    if(ph==='reveal'&&G.state.battle?.half===1)els.vote.textContent=tr('swap')+' Enter';
+    if(!cat&&ph==='prep')els.vote.textContent=G.net?tr('voteSkip'):tr('seekNow')+' Enter';
     if (!cat) { ui.spect=false; els.pp.classList.add('off'); paintUI(false); show(els.pw, false); balls(); }
     hints(team, ph); show(els.myScore, cat && ph === 'seek'); show(els.vig,cat); if (!cat) { els.vig.style.opacity = 0; els.vig.classList.remove('aim'); }
     var gm = G.state?.battle?'team':G.reverse ? 'reverse' : G.state ? G.state.mode : 'basic'; els.modecap.innerHTML = '<b>' + SG.ui2.t(gm) + '</b>' + SG.ui2.t(gm + 'D');
@@ -364,58 +407,58 @@
       ui.prepAt=G.state.phase==='prep'?G.simT:-Infinity;
       show(els.modecap,G.state.phase==='prep');
       ui.lastEnd=null;
-      if(G.state.battle?.half===2)banner('換邊！第 2/2 局 · B 隊躲，A 隊找');
+      if(G.state.battle?.half===2)banner(tr('second'));
     }
-    if (d.mode === 'play') { els.ph.textContent = PHASE[G.state.phase] || ''; show(els.vote,G.state.phase==='prep'||(!!G.lobby&&!G.net)); markPose('stand'); setGuide(0); teamIcons(); show(els.night, G.settings.night); setRole(d.side); }
+    if (d.mode === 'play') { els.ph.textContent = phaseName(G.state.phase) || ''; show(els.vote,G.state.phase==='prep'||(!!G.lobby&&!G.net)); markPose('stand'); setGuide(0); teamIcons(); show(els.night, G.settings.night); setRole(d.side); }
   }
   function onPhase(d) {
     if (!G.state || G.mode !== 'play') return;
     var cat = ui.role === 'cat', dbl = G.state.mode === 'double';
-    els.ph.textContent = dbl && d.phase === 'seek' ? '大家找大家' : PHASE[d.phase] || ''; teamIcons(); setRole(ui.role);
+    els.ph.textContent = dbl && d.phase === 'seek' ? tr('groupSeek') : phaseName(d.phase) || ''; teamIcons(); setRole(ui.role);
     show(els.rank,false);show(els.vote, d.phase === 'prep' || d.phase === 'reveal');
-    if (d.phase === 'seek' && !G.reverse) toast(dbl ? '換你去找別人了！你的身體留在原地' : cat ? '鬼進屋了，別動！' : '開始找！' + (SG.RULES.dog.unlimited ? '彈藥不限' : ' 彈藥只有 ' + RULES.dog.startAmmo + ' 發'));
+    if (d.phase === 'seek' && !G.reverse) toast(dbl ? tr('switchSeek') : cat ? tr('dogsIn') : tr('goSeek')+' '+(SG.RULES.dog.unlimited ? tr('unlimited') : ' '+tr('rounds',RULES.dog.startAmmo)));
     if (d.phase === 'reveal') { show(els.heard, false); ui.heardT = 0; els.hud.classList.add('revealing'); els.toast.classList.remove('on'); show(els.poses, false); show(els.acts, false); show(els.pw, false); els.pp.classList.add('off'); paintUI(false); show(els.cross, false); show(els.ammo, false); show(els.sus, false); result(); }
   }
   function result() {
     var st = G.state, e = ui.lastEnd || { winner: st.winner, reason: st.reason }, dbl = st.mode === 'double';
-    var why = { time: dbl ? '時間到，找到最多的人贏' : '時間到，還有躲藏者沒被找到', 'all-found': '所有躲藏者都被找到了', 'no-ammo': '彈藥用完了', 'double-all': '有人找到了全員' }[e.reason] || '';
+    var why = { time: dbl ? tr('timeMost') : tr('timeSafe'), 'all-found': tr('allFound'), 'no-ammo': tr('noAmmo'), 'double-all': tr('doubleAll') }[e.reason] || '';
     var mine = st.players.you, title, cls, won;
-    if (dbl) { won = e.winner === 'you'; title = nameOf(e.winner) + ' 獲勝'; cls = won ? 'cats' : 'dogs'; }
-    else { won = (mine.team === 'cat' && !mine.hunter) === (e.winner === 'cats'); if (st.mode === 'infection' && mine.hunter && G.side === 'cat') won = false; title = e.winner === 'cats' ? '貓咪獲勝' : '獵犬獲勝'; cls = e.winner; }
+    if (dbl) { won = e.winner === 'you'; title = tr('win',nameOf(e.winner)); cls = won ? 'cats' : 'dogs'; }
+    else { won = (mine.team === 'cat' && !mine.hunter) === (e.winner === 'cats'); if (st.mode === 'infection' && mine.hunter && G.side === 'cat') won = false; title = e.winner === 'cats' ? tr('catsWin') : tr('dogsWin'); cls = e.winner; }
     var rows = st.order.filter(id=>G.ent(id)?.team==='cat').map(function (id) {
-      var p = st.players[id]; if (dbl) return '<tr><td>' + nameOf(id)+'　👁 '+(p.overlooks||0)+'</td><td>找到 ' + p.found.length + ' 個</td><td class="n">眼皮底下 ' + p.score + ' 分</td></tr>';
-      return '<tr><td>' + nameOf(id)+'　👁 '+(p.overlooks||0) + (st.lastCat === id && st.mode === 'infection' ? '（撐最久）' : '') + '</td><td>' + (p.out ? '✕ 被找到' : '○ 沒被找到') + '</td><td class="n">眼皮底下 ' + p.score + ' 分</td></tr>'; }).join('');
+      var p = st.players[id]; if (dbl) return '<tr><td>' + nameOf(id)+'　👁 '+(p.overlooks||0)+'</td><td>'+tr('found')+' ' + p.found.length + '</td><td class="n">'+tr('missed')+' ' + p.score + ' '+tr('points')+'</td></tr>';
+      return '<tr><td>' + nameOf(id)+'　👁 '+(p.overlooks||0) + (st.lastCat === id && st.mode === 'infection' ? tr('longest') : '') + '</td><td>' + (p.out ? '✕ '+tr('found') : '○ '+tr('safe')) + '</td><td class="n">'+tr('missed')+' ' + p.score + ' '+tr('points')+'</td></tr>'; }).join('');
     if(G.net)rows=st.order.map(id=>{
       const p=st.players[id],c=G.ent(id);
-      const result=dbl?'找到 '+p.found.length:c?.team==='dog'?'命中 '+p.hits:p.out?'被找到':'未被找到';
-      return '<tr><td>'+nameOf(id)+(c?.team==='cat'?'　👁 '+(p.overlooks||0):'')+'</td><td>'+result+'</td><td>'+p.score+' 分</td><td><button class="btn" data-like="'+id+'">👍 '+(G.likes[id]||0)+'</button></td></tr>';
+      const result=dbl?tr('found')+' '+p.found.length:c?.team==='dog'?tr('hits')+' '+p.hits:p.out?tr('found'):tr('safe');
+      return '<tr><td>'+nameOf(id)+(c?.team==='cat'?'　👁 '+(p.overlooks||0):'')+'</td><td>'+result+'</td><td>'+p.score+' '+tr('points')+'</td><td><button class="btn" data-like="'+id+'">👍 '+(G.likes[id]||0)+'</button></td></tr>';
     }).join('');
     const b=st.battle;
     if(b){
-      title=b.half===1?'半場結束 · 即將換邊':b.winner?b.winner+' 隊獲勝':'平手';
-      why='A 隊 '+b.total.A+'　vs　'+b.total.B+' B 隊';
+      title=b.half===1?tr('half'):b.winner?tr('win',b.winner):tr('tie');
+      why='A '+b.total.A+'　vs　'+b.total.B+' B';
       cls=b.winner==='A'?'cats':'dogs';
       rows=st.order.slice().sort((a,c)=>b.points[c]-b.points[a]).map(id=>{
         const p=st.players[id];
-        return '<tr><td>'+b.sides[id]+' · '+nameOf(id)+'</td><td>'+(p.team==='cat'?'👁 '+(p.overlooks||0)+(p.out?' 被找到':' 生還'):'抓獲 '+p.hits)+'</td><td>'+b.points[id]+' 分</td>'+(G.net?'<td><button class="btn" data-like="'+id+'">👍 '+(G.likes[id]||0)+'</button></td>':'')+'</tr>';
+        return '<tr><td>'+b.sides[id]+' · '+nameOf(id)+'</td><td>'+(p.team==='cat'?'👁 '+(p.overlooks||0)+(p.out?' '+tr('found'):' '+tr('survived')):tr('hits')+' '+p.hits)+'</td><td>'+b.points[id]+' '+tr('points')+'</td>'+(G.net?'<td><button class="btn" data-like="'+id+'">👍 '+(G.likes[id]||0)+'</button></td>':'')+'</tr>';
       }).join('');
     }
-    els.result.innerHTML = '<h2 class="' + cls + '">' + title + '</h2><p>' + why + '・' + (b?(b.half===1?'下半場 B 隊躲':'全場 MVP '+nameOf(b.mvp)):dbl ? (won ? '你贏了' : '你沒贏') : (won ? '你這隊贏了' : '你這隊輸了')) + '</p><table>' + rows + '</table><div class="row"></div>';
+    els.result.innerHTML = '<h2 class="' + cls + '">' + title + '</h2><p>' + why + '・' + (b?(b.half===1?tr('nextHalf'):'MVP '+nameOf(b.mvp)):dbl ? (won ? tr('won') : tr('lost')) : (won ? tr('teamWon') : tr('teamLost'))) + '</p><table>' + rows + '</table><div class="row"></div>';
     const ids=b?st.order.slice().sort((x,y)=>b.points[y]-b.points[x]):st.order.filter(id=>G.net||G.ent(id)?.team==='cat');
     els.result.querySelectorAll('tr').forEach((row,i)=>{
       const id=ids[i];
       if(G.ent(id)?.team!=='cat')return;
-      const btn=h('button','btn watch','👁 看躲點',h('td','','',row));
+      const btn=h('button','btn watch','👁 '+tr('viewSpot'),h('td','','',row));
       btn.dataset.watch=id;btn.onclick=()=>{G.focusRevealCat(id);btn.blur();};
     });
     els.result.querySelectorAll('[data-like]').forEach(b=>{b.disabled=b.dataset.like==='you';b.onclick=()=>SG.net.like(b.dataset.like);});
-    var r = els.result.lastChild; h('button', 'btn ' + (G.side === 'cat' ? 'cat' : 'dog'), b?.half===1?'換邊開戰':G.net?'投票回大廳':'再來一局', r).onclick = function () { if(G.net||b?.half===1)G.skip();else G.start(G.side); }; h('button', 'btn', '回標題', r).onclick = function () { G.toTitle(); };
+    var r = els.result.lastChild; h('button', 'btn ' + (G.side === 'cat' ? 'cat' : 'dog'), b?.half===1?tr('nextRound'):G.net?tr('voteLobby'):tr('again'), r).onclick = function () { if(G.net||b?.half===1)G.skip();else G.start(G.side); }; h('button', 'btn', tr('main'), r).onclick = function () { G.toTitle(); };
     show(els.result, true);
     els.tags.innerHTML = ''; ui.tagEls = [];
-    els.result.classList.remove('mini'); if (!els.result.querySelector('.tabhint')) h('div', 'tabhint', '<span class="key">Tab</span> 收合', els.result);
+    els.result.classList.remove('mini'); if (!els.result.querySelector('.tabhint')) h('div', 'tabhint', '<span class="key">Tab</span> '+tr('fold')+'', els.result);
     // name tags: name, 眼皮底下 score, 👍 count; for the hunters also how far away and, off screen, which way
     G.ents.forEach(function (en) { if (!en.c.root.visible) return; var pl = st.players[en.id] || st.players[en.pid] || {}, dogT = en.team === 'dog';
-      var t = h('div', 'tag ' + (dogT ? 'dogt' : en.found ? 'found' : 'safe'), '<i class="arr">➤</i><b>' + (dogT ? '鬼 ' : en.found ? '✕ ' : '○ ') + en.name + '</b>' + (dogT ? '' : '<small><span class="sc">' + (pl.score || 0) + ' 分　👁 '+(pl.overlooks||0)+'</span><span class="lk">👍 ' + ((G.likes || {})[en.id] || 0) + '</span><span class="ds"></span></small>'), els.tags); ui.tagEls.push([en, t]); });
+      var t = h('div', 'tag ' + (dogT ? 'dogt' : en.found ? 'found' : 'safe'), '<i class="arr">➤</i><b>' + (dogT ? tr('hunter')+' ' : en.found ? '✕ ' : '○ ') + en.name + '</b>' + (dogT ? '' : '<small><span class="sc">' + (pl.score || 0) + ' '+tr('points')+'　👁 '+(pl.overlooks||0)+'</span><span class="lk">👍 ' + ((G.likes || {})[en.id] || 0) + '</span><span class="ds"></span></small>'), els.tags); ui.tagEls.push([en, t]); });
   }
   // Keep labels in the open part of the playfield. Off-screen cats still get
   // a direction marker for seekers. Give projected labels priority over arrows.
@@ -513,7 +556,7 @@
     if (!active) return;
     show(bar, true);
     bar.classList.toggle('exhausted', me.exhausted);
-    const label = me.exhausted ? '⚡ 氣喘恢復中…' : '⚡ 衝刺體力';
+    const label = me.exhausted ? '⚡ '+tr('recover') : '⚡ '+tr('stamina');
     if (bar.firstChild.textContent !== label) bar.firstChild.textContent = label;
     els.staminaFill.style.transform = 'scaleX(' + me.stamina + ')';
   }
@@ -524,7 +567,7 @@
       const me=G.state.players.you,fire=els.myScore.querySelector('strong');
       const left=Math.ceil((me.tauntBoostUntil||0)-G.state.seekElapsed);
       fire.hidden=left<=0;
-      if(left>0)fire.textContent='🔥 挑釁雙倍 ×2 ('+left+'s)';
+      if(left>0)fire.textContent='🔥 '+tr('doubleScore')+' ×2 ('+left+'s)';
       if(+els.myScore.lastChild.textContent<me.score)els.myScore.lastChild.textContent=me.score;
     }
     const age=G.simT-ui.prepAt;
@@ -545,15 +588,15 @@
     const b=G.state?.battle;
     show(els.battle,!!b&&d.phase!=='reveal');
     if(b){
-      const order=b.half===1?'A 隊躲 · B 隊找':'B 隊躲 · A 隊找';
-      const text='<strong>A 隊　'+b.total.A+'　vs　'+b.total.B+'　B 隊</strong><br>第 '+b.half+'/2 局　'+order;
+      const order=b.half===1?tr('aHides'):tr('bHides');
+      const text='<strong>A　'+b.total.A+'　vs　'+b.total.B+'　B</strong><br>'+b.half+'/2　'+order;
       if(els.battle.innerHTML!==text)els.battle.innerHTML=text;
     }
     var s = Math.max(0, Math.ceil(G.lobby?.t??d.left)); if (s !== lastSec) { lastSec = s; els.tm.textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); els.tm.classList.toggle('warn', s <= 10 && d.phase !== 'reveal'); els.warm.firstChild.nextSibling.textContent=els.tm.textContent; }
     if (d.phase === 'reveal' && ui.tagEls) {
       var mvp=G.fly && G.fly.mvp;
       show(els.mvp,!!mvp&&!mvp.from);
-      if(mvp) els.mvp.textContent='🏆 本局眼皮底下 MVP：'+mvp.name;
+      if(mvp) els.mvp.textContent='🏆 '+tr('mvp')+' '+mvp.name;
       els.tags.style.visibility=G.tags?'':'hidden';
       if(G.tags) layoutAnswerTags();
     } else els.tags.style.visibility='';
@@ -576,7 +619,7 @@
       }
       if(+P.opacity.value!==Math.round(Pnt.opacity*100)){
         P.opacity.value=Math.round(Pnt.opacity*100);
-        P.opacity.title='A · 不透明度 '+P.opacity.value+'%';
+        P.opacity.title='A · '+tr('opacity')+' '+P.opacity.value+'%';
       }
     }
     if(ui.role==='dog'){
@@ -584,16 +627,16 @@
       const heat=d.phase==='seek' ? (p.overheatUntil||0)-now : 0;
       els.cross.classList.toggle('cd',d.phase==='seek'&&now-p.lastShot<RULES.dog.shotIntervalSec);
       els.cross.classList.toggle('hot',heat>0);
-      if(heat>0)els.cross.dataset.heat='過熱冷卻 '+(Math.ceil(heat*10)/10).toFixed(1)+' s';
+      if(heat>0)els.cross.dataset.heat=tr('heat')+' '+(Math.ceil(heat*10)/10).toFixed(1)+' s';
     }
     bubs = bubs.filter(function (b) { b.t -= d.dt; if (b.t <= 0 || !b.en.c.root.visible) { b.el.remove(); return false; } if(G.state.phase!=='reveal'&&G.state.phase!=='lobby'&&b.en!==G.me){b.el.remove();return false;} var q = G.project(b.en); b.el.style.left = q.x + 'px'; b.el.style.top = (q.y - 26) + 'px'; b.el.style.display = q.vis ? '' : 'none'; return true; });
     liveLabels(d.phase);
     if (ui.heardT > 0) { ui.heardT -= d.dt; if (ui.heardT <= 0) show(els.heard, false); else updateHeard(); }
   }
   function lineup(d) {
-    var names = { stand: '站立（跑步中）', crouch: '壓低' }; SG.POSE_LIST.forEach(function (p) { names[p[0]] = p[1]; });
-    var list = d.kind === 'cat' ? SG.CATS : d.kind === 'dog' ? SG.DOGS : null, s = '', keys = list ? Object.keys(list) : d.kind === 'pose3' ? [[0, names[d.pose] + '・正面'], [0, '側面'], [0, '背面']] : SG.POSE_LIST.slice(d.row * 3, d.row * 3 + 3);
-    keys.forEach(function (k) { s += '<div style="position:absolute;transform:translateX(-50%)">' + (list ? '<b>' + list[k].name + '</b><small>' + list[k].tag + '</small>' : '<b>' + k[1] + '</b>') + '</div>'; });
+    var names = { stand: tr('pose0'), crouch: tr('pose1') }; SG.POSE_LIST.forEach(function (p) { names[p[0]] = SG.i18n.label(p[1]); });
+    var list = d.kind === 'cat' ? SG.CATS : d.kind === 'dog' ? SG.DOGS : null, s = '', keys = list ? Object.keys(list) : d.kind === 'pose3' ? [[0, names[d.pose] + ' · '+tr('front')], [0, tr('sideView')], [0, tr('backView')]] : SG.POSE_LIST.slice(d.row * 3, d.row * 3 + 3);
+    keys.forEach(function (k) { s += '<div style="position:absolute;transform:translateX(-50%)">' + (list ? '<b>' + SG.i18n.label(list[k].name) + '</b><small>' + SG.i18n.label(list[k].tag) + '</small>' : '<b>' + SG.i18n.label(k[1]) + '</b>') + '</div>'; });
     els.cap.innerHTML = s; show(els.cap, true); show(els.title, false);
     function posn() { SG.camera.updateMatrixWorld(true); [].forEach.call(els.cap.children, function (c, i) { var e = G.ents[i]; if (e) c.style.left = G.project(e).x + 'px'; }); }
     setTimeout(posn, 300); setTimeout(posn, 1500);
@@ -614,7 +657,7 @@
   }
   function buildPaint() {
     const dock=els.dock=h('div','paint-dock hide',
-      '<button data-act="fold-paint" title="Tab · 調色盤">🎨</button><button title="目前筆刷">🖌️<i></i><small></small></button>',root);
+      '<button data-act="fold-paint">🎨</button><button>🖌️<i></i><small></small></button>',root);
     els.chip=dock.querySelector('i');
     dock.firstChild.onclick=dock.lastChild.onclick=e=>{bus.emit('foldPaint');e.currentTarget.blur();};
     var pp = els.pp = h('div', 'pp panel off', '', root);
@@ -628,13 +671,13 @@
       };
     }
     var wr = h('div', 'wheelrow', '', pp), wh = h('div', 'wheel hit', '<canvas width="132" height="132"></canvas><div class="dot"></div>', wr), cv = wh.firstChild, cx = cv.getContext('2d'), dot = wh.lastChild;
-    var vb = h('div', 'vbar hit', '<div class="dot"></div>', wr), vdot = vb.firstChild, pv = h('div', 'prev', '<div class="sw"><button title="切回上一色"></button></div><input maxlength="7" spellcheck="false">', wr), sw = pv.firstChild, hexIn = pv.lastChild;
+    var vb = h('div', 'vbar hit', '<div class="dot"></div>', wr), vdot = vb.firstChild, pv = h('div', 'prev', '<div class="sw"><button ></button></div><input maxlength="7" spellcheck="false">', wr), sw = pv.firstChild, hexIn = pv.lastChild;
     const alpha=P.opacity=h('input','abar','',wr);
     alpha.type='range';alpha.min=10;alpha.max=100;alpha.value=G.paint.opacity*100;
-    alpha.dataset.s='opacity';alpha.setAttribute('aria-label','不透明度');
-    alpha.oninput=()=>{G.paint.opacity=+alpha.value/100;alpha.title='A · 不透明度 '+alpha.value+'%';};
+    alpha.dataset.s='opacity';alpha.setAttribute('aria-label',tr('opacity'));
+    alpha.oninput=()=>{G.paint.opacity=+alpha.value/100;alpha.title='A · '+tr('opacity')+' '+alpha.value+'%';};
     alpha.onpointerup=alpha.onchange=()=>alpha.blur();
-    vb.title='V · 明度';wr.insertBefore(alpha,pv);
+    vb.title='V · '+tr('value');wr.insertBefore(alpha,pv);
     for(const [el,label] of [[vb,'V'],[alpha,'A']]){
       const bar=h('div','vertical-channel','<b>'+label+'</b>',null);
       wr.insertBefore(bar,el);bar.appendChild(el);
@@ -655,7 +698,7 @@
       var a = hsv[0] * Math.PI / 180; dot.style.left = (66 + Math.cos(a) * hsv[1] * 66) + 'px'; dot.style.top = (66 + Math.sin(a) * hsv[1] * 66) + 'px'; dot.style.background = css(rgb);
       vb.style.background = 'linear-gradient(180deg,' + css(hsv2rgb(hsv[0], hsv[1], 1)) + ',#000)'; vdot.style.top = ((1 - hsv[2]) * 100) + '%'; vdot.style.background = css(rgb);
       sw.firstChild.style.background=css(previous);sw.style.background=css(rgb);
-      alpha.style.setProperty('--pigment',css(rgb));alpha.title='A · 不透明度 '+alpha.value+'%'; if (from !== 'hex') hexIn.value = hex(rgb).toUpperCase();
+      alpha.style.setProperty('--pigment',css(rgb));alpha.title='A · '+tr('opacity')+' '+alpha.value+'%'; if (from !== 'hex') hexIn.value = hex(rgb).toUpperCase();
       [...rgb,hsv[0],hsv[1]*100,hsv[2]*100].forEach((v,i)=>P.s[i].set(v));
       tint(rgb);
       G.setColor(rgb);
@@ -699,17 +742,37 @@
     }
     els.sws = h('div', 'swatches', '', pp); drawSwatches();
     var mb=h('div','materials','',pp);
-    P.metal = slider(mb, '金屬度', { wide: true, min: 0, max: 1, value: 0, fmt: function (v) { return v.toFixed(2); }, on: function (v) { G.paint.metal = v; } });
-    P.rough = slider(mb, '粗糙度', { wide: true, min: 0, max: 1, value: G.paint.rough, fmt: function (v) { return v.toFixed(2); }, on: function (v) { G.paint.rough = v; } });
-    P.size = slider(mb, '筆刷', { wide: true, min: RULES.paint.brushMinCm, max: RULES.paint.brushMaxCm, value: RULES.paint.brushDefaultCm, fmt: function (v) { return Math.round(v) + ' cm'; }, on: function (v) { G.paint.size = v / 100; } });
+    P.metal = slider(mb, tr('metal'), { wide: true, min: 0, max: 1, value: 0, fmt: function (v) { return v.toFixed(2); }, on: function (v) { G.paint.metal = v; } });
+    P.rough = slider(mb, tr('rough'), { wide: true, min: 0, max: 1, value: G.paint.rough, fmt: function (v) { return v.toFixed(2); }, on: function (v) { G.paint.rough = v; } });
+    P.size = slider(mb, tr('size'), { wide: true, min: RULES.paint.brushMinCm, max: RULES.paint.brushMaxCm, value: RULES.paint.brushDefaultCm, fmt: function (v) { return Math.round(v) + ' cm'; }, on: function (v) { G.paint.size = v / 100; } });
     P.metal.track.style.background = 'linear-gradient(90deg,#cad7e9,#8a8f96 60%,#f4f6f8)'; P.rough.track.style.background = 'linear-gradient(90deg,#fff,#cad7e9 30%,#6382a1)'; P.size.track.style.background = 'linear-gradient(90deg,#39506b,#82c7ff)';
     P.metal.row.dataset.s = 'metal'; P.rough.row.dataset.s = 'rough'; P.size.row.dataset.s = 'size';
     var tl = els.tools = h('div', 'tools', '', pp);
-    var PATS = [['', '花紋'], ['stripe', '條紋'], ['check', '格子'], ['wood', '木紋'], ['dots', '圓點']];
-    [['brush', '筆', IC.brush], ['pattern', '花紋', IC.pat], ['pick', '吸色', IC.drop], ['fill', '填滿', IC.fill], ['hard', '硬邊', IC.soft], ['glow', '夜光', '<svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1L15 9 23 12 15 15 12 23 9 15 1 12 9 9Z"/></svg>'], ['mirror','對稱 M','<svg class="ic" viewBox="0 0 24 24"><path d="M11 1h2v22h-2zM9 4v16H1zM15 4v16h8z"/></svg>'], ['undo', '復原', IC.undo]].forEach(function (t) {
-      var b = h('button', '', t[2] + t[1], tl); b.dataset.tool = t[0];
-      b.onclick = function () { if(t[0]==='pick')toast('點選場景吸取材質本色，或按住 Space 預覽'); if (['pick','brush','pattern'].includes(t[0])) G.paint.stamp = null; if (t[0] === 'mirror') G.toggleMirror(); else if (t[0] === 'glow') G.paint.luminous = !G.paint.luminous; else if (t[0] === 'pattern') { var ix = 0; PATS.forEach(function (q, k) { if (q[0] === (G.paint.pattern || '')) ix = k; }); var nx = PATS[(ix + 1) % PATS.length]; G.paint.pattern = nx[0]; b.lastChild.textContent = nx[1]; b.dataset.pat = nx[0]; G.paint.tool = 'brush'; } else if (t[0] === 'fill') G.fillAll(); else if (t[0] === 'undo') G.undo(); else if (t[0] === 'hard') { G.paint.hard = !G.paint.hard; b.lastChild.textContent = G.paint.hard ? '硬邊' : '軟邊'; } else {G.paint.tool=t[0];if(t[0]==='brush')G.paint.pattern='';} markTool(); b.blur(); };
-    });
+    const patterns=['','stripe','check','wood','dots'];
+    const icons={brush:IC.brush,pattern:IC.pat,pick:IC.drop,fill:IC.fill,hard:IC.soft,
+      glow:'<svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1L15 9 23 12 15 15 12 23 9 15 1 12 9 9Z"/></svg>',
+      mirror:'<svg class="ic" viewBox="0 0 24 24"><path d="M11 1h2v22h-2zM9 4v16H1zM15 4v16h8z"/></svg>',undo:IC.undo};
+    for(const [tool,icon] of Object.entries(icons)){
+      const button=h('button','',icon+' ',tl);
+      button.dataset.tool=tool;
+      button.onclick=()=>{
+        const paint=G.paint;
+        if(['pick','brush','pattern'].includes(tool))paint.stamp=null;
+        switch(tool){
+          case 'mirror':G.toggleMirror();break;
+          case 'glow':paint.luminous=!paint.luminous;break;
+          case 'hard':paint.hard=!paint.hard;break;
+          case 'fill':G.fillAll();break;
+          case 'undo':G.undo();break;
+          case 'pattern':
+            paint.pattern=patterns[(patterns.indexOf(paint.pattern||'')+1)%patterns.length];
+            button.dataset.pat=paint.pattern;paint.tool='brush';break;
+          case 'pick':paint.tool='pick';toast(tr('sampleHint'));break;
+          case 'brush':paint.tool='brush';paint.pattern='';break;
+        }
+        markTool();button.blur();
+      };
+    }
     var row = els.stamps = h('div','stamps','<b></b>',pp);
     ['eyes','shock','catmouth','shades','blush','question'].forEach(function (id) {
       var b = h('button','', '',row);
@@ -719,16 +782,20 @@
         p.stamp = p.stamp === id ? null : id;
         p.tool = 'brush'; p.pattern = '';
         var pat = tl.querySelector('[data-tool=pattern]');
-        pat.dataset.pat = ''; pat.lastChild.textContent = PATS[0][1];
+        pat.dataset.pat = '';
         markTool(); b.blur();
       };
     });
-    els.wl = h('div', 'wl', '<b>白色剩餘</b><i><u></u></i><span>100%</span><em><span class="key">H</span> 按住顯示還沒塗到的地方</em>', pp);
+    els.wl = h('div', 'wl', '<b> </b><i><u></u></i><span>100%</span><em><span class="key">H</span> </em>', pp);
     markTool(); sync();
   }
   function markTool() {
+    for(const b of els.tools.children){
+      const id=b.dataset.tool;
+      const key=id==='pattern'?G.paint.pattern||id:id==='hard'&&!G.paint.hard?'soft':id==='brush'?'pen':id;
+      b.lastChild.textContent=tr(key);
+    }
     P.opacity.setAttribute('aria-label',SG.ui2.t('opacity'));
-    if(!G.paint.pattern)els.tools.querySelector('[data-tool=pattern]').lastChild.textContent='花紋';
     els.stamps.firstChild.textContent = SG.ui2.t('stamps');
     els.stamps.querySelectorAll('button').forEach(function (b) {
       b.title = SG.ui2.t(b.dataset.stamp); b.setAttribute('aria-label', b.title);
@@ -747,9 +814,7 @@
     if(!G.paint.on||!G.me)return;
     lastSuggestion=G.me.c.center(new THREE.Vector3());
     lastYaw=G.me.yaw;lastTime=G.simT;
-    const labels=({en:['Floor','Back','Left','Right','Front','Nearby colours'],
-      ja:['足元','後ろ','左','右','前','周囲のおすすめ色']})[G.opts.lang]||
-      ['腳下','背後','左邊','右邊','前方','附近顏色推薦'];
+    const labels=['floor','behind','leftSide','rightSide','ahead','nearby'].map(k=>tr(k));
     els.sugTitle.textContent=labels[5];
     const colors=G.suggest();
     Array.from(els.sug.children).forEach((chip,i)=>{
@@ -773,30 +838,13 @@
   }
   function openModal(kind) {
     var p = els.modal.firstChild, K = function (k) { return '<span class="key">' + k + '</span>'; };
-    if (kind === 'help') p.innerHTML = '<h3>'+SG.ui2.t('controls')+'</h3><p>'+K(SG.ui2.t('doubleW'))+' '+SG.ui2.t('runHint')+'</p><p>'+K('H')+' '+SG.ui2.t('spawn')+' · '+K('Q')+' '+SG.ui2.t('cloneRule')+'</p><h5 class="c">' + IC.cat + ' 貓咪（躲藏者）</h5><table>' +
-      '<tr><td>' + K('W') + K('A') + K('S') + K('D') + '</td><td>移動（以鏡頭方向為準）</td></tr><tr><td>' + K('空白') + '</td><td>跳。朝牆跳會貼在牆上，' + K('空白') + ' 跳開、'+K('WASD')+' 爬牆、' + K('Shift') + ' 放開</td></tr>' +
-      '<tr><td>' + K('R') + '</td><td>按住開姿勢輪，放開選定</td></tr><tr><td>' + K('C') + '</td><td>按住壓低（慢慢走，不算逃跑）</td></tr><tr><td>' + K('F') + '</td><td>開關塗色；左鍵在身上塗，' + K('空白') + ' 放開吸取準星中心原色，右鍵拖曳調筆刷，中鍵或 Alt + 左鍵轉視角，Alt + 右鍵或滾輪縮放</td></tr>' +
-      '<tr><td>' + K('Ctrl') + '+' + K('Z') + '</td><td>復原</td></tr><tr><td>' + K('1') + ' ' + K('Q') + ' ' + K('X') + '</td><td>口哨叫／放分身／收回分身</td></tr><tr><td>右鍵</td><td>鎖定／解鎖身體朝向</td></tr></table>' +
-      '<h5 class="d">' + IC.dog + ' 獵犬（鬼）</h5><table><tr><td>' + K('W') + K('A') + K('S') + K('D') + '</td><td>移動</td></tr><tr><td>滑鼠／← →</td><td>看四周</td></tr><tr><td>左鍵</td><td>漆彈槍開火：限彈時打空或打分身少一發，打中本體多一發，每 ' + RULES.dog.shotIntervalSec + ' 秒一發</td></tr><tr><td>右鍵</td><td>第一／第三人稱</td></tr><tr><td>' + K('空白') + ' ' + K('Ctrl') + '</td><td>跳／蹲</td></tr></table><div class="row"></div>';
-    else {
-      p.innerHTML = '<h3>房主設定</h3><div class="set"></div><div class="row"></div>';
-      var b = p.querySelector('.set'), S = G.settings, R0 = window.SG_RULES;
-      function sl(label, key, min, max, fmt, on) { var x = slider(b, label, { wide: true, min: min, max: max, value: S[key], fmt: fmt || function (v) { return Math.round(v) + ' 秒'; }, on: function (v) { S[key] = Math.round(v); if (on) on(v); } }); x.row.dataset.s = key; return x; }
-      function tg(label, key, on) { var r = h('div', 'tgrow', '<span>' + label + '</span><div class="tg hit' + (S[key] ? ' on' : '') + '"><i></i></div>', b), t = r.lastChild; t.dataset.t = key; t.onclick = function () { S[key] = !S[key]; t.classList.toggle('on', S[key]); if (on) on(S[key]); if (SG.audio) SG.audio.play('click'); }; return r; }
-      h('h5', '', '回合', b);
-      sl('準備時間', 'prep', 30, 300); sl('搜索時間', 'seek', 60, 600); sl('揭曉時間', 'reveal', 10, 60);
-      sl('鬼的數量', 'dogs', 0, 3, function (v) { return Math.round(v) ? Math.round(v) + ' 隻' : '自動'; }); sl('彈藥數', 'ammo', 1, 30, function (v) { return Math.round(v) + ' 發'; });
-      tg('彈藥不限量', 'unlimited'); tg('強制口哨叫', 'forcedMeow'); sl('口哨叫間隔', 'meowEvery', R0.cat.forcedMeowMinSec, 120);
-      tg('鬼看得到「眼皮底下」排行', 'board');
-      h('h5', '', '自訂規則（我們自己加的，預設全關）', b);
-      tg('夜晚模式（關燈，鬼有手電筒）', 'night'); tg('犬種有不同的視角高度', 'breedEyes'); tg('塗色輔助：花紋筆', 'paintAids'); tg('撞倒東西的聲音會引來鬼', 'knockNoise');
-      h('div', 'note', '聞一聞、嘲諷加分、換位加分：還沒做。', b);
-      h('h5', '', '畫面與聲音', b);
-      slider(b, '音量', { wide: true, min: 0, max: 100, value: SG.audio ? SG.audio.volume * 100 : 70, on: function (v) { if (SG.audio) SG.audio.setVolume(v / 100); } });
-      slider(b, '泛光', { wide: true, min: 0, max: 100, value: SG.post.final.uBloom.value * 100, on: function (v) { SG.post.final.uBloom.value = v / 100; } });
-      slider(b, '陰影感', { wide: true, min: 0, max: 100, value: SG.post.final.uAO.value * 100, on: function (v) { SG.post.final.uAO.value = v / 100; } });
-    }
-    h('button', 'btn cat', '知道了', p.lastChild).onclick = function () { show(els.modal, false); };
+    const keys=[['WASD','move'],[tr('space'),'jumpWall'],['Shift','rel'],['Ctrl','k_crouch'],
+      ['R','k_pose'],['F','k_paint'],[tr('space'),'eyedrop'],[tr('dragR'),'brush'],[tr('dragM'),'camrot'],
+      ['Ctrl+Z','undo'],['1','whistle'],['Q / X','clones'],['3','k_thru'],['H','spawn'],
+      [tr('left'),'k_fire'],[tr('right'),'k_third']];
+    p.innerHTML='<h3>'+tr('controls')+'</h3><p>'+tr('runHint')+'</p><p>'+tr('cloneRule')+'</p><table>'+
+      keys.map(([key,id])=>'<tr><td>'+K(key)+'</td><td>'+tr(id)+'</td></tr>').join('')+'</table><div class="row"></div>';
+    h('button','btn cat',tr('ok'),p.lastChild).onclick=()=>show(els.modal,false);
     show(els.modal, true);
   }
   ui.openModal = openModal; ui.els = els; ui.h = h; ui.show = show; ui.toast = toast; ui.slider = slider; ui.IC = IC;
