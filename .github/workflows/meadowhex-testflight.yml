@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 105
     defaults:
       run:
@@ -48,7 +48,7 @@ jobs:
           import re
           releases = [x for x in Path('/Applications').glob('Xcode_*.app')
                       if re.fullmatch(r'Xcode_[0-9]+(\.[0-9]+)*\.app', x.name)]
-          print(max(releases, key=lambda x: tuple(map(int, x.stem[6:].split('.')))))
+          print(max(releases, default=Path('/Applications/Xcode.app'), key=lambda x: tuple(map(int, x.stem[6:].split('.')))))
           PY
           )
           sudo xcode-select --switch "$latest/Contents/Developer"
