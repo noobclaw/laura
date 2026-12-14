@@ -2178,6 +2178,14 @@
       if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
       var k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (e.repeat || (G.keys[k] && (k==='w'||k==='ArrowUp'))) return; G.keys[k] = true;
       if (G.mode !== 'play' || !G.me) return;
+      if(SG.platform.name==='taptap'){
+        if(G.net&&(k==='v'||k==='b'))return;
+        const quips=document.querySelector('.quips:not(.hide)');
+        if(quips&&/^[1-6]$/.test(k)){
+          e.preventDefault();quips.children[Number(k)-1].click();return;
+        }
+        if(quips&&k==='Escape'){quips.classList.add('hide');return;}
+      }
       forwardPress(k,e.timeStamp);
       if(k==='Control'||k==='c'||k==='r'||k==='5'||k==='s'||k==='ArrowDown')stopSprint();
       if(k==='h'&&!G.paint.on&&!e.repeat){G.unstuckToSpawn();return;}

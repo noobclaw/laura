@@ -162,20 +162,21 @@
       <select aria-label="${t('region')}"></select></div>`,box);
     const [name,count,pub,bots,password]=options.querySelectorAll('input');
     const region=options.querySelector('select'),hint=h('small','','',box);
-    for(const node of SG.platform.getRegions().slice(1))region.add(new Option(t(node.id),node.id));
+    const native=SG.net.isTapBattle();
+    if(!native)for(const node of SG.platform.getRegions().slice(1))region.add(new Option(t(node.id),node.id));
     const seats=h('div','seats','',options);options.prepend(seats);
     const mark=()=>{for(const b of seats.children)b.classList.toggle('dog',+count.value===+b.dataset.seats);};
     for(const n of [2,6,12])action(seats,t('seats'+n),()=>{count.value=n;mark();}).dataset.seats=n;
     count.oninput=mark;
     count.onchange=()=>{count.value=Math.max(2,Math.min(16,Math.round(+count.value)));mark();};
     let selected=0;
-    ['solo','online','local'].forEach((key,index)=>{
+    (native?['solo','tapOnline']:['solo','online','local']).forEach((key,index)=>{
       const b=h('button','btn',t(key),box.children[1]);
       b.dataset.host=index;
       b.onclick=()=>{
         selected=index;
         for(const el of box.querySelectorAll('[data-host]'))el.classList.toggle('dog',el===b);
-        options.hidden=!index;region.hidden=index!==1;hint.textContent='';
+        options.hidden=!index;region.hidden=native||index!==1;hint.textContent='';
       };
       if(index===1)b.onclick();
     });
@@ -271,10 +272,12 @@
     setTimeout(()=>{button.disabled=false;button.innerHTML=label;},1300);
   }
   async function share(code,url,lan){
-    const link=new URL(SG.net.base(url));
-    if(code)link.searchParams.set('room',code);
+    const native=SG.net.isTapBattle();
+    const link=new URL(native?location.href:SG.net.base(url));
+    if(native)link.search=platform.card().query;
+    else if(code)link.searchParams.set('room',code);
     if(lan)link.searchParams.set('lan','1');
-    else if(code)link.searchParams.set('region',G.net?.region||'asia-east');
+    else if(code&&!native)link.searchParams.set('region',G.net?.region||'asia-east');
     const d=dialog(code?t('scan'):t('lan'));
     if(lan&&link.origin===location.origin&&['localhost','127.0.0.1'].includes(link.hostname)){
       try{
@@ -298,7 +301,7 @@
     const b=h('button','btn cat',t('copyLink'),buttons);b.onclick=()=>copy(link.href,b);
   }
   function openFind(invite){
-    const D=window.CATS_DESKTOP,N=SG.net;
+    const D=window.CATS_DESKTOP,N=SG.net,native=N.isTapBattle();
     const o=h('div','ov2 finder','',root),panel=h('div','panel find-box',`
       <header><h3>${t('find')}</h3><button class="btn gear" aria-label="${t('server')}" aria-expanded="false">⚙</button><button class="btn back">Esc　${t('back')}</button></header>
       <div class="address" hidden><input aria-label="${t('server')}" spellcheck="false">
@@ -315,6 +318,19 @@
     const list=panel.querySelector('.room-list'),status=panel.lastChild,address=panel.querySelector('.address');
     let nearby=false,version=0,off,latest=[],joining=false,partial=false;
     const latency=new Map();
+    if(native){
+      gear.hidden=region.hidden=online.parentNode.hidden=true;
+      code.maxLength=32;code.placeholder=t('roomKey');
+      const match=h('button','btn dog match',t('quickMatch'),panel.querySelector('.room-bar'));
+      match.parentNode.prepend(match);
+      match.onclick=async()=>{
+        if(joining)return;
+        joining=match.disabled=quick.disabled=true;status.textContent=t('matching');
+        try{await N.match({maxPlayers:6});close();}
+        catch(e){error(e);}
+        finally{joining=match.disabled=quick.disabled=false;}
+      };
+    }
     server.value=N.address();
     const close=els.closeFind=()=>{version++;off?.();N.cancel();o.remove();els.closeFind=els.refreshFind=null;};
     els.refreshFind=()=>{
@@ -329,6 +345,7 @@
     gear.onclick=()=>{address.hidden=!address.hidden;gear.setAttribute('aria-expanded',!address.hidden);};
     function error(e){status.textContent=e.message||t('noNet');}
     function measure(){
+      if(native)return;
       region.replaceChildren();latency.clear();
       for(const {id,url} of SG.platform.getRegions()){
         const opt=new Option(t(id),id);region.add(opt);
@@ -340,7 +357,7 @@
         latency.get(url).then(ms=>{opt.textContent=t(id)+' · '+ms;});
       }
     }
-    function ask(value,url){
+    function ask(value,url,direct){
       const d=dialog(t('password'));
       const field=h('input','','',d);field.type='password';field.maxLength=64;field.autocomplete='off';
       field.setAttribute('aria-label',t('password'));
@@ -350,7 +367,7 @@
       b.onclick=async()=>{
         if(!field.value){hint.textContent=t('required');return;}
         b.disabled=true;hint.textContent=t('connecting');
-        try{await N.join(value,url,field.value);d.close();close();}
+        try{await N.join(value,url,field.value,direct);d.close();close();}
         catch(e){hint.textContent=e.message;field.select();b.disabled=false;}
       };
       d.addEventListener('close',()=>{if(o.isConnected&&b.disabled)N.cancel();});
@@ -358,17 +375,19 @@
     }
     async function join(value,row){
       if(joining)return;
-      if(!/^[A-HJ-NP-Z2-9]{5}$/i.test(value))return error(Error(t('badCode')));
+      const direct=!!row?.roomId;
+      if(native){value=value.trim();if(!value||value.length>32)return error(Error(t('roomKey')));}
+      else if(!/^[A-HJ-NP-Z2-9]{5}$/i.test(value))return error(Error(t('badCode')));
       if(row&&row.proto!==N.PROTO_VERSION)return error(Error(t('version')));
-      if(row?.locked)return ask(value,row.ws);
+      if(row?.locked)return ask(value,row.ws,direct);
       if(!row&&nearby&&D)return error(Error(t('missing')));
-      const urls=row?[row.ws]:nearby?[N.origin]:N.nodes(region.value);
+      const urls=native?[undefined]:row?[row.ws]:nearby?[N.origin]:N.nodes(region.value);
       joining=quick.disabled=true;status.textContent=t('connecting');
       try{
         for(const url of urls){
-          try{await N.join(value,url);close();return;}
+          try{await N.join(value,url,undefined,direct);close();return;}
           catch(e){
-            if(e.reason==='required'){status.textContent='';return ask(value,url);}
+            if(e.reason==='required'){status.textContent='';return ask(value,url,direct);}
             if(!['missing','timeout','noNet'].includes(e.reason)||url===urls.at(-1))throw e;
           }
         }
@@ -380,25 +399,26 @@
       list.replaceChildren();
       if(!joining)status.textContent=partial?t('partial'):rows.length?'':t(nearby?'noLan':'noRooms');
       const head=h('div','room-row head','',list);
-      for(const label of [t('roomName'),t('region'),t('map')+' · '+t('mode'),t('people'),t('status')])h('span','',label,head);
+      for(const label of [t('roomName'),t(native?'code':'region'),t('map')+' · '+t('mode'),t('people'),t('status')])h('span','',label,head);
       for(const r of rows){
         const row=h('div','room-row','',list);
         const idle=r.phase==='lobby';
-        for(const v of [(r.locked?'🔒 ':'')+r.name,t(r.region),t(r.map)+' · '+t(r.mode),
+        for(const v of [(r.locked?'🔒 ':'')+r.name,native?r.code:t(r.region),t(r.map)+' · '+t(r.mode),
           r.players+'/'+r.maxPlayers,t(idle?'waiting':'playing')])h('span','','',row).textContent=v;
         row.classList.toggle('idle',idle);
         const b=h('button','btn dog',t('join'),row);
         b.disabled=!idle||r.players>=r.maxPlayers;
-        b.onclick=()=>join(r.code,r);
+        b.onclick=()=>join(native?r.roomId:r.code,r);
       }
     }
     async function refresh(useLan){
       if(joining)return;
-      const v=++version;nearby=useLan;off?.();off=null;partial=false;
+      const v=++version;nearby=!native&&useLan;off?.();off=null;partial=false;
       online.classList.toggle('dog',!nearby);lan.classList.toggle('dog',nearby);
-      region.hidden=nearby;shareBtn.hidden=!nearby;
+      region.hidden=native||nearby;shareBtn.hidden=!nearby;
       status.textContent=t('searching');latest=[];list.replaceChildren();
       try{
+        if(native){const rows=await N.list();if(v===version)display(rows);return;}
         if(nearby&&D){
           const update=rows=>{if(v===version)display(rows.map(r=>({...r,ws:r.url.replace(/^http/,'ws')+'ws'})));};
           off=D.onLanRooms(update);update(await D.scanLanRooms());return;
@@ -422,10 +442,10 @@
     pub.onclick=()=>change(N.preset);local.onclick=()=>change('ws://127.0.0.1:18769/ws');
     server.onchange=()=>change(server.value);
     server.onkeydown=e=>{if(e.key==='Enter')server.blur();};
-    code.oninput=()=>{code.value=code.value.toUpperCase();};
+    if(!native)code.oninput=()=>{code.value=code.value.toUpperCase();};
     code.onkeydown=e=>{if(e.key==='Enter')quick.click();};
     const matched=()=>latest.find(r=>r.code===code.value);
-    quick.onclick=()=>join(code.value,matched());
+    quick.onclick=()=>join(code.value,native?null:matched());
     shareBtn.onclick=()=>{
       const row=matched()||(!code.value&&latest.length===1?latest[0]:null);
       if(!row&&D){
@@ -446,6 +466,7 @@
     if(invite?.code){
       code.value=invite.code;
       party.invite();
+      if(native)return join(code.value,{roomId:invite.direct&&invite.code,proto:N.PROTO_VERSION});
       join(code.value,{ws:invite.lan?N.origin:N.nodes(invite.region||'all')[0]||N.address(),proto:N.PROTO_VERSION});
     }
   }
@@ -504,7 +525,7 @@
       h('button','btn',t('leave'),actions).onclick=()=>G.toTitle();
       if(session.host&&party.maps.includes(m.settings.map)&&!party.allowed(m.settings.map))
         action(card,t('treatMap'),openHost,'cat');
-      h('small','','T '+t('k_chat')+'　V '+t('k_mic')+'　B '+t('k_ear'),card);
+      h('small','',platform.name==='taptap'?t('quickHint'):'T '+t('k_chat')+'　V '+t('k_mic')+'　B '+t('k_ear'),card);
     }
   }
   async function prepareMap(id,baseUrl,session){
@@ -582,7 +603,7 @@
     const card=h('div','host panel','',o);
     const title=h('header','',editing?t('host'):t('create'),card);
     const create=editing?()=>{
-      if(G.net)SG.net.send({type:'settings',settings:S});
+      if(G.net)return SG.net.send({type:'settings',settings:S});
       else {
         const previous=G.settings;
         G.settings=S;
@@ -688,6 +709,12 @@
     var O = G.opts, o = els.op = h('div', 'ov2 op', '', root), L = h('div', 'side', '', o), P = h('div', 'pane panel', '', o), A = SG.audio;
     ['users', 'friends', 'audio', 'video', 'general', 'faq'].forEach(function (k) { var b = h('button', 'btn' + (k === tab ? ' on' : ''), t(k), L); b.dataset.tab = k; b.onclick = function () { openOptions(k); }; });
     var bk = h('button', 'btn', key('Esc') + ' ' + t('back'), L); bk.dataset.act = 'op-back'; bk.onclick = function () { o.remove(); els.op = null; buildMenu(); };
+    if(platform.name==='taptap'){
+      action(P,t('privacyTitle'),()=>{
+        const d=dialog(t('privacyTitle'));d.classList.add('privacy');
+        h('p','','',d).textContent=t('privacyBody');
+      },'privacy-link');
+    }
     h('h3', '', t(tab), P);
     var sl = function (label, min, max, val, fmt, on) { return ui.slider(P, label, { wide: true, min: min, max: max, value: val, fmt: fmt, on: on }); }, pc = function (v) { return Math.round(v) + '%'; };
     if (tab === 'users') h('p','','',P).textContent=G.state?G.state.order.map(id=>G.ent(id)?.name||id).join(' · '):t('empty');
@@ -760,7 +787,7 @@
     let s=G.lobby?'':row('K',folded?'‹':t('foldKeys')+' ›',false);
     if (!folded || G.lobby) {
       if(!me.out&&!G.fly&&!G.paint.on)s+=row('H',t('spawn'));
-      s+=row('T',t('k_chat'));
+      s+=row('T',t(platform.name==='taptap'?'quipTitle':'k_chat'));
       if (G.fly) s+=G.fly.hide?row('5',t('backToBody')):row('4',t('watch'))+row('5',t('free'))+row('Left',t('next'),false,t('left'));
       else if (me.team==='cat') {
         if (st.phase==='prep') s+=row(G.net?'J':'B',t('body'));
@@ -974,13 +1001,15 @@
     prepareMap,dialog,shop,qrSVG,sendKey,
     invite(params){
       if(!params.has('room')&&!params.has('lan'))return;
-      const code=params.get('room')?.toUpperCase();
-      if(code&&!/^[A-HJ-NP-Z2-9]{5}$/.test(code))return;
+      const native=SG.net.isTapBattle(),raw=params.get('room');
+      const code=native?raw:raw?.toUpperCase();
+      if(native&&(!code||code.length>32||G.net?.roomId===code))return;
+      if(!native&&code&&!/^[A-HJ-NP-Z2-9]{5}$/.test(code))return;
       if(G.net?.code===code&&code&&(!params.has('region')||G.net.region===params.get('region'))&&!!G.net.lan===params.has('lan'))return;
       els.closeFind?.();els.hs?.remove();els.hs=null;els.op?.remove();els.op=null;
       document.querySelectorAll('dialog[open]').forEach(d=>d.close());
       if(G.mode==='play')G.toTitle();
-      openFind({lan:params.has('lan'),code,region:params.get('region')});
+      openFind({direct:native&&(params.has('code')||!/^([A-HJ-NP-Z2-9]){5}$/i.test(code)),lan:!native&&params.has('lan'),code,region:params.get('region')});
     },
     t: t, openHost: openHost, openOptions: openOptions,
     init: function () {

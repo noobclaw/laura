@@ -254,3 +254,270 @@ test('coin purchases, wish retained on conflict, free first aid, no charge after
   A.begin('three','house',false,'cat');g.state.phase='seek';assert(!await A.aid());
   assert.equal(A.data.coins,0);
 });
+
+// Isolated browser globals sharing the same origin and the actual mock manager.
+function battleLab(t){
+  const registry=new Map(),channels=new Set(),clients=[];
+  class Channel{
+    constructor(name){assert.equal(name,'cats.tapbattle.mock.v1');channels.add(this);}
+    postMessage(data){
+      for(const other of channels)if(other!==this)setImmediate(()=>other.onmessage({data:structuredClone(data)}));
+    }
+  }
+  function open(name){
+    const ctx={crypto,URLSearchParams,URL,performance,setTimeout,clearTimeout,setInterval,clearInterval,
+      TextEncoder,atob,BroadcastChannel:Channel,innerWidth:844,location:{search:'?tapmock=1',href:'http://localhost/'},
+      localStorage:{getItem:k=>registry.get(k),setItem:(k,v)=>registry.set(k,v)},navigator:{userAgent:''},
+      addEventListener(){},document:{addEventListener(){},documentElement:{classList:{add(){}},style:{setProperty(){}}}},
+      SGCore:require('../src/core/rules'),SG:{...require('../src/render/maps'),RULES:require('../data/rules.json'),
+        i18n:{t:k=>k},mapLoader:{getEntry:()=>null,isLoaded:map=>map==='house'},ui2:{prepareMap:async map=>loaded.push(map)}}};
+    const loaded=[],calls=[],messages=[],errors=[];
+    ctx.window=ctx;vm.createContext(ctx);
+    for(const f of ['platform/adapter','platform/taptap-bridge','net/tap-battle'])vm.runInContext(read(f),ctx);
+    ctx.SG.platform.displayName=()=>name;
+    const mgr=ctx.tap.getOnlineBattleManager();
+    let listener;
+    for(const [key,fn] of Object.entries(mgr))mgr[key]=o=>{
+      if(key==='registerListener')listener=o;
+      if(key==='connect')assert(listener);
+      calls.push([key,o]);return fn(o);
+    };
+    const c={ctx,loaded,calls,messages,errors,mgr,get state(){return messages.findLast(m=>m.type==='state');}};
+    c.client=ctx.SG.tapBattle.createClient({joined:m=>c.joined=m,receive:m=>messages.push(m),
+      closed:e=>c.closed=e,report:e=>errors.push(e)});
+    c.listener=listener;clients.push(c);return c;
+  }
+  t.after(()=>clients.forEach(c=>c.client.disconnect()));
+  return open;
+}
+const until=async fn=>{
+  const end=Date.now()+8000;
+  while(!fn()){
+    if(Date.now()>end)assert.fail('timeout '+fn);
+    await new Promise(resolve=>setTimeout(resolve,20));
+  }
+};
+test('TapBattle callbacks, exact schema, code lookup, direct card, password, kick, leave and match',async t=>{
+  const open=battleLab(t),a=open('布丁'),b=open('团子');
+  const code=await a.client.create({name:'派对',maxPlayers:16,map:'garden',password:'猫',partyPass:3});
+  assert.match(code,/^[A-HJ-NP-Z2-9]{5}$/);assert.deepEqual(a.loaded,['garden']);
+  const req=a.calls.find(([k])=>k==='createRoom')[1].data;
+  assert.equal(req.roomCfg.name,'派对');assert.equal(req.roomCfg.type,'party');
+  assert.equal(req.roomCfg.maxPlayerCount,16);assert.equal(req.playerCfg.customStatus,0);
+  assert.equal(JSON.parse(req.playerCfg.customProperties).nickname,'布丁');
+  assert(!req.roomCfg.customProperties.includes('猫'));
+  const [room]=await b.client.list();
+  assert.equal(room.locked,true);assert.equal(room.code,code);
+  assert.equal(b.calls.at(-1)[1].data.limit,50);
+  const id=room.roomId;
+  assert.equal(a.ctx.SG.platform.card(a.joined).query,'room='+id+'&code='+code);
+  await assert.rejects(b.client.join(code.toLowerCase(),'bad'),{reason:'wrong'});
+  await b.client.join(code.toLowerCase(),'猫');
+  assert(b.calls.some(([k,o])=>k==='getRoomList'&&o.data.limit===100&&o.data.offset===0&&o.data.roomType==='party'));
+  assert.equal(b.calls.find(([k])=>k==='joinRoom')[1].data.roomId,id);
+  await until(()=>b.state?.actors.length===2);
+  const target=b.joined.tapPlayerId;
+  a.client.send({type:'kick',id:b.joined.id});
+  await until(()=>b.messages.some(m=>m.type==='kicked')||b.closed?.reason==='kicked');
+  assert.equal(a.calls.find(([k])=>k==='kickRoomPlayer')[1].playerId,target);
+  b.client.leave();
+  const n=b.calls.length;
+  await b.client.join(id,'猫');
+  assert(!b.calls.slice(n).some(([k])=>k==='getRoomList'));
+  await until(()=>b.state?.actors.some(p=>p.id===b.joined.id));
+  a.client.leave();
+  await until(()=>b.state.host===b.joined.id);
+  assert.equal(b.state.actors.length,1);assert(b.messages.some(m=>m.reason==='newHost'));
+  b.client.leave();
+  await b.client.match({maxPlayers:6,name:'New'});
+  const cfg=b.calls.find(([k])=>k==='matchRoom')[1].data.roomCfg;
+  assert(!('name' in cfg));
+  for(const c of [req.roomCfg,cfg])assert.equal(JSON.stringify(c.matchParams),'{"level":"1","score":"0"}');
+  await until(()=>b.calls.some(([k,o])=>k==='updateRoomProperties'&&o.data.name==='New'));
+  assert.deepEqual(a.errors,[]);assert.deepEqual(b.errors,[]);
+});
+test('TapBattle dual aliases, object payloads, echo and target filtering, quips only, native errors',async t=>{
+  const open=battleLab(t),a=open('A'),b=open('B');
+  await a.client.create({map:'house'});await b.client.match({maxPlayers:6});
+  await until(()=>b.state);
+  const l=b.listener;
+  for(const pair of [['onPlayerEntered','playerEnterRoom'],['onPlayerLeft','playerLeaveRoom'],
+    ['onRoomPropertiesChanged','onRoomPropertiesChange'],['onPlayerCustomPropertiesChanged','onPlayerCustomPropertiesChange'],
+    ['onCustomMessageReceived','onCustomMessage']])for(const k of pair)assert.equal(typeof l[k],'function');
+  const playerId=a.joined.tapPlayerId,me=b.joined.tapPlayerId;
+  const msg={to:me,m:{type:'notice',reason:'once'}};
+  l.onCustomMessageReceived({playerId,message:JSON.stringify(msg)});
+  l.onCustomMessage({fromPlayerId:playerId,msg});
+  l.onCustomMessage({fromPlayerId:me,msg});
+  l.onCustomMessage({fromPlayerId:playerId,msg:{...msg,to:'other'}});
+  assert.equal(b.messages.filter(m=>m.reason==='once').length,1);
+  l.onRoomPropertiesChange({customProperties:{code:b.joined.code}});
+  l.onPlayerCustomPropertiesChange({playerId,properties:{nickname:'A'}});
+  const start=b.calls.length;
+  for(const m of [{type:'chat',text:'free'},{type:'rtc',signal:'offer'},...[6,-1,0,5].map(index=>({type:'quick',index}))])b.client.send(m);
+  await until(()=>a.messages.some(m=>m.type==='quick'));
+  const sent=b.calls.slice(start).filter(([k])=>k==='sendCustomMessage').map(([,o])=>o.data.msg).join('');
+  assert(!sent.includes('chat')&&!sent.includes('rtc')&&!sent.includes('"index":6'));
+  assert.deepEqual(a.messages.filter(m=>m.type==='quick').map(m=>m.index),[0]);
+  l.onBattleServiceError({code:2,msg:'PC'});l.onBattleServiceError({errno:3,errMsg:'mobile'});
+  assert.deepEqual(b.errors.map(e=>[e.code,e.msg]),[[2,'PC'],[3,'mobile']]);
+  l.onDisconnected({errno:4,errMsg:'bye'});assert.equal(b.closed.code,4);assert.equal(b.closed.msg,'bye');
+});
+test('TapBattle shared rolling 12/s under 60 Hz, UTF-8 batches, bounded reassembly and dual WebP',async t=>{
+  const a=battleLab(t)('A'),api=a.ctx.SG.tapBattle;
+  let now=0,id=0;
+  const timers=new Map(),sent=[],received=[];
+  a.ctx.setTimeout=(fn,ms)=>{timers.set(++id,{fn,at:now+ms});return id;};
+  a.ctx.clearTimeout=i=>timers.delete(i);
+  function advance(end){
+    while(timers.size){
+      const [key,job]=[...timers][0];if(job.at>end)break;
+      timers.delete(key);now=job.at;job.fn();
+    }
+    now=end;
+  }
+  const rx=api.receiver('B',(from,m)=>received.push(m));
+  const q=api.scheduler(async(name,{data})=>{
+    const raw=data.msg??data.customProperties;
+    assert(Buffer.byteLength(raw)<=1800);
+    sent.push({at:now,raw,name});
+    if(name==='sendCustomMessage'){
+      assert.equal(data.type,0);
+      const p=JSON.parse(raw);
+      if(p._b)assert(Buffer.byteLength(raw)<=1750);
+      rx.read('A',p);
+    }
+  },assert.fail,()=>now);
+  const webp=n=>{
+    const b=Buffer.alloc(5120,n);b.write('RIFF');b.writeUInt32LE(b.length-8,4);b.write('WEBPVP8L',8);
+    b.writeUInt32LE(b.length-20,16);b[20]=47;b.writeUInt32LE(511+(511<<14),21);
+    return 'data:image/webp;base64,'+b.toString('base64');
+  };
+  const skin={type:'skin',alb:webp(1),orm:webp(2)};
+  assert(api.validSkin(skin.alb)&&api.validSkin(skin.orm));
+  assert(!api.validSkin(skin.orm.slice(0,-4)));
+  q.enqueue({type:'quick',index:0});q.enqueue({type:'state',events:[{type:'hit'}]});
+  q.enqueue(skin,'B');
+  const large={type:'notice',name:'猫🐈"\\'.repeat(700)};q.enqueue(large,'B');
+  for(let i=0;i<240;i++){
+    if(i%17===0)q.update({customProperties:JSON.stringify({count:i})});
+    q.enqueue({type:'move',i},'B');
+    advance((i+1)*1000/60);
+  }
+  advance(7000);
+  const peak=Math.max(...sent.map(s=>sent.filter(p=>p.at>=s.at&&p.at<s.at+1000).length));
+  assert.equal(peak,12);
+  assert(sent.some(s=>s.name==='updateRoomProperties'));
+  assert(sent.some(s=>JSON.parse(s.raw)._b));
+  assert.deepEqual(JSON.parse(JSON.stringify(received.find(m=>m.type==='skin'))),skin);
+  assert.equal(received.find(m=>m.type==='notice').name,large.name);
+  assert.equal(received.filter(m=>m.type==='move').at(-1).i,239);
+  assert(received.filter(m=>m.type==='move').length<48);
+  const before=received.length;
+  const chunks=sent.map(s=>JSON.parse(s.raw)).filter(p=>p._c);
+  rx.read('X',chunks[0]);rx.sweep('X');
+  for(const part of chunks.slice(1).filter(p=>p._c===chunks[0]._c))rx.read('X',part);
+  assert.equal(received.length,before);
+  q.reset();
+});
+test('TapBattle 16-seat bot round, prep visibility, host migration keeps seed, actors and round clock',async t=>{
+  const open=battleLab(t),a=open('A'),b=open('B');
+  await a.client.create({maxPlayers:16,map:'house',bots:true,mode:'basic',seek:90});
+  await b.client.join(a.joined.roomId);
+  await until(()=>b.state);
+  a.client.send({type:'wish',side:'cat'});b.client.send({type:'wish',side:'dog'});
+  await until(()=>a.state.roster.some(p=>p.wish==='dog'));
+  a.client.send({type:'start'});
+  await until(()=>b.state.st.phase==='prep');
+  assert.equal(b.state.st.order.length,16);
+  assert(b.state.actors.every(p=>p.team==='dog'));
+  assert.equal(b.state.actors[0].id,b.joined.id);
+  a.client.send({type:'kick',id:b.joined.id});
+  assert(!a.calls.some(([k])=>k==='kickRoomPlayer'));
+  for(const c of [a,b])c.client.send({type:'vote',phase:'prep'});
+  await until(()=>b.state.st.phase==='seek');
+  const prev=b.state;assert.equal(prev.actors.length,16);
+  a.client.leave();
+  await until(()=>b.state.host===b.joined.id);
+  assert.equal(b.state.roomSeed,prev.roomSeed);
+  assert.equal(b.state.st.phase,'seek');
+  assert.equal(b.state.st.players[a.joined.id].connected,false);
+  assert.equal(b.state.actors.find(p=>p.id===b.joined.id).v.x,prev.actors.find(p=>p.id===b.joined.id).v.x);
+  await until(()=>b.state.st.left<prev.st.left);
+  assert.deepEqual(b.errors,[]);
+});
+test('TapBattle mock rejects byte and shared rate violations',async t=>{
+  const a=battleLab(t)('A');
+  await a.client.create({name:'test'});
+  const mgr=a.mgr,failures=[];
+  const send=msg=>mgr.sendCustomMessage({data:{msg,type:0},fail:e=>failures.push(e.errMsg)});
+  send('猫'.repeat(683));
+  for(let i=0;i<15;i++)send('{}');
+  mgr.updateRoomProperties({data:{customProperties:'{}'},fail:e=>failures.push(e.errMsg)});
+  assert.deepEqual(failures,['2048 bytes','15/sec']);
+});
+test('TapBattle hunter succeeds during prep without prior hider transforms, recovers a hidden clone',async t=>{
+  const open=battleLab(t),a=open('A'),b=open('B'),c=open('C');
+  await a.client.create({maxPlayers:3,mode:'basic',map:'house'});
+  await b.client.join(a.joined.roomId);await until(()=>b.state);
+  await c.client.join(a.joined.roomId);await until(()=>c.state);
+  b.client.send({type:'wish',side:'dog'});
+  await until(()=>a.state.roster.some(p=>p.wish==='dog'));
+  a.client.send({type:'start'});
+  await until(()=>c.state.st.phase==='prep');
+  c.client.send({type:'clone',slot:1});
+  await until(()=>c.state.actors.some(p=>p.id===c.joined.id&&p.clones.length===1));
+  assert.equal(b.state.actors.length,1);
+  assert.equal(b.state.actors[0].team,'dog');
+  const seed=c.state.roomSeed;
+  a.client.leave();
+  await until(()=>b.state.host===b.joined.id&&c.state.host===b.joined.id);
+  assert.equal(c.state.roomSeed,seed);
+  await until(()=>c.state.actors.some(p=>p.id===c.joined.id&&p.clones.length===1));
+  for(const client of [b,c])client.client.send({type:'vote',phase:'prep'});
+  await until(()=>c.state.st.phase==='seek');
+  assert.equal(c.state.actors.find(p=>p.id===c.joined.id).clones[0].slot,1);
+  for(const client of [a,b,c])assert.deepEqual(client.errors,[]);
+});
+test('TapTap net blocks raw chat, microphone and RTC, even without a battle manager',async()=>{
+  const {ctx,g}=fixture();
+  let attempted=0;
+  ctx.navigator.mediaDevices={getUserMedia(){attempted++;}};
+  ctx.RTCPeerConnection=function(){attempted++;};ctx.isSecureContext=true;
+  vm.runInContext(read('net/net'),ctx);
+  const n=ctx.SG.net;
+  n.init(g,{on(){}});
+  g.net={peers:[]};
+  for(const enabled of [false,true]){
+    if(enabled)ctx.tap.getOnlineBattleManager=()=>assert.fail('voice started a room');
+    assert.equal(n.isTapBattle(),enabled);
+    n.send({type:'chat',text:'unsafe'});n.send({type:'rtc',signal:'request'});
+    await n.voice('v');await n.voice('b');
+    assert.equal(n.audioPeers().length,0);
+  }
+  assert.equal(attempted,0);
+});
+test('TapBattle all five modes, guest-free bot fill, map preload and host pass exhaustion',async t=>{
+  const open=battleLab(t);
+  for(const mode of ['basic','double','team','infection','reverse']){
+    const a=open(mode);
+    await a.client.create({map:'house',bots:true,maxPlayers:6,mode});
+    await a.client.send({type:'settings',settings:{map:'gallery',partyPass:0}});
+    assert.deepEqual(a.loaded,['gallery']);
+    a.client.send({type:'start'});
+    assert.equal(a.messages.at(-1).reason,'passNeeded');
+    a.client.send({type:'treat',map:'gallery',pass:1});
+    a.client.send({type:'wish',side:'cat'});
+    a.client.send({type:'start'});
+    const m=a.state;
+    assert.equal(m.st.phase,'prep');assert.equal(m.st.order.length,6);
+    assert.equal(m.settings.mode,mode);assert.equal(m.pass,0);
+    assert.equal(m.st.players[a.joined.id].team,'cat');
+    if(mode==='team')assert.equal(m.st.battle.half,1);
+    if(mode==='reverse')assert.equal(m.settings.seek,90);
+    if(mode==='double')assert.equal(m.actors.length,1);
+    a.client.send({type:'lobby'});a.client.send({type:'start'});
+    assert.equal(a.messages.at(-1).reason,'passNeeded');
+    assert.deepEqual(a.errors,[]);a.client.leave();
+  }
+});

@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');
-const out=process.env.CATS_EVIDENCE||'/Users/taogege/.gemini/antigravity/brain/67319dc4-0117-4a40-abdf-485680f4e1c5/scratch/taptap_evidence';
+const out=process.env.CATS_EVIDENCE||'/Users/taogege/.gemini/antigravity/brain/67319dc4-0117-4a40-abdf-485680f4e1c5/scratch/tap_battle_evidence';
 fs.mkdirSync(out,{recursive:true});
 const viewport={width:844,height:390},errors=[],result={viewport,hasTouch:true,errors,safe:{}};
 const file=name=>path.join(out,name+'.png');
@@ -269,4 +269,211 @@ async function run(){
   }catch(e){await p?.screenshot({path:path.join(out,'debug.jpg')});throw e;}
   finally{await browser.close();await service.close();}
 }
-run().catch(e=>{console.error(e);process.exitCode=1;});
+
+// Default verification uses only the submission archive. --legacy retains the
+// previous WebSocket + platform-without-battle integration scenario.
+async function serverless(){
+  const {execFileSync}=require('node:child_process'),http=require('node:http');
+  const name='cats-taptap-h5-V1.0.0',zip=path.resolve(__dirname,'../../desktop/dist/taptap-h5',name+'.zip');
+  const entries=execFileSync('unzip',['-Z1',zip],{encoding:'utf8'}).trim().split('\n');
+  assert(entries.every(e=>e.startsWith(name+'/')&&!e.includes('..')));
+  const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'cats-battle-'));
+  const root=path.join(tmp,name);
+  execFileSync('unzip',['-q',zip,'-d',tmp]);
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert(html.includes('<script src="src/net/tap-battle.js"></script>'));
+  assert(!/<script\b[^>]*src\s*=\s*["']?\s*(?:https?:|\/\/)/i.test(html));
+  const data=fs.readFileSync(zip);
+  result.zip={bytes:data.length,sha256:require('node:crypto').createHash('sha256').update(data).digest('hex'),entries:entries.length};
+  const server=http.createServer((req,res)=>{
+    const pathname=new URL(req.url,'http://localhost').pathname;
+    if(pathname==='/favicon.ico')return res.writeHead(204).end();
+    const f=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
+    if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();
+    const types={'.js':'text/javascript','.css':'text/css','.html':'text/html;charset=utf-8','.json':'application/json','.webp':'image/webp','.otf':'font/otf'};
+    res.setHeader('Content-Type',types[path.extname(f)]||'application/octet-stream');
+    fs.createReadStream(f).pipe(res);
+  });
+  assert.equal(server.listenerCount('upgrade'),0);
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const origin='http://127.0.0.1:'+server.address().port;
+  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+  result.chrome=browser.version();
+  const context=await browser.newContext({viewport,hasTouch:true,isMobile:true,locale:'zh-CN'});
+  const pages=[],network=result.network={websocket:0,rtc:0,healthz:0,external:0};
+  context.on('request',r=>{
+    const u=new URL(r.url());
+    if(u.pathname==='/healthz')network.healthz++;
+    if(/^https?:$/.test(u.protocol)&&u.origin!==origin)network.external++;
+  });
+  async function client(nickname){
+    const p=await context.newPage();pages.push(p);
+    p.setDefaultTimeout(18000);
+    p.on('pageerror',e=>{errors.push(e.stack);console.log(e.stack);});
+    p.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.log(m.text());}});
+    p.on('websocket',()=>network.websocket++);
+    await p.addInitScript(n=>{
+      localStorage.setItem('cats.nickname',n);
+      window.attempts={WebSocket:0,RTCPeerConnection:0};
+      for(const k of Object.keys(attempts))window[k]=new Proxy(window[k],{
+        construct(target,args){attempts[k]++;return Reflect.construct(target,args);}
+      });
+      window.decoded=[];
+      const decode=Image.prototype.decode;
+      Image.prototype.decode=async function(){
+        await decode.call(this);
+        if(this.src.startsWith('data:image/webp;'))decoded.push([this.width,this.height,this.src.length]);
+      };
+      document.addEventListener('DOMContentLoaded',()=>{
+        const cap=document.createElement('div');cap.textContent='•••   │   ◉';
+        cap.style.cssText='position:fixed;z-index:999;right:10px;top:10px;width:104px;height:34px;line-height:32px;text-align:center;border-radius:19px;background:#0d152abf;color:white;pointer-events:none';
+        document.body.append(cap);
+      });
+    },nickname);
+    await p.goto(origin+'/?tapmock=1&admock=1&q=low&nolock=1');
+    await p.waitForFunction(()=>window.__ready||window.__error);
+    assert.equal(await p.evaluate(()=>window.__error),undefined);
+    assert(await p.evaluate(async()=>{SG.game.opts.fpsCap=24;await document.fonts.ready;return SG.net.isTapBattle();}));
+    return p;
+  }
+  const click=(p,selector)=>p.locator(selector).first().tap();
+  async function check(p,key,photo){
+    await p.waitForTimeout(300);
+    const collisions=await p.evaluate(()=>{
+      const cap=tap.getMenuButtonBoundingClientRect(),bad=[];
+      const root=document.querySelector('dialog[open]')||document.querySelector('.ov2')||document;
+      const controls=[...root.querySelectorAll('button,input,select,[role=button],.hit')];
+      function rect(el){
+        const style=getComputedStyle(el);
+        if(style.visibility!=='visible'||style.pointerEvents==='none')return;
+        let {left,right,top,bottom}=el.getBoundingClientRect();
+        for(let node=el.parentElement;node;node=node.parentElement){
+          const cs=getComputedStyle(node),r=node.getBoundingClientRect();
+          if(cs.overflowY!=='visible'){top=Math.max(top,r.top);bottom=Math.min(bottom,r.bottom);}
+          if(cs.overflowX!=='visible'){left=Math.max(left,r.left);right=Math.min(right,r.right);}
+        }
+        if(right>left&&bottom>top&&bottom>0&&top<innerHeight)return {left,right,top,bottom};
+      }
+      const intersects=(a,b)=>a.right>b.left&&a.left<b.right&&a.top<b.bottom&&a.bottom>b.top;
+      const visible=controls.map(el=>[el,rect(el)]).filter(([,r])=>r);
+      for(const [i,[el,r]] of visible.entries()){
+        if(intersects(r,cap))bad.push(['capsule',el.outerHTML.slice(0,68),r]);
+        for(const [other,o] of visible.slice(i+1))if(!el.contains(other)&&!other.contains(el)&&intersects(r,o))
+          bad.push([el.outerHTML.slice(0,68),other.outerHTML.slice(0,68),r,o]);
+      }
+      return bad;
+    });
+    console.log(key,collisions);result.safe[key]=collisions.length;
+    if(photo)await p.screenshot({path:file(photo)});
+    assert.deepEqual(collisions,[]);
+  }
+  const desktop={width:1280,height:720};
+  async function both(p,key,photo){
+    await check(p,key,photo);
+    await p.setViewportSize(desktop);
+    await p.evaluate(()=>{SG.game.opts.touch=false;SG.touch.refresh();});
+    await check(p,key+'-desktop');
+    await p.setViewportSize(viewport);
+    await p.evaluate(()=>{SG.game.opts.touch=true;SG.touch.refresh();});
+  }
+  const phase=(p,name)=>p.waitForFunction(v=>SG.game.state?.phase===v,name);
+  try{
+    const a=await client('布丁'),b=await client('团子');
+    await both(a,'title','01_title');
+    await click(a,'[data-act=mm-options]');await check(a,'options');
+    await click(a,'.privacy-link');await both(a,'privacy','06_privacy_modal');
+    await click(a,'dialog .close');await click(a,'[data-act=op-back]');
+    await click(a,'[data-act=mm-create]');
+    await click(a,'[data-seats="2"]');await click(a,'[data-map=garden]');
+    await a.locator('.room-options [type=checkbox]').last().uncheck();
+    assert.equal(await a.locator('[data-host="2"]:visible,.room-options select:visible').count(),0);
+    await both(a,'host','02_host_tapbattle');
+    await click(a,'.treat');await click(a,'dialog .cat');
+    await a.waitForFunction(()=>SG.party.allowed('garden'));
+    await click(a,'.host .more');await a.fill('[data-f=seek]','10');await click(a,'.host .more');
+    await click(a,'[data-act=hs-start]');
+    await a.waitForFunction(()=>SG.game.net?.initialized);
+    const {code,roomId}=await a.evaluate(()=>SG.game.net);
+    assert.match(code,/^[A-HJ-NP-Z2-9]{5}$/);
+    await click(a,'.room-card .share');await click(a,'.tap-invite');
+    assert.equal(await a.evaluate(()=>tap.shared.query),'room='+roomId+'&code='+code);
+    await check(a,'invite');await click(a,'dialog .close');
+    await click(b,'[data-act=mm-find]');await b.waitForSelector('.room-row.idle');
+    assert.equal(await b.locator('.gear:visible,.tabs-pair:visible,.room-bar select:visible').count(),0);
+    await b.fill('.room-bar .code',code);
+    await both(b,'find','03_find_quickmatch');
+    await click(b,'.room-bar .cat');
+    for(const p of pages)await p.waitForFunction(()=>SG.game.net?.players===2&&!!SG.game.lobby);
+    for(const p of pages)assert.equal(await p.evaluate(()=>SG.room.map),'garden');
+    await a.waitForSelector('.room-card>small:visible');
+    await both(a,'lobby','04_lobby_duo_synced');await check(b,'guest');
+    await b.evaluate(()=>SG.game.toTitle());await a.waitForFunction(()=>SG.game.net.players===1);
+    const lists=await b.evaluate(()=>tap.battleStats.methods.filter(k=>k==='getRoomList').length);
+    await b.evaluate(query=>tap.show({query}),await a.evaluate(()=>tap.shared.query));
+    await b.waitForFunction(()=>SG.game.net?.players===2&&!!SG.game.lobby);
+    assert.equal(await b.evaluate(()=>tap.battleStats.methods.filter(k=>k==='getRoomList').length),lists);
+    await b.evaluate(()=>SG.game.toTitle());await a.waitForFunction(()=>SG.game.net.players===1);
+    await click(b,'[data-act=mm-find]');await click(b,'.room-bar .match');
+    for(const p of pages)await p.waitForFunction(()=>SG.game.net?.players===2&&!!SG.game.lobby);
+    assert.equal(await b.evaluate(()=>SG.game.net.roomId),roomId);
+    await b.evaluate(()=>SG.net.snapshot());
+    await a.waitForFunction(()=>SG.game.ents.some(e=>e.pid!=='you'&&e.aligned));
+    await a.evaluate(()=>SG.net.send({type:'wish',side:'cat'}));
+    await click(a,'.room-start .cat');
+    for(const p of pages)await phase(p,'prep');
+    await both(a,'prep');await both(b,'hunter');
+    assert.equal(await a.evaluate(()=>SG.game.me.team),'cat');
+    await a.setViewportSize(desktop);
+    await a.evaluate(()=>{SG.game.opts.touch=false;SG.touch.refresh();});
+    await a.keyboard.press('t');await check(a,'quick-desktop');
+    await a.setViewportSize(viewport);
+    await a.evaluate(()=>{SG.game.opts.touch=true;SG.touch.refresh();});
+    await a.keyboard.press('t');await check(a,'quick');
+    assert.equal(await a.locator('.quips button:visible').count(),6);
+    await a.keyboard.press('4');
+    await b.waitForFunction(()=>document.querySelector('.mp-message').textContent.includes(SG.i18n.t('quip3')));
+    await click(b,'.quip');await click(b,'.quips button:nth-child(2)');
+    await a.waitForFunction(()=>document.querySelector('.mp-message').textContent.includes(SG.i18n.t('quip1')));
+    for(const k of ['v','b'])await a.keyboard.press(k);
+    assert.equal(await a.locator('.chat:visible').count(),0);
+    await click(a,'[data-key=F]');await a.waitForFunction(()=>SG.game.paint.on);
+    const cdp=await context.newCDPSession(a);
+    for(const [type,x,y] of [['touchStart',421,193],['touchMove',443,199],['touchEnd']])
+      await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y,id:1}]:[]});
+    await a.evaluate(()=>SG.net.snapshot());
+    await both(a,'paint','05_ingame_skin_quips');
+    await click(a,'[data-key=F]');
+    await b.evaluate(()=>decoded.length=0);
+    assert.equal(await a.evaluate(()=>SG.party.pass('garden')),2);
+    for(const p of pages)await p.evaluate(()=>SG.net.vote());
+    for(const p of pages)await phase(p,'seek');
+    await b.waitForFunction(()=>decoded.filter(([w,h])=>w===512&&h===512).length>=2&&SG.game.ents.some(e=>e.pid!=='you'&&e.aligned));
+    result.atlases=await b.evaluate(()=>decoded.filter(([w,h])=>w===512&&h===512).slice(-2));
+    await check(b,'seek');
+    for(const p of pages)await phase(p,'reveal');
+    await both(b,'result');await click(b,'.party-rewards .dog');
+    await b.waitForSelector('.poster canvas');await both(b,'poster','07_result_poster');
+    await click(b,'.poster .close');
+    const seed=await b.evaluate(()=>SG.game.roomSeed);
+    await a.evaluate(()=>SG.game.toTitle());
+    await b.waitForFunction(()=>SG.game.net?.host&&SG.game.net.players===1);
+    assert.deepEqual(await b.evaluate(()=>[SG.game.mode,SG.game.roomSeed,SG.game.net.roomId]),['play',seed,roomId]);
+    result.migration=true;
+    await b.evaluate(()=>SG.game.toTitle());
+    result.packets=[];
+    for(const p of pages){
+      const {stats,attempts}=await p.evaluate(()=>({stats:tap.battleStats,attempts}));
+      network.rtc+=attempts.RTCPeerConnection;
+      assert.equal(attempts.WebSocket,0);assert.deepEqual(stats.violations,[]);
+      const calls=stats.calls,peak=Math.max(...calls.map(c=>calls.filter(x=>x.now>=c.now&&x.now<c.now+1000).length));
+      const maxBytes=Math.max(...calls.map(c=>c.bytes)),chunks=calls.filter(c=>c.chunk).length;
+      result.packets.push({calls:calls.length,properties:calls.filter(c=>c.name==='updateRoomProperties').length,peak,maxBytes,chunks});
+      console.log(result.packets.at(-1));assert(peak<=12&&maxBytes<=1800&&chunks>0);
+    }
+    assert.deepEqual(network,{websocket:0,rtc:0,healthz:0,external:0});assert.deepEqual(errors,[]);
+    console.log(JSON.stringify(result));
+  }finally{
+    await browser.close();server.close();fs.rmSync(tmp,{recursive:true,force:true});
+  }
+}
+(process.argv.includes('--legacy')?run():serverless()).catch(e=>{console.error(e);process.exitCode=1;});

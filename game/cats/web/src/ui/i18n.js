@@ -3,6 +3,18 @@
   'use strict';
   const languages={'zh-CN':'简体中文','zh-TW':'繁體中文',en:'English',ja:'日本語'};
   const table={
+    "quickMatch":["⚡ 快速派对匹配","⚡ 快速派對配對","⚡ Quick match","⚡ クイックマッチ"],
+    "matching":["正在匹配派对…","正在配對派對…","Finding a party…","マッチング中…"],
+    "tapOnline":["线上开房 · TapTap 官方联机","線上開房 · TapTap 官方連線","Online · TapTap","オンライン · TapTap"],
+    "roomKey":["房号或房间 ID","房號或房間 ID","Code or room ID","合言葉・部屋 ID"],
+    "quickHint":["1–6 / 💬 快捷互怼","1–6 / 💬 快捷互嗆","1–6 / 💬 Quick chat","1–6 / 💬 定型チャット"],
+    "privacyTitle":["联机与隐私说明","連線與隱私說明","Multiplayer & privacy","通信とプライバシー"],
+    "privacyBody":[
+      "同步 TapTap 账号后，房间内会显示你的昵称和由头像生成的图标。联机消息由 TapTap 官方房间服务转发。派对币和装扮保存在本机，平台支持时也会同步到 TapTap 云存档。游戏不接入第三方个人信息采集服务。",
+      "同步 TapTap 帳號後，房間內會顯示你的暱稱和由頭像生成的圖示。連線訊息由 TapTap 官方房間服務轉發。派對幣和裝扮儲存在本機，平台支援時也會同步到 TapTap 雲端存檔。遊戲不使用第三方個人資料蒐集服務。",
+      "After account sync, players see your TapTap nickname and an icon based on your avatar. TapTap relays room messages. Party coins and cosmetics are saved on this device and in TapTap cloud saves when available. The game uses no third-party services to collect personal data.",
+      "連携すると、TapTap のニックネームとアバターに基づくアイコンがルームに表示されます。通信は TapTap 公式ルームが中継します。コインと着せ替えは端末に保存し、対応時は TapTap クラウドにも同期します。第三者による個人情報収集サービスは使用しません。"
+    ],
     "tapFailed":["平台服务暂不可用","平台服務暫不可用","Service unavailable","サービスを利用できません"],
     "inviteText":["房号 {0} · {1} · {2} · {3}/{4} 人，缺 {5} 人上车","房號 {0} · {1} · {2} · {3}/{4} 人，缺 {5} 人上車","Room {0} · {1} · {2} · {3}/{4} players, {5} seats open","部屋 {0} · {1} · {2} · {3}/{4} 人、あと {5} 人"],
     "adPreview":["激励视频 · 开发预览","獎勵影片 · 開發預覽","Rewarded ad · Preview","報酬動画・テスト"],

@@ -114,7 +114,14 @@
       bus.on('say', function (d) { bubble(G.ent(d.id), d.text, d.ms || 2200); });
       bus.on('like', function (d) { if(G.net){const b=els.result.querySelector('[data-like="'+d.id+'"]');if(b)b.textContent='👍 '+d.n;}  bubble(G.ent(d.id), '👍 +1', 1500); (ui.tagEls || []).forEach(function (p) { if (p[0].id === d.id) { var u = p[1].querySelector('.lk'); if (u) u.textContent = '👍 ' + d.n; } }); });
       bus.on('sidepanel', function () { els.result.classList.toggle('mini'); });
-      bus.on('chat', function () { show(els.chat, true); els.chat.focus(); G.unlockPointer(); });
+      bus.on('chat', function () {
+        if(SG.platform.name==='taptap'){
+          const list=els.hud.querySelector('.quips');
+          if(list?.classList.contains('hide'))els.hud.querySelector('.quip').click();
+          list?.querySelector('button')?.focus();
+          return;
+        }
+        show(els.chat, true); els.chat.focus(); G.unlockPointer(); });
       bus.on('danger', function (d) { els.vig.style.opacity = Math.max(0, d.v - 0.2) * 0.9; els.vig.classList.toggle('aim', !!d.aim); });
       bus.on('escaped', function () { banner(tr('escaped')); });
       bus.on('nearmiss', function (d) { banner(d.kind === 'dog' ? tr('nearDog') : tr('nearShot')); });
@@ -270,7 +277,7 @@
     els.tags = h('div', 'tags', '', H);
     els.board = h('div', 'board panel hide', '', H);
     els.vig = h('div', 'vig', '', H); els.bubbles = h('div', 'tags', '', H); els.myScore = h('div', 'myscore hide', '<em>'+tr('missed')+'</em><strong hidden></strong><i></i><b>0</b>', H); els.modecap = h('div', 'modecap', '', H); els.rank = h('div', 'rank panel hide', '', H);
-    els.chat = h('input', 'chat hide', '', H); els.chat.maxLength = 40; els.chat.placeholder = tr('chatHint');
+    els.chat = h('input', 'chat hide', '', H); els.chat.disabled=SG.platform.name==='taptap'; els.chat.maxLength = 40; els.chat.placeholder = tr('chatHint');
     els.chat.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') { if (els.chat.value.trim()) {if(G.net)SG.net.send({type:'chat',text:els.chat.value.trim()});else bubble(G.me, els.chat.value.trim(), 3500);} els.chat.value = ''; show(els.chat, false); els.chat.blur(); } if (e.key === 'Escape') { show(els.chat, false); els.chat.blur(); } });
     els.heard=h('div','heard hide',`
       <svg viewBox="-180 -180 360 360" fill="none" stroke-linecap="round" aria-hidden="true">

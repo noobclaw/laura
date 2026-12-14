@@ -9,6 +9,26 @@
   const preset=desktop?.defaultServerUrl||'wss://256btc.com/ws';
   const origin=/^https?:$/.test(location.protocol)?location.origin.replace(/^http/,'ws')+'/ws':preset;
   const N=SG.net={preset,origin,PROTO_VERSION};
+  N.isTapBattle=()=>typeof window.tap?.getOnlineBattleManager==='function';
+  const restricted=()=>SG.platform.name==='taptap'||N.isTapBattle();
+  let client,chain=Promise.resolve();
+  function battle(){
+    if(client)return client;
+    return client=SG.tapBattle.createClient({
+      joined(m){
+        G.net={...m,peers:[],saved:G.settings};
+        if(SG.party?.data.wish)N.send({type:'wish',side:SG.party.data.wish});
+        clearInterval(timer);timer=setInterval(()=>{N.move();flush();},90);
+      },
+      receive(m){
+        const session=G.net;
+        chain=chain.then(()=>{if(session&&G.net===session)return receive(m);})
+          .catch(error=>{console.error('Tap room',m.type,error);notify(t('badData'));});
+      },
+      closed(e){G.toTitle();bus.emit('networkError',e.message);},
+      report(e){notify(e.message);}
+    });
+  }
   let G,bus,ws,timer,retry,saveTimer,ops=[],address=SG.platform.config?.server||(desktop?preset:origin);
   try{address=SG.platform.storage.getItem('cats.server')||address;}catch{}
   N.address=()=>address;
@@ -22,7 +42,10 @@
     return address;
   };
   function notify(text){SG.ui.toast(text);}
-  N.send=m=>{if(ws?.readyState===1)ws.send(JSON.stringify(m));};
+  N.send=m=>{
+    if(restricted()&&['chat','rtc'].includes(m.type))return;
+    if(N.isTapBattle())return client?.send(m);
+    if(ws?.readyState===1)ws.send(JSON.stringify(m));};
   const local=id=>id===G.net.id?'you':id;
   function translate(m){
     const st=m.st;
@@ -181,7 +204,7 @@
     return l;
   }
   async function offer(id){
-    if(!mic||links.has(id+true))return;
+    if(restricted()||!mic||links.has(id+true))return;
     try{
       const {pc}=link(id,true);
       for(const t of mic.getAudioTracks())pc.addTrack(t,mic);
@@ -190,6 +213,7 @@
     }catch{notify(t('noVoice'));}
   }
   async function signal(m){
+    if(restricted())return;
     try{
       const s=JSON.parse(m.signal),out=!s.out;
       if(s.stop){closeLink(m.id+out);return;}
@@ -212,6 +236,7 @@
     if(mic)for(const id of G.net.peers)offer(id);
   }
   N.voice=async k=>{
+    if(restricted())return;
     if(k==='b'){muted=!muted;peers();return notify(muted?t('muted'):t('unmuted'));}
     if(mic){
       mic.getTracks().forEach(t=>t.stop());mic=null;
@@ -236,17 +261,18 @@
         try{
           await SG.ui2.prepareMap(m.settings.map,session.lan?N.base(session.url):undefined,session);
         }catch(err){
-          if(session===G.net&&ws)G.toTitle();
+          if(session===G.net&&(ws||session.roomId))G.toTitle();
           if(err.name==='AbortError')return;
           throw err;
         }
-        if(session!==G.net||!ws)return;
+        if(session!==G.net||(!ws&&!session.roomId))return;
       }
       session.peers=m.st.order.filter(id=>id!==session.id&&!m.st.players[id].bot&&m.st.players[id].connected);
       session.players=session.peers.length+1;
       translate(m);session.host=m.host===session.id;
       G.networkFrame(m);peers();return;
     }
+    if(restricted()&&m.type==='chat')return;
     if(m.type==='rtc')return signal(m);
     if(m.id)m.id=local(m.id);
     switch(m.type){
@@ -342,22 +368,29 @@
       };
     });
   }
-  N.base=url=>new URL('/',url.replace(/^ws/,'http')).href;
-  N.list=(url=address,region)=>connect(url,{type:'list',region});
+  N.base=url=>N.isTapBattle()?location.href:new URL('/',url.replace(/^ws/,'http')).href;
+  N.list=(url=address,region)=>N.isTapBattle()?battle().list():connect(url,{type:'list',region});
   N.nodes=region=>[...new Set(SG.platform.getRegions()
     .filter(n=>region==='all'||n.id===region).map(n=>n.url))];
-  N.cancel=()=>{generation++;for(const stop of pending)stop();};
+  N.cancel=()=>{generation++;client?.cancel();for(const stop of pending)stop();};
   function begin(){
     if(G.net)G.toTitle();
     N.cancel();
     return generation;
   }
-  N.join=(code,url=address,password)=> {
+  N.match=async(options={})=>{
+    if(!N.isTapBattle())throw problem('noNet');
     begin();
+    return battle().match({name:t('defaultName'),map:'house',maxPlayers:6,...options});
+  };
+  N.join=(code,url=address,password,direct=false)=> {
+    begin();
+    if(N.isTapBattle())return battle().join(code,password,direct);
     return connect(url,{type:'join',code:code.toUpperCase(),password});
   };
   N.create=async(settings,isLan)=>{
     const ticket=begin();
+    if(N.isTapBattle())return battle().create(settings);
     const region=isLan?'lan':settings.region||'asia-east';
     if(isLan&&desktop){
       // The existing shell owns one LAN service. Don't tear down another player's room.
@@ -396,12 +429,14 @@
     G.net?.mapRequest?.abort();
     N.cancel();clearTimeout(retry);clearInterval(timer);N.clearPaint();dropVoice();
     if(hosted&&G.net?.lan?.token){const service=hosted;setTimeout(()=>releaseHost(service),250);}
-    N.send({type:'leave'});ws?.close();ws=null;
+    if(client)client.leave();else N.send({type:'leave'});
+    ws?.close();ws=null;
     if(G.net)G.settings=G.net.saved;
     G.net=null;G.tags=false;G.roomSeed=null;G.likes={};G.liked=false;
   };
   N.init=(game,events)=>{
     G=game;bus=events;
+    window.addEventListener('pagehide',()=>client?.disconnect());
     bus.on('strokeEnd',()=>{if(G.net){N.op('end',{});schedule();}});
     bus.on('paintmode',e=>{if(G.net&&!e.on&&G.me?.c._fx)N.snapshot();});
     bus.on('body',()=>{if(G.net)N.snapshot();});

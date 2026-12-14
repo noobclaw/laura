@@ -9,7 +9,7 @@ fs.mkdirSync(output,{recursive:true});
 const tmp=fs.mkdtempSync(path.join(output,'.build-')),root=path.join(tmp,name);
 const env=k=>process.env['CATS_TAPTAP_'+k]?.trim()||'';
 const config={rewarded:env('REWARDED_UNIT'),interstitial:env('INTERSTITIAL_UNIT'),
-  server:env('SERVER_URL'),cdn:env('CDN_URL'),template:env('SHARE_TEMPLATE'),
+  server:env('SERVER_URL'),cdn:'',template:env('SHARE_TEMPLATE'),
   overlookScore:env('SCORE_BOARD'),wins:env('WINS_BOARD'),catches:env('CATCHES_BOARD')};
 for(const [field,protocol] of [['server',/^wss?:$/],['cdn',/^https?:$/]]){
   if(!config[field])continue;
@@ -20,6 +20,7 @@ for(const [field,protocol] of [['server',/^wss?:$/],['cdn',/^https?:$/]]){
 }
 function validate(html){
   const external=/<script\b[^>]*\bsrc\s*=\s*["']?\s*(?:https?:|\/\/)/i;
+  if(!html.includes('<script src="src/net/tap-battle.js"></script>'))throw Error('Missing TapBattle transport');
   if(external.test(html))throw Error('External script');
   for(const [,file] of html.matchAll(/<script\b[^>]*\bsrc=["']([^"'?]+)/gi)){
     if(!fs.existsSync(path.join(root,file)))throw Error('Missing '+file);

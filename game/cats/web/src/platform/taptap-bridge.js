@@ -7,14 +7,121 @@
   P.android=/Android/i.test(navigator.userAgent);
   if(!root.tap&&q.get('tapmock')==='1'){
     const mock=root.tap={mock:true,
-      getMenuButtonBoundingClientRect:()=>({left:innerWidth-110,bottom:45}),
+      getMenuButtonBoundingClientRect:()=>({left:innerWidth-114,top:10,right:innerWidth-10,bottom:44,width:104,height:34}),
       setStorageSync:(k,v)=>sessionStorage.setItem(k,v),getStorageSync:k=>sessionStorage.getItem(k),
       login:()=>Promise.resolve({}),getUserInfo:()=>Promise.resolve({nickName:'Tap · Mochi'}),
       onShareAppMessage:f=>mock.card=f,onShow:f=>mock.show=f,onHide:f=>mock.hide=f,
       getLaunchOptionsSync:()=>({query:location.search}),shareAppMessage:o=>{mock.shared=o;return true;}};
+    let manager;
+    mock.getOnlineBattleManager=()=>manager??=mockBattle(mock);
   }
   const tap=root.tap,t=(...args)=>SG.i18n.t(...args);
   if(tap)P.name='taptap';
+  if(typeof tap?.getOnlineBattleManager==='function')P.getMapCdnBase=()=>'';
+  // Same-origin, multi-tab test double. The registry stores only RoomInfo.
+  // BroadcastChannel also echoes locally to exercise sender filtering.
+  function mockBattle(mock){
+    const key='cats.tapbattle.mock.v1',channel=new BroadcastChannel(key);
+    const id=crypto.randomUUID(),encoder=new TextEncoder(),times=[];
+    const log=mock.battleStats={calls:[],violations:[],methods:[]};
+    let roomId,listener,connected=false;
+    function dispatch({room,event,info}){
+      if(room!==roomId)return;
+      listener?.[event]?.(info);
+      if(event==='onPlayerKicked'&&info.playerId===id)roomId=null;
+    }
+    channel.onmessage=e=>dispatch(e.data);
+    function emit(event,info){
+      const data={room:roomId,event,info};
+      channel.postMessage(data);dispatch(data);
+    }
+    function check(value,ok){
+      if(!ok){log.violations.push(value);throw Error(value);}
+    }
+    function size(value){
+      const n=encoder.encode(value||'').length;
+      check('2048 bytes',n<=2048);return n;
+    }
+    function operation(name,fn){
+      return o=>{
+        const run=()=>{
+          try{
+            log.methods.push(name);
+            if(!connected&&name!=='connect')throw Error('disconnected');
+            const rooms=JSON.parse(localStorage.getItem(key)||'{}'),room=rooms[roomId];
+            const save=()=>localStorage.setItem(key,JSON.stringify(rooms));
+            const data=o.data||{};
+            if(name==='sendCustomMessage'||name==='updateRoomProperties'){
+              const now=performance.now(),n=size(data.msg??data.customProperties);
+              while(times.length&&now-times[0]>=1000)times.shift();
+              check('15/sec',times.length<15);times.push(now);
+              log.calls.push({name,now,bytes:n,chunk:data.msg&&JSON.parse(data.msg)._c});
+            }
+            const result=fn({rooms,room,save,data,o});
+            o.success?.(result||{});
+          }catch(e){o.fail?.({errno:1,errMsg:e.message});}
+        };
+        if(navigator.locks&&['createRoom','matchRoom','joinRoom','kickRoomPlayer','updateRoomProperties'].includes(name))
+          navigator.locks.request(key,run);
+        else run();
+      };
+    }
+    function enter(name){
+      return operation(name,({rooms,data,save})=>{
+        const c=data.roomCfg,p=data.playerCfg;
+        size(p.customProperties);
+        let room=rooms[data.roomId];
+        if(c){
+          check('matchParams',c.matchParams?.level==='1'&&c.matchParams?.score==='0'&&c.type==='party');
+          check('name',(name==='createRoom')===('name' in c));size(c.customProperties);
+          if(name==='matchRoom')room=Object.values(rooms).find(r=>{
+            const meta=JSON.parse(r.customProperties);
+            return r.type===c.type&&meta.public!==false&&!meta.locked&&meta.phase==='lobby'&&r.players.length<r.maxPlayerCount;
+          });
+          if(!room){
+            const rid='room_'+crypto.randomUUID().slice(0,20);
+            room=rooms[rid]={...c,id:rid,ownerId:id,players:[],createTime:String(Date.now())};
+          }
+        }
+        if(!room||room.players.length>=room.maxPlayerCount)throw Error('missing or full');
+        roomId=room.id;
+        const playerInfo={...p,id,status:1};room.players.push(playerInfo);save();
+        emit('onPlayerEntered',{roomId,playerInfo});
+        return {roomInfo:room};
+      });
+    }
+    function remove({room,rooms,save},playerId){
+      if(!room)return;
+      room.players=room.players.filter(p=>p.id!==playerId);
+      if(!room.players.length)delete rooms[roomId];
+      else if(room.ownerId===playerId)room.ownerId=room.players[0].id;
+      save();
+      if(id!==playerId)emit('onPlayerKicked',{playerId});
+      emit('onPlayerLeft',{playerId,roomId,ownerId:room.ownerId});
+      if(id===playerId)roomId=null;
+    }
+    return {
+      registerListener(l){listener=l;},
+      connect:operation('connect',()=>{connected=true;return {playerId:id};}),
+      createRoom:enter('createRoom'),matchRoom:enter('matchRoom'),joinRoom:enter('joinRoom'),
+      getRoomList:operation('getRoomList',({rooms,data:d})=>({rooms:Object.values(rooms)
+        .filter(r=>r.type===d.roomType).slice(d.offset,d.offset+d.limit)})),
+      updateRoomProperties:operation('updateRoomProperties',({room,data,save})=>{
+        if(room?.ownerId!==id)throw Error('owner');
+        Object.assign(room,data);save();emit('onRoomPropertiesChanged',{...data,id:roomId,ownerId:id});
+      }),
+      sendCustomMessage:operation('sendCustomMessage',({room,data})=>{
+        if(!room||data.type!==0)throw Error('room');
+        emit('onCustomMessageReceived',{playerId:id,message:data.msg,type:0});
+      }),
+      kickRoomPlayer:operation('kickRoomPlayer',args=>{
+        if(args.room?.ownerId!==id||JSON.parse(args.room.customProperties).phase!=='lobby')throw Error('owner');
+        remove(args,args.o.playerId);
+      }),
+      leaveRoom:operation('leaveRoom',args=>remove(args,id)),
+      disconnect:operation('disconnect',args=>{remove(args,id);connected=false;})
+    };
+  }
   function safe(fn){try{return fn();}catch{}}
   function request(api,key,args={},timeout=5000){
     return new Promise((resolve,reject)=>{
@@ -108,7 +215,7 @@
   P.card=(room=SG.game?.net)=>{
     const g=SG.game,s=g?.settings||{},map=SG.room?.map||'house';
     const n=room?.players||1,max=s.maxPlayers||6;
-    const query=room?.code?'room='+encodeURIComponent(room.code)+'&'+(room.lan?'lan=1':'region='+encodeURIComponent(room.region||'asia-east')):'';
+    const query=room?.roomId?'room='+encodeURIComponent(room.roomId)+'&code='+encodeURIComponent(room.code):room?.code?'room='+encodeURIComponent(room.code)+'&'+(room.lan?'lan=1':'region='+encodeURIComponent(room.region||'asia-east')):'';
     const imageUrl=new URL(SG.mapLoader?.getEntry(map)?.thumb||'maps/thumbs/house.webp',location.href).href;
     const title=room?.code?t('inviteText',room.code,t(map),t(s.mode),n,max,Math.max(0,max-n)):t('title');
     return {title,query,imageUrl};
