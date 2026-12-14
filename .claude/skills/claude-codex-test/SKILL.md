@@ -460,6 +460,17 @@ Claude 獨立重做一遍，不採信 Codex 的自評結論：
 
 原則：廣告只是補充，不能成為主要玩法；看一支廣告給的量要比免費簽到大、比付費小；大包看起來要比小包划算；發獎要有不重複領取的憑據（`ad:<日期>:<位置>:<watchId>`），並寫成測試。
 
+### 6. 安卓 WebView 相容與瘦身鐵律（2026-12-14《暴走割草機》V1.0.2）
+
+國服 H5 交付前逐條執行[完整六條規範與驗收方法](../../../skills/codex-game-super-skill/references/taptap-publishing.md#android-webview)。以下為本專案 V1.0.1 → V1.0.2 的複驗重點。
+
+1. **按核心和裝置分組。** iOS 的 WKWebView／Metal WebGL2 和新安卓跑通後，仍要測缺少 Google Play 自動更新的存量 Android System WebView（本案關注 Chromium 75～98），記錄 UA、協議、GPU 驅動、RAM 與 32 位限制。
+2. **只出 ES2017 經典腳本。** 禁用 `<script type="module">` 和執行期 `import()`，防止 `file://`、`shouldInterceptRequest` 下的 CORS／MIME 攔截。設定 `format: 'iife'`、`target: 'es2017'`，動態插入 async 經典腳本並核對全域匯出。用 Acorn（`ecmaVersion: 2017, sourceType: 'script'`）解析所有內嵌腳本和全部外部 JS，殘留 `?.`、`??`、`catch {}` 即阻擋出包。
+3. **先補 API 和樣式。** `<head>` 首腳本按需補 `globalThis`、`WeakRef`、`FinalizationRegistry`、`CanvasRenderingContext2D.prototype.roundRect` 和 `crypto.randomUUID`，防止 Three.js 快取初始化或 HUD 每幀報錯。同掃 `src=`、`href=`，去掉 Google Fonts 等外鏈，內嵌字型用 `font-display: swap`。`inset: 0` 展開四邊，`:has()`、`color-mix()` 要有回退。
+4. **按需建立模型。** 戰鬥與碰撞不依賴時才用空樁替換裝飾用 Rapier3D Base64 WASM（本案移除約 4.34 MB，3D 分包 5.33 → 0.997 MB），避免解碼及實例化阻塞或 OOM。模型與 `InstancedMesh` 用惰性 getter，僅預熱少數可見模型，禁首屏同步全場景 `renderer.compile(scene, camera)`。
+5. **驗證降級與停止重刷。** `WebGLRenderer` 首試 `powerPreference: 'high-performance'`，失敗移除此項重試。`EffectComposer` 缺少 `EXT_color_buffer_half_float` 和 `EXT_color_buffer_float` 時退到 `THREE.UnsignedByteType`。`webglcontextlost` 用 `sessionStorage` 限制每個工作階段最多自動重載一次，儲存不可用時禁止自動重刷。
+6. **可點才算就緒。** UI、3D 初始化完成且開始鍵可點才淡出。最早捕獲 `error`（含腳本載入失敗）與 `unhandledrejection`，請求和初始化補 `.catch`。15 秒未就緒顯示診斷，3D 請求 20 秒逾時。失敗立即顯示中文診斷卡，含詳情、UA、WebGL2/WebGL1、GPU、螢幕、DPR、RAM、協議與重載按鈕。設定頁連點 5 次版本號查啟動耗時和資源報告。
+
 ## 十、每輪交付時要說清楚
 
 1. 驗了哪個提交、跑了哪些用例、結果數字。

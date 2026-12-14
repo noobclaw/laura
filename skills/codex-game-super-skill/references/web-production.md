@@ -13,6 +13,8 @@
 
 ## Three.js Web 技术栈
 
+TapTap H5 按[安卓 WebView 六条规范](taptap-publishing.md#android-webview)使用 ES2017 经典脚本，前置 API 和 CSS 回退。移除纯装饰 WASM，按需创建模型，避免首屏同步编译全场景。验证渲染器重试、后处理降级和单会话重载上限。
+
 用户指定完整 Three.js 栈时，将渲染与组件层、Rapier 物理、ThreeQuarks 粒子、postprocessing 后处理、Anime.js 动画和 drei 辅助组件接入到实际可观察的功能；说明每层的触发、生命周期和降级。React 项目使用 React Three Fiber 与其 React 版本匹配的 Rapier/drei；原生 Three.js 项目不为凑库强行引入 React。版本以当次官方文档和锁文件为准。
 
 - 只有安装/import 没有运行效果，标为未接入。只有平面贴图或伪 3D 时如实称为 2.5D；真正的 3D 模型、灯光和刚体需有场景证据。
@@ -43,6 +45,8 @@
 按需从 [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) 选择引擎和当前任务的少量 skill，不全量堆上下文。Blender MCP 用于建模/场景/导出，Unity MCP 用于 Unity 编辑器；它们不是 Three.js 的运行时依赖。接入前读 [MCP 适用与检查](web-production/mcp.md)，区分“已列入工作流”“已安装”“已连接”“已验证工具调用”。
 
 ## 完成与验收
+
+TapTap H5 另按[安卓 WebView 验收要求](taptap-publishing.md#android-webview)解析成品全部脚本并检查外链。在目标容器复测首屏可点击、分包超时、中文诊断卡及连点 5 次版本号的资源报告，单列未测设备。
 
 ### 必须执行的底线与二次检查
 
