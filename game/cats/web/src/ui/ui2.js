@@ -33,12 +33,13 @@
     return el;
   }
   const party=SG.party,platform=SG.platform;
+  const isTap=platform.name==='taptap'||platform.isTapBuild;
   async function account(){
     if(await platform.ensureTapAccount())return true;
     ui.toast(t('tapRequired'));
     return false;
   }
-  const compact=()=>G.opts.touch||platform.name==='taptap';
+  const compact=()=>G.opts.touch||isTap;
   function action(parent,label,fn,cls=''){
     const b=h('button','btn '+cls,'',parent);
     b.textContent=label;b.onclick=fn;return b;
@@ -46,16 +47,19 @@
   function profile(ti){
     els.profile?.remove();
     const box=els.profile=h('div','party-profile','',ti),id=platform.getIdentity();
-    if(id.avatar&&platform.name==='taptap'){
+    if(id.avatar&&isTap){
       // Use the same local icon as the roster. Never fetch a profile URL in game.
       h('span','avatar','',box).textContent=Array.from(platform.displayName())[0];
     }else if(id.avatar){
       const img=h('img','','',box);img.referrerPolicy='no-referrer';
       img.onerror=()=>img.remove();img.src=id.avatar;
     }
-    const field=h('input','','',box);
-    field.value=id.nickname;field.maxLength=20;field.setAttribute('aria-label',t('myName'));
-    field.onchange=()=>{platform.setProfile(field.value);field.value=platform.getIdentity().nickname;};
+    if(isTap)h('span','profile-name','',box).textContent=id.nickname;
+    else{
+      const field=h('input','','',box);
+      field.value=id.nickname;field.maxLength=20;field.setAttribute('aria-label',t('myName'));
+      field.onchange=()=>{platform.setProfile(field.value);field.value=platform.getIdentity().nickname;};
+    }
     els.balance=h('span','balance coin-ic','',box);
     els.balance.textContent=party.data.coins;
     if(window.tap?.login||window.tap?.getUserInfo)action(box,t(G.opts.touch?'syncShort':'tapSync'),async e=>{
@@ -176,13 +180,19 @@
   function roomFields(parent){
     const box=h('div','roomfields','<h4><i>1</i> '+t('playHow')+'</h4><div class="mp-buttons"></div>',parent);
     const options=h('div','room-options',`
-      <div><input class="room-name" aria-label="${t('roomName')}" maxlength="22" value="${t('defaultName')}">
+      <div>${isTap?'':`<input class="room-name" aria-label="${t('roomName')}" maxlength="22" value="${t('defaultName')}">`}
       <label>${t('people')} <input type="number" min="2" max="16" value="6"></label>
       <label><input type="checkbox" checked> ${t('public')}</label><label><input type="checkbox" checked> ${t('bots')}</label></div>
-      <div><input type="password" maxlength="64" autocomplete="new-password" aria-label="${t('password')}" placeholder="${t('password')} · ${t('optional')}">
+      <div>${isTap?'':`<input type="password" maxlength="64" autocomplete="new-password" aria-label="${t('password')}" placeholder="${t('password')} · ${t('optional')}">`}
       <select aria-label="${t('region')}"></select></div>`,box);
-    const [name,count,pub,bots,password]=options.querySelectorAll('input');
+    const count=options.querySelector('[type=number]'),password=options.querySelector('[type=password]');
+    const [pub,bots]=options.querySelectorAll('[type=checkbox]');
     const region=options.querySelector('select'),hint=h('small','','',box);
+    const name=isTap?h('select','room-name','',parent.querySelector('header')):options.querySelector('.room-name');
+    if(isTap){
+      name.setAttribute('aria-label',t('roomName'));
+      for(const key of ['roomFriends','roomDuo','defaultName','roomHappy'])name.add(new Option(t(key)));
+    }
     const native=SG.net.isTapBattle(),online=SG.net.canOnline();
     if(online&&!native)for(const node of SG.platform.getRegions().slice(1))region.add(new Option(t(node.id),node.id));
     const seats=h('div','seats','',options);options.prepend(seats);
@@ -201,7 +211,11 @@
         selected=index;
         for(const el of box.querySelectorAll('[data-host]'))el.classList.toggle('dog',el===b);
         options.hidden=!index&&!compact();
-        if(compact())for(const node of options.querySelectorAll('input:not([type=number])'))(node.closest('label')||node).hidden=!index;
+        if(compact()){
+          name.hidden=!index;
+          if(password)password.hidden=!index;
+          pub.parentNode.hidden=bots.parentNode.hidden=!index;
+        }
         region.hidden=native||index!==1;hint.textContent='';
       };
       if(index===(online&&!compact()?1:0))b.onclick();
@@ -229,7 +243,7 @@
       if(!selected)return G.enterLobby();
       hint.textContent=t('connecting');
       await SG.net.create({...G.settings,partyPass:party.pass(G.settings.map),name:name.value,maxPlayers:+count.value,public:pub.checked,
-        bots:bots.checked,password:password.value,region:region.value},selected===2);
+        bots:bots.checked,password:isTap?'':password.value,region:region.value},selected===2);
     };
   }
   function badges(parent,r){
@@ -306,8 +320,12 @@
     return d;
   }
   async function copy(value,button){
-    try{await navigator.clipboard.writeText(value);}
+    try{
+      if(isTap)await platform.writeClipboard(value);
+      else await navigator.clipboard.writeText(value);
+    }
     catch{
+      if(isTap)return ui.toast(t('copyFailed'),button.closest('dialog'));
       const field=h('textarea','','',button.parentNode);field.value=value;field.select();
       const ok=document.execCommand('copy');field.remove();
       if(!ok)return window.prompt(t('copy'),value);
@@ -316,7 +334,7 @@
     setTimeout(()=>{button.disabled=false;button.innerHTML=label;},1300);
   }
   async function share(code,url,lan){
-    if(platform.name==='taptap'){
+    if(isTap){
       if(!code)return;
       const d=dialog(t('tapShare')),card=()=>platform.card(G.net||{code,lan});
       d.classList.add('party-invite');
@@ -355,30 +373,41 @@
     }
     const b=h('button','btn cat',t('copyLink'),buttons);b.onclick=()=>copy(link.href,b);
   }
+  function extractRoomCode(text){
+    if(typeof text!=='string')return '';
+    const value=text.trim();
+    const match=/^(room_[a-z0-9_-]{1,27}|[A-HJ-NP-Z2-9]{5})$/i.exec(value)||
+      /(?:房[号號]|部屋(?:番号)?|\broom(?: code)?\b|\band enter\b)\s*[:：]?\s*(room_[a-z0-9_-]{1,27}|[A-HJ-NP-Z2-9]{5})(?![a-z0-9_-])/i.exec(value);
+    if(!match)return '';
+    return match[1].length===5?match[1].toUpperCase():match[1];
+  }
   async function openFind(invite){
     if(platform.isTapBuild && !platform.tapAuthed && !await account())return;
     if(els.closeFind)return;
     const D=window.CATS_DESKTOP,N=SG.net,native=N.isTapBattle();
     const o=h('div','ov2 finder','',root),panel=h('div','panel find-box',`
-      <header><h3>${t('find')}</h3><button class="btn gear" aria-label="${t('server')}" aria-expanded="false">⚙</button><button class="btn back">Esc　${t('back')}</button></header>
-      <div class="address" hidden><input aria-label="${t('server')}" spellcheck="false">
-        <button class="btn">${N.preset}</button><button class="btn">${t('localhost')} 127.0.0.1</button></div>
+      <header><h3>${t('find')}</h3>${isTap?'':`<button class="btn gear" aria-label="${t('server')}" aria-expanded="false">⚙</button>`}<button class="btn back">Esc　${t('back')}</button></header>
+      ${isTap?'':`<div class="address" hidden><input aria-label="${t('server')}" spellcheck="false">
+        <button class="btn">${N.preset}</button><button class="btn">${t('localhost')} 127.0.0.1</button></div>`}
       <div class="room-bar">
         <div class="tabs-pair"><button class="btn">${t('global')}</button><button class="btn">${t('lan')}</button></div>
         <select aria-label="${t('region')}"></select><button class="btn share" hidden>${t('share')}</button>
+        ${isTap?`<button class="btn cat paste-code">📋 ${t('pasteCode')}</button>`:`
         <input class="code" aria-label="${t('enterCode')}" maxlength="5" placeholder="${t('code')}" autocomplete="off">
-        <button class="btn cat">${t('join')}</button><button class="btn renew" aria-label="${t('refresh')}" title="${t('refresh')}">↻</button>
+        <button class="btn cat">${t('join')}</button>`}
+        <button class="btn renew" aria-label="${t('refresh')}" title="${t('refresh')}">↻</button>
         <label><input type="checkbox" checked> ${t('onlyWaiting')}</label>
       </div><div class="room-list"></div><small role="status"></small>`,o);
-    const [gear,back,pub,local,online,lan,shareBtn,quick,renew]=panel.querySelectorAll('button');
+    const back=panel.querySelector('.back'),gear=panel.querySelector('.gear');
+    const [online,lan,shareBtn,quick,renew]=panel.querySelectorAll('.room-bar button');
     if(G.opts.touch)back.textContent=t('back');
-    const [server,code,waiting]=panel.querySelectorAll('input'),region=panel.querySelector('select');
+    const code=panel.querySelector('.code'),waiting=panel.querySelector('[type=checkbox]'),region=panel.querySelector('select');
     const list=panel.querySelector('.room-list'),status=panel.lastChild,address=panel.querySelector('.address');
     let nearby=false,version=0,off,latest=[],joining=false,partial=false;
     const latency=new Map();
     if(native){
-      gear.hidden=region.hidden=online.parentNode.hidden=true;
-      code.maxLength=32;code.placeholder=t('roomKey');
+      region.hidden=online.parentNode.hidden=true;
+      if(code){gear.hidden=true;code.maxLength=32;code.placeholder=t('roomKey');}
       const match=h('button','btn dog match',t('quickMatch'),panel.querySelector('.room-bar'));
       match.parentNode.prepend(match);
       match.onclick=async()=>{
@@ -389,18 +418,17 @@
         finally{joining=match.disabled=quick.disabled=false;}
       };
     }
-    server.value=N.address();
     const close=els.closeFind=()=>{version++;off?.();N.cancel();o.remove();els.closeFind=els.refreshFind=null;};
-    els.refreshFind=()=>{
-      const value=code.value,filter=waiting.checked,area=region.value;
-      close();openFind({lan:nearby});
+    els.refreshFind=async()=>{
+      const value=code?.value,filter=waiting.checked,area=region.value;
+      close();await openFind({lan:nearby});
       const next=root.querySelector('.finder');
-      next.querySelector('.code').value=value;
+      if(!next)return;
+      if(code)next.querySelector('.code').value=value;
       next.querySelector('[type=checkbox]').checked=filter;
-      if(!nearby&&area!=='all'){const select=next.querySelector('select');select.value=area;select.onchange();}
+      if(!native&&!nearby&&area!=='all'){const select=next.querySelector('select');select.value=area;select.onchange();}
     };
     back.onclick=close;
-    gear.onclick=()=>{address.hidden=!address.hidden;gear.setAttribute('aria-expanded',!address.hidden);};
     function error(e){status.textContent=e.message||t('noNet');}
     function measure(){
       if(native)return;
@@ -416,6 +444,7 @@
       }
     }
     function ask(value,url,direct){
+      if(isTap){status.textContent=t('noPasswordRoom');return;}
       const d=dialog(t('password'));
       const field=h('input','','',d);field.type='password';field.maxLength=64;field.autocomplete='off';
       field.setAttribute('aria-label',t('password'));
@@ -494,18 +523,38 @@
     waiting.onchange=()=>display(latest);
     online.onclick=region.onchange=()=>refresh(false);lan.onclick=()=>refresh(true);
     renew.onclick=()=>{renew.disabled=true;setTimeout(()=>renew.disabled=false,2000);refresh(nearby);};
-    function change(value){
-      try{server.value=N.setAddress(value);measure();refresh(false);}catch{error(Error(t('badUrl')));}
+    if(address){
+      const server=address.querySelector('input'),[pub,local]=address.querySelectorAll('button');
+      gear.onclick=()=>{address.hidden=!address.hidden;gear.setAttribute('aria-expanded',!address.hidden);};
+      server.value=N.address();
+      function change(value){
+        try{server.value=N.setAddress(value);measure();refresh(false);}catch{error(Error(t('badUrl')));}
+      }
+      pub.onclick=()=>change(N.preset);local.onclick=()=>change('ws://127.0.0.1:18769/ws');
+      server.onchange=()=>change(server.value);
+      server.onkeydown=e=>{if(e.key==='Enter')server.blur();};
     }
-    pub.onclick=()=>change(N.preset);local.onclick=()=>change('ws://127.0.0.1:18769/ws');
-    server.onchange=()=>change(server.value);
-    server.onkeydown=e=>{if(e.key==='Enter')server.blur();};
-    if(!native)code.oninput=()=>{code.value=code.value.toUpperCase();};
-    code.onkeydown=e=>{if(e.key==='Enter')quick.click();};
-    const matched=()=>latest.find(r=>r.code===code.value);
-    quick.onclick=()=>join(code.value,native?null:matched());
+    const matched=()=>latest.find(r=>r.code===code?.value);
+    if(isTap){
+      quick.onclick=async()=>{
+        if(joining)return;
+        quick.disabled=true;
+        let value;
+        try{value=extractRoomCode(await platform.readClipboard());}
+        catch{} // Denied clipboard access uses the same hint as an empty clipboard.
+        if(!o.isConnected||joining)return;
+        quick.disabled=false;
+        if(!value){status.textContent=t('pasteHint');return;}
+        await join(value,null);
+      };
+    }else{
+      if(!native)code.oninput=()=>{code.value=code.value.toUpperCase();};
+      code.onkeydown=e=>{if(e.key==='Enter')quick.click();};
+      quick.onclick=()=>join(code.value,native?null:matched());
+    }
     shareBtn.onclick=()=>{
-      const row=matched()||(!code.value&&latest.length===1?latest[0]:null);
+      const value=code?.value||'';
+      const row=matched()||(!value&&latest.length===1?latest[0]:null);
       if(!row&&D){
         if(!latest.length)return error(Error(t('noLan')));
         const d=dialog(t('share'));
@@ -516,16 +565,16 @@
         return;
       }
       if(!row&&location.protocol==='file:')return error(Error(t('lanWeb')));
-      if(code.value&&!/^[A-HJ-NP-Z2-9]{5}$/.test(code.value))return error(Error(t('badCode')));
-      share(row?.code||code.value,row?.ws||N.origin,true);
+      if(value&&!/^[A-HJ-NP-Z2-9]{5}$/.test(value))return error(Error(t('badCode')));
+      share(row?.code||value,row?.ws||N.origin,true);
     };
     measure();
-    if(!invite?.code){refresh(!!invite?.lan);code.focus();}
+    if(!invite?.code){refresh(!!invite?.lan);code?.focus();}
     if(invite?.code){
-      code.value=invite.code;
+      if(code)code.value=invite.code;
       party.invite();
-      if(native)return join(code.value,{roomId:invite.direct&&invite.code,proto:N.PROTO_VERSION});
-      join(code.value,{ws:invite.lan?N.origin:N.nodes(invite.region||'all')[0]||N.address(),proto:N.PROTO_VERSION});
+      if(native)return join(invite.code,{roomId:invite.direct&&invite.code,proto:N.PROTO_VERSION});
+      join(invite.code,{ws:invite.lan?N.origin:N.nodes(invite.region||'all')[0]||N.address(),proto:N.PROTO_VERSION});
     }
   }
   function multiplayerHUD(){
@@ -568,7 +617,7 @@
       const invite=h('button','btn code','<b></b>',invites);
       invite.firstChild.textContent=m.code;
       invite.title=t('copyCode');invite.onclick=()=>copy(m.code,invite);
-      h('button','btn share',t(platform.name==='taptap'?'tapShare':'share'),invites).onclick=()=>share(m.code,session.url,!!session.lan);
+      h('button','btn share',t(isTap?'tapShare':'share'),invites).onclick=()=>share(m.code,session.url,!!session.lan);
       const rows=h('div','roster','',card);
       for(const a of m.actors){
         const row=h('div','','',rows);
@@ -583,7 +632,7 @@
       h('button','btn',t('leave'),actions).onclick=()=>G.toTitle();
       if(session.host&&party.maps.includes(m.settings.map)&&!party.allowed(m.settings.map))
         action(card,t('treatMap'),openHost,'cat');
-      h('small','',platform.name==='taptap'?t('quickHint'):'T '+t('k_chat')+'　V '+t('k_mic')+'　B '+t('k_ear'),card);
+      h('small','',isTap?t('quickHint'):'T '+t('k_chat')+'　V '+t('k_mic')+'　B '+t('k_ear'),card);
     }
   }
   async function prepareMap(id,baseUrl,session){
@@ -827,7 +876,7 @@
     var O = G.opts, o = els.op = h('div', 'ov2 op', '', root), L = h('div', 'side', '', o), P = h('div', 'pane panel', '', o), A = SG.audio;
     ['users', 'friends', 'audio', 'video', 'general', 'faq'].forEach(function (k) { var b = h('button', 'btn' + (k === tab ? ' on' : ''), t(k), L); b.dataset.tab = k; b.onclick = function () { openOptions(k); }; });
     var bk = h('button', 'btn', key('Esc') + ' ' + t('back'), L); bk.dataset.act = 'op-back'; bk.onclick = function () { o.remove(); els.op = null; buildMenu(); };
-    if(platform.name==='taptap'){
+    if(isTap){
       action(P,t('privacyTitle'),()=>{
         const d=dialog(t('privacyTitle'));d.classList.add('privacy');
         h('p','','',d).textContent=t('privacyBody');
@@ -905,7 +954,7 @@
     let s=G.lobby?'':row('K',folded?'‹':t('foldKeys')+' ›',false);
     if (!folded || G.lobby) {
       if(!me.out&&!G.fly&&!G.paint.on)s+=row('H',t('spawn'));
-      s+=row('T',t(platform.name==='taptap'?'quipTitle':'k_chat'));
+      s+=row('T',t(isTap?'quipTitle':'k_chat'));
       if (G.fly) s+=G.fly.hide?row('5',t('backToBody')):row('4',t('watch'))+row('5',t('free'))+row('Left',t('next'),false,t('left'));
       else if (me.team==='cat') {
         if (st.phase==='prep') s+=row(G.net?'J':'B',t('body'));
@@ -1113,7 +1162,8 @@
     if(G.mode!=='play')return;
     if(G.menuOpen){resume();return;}
     G.unlockPointer();G.stopInput();held.clear();
-    show(els.pw2,false);show(E.pw,false);show(E.chat,false);
+    show(els.pw2,false);show(E.pw,false);
+    if(E.chat)show(E.chat,false);
     if(els.bp)show(els.bp,false);
     els.prePause=!!G.paused;
     if(!G.net)G.paused=true;
@@ -1149,15 +1199,15 @@
     h('h3','',t('quick'),pane);
     const range=(k,label,min,max,val,update)=>{
       const row=h('label','',t(label),pane);
-      const input=h('input','','',row),value=h('output','','',row);
+      const input=h('input',''),value=h('output','','',row);
       Object.assign(input,{type:'range',min,max,value:Math.round(val*100)});
-      input.dataset.s=k;
+      row.insertBefore(input,value);input.dataset.s=k;
       value.textContent=input.value+'%';
       input.oninput=()=>{value.textContent=input.value+'%';update(+input.value/100);};
     };
     const toggle=(k,label=k)=>{
-      const row=h('label','',t(label),pane),input=h('input','','',row);
-      input.type='checkbox';input.checked=O[k];input.dataset.k=k;
+      const row=h('label','',t(label),pane),input=h('input','');
+      input.type='checkbox';row.appendChild(input);input.checked=O[k];input.dataset.k=k;
       input.onchange=()=>{O[k]=input.checked;G.applyOpts();};
     };
     range('sens','sens',30,300,O.sens,v=>O.sens=v);toggle('invertY','invert');
@@ -1223,7 +1273,11 @@
           els.hs.querySelector('[data-host="'+old.querySelector('[data-host].dog')?.dataset.host+'"]')?.click();
           els.hs.querySelectorAll('input,select').forEach((el,i)=>{
             const field=fields[i];
-            if(!field||el.classList.contains('room-name')&&field.defaultValue===field.value)return;
+            if(!field)return;
+            if(el.classList.contains('room-name')){
+              if(isTap){el.selectedIndex=field.selectedIndex;return;}
+              if(field.defaultValue===field.value)return;
+            }
             el.value=field.value;el.checked=field.checked;
           });
         }

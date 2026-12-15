@@ -711,3 +711,149 @@ test('prep to seek shuts cat paint, wheel, picker and practice range before phas
     {G,room,els,E,show:(e,on)=>e.visible=on,bus,clearInterval,splats:null,cats:()=>[],dogsOf:()=>[],rnd:()=>0});
   assert.equal(els.pw2.visible,false);
 });
+
+test('TapTap room codes accept complete IDs, short codes and all localized invites only',()=>{
+  const parse=vm.runInNewContext(section(read('ui/ui2'),'function extractRoomCode','async function openFind')+'extractRoomCode');
+  for(const [text,expected] of [
+    [' room_xxxx ','room_xxxx'],['abc23','ABC23'],['房号: ABC23','ABC23'],
+    ['来《猫躲狗找》开黑，房号：room_aB-12','room_aB-12'],
+    ['',''],[null,''],['random text',''],['ABC230',''],['房号：ABCDEZ',''],
+    ['房号: O0I11',''],['room_',''],['room_'+'a'.repeat(28),'']
+  ])assert.equal(parse(text),expected,text);
+  const {ctx}=fixture(),i18n=ctx.SG.i18n;
+  for(const lang of Object.keys(i18n.languages)){
+    i18n.set(lang);
+    for(const key of ['tapPhrase','tapCaption','inviteText'])assert.equal(parse(i18n.t(key,'ABC23')),'ABC23',lang+' '+key);
+  }
+});
+
+test('TapTap clipboard uses callbacks and promises before browser fallback',async()=>{
+  const {tap,P,ctx}=fixture();
+  let saved;
+  ctx.navigator.clipboard={readText:async()=>'XYZ23',writeText:async v=>{saved='web '+v;}};
+  tap.getClipboardData=o=>{queueMicrotask(()=>o.success({data:'ABC23'}));};
+  tap.setClipboardData=async o=>{saved='tap '+o.data;};
+  assert.equal(await P.readClipboard(),'ABC23');
+  await P.writeClipboard('ABC23');assert.equal(saved,'tap ABC23');
+  tap.getClipboardData=()=>Promise.reject(Error('denied'));
+  tap.setClipboardData=o=>o.fail(Error('denied'));
+  assert.equal(await P.readClipboard(),'XYZ23');
+  await P.writeClipboard('XYZ23');assert.equal(saved,'web XYZ23');
+});
+
+test('TapTap DOM stays text-free through menus, joining, play and results; web fields still work',async t=>{
+  const {chromium}=require('playwright');
+  const service=(await import('../../server/room-server.js')).createRoomServer();
+  const {port}=await service.listen(0,'127.0.0.1');
+  t.after(()=>service.close());
+  const browser=await chromium.launch({args:process.platform==='darwin'?['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']:['--enable-unsafe-swiftshader']});
+  t.after(()=>browser.close());
+  const errors=[];
+  async function open(tap){
+    const page=await browser.newPage({viewport:tap?{width:667,height:375}:{width:1280,height:720},hasTouch:tap,isMobile:tap,locale:'zh-CN'});
+    page.setDefaultTimeout(12000);
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('dialog',d=>{errors.push(d.type());d.dismiss();});
+    if(tap)await page.addInitScript(()=>{
+      window.unexpected=[];
+      // Catch short-lived fallbacks even if removed before the next page check.
+      const forbidden='textarea,[contenteditable="true"],input:not([type=number]):not([type=checkbox]):not([type=range]):not([type=radio]):not([type=hidden]),input.chat';
+      new MutationObserver(records=>{
+        for(const change of records)for(const el of change.addedNodes){
+          if(el.nodeType===1&&(el.matches(forbidden)||el.querySelector(forbidden)))unexpected.push(el.tagName);
+        }
+      }).observe(document,{subtree:true,childList:true});
+    });
+    await page.goto('http://127.0.0.1:'+port+'/?nolock=1&q=low'+(tap?'&tapmock=1':''));
+    await page.waitForFunction(()=>window.__ready||window.__error);
+    assert.equal(await page.evaluate(()=>window.__error),undefined);
+    return page;
+  }
+  const p=await open(true);
+  const click=selector=>p.locator(selector).first().click();
+  async function check(screen){
+    assert.deepEqual(await p.evaluate(()=>[
+      document.querySelectorAll('textarea, [contenteditable="true"], input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=number]):not([type=hidden])').length,
+      !document.querySelector('input.chat'),unexpected
+    ]),[0,true,[]],screen);
+    assert.deepEqual(errors,[],screen);
+  }
+  await check('title');
+  await p.evaluate(()=>{tap.getUserInfo=async()=>({nickName:'很长很长的彩虹派对猫咪昵称',avatarUrl:'https://example.invalid/avatar.png'});});
+  await click('.party-profile .sync');
+  await p.waitForFunction(()=>document.querySelector('.profile-name').textContent.includes('彩虹'));
+  assert(await p.locator('.profile-name').evaluate(el=>el.scrollWidth>el.clientWidth&&getComputedStyle(el).textOverflow==='ellipsis'));
+  for(const [width,height] of [[844,390],[667,375]]){
+    await p.setViewportSize({width,height});
+    assert(await p.evaluate(()=>document.querySelector('.party-profile').getBoundingClientRect().right<
+      document.querySelector('.logo').getBoundingClientRect().left),'nickname overlaps logo at '+width);
+    await check('sync '+width);
+  }
+  await click('[data-act=mm-options]');
+  for(const tab of ['users','friends','audio','video','general','faq']){
+    await click('[data-tab='+tab+']');await check('options '+tab);
+  }
+  await click('[data-act=op-back]');
+  await click('.party-links .shop');await check('shop');await click('.boutique .close');
+  await click('[data-act=mm-create]');await check('solo');
+  await click('[data-host="1"]');await p.selectOption('.room-name',{index:3});
+  for(const lang of ['zh-TW','ja','en','zh-CN']){
+    await p.evaluate(lang=>SG.i18n.set(lang),lang);
+    assert(await p.evaluate(()=>{
+      const name=document.querySelector('select.room-name');
+      return name.options.length===4&&name.value===SG.i18n.t('roomHappy')&&name.offsetWidth>0;
+    }));
+    await check('create '+lang);
+  }
+  await click('.host .more');await check('online rules');
+  assert.equal(await p.locator('.room-options [type=checkbox]:visible').count(),2);
+  await click('[data-host="0"]');
+  assert.equal(await p.locator('select.room-name:visible,.room-options [type=checkbox]:visible').count(),0);
+  await click('[data-host="1"]');
+  await p.evaluate(()=>{SG.net.create=async opts=>{window.created=opts;};});
+  await click('[data-act=hs-start]');
+  assert.deepEqual(await p.evaluate(()=>[created.name,created.password,created.bots,created.public]),['快乐捉迷藏小屋','',true,true]);
+  await p.evaluate(()=>{
+    SG.net.list=async()=>[{roomId:'room_mock',map:'house',mode:'basic',code:'ABC23',name:'派对',phase:'lobby',players:1,maxPlayers:2,proto:SG.net.PROTO_VERSION,locked:true}];
+    SG.net.join=async code=>{window.joinedCode=code;throw Object.assign(Error(),{reason:'required'});};
+    Object.defineProperty(navigator,'clipboard',{value:{readText:async()=>{throw Error('denied');}}});
+  });
+  await click('[data-act=mm-find]');await check('find');
+  await p.evaluate(()=>SG.i18n.set('en'));await p.waitForSelector('.room-row.idle');
+  await click('.room-bar .renew');await click('.room-row.idle button');
+  const status=key=>p.waitForFunction(k=>document.querySelector('.finder [role=status]').textContent===SG.i18n.t(k),key);
+  await status('noPasswordRoom');await check('locked room');
+  await click('.paste-code');await status('pasteHint');await check('clipboard denied');
+  await p.evaluate(()=>{tap.getClipboardData=o=>o.success({data:'房号：room_Xyz-42'});});
+  await click('.paste-code');await status('noPasswordRoom');
+  assert.equal(await p.evaluate(()=>joinedCode),'room_Xyz-42');
+  await check('password challenge');await click('.find-box .back');
+  await click('[data-act=mm-create]');await click('[data-act=hs-start]');
+  await p.waitForFunction(()=>!!SG.game.lobby);await check('lobby');
+  await p.evaluate(()=>{SG.game.toTitle();SG.game.start('cat');});
+  await check('prep');await p.keyboard.press('Escape');await p.waitForSelector('.pause-panel');
+  await check('pause');await click('[data-act=resume]');
+  await p.keyboard.press('t');assert.equal(await p.locator('.quips button:visible').count(),6);
+  await check('quick chat');await click('.quips button');
+  await p.keyboard.press('f');await click('.palette-btn');
+  await p.evaluate(()=>SG.ui.P.setRGB([17,34,51]));
+  assert.equal(await p.textContent('.hex-readout'),'#112233');await check('paint');
+  await click('.palette-close');await click('.finish');
+  await p.evaluate(()=>{SG.game.skip();SG.game.step(.3);});assert.equal(await p.evaluate(()=>SG.game.state.phase),'seek');await check('seek');
+  await p.evaluate(()=>{SG.game.toTitle();SG.game.SHOTS.reveal();});assert.equal(await p.evaluate(()=>SG.game.state.phase),'reveal');await check('reveal');
+  await p.close();
+
+  const web=await open(false);
+  await web.fill('.party-profile input','Mochi');await web.locator('.party-profile input').blur();
+  assert.equal(await web.evaluate(()=>SG.platform.getIdentity().nickname),'Mochi');
+  await web.click('[data-act=mm-create]');
+  await web.fill('input.room-name','Friends');await web.fill('.host [type=password]','test');
+  await web.click('[data-act=hs-back]');await web.click('[data-act=mm-find]');
+  await web.fill('.room-bar .code','abc23');assert.equal(await web.inputValue('.code'),'ABC23');
+  await web.click('.finder .gear');assert(await web.isVisible('.address input'));
+  await web.click('.find-box .back');await web.evaluate(()=>SG.game.start('cat'));
+  await web.keyboard.press('t');await web.fill('input.chat','hello');await web.keyboard.press('Enter');
+  await web.keyboard.press('f');await web.fill('.prev input','#112233');
+  assert.deepEqual(await web.evaluate(()=>SG.ui.P.getRGB()),[17,34,51]);
+  assert.deepEqual(errors,[]);
+});

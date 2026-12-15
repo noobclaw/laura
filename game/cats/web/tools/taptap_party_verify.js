@@ -2,10 +2,24 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');
 const graphics=process.platform==='darwin'?['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']:['--enable-unsafe-swiftshader'];
-const out=process.env.CATS_EVIDENCE||'/Users/taogege/.gemini/antigravity/brain/67319dc4-0117-4a40-abdf-485680f4e1c5/scratch/v102_evidence';
+const out=process.env.CATS_EVIDENCE||'/Users/taogege/.gemini/antigravity/brain/67319dc4-0117-4a40-abdf-485680f4e1c5/scratch/v105_shots';
 fs.mkdirSync(out,{recursive:true});
 const viewport={width:844,height:390},errors=[],result={viewport,hasTouch:true,errors,safe:{}};
 const file=name=>path.join(out,name+'.png');
+// Keep the four review captures separate from optional diagnostic evidence.
+const diagnostics=!!process.env.CATS_EVIDENCE;
+async function noCustomInput(page,key){
+  const state=await page.evaluate(()=>({
+    fields:document.querySelectorAll('textarea, [contenteditable="true"], input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=number]):not([type=hidden])').length,
+    noChat:!document.querySelector('input.chat')
+  }));
+  assert.deepEqual(state,{fields:0,noChat:true},key+' contains editable text');
+}
+async function capture(p,name){
+  assert.deepEqual(p.viewportSize(),viewport);
+  await noCustomInput(p,name);
+  await p.screenshot({path:file(name),scale:'css'});
+}
 function fake({name,query,coins}){
   // Legacy exercises explicitly configured WebSockets on the loopback service.
   window.CATS_TAPTAP={server:location.origin.replace(/^http/,'ws')+'/ws'};
@@ -62,6 +76,7 @@ async function checkPoster(p){
   result.posterQR=url;
 }
 async function safe(p,key){
+  await noCustomInput(p,key);
   if(key==='result')await checkReveal(p,key);
   const hit=await p.evaluate(()=>{
     const r=tap.getMenuButtonBoundingClientRect();
@@ -118,7 +133,7 @@ async function run(){
   }
   const tap=sel=>p.locator(sel).first().tap();
   async function shot(key,name){
-    await p.waitForTimeout(280);await safe(p,key);return p.screenshot({path:name?file(name):undefined});
+    await p.waitForTimeout(280);await safe(p,key);return p.screenshot({path:name&&diagnostics?file(name):undefined});
   }
   try{
     const desktop=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:2,locale:'zh-CN'});
@@ -126,14 +141,16 @@ async function run(){
     await desktop.waitForFunction(()=>window.__ready||window.__error);
     result.desktop=await desktop.evaluate(()=>[SG.platform.name,SG.game.opts.touch,!!window.__ready]);
     assert.deepEqual(result.desktop,['web',false,true]);
-    await desktop.screenshot({path:file('06_desktop_title')});
+    if(diagnostics)await desktop.screenshot({path:file('06_desktop_title')});
+    assert.equal(await desktop.locator('.party-profile input,input.chat,.prev input').count(),3);
     await desktop.locator('[data-act=mm-create]').click();
+    assert.equal(await desktop.locator('input.room-name,input[type=password]').count(),2);
     assert.equal(await desktop.locator('.host [data-map]').count(),6);
     await desktop.locator('[data-act=hs-back]').click();
     await desktop.evaluate(()=>SG.game.start('cat'));
     await desktop.keyboard.press('f');
     await desktop.waitForSelector('.pp .channels');
-    await desktop.screenshot({path:file('07_desktop_paint')});
+    if(diagnostics)await desktop.screenshot({path:file('07_desktop_paint')});
     await desktop.close();
     const android=await browser.newPage({viewport,hasTouch:true,isMobile:true,userAgent:'Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/133 Mobile Safari/537.36'});
     android.on('pageerror',err=>errors.push(String(err)));
@@ -145,6 +162,7 @@ async function run(){
       return {quality,post,shadows,touch,host:SG.platform.name};
     });
     assert.deepEqual(result.android,{quality:'high',post:true,shadows:true,touch:true,host:'taptap'});
+    await noCustomInput(android,'android');
     await android.close();
     // Separate returning player so the shop purchase does not seed the new-player check.
     p=await client('布丁',{},260);
@@ -181,7 +199,7 @@ async function run(){
     await p.close();
     p=await client('橘子');
     await tap('.sync');
-    assert.equal(await p.inputValue('.party-profile input'),'橘子喵');
+    assert.equal(await p.textContent('.party-profile .profile-name'),'橘子喵');
     await p.locator('.party-links .party-board').tap();await tap('.boutique .close');
     assert.equal(await balance(),'120');
     await shot('home','01_taptap_home_and_capsule_safe');
@@ -319,10 +337,10 @@ async function run(){
     // Contact sheet made from the two actual phone captures and measured wire sizes.
     const sheet=await browser.newPage({viewport:{width:844,height:828}});
     await sheet.setContent('<body style="margin:0;background:#102641;color:white;font:bold 17px/48px system-ui;text-align:center"><img style="display:block" src="data:image/png;base64,'+score.toString('base64')+'">1024² PNG  '+metric.png+' B　→　512² WebP  '+webp+' B　·　−'+result.skin.savedPercent+'%　/　1280 × 720<img style="display:block" src="data:image/png;base64,'+poster.toString('base64')+'">');
-    await sheet.screenshot({path:file('06_result_2x_poster_moment_webp')});
+    if(diagnostics)await sheet.screenshot({path:file('06_result_2x_poster_moment_webp')});
     assert.deepEqual(errors,[]);
-    console.log(result);fs.writeFileSync(path.join(out,'verify.json'),JSON.stringify(result,null,2));
-  }catch(e){await p?.screenshot({path:path.join(out,'debug.jpg')});throw e;}
+    console.log(result);if(diagnostics)fs.writeFileSync(path.join(out,'verify.json'),JSON.stringify(result,null,2));
+  }catch(e){if(diagnostics)await p?.screenshot({path:path.join(out,'debug.jpg')});throw e;}
   finally{await browser.close();await service.close();}
 }
 
@@ -330,7 +348,7 @@ async function run(){
 // previous WebSocket + platform-without-battle integration scenario.
 async function serverless(){
   const {execFileSync}=require('node:child_process'),http=require('node:http');
-  const name='cats-taptap-h5-V1.0.4',zip=path.resolve(process.env.HOME,'Desktop/猫躲狗找',name+'.zip');
+  const name='cats-taptap-h5-V1.0.5',zip=path.resolve(process.env.HOME,'Desktop/猫躲狗找',name+'.zip');
   const entries=execFileSync('unzip',['-Z1',zip],{encoding:'utf8'}).trim().split('\n');
   assert(entries.every(e=>e.startsWith(name+'/')&&!e.includes('..')));
   const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'cats-battle-'));
@@ -370,6 +388,7 @@ async function serverless(){
   const bridge=fs.readFileSync(path.resolve(__dirname,'../src/platform/taptap-bridge.js'),'utf8');
   const mock=bridge.slice(bridge.indexOf('  function mockBattle'),bridge.indexOf('  function safe('));
   async function inject(p){
+    p.on('dialog',d=>{errors.push(d.type());d.dismiss();});
     await p.addInitScript({content:mock+`
       let manager;
       window.tap={mock:true,getMenuButtonBoundingClientRect:()=>({left:innerWidth-114,top:10,right:innerWidth-10,bottom:44}),
@@ -444,6 +463,7 @@ async function serverless(){
   const click=(p,selector)=>p.locator(selector).first().tap();
   async function check(p,key,photo){
     await p.waitForTimeout(300);
+    await noCustomInput(p,key);
     if(key==='result'||key==='old-result')await checkReveal(p,key);
     const collisions=await p.evaluate(()=>{
       const cap=tap.getMenuButtonBoundingClientRect(),bad=[];
@@ -484,7 +504,7 @@ async function serverless(){
       return bad;
     });
     console.log(key,collisions);result.safe[key]=collisions.length;
-    if(photo)await p.screenshot({path:file(photo)});
+    if(photo&&diagnostics)await p.screenshot({path:file(photo)});
     assert.deepEqual(collisions,[]);
   }
   const desktop={width:1280,height:720};
@@ -507,7 +527,8 @@ async function serverless(){
     assert.equal(await external.locator('#tap-gate a').getAttribute('href'),'https://www.taptap.cn/app/1162490');
     assert.deepEqual(await external.evaluate(()=>[SG.platform.name,SG.platform.isTapBuild,SG.game.mode]),['taptap',true,'boot']);
     assert.equal(await external.evaluate(()=>typeof window.tap),'undefined');
-    await external.screenshot({path:file('08_mobile_external_browser_gate')});
+    await noCustomInput(external,'gate');
+    if(diagnostics)await external.screenshot({path:file('08_mobile_external_browser_gate')});
     result.externalGate=true;
     await external.close();
     const p=await browser.newPage(mobile);pages.push(p);
@@ -629,6 +650,8 @@ async function serverless(){
     assert.equal(await p.locator('.stamps button:visible').count(),6);
     assert((await p.locator('.pp').boundingBox()).width<=236);
     await check(p,'hd-palette','04_mobile_paint_color_popover_and_stamps');
+    assert.match(await p.textContent('.pp span.hex-readout'),/^#[A-F0-9]{6}$/);
+    await capture(p,'04_paint_hud');
     await p.setViewportSize(narrow);await check(p,'small-palette','small_palette');await p.setViewportSize(viewport);
     await tap('.palette-close');
     assert.equal(await p.locator('.pp:visible').count(),0);
@@ -763,7 +786,10 @@ async function serverless(){
     if(process.argv.includes('--hd'))return;
     await oldWebView();
     const a=await client('布丁'),b=await client('团子');
-    await both(a,'title','01_title');
+    await both(a,'title');
+    assert.equal(await a.textContent('.party-profile span.profile-name'),'布丁');
+    assert(await a.isVisible('.party-profile .sync'));
+    await capture(a,'01_title');
     await a.evaluate(()=>{tap.getUserInfo=()=>Promise.resolve({nickName:'布丁',avatarUrl:'https://example.invalid/avatar.png'});});
     await click(a,'.party-profile .sync');
     await a.waitForSelector('.party-profile .avatar');
@@ -771,8 +797,19 @@ async function serverless(){
     await click(a,'.privacy-link');await both(a,'privacy','06_privacy_modal');
     await click(a,'dialog .close');await click(a,'[data-act=op-back]');
     await click(a,'[data-act=mm-create]');
+    assert(!await a.isVisible('select.room-name'));
     await click(a,'[data-host="1"]');await click(a,'[data-seats="2"]');
-    await click(a,'.host .more');await a.locator('.room-options [type=checkbox]').last().uncheck();
+    assert.deepEqual(await a.locator('.room-name option').allTextContents(),['好友躲猫猫派对','周末双排专房','彩虹猫咪同乐会','快乐捉迷藏小屋']);
+    assert.equal(await a.inputValue('select.room-name'),'好友躲猫猫派对');
+    await check(a,'create-online');
+    await capture(a,'02_create_online');
+    await a.setViewportSize({width:667,height:375});await check(a,'small-online');
+    await a.setViewportSize(viewport);
+    await a.selectOption('select.room-name',{index:1});
+    await click(a,'.host .more');
+    await check(a,'online-options');
+    assert.equal(await a.locator('.room-options [type=checkbox]:visible').count(),2);
+    await a.locator('.room-options [type=checkbox]').last().uncheck();
     await click(a,'.host .more');await click(a,'[data-act=pick-map]');await click(a,'[data-map=garden]');
     assert.equal(await a.locator('[data-host="2"]:visible,.room-options select:visible').count(),0);
     await both(a,'host','02_host_tapbattle');
@@ -785,12 +822,35 @@ async function serverless(){
     assert.match(code,/^[A-HJ-NP-Z2-9]{5}$/);
     await click(a,'.room-card .share');await click(a,'.tap-invite');
     assert.equal(await a.evaluate(()=>tap.shared.query),'room='+roomId+'&code='+code);
+    await a.evaluate(()=>{tap.setClipboardData=o=>{tap.copied=o.data;o.success({});};});
+    await click(a,'.copy-party');
+    const phrase=await a.evaluate(()=>tap.copied);
+    assert(phrase.includes(code));
+    await a.evaluate(()=>{
+      tap.setClipboardData=o=>o.fail(Error('denied'));
+      Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied');}}});
+    });
+    await click(a,'.copy-code');
+    await a.waitForSelector('.party-invite .toast.on');
     await check(a,'invite');await click(a,'dialog .close');
     await click(b,'[data-act=mm-find]');await b.waitForSelector('.room-row.idle');
     assert.equal(await b.locator('.gear:visible,.tabs-pair:visible,.room-bar select:visible').count(),0);
-    await b.fill('.room-bar .code',code);
+    assert.equal(await b.locator('.address,.room-bar .code').count(),0);
+    assert(await b.isVisible('.room-bar .match'));
+    assert(await b.isVisible('.room-bar .paste-code'));
+    assert((await b.innerText('.room-row.idle')).includes('周末双排专房'));
+    await check(b,'find-mobile');
+    await capture(b,'03_find_room');
     await both(b,'find','03_find_quickmatch');
-    await click(b,'.room-bar .cat');
+    await b.setViewportSize({width:667,height:375});await check(b,'small-find');await b.setViewportSize(viewport);
+    for(const invalid of ['', '房号：ABC234']){
+      await b.evaluate(data=>{tap.getClipboardData=o=>o.success({data});},invalid);
+      await click(b,'.room-bar .paste-code');
+      await b.waitForFunction(()=>document.querySelector('.finder [role=status]').textContent===SG.i18n.t('pasteHint'));
+      await noCustomInput(b,'invalid paste');
+    }
+    await b.evaluate(data=>{tap.getClipboardData=()=>Promise.resolve({data});},phrase);
+    await click(b,'.room-bar .paste-code');
     for(const p of pages)await p.waitForFunction(()=>SG.game.net?.players===2&&!!SG.game.lobby);
     for(const p of pages)assert.equal(await p.evaluate(()=>SG.room.map),'garden');
     await a.waitForSelector('.room-card>small:visible');
@@ -825,7 +885,7 @@ async function serverless(){
     await click(b,'.quip');await click(b,'.quips button:nth-child(2)');
     await a.waitForFunction(()=>document.querySelector('.mp-message').textContent.includes(SG.i18n.t('quip1')));
     for(const k of ['v','b'])await a.keyboard.press(k);
-    assert.equal(await a.locator('.chat:visible').count(),0);
+    await noCustomInput(a,'after-quick-chat');
     await click(a,'[data-key=F]');await a.waitForFunction(()=>SG.game.paint.on);
     const cdp=await context.newCDPSession(a);
     for(const [type,x,y] of [['touchStart',421,193],['touchMove',443,199],['touchEnd']])
@@ -864,11 +924,11 @@ async function serverless(){
     }
     assert.deepEqual(network,{websocket:0,rtc:0,healthz:0,external:0});assert.deepEqual(errors,[]);
     console.log(JSON.stringify(result));
-    fs.writeFileSync(path.join(out,'serverless.json'),JSON.stringify(result,null,2));
+    if(diagnostics)fs.writeFileSync(path.join(out,'serverless.json'),JSON.stringify(result,null,2));
   }catch(err){
     for(const [i,page] of pages.entries())if(!page.isClosed()){
       console.log(await page.evaluate(()=>[window.__error,window.SG?.game?.state?.phase,document.body.innerText.slice(-400)]));
-      await page.screenshot({path:file('debug-'+i),timeout:5000}).catch(()=>{});
+      if(diagnostics)await page.screenshot({path:file('debug-'+i),timeout:5000}).catch(()=>{});
     }
     throw err;
   }finally{

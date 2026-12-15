@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var SG = (window.SG = window.SG || {});
+  const isTap=SG.platform?.name==='taptap'||SG.platform?.isTapBuild;
   var root, G, RULES, bus, els = {};
   function esc(s){
     const entities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
@@ -130,7 +131,7 @@
       bus.on('like', function (d) { if(G.net){const b=els.result.querySelector('[data-like="'+d.id+'"]');if(b)b.textContent='👍 '+d.n;}  bubble(G.ent(d.id), '👍 +1', 1500); (ui.tagEls || []).forEach(function (p) { if (p[0].id === d.id) { var u = p[1].querySelector('.lk'); if (u) u.textContent = '👍 ' + d.n; } }); });
       bus.on('sidepanel', function () { els.result.classList.toggle('mini'); });
       bus.on('chat', function () {
-        if(SG.platform.name==='taptap'){
+        if(!els.chat){
           const list=els.hud.querySelector('.quips');
           if(list?.classList.contains('hide'))els.hud.querySelector('.quip').click();
           list?.querySelector('button')?.focus();
@@ -199,7 +200,17 @@
   ui.bubble = bubble;
   function nameOf(id) { var e = G.ent(id); return e ? e.name : id; }
   var toastT;
-  function toast(t) { els.toast.textContent = t; els.toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { els.toast.classList.remove('on'); }, 2200); }
+  function toast(t,dialog) {
+    // A modal is above the HUD, so its feedback must be inside the dialog.
+    if(dialog){
+      const notice=dialog.querySelector('.toast')||h('div','toast on','',dialog);
+      notice.textContent=t;notice.setAttribute('role','status');
+      clearTimeout(notice.timer);notice.timer=setTimeout(()=>notice.remove(),2200);
+      return;
+    }
+    els.toast.textContent=t;els.toast.classList.add('on');
+    clearTimeout(toastT);toastT=setTimeout(()=>els.toast.classList.remove('on'),2200);
+  }
   ui.toast = toast;
 
   /* ---------- title ---------- */
@@ -210,7 +221,8 @@
     logo.querySelectorAll('b').forEach((b,i)=>b.textContent=words[i]);
     els.tCats.title=tr('catTeam');els.tDogs.title=tr('dogTeam');
     els.menu.textContent='☰ '+tr('menu')+(G.opts.touch?'':' (Esc)');
-    els.chat.placeholder=tr('chatHint');els.night.textContent=tr('nightLabel');
+    if(els.chat)els.chat.placeholder=tr('chatHint');
+    els.night.textContent=tr('nightLabel');
     els.guide.lastChild.setAttribute('aria-label',tr('back'));
     els.poses.querySelector('h4').innerHTML=IC.cat+tr('k_pose')+' <span class="key">R</span>';
     for(const node of [els.pw,els.poses])for(const b of node.querySelectorAll('[data-pose]'))
@@ -290,8 +302,22 @@
     els.tags = h('div', 'tags', '', H);
     els.board = h('div', 'board panel hide', '', H);
     els.vig = h('div', 'vig', '', H); els.bubbles = h('div', 'tags', '', H); els.myScore = h('div', 'myscore hide', '<em>'+tr('missed')+'</em><strong hidden></strong><i></i><b>0</b>', H); els.modecap = h('div', 'modecap', '', H); els.rank = h('div', 'rank panel hide', '', H);
-    els.chat = h('input', 'chat hide', '', H); els.chat.disabled=SG.platform.name==='taptap'; els.chat.maxLength = 40; els.chat.placeholder = tr('chatHint');
-    els.chat.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') { if (els.chat.value.trim()) {if(G.net)SG.net.send({type:'chat',text:els.chat.value.trim()});else bubble(G.me, els.chat.value.trim(), 3500);} els.chat.value = ''; show(els.chat, false); els.chat.blur(); } if (e.key === 'Escape') { show(els.chat, false); els.chat.blur(); } });
+    if(!isTap){
+      const chat=els.chat=h('input','chat hide','',H);
+      chat.maxLength=40;chat.placeholder=tr('chatHint');
+      chat.addEventListener('keydown',e=>{
+        e.stopPropagation();
+        if(e.key==='Enter'){
+          const text=chat.value.trim();
+          if(text){
+            if(G.net)SG.net.send({type:'chat',text});
+            else bubble(G.me,text,3500);
+          }
+          chat.value='';
+        }
+        if(e.key==='Enter'||e.key==='Escape'){show(chat,false);chat.blur();}
+      });
+    }
     els.heard=h('div','heard hide',`
       <svg viewBox="-180 -180 360 360" fill="none" stroke-linecap="round" aria-hidden="true">
         <path d="M-89 -137 A163 163 0 0 1 89 -137" stroke="#fc700e" stroke-width="12"/>
@@ -450,7 +476,8 @@
   function onMode(d) {
     ui.guideClosed=false;
     stageBanner(d.mode==='play'?G.state.phase:null);
-    show(els.mvp,false); show(els.answer, false); show(els.rank, false); show(els.chat, false);
+    show(els.mvp,false); show(els.answer, false); show(els.rank, false);
+    if(els.chat)show(els.chat,false);
     lastSec = -1; els.toast.classList.remove('on'); els.hud.classList.remove('revealing');
     show(els.title, d.mode === 'title'); show(els.hud, d.mode === 'play'); show(els.cap, false); ui.spect = false;
     els.pp.classList.add('off'); paintUI(false); show(els.result, false); els.tags.innerHTML = ''; show(els.board, false); show(els.heard, false); ui.heardT=0; els.vig.style.opacity = 0; els.myScore.lastChild.textContent = '0'; bubs.forEach(function (b) { b.el.remove(); }); bubs = [];
@@ -740,8 +767,10 @@
       };
     }
     var wr = h('div', 'wheelrow', '', pp), wh = h('div', 'wheel hit', '<canvas width="132" height="132"></canvas><div class="dot"></div>', wr), cv = wh.firstChild, cx = cv.getContext('2d'), dot = wh.lastChild;
-    var vb = h('div', 'vbar hit', '<div class="dot"></div>', wr), vdot = vb.firstChild, pv = h('div', 'prev', '<div class="sw"><button ></button></div><input maxlength="7" spellcheck="false">', wr), sw = pv.firstChild, hexIn = pv.lastChild;
-    const alpha=P.opacity=h('input','abar','',wr);
+    var vb = h('div', 'vbar hit', '<div class="dot"></div>', wr), vdot = vb.firstChild;
+    const readout=isTap?'<span class="hex-readout"></span>':'<input maxlength="7" spellcheck="false">';
+    const pv=h('div','prev','<div class="sw"><button></button></div>'+readout,wr),sw=pv.firstChild,hexIn=pv.lastChild;
+    const alpha=P.opacity=h('input','abar');
     alpha.type='range';alpha.min=10;alpha.max=100;alpha.value=G.paint.opacity*100;
     alpha.dataset.s='opacity';alpha.setAttribute('aria-label',tr('opacity'));
     alpha.oninput=()=>{G.paint.opacity=+alpha.value/100;alpha.title='A · '+tr('opacity')+' '+alpha.value+'%';};
@@ -767,7 +796,9 @@
       var a = hsv[0] * Math.PI / 180; dot.style.left = (66 + Math.cos(a) * hsv[1] * 66) + 'px'; dot.style.top = (66 + Math.sin(a) * hsv[1] * 66) + 'px'; dot.style.background = css(rgb);
       vb.style.background = 'linear-gradient(180deg,' + css(hsv2rgb(hsv[0], hsv[1], 1)) + ',#000)'; vdot.style.top = ((1 - hsv[2]) * 100) + '%'; vdot.style.background = css(rgb);
       sw.firstChild.style.background=css(previous);sw.style.background=css(rgb);
-      alpha.style.setProperty('--pigment',css(rgb));alpha.title='A · '+tr('opacity')+' '+alpha.value+'%'; if (from !== 'hex') hexIn.value = hex(rgb).toUpperCase();
+      alpha.style.setProperty('--pigment',css(rgb));alpha.title='A · '+tr('opacity')+' '+alpha.value+'%';
+      if(isTap)hexIn.textContent=hex(rgb).toUpperCase();
+      else if(from!=='hex')hexIn.value=hex(rgb).toUpperCase();
       [...rgb,hsv[0],hsv[1]*100,hsv[2]*100].forEach((v,i)=>P.s[i].set(v));
       tint(rgb);
       G.setColor(rgb);
@@ -784,14 +815,24 @@
       hsv=next;sync();
     };
     for(const node of [wh,vb])node.addEventListener('pointerdown',remember);
-    hexIn.onfocus=remember;
     P.getRGB = function () { return hsv2rgb(hsv[0], hsv[1], hsv[2]); };
     function wheelEv(e) { var r = cv.getBoundingClientRect(), dx = e.clientX - r.left - 66, dy = e.clientY - r.top - 66, a = Math.atan2(dy, dx) * 180 / Math.PI; hsv[0] = a < 0 ? a + 360 : a; hsv[1] = Math.min(1, Math.hypot(dx, dy) / 66); sync(); }
     wh.addEventListener('pointerdown', function (e) { wh.setPointerCapture(e.pointerId); wheelEv(e); wh.onpointermove = wheelEv; e.preventDefault(); }); wh.addEventListener('pointerup', function () { wh.onpointermove = null; addRecent(P.getRGB()); });
     function vEv(e) { var r = vb.getBoundingClientRect(); hsv[2] = 1 - Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)); sync(); }
     vb.addEventListener('pointerdown', function (e) { vb.setPointerCapture(e.pointerId); vEv(e); vb.onpointermove = vEv; e.preventDefault(); }); vb.addEventListener('pointerup', function () { vb.onpointermove = null; addRecent(P.getRGB()); });
-    hexIn.addEventListener('input', function () { var m = /^#?([0-9a-f]{6})$/i.exec(hexIn.value.trim()); if (m) { var n = parseInt(m[1], 16); var rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255]; hsv = rgb2hsv(rgb[0], rgb[1], rgb[2]); sync('hex'); addRecent(rgb); } });
-    hexIn.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter'||e.key==='Escape') hexIn.blur(); });
+    if(!isTap){
+      hexIn.onfocus=remember;
+      hexIn.addEventListener('input',()=>{
+        const m=/^#?([0-9a-f]{6})$/i.exec(hexIn.value.trim());
+        if(!m)return;
+        const n=parseInt(m[1],16),rgb=[(n>>16)&255,(n>>8)&255,n&255];
+        hsv=rgb2hsv(...rgb);sync('hex');addRecent(rgb);
+      });
+      hexIn.addEventListener('keydown',e=>{
+        e.stopPropagation();
+        if(e.key==='Enter'||e.key==='Escape')hexIn.blur();
+      });
+    }
     const channels=h('div','channels','',pp);
     P.s=[];
     for(const group of ['RGB','HSV']){

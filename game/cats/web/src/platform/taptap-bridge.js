@@ -136,6 +136,22 @@
       }catch(e){fail(e);}
     });
   }
+  P.readClipboard=async()=>{
+    if(tap?.getClipboardData){
+      try{
+        const result=await request(tap,'getClipboardData');
+        return typeof result==='string'?result:result?.data;
+      }catch{} // Fall through to the browser when the host API fails.
+    }
+    return navigator.clipboard?.readText();
+  };
+  P.writeClipboard=async data=>{
+    if(tap?.setClipboardData){
+      try{await request(tap,'setClipboardData',{data});return;}
+      catch{} // A missing or denied browser API is handled by the caller.
+    }
+    await navigator.clipboard.writeText(data);
+  };
   function send(api,key,args){
     if(typeof api?.[key]!=='function')return false;
     return safe(()=>{
