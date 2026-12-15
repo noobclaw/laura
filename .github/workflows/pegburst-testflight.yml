@@ -1,0 +1,105 @@
+name: PegBurst signed TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload to TestFlight and assign Internal
+        type: boolean
+        default: true
+      ref:
+        description: Trusted branch, tag or SHA
+        type: string
+        default: 'app/pegburst'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: pegburst-testflight
+  cancel-in-progress: false
+jobs:
+  sign:
+    runs-on: macos-latest
+    timeout-minutes: 100
+    defaults:
+      run:
+        working-directory: apps/pegburst
+    env:
+      IOS_BUILD_NUMBER: ${{ github.run_number }}
+      IOS_LISTING_URL: ${{ vars.PEGBURST_IOS_LISTING_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare project
+        run: |
+          set -euo pipefail
+          brew install xcodegen
+          python -m pip install Pillow cryptography
+          python tests/test_ios_testflight.py
+          python tools/build_platform.py --target ios
+          (cd platforms/ios && xcodegen generate)
+          mkdir -p build/ipa
+      - name: Register identifier, sign archive and export
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_KEY_ISSUER_ID || secrets.ASC_API_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          P12_B64: ${{ secrets.IOS_DEV_CERT_P12 }}
+          P12_PASS: ${{ secrets.IOS_CERT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work=$(mktemp -d "$RUNNER_TEMP/sign.XXXXXXXX")
+          kc="$work/sign.keychain-db"
+          trap 'security delete-keychain "$kc" 2>/dev/null || true; rm -f "$work/cert.p12" "$work/asc.p8" "$work/export.plist"' EXIT
+          export ASC_KEY_PATH="$work/asc.p8"
+          python - "$work/cert.p12" "$work/export.plist" <<'PY'
+          import base64,os,plistlib,sys
+          from pathlib import Path
+          Path(sys.argv[1]).write_bytes(base64.b64decode(os.environ['P12_B64']))
+          Path(os.environ['ASC_KEY_PATH']).write_text(os.environ['ASC_KEY_P8'].replace('\\n','\n'))
+          Path(sys.argv[2]).write_bytes(plistlib.dumps({
+              'method':'app-store-connect','destination':'export','teamID':os.environ['TEAM_ID'],
+              'manageAppVersionAndBuildNumber':False,'signingStyle':'automatic','uploadSymbols':True}))
+          PY
+          unset P12_B64 ASC_KEY_P8
+          password=$(openssl rand -hex 32)
+          security create-keychain -p "$password" "$kc"
+          security set-keychain-settings -lut 7200 "$kc"
+          security unlock-keychain -p "$password" "$kc"
+          security import "$work/cert.p12" -k "$kc" -P "$P12_PASS" -T /usr/bin/codesign -T /usr/bin/security
+          unset P12_PASS
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$kc" >/dev/null
+          security list-keychains -d user -s "$kc" "$HOME/Library/Keychains/login.keychain-db"
+          python tools/ios_testflight.py register
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project platforms/ios/PegBurst.xcodeproj -scheme PegBurst -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$PWD/build/PegBurst.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$IOS_BUILD_NUMBER" \
+            "${auth[@]}" archive
+          xcodebuild -exportArchive -archivePath "$PWD/build/PegBurst.xcarchive" \
+            -exportPath "$PWD/build/ipa" -exportOptionsPlist "$work/export.plist" "${auth[@]}"
+      - name: Verify exported signature, ID, build, encryption, privacy and ten locales
+        run: |
+          set -euo pipefail
+          python tools/ios_testflight.py verify
+          ditto -x -k build/ipa/*.ipa build/unpacked
+          codesign --verify --deep --strict --verbose=2 build/unpacked/Payload/PegBurst.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pegburst-signed-${{ github.run_number }}-${{ github.run_attempt }}
+          path: apps/pegburst/build/ipa/*.ipa
+          if-no-files-found: error
+      - name: Distribute verified IPA to Internal
+        if: ${{ inputs.upload }}
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_KEY_ISSUER_ID || secrets.ASC_API_ISSUER_ID }}
+          TESTFLIGHT_TESTER_EMAIL: ${{ vars.PEGBURST_TESTFLIGHT_TESTER_EMAIL }}
+        run: python tools/ios_testflight.py distribute
