@@ -1,0 +1,72 @@
+[
+  {
+    "id": "com.laura.cluegrid.starter_pack",
+    "consumable": false,
+    "grant": {
+      "reveals": 3,
+      "hints": 10,
+      "checks": 10,
+      "shields": 3
+    }
+  },
+  {
+    "id": "com.laura.cluegrid.full_archive",
+    "consumable": false,
+    "grant": {
+      "reveals": 0,
+      "hints": 0,
+      "checks": 0,
+      "shields": 0
+    }
+  },
+  {
+    "id": "com.laura.cluegrid.season_pack_2",
+    "consumable": false,
+    "grant": {
+      "reveals": 0,
+      "hints": 0,
+      "checks": 0,
+      "shields": 0
+    }
+  },
+  {
+    "id": "com.laura.cluegrid.hint_pack_s",
+    "consumable": true,
+    "grant": {
+      "reveals": 0,
+      "hints": 10,
+      "checks": 5,
+      "shields": 0
+    }
+  },
+  {
+    "id": "com.laura.cluegrid.reveal_pack",
+    "consumable": true,
+    "grant": {
+      "reveals": 8,
+      "hints": 0,
+      "checks": 0,
+      "shields": 4
+    }
+  },
+  {
+    "id": "com.laura.cluegrid.hint_pack_m",
+    "consumable": true,
+    "grant": {
+      "reveals": 3,
+      "hints": 35,
+      "checks": 20,
+      "shields": 3
+    }
+  },
+  {
+    "id": "com.laura.cluegrid.hint_pack_l",
+    "consumable": true,
+    "grant": {
+      "reveals": 10,
+      "hints": 100,
+      "checks": 60,
+      "shields": 10
+    }
+  }
+]

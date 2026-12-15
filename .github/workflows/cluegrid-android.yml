@@ -1,0 +1,55 @@
+name: ClueGrid android
+on:
+  workflow_dispatch:
+  push:
+    paths: ['apps/cluegrid/**', 'privacy/cluegrid/**', '.github/workflows/cluegrid-android.yml']
+  pull_request:
+    paths: ['apps/cluegrid/**', 'privacy/cluegrid/**', '.github/workflows/cluegrid-android.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/cluegrid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: python tools/build_platform.py --platform android
+      - name: Compile android
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          KEYSTORE_B64: ${{ secrets.CLUEGRID_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.CLUEGRID_KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.CLUEGRID_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.CLUEGRID_KEY_PASSWORD }}
+        run: |
+          cd platforms/android
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            : "${KEYSTORE_B64:?}"
+            export KEYSTORE_FILE="$RUNNER_TEMP/cluegrid.jks"
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$KEYSTORE_FILE"
+            gradle -Ptarget=android bundleRelease
+          else
+            gradle -Ptarget=android assembleDebug
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cluegrid-android
+          path: |
+            apps/cluegrid/platforms/android/app/build/outputs/**/*.apk
+            apps/cluegrid/platforms/android/app/build/outputs/**/*.aab

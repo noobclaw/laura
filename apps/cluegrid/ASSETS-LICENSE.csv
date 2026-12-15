@@ -1,0 +1,14 @@
+Path,Origin,Rights,Use
+assets/studio-icon-source.jpg,Studio JPEG supplied in spec/studio-icon-source.jpg,User-provided for ClueGrid,Source retained for reproducibility
+assets/*.png,Resized RGB exports of the studio JPEG,Same as studio source,Store artwork
+platforms/ios/App/Assets.xcassets/AppIcon.appiconset/AppIcon.png,Studio JPEG RGB conversion,Same as studio source,iOS icon
+platforms/android/app/src/main/res/mipmap-*/ic_launcher.png,Studio JPEG density exports,Same as studio source,Android and TapTap.io launcher
+src/render/art.js,Original procedural SVG code,Project original,Portraits props enamel pins paper and icons
+src/render/style.css,Original styling,Project original,Ink wax and gold treatments
+src/render/grain.svg,Procedural turbulence,Project original,Paper grain
+src/render/share.js,Original Canvas composition,Project original,Share cards
+src/audio/feedback.js,Procedural WebAudio,Project original,Sound and score
+src/core/logic.js,Original deterministic construction,Project original,Case data
+src/ui/locales.json,Original multilingual text,Project original,Story and localization
+System fonts,Operating system,Runtime only,No font files distributed
+qa/evidence/*.png,Generated screenshots,Project evidence,QA captures

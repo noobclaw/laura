@@ -1,0 +1,10 @@
+dist/
+__pycache__/
+.gradle/
+build/
+*.xcodeproj/
+*.xcarchive/
+*.ipa
+*.p12
+*.jks
+local.properties

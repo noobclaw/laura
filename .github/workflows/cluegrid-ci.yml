@@ -1,0 +1,33 @@
+name: ClueGrid ci
+on:
+  workflow_dispatch:
+  push:
+    paths: ['apps/cluegrid/**', 'privacy/cluegrid/**', '.github/workflows/cluegrid-ci.yml']
+  pull_request:
+    paths: ['apps/cluegrid/**', 'privacy/cluegrid/**', '.github/workflows/cluegrid-ci.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/cluegrid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/check_l10n.py
+      - run: python tests/test_ios_testflight.py
+      - run: python tools/build_platform.py --all
+      - run: python tests/run_headless_suite.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cluegrid-evidence
+          path: apps/cluegrid/qa/evidence/
