@@ -33,7 +33,7 @@ concurrency: doodleboo-ios
 jobs:
   ios:
     if: github.repository == 'noobclaw/laura' && github.ref == 'refs/heads/main'
-    runs-on: macos-15
+    runs-on: ${{ inputs.metadata_only && 'ubuntu-24.04' || 'macos-15' }}
     timeout-minutes: 90
     defaults:
       run:
@@ -147,6 +147,10 @@ jobs:
           rm -f deploy
           unset GIT_SSH_COMMAND
           cat slices/media.enc.[0-9][0-9] > media.enc
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            # Metadata retries only need the scripts, catalog and encrypted media.
+            exit 0
+          fi
           cat slices/runtime.enc.[0-9][0-9] > runtime.enc
           [[ "$DOODLEBOO_ASSETS_SHA256" =~ ^[a-f0-9]{64}$ ]]
           [[ "$(shasum -a 256 runtime.enc | cut -d' ' -f1)" == "$DOODLEBOO_ASSETS_SHA256" ]]
@@ -372,7 +376,9 @@ jobs:
               grep -Eo 'AppleError: ASC HTTP [0-9]+ (GET|POST|PATCH) /v[12]/[a-zA-Z]+|^ValueError: [A-Za-z0-9 ._-]{1,72}$|^TimeoutError: [A-Za-z0-9 ._-]{1,72}$' sync.log || true
             fi
             grep -hEo 'ITMS-[0-9]{4,6}|ASC HTTP [0-9]{3}|Missing exported StoreKit symbols|Wrong distribution profile|Team mismatch|Bundle mismatch|Not signed by Apple Distribution|Invalid Info.plist or build|No profiles for|No signing certificate|requires a provisioning profile|Cloud signing permission error|No Accounts|Communication with Apple failed|Authentication failed|No space left on device|error (CS|MSB|NETSDK)[0-9]+' *.log *.err 2>/dev/null | sort -u || true
-            security delete-keychain "$work/build.keychain-db" >/dev/null 2>&1 || true
+            if [[ "$RUNNER_OS" == macOS ]]; then
+              security delete-keychain "$work/build.keychain-db" >/dev/null 2>&1 || true
+            fi
             cd "$RUNNER_TEMP"
             rm -rf "$work"
           fi
