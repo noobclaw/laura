@@ -9,7 +9,7 @@ on:
       sync_iaps:
         description: Sync the App Store Connect IAP catalog
         type: boolean
-        default: true
+        default: false
 
       sync_listing:
         description: Stage 1.0 metadata and review guidance
@@ -54,6 +54,31 @@ jobs:
           # GitHub public host key per docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
           echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > known_hosts
           test -s known_hosts
+
+      - name: Fetch private source before ASC access
+        env:
+          DOODLEBOO_DEPLOY_KEY: ${{ secrets.DOODLEBOO_DEPLOY_KEY }}
+        run: |
+          set +x
+          umask 077
+          cd "$WORK"
+          trap 'rm -f deploy' EXIT
+          printf '%s\n' "$DOODLEBOO_DEPLOY_KEY" > deploy
+          unset DOODLEBOO_DEPLOY_KEY
+          export GIT_SSH_COMMAND="ssh -F /dev/null -i $WORK/deploy -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$WORK/known_hosts"
+          repo=git@github.com:noobclaw/DoodleBoo.git
+          git clone -q --depth 1 --single-branch -b main "$repo" src 2>clone.err
+
+      - name: Withdraw pending reviews and clear drafts before signing
+        id: guard
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          asc/bin/python src/tools/ci/publish_asc_all.py --ensure-unsubmitted 2>guard.err | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Register explicit Bundle ID and verify In-App Purchase
         id: apple
@@ -127,7 +152,7 @@ jobs:
               print(status,file=f)
           PY
 
-      - name: Restore private source and verified runtime
+      - name: Restore verified runtime
         env:
           DOODLEBOO_DEPLOY_KEY: ${{ secrets.DOODLEBOO_DEPLOY_KEY }}
           DOODLEBOO_ASSETS_KEY: ${{ secrets.DOODLEBOO_ASSETS_KEY }}
@@ -142,7 +167,6 @@ jobs:
           unset DOODLEBOO_DEPLOY_KEY
           export GIT_SSH_COMMAND="ssh -F /dev/null -i $WORK/deploy -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$WORK/known_hosts"
           repo=git@github.com:noobclaw/DoodleBoo.git
-          git clone -q --depth 1 --single-branch -b main "$repo" src 2>clone.err
           git clone -q --depth 1 --single-branch -b ci-assets-enc "$repo" slices 2>>clone.err
           rm -f deploy
           unset GIT_SSH_COMMAND
@@ -363,6 +387,17 @@ jobs:
           else
             publish
           fi
+
+      - name: Assert 1.0 is unsubmitted
+        if: always() && steps.guard.outcome == 'success'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          asc/bin/python src/tools/ci/publish_asc_all.py --assert-unsubmitted 2>final.err | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Remove private files, logs and keychain
         if: always()
