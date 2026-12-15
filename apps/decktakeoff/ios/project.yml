@@ -1,0 +1,59 @@
+name: DeckTakeoff
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  DeckTakeoff:
+    type: application
+    platform: iOS
+    info:
+      path: DeckTakeoff/Info.plist
+      properties:
+        UIAppFonts: [inter500.ttf, inter700.ttf]
+        UILaunchScreen: {}
+        CFBundleDisplayName: DeckTakeoff
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortraitUpsideDown]
+    sources:
+      - path: DeckTakeoff
+        excludes: [PrivacyInfo.xcprivacy]
+      - path: DeckTakeoff/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.laura.decktakeoff
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: 1
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  DeckTakeoffTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/DeckTakeoffTests
+      - path: ../shared-spec/takeoff.json
+        buildPhase: resources
+    dependencies:
+      - target: DeckTakeoff
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.laura.decktakeoff.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/DeckTakeoff.app/DeckTakeoff"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  DeckTakeoff:
+    build:
+      targets:
+        DeckTakeoff: all
+    test:
+      targets:
+        - DeckTakeoffTests
