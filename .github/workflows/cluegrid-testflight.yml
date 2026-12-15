@@ -1,0 +1,78 @@
+name: ClueGrid testflight
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: Existing TestFlight beta group
+        type: string
+        required: true
+      number:
+        description: Optional build number for a retry
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/cluegrid
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_API_KEY_ISSUER_ID || secrets.ASC_API_ISSUER_ID }}
+      BUILD_NUMBER: ${{ inputs.number || github.run_number }}
+      IOS_STORE_URL: ${{ vars.CLUEGRID_IOS_STORE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow
+      - run: brew install xcodegen
+      - run: python tools/build_platform.py --platform ios
+      - run: cd platforms/ios && xcodegen generate
+      - run: python -m pip install cryptography && python tests/test_ios_testflight.py
+      - name: Prepare signing credentials
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          P12_B64: ${{ secrets.IOS_DEV_CERT_P12 }}
+          P12_PASS: ${{ secrets.IOS_CERT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${ASC_KEY_P8:?}" "${ASC_KEY_ID:?}" "${ASC_ISSUER_ID:?}" "${TEAM_ID:?}"
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          key="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          umask 077
+          if [[ "$ASC_KEY_P8" == *'PRIVATE KEY'* ]]; then
+            printf '%b\n' "$ASC_KEY_P8" > "$key"
+          else
+            printf '%s' "$ASC_KEY_P8" | base64 -D > "$key"
+          fi
+          openssl pkey -in "$key" -noout
+          echo "ASC_KEY_PATH=$key" >> "$GITHUB_ENV"
+          if [[ -n "$P12_B64" ]]; then
+            chain="$RUNNER_TEMP/signing.keychain-db"
+            password=$(openssl rand -hex 32)
+            security create-keychain -p "$password" "$chain"
+            security set-keychain-settings -lut 5400 "$chain"
+            security unlock-keychain -p "$password" "$chain"
+            printf '%s' "$P12_B64" | base64 -D > "$RUNNER_TEMP/cert.p12"
+            security import "$RUNNER_TEMP/cert.p12" -k "$chain" -P "$P12_PASS" -T /usr/bin/codesign
+            security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$chain"
+            security list-keychains -d user -s "$chain" login.keychain-db
+          fi
+      - name: Archive and sign for distribution
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_NUMBER" =~ ^[0-9]+$ ]]
+          cd platforms/ios
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project ClueGrid.xcodeproj -scheme ClueGrid -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/ClueGrid.xcarchive" DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" "${auth[@]}" archive
+          python -c 'import plistlib, os; plistlib.dump(dict(method="app-store-connect",signingStyle="automatic",teamID=os.environ["TEAM_ID"],manageAppVersionAndBuildNumber=False),open("Export.plist","wb"))'
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/ClueGrid.xcarchive" -exportOptionsPlist Export.plist -exportPath "$RUNNER_TEMP/ipa" "${auth[@]}"
+      - name: Upload and attach processed build
+        env:
+          GROUP: ${{ inputs.group }}
+        run: python tools/ios_testflight.py --ipa "$RUNNER_TEMP/ipa/ClueGrid.ipa" --build "$BUILD_NUMBER" --group "$GROUP"
