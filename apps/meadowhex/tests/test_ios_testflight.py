@@ -45,6 +45,9 @@ class TestFlight(unittest.TestCase):
         self.group_exists = False
         self.joined = False
         self.assigned = False
+        self.conflict = False
+        self.hidden_reads = 0
+        self.auto = False
         self.states = [None, 'PROCESSING', 'VALID']
         self.enterContext(patch.object(tf, 'urlopen', side_effect=self.request))
         self.enterContext(patch.object(tf.time, 'sleep'))
@@ -94,6 +97,13 @@ class TestFlight(unittest.TestCase):
         data = json.loads(req.data)['data'] if req.data else None
         if data:
             self.posts.append(path)
+        if self.conflict and path.startswith('/v1/betaGroups/internal/relationships/'):
+            kind = path.split('/')[-1]
+            self.assertEqual(data, [{'type':kind, 'id':'tester' if kind=='betaTesters' else 'build-current'}])
+            if kind == 'builds':
+                self.assigned = True
+            raise HTTPError(req.full_url, 409, 'Conflict', {},
+                            io.BytesIO(b'{"errors":[{"code":"STATE_ERROR"}]}'))
         if path == '/v1/bundleIds':
             if data:
                 self.assertEqual(data['attributes']['identifier'], tf.BUNDLE_ID)
@@ -118,7 +128,7 @@ class TestFlight(unittest.TestCase):
         elif path == '/v1/users':
             result = [{'attributes':{'roles':['ACCOUNT_HOLDER'], 'username':'holder@example.invalid'}}]
         elif path == '/v1/apps/app/betaGroups':
-            result = [{'id':'internal','attributes':{'name':'Internal','isInternalGroup':True}}] if self.group_exists else []
+            result = [{'id':'internal','attributes':{'name':'Internal','isInternalGroup':True,'hasAccessToAllBuilds':self.auto}}] if self.group_exists else []
         elif path == '/v1/betaGroups':
             self.assertTrue(data['attributes']['isInternalGroup'])
             self.group_exists = True
@@ -131,9 +141,11 @@ class TestFlight(unittest.TestCase):
             else:
                 result = [{'id':'tester','attributes':{'email':'holder@example.invalid'}}] if self.joined else []
         elif path == '/v1/betaGroups/internal/betaTesters':
-            result = [{'id':'tester'}] if self.joined else []
+            result = [{'id':'tester'}] if self.joined and not self.conflict else []
         elif path == '/v1/betaGroups/internal/builds':
-            result = [{'id':'build-current'}] if self.assigned else []
+            result = [{'id':'build-current'}] if self.assigned and not self.hidden_reads else []
+            if self.assigned and self.hidden_reads:
+                self.hidden_reads -= 1
         elif path == '/v1/betaGroups/internal/relationships/builds':
             self.assertEqual(data, [{'type':'builds','id':'build-current'}])
             self.assigned = True
@@ -157,6 +169,23 @@ class TestFlight(unittest.TestCase):
         tf.distribute(self.api, self.ipa)
         self.assertFalse(self.posts)
         self.upload.assert_called_once()
+
+    def test_relationship_409s_and_delayed_membership(self):
+        self.conflict = self.auto = self.joined = self.group_exists = True
+        self.hidden_reads = 2
+        tf.distribute(self.api, self.ipa)
+        self.assertEqual(self.posts[-2:], ['/v1/betaGroups/internal/relationships/' + kind
+                                         for kind in ('betaTesters', 'builds')])
+        self.assertEqual(self.hidden_reads, 0)
+        self.assertEqual(self.output.getvalue().count('409'), 2)
+        self.assertIn('TESTFLIGHT_UPLOADED ', self.output.getvalue())
+
+    def test_unverified_build_never_reports_success(self):
+        self.conflict = True
+        self.hidden_reads = 20
+        with self.assertRaisesRegex(RuntimeError, 'missing from Internal'):
+            tf.distribute(self.api, self.ipa)
+        self.assertNotIn('TESTFLIGHT_UPLOADED', self.output.getvalue())
 
     def test_missing_record_keeps_ipa(self):
         self.app_exists = False

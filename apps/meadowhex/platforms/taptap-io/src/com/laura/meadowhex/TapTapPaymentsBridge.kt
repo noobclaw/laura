@@ -45,7 +45,7 @@ class TapTapPaymentsBridge(private val activity:MainActivity) {
                 when(code){
                     Code.OK -> purchase?.let(::deliver)
                     Code.ITEM_ALREADY_OWNED -> {
-                        if(id in products.take(2))activity.grant(id,"owned:"+id)
+                        if(id in entitlements)activity.grant(id,"owned:"+id)
                         restore()
                     }
                     Code.USER_CANCELED -> Unit

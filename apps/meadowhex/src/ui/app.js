@@ -1,6 +1,6 @@
-import {newGame,apply,placement,wonders} from '../core/engine.js'
+import {chapters,biomeSize,freeChapters,newGame,apply,placement,wonders} from '../core/engine.js'
 import {key} from '../core/hex.js'
-import {readSave,commit,clock,claim,collect,checkIn,adCount,rescue,products,prefix,grantPurchase} from '../core/save.js'
+import {readSave,commit,clock,claim,collect,checkIn,adCount,videoReward,reveal,spend,owned,products,prefix,grantPurchase} from '../core/save.js'
 import {names,translator,language} from '../i18n/locales.js'
 import * as host from '../platform/bridge.js'
 import {audio} from '../audio/sfx.js'
@@ -17,7 +17,7 @@ const still=()=>settings.motion||reduced.matches
 data.lang=language(data.lang||(host.cn?'zh-Hans':navigator.language))
 const t=(k,n)=>translator(data.lang)(k,n)
 let game=null,panel='',fx,ghost,time=0,last=0,locked=0,prices={},toastTimer
-let guide,replay,preview
+let guide,replay,preview,region=0
 const cam={x:0,y:0,zoom:1}
 let lastMap,viewKey,camera
 function view(){
@@ -55,6 +55,11 @@ function button(id,label=id,extra=''){
 function action(id,label,cls='row'){
   return '<button id="'+id+'" class="'+cls+'">'+t(label)+(cls==='row'?icon('back'):'')+'</button>'
 }
+function tool(id,n){
+  const video=host.cn&&!n&&!replay&&!(id==='hint'&&game.hinted?.[game.index])&&!(id==='wild'&&game.active[0]==='wild')
+  return '<button id="'+id+'" class="icon cream tool" aria-label="'+t(video?id+'Ad':id)+' '+n+'">'+
+    icon(id)+'<b>'+(video?'▶ +2':n)+'</b></button>'
+}
 function logo(){
   return '<svg class="logo" viewBox="0 0 380 107" role="img" aria-label="'+t('title')+'"><defs><path id="arc" d="M16 85 Q190 48 364 85"/></defs>'+
     [[9,14,'#502d18'],[5,13,'#784422'],[0,10,'#a96634'],[2,4,'#683915'],[0,1,'#fff0c5']].map(([dy,w,color])=>
@@ -67,25 +72,29 @@ function render(){
   main.classList.toggle('still',still())
   if(!game){
     const badges=['daily','atlas',...(host.hasRealMoneyShop()?['shop']:[])]
-    main.innerHTML=logo()+button('gear','settings','cream gear')+'<nav><button class="primary" id="play">'+t('play',data.chapter)+'</button><div class="badges">'+badges.map(k=>
+    main.innerHTML=logo()+button('guide','guide','cream gear help')+button('gear','settings','cream gear')+'<nav><button class="primary" id="play">'+t('play',data.chapter)+'</button><div class="badges">'+badges.map(k=>
       '<button class="badge" id="'+k+'"><span>'+icon(k)+'</span>'+t(k)+'</button>').join('')+'</div></nav>'
   }else{
     const s=game,zen=s.mode==='zen'
     const q=s.quests[0]
     const hint=guide?.step===2&&!guide.turn&&ghost?t('guidePlace'):
-      guide?t('guide'+guide.step):s.level===3&&!s.miracles?t('six'):
+      guide?t('guide'+guide.step):s.level===3&&!s.miracles&&!s.board['0,0']?t('six'):
       s.active.some(e=>['rail','river'].includes(e))?t('route'):
       q?.kind==='exact'?t('exact',q.goal+' · '+t(q.type)):q?t('quest',t(q.type)):''
     main.innerHTML='<header class="cream">'+button('back')+
-      '<span aria-label="'+t('score')+'">'+icon('score')+s.score+(zen?'':' / '+s.goal)+'</span><span aria-label="'+t('tiles')+'">'+icon('tiles')+(zen?'∞':s.tiles)+'</span>'+button('gear','settings')+
-      '</header><div class="hint" aria-live="polite">'+hint+'</div>'+
+      '<span class="meter" '+(zen?'':'role="progressbar" aria-valuemax="'+s.goal+'" aria-valuenow="'+Math.min(s.score,s.goal)+'" ')+
+      'style="--fill:'+(zen?0:Math.min(100,100*s.score/s.goal))+'%" aria-label="'+t('score')+'">'+
+      icon('score')+s.score+(zen?'':' / '+s.goal)+'</span><span id="deck" aria-label="'+t('tiles')+'">'+icon('tiles')+(zen?'∞':s.tiles)+'</span>'+button('gear','settings')+
+      '</header>'+(guide?.step===1?'<div class="objective">'+t('winGoal')+'</div>':'')+'<div class="hint" aria-live="polite">'+hint+'</div>'+
       '<div class="steps" aria-hidden="true"><i></i><i></i><i></i></div>'+
       '<footer><div class="tray cream"><div class="stack"><canvas id="next"></canvas><canvas id="next2"></canvas></div>'+
       '<canvas id="tile" aria-label="'+t('rotate')+'"></canvas>'+button('rotate','rotate',guide?.turn?'pulse':'')+
-      '</div>'+button('undo','undo','cream')+(s.tiles<=4&&!zen&&data.redraws?button('redraw','redraw','cream'):'')+'</footer>'+
+      '</div><div class="tools">'+tool('hint',data.hints)+button('undo','undo','cream')+'</div>'+
+      (replay?'':'<div class="tools left">'+tool('wild',data.wilds)+tool('redraw',data.redraws)+'</div>')+'</footer>'+
       '<div id="preview" hidden><span id="points"></span><button id="confirm" aria-label="'+t('confirm')+'">✓</button></div>'+
       (guide?.step===1?hand:'')+
       (replay&&!guide?action('endGuide','back','cream finish-guide'):'')
+    main.classList.toggle('golden',s.active[0]==='wild')
     tray($('#tile'),s.active,s.biome)
     tray($('#next'),s.next,s.biome)
     tray($('#next2'),s.next2,s.biome)
@@ -100,10 +109,12 @@ function showPreview(slot){
   ghost=slot
   const pill=$('#preview')
   if(!pill)return
+  if(slot?.beacon)pill.setAttribute('aria-label',t('best'))
+  else pill.removeAttribute('aria-label')
   preview=null
   if(slot&&!slot.free){
     const check=placement(game.board,slot.q,slot.r,game.active)
-    preview={...slot,valid:check.valid}
+    preview={...slot,valid:check.valid,perfect:check.hits.length===6}
     $('#points').textContent=check.valid?'+'+check.points:''
     $('#confirm').hidden=!!slot.suggested||!!drag?.tile||!check.valid
     pill.dataset.slot=key(slot.q,slot.r)
@@ -117,7 +128,7 @@ function positionHelp(){
   if(!game)return
   const {project,z}=view()
   const hint=$('.hint')
-  if(hint){
+  for(const hint of main.querySelectorAll('.hint,.objective')){
     hint.style.fontSize=''
     if(hint.scrollWidth>hint.clientWidth){
       hint.style.fontSize=(parseFloat(getComputedStyle(hint).fontSize)*hint.clientWidth/hint.scrollWidth-.1)+'px'
@@ -135,15 +146,17 @@ function positionHelp(){
     const [x,y]=project(preview.q,preview.r),pill=$('#preview')
     const half=pill.offsetWidth/2+4
     const clamp=u=>Math.max(half,Math.min(innerWidth-half,u))
-    let left=clamp(x),top=y-z*42-26
+    // A six-edge preview has an outer ring of score badges at small zoom.
+    const offset=(preview.perfect?Math.max(z*42,47):z*42)+26
+    let left=clamp(x),top=y-offset
     // Keep the confirmation control clear of the HUD and the quest it will finish.
     const ceiling=hint.getBoundingClientRect().bottom+26
-    if(top<ceiling)top=y+z*42+26
+    if(top<ceiling)top=y+offset
     for(const badge of questBadges(game,view())){
       if(Math.abs(badge.y-top)>53||Math.abs(badge.x-left)>half+27)continue
       const side=clamp(badge.x+Math.sign(x-badge.x||1)*(half+27))
       if(Math.abs(side-badge.x)>=half+24)left=side
-      else top=y+z*42+26
+      else top=y+offset
     }
     pill.style.left=left+'px'
     pill.style.top=Math.max(28,Math.min(innerHeight-30,top))+'px'
@@ -158,7 +171,17 @@ function modal(name=''){
   main.inert=!!name
   if(!name){overlay.innerHTML='';return}
   let title=name,html='',corner=button('close','back')
-  if(name==='settings'){
+  if(name==='guide'){
+    html='<div class="rule-goal">'+t('winGoal')+'</div>'+
+      '<div class="rule"><div class="terrain"></div><div><strong>'+t('matchRule')+'</strong>'+
+      '<small>'+t('miracleRule')+'　+120 / +3 '+icon('tiles')+'</small></div></div>'+
+      '<div class="rule"><div class="bubble">3/3</div><div><strong>'+t('questRule')+'</strong>'+
+      '<small>'+t('closureRule')+'</small></div></div>'+ 
+      '<div class="rule">'+icon('hint')+'<div><strong>'+t('toolRule')+'</strong>'+
+      '<small>↻ '+t('rotate')+'　'+icon('hint')+' '+t('best')+'　↶ '+t('undo')+'</small>'+
+      '<small>'+icon('wild')+' '+t('wild')+' · '+t('wildTip')+'</small><small>✚ '+t('rescue')+' · '+t('bonus',5)+'</small></div></div>'+ 
+      action('practice','practice','primary')
+  }else if(name==='settings'){
     html='<label>'+t('language')+'<select id="language">'+Object.entries(names).map(([k,v])=>
       '<option value="'+k+'" '+(data.lang===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
       action('privacy','privacy')+Object.keys(settings).map(toggle).join('')+
@@ -167,44 +190,65 @@ function modal(name=''){
       (host.hasRealMoneyShop()?action('restore','restore'):'')+
       (game?.mode==='chapter'&&!replay?action('reset','reset'):'')
   }else if(name==='shop'){
-    html='<small>'+host.brand+'</small>'+products.map(k=>{
-      const owned=k===products[0]&&data.full||k===products[1]&&data.sakura
-      const price=prices[prefix+k]
-      return '<button class="product" id="'+k+'" '+(!price||owned?'disabled':'')+'>'+t(k)+'<b>'+(owned?'✓':price?'':'…')+'</b></button>'
-    }).join('')+(Object.keys(prices).length<4?'<small>'+t('unavailable')+'</small>'+action('retryStore','retry','primary'):'')+
-      action('restore','restore')+action('privacy','privacy')
+    const details={starter_pack:'starterBundle',full_unlock:'fullBundle',hint_pack_s:'smallBundle',
+      wild_pack:'wildBundle',hint_pack_m:'mediumBundle',hint_pack_l:'largeBundle'}
+    html='<small>'+host.brand+'</small><div class="shopBody">'+products.map(k=>{
+      const purchased=owned(data,k),price=prices[prefix+k]
+      const contents=details[k]?'<small>'+t(details[k])+'</small>':''
+      const featured=k==='starter_pack'&&!purchased?' featured':''
+      return '<button class="product'+featured+'" id="'+k+'" '+(!price||purchased?'disabled':'')+
+        '><span>'+t(k)+contents+'</span><b>'+(purchased?'✓':price?'':'…')+'</b></button>'
+    }).join('')+(Object.keys(prices).length<products.length?'<small>'+t('unavailable')+'</small>'+action('retryStore','retry','primary'):'')+
+      '</div>'+action('restore','restore')+action('privacy','privacy')
   }else if(name==='atlas'){
-    html='<small>★ '+data.stars+'　·　'+t('redraw')+' × '+data.redraws+'</small>'+
+    html='<small>★ '+data.stars+'　·　'+t('hint')+' × '+data.hints+'　·　'+t('redraw')+' × '+data.redraws+'<br>'+t('wild')+' × '+data.wilds+'　·　'+t('rescue')+' × '+data.rescues+'</small>'+
       [...wonders,'gold'].map(w=>'<div class="row">'+t(w)+'<b>'+(data.receipts['atlas:'+w]?'★':'◇')+'</b></div>').join('')+
       action('chapters','chapters')+(host.cn?'':action('zen','zen'))+
       ((data.sakura||data.full)?action('skin','biome_sakura')+(data.skin?'✓':''):'')
   }else if(name==='chapters'){
-    for(let i=0;i<4;i++){
-      html+='<small>'+t('b'+i)+'</small><div class="grid">'
-      for(let n=i*10+1;n<=i*10+10;n++)html+='<button data-level="'+n+'" '+(n>data.chapter?'disabled':'')+'>'+n+'</button>'
-      html+='</div>'
+    const first=region*biomeSize+1
+    html='<div class="biomes">'+Array.from({length:4},(_,i)=>
+      '<button data-biome="'+i+'" aria-pressed="'+(i===region)+'">'+t('b'+i)+
+      '<small>'+(i*biomeSize+1)+'–'+((i+1)*biomeSize)+'</small></button>').join('')+'</div><div class="grid">'
+    for(let n=first;n<first+biomeSize;n++){
+      html+='<button data-level="'+n+'" '+(n>data.chapter?'disabled':'')+
+        (n===data.chapter?' aria-current="step"':'')+'>'+n+'</button>'
     }
+    html+='</div>'
   }else if(name==='result'){
     const won=game.status==='won',daily=game.mode==='daily'
     title=game.status;corner=button('share')
-    const final=daily&&!data.full||won&&game.chapter===40
-    const ad=!won&&!data.full&&host.canWatch()&&adCount(data,today())<6
+    const final=daily&&!data.full||won&&game.chapter===chapters.length
+    const source=data.rescues?data.rescues:t(host.cn?'video':'shop')
+    const rescueButton='<button id="rescue">✚ '+t('rescue')+' · '+t('bonus',5)+' ('+source+')</button>'
     html='<div>'+t('score')+' '+game.score+' · '+(won?'★★★':'★')+'</div>'+
-      (ad?action('ad','ad',''):'')+'<div>'+action(final?'back':'continue',final?'home':won&&!daily?'next':'retry','primary')+'</div>'+
+      (won?'':rescueButton)+'<div>'+action(final?'back':'continue',final?'home':won&&!daily?'next':'retry','primary')+'</div>'+
       action(final?'atlas':'back',final?'atlas':'home','')
   }
   overlay.innerHTML='<section class="panel '+name+'" role="dialog" aria-modal="true">'+corner+'<h2>'+t(title)+'</h2>'+html+'</section>'
+  if(name==='guide'){
+    const goal=$('.rule-goal')
+    if(goal.scrollWidth>goal.clientWidth)goal.style.fontSize=(parseFloat(getComputedStyle(goal).fontSize)*goal.clientWidth/goal.scrollWidth-.15)+'px'
+    for(const type of ['forest','wheat','village']){
+      const tile=document.createElement('canvas')
+      $('.terrain').append(tile)
+      tray(tile,Array(6).fill(type),0)
+    }
+  }
   if(name==='shop')for(const k of products){
     const b=$('#'+k+' b')
     if(!b.textContent)b.textContent=prices[prefix+k]
+    // Preserve each localized quote as a single unit, even with a currency code.
+    const space=b.parentElement.clientWidth*.45
+    if(b.offsetWidth>space)b.style.fontSize=(parseFloat(getComputedStyle(b).fontSize)*(space-16)/(b.offsetWidth-14))+'px'
   }
 }
 function openShop(){
   if(!host.hasRealMoneyShop())return
-  modal('shop');host.send('products')
+  prices={};modal('shop');host.send('products')
 }
 function start(mode,chapter=data.chapter,fresh=false){
-  if(!data.full&&!host.cn&&(mode==='zen'||mode==='chapter'&&chapter>3))return openShop()
+  if(!data.full&&!host.cn&&(mode==='zen'||mode==='chapter'&&chapter>freeChapters))return openShop()
   const day=today()
   let old=data.games[mode]
   if(mode==='daily'){
@@ -239,6 +283,51 @@ function leave(){
   }
   save();game=fx=ghost=lastMap=null;panel='';sound.setBiome(0);render()
 }
+async function useTool(b){
+  const id=b.id,key={hint:'hints',redraw:'redraws',wild:'wilds',rescue:'rescues'}[id]
+  if(!game||time<locked||game.status!==(id==='rescue'?'lost':'playing'))return
+  if(id==='wild'&&game.active[0]==='wild')return
+  const free=id==='hint'&&(replay||game.hinted?.[game.index])
+  if(!free&&!data[key]){
+    if(!host.cn)return openShop()
+    const day=today(),before=game
+    if(!host.canWatch()||!day||adCount(data,day)>=6)return toast(t('noVideo'))
+    const token=crypto.randomUUID?.()||String(Date.now())
+    b.disabled=true
+    const complete=await host.watchRewardedAd()
+    b.disabled=false
+    if(day!==today()||!videoReward(data,key,day,token,complete))return
+    if(id!=='rescue'||game!==before){save();render();sound.play(1);return}
+  }
+  if(id!=='hint'){
+    game=spend(data,game,id.toUpperCase())
+    panel='';fx=ghost=null
+    save();render();sound.play(id==='redraw'?0:1)
+    return
+  }
+  const tip=reveal(data,game,replay)
+  if(!tip)return
+  game=tip.state
+  ghost={q:tip.q,r:tip.r,beacon:true}
+  Object.assign(cam,{x:0,y:0,zoom:1})
+  const [x,y]=view().project(tip.q,tip.r)
+  if(x<50||x>innerWidth-50||y<innerHeight*.29||y>innerHeight*.74){
+    cam.x=innerWidth*.5-x
+    cam.y=innerHeight*.48-y
+  }
+  save();render();sound.play(1)
+}
+function flyReward(site,amount){
+  if(still()||settings.flash)return
+  const [left,top]=view().project(site.q,site.r)
+  const deck=$('#deck').getBoundingClientRect(),chip=document.createElement('div')
+  chip.className='reward'
+  chip.textContent=t('bonus',amount)
+  main.append(chip)
+  chip.animate([{left:left+'px',top:top+'px',opacity:0},{opacity:1,offset:.2},
+    {opacity:1,offset:.84},{left:deck.x+deck.width/2+'px',top:deck.y+deck.height/2+'px',opacity:0}],
+    {duration:1150,easing:'ease-in-out'}).onfinish=()=>chip.remove()
+}
 function burst(p,tier,label='',kind=''){
   fx={...p,id:key(p.q,p.r),start:time,age:0,tier,label,dim:settings.flash||still(),still:still()}
   sound.play(tier,kind)
@@ -249,7 +338,7 @@ function act(action){
   if(game===result.state)return
   game=result.state
   if(action.type!=='ROTATE')ghost=null
-  if(action.type==='ROTATE'&&ghost)ghost.suggested=false
+  if(action.type==='ROTATE'&&ghost)ghost={...ghost,suggested:false,beacon:false}
   const events=result.events
   if(action.type==='PLACE'){
     const miracle=events.some(e=>e.type==='GOLDEN_MIRACLE'),wonder=events.find(e=>e.type==='WONDER')
@@ -257,22 +346,27 @@ function act(action){
     const completed=events.filter(e=>e.type==='QUEST_COMPLETE')
     const expired=events.some(e=>e.type==='QUEST_EXPIRED')
     const bonus=[...closed,...completed].reduce((n,e)=>n+e.bonus,0)
-    const tier=miracle||wonder||game.status==='won'?2:closed.length||events[0].hits>=3?1:0
+    const tier=miracle||wonder||events.some(e=>e.type==='WILD_PLACED')||game.status==='won'?2:closed.length||events[0].hits>=3?1:0
     const label=miracle?'+120|'+t('gold'):wonder?t(wonder.wonder)+'|'+t('bonus',bonus):
       closed.length?t('closed')+'|+'+50*closed.length+' · '+t('bonus',bonus):'+'+events[0].points
     if(wonder)sound.play(1)
     if(expired)toast(t('expired'))
     if(closed.length&&wonder)toast(t('closed')+' +'+50*closed.length)
     burst(wonder?game.board[wonder.site]:action,tier,label)
-    if(wonder)fx.wonder=true
+    if(wonder){
+      fx.wonder=true
+      fx.finished=completed[0].task
+    }
     locked=time+(tier===2?.36:.19)
-    if(game.starter&&game.index>=3)data.guideDone=true
+    if(!replay&&game.starter&&game.index>=3)data.guideDone=true
     if(!replay)collect(data,game)
     if(game.status==='won'&&data.last-data.installed>=259200000&&data.last-data.reviewed>=2592000000&&!host.cn){
       if(host.send('review'))data.reviewed=data.last
     }
   }else{fx=null;sound.play()}
   save();render()
+  const wonder=events.find(e=>e.type==='WONDER')
+  if(wonder)flyReward(game.board[wonder.site],events.find(e=>e.type==='QUEST_COMPLETE').bonus)
   if(action.type==='ROTATE'&&!still())$('#tile').animate([{transform:'rotate(-60deg)'},{transform:'rotate(4deg)'},{transform:'rotate(0)'}],{duration:235})
 }
 document.addEventListener('change',e=>{
@@ -282,6 +376,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button')
   if(!b)return
   const id=b.id
+  if(b.dataset.biome!==undefined){region=Number(b.dataset.biome);return modal('chapters')}
   if(b.dataset.level)return start('chapter',Number(b.dataset.level))
   if(Object.hasOwn(settings,id)){
     settings[id]=!settings[id];save();sound.update();main.classList.toggle('still',still())
@@ -291,17 +386,20 @@ document.addEventListener('click',async e=>{
   switch(id){
     case 'play':return start('chapter')
     case 'zen':case 'daily':return start(id)
-    case 'atlas':case 'chapters':return modal(id)
+    case 'chapters':region=chapters[data.chapter-1].biome;return modal(id)
+    case 'atlas':return modal(id)
     case 'skin':data.skin=!data.skin;save();return modal('atlas')
     case 'shop':case 'retryStore':return openShop()
     case 'gear':return modal('settings')
     case 'close':return modal(game&&game.status!=='playing'?'result':'')
     case 'back':case 'endGuide':return leave()
+    case 'guide':return modal('guide')
+    case 'hint':case 'wild':case 'redraw':case 'rescue':return useTool(b)
+    case 'practice':
     case 'replayGuide':return replayGuide()
     case 'confirm':if(preview?.valid)act({type:'PLACE',q:preview.q,r:preview.r});return
     case 'rotate':return act({type:'ROTATE'})
     case 'undo':return act({type:'UNDO'})
-    case 'redraw':if(data.redraws&&time>=locked){data.redraws--;act({type:'REDRAW'})}return
     case 'reset':return start('chapter',game.chapter,true)
     case 'continue':return start(game.mode,game.chapter+(game.status==='won'?1:0),true)
     case 'privacy':return host.external('https://256btc.com/privacy/meadowhex/?lang='+encodeURIComponent(data.lang))
@@ -313,16 +411,6 @@ document.addEventListener('click',async e=>{
       try{await host.share(postcard(village,t))}
       catch(error){if(error.name!=='AbortError')toast(t('failed'))}
       return
-    }
-    case 'ad':{
-      b.disabled=true
-      const before=game,day=today(),id=crypto.randomUUID?.()||String(Date.now())
-      const done=await host.watchRewardedAd()
-      b.disabled=false
-      if(before===game&&day===today()){
-        game=rescue(data,game,day,id,done)
-        if(game!==before){panel='';save();render();sound.play(1)}
-      }
     }
   }
 })

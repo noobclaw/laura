@@ -53,12 +53,13 @@ class BillingBridge(private val activity:MainActivity): PurchasesUpdatedListener
     private fun deliver(p:Purchase){
         if(p.purchaseState!=Purchase.PurchaseState.PURCHASED)return
         val sku=p.products.singleOrNull() ?: return
+        if(sku !in products)return
         pending[p.purchaseToken]=p
         activity.grant(sku,p.purchaseToken)
     }
     fun finish(token:String){
         val p=pending.remove(token) ?: return
-        if(p.products.first().contains("hint_pack")){
+        if(p.products.first() in consumables){
             client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(token).build()){ result,_ ->
                 if(result.responseCode!=Code.OK)activity.failure()
             }

@@ -19,9 +19,12 @@ Register each item under the prefix `com.laura.meadowhex.` on paid storefronts. 
 
 | Suffix | Type | USD | Delivery |
 |---|---|---:|---|
-| full_unlock | Non-consumable | 4.99 | Chapter access through 40, Zen, Daily retries, cherry theme |
-| biome_sakura | Non-consumable | 1.99 | Cherry theme switch in Atlas |
-| hint_pack_s | Consumable | 0.99 | 8 redraws |
-| hint_pack_l | Consumable | 2.99 | 32 redraws |
+| starter_pack | Non-consumable | 1.99 | Starter Bundle — 3 Wilds · 10 Hints · 10 Redraws · 3 Rescues |
+| full_unlock | Non-consumable | 4.99 | Full Unlock — 100 chapters · 4 biomes · Zen · Daily replays |
+| biome_sakura | Non-consumable | 1.99 | Sakura Springs Theme |
+| hint_pack_s | Consumable | 0.99 | Hint Pack — 10 Hints + 5 Redraws |
+| wild_pack | Consumable | 1.99 | Golden Wild Pack — 8 Wilds · 4 Rescues |
+| hint_pack_m | Consumable | 2.99 | Village Bundle — 35 Hints · 20 Redraws · 3 Wilds · 3 Rescues |
+| hint_pack_l | Consumable | 6.99 | Mega Booster Pack — 100 Hints · 60 Redraws · 10 Wilds · 10 Rescues |
 
 Submit translations from the identically named keys. Verify product availability and screenshots in each console. Configure the privacy URL as https://256btc.com/privacy/meadowhex/.

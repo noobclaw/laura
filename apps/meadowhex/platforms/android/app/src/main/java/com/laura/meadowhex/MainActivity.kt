@@ -13,7 +13,11 @@ import android.widget.ProgressBar
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
 
-val products = listOf("full_unlock","biome_sakura","hint_pack_s","hint_pack_l").map { "com.laura.meadowhex."+it }
+// Shared by the Play and TapTap variants. Ownership never depends on list order.
+private const val productPrefix = "com.laura.meadowhex."
+val entitlements = listOf("starter_pack","full_unlock","biome_sakura").map { productPrefix + it }
+val consumables = listOf("hint_pack_s","wild_pack","hint_pack_m","hint_pack_l").map { productPrefix + it }
+val products = entitlements + consumables
 
 class MainActivity : Activity() {
     private lateinit var web: WebView

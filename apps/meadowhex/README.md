@@ -8,9 +8,11 @@ From this directory run `python -m http.server 8080 --bind 127.0.0.1` and open h
 
 Drag from anywhere on the tile card except the rotate button to a dashed slot. Returning to the tray cancels. Alternatively, tap a slot to preview the score, then tap it again or press ✓ to place. Tap the tile or curved arrow to rotate the preview. Green and gold edges match. A red cross flags an incompatible river or railway. The two small tiles on the left show the next draws in order, starting at the top.
 
-Chapter 1 introduces placement, rotation and a wheat quest in three moves. Settings → Replay Guide opens a separate practice board. Back returns to your saved village.
+Chapter 1 introduces placement, rotation and a wheat quest in three moves. The Home question mark and Settings → Replay Guide open a separate practice board. Back returns to your saved village.
 
-Drag the map, pinch or use a wheel to zoom. The top bar shows score against target and remaining hand size. Tap a special building or vehicle to play it. Atlas holds chapters, discoveries, redraw balance, available themes and Zen. Settings changes apply immediately. The daily board changes at midnight UTC.
+Drag the map, pinch or use a wheel to zoom. Fill the gold meter to win. A last-tile match counts. The bulb previews a suggested move. Revisiting the same draw costs nothing, even after undo. The swap arrows spend one Redraw. The golden hex turns the current tile into a Wild that matches every neighbor, even a river or railway. After a loss, a Rescue ticket continues the same board with five tiles. Tap a special building or vehicle to play it. Atlas holds chapters, discoveries, all four booster balances, available themes and Zen. Settings changes apply immediately. The daily board changes at midnight UTC.
+
+The four Atlas tabs cover 25 chapters each. Chapters 1–5 and one Daily per UTC date are free. Full Unlock adds chapters 6–100, Zen and unlimited Daily replays. TapTap CN offers all chapters without a Shop and limits optional video rewards to six per day.
 
 ## Verify
 

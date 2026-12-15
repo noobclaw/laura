@@ -14,12 +14,13 @@ export function frontier(board){
 }
 export function cluster(board,id,type){
   const seen=new Set()
-  if(board[id]?.edges.includes(type)) seen.add(id)
+  const fits=edge=>edge===type||edge==='wild'
+  if(board[id]?.edges.some(fits)) seen.add(id)
   for(const k of seen){
     const {q,r,edges}=board[k]
     edges.forEach((edge,i)=>{
       const next=key(...neighbor(q,r,i))
-      if(edge===type && board[next]?.edges[opposite(i)]===type) seen.add(next)
+      if(fits(edge)&&fits(board[next]?.edges[opposite(i)])) seen.add(next)
     })
   }
   return [...seen]

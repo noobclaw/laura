@@ -1,24 +1,10 @@
-import {frontier,rotate,distance} from '../core/hex.js'
-import {draw,placement} from '../core/engine.js'
+import {bestMove} from '../core/engine.js'
 
-// Suggestions never restrict normal placement. Recompute after undo or an alternate drop.
+// The practice board and paid suggestions use the same evaluator.
 export function lesson(game,enabled){
-  if(!enabled||!game?.starter||game.index>=3||game.status!=='playing')return null
-  const step=game.index+1
-  const original=draw(game,game.index)
-  const turn=step===2&&original.every((e,i)=>e===game.active[i])
-  const edges=turn?rotate(original):game.active
-  const anchor=game.board[game.quests[0]?.id]
-  let target,best=-Infinity
-  for(const [q,r] of frontier(game.board)){
-    const check=placement(game.board,q,r,edges)
-    if(!check.valid)continue
-    let score=check.points
-    if(turn)score+=.01*(score-placement(game.board,q,r,original).points)
-    if(step===3&&anchor&&distance(q,r,anchor.q,anchor.r)===1)score+=1000
-    if(score>best){best=score;target={q,r}}
-  }
-  return {step,target,turn}
+  if(!enabled||!game?.starter||!game.fields||game.index>=3||game.status!=='playing')return null
+  const {q,r,turns}=bestMove(game)
+  return {step:game.index+1,target:{q,r},turn:game.index===1&&turns>0}
 }
 
 export const hand='<svg id="hand" aria-hidden="true" viewBox="0 0 54 62">'+

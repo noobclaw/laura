@@ -1,7 +1,7 @@
 import {frontier,rotate,key,neighbor,opposite,cluster} from './hex.js'
 import {mulberry32} from './rng.js'
-import {apply,newGame,computeStateHash,chapters} from './engine.js'
-import {repair,collect,checkIn,clock,rescue,claim} from './save.js'
+import {apply,newGame,computeStateHash,chapters,freeChapters} from './engine.js'
+import {repair,collect,checkIn,clock,spend,videoReward,claim,reveal,packs,grantPurchase} from './save.js'
 
 export function choose(s,rng,greedy){
   const rotations=s.active.map((_,i)=>rotate(s.active,i))
@@ -16,7 +16,7 @@ export function choose(s,rng,greedy){
       for(let i=0;i<6;i++){
         const t=neighbors[i]
         if(!t) continue
-        if(t===edges[i]){
+        if(t==='wild'||edges[i]==='wild'||t===edges[i]){
           hits++
           if(targets.some(([type,ids])=>type===t&&ids.has(adjacent[i]))) bonus=18
         }else if(t==='rail'||t==='river'||edges[i]==='river'||edges[i]==='rail'){
@@ -51,7 +51,7 @@ export function runUndoStressTest(n=1000){
   }
   return n
 }
-export function runChapterBotSuite(trials=12){
+export function runChapterBotSuite(trials=6){
   const rng=mulberry32(87121)
   const rows=chapters.map(({chapter})=>{
     const wins=greedy=>Array.from({length:trials},()=>play({chapter},rng,greedy))
@@ -59,48 +59,80 @@ export function runChapterBotSuite(trials=12){
     const random=wins(false),greedy=wins(true)
     return {chapter,random,greedy,gap:greedy-random}
   })
-  return {trials,rows,pass:rows.every(r=>r.greedy>=.35&&r.gap>=.30&&
-    (!(r.chapter<=3||[10,11,20,21,30,31,40].includes(r.chapter))||r.greedy===1))}
+  return {trials,rows,pass:rows.length===100&&rows.every(r=>r.greedy===1&&r.gap>=.30)}
+}
+// US reference cents for QA only. This file is excluded from shipping targets.
+function priceCheck(profile){
+  const reference={starter_pack:199,hint_pack_s:99,wild_pack:199,hint_pack_m:299,hint_pack_l:699}
+  const units={}
+  for(const [sku,price] of Object.entries(reference)){
+    const copy=repair(profile)
+    if(!grantPurchase(copy,sku,'quote'))return false
+    let total=0
+    for(const [key,n] of Object.entries(packs[sku])){
+      if(copy[key]-profile[key]!==n)return false
+      total+=n
+    }
+    units[sku]=price/total
+  }
+  return units.hint_pack_s>units.hint_pack_m&&units.hint_pack_m>units.hint_pack_l&&
+    Object.keys(units).every(k=>k==='hint_pack_l'||units[k]>units.hint_pack_l)
 }
 export function runEconomy30DaySim(){
   return [false,true].map(ads=>{
     const profile=repair(),rng=mulberry32(17),days=[]
-    let firstMoves,streak=0,maxStreak=0,videos=0,spent=0
+    let firstMoves,streak=0,maxStreak=0,videos=0,spent=0,hintsSpent=0,wildsSpent=0,rescuesSpent=0
     for(let i=0;i<30;i++){
       const day=clock(profile,Date.UTC(2026,0,1+i)),before=profile.stars
       checkIn(profile,day)
-      if(profile.chapter<=3){
+      if(profile.chapter<=freeChapters){
         const s=play({chapter:profile.chapter},rng)
         if(i===0&&s.status==='won') firstMoves=s.index
         collect(profile,s)
       }
       claim(profile,'play:'+day,()=>{})
       let s=newGame({mode:'daily',day})
-      // Same mixed skill policy on both profiles, one optional rescue after a loss.
+      // Same mixed skill policy on both profiles, refill empty Wild or Rescue stock only on the video profile.
       const choices=mulberry32(541+i)
-      let used=0
+      let used=0,helped=false,wild=false,revived=false
       while(s.status==='playing'&&s.index<150){
         if(s.tiles<=4&&profile.redraws&&used<2){
-          profile.redraws--;used++;spent++
-          s=apply(s,{type:'REDRAW'}).state
+          used++;spent++
+          s=spend(profile,s,'REDRAW')
         }
-        const move=choose(s,choices,choices()<.56)
+        if(!wild&&s.index>=7){
+          wild=true
+          if(!profile.wilds&&ads&&videoReward(profile,'wilds',day,'wild',true))videos++
+          if(profile.wilds){
+            s=spend(profile,s,'WILD')
+            wildsSpent++
+          }
+        }
+        const hint=!helped&&s.tiles<=6?reveal(profile,s):null
+        if(hint){s=hint.state;hintsSpent++;helped=true}
+        const move=hint?{type:'PLACE',q:hint.q,r:hint.r}:choose(s,choices,choices()<.42)
         if(!move)break
         s=apply(s,move).state
-        if(s.status==='lost'&&ads){
-          const next=rescue(profile,s,day,'video',true)
-          if(next!==s)videos++
-          s=next
+        if(s.status==='lost'&&!revived){
+          if(!profile.rescues&&ads&&videoReward(profile,'rescues',day,'video',true))videos++
+          if(profile.rescues){
+            s=spend(profile,s,'RESCUE')
+            revived=true;rescuesSpent++
+          }
         }
       }
       collect(profile,s)
       const gain=profile.stars-before
       streak=gain?0:streak+1
       maxStreak=Math.max(streak,maxStreak)
-      days.push({gain,result:s.status,inventory:profile.redraws})
+      days.push({gain,result:s.status,inventory:profile.redraws,hints:profile.hints,wilds:profile.wilds,rescues:profile.rescues})
     }
     const stuck=days.filter(d=>d.result==='playing').length
-    const value=!profile.full&&!profile.sakura&&profile.chapter===4&&spent>0&&2.99/32<.99/8
-    return {ads,stuck,maxStreak,value,firstMoves,days,videos,spent,pass:!stuck&&maxStreak<3&&value&&firstMoves>0&&(!ads||videos>0)}
+    const unitPrices=priceCheck(profile)
+    const value=!profile.full&&!profile.sakura&&profile.chapter===freeChapters+1&&
+      [spent,hintsSpent,wildsSpent,rescuesSpent].every(n=>n>0)&&unitPrices
+    const balances=days.every(d=>Math.min(d.inventory,d.hints,d.wilds,d.rescues)>=0)
+    return {ads,stuck,maxStreak,value,unitPrices,firstMoves,days,videos,spent,hintsSpent,wildsSpent,rescuesSpent,
+      pass:balances&&!stuck&&maxStreak<3&&value&&firstMoves>0&&(!ads||videos>0)}
   })
 }

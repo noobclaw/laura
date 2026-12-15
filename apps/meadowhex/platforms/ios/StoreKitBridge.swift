@@ -5,7 +5,7 @@ import StoreKit
 final class StoreKitBridge {
     typealias Send = @MainActor ([String: Any]) -> Void
     private let send: Send
-    private let ids = ["full_unlock","biome_sakura","hint_pack_s","hint_pack_l"].map { "com.laura.meadowhex." + $0 }
+    private let ids = ["starter_pack","full_unlock","biome_sakura","hint_pack_s","wild_pack","hint_pack_m","hint_pack_l"].map { "com.laura.meadowhex." + $0 }
     private var items = [String: Product]()
     private var pending = [String: Transaction]()
     private var updates: Task<Void, Never>?

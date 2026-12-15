@@ -210,8 +210,18 @@ def link(asc, group, kind, item_id):
     try:
         asc.request(path + '/relationships/' + kind, [{'type': kind, 'id': item_id}])
     except APIError as exc:
-        if exc.status != 409 or not present():
+        if exc.status != 409:
             raise
+        print(f'Internal group {kind} relationship returned 409. Continuing as already linked.')
+
+    # Group membership may lag the relationship write, even after a 204.
+    if kind == 'builds':
+        for attempt in range(13):
+            if attempt:
+                time.sleep(5)
+            if present():
+                return
+        raise RuntimeError(f'VALID build {item_id} is missing from Internal group {group} after 60s.')
 
 
 def internal_group(asc, app, build_id):
@@ -241,8 +251,8 @@ def internal_group(asc, app, build_id):
             'type': 'betaTesters', 'attributes': {'email': email, **attrs},
             'relationships': {'betaGroups': {'data': [{'type': 'betaGroups', 'id': gid}]}}
         })
-    if not group['attributes'].get('hasAccessToAllBuilds'):
-        link(asc, gid, 'builds', build_id)
+    # Automatic distribution alone does not establish membership.
+    link(asc, gid, 'builds', build_id)
     return gid
 
 
