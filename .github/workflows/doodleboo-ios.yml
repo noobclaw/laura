@@ -51,8 +51,8 @@ jobs:
           cd "$WORK"
           python3 -m venv asc
           asc/bin/pip -q install --only-binary=:all: cryptography
-          curl --proto '=https' -fsS --retry 3 https://api.github.com/meta |
-            jq -er '.ssh_keys[] | select(startswith("ssh-ed25519 ")) | "github.com " + .' > known_hosts
+          # GitHub public host key per docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > known_hosts
           test -s known_hosts
 
       - name: Register explicit Bundle ID and verify In-App Purchase
