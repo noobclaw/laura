@@ -2,6 +2,10 @@ name: DoodleBoo iOS
 on:
   workflow_dispatch:
     inputs:
+      intel_runner:
+        description: Use a standard Intel Mac host when ARM runners are unavailable
+        type: boolean
+        default: false
       upload_testflight:
         description: Upload the verified IPA to TestFlight
         type: boolean
@@ -33,7 +37,7 @@ concurrency: doodleboo-ios
 jobs:
   ios:
     if: github.repository == 'noobclaw/laura' && github.ref == 'refs/heads/main'
-    runs-on: ${{ inputs.metadata_only && 'ubuntu-24.04' || 'macos-15' }}
+    runs-on: ${{ inputs.metadata_only && 'ubuntu-24.04' || (inputs.intel_runner && 'macos-15-intel' || 'macos-15') }}
     timeout-minutes: 90
     defaults:
       run:
