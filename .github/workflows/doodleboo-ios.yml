@@ -1,0 +1,302 @@
+name: DoodleBoo iOS
+on:
+  workflow_dispatch:
+    inputs:
+      upload_testflight:
+        description: Upload the verified IPA to TestFlight
+        type: boolean
+        default: true
+      sync_iaps:
+        description: Sync the App Store Connect IAP catalog
+        type: boolean
+        default: true
+
+permissions: {}
+concurrency: doodleboo-ios
+jobs:
+  ios:
+    if: github.repository == 'noobclaw/laura' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      BUNDLE: com.noobclaw.doodleboo
+    steps:
+      - name: Prepare isolated tools
+        run: |
+          set +x
+          umask 077
+          WORK="$RUNNER_TEMP/doodleboo"
+          echo "WORK=$WORK" >> "$GITHUB_ENV"
+          mkdir "$WORK"
+          cd "$WORK"
+          python3 -m venv asc
+          asc/bin/pip -q install --only-binary=:all: cryptography
+          curl --proto '=https' -fsS --retry 3 https://api.github.com/meta |
+            jq -er '.ssh_keys[] | select(startswith("ssh-ed25519 ")) | "github.com " + .' > known_hosts
+          test -s known_hosts
+
+      - name: Register explicit Bundle ID and verify In-App Purchase
+        id: apple
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          set +x
+          umask 077
+          cd "$WORK"
+          asc/bin/python - 2>preflight.err <<'PY'
+          import base64, json, os, re, time, urllib.request as http
+          from pathlib import Path
+          from urllib.error import HTTPError
+          from cryptography.hazmat.primitives import hashes, serialization
+          from cryptography.hazmat.primitives.asymmetric import ec, utils
+          env = os.environ
+          kid, bid = env['ASC_KEY_ID'], env['BUNDLE']
+          assert re.fullmatch('[A-Za-z0-9]+', kid)
+          raw = env.pop('ASC_API_KEY_P8').strip().replace('\\n', '\n').encode()
+          if not raw.startswith(b'-----BEGIN'):
+              raw = base64.b64decode(b''.join(raw.split()), validate=True)
+          key = serialization.load_pem_private_key(raw, None)
+          Path('AuthKey_'+kid+'.p8').write_bytes(raw.strip()+b'\n')
+          def enc(x):
+              return base64.urlsafe_b64encode(x).rstrip(b'=')
+          now = int(time.time())
+          jwt = b'.'.join(enc(json.dumps(x).encode()) for x in [
+              dict(alg='ES256', kid=kid, typ='JWT'),
+              dict(iss=env['ASC_ISSUER_ID'], aud='appstoreconnect-v1', iat=now, exp=now+600)])
+          r,s = utils.decode_dss_signature(key.sign(jwt, ec.ECDSA(hashes.SHA256())))
+          bearer = (jwt+b'.'+enc(r.to_bytes(32,'big')+s.to_bytes(32,'big'))).decode()
+          def api(path, data=None):
+              req = http.Request('https://api.appstoreconnect.apple.com/v1/'+path,
+                                 json.dumps({'data':data}).encode() if data else None)
+              req.add_unredirected_header('Authorization','Bearer '+bearer)
+              req.add_header('Content-Type','application/json')
+              try:
+                  with http.urlopen(req,timeout=60) as reply:
+                      return json.load(reply)['data']
+              except HTTPError as err:
+                  print('::error::ASC',req.get_method(),path.split('/')[0].split('?')[0],err.code)
+                  raise
+          ids = api('bundleIds?filter%5Bidentifier%5D='+bid)
+          if not ids:
+              ids = [api('bundleIds',dict(type='bundleIds',attributes=dict(
+                  identifier=bid,name='DoodleBoo',platform='IOS')))]
+              print('Bundle registered')
+          item, = ids
+          assert item['attributes']['identifier']==bid
+          def iap():
+              return any(x['attributes']['capabilityType']=='IN_APP_PURCHASE'
+                         for x in api('bundleIds/'+item['id']+'/bundleIdCapabilities'))
+          print("Explicit Bundle ID verified")
+          if not iap():
+              api('bundleIdCapabilities',dict(type='bundleIdCapabilities',
+                  attributes=dict(capabilityType='IN_APP_PURCHASE'),
+                  relationships=dict(bundleId=dict(data=dict(type='bundleIds',id=item['id'])))))
+              assert iap()
+          apps = api('apps?filter%5BbundleId%5D='+bid)
+          assert len(apps)<=1 and all(x['attributes']['bundleId']==bid for x in apps)
+          flag = 'app_record_present='+str(bool(apps)).lower()
+          with open(env['GITHUB_OUTPUT'],'a') as f:
+              print(flag,file=f)
+          status = bid+' explicit ID verified, IN_APP_PURCHASE enabled, '+flag
+          print(status)
+          with open(env['GITHUB_STEP_SUMMARY'],'a') as f:
+              print(status,file=f)
+          PY
+
+      - name: Restore private source and verified runtime
+        env:
+          DOODLEBOO_DEPLOY_KEY: ${{ secrets.DOODLEBOO_DEPLOY_KEY }}
+          DOODLEBOO_ASSETS_KEY: ${{ secrets.DOODLEBOO_ASSETS_KEY }}
+          DOODLEBOO_ASSETS_SHA256: ${{ secrets.DOODLEBOO_ASSETS_SHA256 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set +x
+          umask 077
+          cd "$WORK"
+          trap 'rm -rf deploy slices runtime.enc' EXIT
+          printf '%s\n' "$DOODLEBOO_DEPLOY_KEY" > deploy
+          unset DOODLEBOO_DEPLOY_KEY
+          export GIT_SSH_COMMAND="ssh -F /dev/null -i $WORK/deploy -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$WORK/known_hosts"
+          repo=git@github.com:noobclaw/DoodleBoo.git
+          git clone -q --depth 1 --single-branch -b main "$repo" src 2>clone.err
+          git clone -q --depth 1 --single-branch -b ci-assets-enc "$repo" slices 2>>clone.err
+          rm -f deploy
+          unset GIT_SSH_COMMAND
+          cat slices/runtime.enc.[0-9][0-9] > runtime.enc
+          [[ "$DOODLEBOO_ASSETS_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$(shasum -a 256 runtime.enc | cut -d' ' -f1)" == "$DOODLEBOO_ASSETS_SHA256" ]]
+          rm -rf slices
+          (cd src/projects/doodleboo-godot
+           /usr/bin/openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 \
+             -pass env:DOODLEBOO_ASSETS_KEY -in "$WORK/runtime.enc" |
+             env -u DOODLEBOO_ASSETS_KEY python3 ../../tools/ci/runtime_assets.py restore
+          ) >restore.log 2>&1
+          grep -Fx 'Validated 7152 runtime files' restore.log
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install Godot 4.7.2 Mono and iOS template
+        run: |
+          set +x
+          cd "$WORK"
+          if [[ -d /Applications/Xcode_26.3.app ]]; then
+            sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
+          fi
+          xcodebuild -version
+          base=https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_mono
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 4 "${base}_macos.universal.zip" -o editor.zip
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 4 "${base}_export_templates.tpz" -o templates.tpz
+          echo '8af3977b60d2c59802f7c8ff1914b3ca02a5e294f7381fc1104ee777e33cbbd8  editor.zip' | shasum -a 256 -c -
+          echo '92f8681e349ef1f90891b792da95e3b2b0bd1ed610b78018c58feb2d87e15a9d  templates.tpz' | shasum -a 256 -c -
+          ditto -x -k editor.zip editor
+          templates="$HOME/Library/Application Support/Godot/export_templates/4.7.2.stable.mono"
+          mkdir -p "$templates"
+          unzip -jo templates.tpz templates/ios.zip templates/version.txt -d "$templates"
+          test -s "$templates/ios.zip"
+          editor/Godot_mono.app/Contents/MacOS/Godot --version | grep -F '4.7.2.stable.mono'
+          rm -f templates.tpz editor.zip
+
+      - name: Build solution, import, pack, export and inject native bridges
+        run: |
+          set +x
+          cd "$WORK/src"
+          mkdir "$WORK/ios"
+          project=projects/doodleboo-godot
+          godot="$WORK/editor/Godot_mono.app/Contents/MacOS/Godot"
+          echo 'Building solution'
+          dotnet build "$project/DoodleBoo.sln" -p:NuGetAudit=false >"$WORK/build.log" 2>&1
+          echo 'Importing'
+          "$godot" --headless --path "$project" --import >"$WORK/import.log" 2>&1
+          echo 'Exporting pack'
+          "$godot" --headless --path "$project" --export-pack "iOS App Store" "$WORK/check.pck" >"$WORK/pack.log" 2>&1
+          test -s "$WORK/check.pck"
+          echo 'Exporting Xcode project'
+          "$godot" --headless --path "$project" --export-release "iOS App Store" "$WORK/ios/DoodleBoo.ipa" >"$WORK/export.log" 2>&1
+          python3 tools/prepare_ios_xcode.py "$WORK/ios/DoodleBoo.xcodeproj" >"$WORK/prepare.log" 2>&1
+          test -s "$WORK/ios/NativeBridge/DoodleBooStoreKit.swift"
+          test -s "$WORK/ios/NativeBridge/DoodleBooAdsBridge.mm"
+
+      - name: Archive with automatic signing and export App Store IPA
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          IOS_DEV_CERT_P12: ${{ secrets.IOS_DEV_CERT_P12 }}
+          IOS_CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+        run: |
+          set +x
+          umask 077
+          cd "$WORK"
+          chain="$WORK/build.keychain-db"
+          pass=$(openssl rand -hex 32)
+          {
+            printf '%s' "$IOS_DEV_CERT_P12" | base64 -D > dev.p12
+            unset IOS_DEV_CERT_P12
+            security create-keychain -p "$pass" "$chain"
+            security set-keychain-settings -lut 7200 "$chain"
+            security unlock-keychain -p "$pass" "$chain"
+            security import dev.p12 -k "$chain" -P "$IOS_CERT_PASSWORD" -f pkcs12 -T /usr/bin/codesign
+            unset IOS_CERT_PASSWORD
+            rm -f dev.p12
+            security list-keychains -d user -s "$chain" login.keychain
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pass" "$chain"
+            unset pass
+          } >identity.log 2>&1
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$WORK/AuthKey_${ASC_KEY_ID}.p8"
+                -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          echo 'Archiving device build'
+          xcodebuild archive -project ios/DoodleBoo.xcodeproj -scheme DoodleBoo \
+            -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$WORK/derived" \
+            -archivePath "$WORK/DoodleBoo.xcarchive" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" PROVISIONING_PROFILE= PROVISIONING_PROFILE_SPECIFIER= \
+            "${auth[@]}" >archive.log 2>&1
+          python3 - <<'PY'
+          import os,plistlib
+          with open('ExportOptions.plist','wb') as f:
+              plistlib.dump(dict(method='app-store-connect', signingStyle='automatic',
+                  teamID=os.environ['APPLE_TEAM_ID'],uploadSymbols=True,manageAppVersionAndBuildNumber=False),f)
+          PY
+          echo 'Exporting distribution IPA'
+          xcodebuild -exportArchive -archivePath "$WORK/DoodleBoo.xcarchive" \
+            -exportPath "$WORK/export" -exportOptionsPlist ExportOptions.plist "${auth[@]}" >distribution.log 2>&1
+          test -s export/DoodleBoo.ipa
+
+      - name: Verify distribution, profile, team, build and StoreKit symbols
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          PRESENT: ${{ steps.apple.outputs.app_record_present }}
+        run: |
+          set +x
+          umask 077
+          cd "$WORK"
+          python3 src/tools/ci/verify_ipa.py export/DoodleBoo.ipa >verified.json 2>verify.err
+          python3 - 2>>verify.err <<'PY'
+          import json, os, plistlib, subprocess, zipfile
+          env = os.environ
+          v = json.load(open('verified.json'))
+          with zipfile.ZipFile('export/DoodleBoo.ipa') as z:
+              path, = [p for p in z.namelist() if p.startswith('Payload/') and p.count('/')==2
+                       and p.endswith('.app/embedded.mobileprovision')]
+              profile = plistlib.loads(subprocess.check_output(['security','cms','-D'],input=z.read(path)))
+          ent = profile['Entitlements']
+          assert profile['TeamIdentifier']==[env['APPLE_TEAM_ID']]
+          prefix, = profile['ApplicationIdentifierPrefix']
+          assert ent['application-identifier']==prefix+'.'+env['BUNDLE']
+          flags = [value for k,value in ent.items() if 'in-app-purchase' in k.lower()]
+          assert all(flags), 'Disabled IAP'
+          status = 'explicit entitlement' if flags else 'explicit App ID + ASC capability (no standalone IAP field)'
+          line = f"DoodleBoo.ipa bytes={v['size']} SHA256={v['sha256']} codesign=passed distribution=passed bundle=passed team=passed StoreKit=3/3 IAP={status}"
+          print(line)
+          with open(env['GITHUB_STEP_SUMMARY'],'a') as f:
+              print(line,file=f)
+              if env['PRESENT']=='false':
+                  print('\nBundle ID com.noobclaw.doodleboo 及 In-App Purchase 能力已自动注册，正式签名 DoodleBoo.ipa 已构建验证成功！只需在 App Store Connect 网页点击一次「+ 新建 App」选择下拉框里的 com.noobclaw.doodleboo，重新运行本工作流即可一键直传 TestFlight 并自动创建 18 个内购商品！',file=f)
+          PY
+
+      - name: Upload verified IPA to TestFlight
+        if: inputs.upload_testflight && steps.apple.outputs.app_record_present == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          set +x
+          cd "$WORK"
+          mkdir -m 700 private_keys
+          ln "AuthKey_${ASC_KEY_ID}.p8" private_keys/
+          API_PRIVATE_KEYS_DIR="$WORK/private_keys" xcrun altool --upload-app -f export/DoodleBoo.ipa \
+            -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" >upload.log 2>&1
+          echo 'Upload accepted by altool. Apple processing pending.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sync 18 products and 180 localizations
+        if: inputs.sync_iaps && steps.apple.outputs.app_record_present == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          set +x
+          cd "$WORK"
+          ASC_KEY_P8_BASE64=$(base64 < "AuthKey_${ASC_KEY_ID}.p8") \
+            asc/bin/python src/tools/ci/sync_asc_iaps.py --apply >sync.log 2>&1
+          [[ $(grep -c ' synced$' sync.log) == 18 ]]
+          echo 'Synced 18 products and 180 localizations.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove private files, logs and keychain
+        if: always()
+        run: |
+          set +x
+          work="$RUNNER_TEMP/doodleboo"
+          if [[ -d "$work" ]]; then
+            cd "$work"
+            grep -hEo 'ITMS-[0-9]{4,6}|ASC HTTP [0-9]{3}|Missing exported StoreKit symbols|Wrong distribution profile|Team mismatch|Bundle mismatch|Not signed by Apple Distribution|Invalid Info.plist or build|No profiles for|No signing certificate|requires a provisioning profile|Cloud signing permission error|No Accounts|Communication with Apple failed|Authentication failed|No space left on device|error (CS|MSB|NETSDK)[0-9]+' *.log *.err 2>/dev/null | sort -u || true
+            security delete-keychain "$work/build.keychain-db" >/dev/null 2>&1 || true
+            cd "$RUNNER_TEMP"
+            rm -rf "$work"
+          fi
+          rm -rf "$HOME/Library/Application Support/Godot/export_templates/4.7.2.stable.mono"
