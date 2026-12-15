@@ -1,16 +1,19 @@
 # Verification matrix
 
-From the app directory run the three commands in README.md. The test runner fails on a missed assertion. The browser tests inject SDK responses only at the platform boundary and use a seeded save for repeatable screenshots.
+From the app directory run the four commands in README.md. The test runner fails on a missed assertion. The browser tests inject SDK responses only at the platform boundary and use a seeded save for repeatable screenshots.
 
 | Case | Automated coverage | Remaining device checks |
 | --- | --- | --- |
+| Practice | Guided drop, required draft, Wonder socket, finish and live save preservation | Small-screen targets |
+| Boosters | Migration, refocus, arming, reroll, lost-round rescue, shared CN cap and early close | Live video SDK |
+| TestFlight | Signed package structure, group verification, conflicts, expired builds, train and bundle selection | macOS archive and ASC delivery |
 | RULE | Same-seed replay, all four fusions, immutable actions, skip equivalence, single-use rescue, 1,000 undos | Drag accuracy |
-| LVL | 40 seeds per policy per table, rotating four starting types, all eight rounds | Human difficulty and session length |
+| LVL | 40 seeds per policy per table, rotating four starting types, all ten rounds on each of ten tables | Human difficulty and session length |
 | ECO | 30 UTC days per profile, daily uniqueness, repeatable free wins, caps and progression | Retention and purchase conversion |
 | SAVE | Migration, negative and invalid numbers, corrupt primary, backup, round reload | OS termination during checkout |
 | LIFE | Save on navigation and reload | Background audio suspension, foreground retries, headset interruption |
 | ANTI | Clock rollback, large forward jump, receipt replay | Host clock behavior |
-| IAP | Price callbacks, disabled shop, retry, duplicate transaction and restore request | Store sandbox cancellation, refund, pending payment, reinstall recovery |
+| IAP | Seven grants, visible offline ellipses, partial catalog, duplicate transactions and restore request | Store sandbox cancellation, refund, pending payment, reinstall recovery |
 | L10N | Table completeness and brand scanning, live switch in Daily and draft fit | Linguistic review on small screens |
 | PERF | 60 spawned balls produce 48 active plus a pulse, bounded shot duration | 30-minute RAM, thermal, frame pacing and touch latency on target hardware |
 | UI | Primary and badge counts, Home motion after ten seconds, board height, result height, capsule, video interruption and six completed rewards | Blind first-use review, reduced effects, action rate |

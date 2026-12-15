@@ -23,15 +23,8 @@ restore|Restore purchases|恢復購買|恢复购买|購入を復元|구매 복�
 retry|Retry|重試|重试|再試行|다시 시도|Erneut versuchen|Réessayer|Reintentar|Tentar de novo|Riprova
 offline|Store unavailable|商店無法使用|商店不可用|ストアに接続できません|상점 연결 불가|Shop nicht verfügbar|Boutique indisponible|Tienda no disponible|Loja indisponível|Negozio non disponibile
 full|Full Unlock|全部解鎖|全部解锁|全解除|전체 해제|Vollversion|Version complète|Versión completa|Versão completa|Versione completa
-includes|Tables 2–5 · 4 characters · Endless · Custom seeds|桌台 2–5 · 4 角色 · 無盡 · 自訂種子|桌台 2–5 · 4 角色 · 无尽 · 自定义种子|台2〜5 · 4キャラ · 無限 · シード指定|2~5번 · 캐릭터 4명 · 무한 · 시드 지정|Tische 2–5 · 4 Figuren · Endlos · Startwerte|Tables 2–5 · 4 héros · Infini · Graines|Mesas 2–5 · 4 héroes · Infinito · Semillas|Mesas 2–5 · 4 heróis · Infinito · Sementes|Tavoli 2–5 · 4 eroi · Infinito · Semi
-pack|Neon Arcade + 20 peg variants|霓虹街機 + 20 種釘子|霓虹街机 + 20 种钉子|ネオン台＋20種のピン|네온 + 핀 20종|Neonhalle + 20 Varianten|Arcade néon + 20 variantes|Neón + 20 variantes|Neon + 20 variantes|Neon + 20 varianti
 reroll|Refresh draft|刷新選項|刷新选项|候補を更新|선택 갱신|Neue Auswahl|Renouveler|Renovar|Renovar|Rinnova
 owned|Owned|已擁有|已拥有|購入済み|보유 중|Gekauft|Acquis|En propiedad|Adquirido|Acquistato
-walnut|Walnut Parlor|胡桃木客廳|胡桃木客厅|クルミの間|호두나무 응접실|Walnusssalon|Salon en noyer|Salón de nogal|Salão de nogueira|Salone di noce
-neon|Neon Arcade|霓虹街機|霓虹街机|ネオン街|네온 아케이드|Neonhalle|Arcade néon|Arcade de neón|Fliperama neon|Sala neon
-brass|Brass Clockwork|黃銅發條|黄铜发条|真鍮の時計|황동 시계|Messinguhrwerk|Horloge de laiton|Reloj de latón|Relógio de latão|Orologio d’ottone
-magma|Magma Foundry|岩漿鑄造廠|岩浆铸造厂|溶岩工房|용암 주조소|Magmagießerei|Forge de magma|Fundición de magma|Fundição de magma|Fonderia di magma
-orbital|Zero-G Orbital|零重力軌道|零重力轨道|無重力軌道|무중력 궤도|Schwerelos|Orbite zéro G|Órbita cero G|Órbita zero G|Orbita zero G
 base|Gemstone|寶石|宝石|宝石|보석|Edelstein|Gemme|Gema|Gema|Gemma
 split|Split Prism|分裂稜鏡|分裂棱镜|分裂プリズム|분열 프리즘|Spaltprisma|Prisme double|Prisma doble|Prisma duplo|Prisma doppio
 crit|Amber Bumper|琥珀彈板|琥珀弹板|琥珀バンパー|호박 범퍼|Bernsteinpuffer|Butoir d’ambre|Rebote ámbar|Rebatedor âmbar|Respingente
@@ -55,7 +48,6 @@ next|Continue|繼續|继续|続ける|계속|Weiter|Continuer|Continuar|Continua
 home|Home|首頁|首页|ホーム|홈|Startseite|Accueil|Inicio|Início|Home
 score|Score|分數|分数|スコア|점수|Punkte|Score|Puntos|Pontos|Punti
 peak|Best multiplier|最高倍率|最高倍率|最大倍率|최고 배율|Bester Faktor|Meilleur facteur|Mejor factor|Maior fator|Fattore massimo
-watch|Watch video · +1 ball|觀看影片 · +1 球|观看视频 · +1 球|動画を見る · +1球|영상 보기 · +1개|Video ansehen · +1 Kugel|Voir la vidéo · +1 bille|Ver vídeo · +1 bola|Ver vídeo · +1 bola|Guarda video · +1 sfera
 endless|Endless Overdrive|無盡超載|无尽超载|無限加速|무한 가속|Endlosmodus|Mode infini|Modo infinito|Modo infinito|Modalità infinita
 seed|Custom seed|自訂種子|自定义种子|シード指定|시드 지정|Startwert|Graine|Semilla|Semente|Seme
 hero|Character|角色|角色|キャラ|캐릭터|Figur|Personnage|Personaje|Personagem|Personaggio
@@ -68,3 +60,41 @@ close|Close|關閉|关闭|閉じる|닫기|Schließen|Fermer|Cerrar|Fechar|Chiud
 boss|Boss|首領|首领|ボス|보스|Boss|Boss|Jefe|Chefe|Boss
 resume|Resume|繼續遊戲|继续游戏|再開|이어하기|Fortsetzen|Reprendre|Reanudar|Retomar|Riprendi
 help|Split · Chain · Pull ×2 · Ignite|分裂 · 連鎖 · 吸引 ×2 · 點燃|分裂 · 连锁 · 吸引 ×2 · 点燃|分裂 · 連鎖 · 吸引 ×2 · 発火|분열 · 연쇄 · 흡인 ×2 · 점화|Teilen · Kette · Sog ×2 · Feuer|Division · Chaîne · Aimant ×2 · Feu|División · Cadena · Imán ×2 · Fuego|Divisão · Cadeia · Ímã ×2 · Fogo|Divisione · Catena · Magnete ×2 · Fuoco
+guide|How to Play|玩法說明|玩法说明|遊び方|게임 방법|Spielanleitung|Comment jouer|Cómo jugar|Como jogar|Come si gioca
+goal|Reach the rent target before your balls run out to clear the round!|彈珠用完前達成租金目標，即可過關！|弹珠用完前达成租金目标，即可过关！|球が尽きる前に家賃の目標を達成してクリア！|공을 다 쓰기 전에 임대료 목표를 채우면 성공!|Erreiche die Zielmiete, bevor dir die Kugeln ausgehen!|Atteignez le loyer cible avant de manquer de billes !|¡Alcanza el alquiler antes de quedarte sin bolas!|Cubra o aluguel antes de acabar as bolas!|Raggiungi l’affitto prima di finire le sfere!
+rule1|Aim and release. Slide the paddle for a second bounce.|瞄準後放手，滑動彈板救球。|瞄准后松手，滑动弹板救球。|狙って指を離し、パドルで救おう。|조준 후 놓고 패들로 튕기세요.|Ziele, lass los und rette die Kugel mit dem Schläger.|Visez, lâchez, puis sauvez la bille avec la palette.|Apunta, suelta y salva la bola con la paleta.|Mire, solte e salve a bola com a raquete.|Mira, rilascia e salva la sfera con la paletta.
+rule2|Draft a peg. Match a gold ring to fuse a Wonder Peg.|選釘放入金環，融合奇觀釘。|选钉放入金环，融合奇观钉。|ピンを選び、金の輪で奇跡のピンに合成。|핀을 골라 금색 링에서 기적의 핀으로 융합하세요.|Wähle einen Stein und bilde im Goldring einen Wunderstein.|Placez une gemme sur un anneau doré pour créer une merveille.|Elige una ficha y fusiónala en un aro dorado.|Escolha um pino e combine no aro dourado.|Scegli un perno e fondilo nell’anello dorato.
+boost|Use boosters|使用道具|使用道具|アイテムを使う|부스터 사용|Extras nutzen|Bonus|Usa potenciadores|Use reforços|Usa i bonus
+practice|Start 3-Step Practice|開始三步練習|开始三步练习|3ステップ練習開始|3단계 연습 시작|Übung in 3 Schritten|S’entraîner en 3 étapes|Practicar en 3 pasos|Treinar em 3 passos|Allenati in 3 passi
+step1|Aim at the glowing gems and release|瞄準發光寶石後放手|瞄准发光宝石后松手|光る宝石を狙って離す|빛나는 보석을 조준하고 놓기|Auf leuchtende Steine zielen und loslassen|Visez les gemmes brillantes et relâchez|Apunta a las gemas brillantes y suelta|Mire nas gemas brilhantes e solte|Mira alle gemme luminose e rilascia
+step2|Pick the glowing peg below|選擇下方發光的釘子|选择下方发光的钉子|下の光るピンを選ぶ|아래 빛나는 핀 선택|Leuchtenden Stein unten wählen|Choisissez la gemme éclairée en bas|Elige la ficha brillante de abajo|Escolha o pino iluminado abaixo|Scegli il perno luminoso in basso
+fuse|Tap the gold ring to fuse|點金環融合|点金环融合|金の輪をタップして合成|금색 링을 눌러 융합|Zum Verbinden Goldring antippen|Touchez l’anneau pour fusionner|Toca el aro dorado para fusionar|Toque no aro para combinar|Tocca l’anello per fondere
+step3|Drop again to fill the rent bar|再次投球，填滿租金條|再次投球，填满租金条|もう一度落として家賃を満たす|다시 놓아 임대료 채우기|Wirf erneut für die Zielmiete|Relancez pour remplir la jauge|Lanza para llenar la barra|Solte para encher a barra|Lancia per riempire la barra
+rent|Rent|租金|租金|家賃|임대료|Miete|Loyer|Alquiler|Aluguel|Affitto
+tables|Choose a Table|選擇桌台|选择桌台|台を選ぶ|테이블 선택|Tisch wählen|Choisir une table|Elige mesa|Escolha a mesa|Scegli tavolo
+classic|Classic Arcade|經典街機|经典街机|クラシック|클래식|Klassik|Arcade classique|Arcade clásico|Arcade clássico|Arcade classico
+master|Grand Master|大師殿堂|大师殿堂|グランドマスター|그랜드 마스터|Großmeister|Grand maître|Gran maestro|Grão-mestre|Gran maestro
+sunlit|Sunlit Parlor|日光客廳|日光客厅|陽だまりの間|햇살 응접실|Sonnensalon|Salon ensoleillé|Salón soleado|Salão ensolarado|Salone del sole
+copper|Copper Foundry|紅銅鑄造廠|红铜铸造厂|銅の鋳造所|구리 주조소|Kupfergießerei|Fonderie de cuivre|Fundición de cobre|Fundição de cobre|Fonderia di rame
+velvet|Velvet Salon|天鵝絨沙龍|天鹅绒沙龙|ビロードの間|벨벳 살롱|Samtsalon|Salon de velours|Salón de terciopelo|Salão de veludo|Sala di velluto
+clockwork|Clockwork Hall|發條大廳|发条大厅|時計の広間|시계 전당|Uhrwerkhalle|Hall mécanique|Sala mecánica|Salão mecânico|Sala meccanica
+royal|Royal Arcade|皇家街機|皇家街机|王家の遊技場|왕실 오락실|Königsarkade|Arcade royale|Arcade real|Arcade real|Arcade reale
+sakura|Sakura Terrace|櫻花露台|樱花露台|桜のテラス|벚꽃 테라스|Kirschterrasse|Terrasse sakura|Terraza sakura|Terraço sakura|Terrazza sakura
+alpine|Alpine Lodge|高山木屋|高山木屋|雪山の山荘|고산 산장|Alpenhütte|Chalet alpin|Cabaña alpina|Chalé alpino|Rifugio alpino
+starlight|Starlight Vault|星光穹頂|星光穹顶|星の天井|별빛 천장|Sternengewölbe|Voûte étoilée|Bóveda estelar|Abóbada estelar|Volta stellata
+oasis|Oasis Bazaar|綠洲市集|绿洲市集|オアシス市場|오아시스 시장|Oasenbasar|Bazar de l’oasis|Bazar del oasis|Bazar do oásis|Bazar dell’oasi
+celestial|Celestial Crown|天界王冠|天界王冠|天空の王冠|천상의 왕관|Himmelskrone|Couronne céleste|Corona celeste|Coroa celeste|Corona celeste
+guides|Aim Guide|瞄準輔助|瞄准辅助|照準ガイド|조준 가이드|Zielhilfe|Aide à la visée|Guía de tiro|Guia de mira|Guida di mira
+rerolls|Draft Reroll|重選|重选|再抽選|다시 선택|Neue Auswahl|Nouveau tirage|Nueva selección|Nova seleção|Nuova scelta
+multiballs|Golden Multiball|黃金多球|黄金多球|黄金マルチボール|황금 멀티볼|Gold-Multiball|Multibille dorée|Multibola dorada|Multibola dourada|Multisfera d’oro
+rescues|Rescue · +3 Balls|救援 · +3 球|救援 · +3 球|救済 · +3球|구출 · 공 +3개|Rettung · +3 Kugeln|Sauvetage · +3 billes|Rescate · +3 bolas|Resgate · +3 bolas|Salvataggio · +3 sfere
+limit|Daily video limit reached|今日影片已達上限|今日视频已达上限|本日の動画上限です|오늘 영상 한도 도달|Videolimit erreicht|Limite vidéo atteinte|Límite de vídeos|Limite de vídeos|Limite video raggiunto
+replays|Daily replays|每日重玩|每日重玩|デイリー再挑戦|일일 재도전|Tageswiederholungen|Rejouer le défi|Repetir desafío|Repetir desafio|Ripeti la sfida
+includes|10 Tables (100 Rounds) · Endless · Daily Replays|10 桌（100 回合）· 無盡 · 每日重玩|10 桌（100 回合）· 无尽 · 每日重玩|10台（100ラウンド）· 無限 · 再挑戦|10개 테이블(100라운드) · 무한 · 재도전|10 Tische (100 Runden) · Endlos · Tageswiederholungen|10 tables (100 manches) · Infini · Défis illimités|10 mesas (100 rondas) · Infinito · Repeticiones|10 mesas (100 rodadas) · Infinito · Repetições|10 tavoli (100 turni) · Infinito · Sfide illimitate
+starter_pack|Starter Bundle|新手禮包|新手礼包|スターターセット|스타터 번들|Starterpaket|Pack de départ|Paquete inicial|Pacote inicial|Pacchetto iniziale
+full_unlock|Full Unlock|全部解鎖|全部解锁|全解除|전체 해제|Vollversion|Version complète|Versión completa|Versão completa|Versione completa
+table_pack_1|Golden Arcade Cabinet Theme|黃金街機主題|黄金街机主题|黄金筐体テーマ|황금 오락기 테마|Goldenes Gehäuse|Borne dorée|Máquina dorada|Máquina dourada|Cabinato dorato
+reroll_pack_s|Aim & Reroll Pack|瞄準與重選包|瞄准与重选包|照準＆再抽選セット|조준 및 재선택 팩|Ziel- und Wahlpaket|Visée et tirage|Puntería y selección|Mira e seleção|Mira e scelta
+multiball_pack|Golden Multiball Pack|黃金多球包|黄金多球包|黄金マルチセット|황금 멀티볼 팩|Gold-Multiballpaket|Multibilles dorées|Multibolas doradas|Multibolas douradas|Multisfere d’oro
+reroll_pack_m|Arcade Bundle|街機禮包|街机礼包|アーケードセット|아케이드 번들|Arcade-Paket|Pack arcade|Paquete arcade|Pacote arcade|Pacchetto arcade
+reroll_pack_l|Mega Booster Pack|超級道具包|超级道具包|メガブーストセット|메가 부스터 팩|Mega-Extrapaket|Méga bonus|Megapaquete|Megapacote|Mega bonus

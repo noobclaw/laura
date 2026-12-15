@@ -19,7 +19,17 @@ class Store(private val host: MainActivity){
             TapTapIAP.newBuilder().build()
         }
     }
+    private val catalogIds = listOf(
+        "com.laura.pegburst.starter_pack",
+        "com.laura.pegburst.full_unlock",
+        "com.laura.pegburst.table_pack_1",
+        "com.laura.pegburst.reroll_pack_s",
+        "com.laura.pegburst.multiball_pack",
+        "com.laura.pegburst.reroll_pack_m",
+        "com.laura.pegburst.reroll_pack_l"
+    )
     fun catalog(ids:List<String>){
+        if(ids.toSet()!=catalogIds.toSet())return host.failure()
         val api=client?:return host.prices(emptyMap())
         val list=ids.map{sku ->
             QueryProductDetailsParams.Product.newBuilder().setProductType(ITapIAP.ProductType.INAPP)
@@ -48,7 +58,7 @@ class Store(private val host: MainActivity){
     private fun deliver(p:Purchase){
         if(p.purchaseState!=Purchase.PurchaseState.PURCHASED)return
         val token=p.purchaseToken
-        if(token.isNullOrBlank())return
+        if(token.isNullOrBlank()||p.productId !in catalogIds)return
         pending[token]=p
         host.grant(p.productId,token)
     }

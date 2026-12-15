@@ -13,7 +13,7 @@ android {
         minSdk=26
         targetSdk=35
         versionCode=env("VERSION_CODE").toIntOrNull() ?: 1
-        versionName="1.0.0"
+        versionName="1.2.0"
         for (k in listOf("TAPTAP_CLIENT_ID","TAPTAP_CLIENT_TOKEN")) {
             buildConfigField("String",k,"\""+(if(tap) env(k) else "")+"\"")
         }

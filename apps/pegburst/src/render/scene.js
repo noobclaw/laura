@@ -1,5 +1,5 @@
 import {surface,walnut,bevel,brass,box,ramp,gem,rivet,ball,emblem,glowText,star,halo,dot,path} from './craft.js'
-import {types,adjacent,fusion,gravity} from '../core/engine.js'
+import {tables,types,adjacent,fusion,gravity} from '../core/engine.js'
 import {orb,step} from '../core/physics.js'
 import {random} from '../core/rng.js'
 const W=360,H=780
@@ -14,7 +14,7 @@ function cabinet(home){
       g.restore()
     }
     bevel(g,new Path2D('M-5 601H365'),596,10,5)
-    const positions=[[55,94,0],[114,139,1],[49,166,2],[247,111,1],[306,161,0],
+    const positions=[[65,103,0],[114,139,1],[49,166,2],[247,111,1],[306,161,0],
       [49,424,0],[117,473,0],[179,432,1],[235,388,0],[310,427,2]]
     for(const [x,y,c] of positions)gem(g,x,y,16,c,'',true)
     g.save();g.translate(0,147);emblem(g);g.restore()
@@ -114,12 +114,19 @@ export function makeScene(canvas){
     }
     g.drawImage(board,0,0,W,H)
     g.translate(0,96)
+    if(s.practice){g.translate(0,32);g.scale(1,.95)}
     if(motion&&shake>t)g.translate(Math.sin(t)*2,Math.cos(t)*2)
     if(s.table>1){
-      box(g,19,0,322,541,10,['','','#202aff29','#bb851f26','#e6220029','#05216750'][s.table])
+      box(g,19,0,322,541,10,['','','#ff740039','#76064254','#d9982738','#17137252','#e95c9c51','#2d93a846','#12217670','#b6841a50','#6e3bcc50'][s.table])
     }
     for(const p of s.pegs){
-      if(s.phase==='place'&&p.kind==='base'){
+      if(s.practice){
+        const lit=s.practice===1?[1,2,3].includes(s.pegs.indexOf(p)):s.pegs[7]===p
+        if(lit){
+          halo(g,p.x,p.y,42,'255,201,48',.99)
+          dot(g,p.x,p.y,21+(motion?2*Math.sin(t/220):0),null,'#fff99a',2.4)
+        }
+      }else if(s.phase==='place'&&p.kind==='base'){
         const good=s.pegs.some(q=>adjacent(p,q)&&fusion(s.choice,q.kind))
         dot(g,p.x,p.y,18,good?'#ffcf5444':null,good?'#ffe489':'#fff2c16b',good?2:1)
       }
@@ -127,13 +134,19 @@ export function makeScene(canvas){
       drawPeg(g,p,p.wonder?16:p.kind==='base'?11:13)
     }
     if(['ready','aim'].includes(s.phase)){
-      let b=orb(aim)
-      for(let i=0;i<36;i++){
+      let b=orb(aim,s.guide?.vx||0)
+      if(s.guide){
+        halo(g,s.guide.x,10,32,'59,250,242')
+        dot(g,s.guide.x,10,14,null,'#79fff2',2)
+      }
+      for(let i=0;i<(s.guide?110:36);i++){
         const next=step(b,s.pegs,null,gravity(s.table))
         b=next.ball
-        if(next.hit>=0)break
-        if(i%4===0)dot(g,b.x,b.y,1.75,'#ffe8a8')
+        if(!next.alive||(!s.guide&&next.hit>=0))break
+        if(next.hit>=0)dot(g,s.pegs[next.hit].x,s.pegs[next.hit].y,17,null,'#6bfff4',2)
+        if(i%3===0)dot(g,b.x,b.y,1.75,s.guide?'#7dfff7':'#ffe8a8')
       }
+      if(s.armed)for(const dir of [-1,1])ball(g,Math.min(335,Math.max(25,aim+dir*20)),10,8)
       ball(g,aim,10,10)
     }
     for(const a of arcs){
@@ -144,6 +157,9 @@ export function makeScene(canvas){
     }
     for(const a of hits){
       const age=t-a.t
+      if(s.practice&&a.gain&&age<700){
+        glowText(g,'+'+a.gain,Math.max(48,Math.min(312,a.x)),a.y+34-(motion?age/23:0),21,92,true)
+      }
       if(age>300)continue
       const p=s.pegs[a.i]
       if(a.flash && age<80&&!prefs.reducedFlash)halo(g,p.x,p.y,25,'255,250,203')
@@ -188,7 +204,7 @@ export function postcard(s,t){
   g.drawImage(walnut(360,450),0,0,360,450)
   box(g,10,10,340,430,16,'#1505014d',ramp(g,10,420,brass),4)
   glowText(g,'PegBurst',180,47,46,265)
-  glowText(g,t(['walnut','neon','brass','magma','orbital'][s.table-1]),180,87,19,306)
+  glowText(g,t(tables[s.table-1]),180,87,19,306)
   g.save();g.translate(20,118);g.scale(.45,.45)
   box(g,0,-8,360,580,26,'#220e0ac4','#c29358',5)
   for(const p of s.pegs)drawPeg(g,p,p.wonder?21:16)

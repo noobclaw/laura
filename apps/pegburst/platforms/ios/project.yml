@@ -7,8 +7,23 @@ targets:
   PegBurst:
     type: application
     platform: iOS
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: PegBurst
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     sources:
-      - App
+      - path: App
+        excludes:
+          - PrivacyInfo.xcprivacy
+          - Info.plist
+      - path: App/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: ../../dist/ios/web
         type: folder
         buildPhase: resources
@@ -16,13 +31,11 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.laura.pegburst
         SWIFT_VERSION: "5.0"
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: "PegBurst"
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         TARGETED_DEVICE_FAMILY: "1,2"
-        MARKETING_VERSION: "1.0.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.2.0"
+        CURRENT_PROJECT_VERSION: "2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     scheme:
       gatherCoverageData: false

@@ -36,6 +36,15 @@ struct Cabinet: UIViewRepresentable {
 @MainActor final class Bridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     let server = LocalServer()
     weak var web: WKWebView?
+    let catalog: Set<String> = [
+        "com.laura.pegburst.starter_pack",
+        "com.laura.pegburst.full_unlock",
+        "com.laura.pegburst.table_pack_1",
+        "com.laura.pegburst.reroll_pack_s",
+        "com.laura.pegburst.multiball_pack",
+        "com.laura.pegburst.reroll_pack_m",
+        "com.laura.pegburst.reroll_pack_l"
+    ]
     var products: [Product] = []
     var pending: [String: StoreKit.Transaction] = [:]
     var updates: Task<Void, Never>?
@@ -53,7 +62,7 @@ struct Cabinet: UIViewRepresentable {
         web?.evaluateJavaScript("window.arcadeEvent?.(" + String(decoding:data,as:UTF8.self) + ")")
     }
     func deliver(_ result: VerificationResult<StoreKit.Transaction>) {
-        guard case let .verified(tx) = result, tx.revocationDate == nil else { return }
+        guard case let .verified(tx) = result, tx.revocationDate == nil, catalog.contains(tx.productID) else { return }
         let token = String(tx.id)
         pending[token] = tx
         emit(["action":"purchase","product":tx.productID,"token":token])
@@ -75,7 +84,8 @@ struct Cabinet: UIViewRepresentable {
                         }
                     }
                     await restore()
-                    products = try await Product.products(for:m["products"] as? [String] ?? [])
+                    guard let ids = m["products"] as? [String], Set(ids) == catalog else { return }
+                    products = try await Product.products(for:catalog)
                     emit(["action":"prices","prices":Dictionary(uniqueKeysWithValues:products.map { ($0.id,$0.displayPrice) })])
                 case "buy":
                     guard let product = products.first(where:{ $0.id == m["product"] as? String }) else { return }

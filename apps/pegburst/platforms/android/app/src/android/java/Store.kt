@@ -17,7 +17,17 @@ class Store(private val host: MainActivity) {
                 else -> host.failure()
             }
         }.build()
+    private val catalogIds = listOf(
+        "com.laura.pegburst.starter_pack",
+        "com.laura.pegburst.full_unlock",
+        "com.laura.pegburst.table_pack_1",
+        "com.laura.pegburst.reroll_pack_s",
+        "com.laura.pegburst.multiball_pack",
+        "com.laura.pegburst.reroll_pack_m",
+        "com.laura.pegburst.reroll_pack_l"
+    )
     fun catalog(ids:List<String>){
+        if(ids.toSet()!=catalogIds.toSet())return host.failure()
         if(!billing.isReady){
             billing.startConnection(object:BillingClientStateListener{
                 override fun onBillingServiceDisconnected(){host.prices(emptyMap())}
@@ -48,6 +58,7 @@ class Store(private val host: MainActivity) {
     private fun deliver(p:Purchase){
         if(p.purchaseState!=Purchase.PurchaseState.PURCHASED)return
         val id=p.products.singleOrNull()?:return
+        if(id !in catalogIds)return
         pending[p.purchaseToken]=p
         host.grant(id,p.purchaseToken)
     }
@@ -63,7 +74,7 @@ class Store(private val host: MainActivity) {
     }
     fun finish(token:String){
         val p=pending.remove(token)?:return
-        if(p.products.first().contains(".reroll_pack_")){
+        if(p.products.first() in catalogIds.drop(3)){
             billing.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(token).build()){r,_->
                 if(r.responseCode!=RC.OK) host.failure()
             }

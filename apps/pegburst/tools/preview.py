@@ -1,4 +1,5 @@
 """Link the local ES modules into a file:// preview, without a build dependency."""
+import base64
 import json
 import re
 from pathlib import Path
@@ -26,6 +27,7 @@ def link(path):
 if __name__=='__main__':
     link(src/'ui/main.js')
     html=(src/'index.html').read_text('utf8')
+    html=html.replace('./favicon.png','data:image/png;base64,'+base64.b64encode((src/'favicon.png').read_bytes()).decode())
     html=html.replace('<link rel="stylesheet" href="./ui/game.css">',
                       '<style>'+ (src/'ui/game.css').read_text('utf8')+'</style>')
     html=html.replace('<script src="./config.js"></script>',

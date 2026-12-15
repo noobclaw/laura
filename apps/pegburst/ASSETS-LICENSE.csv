@@ -2,7 +2,7 @@ Asset,Location,Origin,License,Notes
 Cabinet and gemstone graphics,src/render,Original procedural Canvas,Project-owned,No external images
 Controls and badges,src/ui,Original CSS and SVG,Project-owned,System fonts rendered locally
 Chimes and music,src/audio,Original WebAudio oscillators,Project-owned,No samples
-iOS icon,platforms/ios/App/Assets.xcassets,Original Canvas artwork,Project-owned,Rendered from craft.js
-Android icon,platforms/android/app/src/main/res/drawable,Original vector,Project-owned,No external files
+Studio icon,assets/studio-icon-source.jpg,User-supplied spec/studio-icon-source.jpg,User-supplied for PegBurst,Original JPEG
+Launcher and favicon PNGs,platforms and src/favicon.png,Studio source,Same as source,Opaque RGB Lanczos derivatives
 Evidence,qa/evidence,Local browser captures,Project-owned,No user data
 Native SDKs,platforms,Platform vendors,Vendor terms,Resolved at native build time only

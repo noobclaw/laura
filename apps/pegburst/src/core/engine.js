@@ -3,13 +3,14 @@ import {step,orb,clamp,LIMIT} from './physics.js'
 
 export const types=['split','crit','magnet','flame']
 export const combos={'flame+split':'meteor','crit+magnet':'coil','flame+magnet':'solar','crit+split':'nova'}
-export const tables=['walnut','neon','brass','magma','orbital']
+export const tables=['sunlit','copper','velvet','clockwork','royal','sakura','alpine','starlight','oasis','celestial']
+export const rounds=10
 export const adjacent=(p,q)=>p!==q && (p.x-q.x)**2+(p.y-q.y)**2<65**2
 export const fusion=(a,b)=>combos[[a,b].sort().join('+')]
 export const computeStateHash=s=>hash(JSON.stringify(s))
-export const target=(round,table)=>Math.round(([13,19,25,32,40,49,59,80][(round-1)%8] *
-  (16+3*(table-1))*1.5**Math.floor((round-1)/8)))*100
-export const gravity=table=>[640,730,570,800,395][table-1]
+export const target=(round,table)=>Math.round(([13,19,25,32,40,49,59,70,83,100][(round-1)%rounds] *
+  (16+3*(table-1))*1.5**Math.floor((round-1)/rounds)))*100
+export const gravity=table=>[640,730,570,800,395,620,750,480,705,665][table-1]
 
 function deal(s){
   // Keep an endless board playable after the last empty socket is filled.
@@ -20,6 +21,8 @@ function deal(s){
   const rand=random(s.seed+':'+s.round+':'+s.rerolls)
   const pool=types.slice()
   s.offers=Array.from({length:3},()=>pool.splice(Math.floor(rand()*pool.length),1)[0])
+  s.armed=false
+  s.guide=null
   s.phase='draft'
   s.choice=null
   s.before=null
@@ -43,6 +46,35 @@ export function newGame(seed,table=1,options={}) {
     rerolls:0,peak:1,combo:0,paddle:null,mult:1,elapsed:0,shot:0,revived:false}
   deal(s)
   return s
+}
+export function practiceGame(){
+  const s=newGame('practice')
+  s.phase='aim'
+  s.practice=1
+  s.target=252
+  s.left=2
+  s.offers=['crit','flame','magnet']
+  return s
+}
+
+// Evaluate real opening bounces on a fixed grid. Retain the best entry point and
+// angle until launch so a second tap can refocus without spending inventory.
+export function recommend(s){
+  let best={x:180,vx:0,value:-1}
+  for(let x=30;x<=330;x+=10)for(const vx of [0,-55,55]){
+    let b=orb(x,vx),value=0
+    for(let n=0;n<110;n++){
+      const r=step(b,s.pegs,null,gravity(s.table))
+      b=r.ball
+      if(!r.alive)break
+      if(r.hit>=0){
+        const p=s.pegs[r.hit]
+        value+=(p.wonder?18:p.kind==='base'?1:6)*(111-n)
+      }
+    }
+    if(value>best.value)best={x,vx,value}
+  }
+  return best
 }
 function award(s,points) {
   const gain=Math.min(1e12,Number.MAX_SAFE_INTEGER-s.total,Math.round(points*(s.character===2?1.1:1)))
@@ -101,11 +133,16 @@ function tick(s,events){
   }
   s.balls=live
   pool(s,children,events)
+  if(s.practice===1 && s.score>0){
+    s.balls=[];s.practice=2;s.phase='draft'
+    return
+  }
+  if(s.practice===3 && s.score>=s.target)s.balls=[]
   if(s.elapsed>=900)s.balls=[]
   if(s.balls.length)return
   s.phase='aim'
   if(s.score>=s.target){
-    const boss=s.round%8===0
+    const boss=s.round%rounds===0||!!s.practice
     events.push({type:boss?'BOSS':'CLEAR',tier:boss?'large':'medium',x:180,y:250})
     s.phase=boss&&!s.endless?'won':'clear'
   }else if(!s.left)s.phase='lost'
@@ -115,12 +152,12 @@ export function apply(state,a){
   const drafting=['draft','place','ready'].includes(s.phase)
   switch(a.type){
     case 'PICK':
-      if(!drafting || !s.offers.includes(a.kind) || s.phase==='ready')break
+      if(!drafting || !s.offers.includes(a.kind) || s.phase==='ready'||(s.practice&&a.kind!=='flame'))break
       s.choice=a.kind
       s.phase='place'
       break
     case 'PLACE': {
-      if(s.phase!=='place' || s.pegs[a.i]?.kind!=='base')break
+      if(s.phase!=='place' || s.pegs[a.i]?.kind!=='base'||(s.practice&&a.i!==7))break
       s.before=state.pegs
       s.pegs=s.pegs.map(p=>({...p}))
       const p=s.pegs[a.i]
@@ -134,14 +171,26 @@ export function apply(state,a){
         events.push({type:'EVOLUTION',tier:'large',kind:p.kind,x:p.x,y:p.y,i:a.i})
       }
       s.phase='ready'
+      if(s.practice)s.practice=3
+      if(s.guide)s.guide=recommend(s)
       break
     }
     case 'RESET':
     case 'UNDO':
-      if(drafting){s.pegs=s.before||s.pegs;s.phase='draft';s.choice=null;s.before=null}
+      if(drafting&&!s.practice&&(s.before||s.phase==='place')){s.pegs=s.before||s.pegs;s.phase='draft';s.choice=null;s.before=null}
       break
     case 'REROLL':
-      if(s.phase==='draft'&&!s.daily){s.rerolls++;deal(s)}
+      if(s.phase==='draft'&&!s.daily&&!s.practice){
+        const armed=s.armed,guide=s.guide
+        do{s.rerolls++;deal(s)}while(s.offers.every(k=>state.offers.includes(k)))
+        s.armed=armed;s.guide=guide
+      }
+      break
+    case 'GUIDE':
+      if(!s.practice&&!s.daily&&['ready','aim'].includes(s.phase)&&!s.guide)s.guide=recommend(s)
+      break
+    case 'MULTIBALL':
+      if(!s.practice&&!s.daily&&['ready','aim'].includes(s.phase))s.armed=true
       break
     case 'DROP':
       if(!['ready','aim'].includes(s.phase)||!Number.isFinite(a.x))break
@@ -154,8 +203,12 @@ export function apply(state,a){
       s.left--
       s.paddle=null
       s.phase='flight'
-      s.balls=[orb(clamp(a.x,25,335),0,10,45,s.character===3?2:1)]
-      if(s.character===4)s.balls.push(orb(360-s.balls[0].x))
+      const x=s.practice===1?clamp(180+54*Math.round((a.x-180)/54),126,234):s.practice===3?153:clamp(a.x,25,335)
+      const vx=s.guide?.vx||0
+      s.balls=[orb(x,vx,10,45,s.character===3?2:1)]
+      if(s.armed)s.balls=[0,-1,1].map(dir=>orb(clamp(x+dir*20,25,335),vx+dir*46,10,45,2))
+      else if(s.character===4)s.balls.push(orb(360-s.balls[0].x))
+      s.armed=false;s.guide=null
       events.push({type:'LAUNCH',tier:'small',x:a.x,y:10})
       break
     case 'PADDLE':
@@ -174,7 +227,7 @@ export function apply(state,a){
       if(s.phase==='clear'){s.round++;deal(s)}
       break
     case 'REVIVE':
-      if(s.phase==='lost' && !s.revived && !s.daily){s.revived=true;s.left=1;s.phase='aim'}
+      if(s.phase==='lost'&&!s.daily&&!s.practice){s.revived=true;s.left=3;s.phase='ready';s.before=null}
       break
   }
   return {state:s,events}

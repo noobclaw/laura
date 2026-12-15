@@ -14,3 +14,17 @@ fr | flipper, billes, stratégie, arcade
 es | pinball, bolas, estrategia, combos
 pt-BR | pinball, bolinhas, estratégia, combos
 it | flipper, sfere, strategia, combinazioni
+
+## Store catalog
+
+Storefront prices are supplied at runtime. The first three products are permanent, with the starter inventory granted once. The last four are consumable. Balances below are in the order Aim Guide, Draft Reroll, Golden Multiball and Rescue.
+
+| Product | Title | Contents |
+| --- | --- | --- |
+| com.laura.pegburst.starter_pack | Starter Bundle | 10 / 10 / 3 / 3 |
+| com.laura.pegburst.full_unlock | Full Unlock | 10 Tables (100 Rounds) · Endless · Daily Replays |
+| com.laura.pegburst.table_pack_1 | Golden Arcade Cabinet Theme | Cosmetic only |
+| com.laura.pegburst.reroll_pack_s | Aim & Reroll Pack | 10 / 5 / 0 / 0 |
+| com.laura.pegburst.multiball_pack | Golden Multiball Pack | 0 / 0 / 8 / 4 |
+| com.laura.pegburst.reroll_pack_m | Arcade Bundle | 35 / 20 / 3 / 3 |
+| com.laura.pegburst.reroll_pack_l | Mega Booster Pack | 100 / 60 / 10 / 10 |

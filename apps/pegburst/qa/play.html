@@ -62,8 +62,47 @@ input,select{max-width:44cqw;background:#2c140b;border-radius:1cqw;padding:1.5cq
 output{position:absolute;bottom:5%;left:10%;width:80%;background:#321709;padding:3cqw;border:1px solid #e6b675;border-radius:2cqw;text-align:center;pointer-events:none}
 @media(max-aspect-ratio: 42/100){.tray button{font-size:3.65cqw}}
 @media(prefers-reduced-motion:reduce){button:active{translate:none}}
+#guide,.picker,.boost,.tabs button,.lesson,.coach,.round,.rescue{
+  color:#ffdc92;background:linear-gradient(#7a4927,#391909);border:1px solid #edbd6b;
+  box-shadow:0 3px 6px #1c0805aa,inset 0 0 0 2px #51290e,inset 0 0 0 3px #a16b3b
+}
+#controls #guide{position:absolute;left:5%;top:6%;width:10.5cqw;aspect-ratio:1;border-radius:50%;font:bold 7cqw Georgia}
+.picker{position:absolute;left:50%;transform:translateX(-50%);top:66%;height:4.8%;padding:0 5cqw;border-radius:6cqw;white-space:nowrap;font-size:3.85cqw}
+.hud{padding:1.6cqw;gap:1cqw}
+.round{font-size:3.3cqw;padding:1.8cqw 1.35cqw;border-radius:2cqw}
+.pill{line-height:8.4cqw;border:2px solid #d7a557;box-shadow:inset 0 0 6px #100801,0 0 5px #df872440;font-size:3.35cqw}
+.pill i{min-width:2%;background:linear-gradient(#fff7c8,#f6be35,#c8770c,#ffdb5d);box-shadow:0 0 10px #ffb01e}
+#speed,.left{width:10.5cqw}
+#speed:before{display:none}
+.boosters{position:absolute;display:flex;justify-content:space-between;bottom:1.75%;width:94%;left:3%;pointer-events:none!important}
+.boost{font-size:4cqw;border-radius:4cqw;padding:2.5cqw 3cqw;min-width:18cqw}
+.boost.active,.focus{border-color:#fcffb8!important;box-shadow:inset 0 0 10px #ffb70e,0 0 13px #ffd732!important}
+#exit{width:9cqw;font-size:6cqw}
+.coach{position:absolute;top:10.8%;left:6%;width:88%;min-height:4.5%;padding:1.8cqw;border-radius:6cqw;font-size:3.4cqw;text-align:center;pointer-events:none!important}
+.coach b{color:#ffdb55;margin-right:1cqw}
+.guide .goal{color:#542703;background:linear-gradient(125deg,#ffdd81,#ffeeba,#e3a13a);border-radius:2cqw;font-weight:800;padding:3cqw;font-size:4.2cqw}
+.lesson{display:flex;gap:3cqw;align-items:center;padding:4cqw;margin:1.7cqh 0;border-radius:2cqw;line-height:1.45;color:#fff1d2}
+.lesson>b{min-width:19cqw;text-align:center;font-size:6cqw;color:#ffde73}
+.lesson small,.shop small,.tables small{display:block;margin-top:1cqw;line-height:1.45}
+.guide .primary{width:96%;font-size:4.5cqw}
+.tabs,.again{display:flex;gap:2cqw;align-items:center;justify-content:center}
+.tabs button{border-radius:2cqw;width:50%;font-size:3.7cqw;min-height:6cqh}
+.tabs .selected{color:#4d240d;background:linear-gradient(#ffe697,#db9b3f);text-shadow:none}
+.tables .row{min-height:10cqh}
+.tables .row>span{display:flex;align-items:center;gap:3cqw}
+.num{display:inline-grid;place-content:center;border-radius:50%;width:11cqw;height:11cqw;font-size:4.5cqw;color:#ffe191;border:1px solid #c99751;background:radial-gradient(#8d5126,#3b160f)}
+.shop .row{padding:1.2cqh 2.3cqw;font-size:3.75cqw}
+.shop small{font-size:3.2cqw}
+.shop .featured{border:1px solid #ffd577;background:#c887203d;border-radius:2cqw;color:#ffdf83}
+.shop .row:disabled{opacity:.85}
+.shop p{margin:1cqh 0}
+.rescue{width:100%;min-height:6.6cqh;border-radius:3cqw;background:linear-gradient(#47b581,#146847);color:#fff7d8;font-weight:900;box-shadow:inset 0 0 0 2px #13442b,0 3px 7px #1e0f04;font-size:4.5cqw}
+.again button{flex:1}
+.again #home{padding:2cqh 0}
+#cabinet.gold #scene{filter:sepia(.3) saturate(1.45) brightness(1.12)}
+#cabinet.gold:after{content:'';inset:0;position:absolute;box-shadow:inset 0 0 0 1cqw #ffd776,inset 0 0 6cqw #ffad14;pointer-events:none}
 </style>
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/png;base64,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">
 </head>
 <body>
 <main id="cabinet">
@@ -157,13 +196,14 @@ const {step,orb,clamp,LIMIT}=modules["core/physics.js"]
 
 const types=['split','crit','magnet','flame']
 const combos={'flame+split':'meteor','crit+magnet':'coil','flame+magnet':'solar','crit+split':'nova'}
-const tables=['walnut','neon','brass','magma','orbital']
+const tables=['sunlit','copper','velvet','clockwork','royal','sakura','alpine','starlight','oasis','celestial']
+const rounds=10
 const adjacent=(p,q)=>p!==q && (p.x-q.x)**2+(p.y-q.y)**2<65**2
 const fusion=(a,b)=>combos[[a,b].sort().join('+')]
 const computeStateHash=s=>hash(JSON.stringify(s))
-const target=(round,table)=>Math.round(([13,19,25,32,40,49,59,80][(round-1)%8] *
-  (16+3*(table-1))*1.5**Math.floor((round-1)/8)))*100
-const gravity=table=>[640,730,570,800,395][table-1]
+const target=(round,table)=>Math.round(([13,19,25,32,40,49,59,70,83,100][(round-1)%rounds] *
+  (16+3*(table-1))*1.5**Math.floor((round-1)/rounds)))*100
+const gravity=table=>[640,730,570,800,395,620,750,480,705,665][table-1]
 
 function deal(s){
   // Keep an endless board playable after the last empty socket is filled.
@@ -174,6 +214,8 @@ function deal(s){
   const rand=random(s.seed+':'+s.round+':'+s.rerolls)
   const pool=types.slice()
   s.offers=Array.from({length:3},()=>pool.splice(Math.floor(rand()*pool.length),1)[0])
+  s.armed=false
+  s.guide=null
   s.phase='draft'
   s.choice=null
   s.before=null
@@ -197,6 +239,35 @@ function newGame(seed,table=1,options={}) {
     rerolls:0,peak:1,combo:0,paddle:null,mult:1,elapsed:0,shot:0,revived:false}
   deal(s)
   return s
+}
+function practiceGame(){
+  const s=newGame('practice')
+  s.phase='aim'
+  s.practice=1
+  s.target=252
+  s.left=2
+  s.offers=['crit','flame','magnet']
+  return s
+}
+
+// Evaluate real opening bounces on a fixed grid. Retain the best entry point and
+// angle until launch so a second tap can refocus without spending inventory.
+function recommend(s){
+  let best={x:180,vx:0,value:-1}
+  for(let x=30;x<=330;x+=10)for(const vx of [0,-55,55]){
+    let b=orb(x,vx),value=0
+    for(let n=0;n<110;n++){
+      const r=step(b,s.pegs,null,gravity(s.table))
+      b=r.ball
+      if(!r.alive)break
+      if(r.hit>=0){
+        const p=s.pegs[r.hit]
+        value+=(p.wonder?18:p.kind==='base'?1:6)*(111-n)
+      }
+    }
+    if(value>best.value)best={x,vx,value}
+  }
+  return best
 }
 function award(s,points) {
   const gain=Math.min(1e12,Number.MAX_SAFE_INTEGER-s.total,Math.round(points*(s.character===2?1.1:1)))
@@ -255,11 +326,16 @@ function tick(s,events){
   }
   s.balls=live
   pool(s,children,events)
+  if(s.practice===1 && s.score>0){
+    s.balls=[];s.practice=2;s.phase='draft'
+    return
+  }
+  if(s.practice===3 && s.score>=s.target)s.balls=[]
   if(s.elapsed>=900)s.balls=[]
   if(s.balls.length)return
   s.phase='aim'
   if(s.score>=s.target){
-    const boss=s.round%8===0
+    const boss=s.round%rounds===0||!!s.practice
     events.push({type:boss?'BOSS':'CLEAR',tier:boss?'large':'medium',x:180,y:250})
     s.phase=boss&&!s.endless?'won':'clear'
   }else if(!s.left)s.phase='lost'
@@ -269,12 +345,12 @@ function apply(state,a){
   const drafting=['draft','place','ready'].includes(s.phase)
   switch(a.type){
     case 'PICK':
-      if(!drafting || !s.offers.includes(a.kind) || s.phase==='ready')break
+      if(!drafting || !s.offers.includes(a.kind) || s.phase==='ready'||(s.practice&&a.kind!=='flame'))break
       s.choice=a.kind
       s.phase='place'
       break
     case 'PLACE': {
-      if(s.phase!=='place' || s.pegs[a.i]?.kind!=='base')break
+      if(s.phase!=='place' || s.pegs[a.i]?.kind!=='base'||(s.practice&&a.i!==7))break
       s.before=state.pegs
       s.pegs=s.pegs.map(p=>({...p}))
       const p=s.pegs[a.i]
@@ -288,14 +364,26 @@ function apply(state,a){
         events.push({type:'EVOLUTION',tier:'large',kind:p.kind,x:p.x,y:p.y,i:a.i})
       }
       s.phase='ready'
+      if(s.practice)s.practice=3
+      if(s.guide)s.guide=recommend(s)
       break
     }
     case 'RESET':
     case 'UNDO':
-      if(drafting){s.pegs=s.before||s.pegs;s.phase='draft';s.choice=null;s.before=null}
+      if(drafting&&!s.practice&&(s.before||s.phase==='place')){s.pegs=s.before||s.pegs;s.phase='draft';s.choice=null;s.before=null}
       break
     case 'REROLL':
-      if(s.phase==='draft'&&!s.daily){s.rerolls++;deal(s)}
+      if(s.phase==='draft'&&!s.daily&&!s.practice){
+        const armed=s.armed,guide=s.guide
+        do{s.rerolls++;deal(s)}while(s.offers.every(k=>state.offers.includes(k)))
+        s.armed=armed;s.guide=guide
+      }
+      break
+    case 'GUIDE':
+      if(!s.practice&&!s.daily&&['ready','aim'].includes(s.phase)&&!s.guide)s.guide=recommend(s)
+      break
+    case 'MULTIBALL':
+      if(!s.practice&&!s.daily&&['ready','aim'].includes(s.phase))s.armed=true
       break
     case 'DROP':
       if(!['ready','aim'].includes(s.phase)||!Number.isFinite(a.x))break
@@ -308,8 +396,12 @@ function apply(state,a){
       s.left--
       s.paddle=null
       s.phase='flight'
-      s.balls=[orb(clamp(a.x,25,335),0,10,45,s.character===3?2:1)]
-      if(s.character===4)s.balls.push(orb(360-s.balls[0].x))
+      const x=s.practice===1?clamp(180+54*Math.round((a.x-180)/54),126,234):s.practice===3?153:clamp(a.x,25,335)
+      const vx=s.guide?.vx||0
+      s.balls=[orb(x,vx,10,45,s.character===3?2:1)]
+      if(s.armed)s.balls=[0,-1,1].map(dir=>orb(clamp(x+dir*20,25,335),vx+dir*46,10,45,2))
+      else if(s.character===4)s.balls.push(orb(360-s.balls[0].x))
+      s.armed=false;s.guide=null
       events.push({type:'LAUNCH',tier:'small',x:a.x,y:10})
       break
     case 'PADDLE':
@@ -328,25 +420,45 @@ function apply(state,a){
       if(s.phase==='clear'){s.round++;deal(s)}
       break
     case 'REVIVE':
-      if(s.phase==='lost' && !s.revived && !s.daily){s.revived=true;s.left=1;s.phase='aim'}
+      if(s.phase==='lost'&&!s.daily&&!s.practice){s.revived=true;s.left=3;s.phase='ready';s.before=null}
       break
   }
   return {state:s,events}
 }
 
-return {types,combos,tables,adjacent,fusion,computeStateHash,target,gravity,newGame,pool,apply}
+return {types,combos,tables,rounds,adjacent,fusion,computeStateHash,target,gravity,newGame,practiceGame,recommend,pool,apply}
 })();
 modules["core/save.js"]=(()=>{
 const {utcSeed}=modules["core/rng.js"]
-const {combos,types}=modules["core/engine.js"]
+const {combos,types,apply,tables}=modules["core/engine.js"]
 const KEY='pegburst.v1'
-const products=['full_unlock','table_pack_1','reroll_pack_s','reroll_pack_l'].map(x=>'com.laura.pegburst.'+x)
+const boosters=['guides','rerolls','multiballs','rescues']
+const grants={
+  starter_pack:[10,10,3,3],
+  full_unlock:[0,0,0,0],
+  table_pack_1:[0,0,0,0],
+  reroll_pack_s:[10,5,0,0],
+  multiball_pack:[0,0,8,4],
+  reroll_pack_m:[35,20,3,3],
+  reroll_pack_l:[100,60,10,10]
+}
+const skus=Object.keys(grants)
+const products=skus.map(k=>'com.laura.pegburst.'+k)
+function useBooster(d,s,k){
+  if(!boosters.includes(k)||s.daily||s.practice)return s
+  const action={guides:'GUIDE',rerolls:'REROLL',multiballs:'MULTIBALL',rescues:'REVIVE'}[k]
+  if((k==='guides'&&s.guide)||(k==='multiballs'&&s.armed))return s
+  if(!d[k])return s
+  const next=apply(s,{type:action}).state
+  if(next.phase!==s.phase||next.rerolls!==s.rerolls||next.guide!==s.guide||next.armed!==s.armed)d[k]--
+  return next
+}
 const day=86400000
 const valid=n=>Number.isSafeInteger(n)&&n>=0
 function fresh(now=Date.now()){
-  return {schemaVersion:1,contentVersion:'1.0.0',installed:now,last:now,review:0,jump:0,
+  return {schemaVersion:1,contentVersion:'1.2.0',installed:now,last:now,review:0,jump:0,
     lang:'',sound:true,music:true,haptics:true,reducedMotion:false,reducedFlash:false,
-    receipts:{},badges:0,rerolls:0,best:0,dailyBest:{},game:null}
+    receipts:{},badges:0,guides:3,rerolls:2,multiballs:1,rescues:1,trained:false,gold:true,records:{},best:0,dailyBest:{},game:null}
 }
 function sane(g){
   const board=pegs=>Array.isArray(pegs)&&pegs.length===49&&pegs.every(p=>p&&
@@ -358,7 +470,7 @@ function sane(g){
       [b.value,b.age,b.generation].every(valid))
     && ['draft','place','ready','aim','flight','clear','lost','won'].includes(g.phase)
     && Array.isArray(g.offers) && g.offers.length===3 && g.offers.every(k=>types.includes(k))
-    && (g.phase!=='place'||g.offers.includes(g.choice)) && g.table>=1 && g.table<=5 && g.round>=1
+    && (g.phase!=='place'||g.offers.includes(g.choice)) && g.table>=1 && g.table<=tables.length && g.round>=1
     && [g.table,g.round,g.total,g.left,g.target,g.score,g.mult,g.elapsed,g.peak,g.combo,g.shot,g.rerolls].every(valid)
 }
 function repair(data,now=Date.now()){
@@ -370,7 +482,16 @@ function repair(data,now=Date.now()){
     if(typeof d[k]==='number' && valid(data[k])&&data[k]<8.64e15)d[k]=data[k]
   }
   if(typeof data.lang==='string')d.lang=data.lang
-  if(sane(data.game))d.game=data.game
+  if(sane(data.game)&&!data.game.practice)d.game=data.game
+  for(const [k,v] of Object.entries(data.records||{})){
+    if(+k>=1&&+k<=10&&valid(v?.best)&&valid(v.stars))d.records[k]={best:v.best,stars:Math.min(3,v.stars)}
+  }
+  if(data.contentVersion!=='1.2.0'){
+    d.rerolls=Math.max(2,d.rerolls)
+    if(d.game||d.best||d.badges)d.trained=true
+    if(d.game?.daily)d.receipts['play:'+d.game.seed]=d.game.seed
+    if(Object.values(data.receipts||{}).includes(products[2]))d.legacyPack=true
+  }else d.legacyPack=data.legacyPack===true
   for(const key of ['receipts','dailyBest']){
     for(const [id,v] of Object.entries(data[key]||{})){
       if((key==='receipts'?typeof v==='string':valid(v))&&id!=='__proto__')d[key][id]=v
@@ -406,29 +527,47 @@ function clock(d,now){
   d.last=Math.max(now,d.last)
   return true
 }
-const owns=(d,index)=>Object.values(d.receipts).includes(products[index])
+const owns=(d,sku)=>Object.values(d.receipts).includes(products[skus.indexOf(sku)])
+const adCount=(d,now=Date.now())=>Object.keys(d.receipts).filter(k=>k.startsWith('ad:'+utcSeed(now)+':')).length
+function canDaily(d,now=Date.now()){
+  const date=utcSeed(now)
+  return owns(d,'full_unlock')||(!d.receipts['play:'+date]&&!Object.hasOwn(d.dailyBest,date))
+}
 function claim(d,type,id='',now=Date.now(),product=''){
   const date=utcSeed(now)
   let key=type+':'+id
   if(type==='iap'){
     if(!products.includes(product)||!id)return false
+    if(products.indexOf(product)<3&&owns(d,skus[products.indexOf(product)]))return false
   }else{
     if(!clock(d,now))return false
     if(type==='daily')key='daily:'+date
+    else if(type==='play')key='play:'+date
     else if(type==='ad'){
       const prefix='ad:'+date+':'
-      if(!id||Object.keys(d.receipts).filter(k=>k.startsWith(prefix)).length>=6)return false
+      if(!id||!boosters.includes(product)||adCount(d,now)>=6)return false
       key=prefix+id
-    }else if(type!=='milestone'||!id)return false
+    }else if(!['milestone','wonder'].includes(type)||!id)return false
   }
   if(Object.hasOwn(d.receipts,key))return false
   d.receipts[key]=type==='iap'?product:date
-  if(type==='iap')d.rerolls+=products.indexOf(product)===2?5:products.indexOf(product)===3?20:0
-  if(type==='daily'){d.badges+=2;d.rerolls++}
-  if(type==='milestone')d.badges+=5
+  if(type==='iap'){
+    const amounts=grants[skus[products.indexOf(product)]]
+    boosters.forEach((k,i)=>d[k]+=amounts[i])
+  }
+  if(type==='ad')d[product]+=2
+  if(type==='daily'){d.badges+=2;d.rerolls++;d.guides++}
+  if(type==='milestone'){d.badges+=5;d.rescues++;d.multiballs++}
+  if(type==='wonder'){d.guides++;d.multiballs++}
   return true
 }
 function settle(d,g,now){
+  if(g.practice)return false
+  if(!g.daily&&!g.endless){
+    const old=d.records[g.table]||{stars:0,best:0}
+    const stars=g.phase==='won'?1+Math.min(2,g.left||0):0
+    d.records[g.table]={stars:Math.max(stars,old.stars),best:Math.max(old.best,g.total)}
+  }
   d.best=Math.max(d.best,g.total)
   if(g.daily)d.dailyBest[g.seed]=Math.max(d.dailyBest[g.seed]||0,g.total)
   d.badges+=Math.min(12,1+Math.floor(g.total/5000))
@@ -440,7 +579,7 @@ function settle(d,g,now){
   return false
 }
 
-return {KEY,products,fresh,repair,load,commit,clock,owns,claim,settle}
+return {KEY,boosters,grants,skus,products,useBooster,fresh,repair,load,commit,clock,owns,adCount,canDaily,claim,settle}
 })();
 modules["render/craft.js"]=(()=>{
 const {random}=modules["core/rng.js"]
@@ -650,7 +789,7 @@ return {surface,ramp,brass,path,box,dot,halo,glowText,walnut,rivet,bevel,emblem,
 })();
 modules["render/scene.js"]=(()=>{
 const {surface,walnut,bevel,brass,box,ramp,gem,rivet,ball,emblem,glowText,star,halo,dot,path}=modules["render/craft.js"]
-const {types,adjacent,fusion,gravity}=modules["core/engine.js"]
+const {tables,types,adjacent,fusion,gravity}=modules["core/engine.js"]
 const {orb,step}=modules["core/physics.js"]
 const {random}=modules["core/rng.js"]
 const W=360,H=780
@@ -665,7 +804,7 @@ function cabinet(home){
       g.restore()
     }
     bevel(g,new Path2D('M-5 601H365'),596,10,5)
-    const positions=[[55,94,0],[114,139,1],[49,166,2],[247,111,1],[306,161,0],
+    const positions=[[65,103,0],[114,139,1],[49,166,2],[247,111,1],[306,161,0],
       [49,424,0],[117,473,0],[179,432,1],[235,388,0],[310,427,2]]
     for(const [x,y,c] of positions)gem(g,x,y,16,c,'',true)
     g.save();g.translate(0,147);emblem(g);g.restore()
@@ -765,12 +904,19 @@ function makeScene(canvas){
     }
     g.drawImage(board,0,0,W,H)
     g.translate(0,96)
+    if(s.practice){g.translate(0,32);g.scale(1,.95)}
     if(motion&&shake>t)g.translate(Math.sin(t)*2,Math.cos(t)*2)
     if(s.table>1){
-      box(g,19,0,322,541,10,['','','#202aff29','#bb851f26','#e6220029','#05216750'][s.table])
+      box(g,19,0,322,541,10,['','','#ff740039','#76064254','#d9982738','#17137252','#e95c9c51','#2d93a846','#12217670','#b6841a50','#6e3bcc50'][s.table])
     }
     for(const p of s.pegs){
-      if(s.phase==='place'&&p.kind==='base'){
+      if(s.practice){
+        const lit=s.practice===1?[1,2,3].includes(s.pegs.indexOf(p)):s.pegs[7]===p
+        if(lit){
+          halo(g,p.x,p.y,42,'255,201,48',.99)
+          dot(g,p.x,p.y,21+(motion?2*Math.sin(t/220):0),null,'#fff99a',2.4)
+        }
+      }else if(s.phase==='place'&&p.kind==='base'){
         const good=s.pegs.some(q=>adjacent(p,q)&&fusion(s.choice,q.kind))
         dot(g,p.x,p.y,18,good?'#ffcf5444':null,good?'#ffe489':'#fff2c16b',good?2:1)
       }
@@ -778,13 +924,19 @@ function makeScene(canvas){
       drawPeg(g,p,p.wonder?16:p.kind==='base'?11:13)
     }
     if(['ready','aim'].includes(s.phase)){
-      let b=orb(aim)
-      for(let i=0;i<36;i++){
+      let b=orb(aim,s.guide?.vx||0)
+      if(s.guide){
+        halo(g,s.guide.x,10,32,'59,250,242')
+        dot(g,s.guide.x,10,14,null,'#79fff2',2)
+      }
+      for(let i=0;i<(s.guide?110:36);i++){
         const next=step(b,s.pegs,null,gravity(s.table))
         b=next.ball
-        if(next.hit>=0)break
-        if(i%4===0)dot(g,b.x,b.y,1.75,'#ffe8a8')
+        if(!next.alive||(!s.guide&&next.hit>=0))break
+        if(next.hit>=0)dot(g,s.pegs[next.hit].x,s.pegs[next.hit].y,17,null,'#6bfff4',2)
+        if(i%3===0)dot(g,b.x,b.y,1.75,s.guide?'#7dfff7':'#ffe8a8')
       }
+      if(s.armed)for(const dir of [-1,1])ball(g,Math.min(335,Math.max(25,aim+dir*20)),10,8)
       ball(g,aim,10,10)
     }
     for(const a of arcs){
@@ -795,6 +947,9 @@ function makeScene(canvas){
     }
     for(const a of hits){
       const age=t-a.t
+      if(s.practice&&a.gain&&age<700){
+        glowText(g,'+'+a.gain,Math.max(48,Math.min(312,a.x)),a.y+34-(motion?age/23:0),21,92,true)
+      }
       if(age>300)continue
       const p=s.pegs[a.i]
       if(a.flash && age<80&&!prefs.reducedFlash)halo(g,p.x,p.y,25,'255,250,203')
@@ -839,7 +994,7 @@ function postcard(s,t){
   g.drawImage(walnut(360,450),0,0,360,450)
   box(g,10,10,340,430,16,'#1505014d',ramp(g,10,420,brass),4)
   glowText(g,'PegBurst',180,47,46,265)
-  glowText(g,t(['walnut','neon','brass','magma','orbital'][s.table-1]),180,87,19,306)
+  glowText(g,t(tables[s.table-1]),180,87,19,306)
   g.save();g.translate(20,118);g.scale(.45,.45)
   box(g,0,-8,360,580,26,'#220e0ac4','#c29358',5)
   for(const p of s.pegs)drawPeg(g,p,p.wonder?21:16)
@@ -995,17 +1150,17 @@ function video(){
 return {cn,storage,send,prices,external,rate,share,video}
 })();
 modules["ui/main.js"]=(()=>{
-const {apply,newGame,tables,types,combos}=modules["core/engine.js"]
+const {apply,newGame,practiceGame,tables,types,combos}=modules["core/engine.js"]
 const {clamp}=modules["core/physics.js"]
 const {utcSeed}=modules["core/rng.js"]
-const {load,commit,products,claim,owns,settle,clock}=modules["core/save.js"]
+const {load,commit,products,skus,grants,boosters,useBooster,canDaily,adCount,claim,owns,settle,clock}=modules["core/save.js"]
 const {makeScene,postcard}=modules["render/scene.js"]
 const {marks}=modules["render/craft.js"]
 const {audio}=modules["audio/chime.js"]
 const {icon}=modules["ui/icons.js"]
 const {id,cn,send,storage,external,share,video,prices,rate,adUnit}=modules["ui/platform.js"]
 const langs=['en','zh-Hant','zh-Hans','ja','ko','de','fr','es','pt-BR','it']
-const strings=Object.fromEntries("lang|English|\u7e41\u9ad4\u4e2d\u6587|\u7b80\u4f53\u4e2d\u6587|\u65e5\u672c\u8a9e|\ud55c\uad6d\uc5b4|Deutsch|Fran\u00e7ais|Espa\u00f1ol|Portugu\u00eas (Brasil)|Italiano\ndrop|DROP IN|\u958b\u59cb\u6295\u7403|\u5f00\u59cb\u6295\u7403|\u30b9\u30bf\u30fc\u30c8|\uc2dc\uc791|LOS GEHT\u2019S|JOUER|JUGAR|JOGAR|GIOCA\ntable|Table|\u684c\u53f0|\u684c\u53f0|\u30c6\u30fc\u30d6\u30eb|\ud14c\uc774\ube14|Tisch|Table|Mesa|Mesa|Tavolo\ndaily|Daily|\u6bcf\u65e5\u6311\u6230|\u6bcf\u65e5\u6311\u6218|\u30c7\u30a4\u30ea\u30fc|\uc77c\uc77c \ub3c4\uc804|T\u00e4glich|D\u00e9fi du jour|Diario|Di\u00e1rio|Giornaliera\ncodex|Codex|\u5716\u9451|\u56fe\u9274|\u56f3\u9451|\ub3c4\uac10|Kodex|Codex|C\u00f3dice|Guia|Codice\nshop|Shop|\u5546\u5e97|\u5546\u5e97|\u30b7\u30e7\u30c3\u30d7|\uc0c1\uc810|Shop|Boutique|Tienda|Loja|Negozio\npromise|Table 1 Free Forever \u00b7 One-time {price} Full Unlock|\u7b2c 1 \u684c\u6c38\u4e45\u514d\u8cbb \u00b7 \u4e00\u6b21 {price} \u5168\u89e3\u9396|\u7b2c 1 \u684c\u6c38\u4e45\u514d\u8d39 \u00b7 \u4e00\u6b21 {price} \u5168\u89e3\u9501|\u53f01\u306f\u6c38\u4e45\u7121\u6599 \u00b7 {price} \u3067\u5168\u89e3\u9664\uff08\u8cb7\u3044\u5207\u308a\uff09|1\ubc88 \ud14c\uc774\ube14 \ud3c9\uc0dd \ubb34\ub8cc \u00b7 {price} \ud55c \ubc88\uc5d0 \uc804\uccb4 \ud574\uc81c|Tisch 1 dauerhaft gratis \u00b7 Alles einmalig f\u00fcr {price}|Table 1 gratuite \u00e0 vie \u00b7 Tout pour {price} en un achat|Mesa 1 gratis siempre \u00b7 Todo por {price} en un pago|Mesa 1 gr\u00e1tis para sempre \u00b7 Tudo por {price} uma vez|Tavolo 1 gratis per sempre \u00b7 Tutto a {price} una volta\nfree|Table 1 Free Forever|\u7b2c 1 \u684c\u6c38\u4e45\u514d\u8cbb|\u7b2c 1 \u684c\u6c38\u4e45\u514d\u8d39|\u53f01\u306f\u6c38\u4e45\u7121\u6599|1\ubc88 \ud14c\uc774\ube14 \ud3c9\uc0dd \ubb34\ub8cc|Tisch 1 dauerhaft gratis|Table 1 gratuite \u00e0 vie|Mesa 1 gratis siempre|Mesa 1 gr\u00e1tis para sempre|Tavolo 1 gratis per sempre\nbanner|Table 1 Free Forever \u00b7 One-Time Unlock|\u7b2c 1 \u684c\u6c38\u4e45\u514d\u8cbb \u00b7 \u4e00\u6b21\u8cb7\u65b7|\u7b2c 1 \u684c\u6c38\u4e45\u514d\u8d39 \u00b7 \u4e00\u6b21\u4e70\u65ad|\u53f01\u306f\u6c38\u4e45\u7121\u6599 \u00b7 \u8cb7\u3044\u5207\u308a|1\ubc88 \ud14c\uc774\ube14 \ud3c9\uc0dd \ubb34\ub8cc \u00b7 \ud55c \ubc88 \uacb0\uc81c|Tisch 1 dauerhaft gratis \u00b7 Einmalkauf|Table 1 gratuite \u00e0 vie \u00b7 Achat unique|Mesa 1 gratis siempre \u00b7 Pago \u00fanico|Mesa 1 gr\u00e1tis para sempre \u00b7 Compra \u00fanica|Tavolo 1 gratis per sempre \u00b7 Acquisto unico\nsettings|Settings|\u8a2d\u5b9a|\u8bbe\u7f6e|\u8a2d\u5b9a|\uc124\uc815|Einstellungen|R\u00e9glages|Ajustes|Configura\u00e7\u00f5es|Impostazioni\nlanguage|Language|\u8a9e\u8a00|\u8bed\u8a00|\u8a00\u8a9e|\uc5b8\uc5b4|Sprache|Langue|Idioma|Idioma|Lingua\nprivacy|Privacy Policy|\u96b1\u79c1\u6b0a\u653f\u7b56|\u9690\u79c1\u653f\u7b56|\u30d7\u30e9\u30a4\u30d0\u30b7\u30fc\u30dd\u30ea\u30b7\u30fc|\uac1c\uc778\uc815\ubcf4 \ucc98\ub9ac\ubc29\uce68|Datenschutz|Confidentialit\u00e9|Privacidad|Privacidade|Informativa privacy\nsound|Sound|\u97f3\u6548|\u97f3\u6548|\u52b9\u679c\u97f3|\ud6a8\uacfc\uc74c|Ton|Son|Sonido|Som|Suoni\nmusic|Music|\u97f3\u6a02|\u97f3\u4e50|\u97f3\u697d|\uc74c\uc545|Musik|Musique|M\u00fasica|M\u00fasica|Musica\nhaptics|Haptics|\u89f8\u89ba\u56de\u994b|\u89e6\u611f\u53cd\u9988|\u89e6\u899a|\uc9c4\ub3d9|Vibration|Vibrations|Vibraci\u00f3n|Vibra\u00e7\u00e3o|Vibrazione\nreducedMotion|Reduce motion|\u6e1b\u5c11\u52d5\u614b|\u51cf\u5c11\u52a8\u6001|\u52d5\u304d\u3092\u6e1b\u3089\u3059|\ub3d9\uc791 \uc904\uc774\uae30|Bewegung reduzieren|R\u00e9duire les animations|Reducir movimiento|Reduzir movimento|Riduci movimento\nreducedFlash|Reduce flashes|\u6e1b\u5c11\u9583\u5149|\u51cf\u5c11\u95ea\u5149|\u70b9\u6ec5\u3092\u6e1b\u3089\u3059|\uc12c\uad11 \uc904\uc774\uae30|Blitze reduzieren|R\u00e9duire les flashs|Reducir destellos|Reduzir flashes|Riduci lampi\nstore|Store: # items|\u5546\u5e97\uff1a# \u9805|\u5546\u5e97\uff1a# \u9879|\u30b9\u30c8\u30a2\uff1a# \u4ef6|\uc0c1\uc810 \uc0c1\ud488 #\uac1c|Shop mit # Artikeln|Boutique \u00b7 # articles|Tienda \u00b7 # art\u00edculos|Loja \u00b7 # itens|Negozio \u00b7 # articoli\nshare|Share|\u5206\u4eab|\u5206\u4eab|\u30b7\u30a7\u30a2|\uacf5\uc720|Teilen|Partager|Compartir|Compartilhar|Condividi\nrate|Rate us|\u7d66\u6211\u5011\u8a55\u5206|\u7ed9\u6211\u4eec\u8bc4\u5206|\u8a55\u4fa1\u3059\u308b|\ud3c9\uac00\ud558\uae30|Bewerten|Donner une note|Calificar|Avaliar|Valuta\nfeedback|Feedback|\u610f\u898b\u56de\u994b|\u610f\u89c1\u53cd\u9988|\u3054\u610f\u898b|\uc758\uacac \ubcf4\ub0b4\uae30|Feedback|Votre avis|Comentarios|Opini\u00e3o|Commenti\nrestore|Restore purchases|\u6062\u5fa9\u8cfc\u8cb7|\u6062\u590d\u8d2d\u4e70|\u8cfc\u5165\u3092\u5fa9\u5143|\uad6c\ub9e4 \ubcf5\uc6d0|K\u00e4ufe wiederherstellen|Restaurer les achats|Restaurar compras|Restaurar compras|Ripristina acquisti\nretry|Retry|\u91cd\u8a66|\u91cd\u8bd5|\u518d\u8a66\u884c|\ub2e4\uc2dc \uc2dc\ub3c4|Erneut versuchen|R\u00e9essayer|Reintentar|Tentar de novo|Riprova\noffline|Store unavailable|\u5546\u5e97\u7121\u6cd5\u4f7f\u7528|\u5546\u5e97\u4e0d\u53ef\u7528|\u30b9\u30c8\u30a2\u306b\u63a5\u7d9a\u3067\u304d\u307e\u305b\u3093|\uc0c1\uc810 \uc5f0\uacb0 \ubd88\uac00|Shop nicht verf\u00fcgbar|Boutique indisponible|Tienda no disponible|Loja indispon\u00edvel|Negozio non disponibile\nfull|Full Unlock|\u5168\u90e8\u89e3\u9396|\u5168\u90e8\u89e3\u9501|\u5168\u89e3\u9664|\uc804\uccb4 \ud574\uc81c|Vollversion|Version compl\u00e8te|Versi\u00f3n completa|Vers\u00e3o completa|Versione completa\nincludes|Tables 2\u20135 \u00b7 4 characters \u00b7 Endless \u00b7 Custom seeds|\u684c\u53f0 2\u20135 \u00b7 4 \u89d2\u8272 \u00b7 \u7121\u76e1 \u00b7 \u81ea\u8a02\u7a2e\u5b50|\u684c\u53f0 2\u20135 \u00b7 4 \u89d2\u8272 \u00b7 \u65e0\u5c3d \u00b7 \u81ea\u5b9a\u4e49\u79cd\u5b50|\u53f02\u301c5 \u00b7 4\u30ad\u30e3\u30e9 \u00b7 \u7121\u9650 \u00b7 \u30b7\u30fc\u30c9\u6307\u5b9a|2~5\ubc88 \u00b7 \uce90\ub9ad\ud130 4\uba85 \u00b7 \ubb34\ud55c \u00b7 \uc2dc\ub4dc \uc9c0\uc815|Tische 2\u20135 \u00b7 4 Figuren \u00b7 Endlos \u00b7 Startwerte|Tables 2\u20135 \u00b7 4 h\u00e9ros \u00b7 Infini \u00b7 Graines|Mesas 2\u20135 \u00b7 4 h\u00e9roes \u00b7 Infinito \u00b7 Semillas|Mesas 2\u20135 \u00b7 4 her\u00f3is \u00b7 Infinito \u00b7 Sementes|Tavoli 2\u20135 \u00b7 4 eroi \u00b7 Infinito \u00b7 Semi\npack|Neon Arcade + 20 peg variants|\u9713\u8679\u8857\u6a5f + 20 \u7a2e\u91d8\u5b50|\u9713\u8679\u8857\u673a + 20 \u79cd\u9489\u5b50|\u30cd\u30aa\u30f3\u53f0\uff0b20\u7a2e\u306e\u30d4\u30f3|\ub124\uc628 + \ud540 20\uc885|Neonhalle + 20 Varianten|Arcade n\u00e9on + 20 variantes|Ne\u00f3n + 20 variantes|Neon + 20 variantes|Neon + 20 varianti\nreroll|Refresh draft|\u5237\u65b0\u9078\u9805|\u5237\u65b0\u9009\u9879|\u5019\u88dc\u3092\u66f4\u65b0|\uc120\ud0dd \uac31\uc2e0|Neue Auswahl|Renouveler|Renovar|Renovar|Rinnova\nowned|Owned|\u5df2\u64c1\u6709|\u5df2\u62e5\u6709|\u8cfc\u5165\u6e08\u307f|\ubcf4\uc720 \uc911|Gekauft|Acquis|En propiedad|Adquirido|Acquistato\nwalnut|Walnut Parlor|\u80e1\u6843\u6728\u5ba2\u5ef3|\u80e1\u6843\u6728\u5ba2\u5385|\u30af\u30eb\u30df\u306e\u9593|\ud638\ub450\ub098\ubb34 \uc751\uc811\uc2e4|Walnusssalon|Salon en noyer|Sal\u00f3n de nogal|Sal\u00e3o de nogueira|Salone di noce\nneon|Neon Arcade|\u9713\u8679\u8857\u6a5f|\u9713\u8679\u8857\u673a|\u30cd\u30aa\u30f3\u8857|\ub124\uc628 \uc544\ucf00\uc774\ub4dc|Neonhalle|Arcade n\u00e9on|Arcade de ne\u00f3n|Fliperama neon|Sala neon\nbrass|Brass Clockwork|\u9ec3\u9285\u767c\u689d|\u9ec4\u94dc\u53d1\u6761|\u771f\u936e\u306e\u6642\u8a08|\ud669\ub3d9 \uc2dc\uacc4|Messinguhrwerk|Horloge de laiton|Reloj de lat\u00f3n|Rel\u00f3gio de lat\u00e3o|Orologio d\u2019ottone\nmagma|Magma Foundry|\u5ca9\u6f3f\u9444\u9020\u5ee0|\u5ca9\u6d46\u94f8\u9020\u5382|\u6eb6\u5ca9\u5de5\u623f|\uc6a9\uc554 \uc8fc\uc870\uc18c|Magmagie\u00dferei|Forge de magma|Fundici\u00f3n de magma|Fundi\u00e7\u00e3o de magma|Fonderia di magma\norbital|Zero-G Orbital|\u96f6\u91cd\u529b\u8ecc\u9053|\u96f6\u91cd\u529b\u8f68\u9053|\u7121\u91cd\u529b\u8ecc\u9053|\ubb34\uc911\ub825 \uada4\ub3c4|Schwerelos|Orbite z\u00e9ro G|\u00d3rbita cero G|\u00d3rbita zero G|Orbita zero G\nbase|Gemstone|\u5bf6\u77f3|\u5b9d\u77f3|\u5b9d\u77f3|\ubcf4\uc11d|Edelstein|Gemme|Gema|Gema|Gemma\nsplit|Split Prism|\u5206\u88c2\u7a1c\u93e1|\u5206\u88c2\u68f1\u955c|\u5206\u88c2\u30d7\u30ea\u30ba\u30e0|\ubd84\uc5f4 \ud504\ub9ac\uc998|Spaltprisma|Prisme double|Prisma doble|Prisma duplo|Prisma doppio\ncrit|Amber Bumper|\u7425\u73c0\u5f48\u677f|\u7425\u73c0\u5f39\u677f|\u7425\u73c0\u30d0\u30f3\u30d1\u30fc|\ud638\ubc15 \ubc94\ud37c|Bernsteinpuffer|Butoir d\u2019ambre|Rebote \u00e1mbar|Rebatedor \u00e2mbar|Respingente\nmagnet|Vortex Core|\u6f29\u6e26\u6838\u5fc3|\u6f29\u6da1\u6838\u5fc3|\u6e26\u306e\u6838|\uc18c\uc6a9\ub3cc\uc774 \ud575|Wirbelkern|C\u0153ur vortex|N\u00facleo v\u00f3rtice|N\u00facleo v\u00f3rtice|Nucleo vortice\nflame|Ember Furnace|\u70c8\u7130\u7210|\u70c8\u7130\u7089|\u6b8b\u308a\u706b\u306e\u7089|\ubd88\uc528 \uc6a9\uad11\ub85c|Glutofen|Four \u00e0 braises|Horno de brasas|Forno de brasas|Fornace\nmeteor|Meteor Forge|\u6d41\u661f\u7194\u7210|\u6d41\u661f\u7194\u7089|\u6d41\u661f\u306e\u7089|\uc720\uc131 \ub300\uc7a5\uac04|Meteorofen|Forge stellaire|Forja astral|Forja astral|Forgia astrale\ncoil|Storm Coil|\u98a8\u66b4\u7dda\u5708|\u98ce\u66b4\u7ebf\u5708|\u5d50\u306e\u30b3\u30a4\u30eb|\ud3ed\ud48d \ucf54\uc77c|Sturmspule|Bobine d\u2019orage|Bobina de tormenta|Bobina de tempestade|Bobina di tempesta\nsolar|Solar Magnet|\u592a\u967d\u78c1\u9435|\u592a\u9633\u78c1\u94c1|\u592a\u967d\u78c1\u77f3|\ud0dc\uc591 \uc790\uc11d|Sonnenmagnet|Aimant solaire|Im\u00e1n solar|\u00cdm\u00e3 solar|Magnete solare\nnova|Nova Prism|\u65b0\u661f\u7a1c\u93e1|\u65b0\u661f\u68f1\u955c|\u65b0\u661f\u30d7\u30ea\u30ba\u30e0|\uc2e0\uc131 \ud504\ub9ac\uc998|Novaprisma|Prisme nova|Prisma nova|Prisma nova|Prisma nova\nevolution|EVOLUTION|\u5947\u89c0\u9032\u5316|\u5947\u89c2\u8fdb\u5316|\u9032\u5316|\uc9c4\ud654|EVOLUTION|\u00c9VOLUTION|EVOLUCI\u00d3N|EVOLU\u00c7\u00c3O|EVOLUZIONE\nplace|Tap a gem \u00b7 Gold rings fuse|\u9ede\u5bf6\u77f3 \u00b7 \u91d1\u74b0\u53ef\u878d\u5408|\u70b9\u5b9d\u77f3 \u00b7 \u91d1\u73af\u53ef\u878d\u5408|\u5b9d\u77f3\u3092\u30bf\u30c3\u30d7 \u00b7 \u91d1\u306e\u8f2a\u3067\u878d\u5408|\ubcf4\uc11d \uc120\ud0dd \u00b7 \uae08\uc0c9\uc740 \uc735\ud569|Stein w\u00e4hlen \u00b7 Gold fusioniert|Touchez une gemme \u00b7 Or = fusion|Elige gema \u00b7 Oro = fusi\u00f3n|Toque na gema \u00b7 Ouro = fus\u00e3o|Tocca gemma \u00b7 Oro = fusione\naim|Drag to aim \u00b7 Release to drop|\u62d6\u66f3\u7784\u6e96 \u00b7 \u653e\u624b\u6295\u7403|\u62d6\u52a8\u7784\u51c6 \u00b7 \u677e\u624b\u6295\u7403|\u30c9\u30e9\u30c3\u30b0\u3067\u72d9\u3044\u3001\u96e2\u3057\u3066\u6295\u7403|\ub04c\uc5b4 \uc870\uc900\ud558\uace0 \ub193\uae30|Ziehen und loslassen|Glissez et rel\u00e2chez|Arrastra y suelta|Arraste e solte|Trascina e rilascia\npaddle|Slide to rescue|\u6ed1\u52d5\u6551\u7403|\u6ed1\u52a8\u6551\u7403|\u30b9\u30e9\u30a4\u30c9\u3067\u6551\u51fa|\ubc00\uc5b4 \uad6c\ucd9c|Zum Retten wischen|Glissez pour sauver|Desliza para salvar|Deslize para salvar|Scorri per salvare\nundo|Undo|\u5fa9\u539f|\u64a4\u9500|\u623b\u3059|\uc2e4\ud589 \ucde8\uc18c|Zur\u00fcck|Annuler|Deshacer|Desfazer|Annulla\nreset|Reset|\u91cd\u8a2d|\u91cd\u7f6e|\u30ea\u30bb\u30c3\u30c8|\ucd08\uae30\ud654|Zur\u00fccksetzen|R\u00e9initialiser|Reiniciar|Reiniciar|Ripristina\nround|Round|\u56de\u5408|\u56de\u5408|\u30e9\u30a6\u30f3\u30c9|\ub77c\uc6b4\ub4dc|Runde|Manche|Ronda|Rodada|Turno\nclear|Round clear|\u56de\u5408\u901a\u95dc|\u56de\u5408\u8fc7\u5173|\u30af\u30ea\u30a2|\ub77c\uc6b4\ub4dc \uc131\uacf5|Geschafft|Manche r\u00e9ussie|Ronda superada|Rodada vencida|Turno superato\nwon|Boss defeated|\u9996\u9818\u64ca\u7834|\u9996\u9886\u51fb\u7834|\u30dc\u30b9\u6483\u7834|\ubcf4\uc2a4 \uaca9\ud30c|Boss besiegt|Boss vaincu|Jefe derrotado|Chefe derrotado|Boss sconfitto\nlost|Run complete|\u672c\u5c40\u7d50\u675f|\u672c\u5c40\u7ed3\u675f|\u7d50\u679c|\uacb0\uacfc|Spielende|Partie termin\u00e9e|Fin de partida|Fim de jogo|Fine partita\nnext|Continue|\u7e7c\u7e8c|\u7ee7\u7eed|\u7d9a\u3051\u308b|\uacc4\uc18d|Weiter|Continuer|Continuar|Continuar|Continua\nhome|Home|\u9996\u9801|\u9996\u9875|\u30db\u30fc\u30e0|\ud648|Startseite|Accueil|Inicio|In\u00edcio|Home\nscore|Score|\u5206\u6578|\u5206\u6570|\u30b9\u30b3\u30a2|\uc810\uc218|Punkte|Score|Puntos|Pontos|Punti\npeak|Best multiplier|\u6700\u9ad8\u500d\u7387|\u6700\u9ad8\u500d\u7387|\u6700\u5927\u500d\u7387|\ucd5c\uace0 \ubc30\uc728|Bester Faktor|Meilleur facteur|Mejor factor|Maior fator|Fattore massimo\nwatch|Watch video \u00b7 +1 ball|\u89c0\u770b\u5f71\u7247 \u00b7 +1 \u7403|\u89c2\u770b\u89c6\u9891 \u00b7 +1 \u7403|\u52d5\u753b\u3092\u898b\u308b \u00b7 +1\u7403|\uc601\uc0c1 \ubcf4\uae30 \u00b7 +1\uac1c|Video ansehen \u00b7 +1 Kugel|Voir la vid\u00e9o \u00b7 +1 bille|Ver v\u00eddeo \u00b7 +1 bola|Ver v\u00eddeo \u00b7 +1 bola|Guarda video \u00b7 +1 sfera\nendless|Endless Overdrive|\u7121\u76e1\u8d85\u8f09|\u65e0\u5c3d\u8d85\u8f7d|\u7121\u9650\u52a0\u901f|\ubb34\ud55c \uac00\uc18d|Endlosmodus|Mode infini|Modo infinito|Modo infinito|Modalit\u00e0 infinita\nseed|Custom seed|\u81ea\u8a02\u7a2e\u5b50|\u81ea\u5b9a\u4e49\u79cd\u5b50|\u30b7\u30fc\u30c9\u6307\u5b9a|\uc2dc\ub4dc \uc9c0\uc815|Startwert|Graine|Semilla|Semente|Seme\nhero|Character|\u89d2\u8272|\u89d2\u8272|\u30ad\u30e3\u30e9|\uce90\ub9ad\ud130|Figur|Personnage|Personaje|Personagem|Personaggio\nspark|Spark|\u706b\u82b1|\u706b\u82b1|\u706b\u82b1|\ubd88\uaf43|Funke|\u00c9tincelle|Chispa|Fa\u00edsca|Scintilla\nmint|Goldsmith|\u91d1\u5320|\u91d1\u5320|\u91d1\u7d30\u5de5\u5e2b|\uae08\uc138\uacf5\uc0ac|Goldschmied|Orf\u00e8vre|Orfebre|Ourives|Orafo\norbit|Orbiter|\u661f\u4f7f|\u661f\u4f7f|\u661f\u306e\u4f7f\u8005|\ubcc4\uc9c0\uae30|Sternl\u00e4ufer|Astro|Astral|Astral|Astrale\ntwins|Twins|\u96d9\u5b50|\u53cc\u5b50|\u53cc\u5b50|\uc30d\ub465\uc774|Zwillinge|Jumeaux|Gemelos|G\u00eameos|Gemelli\nstarter|Starting peg|\u8d77\u59cb\u91d8\u5b50|\u8d77\u59cb\u9489\u5b50|\u521d\u671f\u30d4\u30f3|\uc2dc\uc791 \ud540|Startstein|Gemme initiale|Ficha inicial|Pino inicial|Perno iniziale\nclose|Close|\u95dc\u9589|\u5173\u95ed|\u9589\u3058\u308b|\ub2eb\uae30|Schlie\u00dfen|Fermer|Cerrar|Fechar|Chiudi\nboss|Boss|\u9996\u9818|\u9996\u9886|\u30dc\u30b9|\ubcf4\uc2a4|Boss|Boss|Jefe|Chefe|Boss\nresume|Resume|\u7e7c\u7e8c\u904a\u6232|\u7ee7\u7eed\u6e38\u620f|\u518d\u958b|\uc774\uc5b4\ud558\uae30|Fortsetzen|Reprendre|Reanudar|Retomar|Riprendi\nhelp|Split \u00b7 Chain \u00b7 Pull \u00d72 \u00b7 Ignite|\u5206\u88c2 \u00b7 \u9023\u9396 \u00b7 \u5438\u5f15 \u00d72 \u00b7 \u9ede\u71c3|\u5206\u88c2 \u00b7 \u8fde\u9501 \u00b7 \u5438\u5f15 \u00d72 \u00b7 \u70b9\u71c3|\u5206\u88c2 \u00b7 \u9023\u9396 \u00b7 \u5438\u5f15 \u00d72 \u00b7 \u767a\u706b|\ubd84\uc5f4 \u00b7 \uc5f0\uc1c4 \u00b7 \ud761\uc778 \u00d72 \u00b7 \uc810\ud654|Teilen \u00b7 Kette \u00b7 Sog \u00d72 \u00b7 Feuer|Division \u00b7 Cha\u00eene \u00b7 Aimant \u00d72 \u00b7 Feu|Divisi\u00f3n \u00b7 Cadena \u00b7 Im\u00e1n \u00d72 \u00b7 Fuego|Divis\u00e3o \u00b7 Cadeia \u00b7 \u00cdm\u00e3 \u00d72 \u00b7 Fogo|Divisione \u00b7 Catena \u00b7 Magnete \u00d72 \u00b7 Fuoco\n".trim().split(/\r?\n/).map(line=>{
+const strings=Object.fromEntries("lang|English|\u7e41\u9ad4\u4e2d\u6587|\u7b80\u4f53\u4e2d\u6587|\u65e5\u672c\u8a9e|\ud55c\uad6d\uc5b4|Deutsch|Fran\u00e7ais|Espa\u00f1ol|Portugu\u00eas (Brasil)|Italiano\ndrop|DROP IN|\u958b\u59cb\u6295\u7403|\u5f00\u59cb\u6295\u7403|\u30b9\u30bf\u30fc\u30c8|\uc2dc\uc791|LOS GEHT\u2019S|JOUER|JUGAR|JOGAR|GIOCA\ntable|Table|\u684c\u53f0|\u684c\u53f0|\u30c6\u30fc\u30d6\u30eb|\ud14c\uc774\ube14|Tisch|Table|Mesa|Mesa|Tavolo\ndaily|Daily|\u6bcf\u65e5\u6311\u6230|\u6bcf\u65e5\u6311\u6218|\u30c7\u30a4\u30ea\u30fc|\uc77c\uc77c \ub3c4\uc804|T\u00e4glich|D\u00e9fi du jour|Diario|Di\u00e1rio|Giornaliera\ncodex|Codex|\u5716\u9451|\u56fe\u9274|\u56f3\u9451|\ub3c4\uac10|Kodex|Codex|C\u00f3dice|Guia|Codice\nshop|Shop|\u5546\u5e97|\u5546\u5e97|\u30b7\u30e7\u30c3\u30d7|\uc0c1\uc810|Shop|Boutique|Tienda|Loja|Negozio\npromise|Table 1 Free Forever \u00b7 One-time {price} Full Unlock|\u7b2c 1 \u684c\u6c38\u4e45\u514d\u8cbb \u00b7 \u4e00\u6b21 {price} \u5168\u89e3\u9396|\u7b2c 1 \u684c\u6c38\u4e45\u514d\u8d39 \u00b7 \u4e00\u6b21 {price} \u5168\u89e3\u9501|\u53f01\u306f\u6c38\u4e45\u7121\u6599 \u00b7 {price} \u3067\u5168\u89e3\u9664\uff08\u8cb7\u3044\u5207\u308a\uff09|1\ubc88 \ud14c\uc774\ube14 \ud3c9\uc0dd \ubb34\ub8cc \u00b7 {price} \ud55c \ubc88\uc5d0 \uc804\uccb4 \ud574\uc81c|Tisch 1 dauerhaft gratis \u00b7 Alles einmalig f\u00fcr {price}|Table 1 gratuite \u00e0 vie \u00b7 Tout pour {price} en un achat|Mesa 1 gratis siempre \u00b7 Todo por {price} en un pago|Mesa 1 gr\u00e1tis para sempre \u00b7 Tudo por {price} uma vez|Tavolo 1 gratis per sempre \u00b7 Tutto a {price} una volta\nfree|Table 1 Free Forever|\u7b2c 1 \u684c\u6c38\u4e45\u514d\u8cbb|\u7b2c 1 \u684c\u6c38\u4e45\u514d\u8d39|\u53f01\u306f\u6c38\u4e45\u7121\u6599|1\ubc88 \ud14c\uc774\ube14 \ud3c9\uc0dd \ubb34\ub8cc|Tisch 1 dauerhaft gratis|Table 1 gratuite \u00e0 vie|Mesa 1 gratis siempre|Mesa 1 gr\u00e1tis para sempre|Tavolo 1 gratis per sempre\nbanner|Table 1 Free Forever \u00b7 One-Time Unlock|\u7b2c 1 \u684c\u6c38\u4e45\u514d\u8cbb \u00b7 \u4e00\u6b21\u8cb7\u65b7|\u7b2c 1 \u684c\u6c38\u4e45\u514d\u8d39 \u00b7 \u4e00\u6b21\u4e70\u65ad|\u53f01\u306f\u6c38\u4e45\u7121\u6599 \u00b7 \u8cb7\u3044\u5207\u308a|1\ubc88 \ud14c\uc774\ube14 \ud3c9\uc0dd \ubb34\ub8cc \u00b7 \ud55c \ubc88 \uacb0\uc81c|Tisch 1 dauerhaft gratis \u00b7 Einmalkauf|Table 1 gratuite \u00e0 vie \u00b7 Achat unique|Mesa 1 gratis siempre \u00b7 Pago \u00fanico|Mesa 1 gr\u00e1tis para sempre \u00b7 Compra \u00fanica|Tavolo 1 gratis per sempre \u00b7 Acquisto unico\nsettings|Settings|\u8a2d\u5b9a|\u8bbe\u7f6e|\u8a2d\u5b9a|\uc124\uc815|Einstellungen|R\u00e9glages|Ajustes|Configura\u00e7\u00f5es|Impostazioni\nlanguage|Language|\u8a9e\u8a00|\u8bed\u8a00|\u8a00\u8a9e|\uc5b8\uc5b4|Sprache|Langue|Idioma|Idioma|Lingua\nprivacy|Privacy Policy|\u96b1\u79c1\u6b0a\u653f\u7b56|\u9690\u79c1\u653f\u7b56|\u30d7\u30e9\u30a4\u30d0\u30b7\u30fc\u30dd\u30ea\u30b7\u30fc|\uac1c\uc778\uc815\ubcf4 \ucc98\ub9ac\ubc29\uce68|Datenschutz|Confidentialit\u00e9|Privacidad|Privacidade|Informativa privacy\nsound|Sound|\u97f3\u6548|\u97f3\u6548|\u52b9\u679c\u97f3|\ud6a8\uacfc\uc74c|Ton|Son|Sonido|Som|Suoni\nmusic|Music|\u97f3\u6a02|\u97f3\u4e50|\u97f3\u697d|\uc74c\uc545|Musik|Musique|M\u00fasica|M\u00fasica|Musica\nhaptics|Haptics|\u89f8\u89ba\u56de\u994b|\u89e6\u611f\u53cd\u9988|\u89e6\u899a|\uc9c4\ub3d9|Vibration|Vibrations|Vibraci\u00f3n|Vibra\u00e7\u00e3o|Vibrazione\nreducedMotion|Reduce motion|\u6e1b\u5c11\u52d5\u614b|\u51cf\u5c11\u52a8\u6001|\u52d5\u304d\u3092\u6e1b\u3089\u3059|\ub3d9\uc791 \uc904\uc774\uae30|Bewegung reduzieren|R\u00e9duire les animations|Reducir movimiento|Reduzir movimento|Riduci movimento\nreducedFlash|Reduce flashes|\u6e1b\u5c11\u9583\u5149|\u51cf\u5c11\u95ea\u5149|\u70b9\u6ec5\u3092\u6e1b\u3089\u3059|\uc12c\uad11 \uc904\uc774\uae30|Blitze reduzieren|R\u00e9duire les flashs|Reducir destellos|Reduzir flashes|Riduci lampi\nstore|Store: # items|\u5546\u5e97\uff1a# \u9805|\u5546\u5e97\uff1a# \u9879|\u30b9\u30c8\u30a2\uff1a# \u4ef6|\uc0c1\uc810 \uc0c1\ud488 #\uac1c|Shop mit # Artikeln|Boutique \u00b7 # articles|Tienda \u00b7 # art\u00edculos|Loja \u00b7 # itens|Negozio \u00b7 # articoli\nshare|Share|\u5206\u4eab|\u5206\u4eab|\u30b7\u30a7\u30a2|\uacf5\uc720|Teilen|Partager|Compartir|Compartilhar|Condividi\nrate|Rate us|\u7d66\u6211\u5011\u8a55\u5206|\u7ed9\u6211\u4eec\u8bc4\u5206|\u8a55\u4fa1\u3059\u308b|\ud3c9\uac00\ud558\uae30|Bewerten|Donner une note|Calificar|Avaliar|Valuta\nfeedback|Feedback|\u610f\u898b\u56de\u994b|\u610f\u89c1\u53cd\u9988|\u3054\u610f\u898b|\uc758\uacac \ubcf4\ub0b4\uae30|Feedback|Votre avis|Comentarios|Opini\u00e3o|Commenti\nrestore|Restore purchases|\u6062\u5fa9\u8cfc\u8cb7|\u6062\u590d\u8d2d\u4e70|\u8cfc\u5165\u3092\u5fa9\u5143|\uad6c\ub9e4 \ubcf5\uc6d0|K\u00e4ufe wiederherstellen|Restaurer les achats|Restaurar compras|Restaurar compras|Ripristina acquisti\nretry|Retry|\u91cd\u8a66|\u91cd\u8bd5|\u518d\u8a66\u884c|\ub2e4\uc2dc \uc2dc\ub3c4|Erneut versuchen|R\u00e9essayer|Reintentar|Tentar de novo|Riprova\noffline|Store unavailable|\u5546\u5e97\u7121\u6cd5\u4f7f\u7528|\u5546\u5e97\u4e0d\u53ef\u7528|\u30b9\u30c8\u30a2\u306b\u63a5\u7d9a\u3067\u304d\u307e\u305b\u3093|\uc0c1\uc810 \uc5f0\uacb0 \ubd88\uac00|Shop nicht verf\u00fcgbar|Boutique indisponible|Tienda no disponible|Loja indispon\u00edvel|Negozio non disponibile\nfull|Full Unlock|\u5168\u90e8\u89e3\u9396|\u5168\u90e8\u89e3\u9501|\u5168\u89e3\u9664|\uc804\uccb4 \ud574\uc81c|Vollversion|Version compl\u00e8te|Versi\u00f3n completa|Vers\u00e3o completa|Versione completa\nreroll|Refresh draft|\u5237\u65b0\u9078\u9805|\u5237\u65b0\u9009\u9879|\u5019\u88dc\u3092\u66f4\u65b0|\uc120\ud0dd \uac31\uc2e0|Neue Auswahl|Renouveler|Renovar|Renovar|Rinnova\nowned|Owned|\u5df2\u64c1\u6709|\u5df2\u62e5\u6709|\u8cfc\u5165\u6e08\u307f|\ubcf4\uc720 \uc911|Gekauft|Acquis|En propiedad|Adquirido|Acquistato\nbase|Gemstone|\u5bf6\u77f3|\u5b9d\u77f3|\u5b9d\u77f3|\ubcf4\uc11d|Edelstein|Gemme|Gema|Gema|Gemma\nsplit|Split Prism|\u5206\u88c2\u7a1c\u93e1|\u5206\u88c2\u68f1\u955c|\u5206\u88c2\u30d7\u30ea\u30ba\u30e0|\ubd84\uc5f4 \ud504\ub9ac\uc998|Spaltprisma|Prisme double|Prisma doble|Prisma duplo|Prisma doppio\ncrit|Amber Bumper|\u7425\u73c0\u5f48\u677f|\u7425\u73c0\u5f39\u677f|\u7425\u73c0\u30d0\u30f3\u30d1\u30fc|\ud638\ubc15 \ubc94\ud37c|Bernsteinpuffer|Butoir d\u2019ambre|Rebote \u00e1mbar|Rebatedor \u00e2mbar|Respingente\nmagnet|Vortex Core|\u6f29\u6e26\u6838\u5fc3|\u6f29\u6da1\u6838\u5fc3|\u6e26\u306e\u6838|\uc18c\uc6a9\ub3cc\uc774 \ud575|Wirbelkern|C\u0153ur vortex|N\u00facleo v\u00f3rtice|N\u00facleo v\u00f3rtice|Nucleo vortice\nflame|Ember Furnace|\u70c8\u7130\u7210|\u70c8\u7130\u7089|\u6b8b\u308a\u706b\u306e\u7089|\ubd88\uc528 \uc6a9\uad11\ub85c|Glutofen|Four \u00e0 braises|Horno de brasas|Forno de brasas|Fornace\nmeteor|Meteor Forge|\u6d41\u661f\u7194\u7210|\u6d41\u661f\u7194\u7089|\u6d41\u661f\u306e\u7089|\uc720\uc131 \ub300\uc7a5\uac04|Meteorofen|Forge stellaire|Forja astral|Forja astral|Forgia astrale\ncoil|Storm Coil|\u98a8\u66b4\u7dda\u5708|\u98ce\u66b4\u7ebf\u5708|\u5d50\u306e\u30b3\u30a4\u30eb|\ud3ed\ud48d \ucf54\uc77c|Sturmspule|Bobine d\u2019orage|Bobina de tormenta|Bobina de tempestade|Bobina di tempesta\nsolar|Solar Magnet|\u592a\u967d\u78c1\u9435|\u592a\u9633\u78c1\u94c1|\u592a\u967d\u78c1\u77f3|\ud0dc\uc591 \uc790\uc11d|Sonnenmagnet|Aimant solaire|Im\u00e1n solar|\u00cdm\u00e3 solar|Magnete solare\nnova|Nova Prism|\u65b0\u661f\u7a1c\u93e1|\u65b0\u661f\u68f1\u955c|\u65b0\u661f\u30d7\u30ea\u30ba\u30e0|\uc2e0\uc131 \ud504\ub9ac\uc998|Novaprisma|Prisme nova|Prisma nova|Prisma nova|Prisma nova\nevolution|EVOLUTION|\u5947\u89c0\u9032\u5316|\u5947\u89c2\u8fdb\u5316|\u9032\u5316|\uc9c4\ud654|EVOLUTION|\u00c9VOLUTION|EVOLUCI\u00d3N|EVOLU\u00c7\u00c3O|EVOLUZIONE\nplace|Tap a gem \u00b7 Gold rings fuse|\u9ede\u5bf6\u77f3 \u00b7 \u91d1\u74b0\u53ef\u878d\u5408|\u70b9\u5b9d\u77f3 \u00b7 \u91d1\u73af\u53ef\u878d\u5408|\u5b9d\u77f3\u3092\u30bf\u30c3\u30d7 \u00b7 \u91d1\u306e\u8f2a\u3067\u878d\u5408|\ubcf4\uc11d \uc120\ud0dd \u00b7 \uae08\uc0c9\uc740 \uc735\ud569|Stein w\u00e4hlen \u00b7 Gold fusioniert|Touchez une gemme \u00b7 Or = fusion|Elige gema \u00b7 Oro = fusi\u00f3n|Toque na gema \u00b7 Ouro = fus\u00e3o|Tocca gemma \u00b7 Oro = fusione\naim|Drag to aim \u00b7 Release to drop|\u62d6\u66f3\u7784\u6e96 \u00b7 \u653e\u624b\u6295\u7403|\u62d6\u52a8\u7784\u51c6 \u00b7 \u677e\u624b\u6295\u7403|\u30c9\u30e9\u30c3\u30b0\u3067\u72d9\u3044\u3001\u96e2\u3057\u3066\u6295\u7403|\ub04c\uc5b4 \uc870\uc900\ud558\uace0 \ub193\uae30|Ziehen und loslassen|Glissez et rel\u00e2chez|Arrastra y suelta|Arraste e solte|Trascina e rilascia\npaddle|Slide to rescue|\u6ed1\u52d5\u6551\u7403|\u6ed1\u52a8\u6551\u7403|\u30b9\u30e9\u30a4\u30c9\u3067\u6551\u51fa|\ubc00\uc5b4 \uad6c\ucd9c|Zum Retten wischen|Glissez pour sauver|Desliza para salvar|Deslize para salvar|Scorri per salvare\nundo|Undo|\u5fa9\u539f|\u64a4\u9500|\u623b\u3059|\uc2e4\ud589 \ucde8\uc18c|Zur\u00fcck|Annuler|Deshacer|Desfazer|Annulla\nreset|Reset|\u91cd\u8a2d|\u91cd\u7f6e|\u30ea\u30bb\u30c3\u30c8|\ucd08\uae30\ud654|Zur\u00fccksetzen|R\u00e9initialiser|Reiniciar|Reiniciar|Ripristina\nround|Round|\u56de\u5408|\u56de\u5408|\u30e9\u30a6\u30f3\u30c9|\ub77c\uc6b4\ub4dc|Runde|Manche|Ronda|Rodada|Turno\nclear|Round clear|\u56de\u5408\u901a\u95dc|\u56de\u5408\u8fc7\u5173|\u30af\u30ea\u30a2|\ub77c\uc6b4\ub4dc \uc131\uacf5|Geschafft|Manche r\u00e9ussie|Ronda superada|Rodada vencida|Turno superato\nwon|Boss defeated|\u9996\u9818\u64ca\u7834|\u9996\u9886\u51fb\u7834|\u30dc\u30b9\u6483\u7834|\ubcf4\uc2a4 \uaca9\ud30c|Boss besiegt|Boss vaincu|Jefe derrotado|Chefe derrotado|Boss sconfitto\nlost|Run complete|\u672c\u5c40\u7d50\u675f|\u672c\u5c40\u7ed3\u675f|\u7d50\u679c|\uacb0\uacfc|Spielende|Partie termin\u00e9e|Fin de partida|Fim de jogo|Fine partita\nnext|Continue|\u7e7c\u7e8c|\u7ee7\u7eed|\u7d9a\u3051\u308b|\uacc4\uc18d|Weiter|Continuer|Continuar|Continuar|Continua\nhome|Home|\u9996\u9801|\u9996\u9875|\u30db\u30fc\u30e0|\ud648|Startseite|Accueil|Inicio|In\u00edcio|Home\nscore|Score|\u5206\u6578|\u5206\u6570|\u30b9\u30b3\u30a2|\uc810\uc218|Punkte|Score|Puntos|Pontos|Punti\npeak|Best multiplier|\u6700\u9ad8\u500d\u7387|\u6700\u9ad8\u500d\u7387|\u6700\u5927\u500d\u7387|\ucd5c\uace0 \ubc30\uc728|Bester Faktor|Meilleur facteur|Mejor factor|Maior fator|Fattore massimo\nendless|Endless Overdrive|\u7121\u76e1\u8d85\u8f09|\u65e0\u5c3d\u8d85\u8f7d|\u7121\u9650\u52a0\u901f|\ubb34\ud55c \uac00\uc18d|Endlosmodus|Mode infini|Modo infinito|Modo infinito|Modalit\u00e0 infinita\nseed|Custom seed|\u81ea\u8a02\u7a2e\u5b50|\u81ea\u5b9a\u4e49\u79cd\u5b50|\u30b7\u30fc\u30c9\u6307\u5b9a|\uc2dc\ub4dc \uc9c0\uc815|Startwert|Graine|Semilla|Semente|Seme\nhero|Character|\u89d2\u8272|\u89d2\u8272|\u30ad\u30e3\u30e9|\uce90\ub9ad\ud130|Figur|Personnage|Personaje|Personagem|Personaggio\nspark|Spark|\u706b\u82b1|\u706b\u82b1|\u706b\u82b1|\ubd88\uaf43|Funke|\u00c9tincelle|Chispa|Fa\u00edsca|Scintilla\nmint|Goldsmith|\u91d1\u5320|\u91d1\u5320|\u91d1\u7d30\u5de5\u5e2b|\uae08\uc138\uacf5\uc0ac|Goldschmied|Orf\u00e8vre|Orfebre|Ourives|Orafo\norbit|Orbiter|\u661f\u4f7f|\u661f\u4f7f|\u661f\u306e\u4f7f\u8005|\ubcc4\uc9c0\uae30|Sternl\u00e4ufer|Astro|Astral|Astral|Astrale\ntwins|Twins|\u96d9\u5b50|\u53cc\u5b50|\u53cc\u5b50|\uc30d\ub465\uc774|Zwillinge|Jumeaux|Gemelos|G\u00eameos|Gemelli\nstarter|Starting peg|\u8d77\u59cb\u91d8\u5b50|\u8d77\u59cb\u9489\u5b50|\u521d\u671f\u30d4\u30f3|\uc2dc\uc791 \ud540|Startstein|Gemme initiale|Ficha inicial|Pino inicial|Perno iniziale\nclose|Close|\u95dc\u9589|\u5173\u95ed|\u9589\u3058\u308b|\ub2eb\uae30|Schlie\u00dfen|Fermer|Cerrar|Fechar|Chiudi\nboss|Boss|\u9996\u9818|\u9996\u9886|\u30dc\u30b9|\ubcf4\uc2a4|Boss|Boss|Jefe|Chefe|Boss\nresume|Resume|\u7e7c\u7e8c\u904a\u6232|\u7ee7\u7eed\u6e38\u620f|\u518d\u958b|\uc774\uc5b4\ud558\uae30|Fortsetzen|Reprendre|Reanudar|Retomar|Riprendi\nhelp|Split \u00b7 Chain \u00b7 Pull \u00d72 \u00b7 Ignite|\u5206\u88c2 \u00b7 \u9023\u9396 \u00b7 \u5438\u5f15 \u00d72 \u00b7 \u9ede\u71c3|\u5206\u88c2 \u00b7 \u8fde\u9501 \u00b7 \u5438\u5f15 \u00d72 \u00b7 \u70b9\u71c3|\u5206\u88c2 \u00b7 \u9023\u9396 \u00b7 \u5438\u5f15 \u00d72 \u00b7 \u767a\u706b|\ubd84\uc5f4 \u00b7 \uc5f0\uc1c4 \u00b7 \ud761\uc778 \u00d72 \u00b7 \uc810\ud654|Teilen \u00b7 Kette \u00b7 Sog \u00d72 \u00b7 Feuer|Division \u00b7 Cha\u00eene \u00b7 Aimant \u00d72 \u00b7 Feu|Divisi\u00f3n \u00b7 Cadena \u00b7 Im\u00e1n \u00d72 \u00b7 Fuego|Divis\u00e3o \u00b7 Cadeia \u00b7 \u00cdm\u00e3 \u00d72 \u00b7 Fogo|Divisione \u00b7 Catena \u00b7 Magnete \u00d72 \u00b7 Fuoco\nguide|How to Play|\u73a9\u6cd5\u8aaa\u660e|\u73a9\u6cd5\u8bf4\u660e|\u904a\u3073\u65b9|\uac8c\uc784 \ubc29\ubc95|Spielanleitung|Comment jouer|C\u00f3mo jugar|Como jogar|Come si gioca\ngoal|Reach the rent target before your balls run out to clear the round!|\u5f48\u73e0\u7528\u5b8c\u524d\u9054\u6210\u79df\u91d1\u76ee\u6a19\uff0c\u5373\u53ef\u904e\u95dc\uff01|\u5f39\u73e0\u7528\u5b8c\u524d\u8fbe\u6210\u79df\u91d1\u76ee\u6807\uff0c\u5373\u53ef\u8fc7\u5173\uff01|\u7403\u304c\u5c3d\u304d\u308b\u524d\u306b\u5bb6\u8cc3\u306e\u76ee\u6a19\u3092\u9054\u6210\u3057\u3066\u30af\u30ea\u30a2\uff01|\uacf5\uc744 \ub2e4 \uc4f0\uae30 \uc804\uc5d0 \uc784\ub300\ub8cc \ubaa9\ud45c\ub97c \ucc44\uc6b0\uba74 \uc131\uacf5!|Erreiche die Zielmiete, bevor dir die Kugeln ausgehen!|Atteignez le loyer cible avant de manquer de billes !|\u00a1Alcanza el alquiler antes de quedarte sin bolas!|Cubra o aluguel antes de acabar as bolas!|Raggiungi l\u2019affitto prima di finire le sfere!\nrule1|Aim and release. Slide the paddle for a second bounce.|\u7784\u6e96\u5f8c\u653e\u624b\uff0c\u6ed1\u52d5\u5f48\u677f\u6551\u7403\u3002|\u7784\u51c6\u540e\u677e\u624b\uff0c\u6ed1\u52a8\u5f39\u677f\u6551\u7403\u3002|\u72d9\u3063\u3066\u6307\u3092\u96e2\u3057\u3001\u30d1\u30c9\u30eb\u3067\u6551\u304a\u3046\u3002|\uc870\uc900 \ud6c4 \ub193\uace0 \ud328\ub4e4\ub85c \ud295\uae30\uc138\uc694.|Ziele, lass los und rette die Kugel mit dem Schl\u00e4ger.|Visez, l\u00e2chez, puis sauvez la bille avec la palette.|Apunta, suelta y salva la bola con la paleta.|Mire, solte e salve a bola com a raquete.|Mira, rilascia e salva la sfera con la paletta.\nrule2|Draft a peg. Match a gold ring to fuse a Wonder Peg.|\u9078\u91d8\u653e\u5165\u91d1\u74b0\uff0c\u878d\u5408\u5947\u89c0\u91d8\u3002|\u9009\u9489\u653e\u5165\u91d1\u73af\uff0c\u878d\u5408\u5947\u89c2\u9489\u3002|\u30d4\u30f3\u3092\u9078\u3073\u3001\u91d1\u306e\u8f2a\u3067\u5947\u8de1\u306e\u30d4\u30f3\u306b\u5408\u6210\u3002|\ud540\uc744 \uace8\ub77c \uae08\uc0c9 \ub9c1\uc5d0\uc11c \uae30\uc801\uc758 \ud540\uc73c\ub85c \uc735\ud569\ud558\uc138\uc694.|W\u00e4hle einen Stein und bilde im Goldring einen Wunderstein.|Placez une gemme sur un anneau dor\u00e9 pour cr\u00e9er une merveille.|Elige una ficha y fusi\u00f3nala en un aro dorado.|Escolha um pino e combine no aro dourado.|Scegli un perno e fondilo nell\u2019anello dorato.\nboost|Use boosters|\u4f7f\u7528\u9053\u5177|\u4f7f\u7528\u9053\u5177|\u30a2\u30a4\u30c6\u30e0\u3092\u4f7f\u3046|\ubd80\uc2a4\ud130 \uc0ac\uc6a9|Extras nutzen|Bonus|Usa potenciadores|Use refor\u00e7os|Usa i bonus\npractice|Start 3-Step Practice|\u958b\u59cb\u4e09\u6b65\u7df4\u7fd2|\u5f00\u59cb\u4e09\u6b65\u7ec3\u4e60|3\u30b9\u30c6\u30c3\u30d7\u7df4\u7fd2\u958b\u59cb|3\ub2e8\uacc4 \uc5f0\uc2b5 \uc2dc\uc791|\u00dcbung in 3 Schritten|S\u2019entra\u00eener en 3 \u00e9tapes|Practicar en 3 pasos|Treinar em 3 passos|Allenati in 3 passi\nstep1|Aim at the glowing gems and release|\u7784\u6e96\u767c\u5149\u5bf6\u77f3\u5f8c\u653e\u624b|\u7784\u51c6\u53d1\u5149\u5b9d\u77f3\u540e\u677e\u624b|\u5149\u308b\u5b9d\u77f3\u3092\u72d9\u3063\u3066\u96e2\u3059|\ube5b\ub098\ub294 \ubcf4\uc11d\uc744 \uc870\uc900\ud558\uace0 \ub193\uae30|Auf leuchtende Steine zielen und loslassen|Visez les gemmes brillantes et rel\u00e2chez|Apunta a las gemas brillantes y suelta|Mire nas gemas brilhantes e solte|Mira alle gemme luminose e rilascia\nstep2|Pick the glowing peg below|\u9078\u64c7\u4e0b\u65b9\u767c\u5149\u7684\u91d8\u5b50|\u9009\u62e9\u4e0b\u65b9\u53d1\u5149\u7684\u9489\u5b50|\u4e0b\u306e\u5149\u308b\u30d4\u30f3\u3092\u9078\u3076|\uc544\ub798 \ube5b\ub098\ub294 \ud540 \uc120\ud0dd|Leuchtenden Stein unten w\u00e4hlen|Choisissez la gemme \u00e9clair\u00e9e en bas|Elige la ficha brillante de abajo|Escolha o pino iluminado abaixo|Scegli il perno luminoso in basso\nfuse|Tap the gold ring to fuse|\u9ede\u91d1\u74b0\u878d\u5408|\u70b9\u91d1\u73af\u878d\u5408|\u91d1\u306e\u8f2a\u3092\u30bf\u30c3\u30d7\u3057\u3066\u5408\u6210|\uae08\uc0c9 \ub9c1\uc744 \ub20c\ub7ec \uc735\ud569|Zum Verbinden Goldring antippen|Touchez l\u2019anneau pour fusionner|Toca el aro dorado para fusionar|Toque no aro para combinar|Tocca l\u2019anello per fondere\nstep3|Drop again to fill the rent bar|\u518d\u6b21\u6295\u7403\uff0c\u586b\u6eff\u79df\u91d1\u689d|\u518d\u6b21\u6295\u7403\uff0c\u586b\u6ee1\u79df\u91d1\u6761|\u3082\u3046\u4e00\u5ea6\u843d\u3068\u3057\u3066\u5bb6\u8cc3\u3092\u6e80\u305f\u3059|\ub2e4\uc2dc \ub193\uc544 \uc784\ub300\ub8cc \ucc44\uc6b0\uae30|Wirf erneut f\u00fcr die Zielmiete|Relancez pour remplir la jauge|Lanza para llenar la barra|Solte para encher a barra|Lancia per riempire la barra\nrent|Rent|\u79df\u91d1|\u79df\u91d1|\u5bb6\u8cc3|\uc784\ub300\ub8cc|Miete|Loyer|Alquiler|Aluguel|Affitto\ntables|Choose a Table|\u9078\u64c7\u684c\u53f0|\u9009\u62e9\u684c\u53f0|\u53f0\u3092\u9078\u3076|\ud14c\uc774\ube14 \uc120\ud0dd|Tisch w\u00e4hlen|Choisir une table|Elige mesa|Escolha a mesa|Scegli tavolo\nclassic|Classic Arcade|\u7d93\u5178\u8857\u6a5f|\u7ecf\u5178\u8857\u673a|\u30af\u30e9\u30b7\u30c3\u30af|\ud074\ub798\uc2dd|Klassik|Arcade classique|Arcade cl\u00e1sico|Arcade cl\u00e1ssico|Arcade classico\nmaster|Grand Master|\u5927\u5e2b\u6bbf\u5802|\u5927\u5e08\u6bbf\u5802|\u30b0\u30e9\u30f3\u30c9\u30de\u30b9\u30bf\u30fc|\uadf8\ub79c\ub4dc \ub9c8\uc2a4\ud130|Gro\u00dfmeister|Grand ma\u00eetre|Gran maestro|Gr\u00e3o-mestre|Gran maestro\nsunlit|Sunlit Parlor|\u65e5\u5149\u5ba2\u5ef3|\u65e5\u5149\u5ba2\u5385|\u967d\u3060\u307e\u308a\u306e\u9593|\ud587\uc0b4 \uc751\uc811\uc2e4|Sonnensalon|Salon ensoleill\u00e9|Sal\u00f3n soleado|Sal\u00e3o ensolarado|Salone del sole\ncopper|Copper Foundry|\u7d05\u9285\u9444\u9020\u5ee0|\u7ea2\u94dc\u94f8\u9020\u5382|\u9285\u306e\u92f3\u9020\u6240|\uad6c\ub9ac \uc8fc\uc870\uc18c|Kupfergie\u00dferei|Fonderie de cuivre|Fundici\u00f3n de cobre|Fundi\u00e7\u00e3o de cobre|Fonderia di rame\nvelvet|Velvet Salon|\u5929\u9d5d\u7d68\u6c99\u9f8d|\u5929\u9e45\u7ed2\u6c99\u9f99|\u30d3\u30ed\u30fc\u30c9\u306e\u9593|\ubca8\ubcb3 \uc0b4\ub871|Samtsalon|Salon de velours|Sal\u00f3n de terciopelo|Sal\u00e3o de veludo|Sala di velluto\nclockwork|Clockwork Hall|\u767c\u689d\u5927\u5ef3|\u53d1\u6761\u5927\u5385|\u6642\u8a08\u306e\u5e83\u9593|\uc2dc\uacc4 \uc804\ub2f9|Uhrwerkhalle|Hall m\u00e9canique|Sala mec\u00e1nica|Sal\u00e3o mec\u00e2nico|Sala meccanica\nroyal|Royal Arcade|\u7687\u5bb6\u8857\u6a5f|\u7687\u5bb6\u8857\u673a|\u738b\u5bb6\u306e\u904a\u6280\u5834|\uc655\uc2e4 \uc624\ub77d\uc2e4|K\u00f6nigsarkade|Arcade royale|Arcade real|Arcade real|Arcade reale\nsakura|Sakura Terrace|\u6afb\u82b1\u9732\u53f0|\u6a31\u82b1\u9732\u53f0|\u685c\u306e\u30c6\u30e9\u30b9|\ubc9a\uaf43 \ud14c\ub77c\uc2a4|Kirschterrasse|Terrasse sakura|Terraza sakura|Terra\u00e7o sakura|Terrazza sakura\nalpine|Alpine Lodge|\u9ad8\u5c71\u6728\u5c4b|\u9ad8\u5c71\u6728\u5c4b|\u96ea\u5c71\u306e\u5c71\u8358|\uace0\uc0b0 \uc0b0\uc7a5|Alpenh\u00fctte|Chalet alpin|Caba\u00f1a alpina|Chal\u00e9 alpino|Rifugio alpino\nstarlight|Starlight Vault|\u661f\u5149\u7a79\u9802|\u661f\u5149\u7a79\u9876|\u661f\u306e\u5929\u4e95|\ubcc4\ube5b \ucc9c\uc7a5|Sternengew\u00f6lbe|Vo\u00fbte \u00e9toil\u00e9e|B\u00f3veda estelar|Ab\u00f3bada estelar|Volta stellata\noasis|Oasis Bazaar|\u7da0\u6d32\u5e02\u96c6|\u7eff\u6d32\u5e02\u96c6|\u30aa\u30a2\u30b7\u30b9\u5e02\u5834|\uc624\uc544\uc2dc\uc2a4 \uc2dc\uc7a5|Oasenbasar|Bazar de l\u2019oasis|Bazar del oasis|Bazar do o\u00e1sis|Bazar dell\u2019oasi\ncelestial|Celestial Crown|\u5929\u754c\u738b\u51a0|\u5929\u754c\u738b\u51a0|\u5929\u7a7a\u306e\u738b\u51a0|\ucc9c\uc0c1\uc758 \uc655\uad00|Himmelskrone|Couronne c\u00e9leste|Corona celeste|Coroa celeste|Corona celeste\nguides|Aim Guide|\u7784\u6e96\u8f14\u52a9|\u7784\u51c6\u8f85\u52a9|\u7167\u6e96\u30ac\u30a4\u30c9|\uc870\uc900 \uac00\uc774\ub4dc|Zielhilfe|Aide \u00e0 la vis\u00e9e|Gu\u00eda de tiro|Guia de mira|Guida di mira\nrerolls|Draft Reroll|\u91cd\u9078|\u91cd\u9009|\u518d\u62bd\u9078|\ub2e4\uc2dc \uc120\ud0dd|Neue Auswahl|Nouveau tirage|Nueva selecci\u00f3n|Nova sele\u00e7\u00e3o|Nuova scelta\nmultiballs|Golden Multiball|\u9ec3\u91d1\u591a\u7403|\u9ec4\u91d1\u591a\u7403|\u9ec4\u91d1\u30de\u30eb\u30c1\u30dc\u30fc\u30eb|\ud669\uae08 \uba40\ud2f0\ubcfc|Gold-Multiball|Multibille dor\u00e9e|Multibola dorada|Multibola dourada|Multisfera d\u2019oro\nrescues|Rescue \u00b7 +3 Balls|\u6551\u63f4 \u00b7 +3 \u7403|\u6551\u63f4 \u00b7 +3 \u7403|\u6551\u6e08 \u00b7 +3\u7403|\uad6c\ucd9c \u00b7 \uacf5 +3\uac1c|Rettung \u00b7 +3 Kugeln|Sauvetage \u00b7 +3 billes|Rescate \u00b7 +3 bolas|Resgate \u00b7 +3 bolas|Salvataggio \u00b7 +3 sfere\nlimit|Daily video limit reached|\u4eca\u65e5\u5f71\u7247\u5df2\u9054\u4e0a\u9650|\u4eca\u65e5\u89c6\u9891\u5df2\u8fbe\u4e0a\u9650|\u672c\u65e5\u306e\u52d5\u753b\u4e0a\u9650\u3067\u3059|\uc624\ub298 \uc601\uc0c1 \ud55c\ub3c4 \ub3c4\ub2ec|Videolimit erreicht|Limite vid\u00e9o atteinte|L\u00edmite de v\u00eddeos|Limite de v\u00eddeos|Limite video raggiunto\nreplays|Daily replays|\u6bcf\u65e5\u91cd\u73a9|\u6bcf\u65e5\u91cd\u73a9|\u30c7\u30a4\u30ea\u30fc\u518d\u6311\u6226|\uc77c\uc77c \uc7ac\ub3c4\uc804|Tageswiederholungen|Rejouer le d\u00e9fi|Repetir desaf\u00edo|Repetir desafio|Ripeti la sfida\nincludes|10 Tables (100 Rounds) \u00b7 Endless \u00b7 Daily Replays|10 \u684c\uff08100 \u56de\u5408\uff09\u00b7 \u7121\u76e1 \u00b7 \u6bcf\u65e5\u91cd\u73a9|10 \u684c\uff08100 \u56de\u5408\uff09\u00b7 \u65e0\u5c3d \u00b7 \u6bcf\u65e5\u91cd\u73a9|10\u53f0\uff08100\u30e9\u30a6\u30f3\u30c9\uff09\u00b7 \u7121\u9650 \u00b7 \u518d\u6311\u6226|10\uac1c \ud14c\uc774\ube14(100\ub77c\uc6b4\ub4dc) \u00b7 \ubb34\ud55c \u00b7 \uc7ac\ub3c4\uc804|10 Tische (100 Runden) \u00b7 Endlos \u00b7 Tageswiederholungen|10 tables (100 manches) \u00b7 Infini \u00b7 D\u00e9fis illimit\u00e9s|10 mesas (100 rondas) \u00b7 Infinito \u00b7 Repeticiones|10 mesas (100 rodadas) \u00b7 Infinito \u00b7 Repeti\u00e7\u00f5es|10 tavoli (100 turni) \u00b7 Infinito \u00b7 Sfide illimitate\nstarter_pack|Starter Bundle|\u65b0\u624b\u79ae\u5305|\u65b0\u624b\u793c\u5305|\u30b9\u30bf\u30fc\u30bf\u30fc\u30bb\u30c3\u30c8|\uc2a4\ud0c0\ud130 \ubc88\ub4e4|Starterpaket|Pack de d\u00e9part|Paquete inicial|Pacote inicial|Pacchetto iniziale\nfull_unlock|Full Unlock|\u5168\u90e8\u89e3\u9396|\u5168\u90e8\u89e3\u9501|\u5168\u89e3\u9664|\uc804\uccb4 \ud574\uc81c|Vollversion|Version compl\u00e8te|Versi\u00f3n completa|Vers\u00e3o completa|Versione completa\ntable_pack_1|Golden Arcade Cabinet Theme|\u9ec3\u91d1\u8857\u6a5f\u4e3b\u984c|\u9ec4\u91d1\u8857\u673a\u4e3b\u9898|\u9ec4\u91d1\u7b50\u4f53\u30c6\u30fc\u30de|\ud669\uae08 \uc624\ub77d\uae30 \ud14c\ub9c8|Goldenes Geh\u00e4use|Borne dor\u00e9e|M\u00e1quina dorada|M\u00e1quina dourada|Cabinato dorato\nreroll_pack_s|Aim & Reroll Pack|\u7784\u6e96\u8207\u91cd\u9078\u5305|\u7784\u51c6\u4e0e\u91cd\u9009\u5305|\u7167\u6e96\uff06\u518d\u62bd\u9078\u30bb\u30c3\u30c8|\uc870\uc900 \ubc0f \uc7ac\uc120\ud0dd \ud329|Ziel- und Wahlpaket|Vis\u00e9e et tirage|Punter\u00eda y selecci\u00f3n|Mira e sele\u00e7\u00e3o|Mira e scelta\nmultiball_pack|Golden Multiball Pack|\u9ec3\u91d1\u591a\u7403\u5305|\u9ec4\u91d1\u591a\u7403\u5305|\u9ec4\u91d1\u30de\u30eb\u30c1\u30bb\u30c3\u30c8|\ud669\uae08 \uba40\ud2f0\ubcfc \ud329|Gold-Multiballpaket|Multibilles dor\u00e9es|Multibolas doradas|Multibolas douradas|Multisfere d\u2019oro\nreroll_pack_m|Arcade Bundle|\u8857\u6a5f\u79ae\u5305|\u8857\u673a\u793c\u5305|\u30a2\u30fc\u30b1\u30fc\u30c9\u30bb\u30c3\u30c8|\uc544\ucf00\uc774\ub4dc \ubc88\ub4e4|Arcade-Paket|Pack arcade|Paquete arcade|Pacote arcade|Pacchetto arcade\nreroll_pack_l|Mega Booster Pack|\u8d85\u7d1a\u9053\u5177\u5305|\u8d85\u7ea7\u9053\u5177\u5305|\u30e1\u30ac\u30d6\u30fc\u30b9\u30c8\u30bb\u30c3\u30c8|\uba54\uac00 \ubd80\uc2a4\ud130 \ud329|Mega-Extrapaket|M\u00e9ga bonus|Megapaquete|Megapacote|Mega bonus\n".trim().split(/\r?\n/).map(line=>{
   const [k,...v]=line.split('|');return [k,v]
 }))
 const d=load(storage)
@@ -1021,9 +1176,14 @@ const effects=()=>({reducedMotion:d.reducedMotion||os.matches,reducedFlash:d.red
 const play=audio(d,n=>{if(!send('haptic',{n}))navigator.vibrate?.(n)})
 let game=d.game,modal='',speed=2,aim=180,drag=false,table=game?.table||1,shopPrices={},busy=false
 let character=0,starter=0,endless=false,variant=0,seed='',noticeTimer,acc=0,last=0,lastSave=0
-const full=()=>owns(d,0),pack=()=>owns(d,1)
-const access=i=>i===1||full()||(i===2&&pack())
-function save(){d.game=game;commit(storage,d)}
+let newSelection=false,era=table>5?1:0,returnModal='',afterPractice=null
+const full=()=>owns(d,'full_unlock')
+const access=i=>i===1||full()||(i===2&&d.legacyPack)
+const icons={guides:'🎯',rerolls:'🔀',multiballs:'⚡',rescues:'➕'}
+function save(){
+  if(game&&!game.practice)d.game=game
+  commit(storage,d)
+}
 function notice(str){
   const out=$('output')
   out.textContent=str;out.hidden=false
@@ -1036,107 +1196,193 @@ const row=(k,label=t(k),right='›')=>button(k,'<span>'+label+'</span><strong>'+
 const toggle=k=>'<button class="row" role="switch" aria-checked="'+d[k]+'" id="'+k+'">'+t(k)+'<i></i></button>'
 const symbol=k=>'<b class="symbol '+k+'">'+marks[k]+'</b>'
 const toggles=['sound','music','haptics','reducedMotion','reducedFlash']
+
 function score(){
-  const s=game
-  $('.pill i').style.width=Math.min(100,s.score*100/s.target)+'%'
-  const fmt=n=>n>=1e7?(n/1e6).toFixed(1)+'M':n.toLocaleString('en')
-  $('.pill span').textContent=fmt(s.score)+' / '+fmt(s.target)
+  const s=game,bar=$('.pill')
+  bar.querySelector('i').style.width=Math.min(100,s.score*100/s.target)+'%'
+  const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n.toLocaleString('en')
+  bar.querySelector('span').textContent=fmt(s.score)+' / '+fmt(s.target)
+  bar.setAttribute('aria-valuenow',Math.min(s.score,s.target))
+}
+function booster(k){
+  const active=k==='guides'?game.guide:game.armed
+  return '<button class="boost'+(active?' active':'')+'" id="'+k+'" title="'+t(k)+'" aria-label="'+t(k)+'">'+icons[k]+' '+(active?'✓':d[k])+'</button>'
 }
 function render(){
   document.documentElement.lang=d.lang
+  $('#cabinet').classList.toggle('gold',d.gold&&owns(d,'table_pack_1'))
   const s=game,controls=$('#controls')
   if(!s){
-    const price=shopPrices[products[0]]
+    const price=shopPrices[products[skus.indexOf('full_unlock')]]
     const promise=price?t('promise').replace('{price}',()=>escapeText(price)):t('banner')
     const badges=(cn?['daily','codex']:['daily','codex','shop']).map(k=>button(k,'<span class="metal">'+icon(k)+'</span>'+t(k))).join('')
-    controls.innerHTML=gear()+button('drop',t('drop')+' · '+t('table')+' '+table,'primary')+
+    controls.innerHTML='<button id="guide" aria-label="'+t('guide')+'">?</button>'+gear()+
+      button('tables','◆　'+t(tables[table-1])+'　›','picker')+
+      button('drop',!newSelection&&d.game&&d.game.table===table?t('resume'):t('drop')+' · '+t('table')+' '+table,'primary')+
       '<div class="badges">'+badges+'</div><p class="promise">'+(cn?t('free'):full()?t('full')+' ✓':promise)+'</p>'
   }else{
-    let hint='',tray=''
+    let hint='',tray='',coach=''
+    if(s.practice){
+      const instruction=s.phase==='place'?'fuse':'step'+s.practice
+      coach='<div class="coach"><b>'+[1,2,3].map(i=>i<=s.practice?'●':'○').join(' ')+'</b> '+t(instruction)+'</div>'
+    }
     if(s.phase==='draft'){
-      hint='<span>'+t(tables[s.table-1])+' · '+(s.round%8?t('round')+' '+s.round:t('boss'))+'</span>'
-      if(!s.daily&&d.rerolls>0){
+      hint='<span>'+t(tables[s.table-1])+(s.round%10?'':' · '+t('boss'))+'</span>'
+      if(!s.daily&&!s.practice){
         const preview=apply(s,{type:'REROLL'}).state.offers.map(k=>marks[k]).join(' ')
-        hint+=button('reroll','↻ '+d.rerolls+' · '+preview)
+        hint+='<button id="reroll" title="'+t('rerolls')+'">🔀 '+d.rerolls+' · '+preview+'</button>'
       }
-      tray='<div class="tray">'+s.offers.map(k=>button('pick-'+k,symbol(k)+t(k))).join('')+'</div>'
-    }else if(s.phase==='flight')hint='<span>'+t('paddle')+'</span>'+button('skip','▶▶')
+      tray='<div class="tray">'+s.offers.map(k=>button('pick-'+k,symbol(k)+t(k),s.practice&&k==='flame'?'focus':'')
+        .replace('<button',s.practice&&k!=='flame'?'<button disabled':'<button')).join('')+'</div>'
+    }else if(s.phase==='flight')hint='<span>'+t('paddle')+'</span>'+(s.practice?'':button('skip','▶▶'))
     else if(['ready','place','aim'].includes(s.phase)){
       hint='<span>'+t(s.phase==='place'?'place':'aim')+'</span>'
-      if(s.phase!=='aim')hint=button('undo')+hint+button('reset')
+      if(!s.practice&&(s.phase==='place'||s.before))hint=button('undo')+hint+button('reset')
+      if(!s.practice&&!s.daily&&s.phase!=='place'){
+        tray='<div class="boosters">'+booster('guides')+booster('multiballs')+'</div>'
+      }
     }
-    controls.innerHTML='<div class="hud"><div class="pill"><i></i><span></span></div><span class="left">'+s.left+'</span>'+
-      button('speed',speed+'x')+gear()+'</div><div class="hint">'+hint+'</div>'+tray
+    controls.innerHTML='<div class="hud"><div class="round">R'+s.round+'/10</div>'+
+      '<div role="progressbar" aria-label="'+t('rent')+'" aria-valuemax="'+s.target+'" class="pill"><i></i><span></span></div>'+
+      '<span class="left">'+s.left+'</span>'+button('speed',speed+'x')+(s.practice?button('exit','×'):gear())+
+      '</div>'+coach+'<div class="hint">'+hint+'</div>'+tray
     score()
   }
   panel()
 }
 function escapeText(v){const el=document.createElement('span');el.textContent=v;return el.innerHTML}
 const closing=()=>'<button id="close" class="x" aria-label="'+t('close')+'">×</button>'
+function tablePanel(){
+  return '<div class="tabs">'+['classic','master'].map((name,i)=>button('era-'+i,t(name),era===i?'selected':'')).join('')+'</div>'+
+    tables.slice(era*5,era*5+5).map((name,i)=>{
+      const n=era*5+i+1,rec=d.records[n]||{best:0,stars:0}
+      return row('table-'+n,'<b class="num">'+String(n).padStart(2,'0')+'</b><span>'+t(name)+
+        '<small>'+'★'.repeat(rec.stars)+'☆'.repeat(3-rec.stars)+'　'+t('score')+' '+rec.best.toLocaleString('en')+'</small></span>',
+        !access(n)?'🔒':(rec.stars?'✓ ':'')+(table===n?'◆':'›'))
+    }).join('')+'<p>'+t('free')+'</p>'
+}
+function shopPanel(){
+  const offers=products.map((p,i)=>{
+    const sku=skus[i],bought=i<3&&owns(d,sku)
+    const contents=sku==='full_unlock'?t('includes'):grants[sku].map((n,j)=>n?icons[boosters[j]]+' ×'+n:'').filter(Boolean).join('　')
+    return row('buy-'+i,t(sku)+(contents?'<small>'+contents+'</small>':''),bought?t('owned'):escapeText(shopPrices[p]||'…'))
+      .replace('<button',bought||!shopPrices[p]?'<button disabled':'<button')
+      .replace('class="row"','class="row'+(!i&&!bought?' featured':'')+'" data-sku="'+sku+'"')
+  })
+  if(owns(d,'starter_pack'))offers.push(offers.shift())
+  return '<p>'+t('banner')+'</p>'+offers.join('')+
+    (Object.keys(shopPrices).length<products.length?row('retry',t('offline'),t('retry')):'')+row('restore')+row('privacy')
+}
 function panel(){
   const root=$('#overlay')
   if(!modal){root.innerHTML='';return}
-  let body='',title=modal,action=closing(),cls=''
+  let body='',title=modal,action=closing(),cls=' '+modal
   if(modal==='settings'){
     body=row('language',t('language'),t('lang'))+row('privacy')+toggles.map(toggle).join('')+
       (cn?'':row('shop',t('store').replace('#',Object.keys(shopPrices).length)))+
-      row('share')+row('rate')+row('feedback')+(cn?'':row('restore'))+(game?row('home'):'')
+      row('share')+row('rate')+row('feedback')+(cn?'':row('restore'))+(game?row('guide')+row('home'):'')
   }else if(modal==='language'){
     body=langs.map((k,i)=>row('lang-'+k,strings.lang[i],k===d.lang?'✓':'')).join('')
+  }else if(modal==='guide'){
+    body='<p class="goal">'+t('goal')+'</p>'+
+      '<div class="lesson"><b>✧ ↓</b>'+t('rule1')+'</div>'+
+      '<div class="lesson"><b>'+symbol('split')+' + '+symbol('flame')+'</b>'+t('rule2')+'</div>'+
+      '<div class="lesson"><b>⚡</b><div>'+t('boost')+'<small>'+boosters.map(k=>icons[k]+' '+t(k)).join('<br>')+'</small></div></div>'+
+      button('practice',t('practice'),'primary')
+  }else if(modal==='tables'){
+    body=tablePanel()
   }else if(modal==='shop'){
-    const labels=[t('full'),t('pack'),t('reroll')+' ×5',t('reroll')+' ×20']
-    body='<p>'+t('banner')+'</p><p>'+t('includes')+'</p>'+products.map((p,i)=>{
-      const bought=i<2&&owns(d,i)
-      return row('buy-'+i,labels[i],bought?t('owned'):escapeText(shopPrices[p]||'…'))
-        .replace('<button',bought||!shopPrices[p]?'<button disabled':'<button')
-    }).join('')+(Object.keys(shopPrices).length<4?row('retry',t('offline'),t('retry')):'')+row('restore')+row('privacy')
+    body=shopPanel()
   }else if(modal==='codex'){
     const options=(k,list,value)=>'<label class="row">'+t(k)+'<select id="'+k+'">'+list.map((l,i)=>'<option value="'+i+'" '+(i===value?'selected':'')+'>'+l+'</option>').join('')+'</select></label>'
-    body='<p>⚙ '+d.badges+' · '+t('score')+' '+d.best.toLocaleString('en')+'</p>'+
-      tables.map((k,i)=>row('table-'+(i+1),t(k),!access(i+1)?'🔒':table===i+1?'✓':'›')).join('')+
+    body='<p>⚙ '+d.badges+' · '+t('score')+' '+d.best.toLocaleString('en')+'</p>'+row('tables')+
       options('starter',types.slice(0,Math.min(4,1+Math.floor(d.badges/10))).map(t),starter)+
       (full()?options('hero',['—',t('spark')+' ϟ ×2',t('mint')+' ★ +10%',t('orbit')+' ◎ ×2',t('twins')+' ● ●'],character)+
        row('endless',t('endless'),endless?'✓':'○')+'<label class="row">'+t('seed')+'<input maxlength="24" id="seed"></label>':'')+
-      (pack()?options('pack',['—',...Array.from({length:20},(_,j)=>t(types[j%4])+' +'+(1+Math.floor(j/4)))],variant):'')+
+      (owns(d,'table_pack_1')?row('gold',t('table_pack_1'),d.gold?'✓':'○'):'')+
+      (d.legacyPack?options('pack',['—',...Array.from({length:20},(_,j)=>t(types[j%4])+' +'+(1+Math.floor(j/4)))],variant):'')+
       '<p>'+types.map(symbol).join('　')+'<br>'+t('help')+'</p>'+
       Object.entries(combos).map(([k,v])=>'<div class="row"><span>'+k.split('+').map(symbol).join(' + ')+'</span>'+t(v)+'</div>').join('')
   }else if(modal==='daily'){
     const date=utcSeed()
-    body='<p>'+date+' · '+t('score')+' '+(d.dailyBest[date]||0)+'</p>'+button('challenge',t('drop'),'primary')
+    body='<p>'+date+' · '+t('score')+' '+(d.dailyBest[date]||0)+'</p>'+
+      (canDaily(d)?button('challenge',t('drop'),'primary'):cn?'<p>✓</p>':button('shop','🔒 '+t('replays'),'primary'))
   }else if(modal==='result'){
-    title=game.phase;cls=' result'
-    action='<button class="x" id="share" aria-label="'+t('share')+'">'+icon('share')+'</button>'
-    const available=cn&&adUnit&&game.phase==='lost'&&!game.revived&&!game.daily&&
-      Object.keys(d.receipts).filter(k=>k.startsWith('ad:'+utcSeed()+':')).length<6
-    body='<p>'+game.total.toLocaleString('en')+' · ×'+game.peak+'</p>'+
-      (available?row('watch'):'')+button(game.phase==='clear'?'next':'home',t(game.phase==='clear'?'next':'home'),'primary')
+    title=game.practice?'clear':game.phase
+    action=game.practice?'':'<button class="x" id="share" aria-label="'+t('share')+'">'+icon('share')+'</button>'
+    body='<p>'+game.total.toLocaleString('en')+' · ×'+game.peak+'</p>'
+    if(game.practice)body+=button('finishPractice',t(afterPractice==='guide'?'home':'next'),'primary')
+    else if(game.phase==='lost'){
+      if(!game.daily)body+=button('rescue','+ '+t('rescues')+' ('+d.rescues+')','rescue')
+      body+='<div class="again">'+(!game.daily||canDaily(d)?button('again',t('retry'),'primary'):'')+button('home')+'</div>'
+    }else body+=button(game.phase==='clear'?'next':'home',t(game.phase==='clear'?'next':'home'),'primary')
   }
   root.innerHTML='<section role="dialog" aria-modal="true" class="panel'+cls+'">'+action+'<h2>'+t(title)+'</h2>'+body+'</section>'
   if($('#seed'))$('#seed').value=seed
 }
+
+function practice(origin){
+  if(game){save();table=game.table;newSelection=false}
+  afterPractice=origin
+  game=practiceGame();aim=180;modal='';drag=false
+  render()
+}
+function openShop(){
+  if(cn)return
+  returnModal=modal
+  modal='shop';prices();panel()
+}
 function start(daily){
+  if(daily&&!canDaily(d))return openShop()
+  if(!daily&&!access(table))return openShop()
   claim(d,'daily','')
+  if(daily){
+    if(!clock(d,Date.now()))return notice(t('retry'))
+    claim(d,'play')
+  }
   game=daily?newGame(utcSeed(),1,{daily:true}):newGame(seed||crypto.randomUUID?.()||String(Date.now()),table,{character,starter,endless,variant})
-  modal='';save();render()
+  newSelection=false;aim=180;modal='';save();render()
 }
 function dispatch(type,args={}){
   if(!game)return
   const before=game.phase
   const result=apply(game,{type,...args})
   game=result.state
-  for(const e of result.events){scene.push(e,effects());play(e)}
+  for(const e of result.events){
+    if(e.type==='EVOLUTION'&&!game.practice)claim(d,'wonder',e.kind)
+    scene.push(e,effects());play(e)
+  }
   if(game.phase!==before){
+    if(game.practice===3)aim=153
     if(['clear','lost','won'].includes(game.phase)){
       if(game.phase==='won'&&!effects().reducedMotion){
         modal=''
         const won=game
         setTimeout(()=>{if(game===won){modal='result';panel()}},800)
       }else modal='result'
-      if(game.phase==='won' && settle(d,game,Date.now()) && ['android','ios'].includes(id))send('review')
+      if(game.phase==='won' && !game.practice && settle(d,game,Date.now()) && ['android','ios'].includes(id))send('review')
     }
     save();render()
   }else if(type==='STEP')score()
-  else if(type==='REROLL'){save();render()}
+}
+async function activate(k){
+  if(!game||game.practice||game.daily)return
+  if(!d[k]&&!(k==='guides'&&game.guide)&&!(k==='multiballs'&&game.armed)){
+    if(!cn)return openShop()
+    if(adCount(d)>=6)return notice(t('limit'))
+    if(!adUnit||!window.tap?.createRewardedVideoAd)return notice(t('retry'))
+    busy=true
+    try{
+      if(await video()&&claim(d,'ad',String(adCount(d)),Date.now(),k)){
+        save();render();notice(icons[k]+' +2')
+      }
+    }catch{notice(t('retry'))}finally{busy=false}
+    return
+  }
+  game=useBooster(d,game,k)
+  if(k==='guides'&&game.guide)aim=game.guide.x
+  if(k==='rescues'&&game.phase==='ready')modal=''
+  save();render()
 }
 window.arcadeEvent=msg=>{
   if(msg.action==='prices'){
@@ -1145,7 +1391,7 @@ window.arcadeEvent=msg=>{
   }else if(msg.action==='purchase'&&products.includes(msg.product)&&msg.token){
     claim(d,'iap',msg.token,Date.now(),msg.product)
     save()
-    if(d.receipts['iap:'+msg.token]===msg.product)send('finish',{token:msg.token})
+    if(d.receipts['iap:'+msg.token]===msg.product||(products.indexOf(msg.product)<3&&owns(d,skus[products.indexOf(msg.product)])))send('finish',{token:msg.token})
     render()
   }else if(msg.action==='error')notice(t('offline'))
 }
@@ -1162,7 +1408,23 @@ document.addEventListener('click',async e=>{
   const key=e.target.closest('button')?.id
   if(!key||busy)return
   play()
-  if(key==='drop'||key==='challenge')return start(key==='challenge')
+  if(key==='drop'&&!newSelection&&d.game&&table===d.game.table){game=d.game;modal='';render();return}
+  if(key==='drop'||key==='challenge'){
+    if(!d.trained)return practice(key)
+    return start(key==='challenge')
+  }
+  if(key==='practice')return practice('guide')
+  if(key==='exit'||key==='finishPractice'){
+    if(key==='finishPractice')d.trained=true
+    game=null;modal='';aim=180
+    if(afterPractice!=='guide'&&d.trained)return start(afterPractice==='challenge')
+    save();render();return
+  }
+  if(key==='again'){
+    const daily=game.daily
+    settle(d,game,Date.now());d.game=null
+    return start(daily)
+  }
   if(key==='privacy')return external('https://256btc.com/privacy/pegburst/?lang='+d.lang)
   if(key==='rate')return rate()
   if(key==='feedback')return external('mailto:support@256btc.com?subject=PegBurst')
@@ -1171,49 +1433,51 @@ document.addEventListener('click',async e=>{
     if(!(key==='retry'?prices():send('restore')))notice(t('offline'))
     return
   }
-  if(key.startsWith('buy-'))return send('buy',{product:products[+key.slice(4)]})
+  if(key.startsWith('buy-')){
+    const product=products[+key.slice(4)]
+    if(!cn&&shopPrices[product])send('buy',{product})
+    return
+  }
   if(key.startsWith('pick-')){
     const kind=key.slice(5)
     scene.push({tier:'small',x:66+114*game.offers.indexOf(kind),y:621},effects())
     return dispatch('PICK',{kind})
   }
   if(['undo','reset','skip','next'].includes(key)){modal='';return dispatch(key.toUpperCase())}
-  if(key==='reroll'&&game?.phase==='draft'&&!game.daily&&d.rerolls){d.rerolls--;return dispatch('REROLL')}
-  if(key==='watch'){
-    busy=true
-    try{
-      if(await video()&&claim(d,'ad',game.seed+'-'+game.shot)){
-        modal='';dispatch('REVIVE')
-      }
-    }catch{notice(t('retry'))}finally{busy=false}
-    return
-  }
+  if(['guides','multiballs','reroll','rescue'].includes(key))return activate(({reroll:'rerolls',rescue:'rescues'})[key]||key)
   if(key==='speed')speed=speed===4?1:speed*2
   if(key==='home'){
+    table=game.table
     if(game.phase==='lost')settle(d,game,Date.now())
+    if(['won','lost'].includes(game.phase))d.game=null
+    else save()
     game=null;modal=''
   }
-  if(key==='close')modal=modal==='language'?'settings':''
-  if(['settings','shop','language','codex','daily'].includes(key)){
+  if(key==='close')modal=modal==='language'?'settings':modal==='shop'?returnModal:''
+  if(key==='shop')return openShop()
+  if(['settings','language','codex','daily','guide','tables'].includes(key)){
     modal=key
-    if(key==='shop')prices()
+    if(key==='tables')era=table>5?1:0
   }
   if(key.startsWith('lang-')){d.lang=key.slice(5);modal='settings'}
+  if(key.startsWith('era-'))era=+key.slice(4)
   if(key.startsWith('table-')){
     const n=+key.slice(6)
-    if(access(n)){table=n;modal=''}
-    else if(!cn)modal='shop'
+    if(access(n)){table=n;newSelection=true;modal=''}
+    else if(!cn)return openShop()
   }
-  if(key==='endless')endless=!endless
+  if(key==='endless'){endless=!endless;newSelection=true}
+  if(key==='gold')d.gold=!d.gold
   if(toggles.includes(key))d[key]=!d[key]
   save();render()
 })
 function coords(e){
   const r=canvas.getBoundingClientRect()
-  return [clamp((e.clientX-r.left)*360/r.width,25,335),(e.clientY-r.top)*780/r.height-96]
+  const y=(e.clientY-r.top)*780/r.height-96
+  return [clamp((e.clientX-r.left)*360/r.width,25,335),game?.practice?(y-32)/.95:y]
 }
 canvas.onpointerdown=e=>{
-  if(!game||modal)return
+  if(!game||modal||busy)return
   const [x,y]=coords(e)
   if(game.phase==='place'){
     const i=game.pegs.findIndex(p=>Math.hypot(x-p.x,y-p.y)<26)
@@ -1222,14 +1486,14 @@ canvas.onpointerdown=e=>{
     canvas.setPointerCapture(e.pointerId)
     drag=game.phase
     if(game.phase==='flight')dispatch('PADDLE',{x})
-    else{aim=x;play();scene.push({tier:'small',x,y:649},effects())}
+    else{aim=game.practice===3?153:x;play();scene.push({tier:'small',x,y:649},effects())}
   }
 }
 canvas.onpointermove=e=>{
   if(!drag||!game)return
   const [x]=coords(e)
   if(game.phase==='flight')dispatch('PADDLE',{x})
-  else aim=x
+  else aim=game.practice===3?153:x
 }
 canvas.onpointerup=e=>{
   if(drag&&game&&!modal&&['aim','ready'].includes(game.phase)&&game.phase===drag)dispatch('DROP',{x:aim})

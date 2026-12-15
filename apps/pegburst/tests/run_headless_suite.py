@@ -34,8 +34,8 @@ def tap(p,s):
 
 def assert_unpriced_shop(page):
     rows=page.locator('button[id^="buy-"]')
-    assert rows.count()==4 and rows.evaluate_all('els=>els.every(b=>b.disabled)')
-    assert rows.locator('strong').all_text_contents()==['…']*4
+    assert rows.count()==7 and rows.evaluate_all('els=>els.every(b=>b.disabled)')
+    assert rows.locator('strong').all_text_contents()==['…']*7
     assert '.99' not in page.inner_text('#overlay')
     assert page.locator('#retry').is_visible()
 
@@ -53,6 +53,24 @@ def kernel(browser,url):
     print(json.dumps(report,indent=2),flush=True)
     return report
 
+def point(page,x,y):
+    r=page.locator('canvas').bounding_box()
+    return (r['x']+x*r['width']/360,r['y']+(96+y)*r['height']/780)
+
+def train(page,first=False):
+    tap(page,'drop' if first else 'practice')
+    page.wait_for_selector('.coach')
+    if first:capture(page,'onboarding_step1')
+    page.mouse.click(*point(page,180,649))
+    page.wait_for_selector('#pick-flame.focus')
+    assert page.locator('.tray button:disabled').count()==2
+    tap(page,'pick-flame')
+    page.mouse.click(*point(page,153,32+112*.95))
+    page.mouse.click(*point(page,153,649))
+    page.wait_for_selector('#finishPractice')
+    assert page.locator('.pill i').evaluate("e=>e.style.width")=='100%'
+    tap(page,'finishPractice')
+
 def platform(browser,url,name):
     root=APP/'dist'/name
     manifest=json.loads((root/'manifest.json').read_text())
@@ -62,7 +80,7 @@ def platform(browser,url,name):
     bundle=root/('pkg/pegburst' if cn else 'web')
     assert '$' not in (bundle/'ui/strings.txt').read_text('utf8'),name
     page=browser.new_page(viewport=SIZES,locale='en-US')
-    page.set_default_timeout(12000)
+    page.set_default_timeout(20000)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.add_init_script(MOCK)
@@ -95,6 +113,17 @@ def platform(browser,url,name):
         assert page.evaluate("""async()=>{let c=document.querySelector("canvas")
           let a=c.toDataURL();await new Promise(r=>setTimeout(r,350));return a!==c.toDataURL()}""")
         assert page.inner_text('.promise')=='Table 1 Free Forever · One-Time Unlock'
+    assert page.locator('#guide').bounding_box()['x']<page.locator('.gear').bounding_box()['x']-40
+    tap(page,'guide')
+    assert page.locator('.lesson').count()==3
+    if name=='ios':capture(page,'guide_modal_en')
+    tap(page,'close')
+    tap(page,'tables')
+    assert page.locator('[id^="table-"]').count()==5
+    if name=='ios':capture(page,'tables_en')
+    tap(page,'era-1')
+    assert page.locator('#table-10').count()==1
+    tap(page,'close')
     tap(page,'settings')
     assert page.locator('.row').evaluate_all('els=>els.slice(0,2).map(e=>e.id)')==['language','privacy']
     if cn:
@@ -117,34 +146,42 @@ def platform(browser,url,name):
     if not cn:
         tap(page,'shop')
         assert_unpriced_shop(page)
-        if name=='ios':capture(page,'shop_ios')
+        if name=='ios':capture(page,'shop_offline_en')
         assert page.locator('.row').last.get_attribute('id')=='privacy'
         tap(page,'privacy')
         assert 'privacy/pegburst/?lang=en' in page.evaluate("calls.at(-1).url")
         tap(page,'retry')
         send_prices(page,[])
         assert_unpriced_shop(page)
-        prices=['5,49 €','2,49 €','1,09 €','3,49 €']
+        prices=['2,49 €','5,49 €','2,29 €','1,09 €','2,19 €','3,49 €','7,49 €']
         send_prices(page,[prices[0],'  '])
         assert page.locator('#buy-0').is_enabled()
-        assert page.locator('button[id^="buy-"]:disabled strong').all_text_contents()==['…']*3
+        assert page.locator('button[id^="buy-"]:disabled strong').all_text_contents()==['…']*6
         send_prices(page,prices)
         assert page.locator('button[id^="buy-"]:enabled strong').all_text_contents()==prices
         assert not page.locator('#retry').count()
-        tap(page,'buy-2')
+        if name=='ios':capture(page,'shop_ios')
+        tap(page,'buy-3')
         assert page.evaluate("calls.at(-1).action")=='buy'
         page.evaluate("""()=>{let msg={...calls.at(-1),action:'purchase',token:'sample'};arcadeEvent(msg);arcadeEvent(msg)}""")
-        assert saved(page)['rerolls']==5 and page.evaluate("calls.at(-1).action")=='finish'
+        assert saved(page)['rerolls']==7 and page.evaluate("calls.at(-1).action")=='finish'
         tap(page,'restore')
         assert page.evaluate("calls.at(-1).action")=='restore'
         tap(page,'close')
-        assert page.inner_text('.promise')==f'Table 1 Free Forever · One-time {prices[0]} Full Unlock'
+        assert page.inner_text('.promise')==f'Table 1 Free Forever · One-time {prices[1]} Full Unlock'
         send_prices(page,[])
         assert page.inner_text('.promise')=='Table 1 Free Forever · One-Time Unlock'
     if name=='ios':
         for lang in ['de','ja','zh-Hans','en']:
             tap(page,'settings');tap(page,'language');tap(page,'lang-'+lang);tap(page,'close')
             if lang!='en':capture(page,'home_'+lang.lower().replace('-','_'))
+    train(page,True)
+    assert saved(page)['trained']
+    original=saved(page)['game']
+    tap(page,'settings');tap(page,'home')
+    if name=='ios':
+        tap(page,'guide');train(page)
+        assert saved(page)['game']==original
         tap(page,'daily');tap(page,'challenge')
         daily=saved(page)['game']
         assert daily['daily'] and page.locator('#reroll').count()==0
@@ -153,9 +190,14 @@ def platform(browser,url,name):
             assert saved(page)['game']==daily
             assert page.locator('.tray button').evaluate_all("els=>els.every(b=>b.scrollWidth<=b.clientWidth&&b.scrollHeight<=b.clientHeight)")
         tap(page,'settings');tap(page,'home')
+        tap(page,'daily')
+        assert page.locator('#challenge').count()==0
+        tap(page,'close')
+        page.evaluate("""()=>arcadeEvent({action:'purchase',product:'com.laura.pegburst.full_unlock',token:'full'})""")
         tap(page,'daily');tap(page,'challenge')
         assert saved(page)['game']==daily
         tap(page,'settings');tap(page,'home')
+        tap(page,'tables');tap(page,'era-1');tap(page,'table-10')
     tap(page,'drop')
     assert page.locator('.tray button').count()==3
     assert page.locator('#scene').bounding_box()['height']*.78>=844*.72
@@ -166,22 +208,27 @@ def platform(browser,url,name):
     inject(page,record)
     page.wait_for_selector('#pick-flame')
     page.locator('#pick-flame').click()
-    def point(x,y):
-        r=page.locator('canvas').bounding_box()
-        return (r['x']+x*r['width']/360,r['y']+(96+y)*r['height']/780)
-    page.mouse.click(*point(153,112))
+    page.mouse.click(*point(page,153,112))
     assert saved(page)['game']['pegs'][7]['kind']=='meteor'
     tap(page,'undo')
     assert saved(page)['game']==record['game']
     tap(page,'pick-flame')
-    page.mouse.click(*point(153,112))
+    page.mouse.click(*point(page,153,112))
     page.wait_for_timeout(1100)
+    assert page.locator('.round').inner_text()=='R1/10'
+    assert page.locator('#controls button').count()<=6
     if name=='ios':capture(page,'gameplay_en')
+    counts=saved(page)
+    for k in ('guides','multiballs'):
+        tap(page,k);tap(page,k)
+        assert saved(page)[k]==counts[k]-1
+    assert saved(page)['game']['armed'] and saved(page)['game']['guide']
+    if name=='ios':capture(page,'gameplay_multiball_en')
     tap(page,'speed');tap(page,'speed')
     assert page.inner_text('#speed')=='1x'
-    page.mouse.click(*point(180,649))
+    page.mouse.click(*point(page,180,649))
     page.wait_for_selector('#skip')
-    page.mouse.click(*point(83,568))
+    page.mouse.click(*point(page,83,568))
     if name=='ios':
         page.wait_for_function("document.querySelector('.pill span').textContent.split(' /')[0].replaceAll(',','')*1>=4500")
         page.wait_for_timeout(85)
@@ -199,27 +246,40 @@ def platform(browser,url,name):
     page.reload()
     page.wait_for_selector('.tray')
     assert saved(page)['game']['round']==2
-    if cn:
-        record=saved(page)
-        record['game'].update(phase='lost',left=0)
-        inject(page,record)
-        tap(page,'watch')
-        assert saved(page)['game']['phase']=='lost' and not page.evaluate('window.complete||false')
+    record=saved(page)
+    record['game'].update(phase='lost',left=0,score=250)
+    inject(page,record)
+    page.wait_for_selector('#rescue')
+    if name=='ios':capture(page,'rescue_modal_en')
+    tap(page,'rescue')
+    assert saved(page)['game']['phase']=='ready' and saved(page)['game']['left']==3 and saved(page)['rescues']==0
+    record=saved(page)
+    record['game'].update(phase='lost',left=0)
+    inject(page,record)
+    if not cn:
+        tap(page,'rescue');page.wait_for_selector('#buy-0');tap(page,'close')
+        assert page.locator('#rescue').is_visible()
+    else:
+        tap(page,'rescue')
+        assert saved(page)['game']['phase']=='lost' and saved(page)['rescues']==0
         page.evaluate("window.complete=true")
-        tap(page,'watch')
-        assert saved(page)['game']['left']==1 and saved(page)['game']['revived']
-        for i in range(5):
+        tap(page,'rescue')
+        assert saved(page)['rescues']==2
+        tap(page,'rescue')
+        assert saved(page)['game']['left']==3
+        for k in ['guides','multiballs','reroll','guides','multiballs','guides']:
             record=saved(page)
-            record['game'].update(phase='lost',revived=False,shot=i+10,left=0)
+            record['game'].update(phase='draft' if k=='reroll' else 'ready',guide=None,armed=False)
+            field='rerolls' if k=='reroll' else k
+            record[field]=0
+            count=sum(key.startswith('ad:') for key in record['receipts'])
             inject(page,record)
+            page.wait_for_selector('.hud')
             page.evaluate("window.complete=true")
-            tap(page,'watch')
-        record=saved(page)
-        assert sum(k.startswith('ad:') for k in record['receipts'])==6
-        record['game'].update(phase='lost',revived=False,left=0)
-        inject(page,record)
-        page.wait_for_selector('.result')
-        assert not page.locator('#watch').count()
+            tap(page,k)
+            assert saved(page)[field]==(2 if count<6 else 0)
+            if count==6:assert not page.evaluate('window.shows||0')
+        assert sum(k.startswith('ad:') for k in saved(page)['receipts'])==6
     assert not errors,errors
     page.close()
     print(name,'smoke passed',flush=True)
@@ -232,4 +292,10 @@ if __name__=='__main__':
         report=kernel(browser,url)
         report['external']= {name:platform(browser,url,name) for name in PLATFORMS}
         report['chrome']=browser.version
+        required='home_en guide_modal_en onboarding_step1 gameplay_en gameplay_multiball_en rescue_modal_en tables_en shop_ios shop_offline_en'.split()
+        report['screenshots']=[n+'.png' for n in required]
+        for file in report['screenshots']:
+            png=(EVIDENCE/file).read_bytes()
+            assert png.startswith(b'\x89PNG') and struct.unpack('>II',png[16:24])==(390,844)
+        print('Build 2 evidence',len(required),'screenshots')
         (EVIDENCE/'report.json').write_text(json.dumps(report,indent=2)+'\n')

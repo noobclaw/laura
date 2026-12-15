@@ -1,6 +1,7 @@
 from pathlib import Path
 from check_l10n import ROOT,check
 from hashlib import sha256
+from render_icon import render, verify, IOS
 import os, argparse, json, shutil
 
 targets=['ios','android','taptap_cn','taptap_io']
@@ -11,6 +12,8 @@ def build(name):
     out=root/'pkg/pegburst' if name=='taptap_cn' else root/'web'
     if root.exists():shutil.rmtree(root)
     shutil.copytree(ROOT/'src',out,ignore=shutil.ignore_patterns('bot.js'))
+    if name.startswith('taptap'):
+        shutil.copyfile(ROOT/'platforms'/name/'icon.png',out/'icon.png')
     env=name.upper()
     config={'id':name,'listing':os.getenv(env+'_LISTING_URL',''),
             'adUnit':os.getenv('TAPTAP_CN_AD_UNIT','') if name=='taptap_cn' else ''}
@@ -24,7 +27,9 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     group=parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--all',action='store_true')
-    group.add_argument('--platform',choices=targets)
+    group.add_argument('--platform','--target',choices=targets)
     args=parser.parse_args()
     check()
+    render()
+    verify(IOS,1024)
     for name in targets if args.all else [args.platform]:build(name)
