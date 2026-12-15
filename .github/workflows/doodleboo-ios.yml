@@ -11,6 +11,23 @@ on:
         type: boolean
         default: true
 
+      sync_listing:
+        description: Stage 1.0 metadata and review guidance
+        type: boolean
+        default: false
+      upload_media:
+        description: Stream encrypted media to Apple
+        type: boolean
+        default: false
+      metadata_only:
+        description: Skip signing and altool on metadata retries
+        type: boolean
+        default: false
+      bind_build:
+        description: Existing 1.0 build number to bind on a retry
+        type: string
+        required: false
+
 permissions: {}
 concurrency: doodleboo-ios
 jobs:
@@ -99,6 +116,8 @@ jobs:
               assert iap()
           apps = api('apps?filter%5BbundleId%5D='+bid)
           assert len(apps)<=1 and all(x['attributes']['bundleId']==bid for x in apps)
+          assert len(apps)==1 and apps[0]['id']=='6847392889'
+          assert apps[0]['attributes']['sku']=='doodleboo-ios' and apps[0]['attributes']['primaryLocale']=='zh-Hans'
           flag = 'app_record_present='+str(bool(apps)).lower()
           with open(env['GITHUB_OUTPUT'],'a') as f:
               print(flag,file=f)
@@ -127,6 +146,7 @@ jobs:
           git clone -q --depth 1 --single-branch -b ci-assets-enc "$repo" slices 2>>clone.err
           rm -f deploy
           unset GIT_SSH_COMMAND
+          cat slices/media.enc.[0-9][0-9] > media.enc
           cat slices/runtime.enc.[0-9][0-9] > runtime.enc
           [[ "$DOODLEBOO_ASSETS_SHA256" =~ ^[a-f0-9]{64}$ ]]
           [[ "$(shasum -a 256 runtime.enc | cut -d' ' -f1)" == "$DOODLEBOO_ASSETS_SHA256" ]]
@@ -138,10 +158,24 @@ jobs:
           ) >restore.log 2>&1
           grep -Fx 'Validated 7152 runtime files' restore.log
 
+      - name: Validate encrypted media in memory
+        env:
+          MEDIA_KEY: ${{ secrets.DOODLEBOO_MEDIA_KEY }}
+          MEDIA_SHA: ${{ secrets.DOODLEBOO_MEDIA_SHA256 }}
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          [[ "$MEDIA_SHA" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$(shasum -a 256 media.enc | cut -d' ' -f1)" == "$MEDIA_SHA" ]]
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -pass env:MEDIA_KEY -in media.enc |
+            env -u MEDIA_KEY -u MEDIA_SHA asc/bin/python src/tools/ci/publish_asc_all.py --media 2>validate.err
+
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        if: ${{ !inputs.metadata_only }}
         with:
           dotnet-version: 10.0.x
       - name: Install Godot 4.7.2 Mono and iOS template
+        if: ${{ !inputs.metadata_only }}
         run: |
           set +x
           cd "$WORK"
@@ -163,6 +197,7 @@ jobs:
           rm -f templates.tpz editor.zip
 
       - name: Build solution, import, pack, export and inject native bridges
+        if: ${{ !inputs.metadata_only }}
         run: |
           set +x
           cd "$WORK/src"
@@ -183,6 +218,7 @@ jobs:
           test -s "$WORK/ios/NativeBridge/DoodleBooAdsBridge.mm"
 
       - name: Archive with automatic signing and export App Store IPA
+        if: ${{ !inputs.metadata_only }}
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
@@ -240,6 +276,7 @@ jobs:
           test -s export/DoodleBoo.ipa
 
       - name: Verify distribution, profile, team, build and StoreKit symbols
+        if: ${{ !inputs.metadata_only }}
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           PRESENT: ${{ steps.apple.outputs.app_record_present }}
@@ -248,7 +285,8 @@ jobs:
           umask 077
           cd "$WORK"
           python3 src/tools/ci/verify_ipa.py export/DoodleBoo.ipa >verified.json 2>verify.err
-          echo 'Signed IPA and native exports verified'
+          python3 -c 'import json; v=json.load(open("verified.json")); assert v["privacyManifest"] and v["exemptEncryption"] and not v["tracking"] and v["version"]=="1.0"'
+          echo 'Verified signed 1.0 IPA, privacy manifest, export compliance, no ATT and StoreKit exports'
           python3 - 2>>verify.err <<'PY'
           import json, os, plistlib, subprocess, zipfile
           env = os.environ
@@ -275,7 +313,7 @@ jobs:
           PY
 
       - name: Upload verified IPA to TestFlight
-        if: inputs.upload_testflight && steps.apple.outputs.app_record_present == 'true'
+        if: inputs.upload_testflight && !inputs.metadata_only && steps.apple.outputs.app_record_present == 'true'
         env:
           ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
@@ -288,18 +326,39 @@ jobs:
             -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" >upload.log 2>&1
           echo 'Upload accepted by altool. Apple processing pending.' >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Sync 18 products and 180 localizations
-        if: inputs.sync_iaps && steps.apple.outputs.app_record_present == 'true'
+      - name: Stage and verify DoodleBoo 1.0
+        if: inputs.sync_iaps || inputs.sync_listing || inputs.bind_build != '' || (inputs.upload_testflight && !inputs.metadata_only)
         env:
           ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          MEDIA_KEY: ${{ secrets.DOODLEBOO_MEDIA_KEY }}
+          SYNC_IAPS: ${{ inputs.sync_iaps }}
+          SYNC_LISTING: ${{ inputs.sync_listing }}
+          MEDIA: ${{ inputs.upload_media }}
+          UPLOADED: ${{ inputs.upload_testflight && !inputs.metadata_only }}
+          BIND: ${{ inputs.bind_build }}
         run: |
+          set -euo pipefail
           set +x
           cd "$WORK"
-          ASC_KEY_P8_BASE64=$(base64 < "AuthKey_${ASC_KEY_ID}.p8") \
-            asc/bin/python src/tools/ci/sync_asc_iaps.py --apply >sync.log 2>&1
-          [[ $(grep -c ' synced$' sync.log) == 18 ]]
-          echo 'Synced 18 products and 180 localizations.' >> "$GITHUB_STEP_SUMMARY"
+          options=(--apply)
+          if [[ "$UPLOADED" == true ]]; then BIND="$GITHUB_RUN_NUMBER"; fi
+          if [[ -n "$BIND" ]]; then
+            [[ "$BIND" =~ ^[0-9]+$ ]]
+            options+=(--build "$BIND")
+          fi
+          if [[ "$SYNC_IAPS" == true ]]; then options+=(--catalog); fi
+          if [[ "$SYNC_LISTING" == true ]]; then options+=(--listing); fi
+          publish() {
+            ASC_KEY_P8_BASE64=$(base64 < "AuthKey_${ASC_KEY_ID}.p8") \
+              env -u MEDIA_KEY asc/bin/python src/tools/ci/publish_asc_all.py "${options[@]}" "$@" >sync.log 2>&1
+          }
+          if [[ "$MEDIA" == true ]]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -pass env:MEDIA_KEY -in media.enc |
+              publish --media
+          else
+            publish
+          fi
 
       - name: Remove private files, logs and keychain
         if: always()
@@ -308,6 +367,10 @@ jobs:
           work="$RUNNER_TEMP/doodleboo"
           if [[ -d "$work" ]]; then
             cd "$work"
+            if [[ -f sync.log ]]; then
+              grep '^ASC_SUMMARY ' sync.log || true
+              grep -Eo 'AppleError: ASC HTTP [0-9]+ (GET|POST|PATCH) /v[12]/[a-zA-Z]+|^ValueError: [A-Za-z0-9 ._-]{1,72}$|^TimeoutError: [A-Za-z0-9 ._-]{1,72}$' sync.log || true
+            fi
             grep -hEo 'ITMS-[0-9]{4,6}|ASC HTTP [0-9]{3}|Missing exported StoreKit symbols|Wrong distribution profile|Team mismatch|Bundle mismatch|Not signed by Apple Distribution|Invalid Info.plist or build|No profiles for|No signing certificate|requires a provisioning profile|Cloud signing permission error|No Accounts|Communication with Apple failed|Authentication failed|No space left on device|error (CS|MSB|NETSDK)[0-9]+' *.log *.err 2>/dev/null | sort -u || true
             security delete-keychain "$work/build.keychain-db" >/dev/null 2>&1 || true
             cd "$RUNNER_TEMP"
