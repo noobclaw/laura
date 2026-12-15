@@ -210,18 +210,29 @@ jobs:
           } >identity.log 2>&1
           auth=(-allowProvisioningUpdates -authenticationKeyPath "$WORK/AuthKey_${ASC_KEY_ID}.p8"
                 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          # Preserve the public Swift C ABI used by the runtime and verified with nm.
           echo 'Archiving device build'
           xcodebuild archive -project ios/DoodleBoo.xcodeproj -scheme DoodleBoo \
             -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$WORK/derived" \
             -archivePath "$WORK/DoodleBoo.xcarchive" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" \
+            STRIP_INSTALLED_PRODUCT=NO COPY_PHASE_STRIP=NO STRIP_STYLE=non-global STRIP_SWIFT_SYMBOLS=NO \
             CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" PROVISIONING_PROFILE= PROVISIONING_PROFILE_SPECIFIER= \
             "${auth[@]}" >archive.log 2>&1
+          apps=("$WORK/DoodleBoo.xcarchive/Products/Applications/"*.app)
+          [[ ${#apps[@]} == 1 ]]
+          binary=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "${apps[0]}/Info.plist")
+          xcrun nm -arch arm64 -gUj "${apps[0]}/$binary" >archive-symbols 2>nm.err
+          for op in init purchase restore; do
+            grep -Fxq "_doodleboo_iap_$op" archive-symbols || { echo "::error::Missing StoreKit export in archive"; exit 1; }
+          done
+          echo 'Archive StoreKit symbols verified'
           python3 - <<'PY'
           import os,plistlib
           with open('ExportOptions.plist','wb') as f:
               plistlib.dump(dict(method='app-store-connect', signingStyle='automatic',
-                  teamID=os.environ['APPLE_TEAM_ID'],uploadSymbols=True,manageAppVersionAndBuildNumber=False),f)
+                  teamID=os.environ['APPLE_TEAM_ID'],uploadSymbols=True,stripSwiftSymbols=False,
+                  manageAppVersionAndBuildNumber=False),f)
           PY
           echo 'Exporting distribution IPA'
           xcodebuild -exportArchive -archivePath "$WORK/DoodleBoo.xcarchive" \
@@ -237,6 +248,7 @@ jobs:
           umask 077
           cd "$WORK"
           python3 src/tools/ci/verify_ipa.py export/DoodleBoo.ipa >verified.json 2>verify.err
+          echo 'Signed IPA and native exports verified'
           python3 - 2>>verify.err <<'PY'
           import json, os, plistlib, subprocess, zipfile
           env = os.environ
@@ -244,7 +256,9 @@ jobs:
           with zipfile.ZipFile('export/DoodleBoo.ipa') as z:
               path, = [p for p in z.namelist() if p.startswith('Payload/') and p.count('/')==2
                        and p.endswith('.app/embedded.mobileprovision')]
-              profile = plistlib.loads(subprocess.check_output(['security','cms','-D'],input=z.read(path)))
+              with open('profile.mobileprovision','wb') as f:
+                  f.write(z.read(path))
+              profile = plistlib.loads(subprocess.check_output(['security','cms','-D','-i','profile.mobileprovision']))
           ent = profile['Entitlements']
           assert profile['TeamIdentifier']==[env['APPLE_TEAM_ID']]
           prefix, = profile['ApplicationIdentifierPrefix']
