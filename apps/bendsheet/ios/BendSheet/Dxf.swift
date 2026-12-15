@@ -1,0 +1,166 @@
+import Foundation
+
+func dxf(_ part:Part,_ metric:Bool) -> String {
+    guard let p=part.pattern() else { return "" }
+    let u=metric ? 4 : 1
+    func num(_ x:Double) -> String { fmt(x/scale(metric),9) }
+    var data="""
+0
+SECTION
+2
+HEADER
+9
+$ACADVER
+1
+AC1009
+9
+$INSUNITS
+70
+\(u)
+9
+$EXTMIN
+10
+0.0
+20
+0.0
+30
+0.0
+9
+$EXTMAX
+10
+\(num(p.flat))
+20
+\(num(part.width))
+30
+0.0
+0
+ENDSEC
+0
+SECTION
+2
+TABLES
+0
+TABLE
+2
+LTYPE
+70
+2
+0
+LTYPE
+2
+CONTINUOUS
+70
+0
+3
+Solid
+72
+65
+73
+0
+40
+0.0
+0
+LTYPE
+2
+DASHED
+70
+0
+3
+Dashed
+72
+65
+73
+2
+40
+\(num(6.0))
+49
+\(num(4.0))
+49
+-\(num(2.0))
+0
+ENDTAB
+0
+TABLE
+2
+LAYER
+70
+4
+0
+LAYER
+2
+0
+70
+0
+62
+7
+6
+CONTINUOUS
+0
+LAYER
+2
+CUT
+70
+0
+62
+4
+6
+CONTINUOUS
+0
+LAYER
+2
+BEND
+70
+0
+62
+30
+6
+DASHED
+0
+LAYER
+2
+CHECK
+70
+1
+62
+8
+6
+CONTINUOUS
+0
+ENDTAB
+0
+ENDSEC
+0
+SECTION
+2
+ENTITIES
+"""
+    func line(_ layer:String,_ x1:Double,_ y1:Double,_ x2:Double,_ y2:Double) {
+        data += "\n" + """
+0
+LINE
+8
+\(layer)
+10
+\(num(x1))
+20
+\(num(y1))
+30
+0.0
+11
+\(num(x2))
+21
+\(num(y2))
+31
+0.0
+"""
+    }
+    line("CUT",0.0,0.0,p.flat,0.0)
+    line("CUT",p.flat,0.0,p.flat,part.width)
+    line("CUT",p.flat,part.width,0.0,part.width)
+    line("CUT",0.0,part.width,0.0,0.0)
+    for x in p.lines { line("BEND",x,0.0,x,part.width) }
+    line("CHECK",0.0,-10.0,100.0,-10.0)
+    line("CHECK",0.0,-8.0,0.0,-12.0)
+    line("CHECK",100.0,-8.0,100.0,-12.0)
+    return (data+"\n0\nENDSEC\n0\nEOF\n").replacingOccurrences(of:"\n",with:"\r\n")
+}

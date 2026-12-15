@@ -1,0 +1,57 @@
+name: BendSheet
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  BendSheet:
+    type: application
+    platform: iOS
+    info:
+      path: BendSheet/Info.plist
+      properties:
+        UIAppFonts: [inter500.ttf, inter700.ttf]
+        UILaunchScreen: {}
+        CFBundleDisplayName: BendSheet
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortraitUpsideDown]
+    sources:
+      - path: BendSheet
+        excludes: [PrivacyInfo.xcprivacy]
+      - path: BendSheet/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.laura.bendsheet
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: 1
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  BendSheetTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/BendSheetTests
+    dependencies:
+      - target: BendSheet
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.laura.bendsheet.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/BendSheet.app/BendSheet"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  BendSheet:
+    build:
+      targets:
+        BendSheet: all
+    test:
+      targets:
+        - BendSheetTests
