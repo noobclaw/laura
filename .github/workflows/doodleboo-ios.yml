@@ -325,6 +325,7 @@ jobs:
               with open('profile.mobileprovision','wb') as f:
                   f.write(z.read(path))
               profile = plistlib.loads(subprocess.check_output(['security','cms','-D','-i','profile.mobileprovision']))
+          print("IPA_BYTES", json.dumps(v["bytes"]))
           ent = profile['Entitlements']
           assert profile['TeamIdentifier']==[env['APPLE_TEAM_ID']]
           prefix, = profile['ApplicationIdentifierPrefix']
