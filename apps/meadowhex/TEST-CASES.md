@@ -5,6 +5,8 @@ Run the three commands in [README](README.md) in order. The smoke suite serves t
 | ID | Automated coverage | Separate release check |
 |---|---|---|
 | TC-RULE | Coordinates, rotation, disconnected moves, incompatible transport ends, cluster membership, center miracle with 185 total points, reset and 1,000 undo hashes | Test simultaneous fingers and animation locks |
+| TC-GUIDE | Dashed slots and quest count drawn, tray-edge drag and cancellation, touch preview, blocked route, rotate in place, tap twice and ✓, three steps in ten languages, compact-screen badge clearance, bonus and replay | Verify thumb reach on small and large iPhones |
+| TC-QUEST | Open completion, exact waiting for enclosure, overfill with chapter win, closure points and tile for three terrains, undo and deck migration | Check exact quest readability at low zoom |
 | TC-LVL | 12 randomized trials for each strategy on each chapter without redrawing. Require a 30 percentage point gap per chapter, a 35% greedy floor and perfect greedy results on introductory and biome boundary chapters | Observe new players finding the first match |
 | TC-ECO | Simulate 30 UTC dates, two free profiles, mixed decisions, two redraws at low stock when possible, one eligible video after loss on the rewarded profile, stars and uncapped inventory | Validate the willingness to buy and actual prices with players |
 | TC-SAVE | Repair incomplete fields, invalid counts and truncated JSON. Recover a backup and resume the same board after reload | Test storage quota, OS termination and version upgrades |

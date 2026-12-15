@@ -2,10 +2,13 @@ path,content,creator,license_or_origin,attribution
 src/render/craft.js,Procedural buildings trees boats trains and wonders,MeadowHex project,Original project work,None
 src/render/valley.js,Procedural miniature landscape and paper texture,MeadowHex project,Original project work,None
 src/render/board.js,Hex terrain illustrations effects and postcards,MeadowHex project,Original project work,None
+src/ui/guide.js,Animated SVG hand,MeadowHex project,Original project work,None
 src/ui/icons.js,SVG controls,MeadowHex project,Original project work,None
 src/ui/app.js,Curved wood title,MeadowHex project,Original project work,None
 src/audio/sfx.js,Synthesized music and sounds,MeadowHex project,Original project work,None
-platforms/android/app/src/main/res/drawable/icon.xml,Vector launcher icon,MeadowHex project,Original project work,None
-platforms/ios/Assets.xcassets/AppIcon.appiconset/MeadowHex.png,Canvas icon rendered by tools/draw_icon.py,MeadowHex project,Original project work,None
+../../spec/studio-icon-source.jpg,Studio launcher artwork,User-supplied studio artwork,Supplied for MeadowHex by project owner,No attribution specified
+platforms/android/app/src/main/res/mipmap-*/ic_launcher.png,Android launcher icons,Studio artwork,Resized from studio-icon-source.jpg,See source
+platforms/ios/Assets.xcassets/AppIcon.appiconset/MeadowHex.png,iOS app icon,Studio artwork,Converted from studio-icon-source.jpg,See source
+store/icon-*.png,Store icons,Studio artwork,Resized from studio-icon-source.jpg,See source
 qa/evidence/*.png,Local browser captures and postcard,MeadowHex project,Generated from original work,None
 src/ui/theme.css,Device fonts,Operating system,Referenced by family only and never redistributed,None

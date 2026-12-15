@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+import struct
 import xml.etree.ElementTree as ET
 from urllib.parse import urlsplit
 sys.dont_write_bytecode = True
@@ -29,6 +30,25 @@ def review_url(target):
     if parts.scheme != 'https' or not parts.hostname or parts.username or parts.password:
         raise ValueError(f'{key} must be an HTTPS store link')
     return url
+
+
+def verify_icons():
+    # The native runners need no image library to validate the committed PNG headers.
+    ios = ROOT/'platforms/ios/Assets.xcassets/AppIcon.appiconset/MeadowHex.png'
+    outputs = {ios:1024, ROOT/'store/icon-1024.png':1024, ROOT/'store/icon-512.png':512}
+    for density, size in zip(('mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi'), (48,72,96,144,192)):
+        outputs[ROOT/f'platforms/android/app/src/main/res/mipmap-{density}/ic_launcher.png'] = size
+    for path, size in outputs.items():
+        raw = path.read_bytes()
+        assert raw[:8] == b'\x89PNG\r\n\x1a\n' and raw[12:16] == b'IHDR', path
+        assert struct.unpack('>IIBB', raw[16:26]) == (size, size, 8, 2), path
+        offset = 8
+        while offset < len(raw):
+            assert raw[offset+4:offset+8] != b'tRNS', path
+            offset += 12 + int.from_bytes(raw[offset:offset+4], 'big')
+        assert offset == len(raw) and raw[-8:-4] == b'IEND', path
+    assert ios.read_bytes() == (ROOT/'store/icon-1024.png').read_bytes()
+    print('Verified 8 opaque RGB studio icons including 1024x1024 iOS')
 
 
 def build(target):
@@ -79,5 +99,6 @@ if __name__ == '__main__':
     group.add_argument('--target',choices=BRANDS)
     group.add_argument('--all',action='store_true')
     args = parser.parse_args()
+    verify_icons()
     for target in BRANDS if args.all else [args.target]:
         build(target)

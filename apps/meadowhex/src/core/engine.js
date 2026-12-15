@@ -8,11 +8,14 @@ export const chapters=Array.from({length:40},(_,i)=>{
   return {chapter:i+1,biome:Math.floor(i/10),tiles,
     goal:[180,300,470][i]??tiles*(18+Math.floor(i/10))+130,focus:types[i%5]}
 })
-function quest(type,id){
+function quest(type,id,kind='open'){
   const i=types.indexOf(type)
-  return {type,id,goal:[6,5,4,4,4][i],wonder:wonders[i],bonus:4+i%3}
+  return {type,id,kind,goal:[6,5,4,4,4][i],wonder:wonders[i],bonus:4+i%3}
 }
-function draw(s,index){
+// No wheat in the first two hands. The third extends the starter field.
+const opening=['000020','000101','333333']
+export function draw(s,index){
+  if(s.starter&&index<opening.length)return [...opening[index]].map(i=>terrain[i])
   if(s.hole && index===0) return rotate(s.hole,s.level===3?0:s.seed%6)
   const rng=mulberry32(s.seed+Math.imul(index,7919)), pick=n=>Math.floor(rng()*n)
   const main=index%2===0?s.focus:terrain[pick(4)], side=terrain[pick(4)]
@@ -74,11 +77,21 @@ export function newGame({mode='chapter',chapter=1,day,biome}={}){
     add(-2,0,'004040')
     if(focus==='river') add(-2,-1,'040400')
   }
+  const starter=level===1
+  if(starter){
+    delete board['0,2']
+    add(0,-2,'3')
+    add(0,-1,'3')
+    add(1,-1,'3')
+    add(-1,0,'1')
+    add(-1,1,'1')
+    add(1,0,'200000')
+  }
   const anchor={forest:'0,-1',wheat:hole?'0,1':'-1,1',village:'-2,1',river:'-2,0',rail:'2,0'}[focus]
-  const s={mode,chapter,day:day||'',level,seed,focus,hole,biome:biome??config.biome,board,
+  const s={mode,chapter,starter,day:day||'',level,seed,focus,hole,biome:biome??config.biome,board,
     goal:config.goal,tiles:config.tiles,score:0,index:0,matches:0,miracles:0,
-    quests:level>1?[quest(focus,anchor)]:[],landmarks:{},status:'playing',history:[]}
-  return {...s,active:draw(s,0),next:draw(s,1)}
+    quests:starter?[{...quest('wheat','0,-2'),goal:4}]:[quest(focus,anchor)],landmarks:{},status:'playing',history:[]}
+  return {...s,active:draw(s,0),next:draw(s,1),next2:draw(s,2)}
 }
 export function inspect(board,q,r,edges){
   const hits=[],bad=[]
@@ -94,6 +107,46 @@ export function inspect(board,q,r,edges){
     hits,bad,points:5+hits.length*10+(hits.length===6?120:0)}
 }
 export const progress=(s,q)=>cluster(s.board,q.id,q.type).length
+export function enclosed(board,members,type){
+  return members.every(id=>{
+    const {q,r,edges}=board[id]
+    return edges.every((edge,i)=>edge!==type||!!board[key(...neighbor(q,r,i))])
+  })
+}
+
+// Only components with an edge pointing into this slot can become closed.
+// A nonmatching land edge also seals a border. Count each resulting cluster once.
+function closures(board,q,r){
+  const found=[],seen=new Set()
+  for(let i=0;i<6;i++){
+    const id=key(...neighbor(q,r,i)),type=board[id]?.edges[opposite(i)]
+    if(!['forest','wheat','village'].includes(type)||seen.has(type+id))continue
+    const members=cluster(board,id,type)
+    for(const k of members)seen.add(type+k)
+    if(members.length>=4&&enclosed(board,members,type)){
+      found.push({type:'CLUSTER_CLOSED',terrain:type,size:members.length,points:50,bonus:1})
+    }
+  }
+  return found
+}
+
+// Preview and commit share the same calculation, including simultaneous closures.
+export function placement(board,q,r,edges){
+  const check=inspect(board,q,r,edges)
+  if(!check.valid)return check
+  const placed={...board,[key(q,r)]:{q,r,edges}}
+  const closed=closures(placed,q,r)
+  const points=closed.reduce((sum,event)=>sum+event.points,check.points)
+  return {...check,points,placed,closed}
+}
+
+function advance(s){
+  s.index++
+  s.active=s.next
+  s.next=s.next2
+  s.next2=draw(s,s.index+2)
+}
+
 export function apply(state,action){
   const events=[],same={state,events}
   if(action.type==='RESET') return {state:newGame(state),events:[{type:'RESET'}]}
@@ -110,17 +163,16 @@ export function apply(state,action){
   const {board,history,...before}=state,s={...state}
   if(action.type==='REDRAW'){
     s.history=history.concat([before])
-    s.active=s.next
-    s.next=draw(s,++s.index+1)
+    advance(s)
     return {state:s,events:[{type:'REDRAW'}]}
   }
   if(action.type!=='PLACE') return same
   const {q,r}=action,id=key(q,r)
   const edges=rotate(state.active,Number.isInteger(action.turns)?action.turns:0)
-  const check=inspect(board,q,r,edges)
+  const check=placement(board,q,r,edges)
   if(!check.valid) return same
   s.history=history.concat([{...before,id}])
-  s.board={...board,[id]:{q,r,edges}}
+  s.board=check.placed
   s.score+=check.points
   s.matches+=check.hits.length
   if(s.mode!=='zen') s.tiles--
@@ -130,8 +182,20 @@ export function apply(state,action){
     s.miracles++
     events.push({type:'GOLDEN_MIRACLE',points:120,bonus:3})
   }
+  for(const event of check.closed){
+    s.tiles+=event.bonus
+    events.push(event)
+  }
   s.quests=s.quests.filter(task=>{
     const members=cluster(s.board,task.id,task.type)
+    if(task.kind==='exact'){
+      const sealed=enclosed(s.board,members,task.type)
+      if(members.length>task.goal||(sealed&&members.length<task.goal)){
+        events.push({type:'QUEST_EXPIRED',id:task.id})
+        return false
+      }
+      if(!sealed)return true
+    }
     if(members.length<task.goal) return true
     const site=members.find(k=>!s.landmarks[k])
     if(!site) return false
@@ -140,13 +204,18 @@ export function apply(state,action){
     events.push({type:'QUEST_COMPLETE',bonus:task.bonus},{type:'WONDER',site,wonder:task.wonder})
     return false
   })
-  s.index++
+  advance(s)
   if(s.level>1 && s.index%4===0 && s.quests.length<2){
     const type=edges.find(t=>t!=='meadow'&&!s.quests.some(a=>a.type===t))
-    if(type) s.quests=s.quests.concat(quest(type,id))
+    if(type){
+      const task=quest(type,id)
+      if(s.level>=4&&s.index%8===4&&['forest','wheat','village'].includes(type)){
+        const members=cluster(s.board,id,type)
+        if(members.length<=task.goal&&!enclosed(s.board,members,type))task.kind='exact'
+      }
+      s.quests=s.quests.concat(task)
+    }
   }
-  s.active=s.next
-  s.next=draw(s,s.index+1)
   if(s.mode!=='zen'){
     if(s.score>=s.goal && (s.level!==2||Object.values(s.landmarks).includes('windmill')) &&
        (s.level!==3||s.miracles)) s.status='won'

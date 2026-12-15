@@ -1,4 +1,4 @@
-import {terrain,wonders,newGame,apply} from './engine.js'
+import {terrain,wonders,newGame,apply,draw} from './engine.js'
 export const products=['full_unlock','biome_sakura','hint_pack_s','hint_pack_l']
 export const prefix='com.laura.meadowhex.'
 const validCount=n=>Number.isSafeInteger(n)&&n>=0
@@ -23,6 +23,13 @@ function boardOK(g){
       g.quests.every(q=>g.board[q.id])&&Object.keys(g.landmarks).every(k=>g.board[k]&&wonders.includes(g.landmarks[k]))
   }catch{return false}
 }
+// The old deck had no scripted opener. Keep the visible hand and every undo
+// frame, deriving only the new second preview from each frame's original seed.
+function migrateFrame(frame){
+  const next2=edges(frame.next2)?frame.next2:draw(frame,frame.index+2)
+  const quests=frame.quests.map(q=>({...q,kind:q.kind==='exact'?'exact':'open'}))
+  return {...frame,next2,quests}
+}
 export function repair(raw={}){
   let d=raw
   try{if(typeof d==='string') d=JSON.parse(d)}catch{d={}}
@@ -33,9 +40,10 @@ export function repair(raw={}){
   const games={}
   for(const mode of ['chapter','daily','zen']){
     const g=d.games?.[mode]
-    if(g?.mode===mode&&boardOK(g)) games[mode]=g
+    if(g?.mode===mode&&boardOK(g))games[mode]={...migrateFrame(g),history:g.history.map(migrateFrame)}
   }
-  return {schemaVersion:1,contentVersion:'1.0.0',settings,games,receipts,
+  return {schemaVersion:1,contentVersion:'1.1.0',settings,games,receipts,
+    guideDone:d.guideDone===true||(!Object.hasOwn(d,'guideDone')&&(d.chapter>1||!!games.chapter)),
     lang:typeof d.lang==='string'?d.lang:'',chapter:Math.min(40,count(d.chapter)||1),
     last:count(d.last)<=8640000000000000?count(d.last):0,installed:count(d.installed),reviewed:count(d.reviewed),
     stamps:count(d.stamps),stars:count(d.stars),redraws:count(d.redraws),

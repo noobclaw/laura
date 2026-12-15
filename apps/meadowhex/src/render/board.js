@@ -117,15 +117,18 @@ export function layout(s,w,h,cam,print=false){
   const all=Object.values(s.board).map(({q,r})=>position(q,r))
   const xs=all.map(v=>v[0]),ys=all.map(v=>v[1])
   const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys)
-  const z=Math.max(print?0:.28,Math.min(w/(right-left+152),h*.6/(bottom-top+146),print?2.2:1.6))*cam.zoom
+  // Fit the touchable outer ring as well as the occupied tiles.
+  const padding=print?152:272
+  const z=Math.max(print?0:.28,Math.min(w/(right-left+padding),h*.6/(bottom-top+(print?146:240)),print?2.2:1.6))*cam.zoom
   cam.x=Math.min(w*.42+z*(right-left)/2,Math.max(-w*.42-z*(right-left)/2,cam.x))
   cam.y=Math.min(h*.26+z*(bottom-top)/2,Math.max(-h*.26-z*(bottom-top)/2,cam.y))
   const x=w*.5+cam.x-(left+right)/2*z,y=h*.49+cam.y-(top+bottom)/2*z
-  return {z,project(q,r){const [u,v]=position(q,r);return [x+u*z,y+v*z]}}
+  return {z,print,project(q,r){const [u,v]=position(q,r);return [x+u*z,y+v*z]}}
 }
 export function closest(s,view,x,y,empty=true){
   let best=null,d=(empty?64:48)*view.z
-  const options=empty?frontier(s.board):Object.values(s.board).map(v=>[v.q,v.r])
+  const items=pieces(s.board)
+  const options=empty?available:items.map(v=>[v.q,v.r])
   for(const [q,r] of options){
     const [u,v]=view.project(q,r),dist=Math.hypot(x-u,(y-v)*1.13)
     if(dist<d){d=dist;best={q,r}}
@@ -157,16 +160,99 @@ function ground(w,h,b){
   paperKey=id
   return paper=c.canvas
 }
-export function board(c,w,h,s,view,t,ghost,fx){
+// A tap must land in the intended hex. Dragging uses a larger magnetic radius.
+export function tappedSlot(s,view,x,y){
+  const p=closest(s,view,x,y)
+  if(!p)return null
+  const [u,v]=view.project(p.q,p.r)
+  const dx=Math.abs(u-x)/view.z,dy=Math.abs(v-y)/view.z
+  return dx<=43.31&&dy<=42-dx*21/43.3?p:null
+}
+
+export function questBadges(s,view){
+  return s.quests.map(task=>{
+    const {q,r}=s.board[task.id]
+    const [x,y]=view.project(q,r)
+    const count=cluster(s.board,task.id,task.type).length
+    return {x,y:y-30*view.z-21,task,count,
+      label:task.kind==='exact'?'='+task.goal:count+'/'+task.goal}
+  })
+}
+
+function badge(c,pen,info,t,highlight){
+  const {x,y,task,count,label}=info
+  const {local,oval,stick,path,tree,house,grad,line}=pen
+  const near=count===task.goal-1
+  local(x,y,1+(near?.045*sin(t*3):0),()=>{
+    c.shadowColor='#50321670';c.shadowBlur=7;c.shadowOffsetY=3
+    path([-7,15,0,29,7,15],'#fff1c9',2,'#96622f')
+    oval(0,0,22,22,'#fff4d2')
+    c.shadowBlur=c.shadowOffsetY=0
+    line(highlight?'#fff7ad':'#83532d',1.4)
+    if(highlight){
+      const r=26+2*sin(t*4)
+      oval(0,0,r,r,'#ffd74633');line('#ffb720',3)
+    }
+    oval(0,0,19,19,grad(0,-18,0,18,'#fffdf0','#ffecbd'));line('#dcc79a',3.2)
+    c.beginPath();c.arc(0,0,19,-pi/2,-pi/2+2*pi*Math.min(1,count/task.goal))
+    line('#e79b13',3.5)
+    switch(task.type){
+      case 'forest':tree(-2,1,.38);tree(4,1,.28);break
+      case 'village':house(0,1,.31);break
+      case 'wheat':
+        local(0,-6,1,()=>{
+          stick([0,8,0,-7],'#9b6221',1.5)
+          for(const d of [-1,1])for(let j=0;j<3;j++){
+            oval(d*3,4-j*4,2,3.5,'#efa91e',d*.8);line('#ab6817',.85)
+          }
+          oval(0,-7,2,3.2,'#ffd344');line('#ab6817',.85)
+        },.45)
+        break
+      case 'river':
+        for(const y of [-10,-5,0])stick([-9,y,-5,y-2,0,y,5,y-2,9,y],'#3498b7',2.6)
+        break
+      case 'rail':
+        for(const y of [-11,-6,-1])stick([-8,y,8,y],'#ac7239',2.4)
+        for(const d of [-1,1])stick([d*4,-13,d*5,1],'#443c32',2.3)
+    }
+    c.textAlign='center';c.fillStyle='#59351d';c.font='800 12px system-ui,sans-serif'
+    c.fillText(label,0,13,27)
+  })
+}
+
+function targetRing(c,pen,view,target,t){
+  const pulse=(sin(t*3)+1)/2
+  pen.local(...view.project(target.q,target.r),view.z,()=>{
+    c.shadowColor='#ffad05';c.shadowBlur=9+8*pulse
+    pen.path(verts,'#ffd35973',7,'#eca51b')
+    pen.path(verts,null,3,'#fffad4')
+    c.beginPath();c.arc(0,0,22+7*pulse,0,pi*2)
+    pen.line('#fff6b8',3)
+    pen.oval(0,0,7,7,'#fff8df')
+  })
+}
+
+export function board(c,w,h,s,view,t,ghost,fx,guide=null){
   c.drawImage(ground(w,h,s.biome),0,0)
-  const {local,path,stick,oval,grad,box,rnd}=brush(c)
+  const pen=brush(c)
+  const {local,path,stick,oval,grad,box,rnd}=pen
   const z=view.z
   const items=pieces(s.board)
   for(const {q,r} of items){
     const [x,y]=view.project(q,r)
     oval(x+6*z,y+16*z,50*z,39*z,'#69391230')
   }
-  if(ghost)for(const [q,r] of available)local(...view.project(q,r),z,()=>path(verts,'#fff9db33',1.5,'#fffbdf95'))
+  if(!view.print){
+    for(const [q,r] of available){
+      const [x,y]=view.project(q,r)
+      if(x<-50*z||x>w+50*z||y<-50*z||y>h+50*z)continue
+      local(x,y,z,()=>{
+        const legal=inspect(s.board,q,r,s.active).valid
+        c.setLineDash([5/z,4/z])
+        path(verts.map(n=>n*.92),legal?'#fff9dd45':'#e6c09925',1.45/z,legal?'#8463309e':'#9e794759')
+      })
+    }
+  }
   for(const {q,r,edges} of items){
     const [x,y]=view.project(q,r),id=key(q,r)
     if(x<-65*z||x>w+65*z||y<-65*z||y>h+100*z)continue
@@ -174,6 +260,7 @@ export function board(c,w,h,s,view,t,ghost,fx){
     const bounce=f<.55&&!fx?.still?sin(f*5.71)*Math.exp(-3*f):0
     local(x,y,z*(1+.12*bounce),()=>tile(c,edges,s.biome,t,(q*41+r*11)&7,s.landmarks[id],bounce*30))
   }
+  if(guide?.target&&(!ghost||ghost.suggested))targetRing(c,pen,view,guide.target,t)
   if(ghost&&s.quests.length){
     const task=s.quests[0]
     for(const id of cluster(s.board,task.id,task.type)){
@@ -189,8 +276,19 @@ export function board(c,w,h,s,view,t,ghost,fx){
     const {hits,bad,valid}=inspect(s.board,ghost.q,ghost.r,s.active)
     c.globalAlpha=.78;tile(c,s.active,s.biome,t,1);c.globalAlpha=1
     path(verts,null,3,valid?'#fff7c9':'#d75136')
-    for(const i of hits.concat(bad))stick(corner(i).concat(corner(i+1)),bad.includes(i)?'#ec4524':hits.length===6?'#ffd52c':'#5afa60',5)
+    for(const i of hits){
+      const p=corner(i).concat(corner(i+1))
+      c.shadowColor=hits.length>=3?'#ffb600':'#28db61';c.shadowBlur=9
+      stick(p,hits.length>=3?'#df9c0c':'#218548',9)
+      stick(p,hits.length>=3?'#fff36a':'#99ff78',5)
+    }
+    if(!valid){
+      for(const i of bad)stick(corner(i).concat(corner(i+1)),'#dc4e35',5)
+      oval(0,0,17,17,'#fff7ebec')
+      for(const d of [-1,1])stick([-8,d*8,8,-d*8],'#c54734',5)
+    }
   })
+  if(!view.print)for(const info of questBadges(s,view))badge(c,pen,info,t,guide?.step===3)
   if(!fx||fx.age>1.6)return
   const [x,y]=view.project(fx.q,fx.r),a=fx.age
   local(x,y,Math.min(1.5,z),()=>{
@@ -208,8 +306,9 @@ export function board(c,w,h,s,view,t,ghost,fx){
     if(fx.label){
       c.textAlign='center';c.font='bold 23px Georgia,serif';c.lineWidth=4
       c.strokeStyle='#965021';c.fillStyle='#fff3aa'
+      const offset=fx.wonder?-124:-96
       fx.label.split('|').forEach((line,i)=>{
-        c.strokeText(line,0,-96+26*i,195);c.fillText(line,0,-96+26*i,195)
+        c.strokeText(line,0,offset+26*i,195);c.fillText(line,0,offset+26*i,195)
       })
     }
   })

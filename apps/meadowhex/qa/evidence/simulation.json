@@ -107,9 +107,9 @@
       },
       {
         "chapter": 18,
-        "random": 0,
+        "random": 0.08333333333333333,
         "greedy": 1,
-        "gap": 1
+        "gap": 0.9166666666666666
       },
       {
         "chapter": 19,
@@ -252,37 +252,42 @@
       "stuck": 0,
       "maxStreak": 0,
       "value": true,
-      "firstMoves": 8,
+      "firstMoves": 7,
       "days": [
         {
           "gain": 6,
           "result": "won",
-          "inventory": 4
+          "inventory": 5
         },
         {
           "gain": 6,
           "result": "won",
-          "inventory": 10
+          "inventory": 9
         },
         {
           "gain": 6,
+          "result": "won",
+          "inventory": 13
+        },
+        {
+          "gain": 3,
           "result": "won",
           "inventory": 14
         },
         {
           "gain": 3,
           "result": "won",
-          "inventory": 15
+          "inventory": 14
         },
         {
           "gain": 3,
           "result": "won",
-          "inventory": 15
+          "inventory": 16
         },
         {
           "gain": 3,
           "result": "won",
-          "inventory": 17
+          "inventory": 19
         },
         {
           "gain": 3,
@@ -295,24 +300,34 @@
           "inventory": 21
         },
         {
-          "gain": 3,
-          "result": "won",
-          "inventory": 22
-        },
-        {
-          "gain": 1,
-          "result": "lost",
-          "inventory": 22
-        },
-        {
           "gain": 1,
           "result": "lost",
           "inventory": 21
         },
         {
+          "gain": 1,
+          "result": "lost",
+          "inventory": 20
+        },
+        {
           "gain": 3,
           "result": "won",
-          "inventory": 23
+          "inventory": 22
+        },
+        {
+          "gain": 3,
+          "result": "won",
+          "inventory": 24
+        },
+        {
+          "gain": 1,
+          "result": "lost",
+          "inventory": 25
+        },
+        {
+          "gain": 3,
+          "result": "won",
+          "inventory": 26
         },
         {
           "gain": 3,
@@ -320,28 +335,53 @@
           "inventory": 25
         },
         {
+          "gain": 3,
+          "result": "won",
+          "inventory": 27
+        },
+        {
+          "gain": 3,
+          "result": "won",
+          "inventory": 28
+        },
+        {
+          "gain": 3,
+          "result": "won",
+          "inventory": 30
+        },
+        {
+          "gain": 3,
+          "result": "won",
+          "inventory": 30
+        },
+        {
           "gain": 1,
           "result": "lost",
-          "inventory": 26
+          "inventory": 31
         },
         {
           "gain": 3,
           "result": "won",
-          "inventory": 27
+          "inventory": 32
+        },
+        {
+          "gain": 1,
+          "result": "lost",
+          "inventory": 31
         },
         {
           "gain": 3,
           "result": "won",
-          "inventory": 27
+          "inventory": 31
         },
         {
           "gain": 3,
           "result": "won",
-          "inventory": 29
+          "inventory": 30
         },
         {
-          "gain": 3,
-          "result": "won",
+          "gain": 1,
+          "result": "lost",
           "inventory": 30
         },
         {
@@ -352,61 +392,21 @@
         {
           "gain": 3,
           "result": "won",
-          "inventory": 32
-        },
-        {
-          "gain": 1,
-          "result": "lost",
-          "inventory": 33
+          "inventory": 35
         },
         {
           "gain": 3,
           "result": "won",
-          "inventory": 34
-        },
-        {
-          "gain": 1,
-          "result": "lost",
-          "inventory": 33
-        },
-        {
-          "gain": 1,
-          "result": "lost",
-          "inventory": 33
-        },
-        {
-          "gain": 1,
-          "result": "lost",
-          "inventory": 32
-        },
-        {
-          "gain": 3,
-          "result": "won",
-          "inventory": 32
-        },
-        {
-          "gain": 3,
-          "result": "won",
-          "inventory": 34
+          "inventory": 36
         },
         {
           "gain": 3,
           "result": "won",
           "inventory": 37
-        },
-        {
-          "gain": 3,
-          "result": "won",
-          "inventory": 38
-        },
-        {
-          "gain": 3,
-          "result": "won",
-          "inventory": 39
         }
       ],
       "videos": 0,
-      "spent": 22,
+      "spent": 24,
       "pass": true
     },
     {
@@ -414,37 +414,42 @@
       "stuck": 0,
       "maxStreak": 0,
       "value": true,
-      "firstMoves": 8,
+      "firstMoves": 7,
       "days": [
         {
           "gain": 6,
           "result": "won",
-          "inventory": 4
+          "inventory": 5
         },
         {
           "gain": 6,
           "result": "won",
-          "inventory": 10
+          "inventory": 9
         },
         {
           "gain": 6,
+          "result": "won",
+          "inventory": 13
+        },
+        {
+          "gain": 3,
           "result": "won",
           "inventory": 14
         },
         {
           "gain": 3,
           "result": "won",
-          "inventory": 15
+          "inventory": 14
         },
         {
           "gain": 3,
           "result": "won",
-          "inventory": 15
+          "inventory": 16
         },
         {
           "gain": 3,
           "result": "won",
-          "inventory": 17
+          "inventory": 19
         },
         {
           "gain": 3,
@@ -459,22 +464,32 @@
         {
           "gain": 3,
           "result": "won",
-          "inventory": 22
-        },
-        {
-          "gain": 3,
-          "result": "won",
-          "inventory": 22
-        },
-        {
-          "gain": 3,
-          "result": "won",
           "inventory": 21
         },
         {
           "gain": 3,
           "result": "won",
-          "inventory": 23
+          "inventory": 20
+        },
+        {
+          "gain": 3,
+          "result": "won",
+          "inventory": 22
+        },
+        {
+          "gain": 3,
+          "result": "won",
+          "inventory": 24
+        },
+        {
+          "gain": 1,
+          "result": "lost",
+          "inventory": 25
+        },
+        {
+          "gain": 3,
+          "result": "won",
+          "inventory": 26
         },
         {
           "gain": 3,
@@ -482,24 +497,49 @@
           "inventory": 25
         },
         {
+          "gain": 3,
+          "result": "won",
+          "inventory": 27
+        },
+        {
+          "gain": 3,
+          "result": "won",
+          "inventory": 28
+        },
+        {
+          "gain": 3,
+          "result": "won",
+          "inventory": 30
+        },
+        {
+          "gain": 3,
+          "result": "won",
+          "inventory": 30
+        },
+        {
+          "gain": 3,
+          "result": "won",
+          "inventory": 31
+        },
+        {
+          "gain": 3,
+          "result": "won",
+          "inventory": 32
+        },
+        {
           "gain": 1,
           "result": "lost",
-          "inventory": 26
+          "inventory": 31
         },
         {
           "gain": 3,
           "result": "won",
-          "inventory": 27
+          "inventory": 31
         },
         {
           "gain": 3,
           "result": "won",
-          "inventory": 27
-        },
-        {
-          "gain": 3,
-          "result": "won",
-          "inventory": 29
+          "inventory": 30
         },
         {
           "gain": 3,
@@ -514,61 +554,21 @@
         {
           "gain": 3,
           "result": "won",
-          "inventory": 32
+          "inventory": 35
         },
         {
           "gain": 3,
           "result": "won",
-          "inventory": 33
-        },
-        {
-          "gain": 3,
-          "result": "won",
-          "inventory": 34
-        },
-        {
-          "gain": 1,
-          "result": "lost",
-          "inventory": 33
-        },
-        {
-          "gain": 1,
-          "result": "lost",
-          "inventory": 33
-        },
-        {
-          "gain": 3,
-          "result": "won",
-          "inventory": 32
-        },
-        {
-          "gain": 3,
-          "result": "won",
-          "inventory": 32
-        },
-        {
-          "gain": 3,
-          "result": "won",
-          "inventory": 34
+          "inventory": 36
         },
         {
           "gain": 3,
           "result": "won",
           "inventory": 37
-        },
-        {
-          "gain": 3,
-          "result": "won",
-          "inventory": 38
-        },
-        {
-          "gain": 3,
-          "result": "won",
-          "inventory": 39
         }
       ],
-      "videos": 7,
-      "spent": 22,
+      "videos": 6,
+      "spent": 24,
       "pass": true
     }
   ]

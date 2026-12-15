@@ -17,6 +17,11 @@ SAVE = 'meadowhex.v1'
 LANGS = ['en','zh-Hant','zh-Hans','ja','ko','de','fr','es','pt-BR','it']
 
 
+class Server(ThreadingHTTPServer):
+    # Chrome opens several connections at once on a cold ES module reload.
+    request_queue_size = 64
+
+
 class Handler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, '.js':'text/javascript'}
     def __init__(self,*args,**kwargs):
@@ -26,6 +31,17 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 MOCK = """
+// Observe actual canvas paint calls without adding test hooks to the game.
+const brush=CanvasRenderingContext2D.prototype,paint=brush.fillText,dash=brush.setLineDash
+window.paints={bubble:0,dashed:0}
+brush.fillText=function(label,...args){
+ if(this.canvas.id==='scene'&&label==='3/4')paints.bubble++
+ return paint.call(this,label,...args)
+}
+brush.setLineDash=function(pattern){
+ if(this.canvas.id==='scene'&&pattern.length)paints.dashed++
+ return dash.call(this,pattern)
+}
 const staged=sessionStorage.getItem('fixture')
 if(staged){localStorage.setItem('meadowhex.v1',staged);sessionStorage.removeItem('fixture')}
 window.videoEnded=false
@@ -175,8 +191,100 @@ def finish_chapter(p,offline=False):
     raise AssertionError('Chapter did not finish')
 
 
+def guide_step(p,number):
+    p.wait_for_selector(f'main[data-guide="{number}"]')
+    p.click('#gear')
+    for language in LANGS:
+        p.select_option('#language',language)
+        overflow(p)
+        assert p.locator('.hint').inner_text()
+    p.select_option('#language','en')
+    p.click('#close')
+
+
+def onboarding(p):
+    def xy(q,r):
+        return p.evaluate("""async pos=>{
+          const {layout}=await import('./src/render/board.js')
+          const s=JSON.parse(localStorage.getItem('meadowhex.v1')).games.chapter
+          return layout(s,innerWidth,innerHeight,{x:0,y:0,zoom:1}).project(...pos)
+        }""",[q,r])
+
+    def saved():
+        return state(p)['games']['chapter']
+
+    p.wait_for_selector('main[data-guide="1"] #hand')
+    p.wait_for_function('paints.bubble>0 && paints.dashed>=12')
+    assert p.locator('.stack canvas:visible').count()==2
+    p.wait_for_timeout(1080)
+    snapshot(p,'onboarding_step1')
+    guide_step(p,1)
+    before=saved()
+    drag(p,180,764)
+    assert before==saved()
+    # Start outside the active canvas, on the left edge of the tray.
+    tray=p.locator('.tray').bounding_box()
+    p.mouse.move(tray['x']+11,tray['y']+tray['height']/2)
+    p.mouse.down()
+    first=xy(0,2)
+    p.mouse.move(*first,steps=9)
+    assert p.locator('#points').inner_text()=='+35'
+    p.mouse.up()
+    assert saved()['score']==35
+    p.wait_for_timeout(460)
+    p.click('#undo')
+    assert saved()==before
+    p.touchscreen.tap(*xy(2,-2))
+    assert p.locator('#preview[data-valid="false"]').count()==1
+    assert p.locator('#confirm').is_hidden() and before==saved()
+    p.touchscreen.tap(*first)
+    assert p.locator('#points').inner_text()=='+35' and p.locator('#confirm').is_visible()
+    assert before==saved() and p.locator('#hand').is_hidden()
+    p.touchscreen.tap(*first)
+    assert saved()['score']==35 and saved()['active']==before['next']
+    guide_step(p,2)
+    assert p.locator('#rotate.pulse').is_visible()
+    pill=p.locator('#preview')
+    target=pill.get_attribute('data-slot')
+    assert p.locator('#points').inner_text()=='+5'
+    p.tap('#rotate')
+    assert saved()['active']==before['next'][-1:]+before['next'][:-1]
+    assert not p.locator('#rotate.pulse').count()
+    assert pill.get_attribute('data-slot')==target and p.locator('#points').inner_text()=='+25'
+    p.tap('#confirm')
+    assert saved()['score']==60 and saved()['active']==before['next2']
+    p.set_viewport_size(dict(width=320,height=568))
+    guide_step(p,3)
+    tiles=saved()['tiles']
+    p.touchscreen.tap(*xy(-1,-2))
+    assert p.locator('#points').inner_text()=='+15'
+    assert p.evaluate("""async()=>{
+        const {questBadges,layout}=await import('./src/render/board.js')
+        const s=JSON.parse(localStorage.getItem('meadowhex.v1')).games.chapter
+        const [bubble]=questBadges(s,layout(s,innerWidth,innerHeight,{x:0,y:0,zoom:1}))
+        const rect=document.querySelector('#preview').getBoundingClientRect()
+        return rect.right<bubble.x-24 || rect.bottom<bubble.y-24 || rect.top>bubble.y+24
+    }""")
+    p.tap('#confirm')
+    p.set_viewport_size(dict(width=390,height=844))
+    game=saved()
+    assert game['tiles']==tiles-1+5 and game['landmarks']['0,-2']=='windmill'
+    assert not game['quests'] and state(p)['guideDone']
+    p.wait_for_timeout(1800)
+    snapshot(p,'gameplay_en')
+    p.reload()
+    p.click('#play')
+    assert saved()==game and p.locator('main').get_attribute('data-guide')==''
+    p.click('#gear')
+    p.click('#replayGuide')
+    p.wait_for_selector('main[data-guide="1"] #hand')
+    p.click('#back')
+    assert saved()==game and p.locator('main').get_attribute('data-guide')==''
+    print('PASS tray drag, tap/confirm, invalid route, +35 / +5 to +25 / +15, 3 steps x10 languages, windmill +5, replay',flush=True)
+
+
 def smoke(browser,target,url):
-    p=browser.new_page(viewport=dict(width=390,height=844),device_scale_factor=1,locale='en-US')
+    p=browser.new_page(viewport=dict(width=390,height=844),device_scale_factor=1,has_touch=True,locale='en-US')
     errors=[]
     p.on('pageerror',lambda err: errors.append(str(err)))
     p.set_default_timeout(25000)
@@ -265,18 +373,7 @@ def smoke(browser,target,url):
         p.click('#play')
         assert p.evaluate("document.querySelector('main').innerText.match(/[0-9]+/g).length")<=5
         if target=='ios':
-            p.wait_for_timeout(200)
-            snapshot(p,'gameplay_en')
-            before=state(p)['games']['chapter']
-            drag(p,180,764)
-            assert before==state(p)['games']['chapter']
-            p.click('#rotate')
-            assert state(p)['games']['chapter']['active']==before['active'][-1:]+before['active'][:-1]
-            drag(p,*slot(p))
-            assert state(p)['games']['chapter']['index']==1
-            p.wait_for_timeout(430)
-            p.click('#undo')
-            assert state(p)['games']['chapter']['index']==0
+            onboarding(p)
             for n in (1,2):
                 finish_chapter(p)
                 p.wait_for_selector('.result')
@@ -350,7 +447,7 @@ def smoke(browser,target,url):
 
 
 def run():
-    server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+    server=Server(('127.0.0.1',0),Handler)
     threading.Thread(target=server.serve_forever,daemon=True).start()
     host='http://127.0.0.1:'+str(server.server_port)
     base=host+'/apps/meadowhex/'

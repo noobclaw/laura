@@ -1,12 +1,13 @@
-import {newGame,apply,progress,wonders} from '../core/engine.js'
+import {newGame,apply,placement,wonders} from '../core/engine.js'
 import {key} from '../core/hex.js'
 import {readSave,commit,clock,claim,collect,checkIn,adCount,rescue,products,prefix,grantPurchase} from '../core/save.js'
 import {names,translator,language} from '../i18n/locales.js'
 import * as host from '../platform/bridge.js'
 import {audio} from '../audio/sfx.js'
 import {home} from '../render/valley.js'
-import {layout,closest,tray,board,postcard} from '../render/board.js'
+import {layout,closest,tappedSlot,questBadges,tray,board,postcard} from '../render/board.js'
 import {icon} from './icons.js'
+import {lesson,hand} from './guide.js'
 
 const $=selector=>document.querySelector(selector)
 const main=$('main'),overlay=$('#overlay'),canvas=$('#scene'),ctx=canvas.getContext('2d')
@@ -16,6 +17,7 @@ const still=()=>settings.motion||reduced.matches
 data.lang=language(data.lang||(host.cn?'zh-Hans':navigator.language))
 const t=(k,n)=>translator(data.lang)(k,n)
 let game=null,panel='',fx,ghost,time=0,last=0,locked=0,prices={},toastTimer
+let guide,replay,preview
 const cam={x:0,y:0,zoom:1}
 let lastMap,viewKey,camera
 function view(){
@@ -44,7 +46,7 @@ function toast(text){
   toastTimer=setTimeout(()=>out.hidden=true,1900)
 }
 function save(){
-  if(game)data.games[game.mode]=game
+  if(game&&!replay)data.games[game.mode]=game
   try{commit(host.storage,data);return true}catch{toast(t('failed'));return false}
 }
 function button(id,label=id,extra=''){
@@ -60,6 +62,9 @@ function logo(){
 }
 function render(){
   document.documentElement.lang=data.lang
+  guide=lesson(game,!data.guideDone||replay)
+  main.dataset.guide=guide?.step||''
+  main.classList.toggle('still',still())
   if(!game){
     const badges=['daily','atlas',...(host.hasRealMoneyShop()?['shop']:[])]
     main.innerHTML=logo()+button('gear','settings','cream gear')+'<nav><button class="primary" id="play">'+t('play',data.chapter)+'</button><div class="badges">'+badges.map(k=>
@@ -67,17 +72,82 @@ function render(){
   }else{
     const s=game,zen=s.mode==='zen'
     const q=s.quests[0]
-    const hint=!s.index&&s.level===1?t('drag'):s.level===3&&!s.miracles?t('six'):
-      s.active.some(e=>['rail','river'].includes(e))?t('route'):q?t('quest',t(q.type))+' · '+progress(s,q)+'/'+q.goal:''
+    const hint=guide?.step===2&&!guide.turn&&ghost?t('guidePlace'):
+      guide?t('guide'+guide.step):s.level===3&&!s.miracles?t('six'):
+      s.active.some(e=>['rail','river'].includes(e))?t('route'):
+      q?.kind==='exact'?t('exact',q.goal+' · '+t(q.type)):q?t('quest',t(q.type)):''
     main.innerHTML='<header class="cream">'+button('back')+
       '<span aria-label="'+t('score')+'">'+icon('score')+s.score+(zen?'':' / '+s.goal)+'</span><span aria-label="'+t('tiles')+'">'+icon('tiles')+(zen?'∞':s.tiles)+'</span>'+button('gear','settings')+
-      '</header><div class="hint">'+hint+'</div><footer><div class="tray cream"><canvas id="next"></canvas><canvas id="tile" aria-label="'+t('rotate')+'"></canvas>'+button('rotate')+
-      '</div>'+button('undo','undo','cream')+(s.tiles<=4&&!zen&&data.redraws?button('redraw','redraw','cream'):'')+'</footer>'
+      '</header><div class="hint" aria-live="polite">'+hint+'</div>'+
+      '<div class="steps" aria-hidden="true"><i></i><i></i><i></i></div>'+
+      '<footer><div class="tray cream"><div class="stack"><canvas id="next"></canvas><canvas id="next2"></canvas></div>'+
+      '<canvas id="tile" aria-label="'+t('rotate')+'"></canvas>'+button('rotate','rotate',guide?.turn?'pulse':'')+
+      '</div>'+button('undo','undo','cream')+(s.tiles<=4&&!zen&&data.redraws?button('redraw','redraw','cream'):'')+'</footer>'+
+      '<div id="preview" hidden><span id="points"></span><button id="confirm" aria-label="'+t('confirm')+'">✓</button></div>'+
+      (guide?.step===1?hand:'')+
+      (replay&&!guide?action('endGuide','back','cream finish-guide'):'')
     tray($('#tile'),s.active,s.biome)
     tray($('#next'),s.next,s.biome)
+    tray($('#next2'),s.next2,s.biome)
+    if(guide?.turn&&!ghost)ghost={...guide.target,suggested:true}
+    showPreview(ghost)
+    positionHelp()
     $('#undo').disabled=!game.history.length
   }
   modal(panel)
+}
+function showPreview(slot){
+  ghost=slot
+  const pill=$('#preview')
+  if(!pill)return
+  preview=null
+  if(slot&&!slot.free){
+    const check=placement(game.board,slot.q,slot.r,game.active)
+    preview={...slot,valid:check.valid}
+    $('#points').textContent=check.valid?'+'+check.points:''
+    $('#confirm').hidden=!!slot.suggested||!!drag?.tile||!check.valid
+    pill.dataset.slot=key(slot.q,slot.r)
+    pill.dataset.valid=check.valid
+    pill.hidden=!check.valid
+    if(check.valid&&!still())pill.animate([{opacity:.6,marginTop:'5px'},{opacity:1,marginTop:'0'}],{duration:150})
+  }else pill.hidden=true
+  positionHelp()
+}
+function positionHelp(){
+  if(!game)return
+  const {project,z}=view()
+  const hint=$('.hint')
+  if(hint){
+    hint.style.fontSize=''
+    if(hint.scrollWidth>hint.clientWidth){
+      hint.style.fontSize=(parseFloat(getComputedStyle(hint).fontSize)*hint.clientWidth/hint.scrollWidth-.1)+'px'
+    }
+  }
+  const pointer=$('#hand')
+  if(pointer&&guide?.target){
+    pointer.toggleAttribute('hidden',!!ghost)
+    const [x,y]=project(guide.target.q,guide.target.r),b=$('#tile').getBoundingClientRect()
+    pointer.style.left=x+'px';pointer.style.top=y+'px'
+    pointer.style.setProperty('--dx',b.x+b.width/2-x+'px')
+    pointer.style.setProperty('--dy',b.y+b.height/2-y+'px')
+  }
+  if(preview?.valid){
+    const [x,y]=project(preview.q,preview.r),pill=$('#preview')
+    const half=pill.offsetWidth/2+4
+    const clamp=u=>Math.max(half,Math.min(innerWidth-half,u))
+    let left=clamp(x),top=y-z*42-26
+    // Keep the confirmation control clear of the HUD and the quest it will finish.
+    const ceiling=hint.getBoundingClientRect().bottom+26
+    if(top<ceiling)top=y+z*42+26
+    for(const badge of questBadges(game,view())){
+      if(Math.abs(badge.y-top)>53||Math.abs(badge.x-left)>half+27)continue
+      const side=clamp(badge.x+Math.sign(x-badge.x||1)*(half+27))
+      if(Math.abs(side-badge.x)>=half+24)left=side
+      else top=y+z*42+26
+    }
+    pill.style.left=left+'px'
+    pill.style.top=Math.max(28,Math.min(innerHeight-30,top))+'px'
+  }
 }
 function toggle(k){
   return '<button class="row" id="'+k+'" role="switch" aria-checked="'+settings[k]+'">'+t(k)+'<span class="switch"></span></button>'
@@ -93,9 +163,9 @@ function modal(name=''){
       '<option value="'+k+'" '+(data.lang===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
       action('privacy','privacy')+Object.keys(settings).map(toggle).join('')+
       '<small>'+t('items',Object.keys(prices).length)+'</small>'+action('share','share')+
-      action('rate','rate')+action('feedback','feedback')+
+      action('replayGuide','replayGuide')+action('rate','rate')+action('feedback','feedback')+
       (host.hasRealMoneyShop()?action('restore','restore'):'')+
-      (game?.mode==='chapter'?action('reset','reset'):'')
+      (game?.mode==='chapter'&&!replay?action('reset','reset'):'')
   }else if(name==='shop'){
     html='<small>'+host.brand+'</small>'+products.map(k=>{
       const owned=k===products[0]&&data.full||k===products[1]&&data.sakura
@@ -150,7 +220,23 @@ function start(mode,chapter=data.chapter,fresh=false){
   Object.assign(cam,{x:0,y:0,zoom:1})
   ghost=fx=null;panel='';locked=0;save();render()
 }
+function replayGuide(){
+  // A practice run has its own board. It cannot overwrite a saved game or grant rewards.
+  if(!replay)replay={game,cam:{...cam}}
+  game=newGame()
+  sound.setBiome(game.biome)
+  Object.assign(cam,{x:0,y:0,zoom:1})
+  panel='';locked=0;ghost=fx=null;render()
+}
 function leave(){
+  if(replay){
+    game=replay.game
+    Object.assign(cam,replay.cam)
+    replay=null;panel='';ghost=fx=null;locked=0
+    sound.setBiome(game?.biome??0)
+    render()
+    return
+  }
   save();game=fx=ghost=lastMap=null;panel='';sound.setBiome(0);render()
 }
 function burst(p,tier,label='',kind=''){
@@ -158,18 +244,30 @@ function burst(p,tier,label='',kind=''){
   sound.play(tier,kind)
 }
 function act(action){
-  if(!game||time<locked)return
+  if(!game||time<locked||replay&&game.index>=3&&action.type!=='UNDO')return
   const result=apply(game,action)
   if(game===result.state)return
   game=result.state
+  if(action.type!=='ROTATE')ghost=null
+  if(action.type==='ROTATE'&&ghost)ghost.suggested=false
   const events=result.events
   if(action.type==='PLACE'){
     const miracle=events.some(e=>e.type==='GOLDEN_MIRACLE'),wonder=events.find(e=>e.type==='WONDER')
-    const tier=miracle||wonder||game.status==='won'?2:events[0].hits>=3?1:0
+    const closed=events.filter(e=>e.type==='CLUSTER_CLOSED')
+    const completed=events.filter(e=>e.type==='QUEST_COMPLETE')
+    const expired=events.some(e=>e.type==='QUEST_EXPIRED')
+    const bonus=[...closed,...completed].reduce((n,e)=>n+e.bonus,0)
+    const tier=miracle||wonder||game.status==='won'?2:closed.length||events[0].hits>=3?1:0
+    const label=miracle?'+120|'+t('gold'):wonder?t(wonder.wonder)+'|'+t('bonus',bonus):
+      closed.length?t('closed')+'|+'+50*closed.length+' · '+t('bonus',bonus):'+'+events[0].points
     if(wonder)sound.play(1)
-    burst(action,tier,miracle?'+120|'+t('gold'):wonder?t(wonder.wonder):'+'+events[0].points)
+    if(expired)toast(t('expired'))
+    if(closed.length&&wonder)toast(t('closed')+' +'+50*closed.length)
+    burst(wonder?game.board[wonder.site]:action,tier,label)
+    if(wonder)fx.wonder=true
     locked=time+(tier===2?.36:.19)
-    collect(data,game)
+    if(game.starter&&game.index>=3)data.guideDone=true
+    if(!replay)collect(data,game)
     if(game.status==='won'&&data.last-data.installed>=259200000&&data.last-data.reviewed>=2592000000&&!host.cn){
       if(host.send('review'))data.reviewed=data.last
     }
@@ -186,7 +284,7 @@ document.addEventListener('click',async e=>{
   const id=b.id
   if(b.dataset.level)return start('chapter',Number(b.dataset.level))
   if(Object.hasOwn(settings,id)){
-    settings[id]=!settings[id];save();sound.update()
+    settings[id]=!settings[id];save();sound.update();main.classList.toggle('still',still())
     b.setAttribute('aria-checked',settings[id]);return
   }
   if(products.includes(id))return host.send('buy',prefix+id)
@@ -198,7 +296,9 @@ document.addEventListener('click',async e=>{
     case 'shop':case 'retryStore':return openShop()
     case 'gear':return modal('settings')
     case 'close':return modal(game&&game.status!=='playing'?'result':'')
-    case 'back':return leave()
+    case 'back':case 'endGuide':return leave()
+    case 'replayGuide':return replayGuide()
+    case 'confirm':if(preview?.valid)act({type:'PLACE',q:preview.q,r:preview.r});return
     case 'rotate':return act({type:'ROTATE'})
     case 'undo':return act({type:'UNDO'})
     case 'redraw':if(data.redraws&&time>=locked){data.redraws--;act({type:'REDRAW'})}return
@@ -240,13 +340,21 @@ window.meadowReceive=({type,items,sku,transaction})=>{
 const pointers=new Map()
 let drag,span=0
 const distance=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
-function zoom(n){cam.zoom=Math.max(.55,Math.min(3.5,n))}
+function zoom(n){
+  cam.zoom=Math.max(.55,Math.min(3.5,n))
+  positionHelp()
+}
+function dropSlot(x,y){
+  return y<document.querySelector('footer').getBoundingClientRect().top?closest(game,view(),x,y):null
+}
 document.addEventListener('pointerdown',e=>{
   if(!game||panel||game.status!=='playing'||e.target.closest('button')||time<locked)return
   const x=e.clientX,y=e.clientY
   pointers.set(e.pointerId,{x,y})
-  if(pointers.size===2){span=distance();drag=ghost=null;return}
-  drag={x,y,tile:e.target.id==='tile'}
+  if(pointers.size===2){span=distance();drag=null;showPreview(null);return}
+  if(pointers.size>2)return
+  drag={x,y,tile:!!e.target.closest('.tray')}
+  e.target.setPointerCapture?.(e.pointerId)
 })
 document.addEventListener('pointermove',e=>{
   const p=pointers.get(e.pointerId)
@@ -259,30 +367,51 @@ document.addEventListener('pointermove',e=>{
     span=next;return
   }
   if(!drag)return
-  if(Math.hypot(x-drag.x,y-drag.y)>6)drag.moved=true
+  if(Math.hypot(x-drag.x,y-drag.y)>7)drag.moved=true
+  if(!drag.moved)return
   if(drag.tile){
-    const next=y<innerHeight*.81?closest(game,view(),x,y):null
-    if(next&&(next.q!==ghost?.q||next.r!==ghost?.r))sound.play()
-    ghost=next||(drag.moved?{free:true,x,y}:null)
-  }else if(drag.moved){cam.x+=x-p.x;cam.y+=y-p.y}
+    const next=dropSlot(x,y)
+    if(next&&next.q===ghost?.q&&next.r===ghost?.r&&!ghost.suggested)return
+    if(next)sound.play()
+    showPreview(next||{free:true,x,y})
+  }else{
+    cam.x+=x-p.x;cam.y+=y-p.y
+    positionHelp()
+  }
 })
-document.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);drag=ghost=null})
+document.addEventListener('pointercancel',e=>{
+  pointers.delete(e.pointerId);drag=null;showPreview(null)
+})
 document.addEventListener('pointerup',e=>{
-  pointers.delete(e.pointerId)
+  if(!pointers.delete(e.pointerId))return
   const from=drag
-  drag=ghost=null
+  drag=null
   if(!from||!game||panel)return
   const x=e.clientX,y=e.clientY
-  if(from.tile&&y<innerHeight*.81){
-    const slot=closest(game,view(),x,y)
-    if(slot)act({type:'PLACE',...slot})
-  }else if(!from.moved&&Math.hypot(from.x-x,from.y-y)<8){
-    const p=closest(game,view(),x,y,false)
-    if(p&&!from.tile){
-      const id=key(p.q,p.r),kind=game.landmarks[id]||game.board[id].edges.find(k=>['rail','river'].includes(k))
-      if(kind)return burst(p,1,'',kind==='rail'?'steam_station':kind)
+  if(from.moved||Math.hypot(x-from.x,y-from.y)>7){
+    if(from.tile){
+      const slot=dropSlot(x,y)
+      showPreview(null)
+      if(slot)act({type:'PLACE',...slot})
     }
-    act({type:'ROTATE'})
+    return
+  }
+  if(from.tile){act({type:'ROTATE'});return}
+  const slot=tappedSlot(game,view(),x,y)
+  if(slot){
+    if(preview?.valid&&!preview.suggested&&slot.q===preview.q&&slot.r===preview.r){
+      act({type:'PLACE',...slot})
+    }else{
+      sound.play()
+      showPreview(slot)
+    }
+    return
+  }
+  showPreview(null)
+  const p=closest(game,view(),x,y,false)
+  if(p){
+    const id=key(p.q,p.r),kind=game.landmarks[id]||game.board[id].edges.find(k=>['rail','river'].includes(k))
+    if(kind)burst(p,1,'',kind==='rail'?'steam_station':kind)
   }
 })
 canvas.addEventListener('wheel',e=>{if(game&&!panel)zoom(cam.zoom*Math.exp(-e.deltaY*.0015))},{passive:true})
@@ -291,6 +420,7 @@ function resize(){
   const d=Math.min(devicePixelRatio,2.5)
   canvas.width=innerWidth*d;canvas.height=innerHeight*d
   ctx.setTransform(d,0,0,d,0,0)
+  positionHelp()
 }
 function frame(ms){
   requestAnimationFrame(frame)
@@ -302,16 +432,17 @@ function frame(ms){
     if(fx)fx.age=time-fx.start
     ctx.save()
     if(fx?.tier===2&&!fx.still&&fx.age<.22)ctx.translate(Math.sin(fx.age*90)*1.6,0)
-    board(ctx,innerWidth,innerHeight,game,view(),t,ghost,fx)
+    board(ctx,innerWidth,innerHeight,game,view(),t,ghost,fx,guide)
     ctx.restore()
     if(!panel&&game.status!=='playing'&&(!fx||fx.age>.92))modal('result')
   }
 }
+reduced.addEventListener('change',()=>main.classList.toggle('still',still()))
 addEventListener('resize',resize)
 canvas.addEventListener('contextlost',e=>e.preventDefault())
 canvas.addEventListener('contextrestored',resize)
 document.addEventListener('visibilitychange',()=>{
-  pointers.clear();ghost=drag=null
+  pointers.clear();drag=null;showPreview(null)
   if(document.hidden)save()
   else{today();resize();last=performance.now()}
 })
