@@ -105,7 +105,8 @@
     function key(label,code,icon,x,y,size=50){
       const b=circle(keys,label,icon,x,y,size);b.dataset.key=code;
       if(code==='k_pose'){
-        b.onclick=()=>bus.emit('wheel',{open:document.querySelector('.pw2').classList.contains('hide')});
+        b.classList.toggle('selected',!!g.me&&!['stand','crouch'].includes(g.me.c.pose));
+        b.onclick=()=>bus.emit('wheel',{open:true});
         return;
       }
       b.onpointerdown=e=>{
@@ -187,8 +188,9 @@
     els.stamps.addEventListener('click',()=>{paint.classList.remove('show-stamps');sync();});
     bus.on('swatches',swatches);
     for(const ev of ['whiteLeft','picked','tool','mirror','brush'])bus.on(ev,sync);
-    function refresh(){
-      T.reset();document.documentElement.classList.toggle('touch',g.opts.touch);
+    function refresh(ev){
+      if(!ev?.keepStick)T.reset();
+      document.documentElement.classList.toggle('touch',g.opts.touch);
       keys.replaceChildren();list.classList.add('hide');chat.textContent='💬 '+t('quipTitle');
       popover(false);paint.classList.remove('show-stamps');
       if(g.opts.touch&&p.on)done.dataset.key='F';
@@ -208,8 +210,15 @@
         key('nextShort','4','next',4,4,84);key('freeShort','5','eye',112,6);
       }else if(p.on){
         if(g.opts.touch)paintTools();
+      }else if(g.me?.cling){
+        key('wallJump','Space','up',4,4,84);
+        const release=circle(keys,'letGo','down',100,8,58);
+        release.dataset.key='Shift';release.onclick=()=>g.release(g.me);
+        if(g.me.team==='dog')key('fireShort','Left','fire',12,105,60);
+        else {key('coatShort','F','brush',99,78);key('k_pose','k_pose','pose',14,108);}
       }else if(g.lobby){
         key('climbShort','Space','paw',4,4,84);
+        if(g.lobby.on&&g.settings.mode!=='double')key('coatShort','F','brush',112,4);
       }else if(g.me?.team==='dog'){
         key('fireShort','Left','fire',4,4,86);
         key('jumpShort','Space','up',112,6,52);key('duckShort','Control','down',90,78,52);
@@ -221,6 +230,17 @@
       }
     }
     T.refresh=refresh;
+    for(const event of ['pose','cling','lotteryPad'])bus.on(event,()=>refresh({keepStick:true}));
+    bus.on('frame',()=>{
+      if(!g.opts.touch||g.me?.team!=='dog'||p.on)return;
+      const fire=keys.querySelector('[data-key=Left]');
+      if(!fire)return;
+      const now=g.net?g.state.seekElapsed:g.simT;
+      const heat=g.state.phase==='seek'?(g.state.players.you.overheatUntil||0)-now:0;
+      const text=heat>0?t('coolSecs',(Math.ceil(heat*10)/10).toFixed(1)):t('fireShort');
+      fire.classList.toggle('hot',heat>0);
+      if(fire.lastChild.textContent!==text)fire.lastChild.textContent=text;
+    });
     chat.onclick=()=>{
       g.unlockPointer();list.replaceChildren();list.classList.toggle('hide');
       for(let i=0;i<6;i++){
@@ -243,7 +263,7 @@
         b.onclick=async()=>{d.close();await SG.party.aid(coins);refresh();};
       }
     };
-    for(const ev of ['phase','mode','role','paintmode','menu','spectate','mode2'])bus.on(ev,refresh);
+    for(const ev of ['clearPanels','phase','mode','role','paintmode','menu','spectate','mode2'])bus.on(ev,refresh);
     SG.i18n.onChange(refresh);refresh();
   }};
 })(window.SG);

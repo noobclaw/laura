@@ -1,6 +1,6 @@
 /* 貓躲狗找 — menus and HUD pieces that follow the layout logic of the original (functions and placement, not artwork):
    main menu, room setup and advanced rules, options, lobby with the hunter lottery, body picker,
-   radial pose wheel (8 / 10 + cancel), right-edge key column, bottom-centre clone slots and context keys. */
+   radial pose wheel (8 / 10 + stand), right-edge key column, bottom-centre clone slots and context keys. */
 (function () {
   'use strict';
   var SG = (window.SG = window.SG || {}), G, bus, ui, E, h, show, root, hud, els = {};
@@ -966,29 +966,76 @@
     const active=['front','side','back','side'][G.paint.view];
     for(const b of els.cbar.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===active);
   }
-  /* ------------------------------------------------------------------ radial pose wheel: 8 / 10 + cancel, mouse selected; second page with the rest */
+  /* ------------------------------------------------------------------ radial pose wheel: 8 / 10 + stand, mouse selected; second page with the rest */
   var page = 0, hover = null, amtPose = null;
   function poseIcon(pose) { try { return SG.poseIconURL ? SG.poseIconURL(pose, { size: 64, ears:'up', yaw:pose==='point'?1.02:.43, pitch:/prone|starfish/.test(pose)?.98:.26 }) : ''; } catch (e) { return ''; } }
   function drawWheel() {
     var w = els.pw2, PG = SG.POSE_PAGES, INFO = SG.POSE_INFO || {}, cur = G.me && G.me.c;
-    w.innerHTML = '<div class="hub"><b>' + t('k_pose') + '</b><small>' + (page + 1) + ' / ' + PG.length + ' · ' + t('flip') + '</small><div class="amt"><i></i></div><small class="amtl"></small><small class="pose-tip">' + t('poseTip') + '</small></div>';
+    w.innerHTML='<button class="pw2-close">×</button><div class="hub">'+
+      '<button data-act="flip-page">⇄ '+t('flipBatch')+' ('+(page+1)+'/'+PG.length+')</button>'+
+      '<div class="tune"><button>−</button><div class="amt"><i></i></div><button>+</button></div>'+
+      '<small class="amtl"></small></div>';
+    w.firstChild.setAttribute('aria-label',t('back'));
+    w.firstChild.onclick=closeWheel;
+    w.querySelector('[data-act=flip-page]').onclick=()=>{
+      page=(page+1)%PG.length;hover=amtPose=null;drawWheel();
+    };
+    w.querySelectorAll('.tune button').forEach((b,i)=>b.onclick=()=>{setHover(null);scrollAmount(i?1:-1);});
     var mk = function (pose, label, ang, cls) { var ic = pose === 'stand' ? '' : poseIcon(pose), b = h('button', 'seg ' + (cls || '') + (cur && cur.pose === pose ? ' cur' : ''), (ic ? '<img src="' + ic + '" alt="">' : '') + '<span>' + label + '</span>', w); b.dataset.pose = pose; b.style.left = Math.cos(ang) * 188 + 'px'; b.style.top = Math.sin(ang) * 188 + 'px'; b.onmouseenter = function () { setHover(b); }; b.onclick = function () { pick(pose); }; return b; };
     w.classList.toggle('dense',page===1);
-    mk('stand', '✕ ' + t('cancel'), Math.PI / 2, 'cancel');
+    mk('stand','🧍 '+t('restoreStand'),Math.PI/2,'cancel'+(cur&&cur.pose!=='stand'?' restore':''));
     var NP = PG[page].length; for (var i = 0; i < NP; i++) { var p = PG[page][i]; if (p) mk(p, (INFO[p].walkable?'★ ':'')+SG.i18n.label(INFO[p].label), Math.PI / 2 + (i + 1) * (Math.PI * 2 / (NP + 1))); }
     var c = G.me && G.me.c;
-    var eb = h('button', 'more earb', 'E · ' + t('ears') + ' · ' + t(c && c.earFlat ? 'flat' : 'upright'), w.querySelector('.hub')); eb.dataset.act = 'ears'; eb.onclick = function (e) { e.stopPropagation(); G.setEars(!G.me.c.earFlat); hover = null; drawWheel(); };
+    var eb = h('button', 'more earb', (G.opts.touch?'':'E · ') + t('ears') + ' · ' + t(c && c.earFlat ? 'flat' : 'upright'), w.querySelector('.hub')); eb.dataset.act = 'ears'; eb.onclick = function (e) { e.stopPropagation(); G.setEars(!G.me.c.earFlat); hover = null; drawWheel(); };
     amount();
   }
   function setHover(b) { hover = b ? b.dataset.pose : null; els.pw2.querySelectorAll('.seg').forEach(function (x) { x.classList.toggle('hov', x === b); }); amount(); }
   /* the bar in the hub: how far the hovered (or current) pose goes; the mouse wheel changes it while R is held */
   function amount() { var c = G.me && G.me.c, hub = els.pw2.querySelector('.amt'); if (!hub || !c) return; var pose = hover && hover !== 'stand' ? hover : c.pose, INFO = (SG.POSE_INFO || {})[pose], a = pose === c.pose ? c.poseAmount : (amtPose && amtPose[0] === pose ? amtPose[1] : INFO ? INFO.amount : 0.5);
-    hub.firstChild.style.width = Math.round((a == null ? 0.5 : a) * 100) + '%'; hub.style.visibility = pose === 'stand' || pose === 'crouch' ? 'hidden' : ''; els.pw2.querySelector('.amtl').textContent = pose === 'stand' || pose === 'crouch' ? '' : t('wheel') + ' · ' + (G.opts.lang === 'zh-TW' && INFO && INFO.hint ? INFO.hint + ' ' : '') + Math.round((a == null ? 0.5 : a) * 100) + '%'; }
+    hub.firstChild.style.width = Math.round((a == null ? 0.5 : a) * 100) + '%'; hub.style.visibility = pose === 'stand' || pose === 'crouch' ? 'hidden' : ''; els.pw2.querySelector('.amtl').textContent = pose === 'stand' || pose === 'crouch' ? '' : t('poseAmountLabel') + ' · '  + Math.round((a == null ? 0.5 : a) * 100) + '%'; }
   function scrollAmount(dir) { var c = G.me && G.me.c; if (!c) return; var pose = hover && hover !== 'stand' ? hover : c.pose; if (pose === 'stand' || pose === 'crouch') return; var INFO = (SG.POSE_INFO || {})[pose];
     if (pose === c.pose) G.setPoseAmount(c.poseAmount + dir * 0.1); // the pose you are in changes live
     else { var a0 = amtPose && amtPose[0] === pose ? amtPose[1] : INFO ? INFO.amount : 0.5; amtPose = [pose, Math.max(0, Math.min(1, a0 + dir * 0.1))]; }
     amount(); }
-  function pick(pose) { G.setPose(pose); if (amtPose && amtPose[0] === pose) G.setPoseAmount(amtPose[1]); amtPose = null; show(els.pw2, false); hover = null; }
+  function pick(pose) { if (G.setPose(pose) && amtPose && amtPose[0] === pose) G.setPoseAmount(amtPose[1]); closeWheel(); }
+
+  function closeWheel(){
+    hover=amtPose=null;
+    show(els.pw2,false);show(E.pw,false);
+  }
+  function clearPanels(){
+    closeWheel();stopTurn();
+    if(els.bp)show(els.bp,false);
+  }
+  let turnTimer;
+  function stopTurn(){clearInterval(turnTimer);}
+  function poseBar(){
+    const m=G.me;
+    const on=G.mode==='play'&&!G.lobby&&G.state?.phase!=='reveal'&&m?.team==='cat'&&!m.out&&
+      !G.paint.on&&!G.fly&&m.c.pose!=='stand'&&m.c.pose!=='crouch';
+    show(els.poseBar,on);hud.classList.toggle('posed',!!on);
+    if(!on)stopTurn();
+  }
+  function buildPoseBar(){
+    const bar=els.poseBar=h('div','pose-bar hide','',hud);
+    function draw(){
+      stopTurn();bar.replaceChildren();
+      for(const [act,label,dir] of [['left','↺',1],['stand','🧍 '+t('restoreStand'),0],['right','↻',-1]]){
+        const b=h('button','',label,bar);b.dataset.poseAct=act;
+        if(!dir){b.onclick=()=>pick('stand');continue;}
+        b.setAttribute('aria-label',t(dir>0?'turnLeft':'turnRight'));
+        b.onpointerdown=e=>{
+          e.preventDefault();b.setPointerCapture(e.pointerId);stopTurn();
+          G.rotateCatPose(dir);turnTimer=setInterval(()=>G.rotateCatPose(dir),65);
+        };
+        b.onpointerup=b.onpointercancel=b.onlostpointercapture=stopTurn;
+      }
+    }
+    draw();window.addEventListener('blur',stopTurn);
+    document.addEventListener('visibilitychange',stopTurn);
+    SG.i18n.onChange(()=>{draw();drawWheel();});
+    for(const ev of ['pose','paintmode','phase','role','mode','spectate','respawn'])bus.on(ev,poseBar);
+  }
 
   /* ------------------------------------------------------------------ lobby HUD + body picker */
   function lobbyHud() {
@@ -1018,15 +1065,12 @@
     }
     el.querySelector('.mapcard b').textContent=t(SG.room.map);
     el.querySelector('.cnt b').textContent = L.n + ' / ' + (L.max||L.n); el.querySelector('.cnt small').textContent = t('ready');
-    if(G.net){
-      el.querySelector('.lot b').textContent=t('lottery');
-      el.querySelector('.lot small').textContent=L.on?t('enrolled'):t('signUp');
-      el.querySelector('.lot p').textContent=L.on&&G.settings.mode!=='double'?t('lobbyOn'):t('draw');
-      el.querySelector('.lot').classList.toggle('on',L.on);
-      return;
-    }
-    if (!el.querySelector('.ehint')) h('div', 'ehint', key('E') + ' ' + t('host'), el);
-    el.querySelector('.lot b').textContent = Math.max(0, Math.ceil(L.t)); el.querySelector('.lot small').textContent = t('lottery'); el.querySelector('.lot p').textContent = L.on ? (G.settings.mode==='double'?t('doubleTip'):t('lobbyOn')) : t('lobbyTip'); el.querySelector('.lot').classList.toggle('on', !!L.on);
+    if(!G.net&&!el.querySelector('.ehint'))h('div','ehint',key('E')+' '+t('host'),el);
+    const lot=el.querySelector('.lot');
+    lot.querySelector('b').textContent=G.net?'🎲':Math.max(0,Math.ceil(L.t));
+    lot.querySelector('small').textContent=t('lotTitle');
+    lot.querySelector('p').textContent=t(G.settings.mode==='double'?'doubleTip':L.on?'lotOn':'lotOff');
+    lot.classList.toggle('on',L.on);
   }
   function bodyPicker() {
     G.unlockPointer();G.stopInput();
@@ -1087,6 +1131,11 @@
     };
     const go=action('resume',t('resume')+' (Esc)',resume);
     go.classList.add('cat');
+    if(!G.me?.out&&!G.fly&&G.state?.phase!=='reveal'){
+      action('unstuck','📍 '+t('unstuckAction'),()=>{
+        resume();if(G.paint.on)G.setPaintMode(false);G.unstuckToSpawn();
+      });
+    }
     const back=action('lobby',t('toLobby')+(G.net?.host?' · '+t('bringAll'):''),()=>{
       resume();
       if(G.net){if(!G.lobby)SG.net.send({type:'lobby'});}
@@ -1161,7 +1210,7 @@
         root.classList.toggle('overlay-open',!!root.querySelector('.ov2'));
         root.classList.toggle('paused',!!els.pause);
       }).observe(root,{childList:true});
-      buildMenu(); drawWheel(); multiplayerHUD();
+      buildMenu(); drawWheel(); buildPoseBar(); multiplayerHUD();
       SG.i18n.onChange(()=>{
         buildMenu();drawWheel();keycol();cbar();
         delete els.lobby.dataset.built;lobbyHud();
@@ -1196,9 +1245,10 @@
       window.addEventListener('blur',()=>{held.clear();highlight();});
       ['mode', 'phase', 'viewlock', 'third', 'tags', 'seethrough', 'paintmode', 'cling', 'spectate', 'follow', 'respawn', 'decoy', 'infected', 'role', 'pose'].forEach(function (ev) { bus.on(ev, function () { setTimeout(function () { keycol(); cbar(); }, 0); }); });
       bus.on('role',()=>{held.clear();hover=amtPose=null;show(els.pw2,false);});
-      bus.on('phase', function (d) { if (els.bp) show(els.bp,false); if (d.phase === 'reveal') show(els.pw2, false); });
+      bus.on('clearPanels',clearPanels);
+      bus.on('phase',clearPanels);
       bus.on('mode', function (d) { page = 0; if (d.mode === 'title') buildMenu(); show(els.pw2, false); lobbyHud(); });
-      var n = 0; bus.on('frame', function () { if (G.lobby || !els.lobby.classList.contains('hide')) lobbyHud(); if (++n % 12 === 0) slotTimers(); });
+      var n = 0; bus.on('frame', function () { poseBar(); if (G.lobby || !els.lobby.classList.contains('hide')) lobbyHud(); if (++n % 12 === 0) slotTimers(); });
       bus.on('wheel', function (d) { var ok = G.me && G.me.team === 'cat' && !G.me.out && G.state && G.state.phase !== 'reveal'; if (d.open && ok) { vx=vy=0; hover = amtPose = null; drawWheel(); show(els.pw2, true); } else if (!d.open && !els.pw2.classList.contains('hide')) { if (hover) pick(hover); else show(els.pw2, false); } });
       var vx = 0, vy = 0; window.addEventListener('mousemove', function (e) { if (els.pw2.classList.contains('hide') || !(e.movementX || e.movementY)) return; if (document.pointerLockElement == null && !e.buttons && e.target && e.target.closest && e.target.closest('.pw2')) return; vx = Math.max(-160, Math.min(160, vx + e.movementX)); vy = Math.max(-160, Math.min(160, vy + e.movementY)); if (Math.hypot(vx, vy) < 45) return; var a = Math.atan2(vy, vx), best = null, bd = 9; els.pw2.querySelectorAll('.seg').forEach(function (b) { var ba = Math.atan2(parseFloat(b.style.top), parseFloat(b.style.left)), dd = Math.abs(Math.atan2(Math.sin(a - ba), Math.cos(a - ba))); if (dd < bd) { bd = dd; best = b; } }); if (best && best.dataset.pose !== hover) setHover(best); });
       // Under pointer lock the cursor cannot click the ear button.
@@ -1207,7 +1257,12 @@
         e.preventDefault(); e.stopImmediatePropagation();
         if (!e.repeat) els.pw2.querySelector('[data-act=ears]').click();
       }, true);
-      window.addEventListener('mousedown', function (e) { if (els.pw2.classList.contains('hide') || e.target.closest?.('.pw2 button,.keycol,.cbar')) return; page = (page + 1) % (SG.POSE_PAGES ? SG.POSE_PAGES.length : 2); hover = null; drawWheel(); e.stopPropagation(); }, true);
+      function outsideWheel(e){
+        if(els.pw2.classList.contains('hide')||e.target.closest?.('.pw2 .seg,.pw2 .hub,.pw2-close'))return;
+        closeWheel();
+      }
+      window.addEventListener('pointerdown',outsideWheel,true);
+      window.addEventListener('mousedown',outsideWheel,true);
       window.addEventListener('wheel', function (e) { if (els.pw2.classList.contains('hide')) return; e.preventDefault(); e.stopPropagation(); scrollAmount(e.deltaY < 0 ? 1 : -1); }, { passive: false, capture: true }); // hold R + scroll: how far the pose goes
       window.addEventListener('keydown',e=>{
         const esc=e.key==='Escape',k=e.key.toLowerCase();

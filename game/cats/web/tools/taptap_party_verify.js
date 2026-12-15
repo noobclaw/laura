@@ -330,7 +330,7 @@ async function run(){
 // previous WebSocket + platform-without-battle integration scenario.
 async function serverless(){
   const {execFileSync}=require('node:child_process'),http=require('node:http');
-  const name='cats-taptap-h5-V1.0.3',zip=path.resolve(process.env.HOME,'Desktop/猫躲狗找',name+'.zip');
+  const name='cats-taptap-h5-V1.0.4',zip=path.resolve(process.env.HOME,'Desktop/猫躲狗找',name+'.zip');
   const entries=execFileSync('unzip',['-Z1',zip],{encoding:'utf8'}).trim().split('\n');
   assert(entries.every(e=>e.startsWith(name+'/')&&!e.includes('..')));
   const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'cats-battle-'));
@@ -341,7 +341,7 @@ async function serverless(){
   assert(!entries.some(e=>/\/(src|data|fonts|assets|tools|tests)\//.test(e)));
   assert(!/<script\b[^>]*src\s*=\s*["']?\s*(?:https?:|\/\/)/i.test(html));
   const data=fs.readFileSync(zip);
-  assert(data.length<4.8*1024*1024);
+  assert(data.length<4.5*1024*1024);
   assert(!html.includes('document.fonts.load'));
   result.zip={bytes:data.length,sha256:require('node:crypto').createHash('sha256').update(data).digest('hex'),entries:entries.length};
   const server=http.createServer((req,res)=>{

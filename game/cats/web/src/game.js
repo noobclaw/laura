@@ -452,10 +452,45 @@
     lobbyMat=ruleStand=null;
     if(G.lobby)placeMat();
   });
+  function drawLottery(on){
+    const t=SG.i18n.t,accent=on?'#ff7931':'#0ad8c4',ink=on?'#a53614':'#044874';
+    lobbyMat.userData.on=on;
+    for(const obj of lobbyMat.children){
+      const tx=obj.material.map,cv=tx.image,g=cv.getContext('2d');
+      g.clearRect(0,0,cv.width,cv.height);
+      g.textAlign='center';g.textBaseline='middle';
+      const font=getComputedStyle(document.body).fontFamily;
+      if(obj.isSprite){
+        g.fillStyle=ink;g.strokeStyle=accent;g.lineWidth=10;
+        g.beginPath();g.roundRect(8,8,752,112,54);g.fill();g.stroke();
+        g.fillStyle='white';g.font='bold 54px '+font;
+        g.fillText(t(on?'matSigned':'matInvite'),384,64,705);
+      }else{
+        for(const [r,color] of [[256,accent],[242,'#fff7b8'],[232,ink],[214,accent],[206,ink]]){
+          g.beginPath();g.arc(256,256,r,0,Math.PI*2);g.fillStyle=color;g.fill();
+        }
+        g.fillStyle='#fff9ca';g.font='bold 82px '+font;g.fillText('🐾',256,125);
+        g.fillText(t(on?'matDone':'matDog'),256,230,385);
+        g.fillStyle='white';g.fillText(t(on?'lotTitle':'matStep'),256,327,358);
+      }
+      tx.needsUpdate=true;
+    }
+  }
   function placeMat(){
-    if (!lobbyMat) { var cv = document.createElement('canvas'); cv.width = cv.height = 512; var g = cv.getContext('2d'); g.fillStyle = '#2f6f6a'; g.fillRect(16, 16, 480, 480); g.strokeStyle = '#fff3d6'; g.lineWidth = 14; g.strokeRect(40, 40, 432, 432); g.fillStyle = '#fff3d6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '84px '+getComputedStyle(document.body).fontFamily; g.fillText(SG.i18n.t('mat1'),256,205,375);g.fillText(SG.i18n.t('mat2'),256,305,375);
-      var tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; lobbyMat = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.9, transparent: true, polygonOffset: true, polygonOffsetFactor: -4 })); lobbyMat.rotation.x = -Math.PI / 2; lobbyMat.rotation.z = Math.PI / 2; }
-    lobbyMat.scale.setScalar(G.lobby.r); lobbyMat.position.set(G.lobby.x, room.groundAt(G.lobby.x, G.lobby.z, G.lobby.y+.24, 0) + 0.012, G.lobby.z); scene.add(lobbyMat);placeRules();
+    if(!lobbyMat){
+      lobbyMat=new THREE.Group();
+      for(const sign of [false,true]){
+        const cv=document.createElement('canvas');cv.width=sign?768:512;cv.height=sign?128:512;
+        const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;
+        const m=sign?new THREE.Sprite(new THREE.SpriteMaterial({map})):
+          new THREE.Mesh(new THREE.CircleGeometry(G.lobby.r,48),new THREE.MeshBasicMaterial({map,transparent:true,polygonOffset:true,polygonOffsetFactor:-4}));
+        if(sign){m.position.y=1.45;m.scale.set(2.38,.397,1);}
+        else {m.rotation.x=-Math.PI/2;m.rotation.z=Math.PI;}
+        m.layers.set(1);lobbyMat.add(m);
+      }
+    }
+    drawLottery(G.lobby.on);
+    lobbyMat.position.set(G.lobby.x,G.lobby.y+.012,G.lobby.z);scene.add(lobbyMat);placeRules();
   }
   function placeRules(){
     if(!ruleStand){
@@ -475,6 +510,7 @@
     }
     const [x,z,y]=room.plan.pad;
     ruleStand.position.set(x+1.54,y,z+.93);
+    ruleStand.visible=!G.opts.touch;
     scene.add(ruleStand);
   }
   function lobbySpawn(){
@@ -487,7 +523,7 @@
       return SG.ui2.prepareMap(id).then(()=>G.enterLobby(online,id));
     }
     switchMap(id);
-    room.seal(false);G.mapImage(room.map);
+    changePhase('lobby');G.mapImage(room.map);
     clearEnts(); G.mode = 'play'; G.roundT = 0; G.cam.free = null; G.fly = null; G.third = false; G.paint.on = false; G.paint.undo = []; G.decoyCd = 0; G.decoySlots = [{ cd: 0, e: null }, { cd: 0, e: null }]; G.viewLock = false; G.side = 'cat'; G.guide = 9;G.tags=true;
     var WS = SG.WS, n = RULES.solo.botCatsWhenCat + RULES.solo.botDogsWhenCat, players = [{ id: 'you', team: 'cat' }], i;
     if(!online){
@@ -505,7 +541,7 @@
     G.lobby = { t: RULES.lobby.lotterySec, ...pad(room.plan.pad), r: 0.62 * WS, n: n + 1, on: false };
     placeMat();
     room.setNight(false); G.cam.kk = G.cam.focusY = G.cam.boom = null;
-    G.cam.yaw=online?-2.65:-Math.PI;G.cam.pitch=.16;G.cam.dist=2.5;
+    G.cam.yaw=-2.54;G.cam.pitch=.42;G.cam.dist=4.15;
     if(!online)bus.emit('mode', { mode: 'play', side: 'cat', lobby: true, breed: G.pick.cat.breed, gameMode: G.settings.mode });
   };
   G.setBody = function (breed, size) {
@@ -762,14 +798,19 @@
       }
     });
   }
+  function changePhase(phase){
+    if(G.paint.on)G.setPaintMode(false);
+    if(phase==='prep')G.warmScore=G.warmHits=G.warmStreak=0;
+    room.seal(phase==='prep');
+    bus.emit('clearPanels');
+  }
   function onEvent(ev) {
     var st = G.state, c;
     if (ev.type === 'phase') {
       G.tags=ev.phase==='reveal'||ev.phase==='lobby';
-      room.seal(ev.phase==='prep');
+      changePhase(ev.phase);
       if(ev.phase==='seek'&&splats)splats.count=splatI=0;
       if (ev.phase === 'seek') {
-        if(G.paint.on&&(G.me.team==='dog'||st.mode==='double'))G.setPaintMode(false);
         for(const e of cats().concat(G.decoys))e.c.paintStats();
         for(const q of Object.values(st.players))q.missStreak=q.overheatUntil=0;
         G.quietTime=0; G.tauntT=10+rnd()*6; G.cam.free = null; G.ents.forEach(function (e) { e.c.root.visible = true; });
@@ -1162,6 +1203,17 @@
   var PAINTS = [[74, 163, 224], [242, 154, 74], [231, 110, 150], [150, 200, 90]];
   /* one shot = a small spread of paint pellets. Returns false if the rules refused it (cooldown, no ammo). */
   function fire(dogEnt, origin, dir, replay) {
+    if(G.state.phase==='prep'&&!replay&&dogEnt===G.me){
+      if(G.simT<(dogEnt.nextPractice||0))return false;
+      dogEnt.nextPractice=G.simT+.38;
+      const hit=room.prepPlay.hit(origin,dir,G.simT);
+      if(hit){
+        G.warmHits++;G.warmStreak++;G.warmScore+=hit.points;
+        burst(null,52,hit.center);
+        SG.audio.play('rainbow');
+        bus.emit('warmHit',{points:hit.points,streak:G.warmStreak});
+      }else G.warmStreak=0;
+    }
     if(G.net&&!replay){
       if(G.state.phase==='seek'&&G.state.seekElapsed<G.state.players.you.overheatUntil)return false;
       ray.set(origin,dir);ray.far=RULES.dog.range;ray.layers.set(0);
@@ -1173,7 +1225,7 @@
     const spread=replay?SG.rng(replay.seed):rnd;
     var now = G.simT, pid = dogEnt.pid || dogEnt.id, p = G.state.players[pid], dbl = G.state.mode === 'double';
     const warm=G.state.phase==='prep';
-    if(warm&&!replay){
+    if(warm&&!replay&&dogEnt!==G.me){
       if(now<(dogEnt.nextPractice||0))return false;
       dogEnt.nextPractice=now+.38;
     }
@@ -1307,8 +1359,8 @@
   /* paint chips fly off a cat that has been found */
   var chip=new THREE.PlaneGeometry(.058,.089), bead=new THREE.SphereGeometry(.048,7,5);
   var chipColors=spectrum.map(function(col){return new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide});});
-  function burst(e,count) {
-    var ctr=e.c.center(V()), rand=SG.rng(Math.floor(G.simT*100)+1);
+  function burst(e,count,point) {
+    var ctr=point||e.c.center(V()), rand=SG.rng(Math.floor(G.simT*100)+1);
     for(var i=0;i<count;i++) {
       var a=i*2.4, speed=2.1+rand()*4.3, blob=i%4===0;
       var m=new THREE.Mesh(blob?bead:chip,chipColors[i%7]);
@@ -1713,9 +1765,52 @@
   /* ------------------------------------------------------------------ player actions */
   G.setPoseAmount = function (a) { var c = G.me && G.me.team === 'cat' && !G.me.out ? G.me.c : null; if (!c) return 0; c.poseAmount = Math.max(0, Math.min(1, a)); bus.emit('poseAmount', { amount: c.poseAmount }); return c.poseAmount; };
   function mobileGesture(c) { return !!(SG.POSE_INFO[c.pose] && SG.POSE_INFO[c.pose].walkable); }
-  G.setPose = function (name) { if (!G.me || G.me.team !== 'cat' || G.me.out) return; if (G.paint.on && name !== 'stand') G.setPaintMode(false); var me=G.me;
-    if(!me.cling && me.h<me.standH-.01 && name!==me.c.pose && room.blocked(me.x,me.z,me.y,me.standR,me.step,me.standH)) return;
-    G.viewLock = false; me.c.setPose(name); bus.emit('pose', { pose: name }); if (name !== 'stand' && G.guide === 1) setGuide(2); };
+  function standSpace(me){
+    const {x,z,y,standR:r,standH:h,step}=me;
+    const clear=(u,v,w)=>(!room.sealed||!SG.inEntry(u,v,room.map))&&!room.blocked(u,v,w,r,step,h)&&!pushOut(u,v,r,w+step,w+h,_po);
+    if(clear(x,z,y))return true;
+    const options=[],nav=room.plan.nav;
+    for(let i=1;i<=20;i++){
+      const d=Math.min(.58,i*.03);
+      for(let j=0;j<16;j++){
+        const a=j*Math.PI/8;
+        options.push([x+d*Math.cos(a),z+d*Math.sin(a),d]);
+      }
+    }
+    const span=Math.ceil(.58/nav.cs),cx=Math.floor((x-nav.x0)/nav.cs),cz=Math.floor((z-nav.z0)/nav.cs);
+    for(let j=cz-span;j<=cz+span;j++)for(let i=cx-span;i<=cx+span;i++){
+      const cell=i+j*nav.nx;
+      if(!nav.reachable[cell])continue;
+      const [u,v]=nav.point(cell),d=Math.hypot(u-x,v-z);
+      if(d>=.03&&d<=.58)options.push([u,v,d]);
+    }
+    for(const [u,v] of options.sort((a,b)=>a[2]-b[2])){
+      const w=room.groundAt(u,v,y+step+.08,0);
+      if(Math.abs(w-y)>step+.08 || room.segWalls(x,y+.12,z,u,w+.12,v)!==1 ||
+         room.segSolid(x,y+.12,z,u,w+.12,v)!==1 || !clear(u,v,w))continue;
+      Object.assign(me,{x:u,y:w,z:v,good:[u,w,v],velx:0,velz:0,goodCling:null});
+      return true;
+    }
+    return false;
+  }
+  G.setPose = function(name){
+    const me=G.me;
+    if(!me||me.team!=='cat'||me.out)return;
+    if(G.paint.on&&name!=='stand')G.setPaintMode(false);
+    if(!me.cling&&me.h<me.standH-.01&&name!==me.c.pose&&!standSpace(me)){
+      SG.ui.toast(SG.i18n.t('headLowTip'));
+      return false;
+    }
+    G.viewLock=false;
+    me.c.setPose(name);
+    if(name==='stand')me.h=me.standH;
+    bus.emit('pose',{pose:name});
+    if(name!=='stand'&&G.guide===1)setGuide(2);
+    return true;
+  };
+  G.rotateCatPose=function(dir){
+    if(G.me?.team==='cat'&&!G.me.out&&!G.paint.on&&!G.fly)rotatePose(G.me,dir*.065);
+  };
   function meowFrom(e, forced, taunt) {
     bus.emit('meow', { y:e.y,x: e.x, z: e.z, id: e.id, forced: !!forced, me: e === G.me });
     dogsOf().forEach(function (d) {
@@ -1803,7 +1898,7 @@
     bus.emit('inspect',index);
   };
   G.setPaintMode = function (on) {
-    if(!G.me||G.me.out||G.fly||on===G.paint.on)return;
+    if(!G.me||on&&(G.me.out||G.fly)||on===G.paint.on)return;
     var P=G.paint,cm=G.cam;
     // The lottery has no assigned hunters. Keep the original cat atlas
     // and undo stack separate from the volunteer's dog preview.
@@ -2425,11 +2520,12 @@
     }
     G.time += dt; G.simT += dt;
     var vx0 = room.vac.x, vz0 = room.vac.z;
-    room.update(G.simT,G.me);
+    room.update(G.simT,G.me,G.state?.left);
     var vdx = room.vac.x - vx0, vdz = room.vac.z - vz0;
     var st = G.state, me = G.me, k = G.keys;
     if (G.mode === 'play' && st) {
       if (G.lobby) { var Lb = G.lobby; if(!G.net&&!document.querySelector('.hs,.bp:not(.hide),dialog.wish-picker[open]')&&!G.paint.on)Lb.t -= dt; Lb.on = !!me && !me.cling && Math.hypot(me.x - Lb.x, me.z - Lb.z) < Lb.r;
+        if(lobbyMat.userData.on!==Lb.on){drawLottery(Lb.on);bus.emit('lotteryPad');}
         if (!G.net && Lb.t <= 0) { const side=soloLobbySide(); bus.emit('lottery', { side }); G.start(side); return; } }
       if (!G.net && st.phase !== 'lobby') { var mode0 = G.mode; dispatch({ type: 'tick', dt: dt }); if (me!==G.me || !G.state || G.mode !== mode0 || (G.state.phase === 'lobby' && st.phase !== 'lobby')) return; st = G.state; } // the round ended inside this tick (reveal -> lobby clears the state): stop here, the next frame starts clean. (Core.apply always returns a fresh copy, so compare the phase, not the object)
       var dcd = 0, dfree = false; G.decoySlots.forEach(function (sl) { sl.cd = Math.max(0, sl.cd - dt); if (!sl.e) { dcd = dfree ? Math.min(dcd, sl.cd) : sl.cd; dfree = true; } }); G.decoyCd = dcd; // shortest wait among the empty slots (0 when both clones are out)
@@ -2469,6 +2565,9 @@
         } else if(G.paint.on){
           if(me.air)moveEnt(me,0,0,dt);
         } else {
+          if(st.phase==='prep'&&!me.air&&!me.cling&&room.prepPlay.bounce(me,G.simT)){
+            me.vy=Math.sqrt(2*9.8*2.45);me.air=true;bus.emit('jump');
+          }
           var yw = me.yaw; if (k.ArrowLeft) me.yaw += dt * 1.9; if (k.ArrowRight) me.yaw -= dt * 1.9;
           var dcr = k.Control || k.c; me.crouch = !!dcr; me.c.setPose(dcr?'crouch':'stand'); me.rearT = !dcr && (k.e || me.pitch>.48) ? 1 : 0;
           if (G.simT<me.kickUntil || me.spring) { moveEnt(me,me.velx*dt,me.velz*dt,dt); }
@@ -2793,6 +2892,7 @@
     return y>=0 && y+e.h<=room.ceilingAt(x,z)+1e-6 && !room.blocked(x,z,y,e.rad-0.001,0.001,e.h-0.001);
   }
   function validAnchor(e,x,y,z) {
+    if(room.sealed&&SG.inEntry(x,z,room.map)===(e.team==='cat'))return false;
     var b=room.bounds, n=e.cling&&e.cling.n;
     if(!(x>=b.x0 && x<=b.x1 && z>=b.z0 && z<=b.z1 && y>=0 && y<=room.ceilingAt(x,z))) return false;
     if(n) {
@@ -2967,6 +3067,7 @@
       G.paint.hold=null;
       var low=me.c.pose!=='stand' && !mobileGesture(me.c);
       var focus=me.team==='dog'?me.standH*.68:low ? me.h*.52 : me.standH*.54;
+      if(G.lobby&&!G.paint.on)focus=1.16;
       var ease=1-Math.exp(-dt*10);
       if(cm.focusY==null) cm.focusY=focus;
       cm.focusY+=(focus-cm.focusY)*ease;
@@ -3227,6 +3328,7 @@
     const phase=m.st.phase,was=G.state?.phase,changed=phase!==was||!G.net.initialized;
     const own=m.actors.find(p=>p.id==='you');
     if(!own)return;
+    if(changed&&G.paint.on)G.setPaintMode(false);
     const reset=changed&&(phase==='lobby'||phase==='prep'||!G.net.initialized);
     if(reset){
       G.settings={...G.settings,...m.settings};
@@ -3258,8 +3360,9 @@
     }
     G.state=m.st;
     if(changed){
+      changePhase(phase);
       if(phase==='prep')G.mapImage(room.map);
-      room.seal(phase==='prep');G.tags=phase==='lobby'||phase==='reveal';
+      G.tags=phase==='lobby'||phase==='reveal';
       if(phase==='seek'&&splats)splats.count=splatI=0;
     }
     const prev=G.me;

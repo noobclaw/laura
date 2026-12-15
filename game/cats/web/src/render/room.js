@@ -206,6 +206,140 @@
     cache.set(id,data);
     return data;
   }
+  // Visual practice props stay out of the walk grid, camera solids and paint ray layer.
+  function practiceRange(map,plan,fx,segWalls){
+    const root=new THREE.Group();
+    root.name='prepPlay';root.visible=false;fx.add(root);
+    // Five rails, then the spring. Leave the nine spawn cells clear.
+    const layout={
+      house:[[-5.55,-9.28],[-6.25,-7.75],[-5.25,-6.15],[-7.55,-5.83],[-9.85,-5.92],[-8.35,-7.45]],
+      market:[[-9.4,-12],[-7.35,-10.1],[-8.65,-9.05],[-10.55,-8.73],[-12.92,-10.55],[-8.83,-10.54]],
+      street:[[-2.55,-7.15],[-1.25,-7.48],[.15,-7.15],[1.6,-7.65],[2.12,-10],[1.32,-9.3]],
+      gallery:[[-1.85,6.32],[-.56,5.98],[.88,6.1],[2.37,6.05],[3.98,7.4],[2.16,8.23]],
+      garden:[[-3.1,6.6],[-1.6,6.14],[0,5.99],[1.65,6.1],[3.58,6.76],[2.08,8.1]]
+    }[map];
+    const textures=[],materials=new Map();
+    function canvas(w,h){
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;
+      textures.push(map);return map;
+    }
+    function add(parent,geo,color,x,y,z){
+      if(!materials.has(color))materials.set(color,new THREE.MeshBasicMaterial(
+        color.isTexture?{map:color,transparent:true,side:THREE.DoubleSide}:{color}));
+      const m=new THREE.Mesh(geo,materials.get(color));
+      parent.add(m);m.position.set(x,y,z);return m;
+    }
+    const navy=0x173554,orange=0xff8b24,mint=0x30ffed;
+    const faces=[0xff4060,0x237bff,orange].map((color,i)=>{
+      const tex=canvas(256,256),ctx=tex.image.getContext('2d');
+      for(const [j,fill] of [navy,0xffffff,color,i===1?0xffed59:0xffffff,color].entries()){
+        ctx.fillStyle='#'+fill.toString(16);ctx.beginPath();
+        ctx.arc(128,128,[128,120,111,83,55][j],0,Math.PI*2);ctx.fill();
+      }
+      ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 62px Arial';
+      ctx.fillText(i===2?'×2':'•ᴗ•',128,148);
+      return {tex,color};
+    });
+    const foot=new THREE.CylinderGeometry(.31,.37,.12,20),stem=new THREE.CylinderGeometry(.05,.07,1,10);
+    const disc=new THREE.CircleGeometry(.43,32),ear=new THREE.ConeGeometry(.166,.33,4);
+    const targets=layout.slice(0,5).map(([x,z],i)=>{
+      const base=new THREE.Group(),hinge=new THREE.Group(),face=faces[[0,1,2,0,1][i]];
+      root.add(base);base.add(hinge);
+      const yaw=Math.atan2(plan.pad[0]-x,plan.pad[1]-z);
+      base.rotation.y=yaw;
+      const travel=i===1||i===3?(map==='house'?.56:.24):0;
+      if(travel){
+        const rail=add(root,new THREE.BoxGeometry(.68+travel*2,.06,.18),mint,x,.04,z);
+        rail.rotation.y=yaw;
+      }
+      add(base,foot,navy,0,.07,0);add(base,foot,face.color,0,.14,0).scale.set(.84,.6,.84);
+      const bar=add(base,stem,mint,0,0,0);
+      for(const side of [-1,1]){
+        const tip=add(hinge,ear,face.color,.27*side,.82,0);
+        tip.rotation.z=-side*.4;
+      }
+      add(hinge,disc,face.tex,0,.46,.01);
+      return {x,z,base,bar,hinge,travel,yaw,center:new THREE.Vector3(),points:i===2?200:100,down:-Infinity};
+    });
+    const [x,z]=layout[5],pad=new THREE.Group();
+    root.add(pad);pad.position.set(x,0,z);
+    const drum=new THREE.CylinderGeometry(.64,.67,.12,36);
+    add(pad,drum,navy,0,.06,0);
+    add(pad,drum,orange,0,.18,0).scale.set(.96,1,.96);
+    const ring=add(pad,new THREE.TorusGeometry(.64,.038,8,40),mint,0,.2,0);
+    ring.rotation.x=Math.PI/2;
+    const arrows=canvas(256,256),a=arrows.image.getContext('2d');
+    a.fillStyle='#164676';a.beginPath();a.arc(128,128,128,0,7);a.fill();
+    a.strokeStyle='#51fff0';a.lineWidth=24;a.lineJoin='round';
+    for(const y of [63,135]){
+      a.beginPath();a.moveTo(57,y+53);a.lineTo(128,y);a.lineTo(199,y+53);a.stroke();
+    }
+    const cap=add(pad,new THREE.CircleGeometry(.51,32),arrows,0,.245,0);
+    cap.rotation.x=-Math.PI/2;pad.rotation.y=Math.atan2(plan.pad[0]-x,plan.pad[1]-z);
+    const gate=plan.gates[map==='market'||map==='street'?1:0];
+    const sign=canvas(1024,204),board=new THREE.Sprite(new THREE.SpriteMaterial({map:sign}));
+    board.position.set((gate.x0+gate.x1)/2,2.92,(gate.z0+gate.z1)/2);
+    board.position.x+=(plan.pad[0]-board.position.x)*.18;
+    board.position.z+=(plan.pad[1]-board.position.z)*.18;
+    board.scale.set(4.8,.96,1);root.add(board);
+    root.traverse(o=>o.layers.set(1));
+    let last,language,jumped=-Infinity;
+    function update(time,player,left){
+      const sec=Math.max(0,Math.ceil(left||0)),urgent=sec<=5;
+      if(last!==sec||language!==SG.i18n.lang){
+        last=sec;language=SG.i18n.lang;
+        const g=sign.image.getContext('2d'),font=getComputedStyle(document.body).fontFamily;
+        g.clearRect(0,0,1024,204);g.fillStyle=urgent?'#bb3714':'#0b2b58';
+        g.strokeStyle=urgent?'#ffba43':'#43ffe6';g.lineWidth=12;
+        g.beginPath();g.roundRect(7,7,1010,190,44);g.fill();g.stroke();
+        g.textAlign='center';g.fillStyle='white';g.font='bold 82px '+font;
+        g.fillText(SG.i18n.t('gateTime',sec),512,98,940);
+        g.fillStyle='#ffe994';g.font='bold 47px '+font;
+        g.fillText(SG.i18n.t('gateHelp'),512,166,952);sign.needsUpdate=true;
+      }
+      board.material.opacity=urgent?.8+.2*Math.sin(time*9):1;
+      ring.scale.setScalar(1.05+.09*Math.sin(time*5));
+      const age=time-jumped;
+      pad.scale.y=age<.55?1-.64*Math.cos(age*18)*Math.exp(-age*6):1;
+      targets.forEach((t,i)=>{
+        const d=t.travel*Math.sin(time*1.9+i),h=[1.08,1.32,2.05,.91,1.22][i]+(t.travel?0:.24*Math.sin(time*2.7+i));
+        t.base.position.set(t.x+d*Math.cos(t.yaw),0,t.z-d*Math.sin(t.yaw));
+        t.center.copy(t.base.position);t.center.y=h;
+        t.hinge.position.y=h-.46;t.bar.scale.y=h-.46;t.bar.position.y=(h-.46)/2;
+        if(player)t.hinge.rotation.y=Math.atan2(player.x-t.center.x,player.z-t.center.z)-t.yaw;
+        t.hinge.rotation.order='YXZ';
+        const a=time-t.down;
+        t.hinge.rotation.x=a<1.3?-1.57*Math.min(1,a*8):a<1.9?-1.57*Math.exp((1.3-a)*9)*Math.cos((a-1.3)*17):0;
+      });
+    }
+    return {root,targets,pad,update,
+      seal(on){
+        root.visible=on;jumped=-Infinity;
+        for(const t of targets)t.down=-Infinity;
+        if(on)update(0,null,SG.game.state?.left);
+      },
+      hit(o,dir,time){
+        if(!root.visible)return;
+        let nearest=Infinity,best;
+        const delta=new THREE.Vector3();
+        for(const t of targets){
+          if(time-t.down<1.3)continue;
+          const c=t.center,d=delta.subVectors(c,o).dot(dir);
+          if(d>0&&d<nearest&&delta.lengthSq()-d*d<.45*.45&&segWalls(o.x,o.y,o.z,c.x,c.y,c.z,true)===1){
+            nearest=d;best=t;
+          }
+        }
+        if(best)best.down=time;
+        return best;
+      },
+      bounce(me,time){
+        if(!root.visible||me.y>.25||time-jumped<.6||Math.hypot(me.x-x,me.z-z)>.65)return false;
+        jumped=time;return true;
+      },
+      dispose(){textures.forEach(t=>t.dispose());root.remove(board);board.material.dispose();}
+    };
+  }
   function energyMesh(spans,uniforms,gate){
     const xyz=[],coords=[],indices=[],height=gate?2.65:3.8;
     for(const {axis,at,a,end,y,profile} of spans){
@@ -389,7 +523,9 @@
     }),uniforms,true);
     gate.visible=false;
     fx.add(boundary,gate);
-    function update(time,player){
+    const prepPlay=practiceRange(map,plan,fx,segWalls);
+    function update(time,player,left){
+      if(closed)prepPlay.update(time,player,left);
       uniforms.uTime.value=time;
       if(player)uniforms.uPlayerPos.value.copy(player);
       else uniforms.uPlayerPos.value.set(0,-100,0);
@@ -398,7 +534,7 @@
     function seal(on){
       if(closed===on)return;
       closed=on;layoutVersion++;sun.shadow.needsUpdate=true;
-      gate.visible=on;
+      gate.visible=on;prepPlay.seal(on);
       for(const p of plan.gates){
         if(on)platforms.push(p);
         else platforms.splice(platforms.indexOf(p),1);
@@ -685,9 +821,9 @@
     }
 
     const stats={types:plan.fbx.length,items:plan.meshes,staticMeshes:plan.meshes,batches:1,tris:g.index.count/3,moving:0,knockables:0};
-    const result={get props(){return props;},dynProps,plan,map,seal,background,displays:K.displays,get sealed(){return closed;},
+    const result={get props(){return props;},dynProps,plan,map,seal,prepPlay,background,displays:K.displays,get sealed(){return closed;},
       dispose(){
-        seal(false);scene.remove(room);
+        seal(false);prepPlay.dispose();scene.remove(room);
         room.traverse(o=>{if(o!==mesh){o.geometry?.dispose();o.material?.dispose();o.shadow?.dispose();}});
         glow.dispose();
       },

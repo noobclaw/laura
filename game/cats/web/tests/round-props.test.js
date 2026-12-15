@@ -17,10 +17,14 @@ for (const map of D.maps) {
     assert.ok(Object.keys(groups).length >= 7 && Object.keys(groups).length <= 9);
     for (const group of Object.values(groups)) {
       assert.ok(group.length >= 2 && group.length <= 4);
-      const {x,z} = group[0];
-      // Cluster centres use quarter-metre grid cells with ±.31 m offsets.
-      const centre = v => v + ((v-.125)*4 > Math.round((v-.125)*4) ? -.31 : .31);
-      const cx = centre(x), cz = centre(z);
+      const {cx,cz} = group[0];
+      assert.ok([cx,cz].every(v=>Number.isInteger((v-.125)*4)));
+      for(const prop of group){
+        assert.ok(prop.cx===cx && prop.cz===cz && !D.inEntry(prop.x,prop.z,map));
+        const dx=+(prop.x-cx).toFixed(2),dz=+(prop.z-cz).toFixed(2);
+        const folded=map==='house' && cx===1.625 && cz===-9.875 && dx===.31;
+        assert.ok(Math.abs(dx)===.31 && (folded ? dz===.5||dz===1.12 : Math.abs(dz)===.31));
+      }
       sites.add([cx.toFixed(3),cz.toFixed(3)].join());
     }
     for (const {x,z,h,block:b} of props) {
@@ -47,6 +51,7 @@ for (const map of D.maps) {
     assert.equal(plan.blocks.length,staticCount);
   }
   assert.equal(sites.size,12);
+  if(map==='house')assert.ok(sites.has('1.625,-9.875') && sites.has('5.625,-9.875'));
   assert.ok(min>2.2);
   console.log(map,{total,sites:sites.size,min});
 }

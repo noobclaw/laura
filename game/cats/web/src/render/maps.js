@@ -25,6 +25,12 @@
       (p.y0<shoulder && p.y1>Math.max(knee,floor)) ||
       (p.y0<high && p.y1>Math.max(shoulder,floor));
   };
+  // A low cat moves out from under the edge before growing at the endpoint.
+  api.restoreSweep=function(old,next,step){
+    return old.pose!=='stand' && next.pose==='stand' && !old.cling && !next.cling &&
+      old.height>=.18 && old.height<next.height && Math.abs(old.y-next.y)<=step+.08 &&
+      Math.hypot(old.x-next.x,old.z-next.z)<=.580001;
+  };
   api.pushOut=function(P, x, z, r, y0, y1, out, qx, qz, step) { // a circle against the solids between two heights: moved out along the shortest way
     var hit = null;
     for (var i = 0; i < P.length; i++) { var p = P[i]; if (!api.bodyOverlap(p,y0-step,y1-y0+step,step)) continue; if (x < p.x0 - r || x > p.x1 + r || z < p.z0 - r || z > p.z1 + r) continue;
@@ -127,8 +133,15 @@
     const origin=nearest(...L.seed,0,7);
     if(origin<0)throw Error('No safe prep area '+id);
     const [x,z,y]=L.pad=point(origin);
-    L.gates=[limit(x-2,z-2,x+2,z-1.96),limit(x-2,z+1.96,x+2,z+2),
-             limit(x-2,z-2,x-1.96,z+2),limit(x+1.96,z-2,x+2,z+2)];
+    const [x0,x1,z0,z1]={
+      house:[-12.95,-4.05,-10.95,-.12], market:[-13.55,-6.40,-13.55,-8.25],
+      street:[-3.45,3.45,-12.65,-6.40], gallery:[-2.45,4.75,5.35,10.65],
+      garden:[-3.95,4.50,5.35,11.75]
+    }[id];
+    L.entry={x0,x1,z0,z1};
+    L.gates=id==='house'?[limit(-4.08,-9.80,-4.02,-7.30),limit(-9.85,-.15,-7.45,-.09)]:
+      [limit(x0,z0,x1,z0+.04),limit(x0,z1-.04,x1,z1),
+       limit(x0,z0,x0+.04,z1),limit(x1-.04,z0,x1,z1)];
     const reachable=new Uint8Array(ok.length),q=[origin];
     reachable[origin]=1;
     for(let i=0;i<q.length;i++)api.neighbors(nav,q[i],c=>{if(!reachable[c]){reachable[c]=1;q.push(c);}});
@@ -155,6 +168,7 @@
     const target=L.target;
     L.start=point(nearest(...target,1,reachable));
     L.spots.unshift(L.start);
+    L.spots=L.spots.filter(([u,v])=>!api.inEntry(u,v,id));
     L.hide=L.spots.slice(1).reverse();
     L.facing=Math.PI;
     L.dogYaw=Math.atan2(-x,-z);
@@ -182,13 +196,17 @@
     do{s=prev[s];out.push(N.point(s));}while(s!==e);
     return out;
   };
+  api.inEntry=(x,z,id=api.room.map)=>{
+    const e=api.layouts[id].entry;
+    return x>e.x0&&x<e.x1&&z>e.z0&&z<e.z1;
+  };
   for(const [id,plan] of Object.entries(api.layouts))prepare(id,plan);
   // Quarter-metre ground cells, clear of the entire lottery square, gates
   // and spawn sites. Keep these separate from the (shared) static nav mesh.
   const sites={
     garden:[[11.375,-10.625],[-11.375,-10.625],[12.625,9.375],[-12.625,1.875],[-0.625,-9.125],[12.125,-0.625],[-8.125,7.875],[-5.375,-1.625],[5.625,-2.875],[5.375,-9.875],[6.625,2.375],[-12.625,-3.375]],
     gallery:[[-10.625,-9.625],[8.375,-7.125],[-11.625,8.375],[10.625,3.875],[-11.125,-0.625],[-2.125,-7.125],[5.625,-0.875],[11.625,-2.125],[-5.375,0.625],[0.375,-2.375],[3.125,-7.375],[-5.375,8.125]],
-    house:[[1.125,0.125],[7.125,-2.875],[9.625,-2.875],[-0.125,-5.375],[0.125,-2.875],[-9.125,2.125],[0.375,-9.625],[11.375,5.125],[-6.625,2.125],[-1.375,0.625],[-5.375,-5.125],[-5.375,-7.625]],
+    house:[[1.125,0.125],[7.125,-2.875],[9.625,-2.875],[-0.125,-5.375],[0.125,-2.875],[-9.125,2.875],[0.375,-9.625],[11.375,5.125],[-6.625,2.875],[-1.375,0.625],[1.625,-9.875],[5.625,-9.875]],
     market:[[11.125,-9.875],[-11.375,9.875],[10.125,-7.625],[-0.125,-4.375],[10.875,8.875],[3.625,-11.875],[-8.125,5.125],[8.125,3.625],[9.875,-12.125],[-3.125,-4.625],[2.375,-4.625],[7.875,-1.875]],
     street:[[-9.125,-4.375],[9.125,-4.375],[-11.875,9.125],[-6.875,-3.375],[6.375,-3.375],[-9.375,8.875],[9.375,8.875],[-9.125,3.375],[9.125,3.375],[-1.125,11.625],[12.625,0.625],[-6.375,-9.125]]
   };
@@ -204,14 +222,17 @@
       const [cx,cz]=pool.splice(int(pool.length),1)[0],kind=types[(offset+i)%types.length];
       const first=int(4),num=2+int(3),tone=int(candy.length);
       for(let j=0;j<num;j++){
-        const k=(first+j)%4,x=cx+(k===0||k===3?-.31:.31),z=cz+(k<2?-.31:.31);
+        const k=(first+j)%4,x=cx+(k===0||k===3?-.31:.31);
+        // Slide the east pair south to clear the old patrol stop (2.375, -10.125).
+        const folded=map==='house'&&cx===1.625&&cz===-9.875&&(k===1||k===2);
+        const z=cz+(k<2?-.31:.31)+(folded?.81:0);
         const r=.235+.07*random();
         const h=(kind==='cushion'||kind==='melon') ? .45+.08*random() : .56+.33*random();
         const palette=kind==='melon'?[0xff9228,0xb1da49,0xffc031,0x69ba67]:candy;
         const color=palette[(tone+j)%palette.length];
         const rough=({balloon:.20,urn:.26,gift:.43,melon:.5,cone:.39})[kind]??.78;
         const block={x0:x-r,x1:x+r,y0:0,y1:h,z0:z-r,z1:z+r,kind,dynamicProp:true,noClimb:false,maxClimbY:h,localGroundY:0};
-        out.push({cluster:i,kind,x,y:0,z,r,h,yaw:(random()-.5)*.18,rgb:[color>>16,color>>8&255,color&255],rough,block});
+        out.push({cluster:i,cx,cz,kind,x,y:0,z,r,h,yaw:(random()-.5)*.18,rgb:[color>>16,color>>8&255,color&255],rough,block});
       }
     }
     return out;
@@ -278,7 +299,7 @@
     const [x,z,y]=api.layouts[id].pad;
     return [x+[-.95,0,.95][i%3],z+[-.92,0,.92][Math.floor(i/3)%3],y];
   };
-  api.inEntry=(x,z,id=api.room.map)=>Math.abs(x-api.layouts[id].pad[0])<2&&Math.abs(z-api.layouts[id].pad[1])<2;
+
   // One streak per hunter and hider. A hit cancels an unfinished streak.
   api.trackRound=function(st,events,rules){
     const now=st.seekElapsed, gap=rules.overlooked.streakGapSec;

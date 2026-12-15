@@ -620,3 +620,94 @@ test('generated mobile rules match the canonical walk and patrol speeds',()=>{
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.window.SG_RULES)),rules);
   assert.deepEqual([rules.cat.walkSpeed,rules.dog.speed,rules.bot.patrolSpeed],[3.12,3.38,3.4]);
 });
+
+// Exercise the browser closures with the production map data, without WebGL.
+function section(source,start,end){
+  const i=source.indexOf(start),j=source.indexOf(end,i);
+  assert(i>=0&&j>i,start);
+  return source.slice(i,j);
+}
+const maps=require('../src/render/maps'),rules=require('../data/rules.json');
+test('five prep zones exclude cats and props and admit nine unobstructed hunter pads',()=>{
+  const expected={house:[-12.95,-4.05,-10.95,-.12],market:[-13.55,-6.4,-13.55,-8.25],
+    street:[-3.45,3.45,-12.65,-6.4],gallery:[-2.45,4.75,5.35,10.65],garden:[-3.95,4.5,5.35,11.75]};
+  for(const [id,[x0,x1,z0,z1]] of Object.entries(expected)){
+    const L=maps.layouts[id];
+    assert.deepEqual(L.entry,{x0,x1,z0,z1});
+    assert(!maps.inEntry(x0,z1-.1,id)&&!maps.inEntry(x1-.1,z0,id));
+    assert.equal(L.gates.length,id==='house'?2:4);
+    for(const g of L.gates)assert(g.wall&&g.noClimb&&g.y1>=L.ceiling);
+    if(id==='house')assert.deepEqual(L.gates.map(g=>[g.x0,g.z0,g.x1,g.z1]),
+      [[-4.08,-9.8,-4.02,-7.3],[-9.85,-.15,-7.45,-.09]]);
+    for(const [x,z] of [L.start,...L.spots,...L.hide])assert(!maps.inEntry(x,z,id));
+    for(let i=0;i<9;i++){
+      const [x,z,y]=maps.dogPad(i,id);
+      assert(maps.inEntry(x,z,id));
+      assert(!maps.pushOut(L.blocks.concat(L.gates),x,z,rules.dog.bodyRad,y+.24,y+1.48,[],null,null,.24));
+    }
+    for(const {x,z} of maps.randomClusters(id,104))assert(!maps.inEntry(x,z,id));
+  }
+});
+test('tuck restores by the house table and wall, never through a wall or a low ceiling',()=>{
+  const plan=maps.layouts.house,platforms=plan.blocks.slice(),messages=[];
+  const room={plan,platforms},me={team:'cat',standR:.32,standH:1,step:rules.move.stepUp,
+    c:{setPose(pose){this.pose=pose;}}};
+  const G={me,paint:{on:false}},SG={...maps,ui:{toast:s=>messages.push(s)},i18n:{t:k=>k}};
+  const source=read('game');
+  vm.runInNewContext(section(read('render/room'),'function groundAt(x, z, y, rad)','/* ---- small rigid-body')+
+    'Object.assign(room,{groundAt,blocked,segWalls,segSolid:(...args)=>segWalls(...args,true)});'+
+    section(source,'function pushOut(x,z,r','function moveEnt(')+
+    section(source,'function standSpace(me)','G.rotateCatPose='),
+    {G,SG,room,platforms,bounds:plan.bounds,base:()=>0,RULES:rules,bus:{emit(){}}});
+  function tuck(x,z){
+    Object.assign(me,{x,z,y:0,h:.47,velx:1,velz:1});me.c.pose='tuck';
+  }
+  for(const [x,z] of [[-2.37,5.29],[-3.22,3.58]]){
+    tuck(x,z);
+    assert(room.blocked(x,z,0,.32,me.step,1));
+    assert.equal(G.setPose('stand'),true,[x,z].join());
+    assert.equal(me.c.pose,'stand');
+    assert.deepEqual([...me.good],[me.x,me.y,me.z]);
+    const d=Math.hypot(me.x-x,me.z-z);
+    assert(d>.001&&d<=.580001&&!room.blocked(me.x,me.z,me.y,.32,me.step,1));
+    assert.equal(room.segWalls(x,.12,z,me.x,.12,me.z),1);
+    assert.equal(Math.hypot(me.velx,me.velz),0);
+  }
+  tuck(-2.37,4.67);
+  assert.equal(G.setPose('stand'),false);
+  assert.equal(me.c.pose,'tuck');
+  assert.deepEqual(messages,['headLowTip']);
+  tuck(-2.37,5.29);
+  platforms.push({x0:-3,x1:-1,z0:5.4,z1:5.41,y0:0,y1:2,wall:true,noTop:true});
+  assert.equal(G.setPose('stand'),false);
+});
+test('host and server accept low-to-standing sweep, reject blocked endpoint and sealed gates',()=>{
+  const server=fs.readFileSync(path.resolve(__dirname,'../../server/room-server.js'),'utf8');
+  for(const source of [read('net/tap-battle'),server]){
+    const move=vm.runInNewContext(section(source,'function movement(','// Validate container')+'movement',
+      {D:maps,SG:{RULES:rules},defaults:rules,poses:['stand','tuck'],clamp:(x,a,b,d=a)=>Number.isFinite(x)?Math.max(a,Math.min(b,x)):d});
+    const L=maps.layouts.house,old={x:-2.37,y:0,z:5.29,yaw:0,pose:'tuck',height:.47};
+    const stand={...old,pose:'stand',height:1,z:5.56};
+    assert.equal(move(old,stand,.05,L,true,true).pose,'stand');
+    assert.equal(move(old,{...stand,z:5.42},.05,L,true,true),old);
+    const dog={...stand,x:-4.6,z:-8.5},exit={...dog,x:-3.45};
+    assert.equal(move(dog,exit,.2,L,false,true),dog);
+    assert.equal(move(dog,exit,.2,L,false,false).x,exit.x);
+  }
+});
+test('prep to seek shuts cat paint, wheel, picker and practice range before phase notification',()=>{
+  const G={state:{phase:'seek',players:{you:{}},mode:'basic'},me:{team:'cat'},cam:{},ents:[],decoys:[],
+    paint:{on:true},setPaintMode(on){this.paint.on=on;}};
+  const room={sealed:true,seal(on){this.sealed=on;}},els={pw2:{},bp:{}},E={pw:{}};
+  const handlers={},bus={on:(k,f)=>handlers[k]=f,emit:(k,d)=>handlers[k]?.(d)};
+  const ui=read('ui/ui2');
+  bus.on('phase',()=>{
+    assert.equal(G.paint.on,false);assert.equal(room.sealed,false);
+    for(const panel of [els.pw2,E.pw,els.bp])assert.equal(panel.visible,false);
+  });
+  vm.runInNewContext(section(ui,'function closeWheel()','function poseBar()')+
+    section(ui,"bus.on('clearPanels',","bus.on('phase',clearPanels)")+
+    section(read('game'),'function changePhase(','/* bots choose a spot')+"onEvent({type:'phase',phase:'seek'});",
+    {G,room,els,E,show:(e,on)=>e.visible=on,bus,clearInterval,splats:null,cats:()=>[],dogsOf:()=>[],rnd:()=>0});
+  assert.equal(els.pw2.visible,false);
+});

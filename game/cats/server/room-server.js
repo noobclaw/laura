@@ -127,11 +127,12 @@ function updateStamina(p,dt,speed,walkSpeed) {
     if(p.stamina>=.35)p.exhausted=false;
   }
 }
-function movement(old,v,dt,plan,hider) {
+function movement(old,v,dt,plan,hider,sealed=false) {
   if(!v || ![v.x,v.y,v.z,v.yaw].every(Number.isFinite))return old;
   const dist=Math.hypot(v.x-old.x,v.y-old.y,v.z-old.z);
   const {x0,x1,z0,z1}=plan.bounds;
-  if(dist>Math.min(2,dt)*9+.55 || v.x<x0||v.x>x1||v.z<z0||v.z>z1||v.y<-.1||v.y>plan.ceiling)return old;
+  const step=defaults.move.stepUp,restore=hider&&D.restoreSweep(old,v,step);
+  if(dist>Math.min(2,dt)*9+.55 && !restore || v.x<x0||v.x>x1||v.z<z0||v.z>z1||v.y<-.1||v.y>plan.ceiling)return old;
   const vec=a=>Array.isArray(a)&&a.length===3&&a.every(x=>Number.isFinite(x)&&Math.abs(x)<=1.001);
   const cling=vec(v.cling?.n)&&vec(v.cling?.f)?{n:v.cling.n,f:v.cling.f}:null;
   const radius=(hider?defaults.cat:defaults.dog).bodyRad-.002;
@@ -152,12 +153,14 @@ function movement(old,v,dt,plan,hider) {
   const height=clamp(v.height,hider ? .18 : .6,2.6,1);
   for(let i=1;i<=count;i++){
     const [x,y,z]=a.map((u,j)=>u+(b[j]-u)*i/count);
+    const bodyHeight=restore&&i<count?old.height:height;
+    if(sealed&&D.pushOut(plan.gates,x,z,radius,y+step,y+bodyHeight,out,null,null,step))return old;
     if(!cling&&!v.air && plan.blocks.some(p=>p.noTop&&Math.abs(y-p.y1)<.025&&
        Math.hypot(Math.max(0,p.x0-x,x-p.x1),Math.max(0,p.z0-z,z-p.z1))<radius))return old;
     if(cling||(old.cling && i<count)){
       // A ceiling attachment or a mantle is not a standing capsule.
       if(plan.blocks.some(p=>x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1&&y>p.y0+.001&&y<p.y1-.001))return old;
-    }else if(D.pushOut(plan.blocks,x,z,radius,y+defaults.move.stepUp,y+height,out,null,null,defaults.move.stepUp))return old;
+    }else if(D.pushOut(plan.blocks,x,z,radius,y+step,y+bodyHeight,out,null,null,step))return old;
   }
   return {x:v.x,y:v.y,z:v.z,yaw:v.yaw%(Math.PI*2),pitch:clamp(v.pitch,-1.56,1.56,0),
     speed:clamp(v.speed,0,6),pose:poses.includes(v.pose)?v.pose:'stand',amount:clamp(v.amount,0,1,1),
@@ -582,13 +585,13 @@ function room(code,opts,remove){
       const field=p.hunter?'hunter':'v';
       const old=p[field],dt=Math.max(0,(now-p.moved)/1000);
       const hider=cat&&!s.hunter;
-      let next=movement(old,m.v,dt,layout,hider),limited=false;
+      let next=movement(old,m.v,dt,layout,hider,phase==='prep'),limited=false;
       if(hider&&p.exhausted&&next!==old){
         const dx=next.x-old.x,dz=next.z-old.z,distance=Math.hypot(dx,dz);
         const cap=rules.cat.walkSpeed*1.25,limit=cap*Math.min(dt,2);
         if(distance>limit){
           // Recheck collisions at the shortened endpoint as well as the requested one.
-          next=movement(old,{...next,x:old.x+dx*limit/distance,z:old.z+dz*limit/distance},dt,layout,hider);
+          next=movement(old,{...next,x:old.x+dx*limit/distance,z:old.z+dz*limit/distance},dt,layout,hider,phase==='prep');
           limited=true;
         }
         if(next!==old)next.speed=Math.min(next.speed,cap);
