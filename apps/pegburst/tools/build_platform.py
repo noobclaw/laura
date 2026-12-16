@@ -17,6 +17,9 @@ def build(name):
     env=name.upper()
     config={'id':name,'listing':os.getenv(env+'_LISTING_URL',''),
             'adUnit':os.getenv('TAPTAP_CN_AD_UNIT','') if name=='taptap_cn' else ''}
+    if name=='ios':
+        # Independent of the request for strings.txt, including a stalled response body.
+        config['fallbackStrings']=(out/'ui/strings.txt').read_text('utf8')
     if config['listing'] and not config['listing'].startswith('https://'): raise ValueError('listing URL')
     (out/'config.js').write_text('window.platform='+json.dumps(config)+'\n',encoding='utf8')
     files={p.relative_to(root).as_posix():sha256(p.read_bytes()).hexdigest() for p in sorted(root.rglob('*')) if p.is_file()}

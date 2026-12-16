@@ -53,6 +53,43 @@ def kernel(browser,url):
     print(json.dumps(report,indent=2),flush=True)
     return report
 
+def ios_startup(browser,url):
+    cases=['normal','unavailable','stalled','both_invalid']
+    for case in cases:
+        page=browser.new_page(viewport=SIZES,locale='en-US')
+        page.add_init_script("""
+            window.signals=[]
+            window.webkit={messageHandlers:{arcade:{postMessage({action}){
+                const c=document.querySelector('canvas')
+                const painted=c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]>0
+                signals.push({action,painted,home:!!document.querySelector('#drop')})
+            }}}}
+        """)
+        if case=='stalled':
+            page.add_init_script("""
+                window.fetch=(url,{signal})=>new Promise((resolve,reject)=>{
+                    signal.addEventListener('abort',()=>{window.aborted=true;reject(signal.reason)})
+                })
+            """)
+        if case in ('unavailable','both_invalid'):
+            page.route('**/ui/strings.txt',lambda r:r.fulfill(status=503,body=''))
+        if case=='both_invalid':
+            page.route('**/config.js',lambda r:r.fulfill(content_type='text/javascript',
+                       body='window.platform={id:"ios",fallbackStrings:"invalid"}'))
+        page.goto(url+'dist/ios/web/index.html')
+        page.wait_for_function('signals.length>0',timeout=10000)
+        signals=page.evaluate('signals')
+        if case=='both_invalid':
+            assert [s['action'] for s in signals]==['startupFailed'],signals
+        else:
+            assert signals[0]==dict(action='ready',home=True,painted=True),signals
+            assert [s['action'] for s in signals]==['ready','products'],signals
+            assert page.evaluate("document.documentElement.dataset.pegburstReady==='1'")
+            if case=='stalled':assert page.evaluate('window.aborted')
+        page.close()
+    print('iOS web startup',len(cases),'cases passed',flush=True)
+    return cases
+
 def point(page,x,y):
     r=page.locator('canvas').bounding_box()
     return (r['x']+x*r['width']/360,r['y']+(96+y)*r['height']/780)
@@ -289,7 +326,9 @@ if __name__=='__main__':
     assert '$' not in (APP/'src/ui/strings.txt').read_text('utf8')
     with session() as (browser,url):
         print('Chrome',browser.version,flush=True)
+        startup=ios_startup(browser,url)
         report=kernel(browser,url)
+        report['iosWebStartup']=startup
         report['external']= {name:platform(browser,url,name) for name in PLATFORMS}
         report['chrome']=browser.version
         required='home_en guide_modal_en onboarding_step1 gameplay_en gameplay_multiball_en rescue_modal_en tables_en shop_ios shop_offline_en'.split()

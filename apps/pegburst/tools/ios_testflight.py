@@ -95,13 +95,13 @@ def register(asc):
         raise
 
 
-def ipa_info(path):
+def verify(path):
     with ZipFile(path) as package:
         roots=[s[:-10] for s in package.namelist() if re.fullmatch(r'Payload/[^/]+\.app/Info\.plist',s)]
-        if len(roots)!=1:raise ValueError('Expected exactly one app in Payload')
+        if roots!=['Payload/PegBurst.app/']:raise ValueError('Expected Payload/PegBurst.app')
         root=roots[0]
         required=['PrivacyInfo.xcprivacy','_CodeSignature/CodeResources','web/index.html',
-                  'web/ui/main.js','web/ui/strings.txt','web/config.js']
+                  'web/ui/main.js','web/ui/strings.txt','web/ui/game.css','web/config.js']
         required+=[f'{locale}.lproj/InfoPlist.strings' for locale in LANGS]
         for entry in required:
             if root+entry not in package.namelist() or not package.getinfo(root+entry).file_size:
@@ -110,9 +110,16 @@ def ipa_info(path):
         plistlib.loads(package.read(root+'PrivacyInfo.xcprivacy'))
     if info.get('CFBundleIdentifier')!=BUNDLE_ID:raise ValueError('Wrong bundle ID')
     if info.get('ITSAppUsesNonExemptEncryption') is not False:raise ValueError('Expected encryption flag false')
+    ats=info.get('NSAppTransportSecurity')
+    if not isinstance(ats,dict) or ats.get('NSAllowsLocalNetworking') is not True:
+        raise ValueError('Expected NSAppTransportSecurity.NSAllowsLocalNetworking = true')
     number=str(info['CFBundleVersion'])
     if os.getenv('IOS_BUILD_NUMBER',number)!=number:raise ValueError('Build number mismatch')
     return info['CFBundleShortVersionString'],number
+
+
+def ipa_info(path):
+    return verify(path)
 
 
 def find_build(asc,app,version,number):
@@ -152,16 +159,24 @@ def link(asc,group,kind,item_id):
         relationship={'type':'betaTesters','id':item_id}
     else:
         raise ValueError(kind)
+    def attached():
+        return any(row['id']==item_id for row in asc.rows(f'/v1/betaGroups/{group}/{kind}'))
+
+    # Automatic distribution can attach this build before processing finishes.
+    if attached():return
     try:
         asc.request(path,[relationship])
     except APIError as error:
-        if error.status!=409:raise
-    if kind=='betaTesters':return
-    # A 204 or 409 can precede visibility on Apple's group listing.
+        if kind=='betaTesters' and error.status==409:return
+        if error.status not in (409,422):raise
+    else:
+        if kind=='betaTesters':return
+    # A successful write or a concurrent attachment may take time to appear.
+    # A 422 alone is never evidence of membership.
     for attempt in range(13):
         if attempt:time.sleep(5)
-        if any(b['id']==item_id for b in asc.rows(f'/v1/betaGroups/{group}/builds')):return
-    raise RuntimeError(f'Build {item_id} missing from Internal after 60 seconds')
+        if attached():return
+    raise RuntimeError(f'{kind} member {item_id} missing from Internal after 60 seconds')
 
 
 def internal_group(asc,app,build_id):
@@ -223,5 +238,5 @@ if __name__=='__main__':
     else:
         files=[args.ipa] if args.ipa else list((ROOT/'build/ipa').glob('*.ipa'))
         if len(files)!=1:parser.error('Supply one IPA file')
-        if args.command=='verify':print('Verified',BUNDLE_ID,*ipa_info(files[0]))
+        if args.command=='verify':print('Verified',BUNDLE_ID,*verify(files[0]))
         else:distribute(Connect(),files[0])

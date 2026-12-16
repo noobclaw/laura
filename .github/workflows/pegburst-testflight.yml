@@ -43,7 +43,47 @@ jobs:
           python tools/build_platform.py --target ios
           (cd platforms/ios && xcodegen generate)
           mkdir -p build/ipa
+      - name: Boot iPhone Simulator and verify the first rendered game frame
+        id: sim
+        timeout-minutes: 25
+        shell: bash
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available --json | python tools/check_sim_launch.py --device)
+          read -r udid state <<< "$device"
+          if [[ "$state" == Shutdown ]]; then
+            xcrun simctl boot "$udid"
+          fi
+          xcrun simctl bootstatus "$udid" -b
+          xcodebuild -project platforms/ios/PegBurst.xcodeproj -scheme PegBurst -configuration Release \
+            -sdk iphonesimulator -destination "platform=iOS Simulator,id=$udid" \
+            -derivedDataPath "$PWD/build/simulator" CODE_SIGNING_ALLOWED=NO \
+            CURRENT_PROJECT_VERSION="$IOS_BUILD_NUMBER" build
+          app="$PWD/build/simulator/Build/Products/Release-iphonesimulator/PegBurst.app"
+          xcrun simctl install "$udid" "$app"
+          container=$(xcrun simctl get_app_container "$udid" com.laura.pegburst data)
+          marker="$container/Library/Caches/pegburst-ready"
+          rm -f "$marker"
+          launch=$(xcrun simctl launch --terminate-running-process "$udid" com.laura.pegburst)
+          echo "$launch"
+          pid="${launch##* }"
+          sleep 6
+          xcrun simctl io "$udid" screenshot "$PWD/build/sim-launch.png"
+          python tools/check_sim_launch.py build/sim-launch.png
+          [[ "$pid" =~ ^[0-9]+$ ]] && [[ -f "$marker" ]] && [[ "$(cat "$marker")" == "$pid" ]] || {
+            echo "::error::Missing JavaScript ready signal from the launched PegBurst process"
+            exit 1
+          }
+          kill -0 "$pid"
+      - name: Keep simulator launch evidence even on render failure
+        if: ${{ always() && steps.sim.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: pegburst-simulator-${{ github.run_number }}-${{ github.run_attempt }}
+          path: apps/pegburst/build/sim-launch.png
+          if-no-files-found: error
       - name: Register identifier, sign archive and export
+        if: ${{ success() && steps.sim.outcome == 'success' }}
         env:
           ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
@@ -96,7 +136,7 @@ jobs:
           path: apps/pegburst/build/ipa/*.ipa
           if-no-files-found: error
       - name: Distribute verified IPA to Internal
-        if: ${{ inputs.upload }}
+        if: ${{ success() && steps.sim.outcome == 'success' && inputs.upload }}
         env:
           ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}

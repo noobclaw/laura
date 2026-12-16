@@ -10,9 +10,14 @@ CHROME=Path(r'C:\Program Files\Google\Chrome\Application\chrome.exe')
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
 
+class TestServer(ThreadingHTTPServer):
+    # Reloads can open a burst of parallel connections for the module graph.
+    # The default five queued connections can cause refusals on Windows.
+    request_queue_size=64
+
 @contextmanager
 def session():
-    server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(APP)))
+    server=TestServer(('127.0.0.1',0),partial(Quiet,directory=str(APP)))
     Thread(target=server.serve_forever,daemon=True).start()
     try:
         with sync_playwright() as pw:

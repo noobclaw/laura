@@ -42,6 +42,10 @@ See [acceptance](ACCEPTANCE.md), [test cases](TEST-CASES.md), [design](PLAN.md),
 
 ## TestFlight distribution
 
+Before signing, the macOS job boots an available iPhone simulator, installs the Release simulator build and captures `build/sim-launch.png` six seconds after launch. The `pegburst-simulator-<run>-<attempt>` artifact retains the capture even if the pixel checks fail. Both the screen and its center must have less than 80% near-white pixels, spatial RGB standard deviation above 18 and more than 64 colors. The process must still be running and have recorded its own PID after JavaScript drew the first frame. Only simulator builds write this marker.
+
+The app keeps the same loopback origin across launches. It falls back to bundled translations if the language request fails or takes over 3.5 seconds. A failed navigation, terminated WebKit process or missing ready signal after 15 seconds triggers up to three automatic retries, followed by a manual retry button. Foregrounding restarts the listener and checks whether the page survived.
+
 The iOS build workflow produces an unsigned archive for CI. The separate `pegburst-testflight.yml` workflow signs the app with a temporary keychain. Dispatch a trusted ref (default `app/pegburst`) with `upload=false` to register the bundle, export a signed IPA and keep it as a workflow artifact. With the default `upload=true`, it also uploads, waits for the matching iOS marketing version and build to become VALID, then checks membership in Internal.
 
 Configure these repository secrets on the signing runner.
@@ -51,6 +55,8 @@ Configure these repository secrets on the signing runner.
 - Set the optional variable `PEGBURST_TESTFLIGHT_TESTER_EMAIL` to select a team tester. The default is the account holder.
 
 The team key must be able to register the identifier, use automatic provisioning, deliver builds and manage internal testers. Create the App Store Connect app record for `com.laura.pegburst` before upload. The workflow run number supplies the build number. Re-running a job for the same build reuses the processed build when it already exists.
+
+The IPA check requires the local networking flag and the packaged HTML, JavaScript entry point, configuration, stylesheet and translation file. Automatic distribution may already have added the build to Internal. The uploader reads group membership first and verifies it again after a write, including HTTP 409 and 422 responses.
 
 ## Studio assets
 

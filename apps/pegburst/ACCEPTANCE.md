@@ -5,7 +5,8 @@ Local checks on Windows, 15 December 2026, with the requested Python and Chrome 
 | Check | Outcome |
 | --- | --- |
 | Localization | 100 keys × 10 languages. Zero missing translations, hardcoded UI prices or brand leaks. All seven SKUs matched. |
-| TestFlight | 16/16 unit tests with simulated App Store Connect and in-memory IPA fixtures. Tester conflicts are idempotent. Build relationships require confirmed group membership even after a conflict. |
+| TestFlight | 26/26 tests passed across 15 distribution cases, 6 IPA checks and 5 simulator selection and image checks. App Store Connect responses and IPAs were fixtures. Build membership was verified after both 409 and 422 responses. |
+| iOS web startup | 4/4 Chrome cases passed with a mock WebKit bridge. Normal launch, HTTP failure and a stalled request drew the Home screen before reporting ready. Two invalid translation sources produced a startup failure. |
 | Packages | Four payloads, 62 manifest entries verified. Nine studio asset derivatives pixel-matched the supplied JPEG. The 1024 × 1024 iOS PNG is opaque RGB. |
 | Kernel | 44 checks passed, including 1,000/1,000 undo hashes, four Wonder pairs, skip equivalence, 48-ball cap, duplicate receipt suppression, migration and four boosters. |
 | Campaign | 400/400 greedy runs cleared 4,000/4,000 rounds without boosters. The minimum gap was 57.5 percentage points. |
@@ -48,4 +49,4 @@ The specified reference amounts and grants were preserved. The Mega pack is stri
 
 ## Release checks
 
-Both workflow files and the XcodeGen project parsed successfully. The signed workflow was not dispatched. Native compilation, real signing, App Store Connect assignment, native checkout and restore, production ad delivery, sustained device frame rate and thermal behavior require release-environment verification. The [setup guide](README.md) lists credentials and runtime variables.
+The signed workflow and XcodeGen project parsed successfully. Windows checks cover the screenshot validator with test frames. The real simulator launch and capture at `apps/pegburst/build/sim-launch.png` run on macOS before signing. The signed workflow was not dispatched. Cold launch and resume on an iPhone, signing, App Store Connect assignment, native checkout and restore, production ad delivery, sustained device frame rate and thermal behavior require release-environment verification. The [setup guide](README.md) lists credentials and runtime variables.

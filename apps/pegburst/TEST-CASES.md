@@ -6,7 +6,8 @@ From the app directory run the four commands in README.md. The test runner fails
 | --- | --- | --- |
 | Practice | Guided drop, required draft, Wonder socket, finish and live save preservation | Small-screen targets |
 | Boosters | Migration, refocus, arming, reroll, lost-round rescue, shared CN cap and early close | Live video SDK |
-| TestFlight | Signed package structure, group verification, conflicts, expired builds, train and bundle selection | macOS archive and ASC delivery |
+| iOS launch | Ready after canvas draw, unavailable and stalled translations, invalid backup, blank and flat frames, simulator gate before signing | Cold start in airplane mode, background and resume, kill and reopen on an iPhone |
+| TestFlight | Local networking flag, required web resources, automatic group membership, verified 409 and 422 responses for builds, expired builds, train and bundle selection | macOS archive and ASC delivery |
 | RULE | Same-seed replay, all four fusions, immutable actions, skip equivalence, single-use rescue, 1,000 undos | Drag accuracy |
 | LVL | 40 seeds per policy per table, rotating four starting types, all ten rounds on each of ten tables | Human difficulty and session length |
 | ECO | 30 UTC days per profile, daily uniqueness, repeatable free wins, caps and progression | Retention and purchase conversion |

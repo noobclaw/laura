@@ -8,9 +8,32 @@ import {audio} from '../audio/chime.js'
 import {icon} from './icons.js'
 import {id,cn,send,storage,external,share,video,prices,rate,adUnit} from './platform.js'
 const langs=['en','zh-Hant','zh-Hans','ja','ko','de','fr','es','pt-BR','it']
-const strings=Object.fromEntries((await (await fetch('./ui/strings.txt')).text()).trim().split(/\r?\n/).map(line=>{
-  const [k,...v]=line.split('|');return [k,v]
-}))
+let strings,scene
+function parseStrings(text){
+  const rows=Object.fromEntries(text.trim().split(/\r?\n/).map(line=>{
+    const [key,...values]=line.split('|')
+    if(!key||values.length!==langs.length||values.some(v=>!v.trim()))throw Error('Incomplete language row')
+    return [key,values]
+  }))
+  if(!rows.lang||!rows.drop||!rows.replays)throw Error('Incomplete language table')
+  return rows
+}
+async function loadStrings(){
+  if(window.platform.inlineStrings)return parseStrings(window.platform.inlineStrings)
+  const controller=new AbortController()
+  const timeout=setTimeout(()=>controller.abort(),3500)
+  try{
+    const response=await fetch('./ui/strings.txt',{signal:controller.signal})
+    if(!response.ok)throw Error('Language table HTTP '+response.status)
+    return parseStrings(await response.text())
+  }catch(error){
+    if(!window.platform.fallbackStrings)throw error
+    console.warn('Using the packaged translation backup',error)
+    return parseStrings(window.platform.fallbackStrings)
+  }finally{
+    clearTimeout(timeout)
+  }
+}
 const d=load(storage)
 if(!langs.includes(d.lang)){
   const match=/^zh-(TW|HK|Hant)/i.test(navigator.language)?'zh-Hant':langs.find(l=>l.startsWith(navigator.language.split('-')[0]))
@@ -18,7 +41,7 @@ if(!langs.includes(d.lang)){
   if(navigator.language==='zh-CN'&&!cn)d.lang='zh-Hans'
 }
 const t=k=>strings[k][langs.indexOf(d.lang)]
-const $=q=>document.querySelector(q),canvas=$('canvas'),scene=makeScene(canvas)
+const $=q=>document.querySelector(q),canvas=$('canvas')
 const os=matchMedia('(prefers-reduced-motion: reduce)')
 const effects=()=>({reducedMotion:d.reducedMotion||os.matches,reducedFlash:d.reducedFlash||os.matches})
 const play=audio(d,n=>{if(!send('haptic',{n}))navigator.vibrate?.(n)})
@@ -365,8 +388,25 @@ function frame(now){
 }
 document.addEventListener('visibilitychange',()=>{last=performance.now();drag=false;save()})
 window.addEventListener('pagehide',save)
-if(['clear','lost','won'].includes(game?.phase))modal='result'
-clock(d,Date.now())
-render()
-if(!cn)prices()
-requestAnimationFrame(frame)
+async function boot(){
+  strings=await loadStrings()
+  scene=makeScene(canvas)
+  if(['clear','lost','won'].includes(game?.phase))modal='result'
+  clock(d,Date.now())
+  render()
+  scene.draw(game,performance.now(),effects(),aim,drag,t)
+  document.documentElement.dataset.pegburstReady='1'
+  send('ready')
+  requestAnimationFrame(frame)
+}
+boot().then(()=>{
+  if(!cn)prices()
+},error=>{
+  console.error('PegBurst startup failed',error)
+  if(window.webkit?.messageHandlers?.arcade){send('startupFailed');return}
+  const retry=document.createElement('button')
+  retry.className='primary'
+  retry.textContent='↻ PegBurst'
+  retry.onclick=()=>location.reload()
+  $('#overlay').replaceChildren(retry)
+})
