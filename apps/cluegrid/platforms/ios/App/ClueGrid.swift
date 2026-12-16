@@ -103,7 +103,7 @@ final class DeskBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     #endif
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
-                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+                 decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
         decisionHandler(action.request.url?.isFileURL == true ? .allow : .cancel)
     }
 
@@ -187,7 +187,9 @@ final class DeskBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
                     if let png = body["png"] as? String { share(png) }
                 case "open":
                     if let path = body["url"] as? String, let url = URL(string: path),
-                       ["https","mailto"].contains(url.scheme ?? "") { UIApplication.shared.open(url) }
+                       ["https", "mailto"].contains(url.scheme ?? "") {
+                        _ = await UIApplication.shared.open(url)
+                    }
                 case "time":
                     var req = URLRequest(url: URL(string: "https://256btc.com/privacy/cluegrid/")!)
                     req.httpMethod = "HEAD"
