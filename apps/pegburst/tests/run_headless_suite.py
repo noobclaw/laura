@@ -45,6 +45,80 @@ def send_prices(page,prices):
         arcadeEvent({action:'prices',prices:Object.fromEntries(values.map((v,i)=>[ids[i],v]))})
     }""",prices)
 
+def home_layout(browser,url):
+    # Use the real Home render and the same price callback as the store bridge.
+    prices={'en':'$4.99','zh-Hant':'NT$150','zh-Hans':'¥38.00','ja':'¥800','ko':'₩6,600',
+            'de':'4,99\u00a0€','fr':'4,99\u00a0€','es':'4,99\u00a0€','pt-BR':'R$\u00a024,90','it':'4,99\u00a0€'}
+    page=browser.new_page(viewport=SIZES,locale='en-US',is_mobile=True,has_touch=True)
+    page.add_init_script(MOCK)
+    page.goto(url+'dist/ios/web/index.html')
+    page.wait_for_selector('#drop')
+    cdp=page.context.new_cdp_session(page)
+    report={}
+    for w,h,top,bottom in [(375,667,0,0),(375,667,59,34),(390,844,59,34),(440,956,59,34)]:
+        page.set_viewport_size(dict(width=w,height=h))
+        cdp.send('Emulation.setSafeAreaInsetsOverride',{'insets':dict(top=top,bottom=bottom)})
+        size=f'{w}x{h}_insets_{top}_{bottom}'
+        cabinet=page.locator('#cabinet').bounding_box()
+        assert cabinet==dict(x=0,y=top,width=w,height=h-top-bottom),(size,cabinet)
+        measurements=report[size]={}
+        for lang,price in prices.items():
+            page.evaluate("""([lang,price])=>{
+                for(const id of ['settings','language','lang-'+lang,'close'])
+                    document.getElementById(id).click()
+                const sku=calls.find(m=>m.action==='products').products.find(p=>p.endsWith('.full_unlock'))
+                arcadeEvent({action:'prices',prices:{[sku]:price}})
+            }""",[lang,price])
+            assert page.locator('html').get_attribute('lang')==lang
+            promise=page.locator('.promise').text_content()
+            assert price in promise,(lang,promise)
+            if lang=='en':assert promise=='Table 1 Free Forever · One-time $4.99 Full Unlock'
+            measurements[lang]=measure_home(page,size,lang)
+            if top and (lang=='en' or (w==440 and lang=='fr') or (w==375 and lang in ('de','zh-Hans'))):
+                capture(page,f'home_priced_{w}x{h}_{lang}')
+
+        # Russian is a long-copy layout fixture, separate from the ten shipped locales.
+        page.evaluate("""()=>{
+            document.documentElement.lang='ru'
+            for(const [id,text] of Object.entries({daily:'Ежедневно',codex:'Справочник',shop:'Магазин'}))
+                document.getElementById(id).lastChild.textContent=text
+            document.querySelector('.picker').textContent='◆　Солнечный салон　›'
+            document.querySelector('#drop').textContent='ИГРАТЬ · Стол 1'
+            document.querySelector('.promise').textContent=
+                'Стол 1 бесплатен навсегда · Полная версия за 499,00 ₽ одним платежом'
+        }""")
+        measurements['ru-stress']=measure_home(page,size,'ru-stress')
+        if top and w in (375,440):capture(page,f'home_priced_{w}x{h}_ru_stress')
+        print(size,'Home gaps in CSS px',measurements['en'],flush=True)
+    page.close()
+    return report
+
+def measure_home(page,size,lang):
+    boxes=page.evaluate("""()=>{
+        const rect=el=>el.getBoundingClientRect().toJSON()
+        const labels=Array.from(document.querySelectorAll('.badges button'),button=>{
+            const range=document.createRange()
+            range.selectNodeContents(button.lastChild)
+            return range.getBoundingClientRect().toJSON()
+        })
+        return {labels,rows:['#cabinet','.picker','#drop','.badges','.promise'].map(q=>rect(document.querySelector(q)))}
+    }""")
+    cabinet,picker,drop,badges,promise=boxes['rows']
+    labels=boxes['labels']
+    detail=(size,lang,boxes)
+    assert picker['bottom'] < drop['top'],detail
+    assert drop['bottom'] < badges['top'],detail
+    assert badges['bottom']+6 <= promise['top'],detail
+    # An overflowing text node can extend beyond the parent box.
+    assert len(labels)==3 and max(r['bottom'] for r in labels)+6 <= promise['top'],detail
+    assert all(a['right'] < b['left'] for a,b in zip(labels,labels[1:])),detail
+    for r in boxes['rows'][1:]+labels:
+        assert cabinet['left'] <= r['left'] < r['right'] <= cabinet['right'],detail
+        assert cabinet['top'] <= r['top'] < r['bottom'] <= cabinet['bottom'],detail
+    return dict(pickerToDrop=drop['top']-picker['bottom'],dropToBadges=badges['top']-drop['bottom'],
+                badgesToPromise=promise['top']-badges['bottom'],
+                labelsToPromise=promise['top']-max(r['bottom'] for r in labels))
+
 def kernel(browser,url):
     page=browser.new_page()
     page.goto(url)
@@ -345,8 +419,10 @@ if __name__=='__main__':
     assert '$' not in (APP/'src/ui/strings.txt').read_text('utf8')
     with session() as (browser,url):
         print('Chrome',browser.version,flush=True)
+        layout=home_layout(browser,url)
         startup=ios_startup(browser,url)
         report,fixture=kernel(browser,url)
+        report['homeLayout']=layout
         report['iosWebStartup']=startup
         report['external']= {name:platform(browser,url,name,fixture) for name in PLATFORMS}
         report['chrome']=browser.version
