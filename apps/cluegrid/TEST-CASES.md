@@ -22,4 +22,6 @@ Each profile must finish all 30 daily cases, finish all 30 free files, keep all 
 
 ## Evidence
 
-Run all four commands in README in order. tests/run_headless_suite.py loads the actual generated payloads, verifies each manifest and injects test host callbacks. Each case proof is audited independently of presentation. The PNGs under qa/evidence are regenerated on each run. Catalog responses in shop_ios.png are test inputs.
+Run all five commands in README in order. tests/run_headless_suite.py loads the actual generated payloads, verifies each manifest and injects test host callbacks. Each case proof is audited independently of presentation. The PNGs under qa/evidence are regenerated on each run. Catalog responses in shop_ios.png are test inputs.
+
+The iOS browser smoke test verifies the classic local entry, applied CSS, and one ready message each for practice and a returning player's Home. The TestFlight unit tests cover blank launch frames, missing localized resources, registration races and paginated group membership. The macOS workflow separately checks the live simulator PID and screenshot before signing.

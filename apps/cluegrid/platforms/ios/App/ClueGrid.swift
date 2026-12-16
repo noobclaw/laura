@@ -15,12 +15,24 @@ struct BoardView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.userContentController.add(context.coordinator, name: "clue")
+        #if targetEnvironment(simulator)
+        config.userContentController.addUserScript(DeskBridge.diagnostics)
+        #endif
         let view = WKWebView(frame: .zero, configuration: config)
+        let parchment = UIColor(red: 0.965, green: 0.937, blue: 0.886, alpha: 1)
+        view.isOpaque = false
+        view.backgroundColor = parchment
+        view.scrollView.backgroundColor = parchment
         view.scrollView.isScrollEnabled = false
         view.scrollView.contentInsetAdjustmentBehavior = .never
         view.navigationDelegate = context.coordinator
         context.coordinator.view = view
-        let entry = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web")!
+        guard let entry = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web") else {
+            #if targetEnvironment(simulator)
+            context.coordinator.log("Missing web/index.html")
+            #endif
+            return view
+        }
         view.loadFileURL(entry, allowingReadAccessTo: entry.deletingLastPathComponent())
         return view
     }
@@ -39,6 +51,56 @@ final class DeskBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     var updates: Task<Void, Never>?
     private var offers: [Product] = []
     private var pending: [String: StoreKit.Transaction] = [:]
+
+    #if targetEnvironment(simulator)
+    // Start before the page's own script so even syntax and resource failures are visible.
+    static let diagnostics = WKUserScript(source: """
+        (() => {
+          const report = message => window.webkit.messageHandlers.clue.postMessage({
+            type: 'diag', message: message.slice(0, 4096)
+          })
+          window.onerror = (message, url, line, column, error) => {
+            report('window.onerror ' + url + ':' + line + ':' + column + ' ' + (error?.stack || message))
+            return false
+          }
+          window.addEventListener('error', e => {
+            if (e.target !== window) report('Resource error ' + (e.target.src || e.target.href))
+          }, true)
+          window.addEventListener('unhandledrejection', e => report('Promise rejection ' + e.reason))
+          const original = console.error.bind(console)
+          console.error = (...args) => {
+            original(...args)
+            report('console.error ' + args.map(String).join(' '))
+          }
+        })()
+        """, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+
+    private let cache = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+
+    func log(_ message: String) {
+        let url = cache.appendingPathComponent("cluegrid-diag.log")
+        do {
+            if !FileManager.default.fileExists(atPath: url.path) {
+                try Data().write(to: url)
+            }
+            let file = try FileHandle(forWritingTo: url)
+            defer { try? file.close() }
+            try file.seekToEnd()
+            try file.write(contentsOf: Data((message + "\n").utf8))
+        } catch {
+            NSLog("ClueGrid diagnostic write failed: %@", error.localizedDescription)
+        }
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
+                 withError error: Error) {
+        log("didFailProvisionalNavigation: \(error)")
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        log("didFail: \(error)")
+    }
+    #endif
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
@@ -80,6 +142,21 @@ final class DeskBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     func userContentController(_ controller: WKUserContentController, didReceive msg: WKScriptMessage) {
         guard msg.frameInfo.isMainFrame, let body = msg.body as? [String:Any],
               let type = body["type"] as? String else { return }
+        #if targetEnvironment(simulator)
+        if type == "diag", let message = body["message"] as? String {
+            log(message)
+            return
+        }
+        if type == "ready" {
+            do {
+                let pid = String(ProcessInfo.processInfo.processIdentifier)
+                try pid.write(to: cache.appendingPathComponent("cluegrid-ready"), atomically: true, encoding: .utf8)
+            } catch {
+                log("Ready marker write failed: \(error)")
+            }
+            return
+        }
+        #endif
         Task {
             do {
                 switch type {

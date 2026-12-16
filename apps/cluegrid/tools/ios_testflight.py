@@ -1,4 +1,4 @@
-"""Upload a signed IPA and attach its processed build to an existing beta group."""
+"""Register ClueGrid's bundle ID or upload a signed IPA and link a TestFlight group."""
 import argparse
 import base64
 import json
@@ -40,12 +40,35 @@ def request(method, path, body=None):
         return json.loads(response.read() or b"{}")
 
 
-def query(path, **filters):
-    url = path+"?"+urlencode({f"filter[{k}]":v for k,v in filters.items()})
+def pages(url):
     while url:
         page = request("GET",url)
         yield from page["data"]
         url = (page.get("links",{}).get("next") or "").removeprefix(HOST)
+
+
+def query(path, **filters):
+    return pages(path+"?"+urlencode({f"filter[{k}]":v for k,v in filters.items()}))
+
+
+def register_bundle_id():
+    def registered():
+        for item in query("/v1/bundleIds", identifier=BUNDLE):
+            attrs = item["attributes"]
+            if attrs["identifier"] == BUNDLE and attrs["platform"] in ("IOS", "UNIVERSAL"):
+                return True
+        return False
+
+    if registered():
+        return "already registered"
+    attributes = {"identifier": BUNDLE, "name": "ClueGrid", "platform": "IOS"}
+    try:
+        request("POST", "/v1/bundleIds", {"data": {"type": "bundleIds", "attributes": attributes}})
+    except HTTPError as error:
+        if error.code != 409 or not registered():
+            raise
+        return "already registered"
+    return "registered"
 
 
 def locate(group):
@@ -73,21 +96,20 @@ def link_groups(build_id, group_ids):
     ids = sorted(set(group_ids))
     if not ids:
         raise ValueError("Missing group")
+
+    def member(group):
+        builds = pages(f"/v1/betaGroups/{group}/relationships/builds")
+        return any(build["id"] == build_id for build in builds)
+
+    # Automatic Internal groups can already include this build without a POST.
+    missing = [group for group in ids if not member(group)]
+    if not missing:
+        return "already linked"
     try:
-        request("POST",path,{"data":[{"type":"betaGroups","id":g} for g in ids]})
+        request("POST",path,{"data":[{"type":"betaGroups","id":g} for g in missing]})
     except HTTPError as error:
-        if error.code!=409:
+        if error.code not in (409, 422) or not all(member(g) for g in missing):
             raise
-        # A conflict can also mean the build is ineligible. Confirm membership.
-        for group in ids:
-            url = f"/v1/betaGroups/{group}/relationships/builds"
-            while url:
-                page = request("GET",url)
-                if any(item["id"]==build_id for item in page["data"]):
-                    break
-                url = (page.get("links",{}).get("next") or "").removeprefix(HOST)
-            else:
-                raise
         return "already linked"
     return "linked"
 
@@ -108,11 +130,22 @@ def publish(ipa, number, version, group, attempts=60):
     raise TimeoutError("Build is still processing. Retry with the same build number.")
 
 
-if __name__=="__main__":
-    parser=argparse.ArgumentParser()
-    parser.add_argument("--ipa",required=True,type=Path)
-    parser.add_argument("--build",required=True)
-    parser.add_argument("--version",default="1.0.0")
-    parser.add_argument("--group",required=True)
-    args=parser.parse_args()
-    print(publish(args.ipa,args.build,args.version,args.group))
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--register", action="store_true")
+    mode.add_argument("--ipa", type=Path)
+    parser.add_argument("--build")
+    parser.add_argument("--version", default="1.0.0")
+    parser.add_argument("--group", default="Internal")
+    args = parser.parse_args(argv)
+    if args.register:
+        print(BUNDLE, register_bundle_id())
+    else:
+        if not args.build:
+            parser.error("--ipa requires --build")
+        print(publish(args.ipa, args.build, args.version, args.group))
+
+
+if __name__ == "__main__":
+    main()

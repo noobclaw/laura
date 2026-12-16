@@ -389,4 +389,14 @@ safeArea()
 syncDate()
 if(!data.trained)openCase('practice')
 else {persist();draw()}
+// Let WebKit paint the first board or desk before acknowledging this launch.
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const screen=app.querySelector('.screen')
+  if(!screen?.offsetHeight||!document.querySelector('link[href="style.css"]')?.sheet){
+    console.error('ClueGrid initial layout or stylesheet missing')
+    return
+  }
+  document.documentElement.dataset.cluegridReady='1'
+  window.webkit?.messageHandlers?.clue?.postMessage({type:'ready'})
+}))
 if(!cn)catalog()

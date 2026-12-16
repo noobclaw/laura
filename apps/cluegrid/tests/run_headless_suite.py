@@ -9,6 +9,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 from build_platform import ROOT, PLATFORMS, PRODUCTS, SRC, bundle
+from verify_ios_bundle import verify_web
 
 CHROME = Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
 EVIDENCE = ROOT/"qa/evidence"
@@ -291,7 +292,26 @@ def smoke(browser,key):
     page.set_default_timeout(4500)
     page.on("pageerror",lambda error: errors.append(str(error)))
     page.add_init_script(HOST)
+    if key=="ios":
+        verify_web(ROOT/"dist/ios/web")
+        page.add_init_script("""window.webkit = {messageHandlers: {clue: {postMessage(msg) {
+            if (msg.type === 'ready') {
+                window.readyScreen = document.querySelector('#app > .screen')?.className
+                window.readyFlag = document.documentElement.dataset.cluegridReady
+            }
+            window.calls.push(msg)
+        }}}}""")
     page.goto(file_for(key))
+    if key=="ios":
+        page.wait_for_function("window.readyFlag === '1'")
+        check(page.evaluate("readyScreen.includes('play') && calls.filter(m=>m.type==='ready').length===1"),
+              "practice ready after first layout")
+        check(page.evaluate("""location.protocol==='file:' &&
+            document.querySelector('link[href="style.css"]').sheet &&
+            getComputedStyle(document.documentElement).getPropertyValue('--paper').trim().toLowerCase()==='#f6efe2' &&
+            getComputedStyle(document.querySelector('.screen')).display==='flex' &&
+            document.scripts.length===1 && document.scripts[0].src.endsWith('/game.js') &&
+            document.scripts[0].type===''"""),"iOS classic file resources")
     game_source(page)
     check(page.locator(".cell").count()==9,key+" first run")
     if key=="ios":
@@ -299,6 +319,12 @@ def smoke(browser,key):
         shot(page,"onboarding_step1")
         finish(page,page.evaluate("solution('practice')"))
         click(page,"home")
+        check(page.evaluate("calls.filter(m=>m.type==='ready').length===1"),"one handshake per launch")
+        page.reload()
+        page.wait_for_function("window.readyFlag === '1'")
+        check(page.evaluate("readyScreen.includes('home') && calls.filter(m=>m.type==='ready').length===1"),
+              "returning player home ready")
+        game_source(page)
         shot(page,"home_en")
         click(page,"guide")
         check(page.eval_on_selector_all(".rule span","els=>els.length===3&&els.every(e=>e.clientWidth>160&&e.scrollHeight<=e.clientHeight+1)"),"guide text fits")
