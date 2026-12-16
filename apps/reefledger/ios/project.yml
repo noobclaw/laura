@@ -1,0 +1,60 @@
+name: ReefLedger
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  ReefLedger:
+    type: application
+    platform: iOS
+    info:
+      path: ReefLedger/Info.plist
+      properties:
+        CFBundleLocalizations: [en, zh-Hans, es, de, fr, ja, ko, pt, it, zh-Hant]
+        UILaunchScreen: {}
+        CFBundleDisplayName: ReefLedger
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortraitUpsideDown]
+    sources:
+      - path: ReefLedger
+        excludes: [PrivacyInfo.xcprivacy]
+      - path: ReefLedger/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.laura.reefledger
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: 1
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  ReefLedgerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/ReefLedgerTests
+      - path: ../shared-spec/archive.json
+        buildPhase: resources
+
+    dependencies:
+      - target: ReefLedger
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.laura.reefledger.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ReefLedger.app/ReefLedger"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  ReefLedger:
+    build:
+      targets:
+        ReefLedger: all
+    test:
+      targets:
+        - ReefLedgerTests
