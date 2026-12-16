@@ -5,9 +5,9 @@ Local checks on Windows, 15 December 2026, with the requested Python and Chrome 
 | Check | Outcome |
 | --- | --- |
 | Localization | 100 keys × 10 languages. Zero missing translations, hardcoded UI prices or brand leaks. All seven SKUs matched. |
-| TestFlight | 26/26 tests passed across 15 distribution cases, 6 IPA checks and 5 simulator selection and image checks. App Store Connect responses and IPAs were fixtures. Build membership was verified after both 409 and 422 responses. |
-| iOS web startup | 4/4 Chrome cases passed with a mock WebKit bridge. Normal launch, HTTP failure and a stalled request drew the Home screen before reporting ready. Two invalid translation sources produced a startup failure. |
-| Packages | Four payloads, 62 manifest entries verified. Nine studio asset derivatives pixel-matched the supplied JPEG. The 1024 × 1024 iOS PNG is opaque RGB. |
+| TestFlight | 32/32 tests passed across 15 distribution cases, 10 IPA and bundle checks, 2 native source checks and 5 simulator selection and image checks. App Store Connect responses and IPAs were fixtures. Build membership was verified after both 409 and 422 responses. |
+| iOS web startup | 4/4 Chrome cases passed with a mock WebKit bridge. The iOS package launched from a local test server and an offline file with one classic script and no translation fetch. Invalid inline translations reported startup failure. The injected logger forwarded uncaught errors, promise rejections and console errors. |
+| Packages | Four payloads, 52 manifest entries verified. Nine studio asset derivatives pixel-matched the supplied JPEG. The 1024 × 1024 iOS PNG is opaque RGB. |
 | Kernel | 44 checks passed, including 1,000/1,000 undo hashes, four Wonder pairs, skip equivalence, 48-ball cap, duplicate receipt suppression, migration and four boosters. |
 | Campaign | 400/400 greedy runs cleared 4,000/4,000 rounds without boosters. The minimum gap was 57.5 percentage points. |
 | Economy | 4/4 checks for each of two 30-day profiles. Both had 30 free wins, 30 unique check-ins, zero duplicate daily awards and 425 badges. Completed videos totaled zero and 180 respectively. |

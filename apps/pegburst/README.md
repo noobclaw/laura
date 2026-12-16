@@ -27,7 +27,7 @@ Each target is rebuilt under `dist/<platform>` with `manifest.json` covering eac
 
 ## Native packaging
 
-- **iOS** — On macOS run `xcodegen generate` in `platforms/ios` after building the web payload. Open the generated project, set a development team and archive. The workflow builds an unsigned archive. The SwiftUI shell serves packaged resources only on 127.0.0.1 port 48723. The fixed origin keeps local storage stable.
+- **iOS** — On macOS run `xcodegen generate` in `platforms/ios` after building the web payload. Open the generated project, set a development team and archive. The workflow builds an unsigned archive. The SwiftUI shell loads `pegburst://app/index.html` through an in-process `WKURLSchemeHandler`. A single classic `bundle.js` includes the game, configuration and translations. The app uses the default persistent WebKit data store. Saves from the previous HTTP origin are separate and do not automatically migrate.
 - **Android** — Install JDK 17, SDK 35, build tools 35.0.0 and Gradle 8.11.1. From here run `gradle -p platforms/android -Ptarget=android bundleDebug` or `gradle -p platforms/android -Ptarget=taptap_io assembleDebug`. The Play source set uses Billing 7.1.1 as specified. Recheck the billing version and target API deadlines before submission.
 - **TapTap global** — Configure `TAPTAP_CLIENT_ID` and `TAPTAP_CLIENT_TOKEN` for the SDK. Release CI checks v2, the expected certificate MD5 and absence of Play billing permission. Recovery queries unfinished purchases. Cross-device restore of previously finished orders needs store sandbox verification.
 - **TapTap CN** — Package the contents of `dist/taptap_cn/pkg` with entry `pegburst/index.html`. The container must inject `tap`. Set `TAPTAP_CN_AD_UNIT` before packaging to offer optional booster refills. A missing unit leaves the balance unchanged. Local play does not require the bridge.
@@ -42,9 +42,9 @@ See [acceptance](ACCEPTANCE.md), [test cases](TEST-CASES.md), [design](PLAN.md),
 
 ## TestFlight distribution
 
-Before signing, the macOS job boots an available iPhone simulator, installs the Release simulator build and captures `build/sim-launch.png` six seconds after launch. The `pegburst-simulator-<run>-<attempt>` artifact retains the capture even if the pixel checks fail. Both the screen and its center must have less than 80% near-white pixels, spatial RGB standard deviation above 18 and more than 64 colors. The process must still be running and have recorded its own PID after JavaScript drew the first frame. Only simulator builds write this marker.
+Before signing, the macOS job boots an available iPhone simulator, installs the Release simulator build and polls `Library/Caches/pegburst-ready` once per second for up to 20 seconds. The job captures `build/sim-launch.png` even if the process never reports ready. The `pegburst-simulator-<run>-<attempt>` artifact retains the capture even if the pixel checks fail. Both the screen and its center must have less than 80% near-white pixels, spatial RGB standard deviation above 18 and more than 64 colors. The process must still be running and have recorded its own PID after JavaScript drew the first frame. Only simulator builds write this marker.
 
-The app keeps the same loopback origin across launches. It falls back to bundled translations if the language request fails or takes over 3.5 seconds. A failed navigation, terminated WebKit process or missing ready signal after 15 seconds triggers up to three automatic retries, followed by a manual retry button. Foregrounding restarts the listener and checks whether the page survived.
+The simulator writes scheme requests and responses, navigation events, JavaScript errors and the ready signal to `Library/Caches/pegburst-diag.log`. The simulator step prints that file when present and the last two minutes of PegBurst process logs on exit. The app retries explicit startup or navigation failures and WebKit termination up to three times, then offers manual retry.
 
 The iOS build workflow produces an unsigned archive for CI. The separate `pegburst-testflight.yml` workflow signs the app with a temporary keychain. Dispatch a trusted ref (default `app/pegburst`) with `upload=false` to register the bundle, export a signed IPA and keep it as a workflow artifact. With the default `upload=true`, it also uploads, waits for the matching iOS marketing version and build to become VALID, then checks membership in Internal.
 
@@ -56,7 +56,7 @@ Configure these repository secrets on the signing runner.
 
 The team key must be able to register the identifier, use automatic provisioning, deliver builds and manage internal testers. Create the App Store Connect app record for `com.laura.pegburst` before upload. The workflow run number supplies the build number. Re-running a job for the same build reuses the processed build when it already exists.
 
-The IPA check requires the local networking flag and the packaged HTML, JavaScript entry point, configuration, stylesheet and translation file. Automatic distribution may already have added the build to Internal. The uploader reads group membership first and verifies it again after a write, including HTTP 409 and 422 responses.
+The IPA check retains the local networking flag for compatibility and requires the packaged HTML, classic script, stylesheet, favicon and translation file. WebKit reads the resources directly from the app bundle. Automatic distribution may already have added the build to Internal. The uploader reads group membership first and verifies it again after a write, including HTTP 409 and 422 responses.
 
 ## Studio assets
 

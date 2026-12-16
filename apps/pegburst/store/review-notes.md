@@ -2,7 +2,7 @@
 
 ## 1. Access
 
-No login, account or special privileges are required. Table 1 and Daily are free. The bundled web game is served on device at loopback port 48723. Gameplay works offline.
+No login, account or special privileges are required. Table 1 and Daily are free. The app loads the game directly from its bundled files through WebKit. Gameplay works offline.
 
 ## 2. Play path
 

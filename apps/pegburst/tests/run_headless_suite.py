@@ -49,43 +49,62 @@ def kernel(browser,url):
     page=browser.new_page()
     page.goto(url)
     report=page.evaluate("async()=> (await import('./tests/kernel.js')).verify()")
+    fixture=page.evaluate("async()=> (await import('./src/core/engine.js')).newGame('qa')")
     page.close()
     print(json.dumps(report,indent=2),flush=True)
-    return report
+    return report,fixture
 
 def ios_startup(browser,url):
-    cases=['normal','unavailable','stalled','both_invalid']
+    web=APP/'dist/ios/web'
+    shell=(APP/'platforms/ios/App/PegBurst.swift').read_text('utf8')
+    logger=shell.split('static let diagnostics = """',1)[1].split('"""',1)[0]
+    cases=['classic','offline_file','invalid_inline','diagnostics']
     for case in cases:
-        page=browser.new_page(viewport=SIZES,locale='en-US')
+        offline=case=='offline_file'
+        page=browser.new_page(viewport=SIZES,locale='en-US',offline=offline)
+        requests=[]
+        page.on('request',lambda r:requests.append(r.url))
         page.add_init_script("""
             window.signals=[]
-            window.webkit={messageHandlers:{arcade:{postMessage({action}){
+            window.diagnostics=[]
+            window.fetches=[]
+            window.fetch=(url)=>{fetches.push(url);throw Error('unexpected fetch')}
+            window.webkit={messageHandlers:{arcade:{postMessage({action,text}){
+                if(action==='diag'){diagnostics.push(text);return}
                 const c=document.querySelector('canvas')
                 const painted=c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]>0
                 signals.push({action,painted,home:!!document.querySelector('#drop')})
-            }}}}
-        """)
-        if case=='stalled':
-            page.add_init_script("""
-                window.fetch=(url,{signal})=>new Promise((resolve,reject)=>{
-                    signal.addEventListener('abort',()=>{window.aborted=true;reject(signal.reason)})
-                })
-            """)
-        if case in ('unavailable','both_invalid'):
-            page.route('**/ui/strings.txt',lambda r:r.fulfill(status=503,body=''))
-        if case=='both_invalid':
-            page.route('**/config.js',lambda r:r.fulfill(content_type='text/javascript',
-                       body='window.platform={id:"ios",fallbackStrings:"invalid"}'))
-        page.goto(url+'dist/ios/web/index.html')
+            }}}};
+        """+logger)
+        if case=='invalid_inline':
+            script=(web/'bundle.js').read_text('utf8').replace('window.platform.inlineStrings=',
+                    'window.platform.inlineStrings="bad";void ',1)
+            page.route('**/bundle.js',lambda r:r.fulfill(content_type='text/javascript',body=script))
+        page.goto((web/'index.html').as_uri() if offline else url+'dist/ios/web/index.html')
         page.wait_for_function('signals.length>0',timeout=10000)
         signals=page.evaluate('signals')
-        if case=='both_invalid':
+        assert page.evaluate("Array.from(document.scripts,s=>[s.getAttribute('src'),s.type])")==[['./bundle.js','']]
+        assert [r.split('/')[-1] for r in requests if r.endswith('.js')]==['bundle.js'],requests
+        assert not any('strings.txt' in r for r in requests) and not page.evaluate('fetches')
+        if case=='invalid_inline':
             assert [s['action'] for s in signals]==['startupFailed'],signals
+            assert any('console.error PegBurst startup failed' in d for d in page.evaluate('diagnostics'))
         else:
             assert signals[0]==dict(action='ready',home=True,painted=True),signals
             assert [s['action'] for s in signals]==['ready','products'],signals
             assert page.evaluate("document.documentElement.dataset.pegburstReady==='1'")
-            if case=='stalled':assert page.evaluate('window.aborted')
+            assert page.evaluate('platform.inlineStrings')==(web/'ui/strings.txt').read_text('utf8')
+            assert not page.evaluate('diagnostics')
+            if case=='diagnostics':
+                page.evaluate("""()=>{
+                    console.error('test console')
+                    setTimeout(()=>{throw Error('test exception')},0)
+                    Promise.reject(Error('test rejection'))
+                }""")
+                page.wait_for_function('diagnostics.length>=3',timeout=5000)
+                logs=page.evaluate('diagnostics')
+                for tag in ('window.onerror','console.error','unhandledrejection'):
+                    assert any(line.startswith(tag) for line in logs),logs
         page.close()
     print('iOS web startup',len(cases),'cases passed',flush=True)
     return cases
@@ -108,7 +127,7 @@ def train(page,first=False):
     assert page.locator('.pill i').evaluate("e=>e.style.width")=='100%'
     tap(page,'finishPractice')
 
-def platform(browser,url,name):
+def platform(browser,url,name,fixture):
     root=APP/'dist'/name
     manifest=json.loads((root/'manifest.json').read_text())
     for rel,digest in manifest['sha256'].items():
@@ -124,7 +143,7 @@ def platform(browser,url,name):
     if cn:
         page.route('**/config.js',lambda route:route.fulfill(content_type='text/javascript',
             body=(root/'pkg/pegburst/config.js').read_text()+';platform.adUnit="test"'))
-    page.goto(url+'dist/'+name+('/pkg/pegburst/' if cn else '/web/'))
+    page.goto(url+'dist/'+name+('/pkg/pegburst/' if cn else '/web/')+'index.html')
     page.wait_for_selector('#drop')
     page.wait_for_timeout(350)
     assert page.locator('button.primary').count()==1
@@ -241,7 +260,7 @@ def platform(browser,url,name):
     if cn:assert page.locator('.hud').bounding_box()['y']>64
     if cn:assert page.evaluate('JSON.parse(mirror).game.round')==1
     record=saved(page)
-    record['game']=page.evaluate("async()=> (await import('./core/engine.js')).newGame('qa')")
+    record['game']=fixture.copy()
     inject(page,record)
     page.wait_for_selector('#pick-flame')
     page.locator('#pick-flame').click()
@@ -327,9 +346,9 @@ if __name__=='__main__':
     with session() as (browser,url):
         print('Chrome',browser.version,flush=True)
         startup=ios_startup(browser,url)
-        report=kernel(browser,url)
+        report,fixture=kernel(browser,url)
         report['iosWebStartup']=startup
-        report['external']= {name:platform(browser,url,name) for name in PLATFORMS}
+        report['external']= {name:platform(browser,url,name,fixture) for name in PLATFORMS}
         report['chrome']=browser.version
         required='home_en guide_modal_en onboarding_step1 gameplay_en gameplay_multiball_en rescue_modal_en tables_en shop_ios shop_offline_en'.split()
         report['screenshots']=[n+'.png' for n in required]

@@ -101,11 +101,19 @@ def verify(path):
         if roots!=['Payload/PegBurst.app/']:raise ValueError('Expected Payload/PegBurst.app')
         root=roots[0]
         required=['PrivacyInfo.xcprivacy','_CodeSignature/CodeResources','web/index.html',
-                  'web/ui/main.js','web/ui/strings.txt','web/ui/game.css','web/config.js']
+                  'web/bundle.js','web/ui/strings.txt','web/ui/game.css','web/favicon.png']
         required+=[f'{locale}.lproj/InfoPlist.strings' for locale in LANGS]
         for entry in required:
             if root+entry not in package.namelist() or not package.getinfo(root+entry).file_size:
                 raise ValueError('Missing IPA resource '+entry)
+        html=package.read(root+'web/index.html').decode('utf8')
+        if (re.findall(r'<script\b[^>]*>',html,re.I)!=['<script src="./bundle.js">'] or
+                '<link rel="stylesheet" href="./ui/game.css">' not in html):
+            raise ValueError('Expected a single classic bundle.js and game.css in web/index.html')
+        script=package.read(root+'web/bundle.js').decode('utf8')
+        if ('window.platform.inlineStrings=' not in script or 'modules["ui/main.js"]' not in script or
+                re.search(r'^(import|export)\s|\bfetch\s*\(',script,re.M)):
+            raise ValueError('Expected self-contained web/bundle.js with inline translations')
         info=plistlib.loads(package.read(root+'Info.plist'))
         plistlib.loads(package.read(root+'PrivacyInfo.xcprivacy'))
     if info.get('CFBundleIdentifier')!=BUNDLE_ID:raise ValueError('Wrong bundle ID')

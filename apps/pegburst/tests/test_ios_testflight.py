@@ -11,6 +11,7 @@ from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 import ios_testflight as tf
+from build_platform import ios_web
 from check_sim_launch import iphone,verify_screenshot
 
 
@@ -124,7 +125,14 @@ class Distribution(unittest.TestCase):
 
 @patch.dict(os.environ,{'IOS_BUILD_NUMBER':'22'})
 class Package(unittest.TestCase):
-    def check(self,skip='',**overrides):
+    @classmethod
+    def setUpClass(cls):
+        with TemporaryDirectory() as tmp:
+            out=Path(tmp)/'web'
+            ios_web(out,'window.platform={"id":"ios","listing":"","adUnit":""}')
+            cls.web={p.relative_to(tmp).as_posix():p.read_bytes() for p in out.rglob('*') if p.is_file()}
+
+    def check(self,skip='',replace=None,**overrides):
         info=dict(CFBundleIdentifier=tf.BUNDLE_ID,CFBundleVersion='22',
                   NSAppTransportSecurity={'NSAllowsLocalNetworking':True},
                   CFBundleShortVersionString='1.2.0',ITSAppUsesNonExemptEncryption=False)
@@ -135,14 +143,37 @@ class Package(unittest.TestCase):
             prefix='Payload/PegBurst.app/'
             with ZipFile(path,'w') as archive:
                 archive.writestr(prefix+'Info.plist',plistlib.dumps(info))
-                for entry in ['PrivacyInfo.xcprivacy','_CodeSignature/CodeResources','web/index.html',
-                              'web/ui/main.js','web/ui/strings.txt','web/ui/game.css','web/config.js']+[
+                for entry,data in (self.web | (replace or {})).items():
+                    if entry!=skip:archive.writestr(prefix+entry,data)
+                for entry in ['PrivacyInfo.xcprivacy','_CodeSignature/CodeResources']+[
                                   f'{loc}.lproj/InfoPlist.strings' for loc in tf.LANGS]:
                     if entry!=skip:archive.writestr(prefix+entry,plistlib.dumps({}))
             return tf.verify(path)
 
     def test_complete(self):
         self.assertEqual(self.check(),('1.2.0','22'))
+
+    def test_classic_entry_point(self):
+        self.assertEqual(set(self.web),{'web/index.html','web/bundle.js','web/ui/game.css',
+                                       'web/ui/strings.txt','web/favicon.png'})
+        script=self.web['web/bundle.js']
+        self.assertIn(b'window.platform={"id":"ios"',script)
+        self.assertIn(b'window.platform.inlineStrings=',script)
+        self.assertNotIn(b'fetch(',script)
+        self.assertNotIn(b'type="module"',self.web['web/index.html'])
+
+    def test_missing_bundle(self):
+        with self.assertRaisesRegex(ValueError,'web/bundle.js'):
+            self.check(skip='web/bundle.js')
+
+    def test_module_entry_rejected(self):
+        html=self.web['web/index.html'].replace(b'<script ',b'<script type="module" ')
+        with self.assertRaisesRegex(ValueError,'classic'):
+            self.check(replace={'web/index.html':html})
+
+    def test_unbundled_script_rejected(self):
+        with self.assertRaisesRegex(ValueError,'self-contained'):
+            self.check(replace={'web/bundle.js':self.web['web/bundle.js']+b"\nfetch('./ui/strings.txt')"})
 
     def test_encryption(self):
         for v in (True,'NO',0):
@@ -161,12 +192,34 @@ class Package(unittest.TestCase):
 
     def test_resources(self):
         for name in ['PrivacyInfo.xcprivacy','ja.lproj/InfoPlist.strings','web/index.html',
-                     'web/ui/main.js','web/ui/game.css','web/config.js']:
+                     'web/ui/game.css','web/favicon.png']:
             with self.assertRaises(ValueError):self.check(skip=name)
 
     def test_bundle_and_number(self):
         with self.assertRaises(ValueError):self.check(CFBundleIdentifier='example.wrong')
         with self.assertRaises(ValueError):self.check(CFBundleVersion='21')
+
+
+class NativeSource(unittest.TestCase):
+    def test_asset_handler_registered_before_view(self):
+        app=tf.ROOT/'platforms/ios/App'
+        shell=(app/'PegBurst.swift').read_text('utf8')
+        handler=(app/'LocalServer.swift').read_text('utf8')
+        self.assertIn('WKURLSchemeHandler',handler)
+        self.assertLess(shell.index('config.setURLSchemeHandler(handler, forURLScheme: "pegburst")'),
+                        shell.index('WKWebView(frame:'))
+        self.assertIn('pegburst://app/index.html',shell)
+        self.assertIn('origin.protocol == "pegburst"',shell)
+        self.assertIn('origin.host == "app"',shell)
+        self.assertNotRegex(shell+handler,r'NWListener|127\.0\.0\.1|48723|import Network|watchdog')
+
+    def test_launch_diagnostics(self):
+        app=tf.ROOT/'platforms/ios/App'
+        shell=(app/'PegBurst.swift').read_text('utf8')
+        for item in ('.atDocumentStart','window.onerror','unhandledrejection','console.error',
+                     'action == "diag"','pegburst-ready','didFinish','didFailProvisionalNavigation'):
+            self.assertIn(item,shell)
+        self.assertIn('pegburst-diag.log',(app/'LocalServer.swift').read_text('utf8'))
 
 
 class SimulatorGate(unittest.TestCase):

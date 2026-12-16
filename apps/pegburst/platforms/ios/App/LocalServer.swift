@@ -1,133 +1,93 @@
 import Foundation
-import Network
+import WebKit
 
-final class LocalServer {
-    static let origin = URL(string: "http://127.0.0.1:48723/")!
-    private static let mimeTypes = [
-        "html": "text/html", "js": "text/javascript", "css": "text/css",
-        "txt": "text/plain", "json": "application/json", "png": "image/png",
-        "svg": "image/svg+xml"
+@MainActor enum LaunchLog {
+    static func record(_ message: String) {
+        let line = String(message.prefix(2048))
+        NSLog("PegBurst %@", line)
+        #if targetEnvironment(simulator)
+        let files = FileManager.default
+        do {
+            let cache = try files.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            let log = cache.appendingPathComponent("pegburst-diag.log")
+            let data = Data("\(Date()) [\(ProcessInfo.processInfo.processIdentifier)] \(line)\n".utf8)
+            if !files.fileExists(atPath: log.path) {
+                try data.write(to: log)
+            } else {
+                let file = try FileHandle(forWritingTo: log)
+                defer { try? file.close() }
+                try file.seekToEnd()
+                try file.write(contentsOf: data)
+            }
+        } catch {
+            NSLog("PegBurst diagnostic write failed: %@", String(describing: error))
+        }
+        #endif
+    }
+}
+
+@MainActor final class WebAssets: NSObject, WKURLSchemeHandler {
+    private let mimeTypes = [
+        "html": "text/html; charset=utf-8", "js": "text/javascript; charset=utf-8",
+        "css": "text/css; charset=utf-8", "txt": "text/plain; charset=utf-8",
+        "json": "application/json", "png": "image/png", "svg": "image/svg+xml"
     ]
-    private let queue = DispatchQueue(label: "com.laura.pegburst.local")
-    // Listener state, connection tracking and disk reads all use this serial queue.
-    private var listener: NWListener?
-    private var clients: [ObjectIdentifier: NWConnection] = [:]
+    private let root: URL? = {
+        let directory = Bundle.main.url(forResource: "web", withExtension: nil)
+            ?? Bundle.main.resourceURL?.appendingPathComponent("web", isDirectory: true)
+        return directory?.resolvingSymlinksInPath().standardizedFileURL
+    }()
+    private var active = Set<ObjectIdentifier>()
 
-    func start(_ status: @escaping (Result<Void, Error>) -> Void) {
-        queue.async { [weak self] in
-            guard let self else { return }
-            self.shutdown()
-            guard let root = Bundle.main.resourceURL?.appendingPathComponent("web", isDirectory: true)
-                .resolvingSymlinksInPath().standardizedFileURL,
-                  FileManager.default.isReadableFile(atPath: root.appendingPathComponent("index.html").path)
-            else {
-                status(.failure(CocoaError(.fileReadNoSuchFile)))
-                return
-            }
-            let config = NWParameters.tcp
-            config.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: 48723)
-            config.allowLocalEndpointReuse = true
-            do {
-                let server = try NWListener(using: config)
-                self.listener = server
-                server.stateUpdateHandler = { [weak self, weak server] state in
-                    guard let self, let server, self.listener === server else { return }
-                    switch state {
-                    case .ready: status(.success(()))
-                    case .failed(let error):
-                        self.shutdown()
-                        status(.failure(error))
-                    default: break
-                    }
-                }
-                server.newConnectionHandler = { [weak self, weak server] connection in
-                    guard let self, let server, self.listener === server else {
-                        connection.cancel()
-                        return
-                    }
-                    self.accept(connection, root: root)
-                }
-                server.start(queue: self.queue)
-            } catch {
-                status(.failure(error))
-            }
-        }
-    }
-
-    func stop() {
-        queue.async { self.shutdown() }
-    }
-
-    private func shutdown() {
-        listener?.cancel()
-        listener = nil
-        for client in clients.values { client.cancel() }
-        clients.removeAll()
-    }
-
-    private func accept(_ connection: NWConnection, root: URL) {
-        let id = ObjectIdentifier(connection)
-        clients[id] = connection
-        connection.stateUpdateHandler = { [weak self] state in
-            switch state {
-            case .failed, .cancelled: self?.clients.removeValue(forKey: id)
-            default: break
-            }
-        }
-        connection.start(queue: queue)
-        queue.asyncAfter(deadline: .now() + 10) { [weak connection] in connection?.cancel() }
-        read(connection, root: root, buffer: Data())
-    }
-
-    private func read(_ connection: NWConnection, root: URL, buffer: Data) {
-        connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { [weak self] data, _, done, error in
-            guard let self, error == nil, let data else { connection.cancel(); return }
-            let request = buffer + data
-            guard request.count <= 16384 else { self.respond(connection, "431 Headers Too Large"); return }
-            guard let separator = request.range(of: Data("\r\n\r\n".utf8)) else {
-                if done { connection.cancel() }
-                else { self.read(connection, root: root, buffer: request) }
-                return
-            }
-            let text = String(decoding: request[..<separator.lowerBound], as: UTF8.self)
-            guard let file = Self.resource(for: text, root: root),
-                  let mime = Self.mimeTypes[file.pathExtension],
-                  let payload = try? Data(contentsOf: file) else {
-                self.respond(connection, "404 Not Found")
-                return
-            }
-            self.respond(connection, "200 OK", mime: mime, body: payload)
-        }
-    }
-
-    static func resource(for text: String, root: URL) -> URL? {
-        let parts = text.prefix(while: { !$0.isNewline }).split(separator: " ")
-        guard parts.count == 3, parts[0] == "GET", parts[2].hasPrefix("HTTP/1.") else { return nil }
-        let hosts = text.components(separatedBy: "\r\n").dropFirst().compactMap { line -> String? in
-            let pair = line.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
-            guard pair.count == 2, pair[0].lowercased() == "host" else { return nil }
-            return String(pair[1]).trimmingCharacters(in: .whitespaces)
-        }
-        guard hosts == ["127.0.0.1:48723"] else { return nil }
-        let path = parts[1].prefix(while: { $0 != "?" })
-        guard path.hasPrefix("/"), !path.hasPrefix("//"), !path.contains(".."),
-              !path.contains("%"), !path.contains("\\"), !path.contains("\0") else { return nil }
-        let name = path == "/" ? "index.html" : String(path.dropFirst())
-        let directory = root.resolvingSymlinksInPath().standardizedFileURL
-        let file = directory.appendingPathComponent(name).resolvingSymlinksInPath().standardizedFileURL
-        guard file.path.hasPrefix(directory.path + "/"), mimeTypes[file.pathExtension] != nil else { return nil }
+    private func resource(_ url: URL) throws -> URL {
+        guard url.scheme == "pegburst", url.host == "app", url.port == nil,
+              url.user == nil, url.password == nil,
+              let path = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedPath,
+              !path.contains(".."), !path.contains("%"), !path.contains("\\"),
+              !path.hasPrefix("//") else { throw URLError(.badURL) }
+        guard let root else { throw URLError(.fileDoesNotExist) }
+        let name = path.isEmpty || path == "/" ? "index.html" : String(path.dropFirst())
+        let file = root.appendingPathComponent(name).resolvingSymlinksInPath().standardizedFileURL
+        guard file.path.hasPrefix(root.path + "/") else { throw URLError(.noPermissionsToReadFile) }
         return file
     }
 
-    private func respond(_ connection: NWConnection, _ status: String,
-                         mime: String = "text/plain", body: Data = Data()) {
-        let type = mime.hasPrefix("image/") ? mime : mime + "; charset=utf-8"
-        let headers = [
-            "HTTP/1.1 \(status)", "Content-Type: \(type)", "Content-Length: \(body.count)",
-            "Cache-Control: no-store", "X-Content-Type-Options: nosniff", "Connection: close", "", ""
-        ].joined(separator: "\r\n")
-        connection.send(content: Data(headers.utf8) + body, completion: .contentProcessed { _ in
-            connection.cancel()
-        })
+    func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
+        let id = ObjectIdentifier(task as AnyObject)
+        active.insert(id)
+        defer { active.remove(id) }
+        let path = task.request.url?.path ?? "<missing URL>"
+        LaunchLog.record("scheme start \(path)")
+        do {
+            guard let url = task.request.url, task.request.httpMethod == "GET" else {
+                throw URLError(.badURL)
+            }
+            let file = try resource(url)
+            guard let mime = mimeTypes[file.pathExtension] else { throw URLError(.unsupportedURL) }
+            let data = try Data(contentsOf: file)
+            guard let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
+                headerFields: ["Content-Type": mime, "Content-Length": String(data.count),
+                               "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*"]) else {
+                throw URLError(.badServerResponse)
+            }
+            // All five resources are local. Stay on WebKit's main actor and check for
+            // reentrant cancellation between callbacks, including the final finish.
+            guard active.contains(id) else { return }
+            task.didReceive(response)
+            guard active.contains(id) else { return }
+            task.didReceive(data)
+            guard active.remove(id) != nil else { return }
+            task.didFinish()
+            LaunchLog.record("scheme 200 \(path) \(data.count) bytes")
+        } catch {
+            guard active.remove(id) != nil else { return }
+            LaunchLog.record("scheme failed \(path): \(error)")
+            task.didFailWithError(error)
+        }
+    }
+
+    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {
+        active.remove(ObjectIdentifier(task as AnyObject))
+        LaunchLog.record("scheme stopped")
     }
 }

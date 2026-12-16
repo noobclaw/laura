@@ -15,7 +15,12 @@ struct Cabinet: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         let bridge = context.coordinator
-        config.userContentController.add(bridge, name:"arcade")
+        let handler = WebAssets()
+        config.setURLSchemeHandler(handler, forURLScheme: "pegburst")
+        config.websiteDataStore = .default()
+        config.userContentController.add(bridge, name: "arcade")
+        config.userContentController.addUserScript(WKUserScript(
+            source: Bridge.diagnostics, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let view = WKWebView(frame:.zero, configuration:config)
         view.navigationDelegate = bridge
         view.isOpaque = false
@@ -31,12 +36,29 @@ struct Cabinet: UIViewRepresentable {
         uiView.configuration.userContentController.removeScriptMessageHandler(forName:"arcade")
         uiView.navigationDelegate = nil
         coordinator.detach()
-        coordinator.server.stop()
     }
 }
 
 @MainActor final class Bridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
-    let server = LocalServer()
+    static let diagnostics = """
+    (() => {
+        const report = (kind, ...args) => {
+            try {
+                const text = kind + ' ' + args.map(x => String(x?.stack || x)).join(' ')
+                window.webkit.messageHandlers.arcade.postMessage({action:'diag', text:text.slice(0, 2048)})
+            } catch {}
+        }
+        window.onerror = (msg, file, line, col, error) => {
+            report('window.onerror', msg, file, line, col, error)
+        }
+        window.addEventListener('error', event => {
+            if (event.target !== window) report('resource error', event.target.src || event.target.href)
+        }, true)
+        window.addEventListener('unhandledrejection', event => report('unhandledrejection', event.reason))
+        const original = console.error.bind(console)
+        console.error = (...args) => { report('console.error', ...args); original(...args) }
+    })()
+    """
     weak var web: WKWebView?
     let catalog: Set<String> = [
         "com.laura.pegburst.starter_pack",
@@ -51,118 +73,59 @@ struct Cabinet: UIViewRepresentable {
     var pending: [String: StoreKit.Transaction] = [:]
     var updates: Task<Void, Never>?
 
-    private var watchdog: Task<Void, Never>?
     private var retryTask: Task<Void, Never>?
     private var navigation: WKNavigation?
-    private var generation = 0
     private var retries = 0
     private var ready = false
-    private var suspended = false
     private weak var retryButton: UIButton?
 
     func attach(_ view: WKWebView) {
         web = view
-        let center = NotificationCenter.default
-        center.addObserver(self, selector: #selector(background), name: UIApplication.didEnterBackgroundNotification, object: nil)
-        center.addObserver(self, selector: #selector(foreground), name: UIApplication.willEnterForegroundNotification, object: nil)
-        begin()
+        loadPage()
     }
 
     func detach() {
-        NotificationCenter.default.removeObserver(self)
-        invalidateAttempt()
+        LaunchLog.record("detach")
+        retryTask?.cancel()
+        navigation = nil
         web?.stopLoading()
         web = nil
         updates?.cancel()
     }
 
-    private func invalidateAttempt() {
-        generation += 1
-        watchdog?.cancel()
-        watchdog = nil
-        retryTask?.cancel()
-        retryTask = nil
-        navigation = nil
-    }
-
-    @objc private func background() {
-        suspended = true
-        invalidateAttempt()
-        server.stop()
-    }
-
-    @objc private func foreground() {
-        guard suspended else { return }
-        suspended = false
-        retries = 0
-        begin(keepPage: ready)
-    }
-
-    private func begin(keepPage: Bool = false) {
-        guard let web, !suspended else { return }
-        invalidateAttempt()
-        let attempt = generation
-        retryButton?.removeFromSuperview()
-        ready = false
-        if !keepPage { web.stopLoading() }
-        watchdog = Task { [weak self] in
-            do { try await Task.sleep(nanoseconds: 15_000_000_000) } catch { return }
-            guard let self, self.generation == attempt, !self.ready else { return }
-            self.failed("No JavaScript ready signal after 15s")
-        }
-        server.start { [weak self] result in
-            DispatchQueue.main.async {
-                guard let self, self.generation == attempt, let view = self.web else { return }
-                switch result {
-                case .failure(let error):
-                    self.failed("Loopback server: \(error)")
-                case .success:
-                    if keepPage {
-                        // A suspended WebKit process can retain a live, unsaved practice board.
-                        view.evaluateJavaScript("document.documentElement.dataset.pegburstReady === '1'") { [weak self] value, _ in
-                            guard let self, self.generation == attempt else { return }
-                            if value as? Bool == true { self.didRender() }
-                            else { self.loadPage() }
-                        }
-                    } else {
-                        self.loadPage()
-                    }
-                }
-            }
-        }
-    }
-
     private func loadPage() {
         guard let web else { return }
-        let request = URLRequest(url: LocalServer.origin, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12)
-        navigation = web.load(request)
+        retryTask = nil
+        retryButton?.removeFromSuperview()
+        ready = false
+        let url = URL(string: "pegburst://app/index.html")!
+        LaunchLog.record("load \(url) attempt \(retries + 1)")
+        navigation = web.load(URLRequest(url: url))
         if navigation == nil { failed("WebKit refused the local request") }
     }
 
     private func didRender() {
-        guard !suspended, watchdog != nil else { return }
+        guard !ready, navigation != nil else { return }
         ready = true
         retries = 0
-        watchdog?.cancel()
-        watchdog = nil
+        LaunchLog.record("ready")
         #if targetEnvironment(simulator)
         // Bind CI's pixel check to a real render in this exact app process.
         if let cache = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
             do {
                 try String(ProcessInfo.processInfo.processIdentifier).write(
                     to: cache.appendingPathComponent("pegburst-ready"), atomically: true, encoding: .utf8)
-            } catch { NSLog("PegBurst simulator marker: %@", String(describing: error)) }
+            } catch { LaunchLog.record("simulator marker: \(error)") }
         }
         #endif
     }
 
     private func failed(_ reason: String) {
         ready = false
-        NSLog("PegBurst launch attempt %d: %@", retries + 1, reason)
-        guard !suspended, retryTask == nil, let web else { return }
-        invalidateAttempt()
+        LaunchLog.record(reason)
+        guard retryTask == nil, let web else { return }
+        navigation = nil
         web.stopLoading()
-        server.stop()
         guard retries < 3 else {
             guard retryButton == nil else { return }
             let button = UIButton(type: .system)
@@ -181,35 +144,49 @@ struct Cabinet: UIViewRepresentable {
             return
         }
         retries += 1
-        let attempt = generation
         let delay = UInt64(retries) * 500_000_000
         retryTask = Task { [weak self] in
             do { try await Task.sleep(nanoseconds: delay) } catch { return }
-            guard let self, self.generation == attempt else { return }
-            self.begin()
+            self?.loadPage()
         }
     }
 
     @objc private func retryManually() {
         retries = 0
-        begin()
+        loadPage()
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         let url = action.request.url
-        let allowed = url == LocalServer.origin || url == LocalServer.origin.appendingPathComponent("index.html")
+        let allowed = url?.scheme == "pegburst" && url?.host == "app" &&
+            url?.port == nil && url?.user == nil && url?.password == nil
+        LaunchLog.record("navigation \(allowed ? "allow" : "cancel") \(url?.path ?? "-")")
         decisionHandler(allowed ? .allow : .cancel)
     }
 
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        LaunchLog.record("didStartProvisionalNavigation")
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        LaunchLog.record("didCommit")
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        LaunchLog.record("didFinish ready=\(ready)")
+    }
+
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        LaunchLog.record("didFailProvisionalNavigation: \(error)")
         guard let navigation, navigation === self.navigation else { return }
-        failed("Provisional navigation: \(error)")
+        failed("Provisional navigation failed")
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        LaunchLog.record("didFail: \(error)")
         guard let navigation, navigation === self.navigation else { return }
-        failed("Navigation: \(error)")
+        failed("Navigation failed")
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -232,12 +209,18 @@ struct Cabinet: UIViewRepresentable {
     }
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         let origin = message.frameInfo.securityOrigin
-        guard message.frameInfo.isMainFrame, origin.protocol == "http",
-              origin.host == "127.0.0.1", origin.port == 48723,
-              let m = message.body as? [String:Any], let action = m["action"] as? String else { return }
+        guard message.frameInfo.isMainFrame, origin.protocol == "pegburst", origin.host == "app" else {
+            LaunchLog.record("rejected message from \(origin.protocol)://\(origin.host)")
+            return
+        }
+        guard let m = message.body as? [String:Any], let action = m["action"] as? String else { return }
+        if action == "diag" {
+            if let text = m["text"] as? String { LaunchLog.record("diag \(text)") }
+            return
+        }
         if action == "ready" { didRender(); return }
         if action == "startupFailed" {
-            if watchdog != nil { failed("JavaScript startup failed") }
+            if !ready && navigation != nil { failed("JavaScript startup failed") }
             return
         }
         guard ready else { return }
