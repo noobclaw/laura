@@ -1,0 +1,56 @@
+name: QuiltCut
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  QuiltCut:
+    type: application
+    platform: iOS
+    info:
+      path: QuiltCut/Info.plist
+      properties:
+        UILaunchScreen: {}
+        CFBundleDisplayName: QuiltCut
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortraitUpsideDown]
+    sources:
+      - path: QuiltCut
+        excludes: [PrivacyInfo.xcprivacy]
+      - path: QuiltCut/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.laura.quiltcut
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: 1
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  QuiltCutTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/QuiltCutTests
+    dependencies:
+      - target: QuiltCut
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.laura.quiltcut.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/QuiltCut.app/QuiltCut"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  QuiltCut:
+    build:
+      targets:
+        QuiltCut: all
+    test:
+      targets:
+        - QuiltCutTests
