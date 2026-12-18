@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeadowHex</title>
+<style>
+body{margin:0;background:linear-gradient(#cfe8ea,#fff3da 22rem);min-height:100vh;color:#56361e;font:17px/1.65 system-ui,sans-serif}
+main{max-width:42rem;margin:auto;padding:2em 6vw}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1em;align-items:center}
+b,h1,h2{font-family:Georgia,serif}
+b{font-size:1.7em}
+h2{font-size:1.3em;color:#476237;margin:1.4em 0 0}
+p{margin:.4em 0}
+select{font:inherit;border:1px solid #986d49;border-radius:.6em;background:#fff8e8;padding:.4em;color:inherit}
+</style></head>
+<body><main>
+<header><b>MeadowHex</b><label><span></span> <select></select></label></header>
+<h1></h1><article></article>
+</main><script>
+const copy={
+ "en": [
+  "English",
+  "Privacy Policy",
+  "Language",
+  "Offline play",
+  "MeadowHex works entirely offline. Your village, language, settings, progress and reward receipts stay on your device. Clearing app data may erase them. We collect no personal data and run no analytics or tracking.",
+  "Purchases and video",
+  "If you choose to buy or restore an item, your platform store handles payment and returns a product and transaction identifier. Where available, optional reward videos are served by the platform. Its privacy rules apply to these online services.",
+  "Sharing",
+  "You choose where to send your postcard. It contains game statistics and scenery only."
+ ],
+ "zh-Hant": [
+  "繁體中文",
+  "隱私權政策",
+  "語言",
+  "離線遊玩",
+  "MeadowHex 可完全離線遊玩。村莊、語言、設定、進度及獎勵記錄均儲存在裝置上。清除應用程式資料可能會刪除這些記錄。我們不收集個人資料，也不進行分析或追蹤。",
+  "購買與影片",
+  "購買或恢復商品時，平台商店會處理付款並傳回商品及交易識別碼。部分平台提供自選獎勵影片。這些線上服務適用平台的隱私權政策。",
+  "分享",
+  "你決定將明信片傳送到哪裡。內容只有遊戲數據和風景。"
+ ],
+ "zh-Hans": [
+  "简体中文",
+  "隐私政策",
+  "语言",
+  "离线游玩",
+  "MeadowHex 可以完全离线运行。村庄、语言、设置、进度及奖励记录仅保存在设备上。清除应用数据可能会删除这些记录。我们不收集个人信息，也不进行分析或跟踪。",
+  "购买与视频",
+  "购买或恢复商品时，平台商店会处理支付并返回商品和交易标识符。部分平台提供可选的奖励视频。这些在线服务适用平台的隐私政策。",
+  "分享",
+  "你可以选择将明信片发送到哪里。内容仅包含游戏数据和风景。"
+ ],
+ "ja": [
+  "日本語",
+  "プライバシーポリシー",
+  "言語",
+  "オフラインプレイ",
+  "MeadowHex は完全にオフラインで遊べます。村、言語、設定、進行状況、報酬履歴は端末内に保存されます。アプリのデータを消去すると失われる場合があります。個人情報の収集、分析、追跡は行いません。",
+  "購入と動画",
+  "購入や復元の際はストアが決済を処理し、商品と取引の識別子を返します。一部のプラットフォームでは任意の報酬動画を提供します。これらのオンラインサービスには各社のプライバシーポリシーが適用されます。",
+  "共有",
+  "絵はがきの送信先は自分で選べます。内容はゲームの記録と風景だけです。"
+ ],
+ "ko": [
+  "한국어",
+  "개인정보 처리방침",
+  "언어",
+  "오프라인 플레이",
+  "MeadowHex는 완전한 오프라인 게임입니다. 마을, 언어, 설정, 진행 상황 및 보상 기록은 기기에만 저장됩니다. 앱 데이터를 지우면 기록이 사라질 수 있습니다. 개인정보를 수집하거나 분석 및 추적하지 않습니다.",
+  "구매 및 동영상",
+  "구매 또는 복원 시 플랫폼 스토어에서 결제를 처리하고 상품 및 거래 식별자를 반환합니다. 일부 플랫폼에서는 선택형 보상 동영상을 제공합니다. 이러한 온라인 서비스에는 해당 플랫폼의 개인정보 처리방침이 적용됩니다.",
+  "공유",
+  "엽서에는 게임 기록과 풍경만 담깁니다. 공유할 곳은 직접 선택합니다."
+ ],
+ "de": [
+  "Deutsch",
+  "Datenschutz",
+  "Sprache",
+  "Offline spielen",
+  "MeadowHex lässt sich komplett offline spielen. Dorf, Sprache, Einstellungen, Fortschritt und Belohnungsbelege bleiben auf dem Gerät. Beim Löschen der App-Daten können sie verloren gehen. Wir erheben keine personenbezogenen Daten und verwenden weder Analyse noch Tracking.",
+  "Käufe und Videos",
+  "Bei Kauf oder Wiederherstellung wickelt der Plattformanbieter die Zahlung ab und übermittelt Produkt- und Transaktionskennung. Auf einigen Plattformen gibt es freiwillige Prämienvideos. Für diese Online-Dienste gilt der Datenschutz des Anbieters.",
+  "Teilen",
+  "Deine Postkarte zeigt nur Spielstatistiken und Landschaft. Du bestimmst den Empfänger."
+ ],
+ "fr": [
+  "Français",
+  "Confidentialité",
+  "Langue",
+  "Jeu hors ligne",
+  "MeadowHex fonctionne entièrement hors ligne. Le village, la langue, les réglages, la progression et les justificatifs de récompense restent sur votre appareil. Effacer les données peut les supprimer. Nous ne collectons aucune donnée personnelle et ne faisons ni analyse ni suivi.",
+  "Achats et vidéos",
+  "Lors d’un achat ou d’une restauration, la boutique traite le paiement et renvoie les identifiants de produit et de transaction. Certaines plateformes proposent des vidéos facultatives avec récompense. Leur politique de confidentialité régit ces services en ligne.",
+  "Partage",
+  "Vous choisissez à qui envoyer la carte. Elle ne contient que le paysage et les statistiques de jeu."
+ ],
+ "es": [
+  "Español",
+  "Privacidad",
+  "Idioma",
+  "Juego sin conexión",
+  "MeadowHex funciona sin conexión. Tu aldea, idioma, ajustes, progreso y recibos de recompensas se guardan en el dispositivo. Borrar los datos de la aplicación puede eliminarlos. No recopilamos datos personales ni hacemos análisis o seguimiento.",
+  "Compras y vídeos",
+  "Al comprar o restaurar, la tienda procesa el pago y devuelve los identificadores del producto y de la transacción. Algunas plataformas ofrecen vídeos opcionales con recompensa. Su política de privacidad se aplica a estos servicios en línea.",
+  "Compartir",
+  "Tú eliges a quién enviar la postal. Solo incluye el paisaje y las estadísticas del juego."
+ ],
+ "pt-BR": [
+  "Português (BR)",
+  "Privacidade",
+  "Idioma",
+  "Jogo offline",
+  "MeadowHex funciona totalmente offline. Vila, idioma, ajustes, progresso e recibos de recompensas ficam no dispositivo. Limpar os dados do aplicativo pode apagá-los. Não coletamos dados pessoais nem fazemos análises ou rastreamento.",
+  "Compras e vídeos",
+  "Ao comprar ou restaurar, a loja processa o pagamento e retorna os identificadores do produto e da transação. Algumas plataformas oferecem vídeos opcionais com recompensa. Esses serviços online seguem as políticas de privacidade da plataforma.",
+  "Compartilhamento",
+  "Você escolhe para onde enviar o cartão. Ele só contém a paisagem e estatísticas do jogo."
+ ],
+ "it": [
+  "Italiano",
+  "Privacy",
+  "Lingua",
+  "Gioco offline",
+  "MeadowHex funziona interamente offline. Villaggio, lingua, impostazioni, progressi e ricevute dei premi restano sul dispositivo. Cancellando i dati dell’app potresti perderli. Non raccogliamo dati personali e non svolgiamo analisi o tracciamento.",
+  "Acquisti e video",
+  "Durante acquisti e ripristini lo store gestisce il pagamento e restituisce gli identificativi del prodotto e della transazione. Alcune piattaforme offrono video facoltativi con premi. A questi servizi online si applica la loro informativa sulla privacy.",
+  "Condivisione",
+  "Decidi tu a chi inviare la cartolina. Contiene solo il paesaggio e le statistiche di gioco."
+ ]
+}
+const menu=document.querySelector('select')
+for(const [code,values] of Object.entries(copy))menu.add(new Option(values[0],code))
+function match(code){
+ if(!code)return
+ const exact=Object.keys(copy).find(k=>k.toLowerCase()===code.toLowerCase())
+ if(exact)return exact
+ if(/^zh/i.test(code))return /Hant|TW|HK|MO/i.test(code)?'zh-Hant':'zh-Hans'
+ let primary=code.split('-')[0].toLowerCase()
+ if(primary==='pt')return 'pt-BR'
+ if(Object.hasOwn(copy,primary))return primary
+}
+function show(code){
+ menu.value=document.documentElement.lang=code
+ const [,title,language,...content]=copy[code]
+ document.title='MeadowHex · '+title
+ document.querySelector('h1').textContent=title
+ document.querySelector('label span').textContent=language
+ const article=document.querySelector('article')
+ article.replaceChildren()
+ content.forEach((text,i)=>{
+   const el=document.createElement(i%2?'p':'h2')
+   el.textContent=text
+   article.append(el)
+ })
+}
+menu.onchange=()=>{show(menu.value);history.replaceState(null,'','?lang='+menu.value)}
+show(match(new URLSearchParams(location.search).get('lang'))||match(navigator.language)||'en')
+</script></body></html>
