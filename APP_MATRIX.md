@@ -83,9 +83,9 @@
 |---|---|---|---|---|---|---|---|---|---|---:|---:|---|
 | `#11` | **P0** | `[IN_PROGRESS 2026-12-18]` | `PC-1` | `AppleID-1` | `GP-公司` | `laura_12_18@app/ductspec` | `com.lauraco.ductspec` | **DuctSpec** | 蓝领：暖通空调（HVAC） | `$19.99` | **91** | 2025–2026 EPA R-454B/R-32（A2L）冷媒过热度/过冷度 + 等摩阻风管尺 + 静压/Delta-T 调试 PDF 工单。 |
 | `#12` | **P0** | `[IN_PROGRESS 2026-12-18]` | `PC-1` | `AppleID-1` | `GP-公司` | `laura_12_18@app/voicepure` | `com.lauraco.voicepure` | **VoicePure** | 端侧 AI/媒体：人声降噪 | `$12.99` | **89** | 复制 `PixelLift` 公式；100% 端侧离线音视频去风噪/杂音 + 实时 A/B 试听 + 批量无损导出，降维打击周/年订阅竞品。 |
-| `#13` | **P0** | `[TODO]` | `-` | `-` | `GP-公司` | `-` | `-` | **RoofSeam** | 蓝领：屋面与金属屋顶 | `$19.99` | **86** | 多坡面算量 + 直立锁边金属板（Standing Seam）逐张下料清单 + 瓦片损耗与锁死报价 PDF（与 `#4 FrameCut` 区隔）。 |
-| `#14` | **P0** | `[TODO]` | `-` | `-` | `GP-公司` | `-` | `-` | **BlurVault** | 端侧 AI/隐私：批量打码 | `$9.99` | **85** | Apple Vision + ML Kit 全离线批量识别人脸/车牌/证件 + 多页 PDF 彻底涂黑 + 抹除 EXIF，半价对标 `Redactly`（`$24.99`）。 |
-| `#15` | **P1** | `[TODO]` | `-` | `-` | `GP-公司` | `-` | `-` | **RigVolt** | 蓝领/户外：房车/船用离网电工 | `$14.99` | **84** | 12V–48V 往返回路 ABYC 线径与压降 + LiFePO4 低温降额电池组 + 保险丝匹配 + 接线 BOM PDF（与 `#6 VoltRun` 区隔）。 |
+| `#13` | **P0** | `[IN_PROGRESS 2026-12-18]` | `PC-1` | `AppleID-1` | `GP-公司` | `laura_12_18@app/roofseam` | `com.lauraco.roofseam` | **RoofSeam** | 蓝领：屋面与金属屋顶 | `$19.99` | **86** | 多坡面算量 + 直立锁边金属板（Standing Seam）逐张下料清单 + 瓦片损耗与锁死报价 PDF（与 `#4 FrameCut` 区隔）。 |
+| `#14` | **P0** | `[IN_PROGRESS 2026-12-18]` | `PC-1` | `AppleID-1` | `GP-公司` | `laura_12_18@app/blurvault` | `com.lauraco.blurvault` | **BlurVault** | 端侧 AI/隐私：批量打码 | `$9.99` | **85** | Apple Vision + ML Kit 全离线批量识别人脸/车牌/证件 + 多页 PDF 彻底涂黑 + 抹除 EXIF，半价对标 `Redactly`（`$24.99`）。 |
+| `#15` | **P1** | `[IN_PROGRESS 2026-12-18]` | `PC-1` | `AppleID-1` | `GP-公司` | `laura_12_18@app/rigvolt` | `com.lauraco.rigvolt` | **RigVolt** | 蓝领/户外：房车/船用离网电工 | `$14.99` | **84** | 12V–48V 往返回路 ABYC 线径与压降 + LiFePO4 低温降额电池组 + 保险丝匹配 + 接线 BOM PDF（与 `#6 VoltRun` 区隔）。 |
 | `#16` | **P1** | `[TODO]` | `-` | `-` | `GP-公司` | `-` | `-` | **WeldBead** | 蓝领：焊工与金属加工 | `$14.99` | **83** | SMAW/GMAW/FCAW/GTAW 焊材重量、熔敷率、热输入、碳当量预热、保护气与工单成本 PDF（与 `#1 PipeRule` 区隔）。 |
 | `#17` | **P1** | `[TODO]` | `-` | `-` | `GP-公司` | `-` | `-` | **HydraSpec** | 蓝领：重型机械/农机液压 | `$19.99` | **82** | 油缸推拉力/回程速度、泵马达排量/GPM/扭矩、软管内径流速压降、功率与散热排查单。 |
 | `#18` | **P1** | `[TODO]` | `-` | `-` | `GP-公司` | `-` | `-` | **PlumbFlow** | 蓝领：商业/住宅水暖管道 | `$14.99` | **80** | IPC/UPC 给水/排水当量（WSFU/DFU）管径查表、排水坡度跌落、热水器恢复率、水泵扬程（TDH）PDF。 |
