@@ -18,7 +18,8 @@ const tmp=fs.mkdtempSync(path.join(output,'.build-')),root=path.join(tmp,name);
 const env=k=>process.env['CATS_TAPTAP_'+k]?.trim()||'';
 const config={rewarded:env('REWARDED_UNIT'),interstitial:env('INTERSTITIAL_UNIT'),
   server:env('SERVER_URL'),cdn:'',template:env('SHARE_TEMPLATE'),
-  overlookScore:env('SCORE_BOARD'),wins:env('WINS_BOARD'),catches:env('CATCHES_BOARD')};
+  overlookScore:env('SCORE_BOARD')||'l1ugp4bg9zkxu0mu90',
+  wins:env('WINS_BOARD')||'3ci8kp0j5ndwj6qybv',catches:env('CATCHES_BOARD')};
 for(const [field,protocol] of [['server',/^wss?:$/],['cdn',/^https?:$/]]){
   if(!config[field])continue;
   const url=new URL(config[field]);
@@ -184,7 +185,7 @@ try{
   if(maps.length!==5||maps.some(m=>!entries.includes(name+'/'+m.file)||!entries.includes(name+'/'+m.thumb)))
     throw Error('Missing map or thumbnail');
   const bytes=fs.readFileSync(zip);
-  if(bytes.length>=4.8*1024*1024)throw Error('ZIP must be under 4.8 MiB');
+  if(bytes.length>=4.5*1024*1024)throw Error('ZIP must be under 4.5 MiB');
   fs.renameSync(zip,path.join(output,file));
   console.log({file,...counts,js:scripts.length,inline:inline.length,fallbacks,entries:entries.length,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),
     cloud:'bundled on demand',externalScripts:0});

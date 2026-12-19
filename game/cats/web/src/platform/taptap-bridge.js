@@ -271,7 +271,9 @@
   safe(()=>tap.onShareMessage(()=>({templateId:config.template,sceneParam:P.card().query})));
   P.submitScore=stats=>{
     const mgr=safe(()=>tap.getLeaderboardManager());
-    const scores=Object.entries(stats).filter(([k])=>config[k]).map(([k,score])=>({leaderboardId:config[k],score}));
+    const scores=Object.entries(stats).filter(([k])=>config[k]).map(([k,score])=>({
+      leaderboardId:config[k],score:Number.isFinite(+score)?Math.max(0,Math.round(+score)):0
+    }));
     if(scores.length)send(mgr,'submitScores',{scores});
     if(!send(tap?.leaderboard,'submitScore',stats)&&!send(tap,'leaderboard',stats))cloud(stats);
   };
@@ -279,8 +281,18 @@
     try{
       const mgr=tap?.getLeaderboardManager?.();
       if(mgr&&config.overlookScore){
-        const rows=await Promise.all(['overlookScore','wins'].map(async k=>config[k]?
-          (await request(mgr,'loadLeaderboardScores',{leaderboardId:config[k],collection:'friends',maxSize:20})).scores:[]));
+        async function load(opts){
+          const res=await request(mgr,'loadLeaderboardScores',opts);
+          const list=res?.scores||res?.data||res;
+          return Array.isArray(list)?list:[];
+        }
+        const rows=await Promise.all(['overlookScore','wins'].map(async k=>{
+          if(!config[k])return [];
+          const opts={leaderboardId:config[k],maxSize:20};
+          const friends=await load({...opts,collection:'friends'}).catch(()=>null);
+          if(friends&&(friends.length||k!=='overlookScore'))return friends;
+          return load(opts).catch(()=>[]);
+        }));
         const merged=new Map();
         for(const [i,list] of rows.entries())for(const r of list){
           const user=r.user||r.player||r,name=user.nickName||user.nickname||user.name;

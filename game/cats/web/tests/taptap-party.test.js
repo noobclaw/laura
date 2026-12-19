@@ -2,7 +2,8 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,'../src/'+f+'.js'),'utf8');
-function fixture(coins=90){
+const boards={overlookScore:'l1ugp4bg9zkxu0mu90',wins:'3ci8kp0j5ndwj6qybv'};
+function fixture(coins=90,config={}){
   const local=new Map(),host=new Map([['cats.nickname','小蓝'],['cats.id','test-id'],['cats.lang','ja'],
     ['cats.opts','{"res":1}'],['cats.server','ws://localhost/ws']]);
   if(coins!==null)host.set('cats.party.v1',JSON.stringify({coins,items:{},records:[]}));
@@ -22,10 +23,10 @@ function fixture(coins=90){
       };
     },
     play:()=>tap.close({isEnded:true}),
-    createInterstitialAd:()=>({show:()=>calls.push('interstitial')})
+    createInterstitialAd:o=>{options=o;return {show:()=>calls.push('interstitial')};}
   };
   const g={mode:'title',pick:{cat:{breed:'mochi'}},opts:{},settings:{map:'house',mode:'basic',maxPlayers:6}};
-  const ctx={tap,CATS_TAPTAP:{},innerWidth:844,location:{search:'',href:'https://example.org/'},URLSearchParams,URL,crypto,
+  const ctx={tap,CATS_TAPTAP:config,innerWidth:844,location:{search:'',href:'https://example.org/'},URLSearchParams,URL,crypto,
     setTimeout,clearTimeout,Date:{now:()=>now},navigator:{language:'en',userAgent:'Android; wv'},
     addEventListener(){},localStorage:{getItem:k=>local.get(k),setItem:(k,v)=>local.set(k,v)},
     document:{documentElement:{style:{setProperty:(k,v)=>variables[k]=v},classList:{add(){}}},
@@ -95,6 +96,57 @@ test('cold, warm, sceneParam and LAN forward, foreground only when both signals 
   tap.hide();assert.equal(calls.at(-1),'mute');ctx.document.hidden=true;tap.show({});
   assert.equal(calls.at(-1),'mute');ctx.document.hidden=false;events.visibilitychange();assert.equal(calls.at(-1),'resume');
 });
+test('H5 rewards omit adUnitId unless a unit is configured',async()=>{
+  for(const rewarded of ['','reward-unit']){
+    const {P,options}=fixture(90,{rewarded});
+    assert(await P.ads.showRewarded());
+    assert.equal(options().orientation,'landscape');
+    if(rewarded)assert.equal(options().adUnitId,rewarded);
+    else assert(!('adUnitId' in options()));
+  }
+});
+test('submitScores sends nonnegative integers to the two configured TapTap boards',()=>{
+  const {P,tap}=fixture(90,boards),sent=[];
+  tap.getLeaderboardManager=()=>({submitScores:({scores})=>sent.push(structuredClone(scores))});
+  P.submitScore({overlookScore:'12.6',wins:3.2,catches:10});
+  P.submitScore({overlookScore:-4,wins:'invalid'});
+  assert.deepEqual(sent,[
+    [{leaderboardId:boards.overlookScore,score:13},{leaderboardId:boards.wins,score:3}],
+    [{leaderboardId:boards.overlookScore,score:0},{leaderboardId:boards.wins,score:0}]
+  ]);
+});
+test('friends merges scores and data by player without querying the public boards',async()=>{
+  const {P,tap}=fixture(90,boards),requests=[];
+  tap.getLeaderboardManager=()=>({loadLeaderboardScores:o=>{
+    requests.push([o.leaderboardId,o.collection,o.maxSize]);
+    if(o.leaderboardId===boards.overlookScore)o.success({scores:[{user:{openId:'a',nickName:'猫'},score:22}]});
+    else o.success({data:[{player:{id:'a',nickname:'猫'},score:3},{id:'b',name:'狗',score:1}]});
+  }});
+  assert.deepEqual(structuredClone(await P.friends()),[{name:'猫',overlookScore:22,wins:3},{name:'狗',wins:1}]);
+  assert.deepEqual(requests,[[boards.overlookScore,'friends',20],[boards.wins,'friends',20]]);
+});
+test('empty score friends and failed friend queries each retry once without collection',async()=>{
+  const {P,tap}=fixture(90,boards),requests=[];
+  tap.getLeaderboardManager=()=>({loadLeaderboardScores:async o=>{
+    requests.push([o.leaderboardId,'collection' in o?o.collection:'public',o.maxSize]);
+    if(o.collection){
+      if(o.leaderboardId===boards.overlookScore)return {scores:[]};
+      throw Error('friends denied');
+    }
+    return [{id:'a',name:'猫',score:o.leaderboardId===boards.overlookScore?18:2}];
+  }});
+  assert.deepEqual(structuredClone(await P.friends()),[{name:'猫',overlookScore:18,wins:2}]);
+  for(const id of Object.values(boards))
+    assert.deepEqual(requests.filter(([k])=>k===id),[[id,'friends',20],[id,'public',20]]);
+});
+test('failed public fallback preserves the other board',async()=>{
+  const {P,tap}=fixture(90,boards);
+  tap.getLeaderboardManager=()=>({loadLeaderboardScores:o=>{
+    if(o.leaderboardId===boards.wins)throw Error('offline');
+    return [{name:'猫',score:12}];
+  }});
+  assert.deepEqual(structuredClone(await P.friends()),[{name:'猫',overlookScore:12}]);
+});
 test('native rewards require strict true, retry once, duplicate callback ignored, daily cap',async()=>{
   const {P,tap,options,calls,advance}=fixture();
   for(const value of [null,{},false,{isEnded:false},{isEnded:1}]){
@@ -136,7 +188,7 @@ test('settlement, re-render and concurrent double claim are idempotent',async()=
   assert(!await A.double(r));assert.equal(A.data.coins,90+2*r.amount);
 });
 test('interstitial only on third return after 120s, 180s spacing, no active game or pending invite',async()=>{
-  const {A,P,advance,g}=fixture();
+  const {A,P,advance,g,options}=fixture();
   let n=0;
   function finish(count){
     while(count--){A.begin('r'+(++n),'house',true,'cat');A.finish(false,0,0);}
@@ -144,10 +196,13 @@ test('interstitial only on third return after 120s, 180s spacing, no active game
   finish(3);assert(!await P.ads.showInterstitial());
   advance(120000);finish(2);assert(!await P.ads.showInterstitial());
   finish(1);assert(await P.ads.showInterstitial());assert(!await P.ads.showInterstitial());
+  assert.deepEqual({...options()},{});
   advance(179999);finish(3);assert(!await P.ads.showInterstitial());
   advance(1);finish(3);g.mode='play';assert(!await P.ads.showInterstitial());
   g.mode='title';finish(3);A.invite();assert(!await P.ads.showInterstitial());
+  P.config.interstitial='interstitial-unit';
   finish(3);assert(await P.ads.showInterstitial());
+  assert.deepEqual({...options()},{adUnitId:'interstitial-unit'});
 });
 test('all party labels and quick replies have four translations',()=>{
   const {ctx}=fixture(),i=ctx.SG.i18n;

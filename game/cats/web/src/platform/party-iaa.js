@@ -30,7 +30,9 @@
   }
   function video(){
     return new Promise(resolve=>{
-      const ad=tap.createRewardedVideoAd({adUnitId:cfg.rewarded||undefined,orientation:'landscape'});
+      const opts={orientation:'landscape'};
+      if(cfg.rewarded)opts.adUnitId=cfg.rewarded;
+      const ad=tap.createRewardedVideoAd(opts);
       let done=false,retried=false;
       const finish=ok=>{
         if(done)return;
@@ -71,7 +73,7 @@
         !(g.lobby||g.mode==='title')||!tap?.createInterstitialAd)return false;
       busy=true;
       try{
-        const ad=tap.createInterstitialAd({adUnitId:cfg.interstitial||undefined});
+        const ad=tap.createInterstitialAd(cfg.interstitial?{adUnitId:cfg.interstitial}:{});
         await show({show:()=>{if(!g.lobby&&g.mode!=='title'||P.hidden||invited)throw Error();return ad.show();},load:()=>ad.load()});
         lastAd=Date.now();return true;
       }catch{return false;}finally{busy=false;}
