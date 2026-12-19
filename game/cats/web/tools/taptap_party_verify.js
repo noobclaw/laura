@@ -2,15 +2,15 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');
 const graphics=process.platform==='darwin'?['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']:['--enable-unsafe-swiftshader'];
-const out=process.env.CATS_EVIDENCE||'/Users/taogege/.gemini/antigravity/brain/67319dc4-0117-4a40-abdf-485680f4e1c5/scratch/v105_shots';
+const out=process.env.CATS_EVIDENCE||'/Users/taogege/.gemini/antigravity/brain/67319dc4-0117-4a40-abdf-485680f4e1c5/scratch/v107_final_shots';
 fs.mkdirSync(out,{recursive:true});
 const viewport={width:844,height:390},errors=[],result={viewport,hasTouch:true,errors,safe:{}};
 const file=name=>path.join(out,name+'.png');
-// Keep the four review captures separate from optional diagnostic evidence.
+// Keep the seven review captures separate from optional diagnostic evidence.
 const diagnostics=!!process.env.CATS_EVIDENCE;
 async function noCustomInput(page,key){
   const state=await page.evaluate(()=>({
-    fields:document.querySelectorAll('textarea, [contenteditable="true"], input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=number]):not([type=hidden])').length,
+    fields:document.querySelectorAll('textarea, [contenteditable], input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=number]):not([type=hidden])').length,
     noChat:!document.querySelector('input.chat')
   }));
   assert.deepEqual(state,{fields:0,noChat:true},key+' contains editable text');
@@ -18,7 +18,8 @@ async function noCustomInput(page,key){
 async function capture(p,name){
   assert.deepEqual(p.viewportSize(),viewport);
   await noCustomInput(p,name);
-  await p.screenshot({path:file(name),scale:'css'});
+  assert.equal(await p.evaluate(()=>devicePixelRatio),2);
+  await p.screenshot({path:file(name)});
 }
 function fake({name,query,coins}){
   // Legacy exercises explicitly configured WebSockets on the loopback service.
@@ -54,10 +55,10 @@ async function checkReveal(p,key){
   assert.equal(area,0,key+' vote/result overlap');
 }
 async function checkLobby(p){
-  await p.waitForSelector('.bodyb[data-act=body]');
-  assert.equal(await p.locator('.bodyb').innerText(),'🐱 换体型');
-  assert.equal(await p.locator('.bodyb .key:visible').count(),0);
-  assert.deepEqual(await p.locator('.touch-keys:visible button').evaluateAll(bs=>bs.map(b=>b.dataset.key)),['Space']);
+  await p.waitForSelector('.hall107 .room-start .dog');
+  assert.equal(await p.locator('.room-card').count(),0);
+  assert.equal(await p.locator('.hall107 .badge107').count(),await p.evaluate(()=>SG.game.lobby.n));
+  assert(await p.evaluate(()=>!!SG.game.hall));
 }
 async function checkPoster(p){
   // Compare the painted pixels (including the quiet zone) to the public TapTap QR.
@@ -86,7 +87,7 @@ async function safe(p,key){
     }).map(b=>b.outerHTML.slice(0,90));
   });
   console.log(key,hit);result.safe[key]=hit.length;assert.deepEqual(hit,[]);
-  const scopes={home:'#title',solo:'.game-actions',wish:'.wish-picker',create:'.host',shop:'.boutique',invite:'.party-invite',lobby:'.room-card',result:'.result',poster:'.poster',paint:'.touch-paint-hud'};
+  const scopes={home:'#title',solo:'.game-actions',wish:'.wish-picker',create:'.host',shop:'.boutique',invite:'.party-invite',lobby:'.hall107',result:'.result',poster:'.poster',paint:'.touch-paint-hud'};
   if(scopes[key]){
     const collisions=await p.locator(scopes[key]).evaluate(el=>{
       const buttons=[...el.querySelectorAll('button,input,select')].filter(b=>b.offsetWidth&&getComputedStyle(b).visibility==='visible');
@@ -168,16 +169,16 @@ async function run(){
     p=await client('布丁',{},260);
     const balance=()=>p.locator('.party-profile .balance.coin-ic').innerText();
     assert.equal(await balance(),'260');
-    await tap('.party-links .shop');await tap('[data-item=shades] button:last-child');
+    await tap('.party-links .shop');await tap('[data-category=gear]');await tap('[data-item=shades]');await tap('.pay107');
     await tap('.boutique .close');
     assert.equal(await balance(),'80');
     await tap('[data-act=mm-create]');await tap('[data-host="0"]');await tap('[data-act=hs-start]');
-    await p.waitForSelector('.game-actions .wish');
+    await p.waitForSelector('.walk107');
     await checkLobby(p);
     await tap('.solo-rules');await p.waitForSelector('.hs[data-edit=solo]');
     await tap('[data-act=hs-back]');
     await shot('solo','07_solo_lobby_wish');
-    await tap('.game-actions .wish');await safe(p,'wish');
+    await tap('.walk107');await tap('.hall107 .wish');await safe(p,'wish');
     await tap('.wish-picker .mp-buttons:last-child button:last-child');
     await p.waitForFunction(()=>SG.party.data.wish==='dog');
     assert.deepEqual(await p.evaluate(()=>[SG.game.lobby.on,SG.party.data.coins]),[false,0]);
@@ -186,7 +187,7 @@ async function run(){
     result.solo={enter:await started()};
     assert.deepEqual(result.solo.enter,['prep','dog',null]);
     await p.evaluate(()=>{SG.game.toTitle();SG.game.enterLobby();});
-    await tap('.game-actions .wish');await tap('.wish-picker .dog');await tap('dialog:last-of-type .cat');
+    await tap('.walk107');await tap('.hall107 .wish');await tap('.wish-picker .dog');await tap('dialog:last-of-type .cat');
     await p.waitForFunction(()=>SG.party.data.wish==='cat');
     await p.evaluate(()=>{
       const g=SG.game,l=g.lobby;
@@ -208,19 +209,19 @@ async function run(){
     result.audio='running → suspended → running';
     await tap('[data-act=mm-options]');await safe(p,'settings');await tap('[data-act=op-back]');
     await tap('[data-act=mm-find]');await safe(p,'find');await tap('.find-box .back');
-    await tap('.party-links .shop');await tap('[data-item=origami] .dog');await tap('dialog:last-of-type .cat');
+    await tap('.party-links .shop');await tap('[data-item=origami]');await tap('.ad107');await tap('dialog:last-of-type .cat');
     await p.waitForFunction(()=>SG.party.item('origami').trials===3);
     assert(await p.evaluate(()=>mirror['cats.party.v1']===localStorage.getItem('cats.party.v1')));
-    await tap('.boutique .mp-buttons button:last-child');await tap('.boutique .mp-buttons button:first-child');
+    await tap('.fitting .close');await tap('.party-board');await tap('.boutique .mp-buttons button:last-child');await tap('.boutique .mp-buttons button:first-child');
     await shot('shop','04_party_shop_and_leaderboard');await tap('.boutique .close');
     await tap('[data-act=mm-create]');
     for(const n of [2,12,6]){
       await tap('[data-seats="'+n+'"]');assert.equal(await p.inputValue('.room-options [type=number]'),String(n));
     }
     await tap('[data-host="1"]');await tap('.host .more');
-    await p.fill('.room-options [type=number]','16');await tap('[data-seats="6"]');
+    await p.fill('.room-options [type=number]','16');
     assert(await p.locator('.room-options [type=checkbox]').last().isChecked());
-    await tap('.host .more');await tap('[data-act=pick-map]');await tap('[data-map=gallery]');
+    await tap('.host .more');await tap('[data-seats="6"]');await tap('[data-act=pick-map]');await tap('[data-map=gallery]');
     await shot('create','02_party_create_2_to_16_and_treat');
     await tap('.treat');await tap('dialog:last-of-type .btn:last-child');
     assert(!await p.evaluate(()=>SG.party.allowed('gallery')));
@@ -242,14 +243,14 @@ async function run(){
     assert(!await b.evaluate(()=>SG.party.allowed('gallery')));
     await checkLobby(p);
     await safe(p,'lobby');
-    await tap('.room-card .share');await tap('.tap-invite');await tap('.copy-party');await p.waitForTimeout(1450);
+    await tap('.hall107 .share');await tap('.tap-invite');await tap('.copy-party');await p.waitForTimeout(1450);
     result.share=await p.evaluate(async()=>({query:tap.share.query,capsule:tap.card().query,copy:await navigator.clipboard.readText()}));
     assert.equal(result.share.query,'room='+code+'&region=asia-east');assert.equal(result.share.query,result.share.capsule);
     assert(result.share.copy.includes(code)&&!result.share.copy.includes('http'));
     assert.equal(await p.locator('.party-invite .qr,.party-invite p').count(),0);
     await tap('.copy-code');assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),code);
     await shot('invite','03_taptap_invite_and_multi_friends_lobby');
-    await tap('dialog .close');await tap('.wish');await tap('dialog .dog');await tap('dialog:last-of-type .cat');
+    await tap('dialog .close');await tap('.walk107');await tap('.wish');await tap('dialog .dog');await tap('dialog:last-of-type .cat');
     await p.waitForFunction(()=>SG.party.data.wish==='cat');
     await tap('.room-start .cat');
     await p.waitForFunction(()=>SG.game.state.phase==='prep');
@@ -259,7 +260,7 @@ async function run(){
     const other=dog===a?b:a;
     await safe(dog,'dog');
     const third=await dog.evaluate(()=>SG.game.third);
-    await dog.locator('[data-key=Right]').tap();
+    await dog.locator('.more107').tap();await dog.locator('[data-key=Right]').tap();
     assert.notEqual(await dog.evaluate(()=>SG.game.third),third);
     await dog.locator('[data-key=Left]').tap();
     const cdp=await p.context().newCDPSession(p);
@@ -348,7 +349,7 @@ async function run(){
 // previous WebSocket + platform-without-battle integration scenario.
 async function serverless(){
   const {execFileSync}=require('node:child_process'),http=require('node:http');
-  const name='cats-taptap-h5-V1.0.5',zip=path.resolve(process.env.HOME,'Desktop/猫躲狗找',name+'.zip');
+  const name='cats-taptap-h5-V1.0.7',zip=path.resolve(process.env.HOME,'Desktop/猫躲狗找',name+'.zip');
   const entries=execFileSync('unzip',['-Z1',zip],{encoding:'utf8'}).trim().split('\n');
   assert(entries.every(e=>e.startsWith(name+'/')&&!e.includes('..')));
   const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'cats-battle-'));
@@ -376,7 +377,7 @@ async function serverless(){
   const origin='http://127.0.0.1:'+server.address().port;
   const browser=await chromium.launch({headless:true,args:[...graphics,'--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
   result.chromium=browser.version();
-  const context=await browser.newContext({viewport,hasTouch:true,isMobile:true,locale:'zh-CN'});
+  const context=await browser.newContext({viewport,deviceScaleFactor:2,hasTouch:true,isMobile:true,locale:'zh-CN'});
   const pages=[],network=result.network={websocket:0,rtc:0,healthz:0,external:0};
   context.on('request',r=>{
     const u=new URL(r.url());
@@ -441,7 +442,7 @@ async function serverless(){
         [AbortSignal,'timeout'],[AbortSignal.prototype,'throwIfAborted'],[window,'structuredClone'],
         [Crypto.prototype,'subtle'],[Crypto.prototype,'randomUUID'],
         [HTMLDialogElement.prototype,'showModal'],[HTMLDialogElement.prototype,'close'],
-        [CanvasRenderingContext2D.prototype,'roundRect'],[Blob.prototype,'stream'],[window,'DecompressionStream']
+        [CanvasRenderingContext2D.prototype,'roundRect'],[Blob.prototype,'stream'],[window,'DecompressionStream'],[window,'TransformStream']
       ];
       for(const [obj,key] of missing){
         delete obj[key];
@@ -518,7 +519,7 @@ async function serverless(){
   }
   const phase=(p,name)=>p.waitForFunction(v=>SG.game.state?.phase===v,name);
   async function hd(){
-    const mobile={viewport,deviceScaleFactor:3,hasTouch:true,isMobile:true,locale:'zh-CN',
+    const mobile={viewport,deviceScaleFactor:2,hasTouch:true,isMobile:true,locale:'zh-CN',
       userAgent:'Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/133 Mobile Safari/537.36'};
     const external=await browser.newPage(mobile);
     await external.goto(origin+'/?tapmock=1&shot=paint');
@@ -548,6 +549,7 @@ async function serverless(){
     await p.goto(origin+'/?seed=7&nolock=1');
     await p.waitForFunction(()=>window.__ready||window.__error);
     assert.equal(await p.evaluate(()=>window.__error),undefined);
+    assert.equal(await p.evaluate(()=>typeof window.__gunzipSync),'function');
     await p.evaluate(()=>document.fonts.ready);
     result.hd=await p.evaluate(()=>{
       const o=JSON.parse(localStorage.getItem('cats.opts')),P=SG.post;
@@ -562,6 +564,37 @@ async function serverless(){
     await check(p,'hd-title','00_mobile_hd_title_menu_and_fonts');
     await p.setViewportSize(narrow);await check(p,'small-title','small_title');await p.setViewportSize(viewport);
     const tap=sel=>click(p,sel);
+    await tap('.party-links .shop');
+    await p.waitForFunction(()=>document.querySelectorAll('.goods107 img[src]').length>=6);
+    await check(p,'fitting');
+    assert.deepEqual(await p.evaluate(()=>[SG.platform.config.overlookScore,SG.platform.config.wins,!!SG.platform.config.rewarded]),
+      ['l1ugp4bg9zkxu0mu90','3ci8kp0j5ndwj6qybv',false]);
+    await capture(p,'06_shop_iaa');
+    const pic=()=>p.getAttribute('.mannequin','src'),image=await pic();
+    await p.mouse.move(140,125);await p.mouse.down();await p.mouse.move(235,133,{steps:4});await p.mouse.up();
+    await p.waitForFunction(v=>document.querySelector('.mannequin').src!==v,image);
+    for(const [key,n] of Object.entries({cat:20,dog:12,skin:30,gear:32,arsenal:13})){
+      await tap('[data-category='+key+']');
+      assert.equal(await p.locator('.goods107 button').count(),n);
+      for(let i=0;i<n;i+=6){
+        await p.evaluate(k=>{const grid=document.querySelector('.goods107');grid.scrollTop=grid.children[k].offsetTop-grid.firstChild.offsetTop;},i);
+        await p.waitForFunction(count=>document.querySelectorAll('.goods107 img[src]').length>=count,Math.min(n,i+6));
+      }
+      assert(await p.evaluate(()=>[...document.querySelectorAll('.goods107 img')].every(im=>im.src.startsWith('data:image/png')&&im.src.length>1200)));
+      assert.equal(await p.evaluate(()=>new Set([...document.querySelectorAll('.goods107 img')].map(im=>im.src)).size),n,key+' must have distinct 3D previews');
+      await noCustomInput(p,key);
+    }
+    await tap('[data-category=skin]');
+    await tap('.buy107 .ad107');await tap('dialog[open]:last-of-type .cat');
+    await tap('.buy107 .equip');
+    assert.equal(await p.evaluate(()=>SG.party.outfit().skin),'skin0');
+    await tap('[data-category=gear]');await tap('.buy107 .ad107');await tap('dialog[open]:last-of-type .cat');
+    await tap('.buy107 .equip');
+    await tap('[data-category=arsenal]');await tap('[data-item=candyGun]');
+    await tap('.buy107 .ad107');await tap('dialog[open]:last-of-type .cat');await tap('.buy107 .equip');
+    await tap('.fitting header button:not(.close)');await tap('dialog[open]:last-of-type .cat');
+    await p.waitForFunction(()=>SG.party.claimed&&SG.party.data.coins===220);
+    await tap('.boutique .close');
     await p.evaluate(()=>{
       SG.platform.tapAuthed=false;tap.requests=0;
       tap.login=()=>{tap.requests++;return Promise.reject(Error('declined'));};
@@ -597,7 +630,7 @@ async function serverless(){
     await p.evaluate(()=>{SG.game.toTitle();SG.game.start('dog');});
     async function fan(team,primary,count,diameter){
       await check(p,'hd-'+team);
-      const buttons=await p.locator('.touch-keys:visible button').evaluateAll(bs=>bs.map(b=>{
+      const buttons=await p.locator('.touch-keys:visible button:visible').evaluateAll(bs=>bs.map(b=>{
         const r=b.getBoundingClientRect();
         return [b.dataset.key||b.dataset.paintAct,r.width,r.height,getComputedStyle(b).borderRadius,!!b.querySelector('svg')];
       }));
@@ -606,18 +639,66 @@ async function serverless(){
       assert(buttons.slice(1).every(([,w,h,r,svg])=>svg&&w===h&&w>=50&&w<=54&&r==='50%'));
       await p.setViewportSize(narrow);await check(p,'small-'+team,'small_'+team);await p.setViewportSize(viewport);
     }
-    await fan('dog-prep','Left',5,86);
-    await p.evaluate(()=>{const g=SG.game;g.skip();g.place('you',-1.76,0,-3.35,2.51);g.me.pitch=.04;g.step(4);});
+    assert.equal(await p.locator('.stage-banner:visible').count(),0);
+    await fan('dog-prep','Left',2,86);
+    assert.equal(await p.evaluate(()=>SG.game.me.c.outfit.gun),'candyGun');
+    // Capture the actual archive's first-person view from inside the house.
+    await p.evaluate(()=>{
+      const g=SG.game;
+      g.place('you',-5.99,0,-8.55,Math.PI/2);
+      g.me.pitch=.161;g.step(g.state.left-18);
+    });
+    await p.waitForTimeout(200);
+    await noCustomInput(p,'gate');
+    assert.deepEqual(await p.evaluate(()=>[SG.i18n.lang,SG.room.sealed,SG.game.me.team,
+      SG.scene.getObjectByName('glassGates').visible]),['zh-CN',true,'dog',true]);
+    if(diagnostics)await p.screenshot({path:file('gateView')});
+    await p.evaluate(()=>SG.game.step(SG.game.state.left-4.9));
+    await p.waitForTimeout(100);
+    await capture(p,'03_gate_door');
+    await p.evaluate(()=>SG.game.step(SG.game.state.left-.15));
+    await p.waitForFunction(()=>!SG.room.sealed&&SG.scene.getObjectByName('glassGates').children[0].children[0].position.y>0);
+    await p.waitForFunction(()=>!SG.scene.getObjectByName('glassGates').visible);
+    assert.equal(await p.evaluate(()=>SG.game.state.phase),'seek');
+    await p.evaluate(()=>{const g=SG.game;g.place('you',-1.76,0,-3.35,2.51);g.me.pitch=.04;g.step(4);});
     await check(p,'hd-dog-seek','01_mobile_hd_dog_radial_buttons');
+    // Position the actors via the game's test controls, then fire a normal pellet.
+    const found=await p.evaluate(()=>{
+      const g=SG.game,cat=g.ent('cat0');
+      g.place('cat0',-1.76,0,-1.4,Math.PI);cat.c.setPose('sit');cat.c.settle();
+      g.place('you',-1.76,0,-2.92,0);
+      g.me.pitch=-.24;g.meowT=.06;g.step(.12);
+      const delta=cat.c.center(new THREE.Vector3()).sub(SG.camera.position);
+      g.me.yaw=Math.atan2(delta.x,delta.z);
+      g.me.pitch=Math.atan2(delta.y,Math.hypot(delta.x,delta.z));g.step(.035);
+      g.hudMouse(0,true);g.step(.145);g.paused=true;
+      return g.state.players.cat0.out;
+    });
+    assert(found,'shot must catch the target');
+    await p.waitForSelector('.caught107 b:visible');await p.waitForTimeout(210);
+    await capture(p,'05_seek_catch');
+    await p.evaluate(()=>{const g=SG.game;g.paused=false;g.state.left=.1;g.step(.78);});
+    await p.waitForSelector('.podium107:visible');await check(p,'solo-result');
+    await capture(p,'05b_result_podium');
+    await p.evaluate(()=>SG.game.step(8.2));await checkLobby(p);
+    await tap('.room-start .dog');await p.evaluate(()=>SG.game.step(1.1));
+    await tap('.room-start .dog');await p.evaluate(()=>SG.game.step(3.3));await checkLobby(p);
+    await tap('.room-start .dog');await p.evaluate(()=>SG.game.step(3.3));await phase(p,'prep');
     await p.evaluate(()=>{const g=SG.game;g.toTitle();g.start('cat');g.place('you',1.9,.012,.6,2.3);
-      Object.assign(g.cam,{yaw:2.5,pitch:.22,dist:2.3});g.step(.5);});
+      g.setPose('sit');Object.assign(g.cam,{yaw:2.5,pitch:.22,dist:2.3});g.step(.5);});
     await fan('cat','Space',5,84);
     await check(p,'hd-cat-prep','02_mobile_hd_cat_radial_buttons');
     await tap('[data-key=F]');
     await p.waitForFunction(()=>SG.game.paint.on);
-    await fan('paint','pick',4,82);
+    await check(p,'hd-paint');
+    assert.equal(await p.locator('.paint-keys button:visible').count(),4);
+    assert.equal(await p.locator('.paint-side [data-cm]:visible').count(),3);
+    assert.equal(await p.locator('.quick-colors button:visible').count(),7);
+    await p.setViewportSize(narrow);await check(p,'small-paint','small_paint');await p.setViewportSize(viewport);
     await p.waitForSelector('.paint-actions .aid svg');
+    await p.evaluate(()=>{const g=SG.game;g.inspectPaint('front');g.step(.32);});
     await check(p,'hd-tools','03_mobile_chameleon_paint_ui');
+    await capture(p,'04_hide_paint');
     assert.equal(await p.locator('.pp:visible,.paint-dock:visible,.touch-pad:visible,.quip:visible').count(),0);
     const act=k=>tap('[data-paint-act='+k+']'),undo=()=>p.evaluate(()=>SG.game.paint.undo.length);
     await tap('[data-cm="18"]');assert.equal(await p.evaluate(()=>SG.game.paint.size),.18);
@@ -632,9 +713,9 @@ async function serverless(){
     assert.equal(await undo(),1);
     await act('undo');assert.equal(await undo(),0);
     await act('fill');await p.waitForFunction(()=>SG.game.paint.undo.length===1);
-    await act('undo');await act('mirror');assert(await p.evaluate(()=>SG.game.paint.mirror));
+    await act('undo');await tap('.palette-btn');await act('mirror');assert(await p.evaluate(()=>SG.game.paint.mirror));
     await act('pattern');assert.equal(await p.evaluate(()=>SG.game.paint.pattern),'stripe');
-    await act('brush');
+    await act('brush');await tap('.palette-close');
     const yaw=await p.evaluate(()=>SG.game.cam.yaw);
     await touch('Start',145,170);await touch('Move',185,184);await touch('End');
     assert.notEqual(await p.evaluate(()=>SG.game.cam.yaw),yaw);assert.equal(await undo(),0);
@@ -646,16 +727,15 @@ async function serverless(){
     await touch('End');
     const lit=await p.evaluate(()=>lastPreview);
     assert.deepEqual(await p.evaluate(()=>[SG.game.paint.tool,SG.game.paint.rgb]),['brush',lit.slice(1).match(/../g).map(v=>parseInt(v,16))]);
-    await act('stamps');await tap('.palette-btn');
+    await tap('.palette-btn');await act('stamps');
     assert.equal(await p.locator('.stamps button:visible').count(),6);
     assert((await p.locator('.pp').boundingBox()).width<=236);
     await check(p,'hd-palette','04_mobile_paint_color_popover_and_stamps');
     assert.match(await p.textContent('.pp span.hex-readout'),/^#[A-F0-9]{6}$/);
-    await capture(p,'04_paint_hud');
     await p.setViewportSize(narrow);await check(p,'small-palette','small_palette');await p.setViewportSize(viewport);
     await tap('.palette-close');
     assert.equal(await p.locator('.pp:visible').count(),0);
-    await tap('[data-stamp=eyes]');
+    await tap('.palette-btn');await act('stamps');await tap('[data-stamp=eyes]');
     assert.equal(await p.evaluate(()=>SG.game.paint.stamp),'eyes');
     assert.equal(await p.locator('.pp:visible').count(),0);
     await tap('.finish');assert(!await p.evaluate(()=>SG.game.paint.on));
@@ -712,7 +792,7 @@ async function serverless(){
       removed,platform:SG.platform.name,android:SG.platform.android,online:SG.net.canOnline(),
       subtle:!!crypto.subtle,ready:!!window.__ready,maps:SG.maps.length
     }));
-    assert.deepEqual(old,{removed:25,platform:'taptap',android:true,online:false,subtle:false,ready:true,maps:5});
+    assert.deepEqual(old,{removed:26,platform:'taptap',android:true,online:false,subtle:false,ready:true,maps:5});
     assert.equal(await p.locator('[data-act=mm-find]:visible').count(),0);
     await check(p,'old-title','08_old_title');
     await click(p,'.party-links .shop');
@@ -726,7 +806,7 @@ async function serverless(){
       await click(p,'[data-seats="'+size+'"]');
       assert.equal(await p.inputValue('.room-options [type=number]'),String(size));
     }
-    await p.selectOption('[data-f=mode]','basic');
+    await click(p,'[data-mode=basic]');
     await click(p,'[data-act=pick-map]');await click(p,'[data-map=gallery]');
     await check(p,'old-host','10_old_host');
     await click(p,'.host .more');await p.fill('[data-f=seek]','10');await click(p,'.host .more');
@@ -742,10 +822,10 @@ async function serverless(){
     old.seats=await p.evaluate(()=>SG.game.lobby.n);
     assert.equal(old.seats,6);
     await check(p,'old-lobby','12_old_lobby');
-    await click(p,'.game-actions .vote');await phase(p,'prep');
+    await click(p,'.room-start .cat');await phase(p,'prep');
     assert.equal(await p.evaluate(()=>SG.game.state.order.length),6);
     await click(p,'.game-actions .vote');await phase(p,'seek');
-    await p.waitForSelector('.corner .rank:not(.hide)');
+    await p.waitForSelector('.corner .rank:not(.hide)',{state:'attached'});
     await check(p,'old-seek','13_old_seek');
     const gaps=await p.evaluate(()=>{
       const rect=sel=>document.querySelector(sel).getBoundingClientRect();
@@ -768,8 +848,8 @@ async function serverless(){
       await click(p,'[data-act=pick-map]');await click(p,'[data-map='+map+']');
       await click(p,'[data-act=hs-start]');
       await p.waitForFunction(id=>SG.game.lobby&&SG.room.map===id,map);
-      assert.equal(await p.evaluate(()=>SG.game.lobby.n),size);
-      await click(p,'.game-actions .vote');await phase(p,'prep');
+      assert.equal(await p.evaluate(()=>SG.game.lobby.n),size);await check(p,'party-'+size);
+      await click(p,'.room-start .cat');await phase(p,'prep');
       assert.equal(await p.evaluate(()=>SG.game.state.order.length),size);
       old.sizes.push(size);
     }
@@ -782,14 +862,14 @@ async function serverless(){
     pages.pop();
   }
   try{
-    await hd();
+    if(!process.argv.includes('--online')&&!process.argv.includes('--old'))await hd();
     if(process.argv.includes('--hd'))return;
-    await oldWebView();
+    if(!process.argv.includes('--online'))await oldWebView();
+    if(process.argv.includes('--old'))return;
     const a=await client('布丁'),b=await client('团子');
     await both(a,'title');
     assert.equal(await a.textContent('.party-profile span.profile-name'),'布丁');
     assert(await a.isVisible('.party-profile .sync'));
-    await capture(a,'01_title');
     await a.evaluate(()=>{tap.getUserInfo=()=>Promise.resolve({nickName:'布丁',avatarUrl:'https://example.invalid/avatar.png'});});
     await click(a,'.party-profile .sync');
     await a.waitForSelector('.party-profile .avatar');
@@ -797,12 +877,11 @@ async function serverless(){
     await click(a,'.privacy-link');await both(a,'privacy','06_privacy_modal');
     await click(a,'dialog .close');await click(a,'[data-act=op-back]');
     await click(a,'[data-act=mm-create]');
-    assert(!await a.isVisible('select.room-name'));
-    await click(a,'[data-host="1"]');await click(a,'[data-seats="2"]');
+    assert(await a.isVisible('select.room-name'));
+    await click(a,'[data-host="1"]');await capture(a,'01_create_join');await click(a,'[data-seats="2"]');
     assert.deepEqual(await a.locator('.room-name option').allTextContents(),['好友躲猫猫派对','周末双排专房','彩虹猫咪同乐会','快乐捉迷藏小屋']);
     assert.equal(await a.inputValue('select.room-name'),'好友躲猫猫派对');
     await check(a,'create-online');
-    await capture(a,'02_create_online');
     await a.setViewportSize({width:667,height:375});await check(a,'small-online');
     await a.setViewportSize(viewport);
     await a.selectOption('select.room-name',{index:1});
@@ -820,7 +899,7 @@ async function serverless(){
     await a.waitForFunction(()=>SG.game.net?.initialized);
     const {code,roomId}=await a.evaluate(()=>SG.game.net);
     assert.match(code,/^[A-HJ-NP-Z2-9]{5}$/);
-    await click(a,'.room-card .share');await click(a,'.tap-invite');
+    await click(a,'.hall107 .share');await click(a,'.tap-invite');
     assert.equal(await a.evaluate(()=>tap.shared.query),'room='+roomId+'&code='+code);
     await a.evaluate(()=>{tap.setClipboardData=o=>{tap.copied=o.data;o.success({});};});
     await click(a,'.copy-party');
@@ -840,7 +919,6 @@ async function serverless(){
     assert(await b.isVisible('.room-bar .paste-code'));
     assert((await b.innerText('.room-row.idle')).includes('周末双排专房'));
     await check(b,'find-mobile');
-    await capture(b,'03_find_room');
     await both(b,'find','03_find_quickmatch');
     await b.setViewportSize({width:667,height:375});await check(b,'small-find');await b.setViewportSize(viewport);
     for(const invalid of ['', '房号：ABC234']){
@@ -853,7 +931,7 @@ async function serverless(){
     await click(b,'.room-bar .paste-code');
     for(const p of pages)await p.waitForFunction(()=>SG.game.net?.players===2&&!!SG.game.lobby);
     for(const p of pages)assert.equal(await p.evaluate(()=>SG.room.map),'garden');
-    await a.waitForSelector('.room-card>small:visible');
+    await a.waitForSelector('.hall107 .count107:visible');
     await checkLobby(a);await checkLobby(b);
     await both(a,'lobby','04_lobby_duo_synced');await check(b,'guest');
     await b.evaluate(()=>SG.game.toTitle());await a.waitForFunction(()=>SG.game.net.players===1);
@@ -868,7 +946,8 @@ async function serverless(){
     await b.evaluate(()=>SG.net.snapshot());
     await a.waitForFunction(()=>SG.game.ents.some(e=>e.pid!=='you'&&e.aligned));
     await a.evaluate(()=>SG.net.send({type:'wish',side:'cat'}));
-    await click(a,'.room-start .cat');
+    await click(b,'.room-start .dog');await click(a,'.room-start .dog');
+    await a.waitForFunction(()=>SG.game.lobby?.autoAt>SG.game.simT);
     for(const p of pages)await phase(p,'prep');
     for(const p of pages)assert.equal(await p.locator('.touch-keys:visible button').count(),5);
     await both(a,'prep');await both(b,'hunter');
@@ -890,15 +969,14 @@ async function serverless(){
     const cdp=await context.newCDPSession(a);
     for(const [type,x,y] of [['touchStart',421,193],['touchMove',443,199],['touchEnd']])
       await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y,id:1}]:[]});
-    await a.evaluate(()=>SG.net.snapshot());
     await both(a,'paint','05_ingame_skin_quips');
-    await click(a,'[data-key=F]');
+    await click(a,'.finish');
     await b.evaluate(()=>decoded.length=0);
     assert.equal(await a.evaluate(()=>SG.party.pass('garden')),2);
-    for(const p of pages)await p.evaluate(()=>SG.net.vote());
+    await click(b,'.game-actions .vote');
     for(const p of pages)await phase(p,'seek');
-    await b.waitForFunction(()=>decoded.filter(([w,h])=>w===512&&h===512).length>=2&&SG.game.ents.some(e=>e.pid!=='you'&&e.aligned));
-    result.atlases=await b.evaluate(()=>decoded.filter(([w,h])=>w===512&&h===512).slice(-2));
+    await b.waitForFunction(()=>decoded.filter(([w,h])=>w===256&&h===256).length>=2&&SG.game.ents.some(e=>e.pid!=='you'&&e.aligned));
+    result.atlases=await b.evaluate(()=>decoded.filter(([w,h])=>w===256&&h===256).slice(-2));
     assert.equal(await b.locator('.touch-keys:visible button').count(),4);
     await check(b,'seek');
     for(const p of pages)await phase(p,'reveal');
@@ -906,11 +984,25 @@ async function serverless(){
     await b.waitForSelector('.poster canvas');await both(b,'poster','07_result_poster');
     await checkPoster(b);
     await click(b,'.poster .close');
+    for(const p of [a,b]){
+      await p.waitForFunction(()=>SG.game.lobby&&SG.game.net?.players===2);
+      assert.equal(await p.evaluate(()=>SG.game.net.roomId),roomId);
+    }
+    await click(a,'.room-start .cat');
+    for(const p of [a,b])await phase(p,'prep');
+    assert.equal(await a.evaluate(()=>SG.game.me.team),'dog');
+    assert.equal(await b.evaluate(()=>SG.game.me.team),'cat');
+    result.duoRotation=true;
+    for(const p of [a,b])await p.evaluate(()=>SG.net.vote());
+    for(const p of [a,b])await phase(p,'seek');
+    for(const p of [a,b])await phase(p,'reveal');
     const seed=await b.evaluate(()=>SG.game.roomSeed);
     await a.evaluate(()=>SG.game.toTitle());
     await b.waitForFunction(()=>SG.game.net?.host&&SG.game.net.players===1);
     assert.deepEqual(await b.evaluate(()=>[SG.game.mode,SG.game.roomSeed,SG.game.net.roomId]),['play',seed,roomId]);
     result.migration=true;
+    await b.waitForFunction(()=>SG.game.lobby&&SG.game.net?.host);
+    assert.equal(await b.evaluate(()=>SG.game.net.roomId),roomId);
     await b.evaluate(()=>SG.game.toTitle());
     result.packets=[];
     for(const p of pages){
@@ -920,8 +1012,35 @@ async function serverless(){
       const calls=stats.calls,peak=Math.max(...calls.map(c=>calls.filter(x=>x.now>=c.now&&x.now<c.now+1000).length));
       const maxBytes=Math.max(...calls.map(c=>c.bytes)),chunks=calls.filter(c=>c.chunk).length;
       result.packets.push({calls:calls.length,properties:calls.filter(c=>c.name==='updateRoomProperties').length,peak,maxBytes,chunks});
-      console.log(result.packets.at(-1));assert(peak<=12&&maxBytes<=1800&&chunks>0);
+      console.log(result.packets.at(-1));assert(peak<=11&&maxBytes<=1800&&chunks>0);
     }
+    // A second, six-seat party with four independent TapBattle clients.
+    await click(a,'[data-act=mm-create]');await click(a,'[data-host="1"]');
+    await click(a,'[data-seats="6"]');await click(a,'[data-act=pick-map]');await click(a,'[data-map=house]');
+    await click(a,'[data-act=hs-start]');await a.waitForFunction(()=>SG.game.net?.initialized&&SG.game.lobby);
+    await click(a,'.hall107 aside button');
+    await click(a,'.ad107');await click(a,'dialog:last-of-type .cat');await click(a,'.equip');
+    await click(a,'.fitting .close');
+    assert.equal(await a.evaluate(()=>SG.game.me.c.outfit.cat),'mecha');
+    const joinQuery=await a.evaluate(()=>({room:SG.game.net.roomId,code:SG.game.net.code}));
+    const c=await client('奶糖'),d=await client('可乐');
+    for(const [p,breed] of [[b,'daifuku'],[c,'azuki'],[d,'tofu']]){
+      await p.evaluate(query=>tap.show({query}),joinQuery);
+      await p.waitForFunction(()=>SG.game.net?.initialized&&SG.game.lobby);
+      await p.evaluate(key=>{SG.game.setBody(key,1);SG.net.move();},breed);
+    }
+    await a.waitForFunction(()=>SG.game.net.players===4);
+    await click(d,'.enroll107');
+    for(const p of [b,d,a])await click(p,'.room-start .dog');
+    await a.waitForFunction(()=>SG.game.lobby.roster.actors.filter(a=>a.ready).length===2);
+    await a.waitForTimeout(450);
+    await check(a,'party-four');await capture(a,'02_waiting_lobby');
+    await click(a,'.badge107');await click(a,'.room-start .dog');
+    await click(c,'.room-start .dog');
+    await a.waitForTimeout(400);
+    await click(a,'.room-start .dog');await a.waitForFunction(()=>SG.game.lobby?.autoAt);
+    await click(c,'.room-start .dog');await a.waitForFunction(()=>SG.game.lobby&&!SG.game.lobby.autoAt);
+    await a.waitForTimeout(3100);await checkLobby(a);
     assert.deepEqual(network,{websocket:0,rtc:0,healthz:0,external:0});assert.deepEqual(errors,[]);
     console.log(JSON.stringify(result));
     if(diagnostics)fs.writeFileSync(path.join(out,'serverless.json'),JSON.stringify(result,null,2));

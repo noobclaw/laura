@@ -4,6 +4,27 @@
   const key='cats.party.v1',boot=Date.now(),q=new URLSearchParams(location.search);
   const demo=!cfg.rewarded&&(q.get('admock')==='1'||tap?.mock||(!tap?.createRewardedVideoAd&&!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)));
   const maps=['gallery','garden'],items=['origami','muscle','octopus','shades','question'];
+  // Keep wire breeds and saved sticker IDs stable. Each product has a separate wardrobe slot.
+  const catalog=[],index=new Map();
+  function add(slot,ids,bases,levels){
+    ids.split(' ').forEach((id,i)=>{
+      const tier=+levels[i],free=tier===0;
+      const product={id,slot,category:slot==='head'||slot==='back'?'gear':slot==='map'||slot==='gun'?'arsenal':slot,
+        i,base:bases?bases.split(' ')[i]:id,tier,free,views:free?0:tier+1,
+        price:free?0:slot==='map'?600:id==='shades'?180:[0,180,360,600][tier],name:slot==='map'?id:'goods'+slot+i};
+      catalog.push(product);index.set(id,product);
+    });
+  }
+  add('cat','mecha bowCat detective soda bunny sprout snow ghost astronaut dino bee panda crystal mochi daifuku tofu origami muscle azuki octopus',
+    'tofu mochi mochi daifuku azuki mochi daifuku mochi tofu muscle azuki daifuku origami mochi daifuku tofu origami muscle azuki octopus','32112121322130002202');
+  add('dog','saint robotDog frenchie angelDog patrol pinkDog pirateDog cyber dalmatian shiba corgi husky',
+    'shiba husky corgi shiba husky shiba corgi husky corgi shiba corgi husky','231321231000');
+  add('skin',Array.from({length:30},(_,i)=>'skin'+i).join(' '),null,'321132121311212321123121312123');
+  add('head','crown halo horns shades headset bow duck leaf cap pirate space chef witch blossom topHat bolt',null,'3222221112322211');
+  add('back','wings bat jet bag butterfly bowCape nebula booster rotor rainbow donut carrot flash goldCape ice balloons',null,'3221223212112232');
+  add('gun','rainbowGun candyGun bubbleGun wand cannon graffiti frost sakura',null,'01223212');
+  add('map','house market street garden gallery',null,'00033');
+  const today=()=>Math.floor((Date.now()+8*3600000)/86400000);
   let data={coins:120,items:{},wins:0,catches:0,overlookScore:0,records:[],rounds:0};
   try{
     const old=JSON.parse(P.storage.getItem(key));
@@ -12,6 +33,7 @@
       if(old.items&&typeof old.items==='object'&&Array.isArray(old.records))data={...data,...old};
     }
   }catch{}
+  if(!data.outfit||typeof data.outfit!=='object')data.outfit={};
   const save=()=>P.storage.setItem(key,JSON.stringify(data));
   save();
   function preview(){
@@ -80,8 +102,14 @@
     }
   };
   const item=id=>data.items[id]||{trials:0,views:0};
-  const price=id=>maps.includes(id)?600:items.indexOf(id)<3?360:180;
-  const allowed=id=>![...items,...maps].includes(id)||item(id).owned||item(id).trials>0;
+  const price=id=>index.has(id)?index.get(id).price:180;
+  const allowed=id=>index.has(id)?index.get(id).free||!!item(id).owned||item(id).trials>0:
+    id!=='question'||!!item(id).owned||item(id).trials>0;
+  const outfit=()=>Object.keys(data.outfit).reduce((o,k)=>{
+    const id=data.outfit[k];
+    if(index.get(id)?.slot===k&&(allowed(id)||active.has(id)))o[k]=id;
+    return o;
+  },{});
   const use=id=>{
     const entry=item(id);
     if(!entry.owned&&entry.trials>0){entry.trials--;active.add(id);}
@@ -98,15 +126,29 @@
     }finally{paying=false;}
   }
   const A=SG.party={
-    data,item,items,maps,allowed,price,
+    data,item,items,maps,allowed,price,catalog,outfit,product:id=>index.get(id),
+    get claimed(){return data.daily===today();},
+    daily(){return pay(0,()=>!A.claimed,()=>{data.daily=today();data.coins+=100;});},
+    equip(id){
+      const row=index.get(id);
+      if(!row||!allowed(id))return false;
+      const slot=row.slot;
+      if(data.outfit[slot]===id)delete data.outfit[slot];else data.outfit[slot]=id;
+      save();SG.game.refreshOutfit?.(slot);return true;
+    },
+    clearBody(){
+      delete data.outfit.cat;
+      SG.game.pick.cat.wardrobe=false;save();
+    },
+    endRound(){round='';active.clear();},
     invite(){invited=true;},
     unlock(id,coins){
-      return pay(coins?price(id):0,()=>[...maps,...items].includes(id)&&!item(id).owned,()=>{
+      return pay(coins?price(id):0,()=>(id==='question'||index.has(id)&&!index.get(id).free)&&!item(id).owned,()=>{
         const e=data.items[id]=item(id);
         if(coins)e.owned=true;
         else{
           e.trials+=3;
-          if(++e.views>=3&&!maps.includes(id))e.owned=true;
+          if(++e.views>=(index.get(id)?.views||3))e.owned=true;
         }
       });
     },
@@ -114,7 +156,7 @@
     wear(id){
       if(active.has(id))return true;
       if(!allowed(id))return false;
-      if(round&&!active.has(id)){use(id);data.active=[...active];save();}
+      if(round&&!item(id).owned&&item(id).trials>0){use(id);data.active=[...active];save();}
       return true;
     },
     supportsWish(){
@@ -138,7 +180,9 @@
       }
       data.lastStart=id;
       if(owner&&maps.includes(map))use(map);
-      if(role==='cat')use(SG.game.pick.cat.breed);
+      const worn=outfit();
+      for(const slot of [role,'skin','head','back',role==='dog'?'gun':''])if(worn[slot])use(worn[slot]);
+      if(role==='cat'&&!worn.cat)use(SG.game.pick.cat.breed);
       if(role===data.wish&&A.supportsWish())data.wish=null;
       data.active=[...active];save();
     },
@@ -181,7 +225,9 @@
       bus.on('phase',e=>{
         if(e.phase!=='prep')return;
         if(g.state?.battle?.half===2&&round){
-          if(g.side==='cat')A.wear(g.pick.cat.breed);
+          const worn=outfit();
+          A.wear(worn[g.side]||g.pick[g.side].breed);
+          if(g.side==='dog'&&worn.gun)A.wear(worn.gun);
           return;
         }
         const id=g.net?g.net.code+'-'+g.roomSeed:crypto.getRandomValues(new Uint32Array(3)).join('-');
@@ -190,8 +236,9 @@
       });
       bus.on('mode',e=>{
         if(e.mode==='title'||e.lobby){
-          round='';active.clear();g.paint.pattern='';g.paint.stamp=null;
-          if(!allowed(g.pick.cat.breed))g.pick.cat.breed='mochi';
+          A.endRound();g.paint.pattern='';g.paint.stamp=null;
+          if(!g.pick.cat.wardrobe&&!allowed(g.pick.cat.breed))g.pick.cat.breed='mochi';
+          g.syncOutfit?.();
           P.ads.showInterstitial();
         }
       });

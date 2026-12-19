@@ -21,7 +21,7 @@
       joined(m){
         G.net={...m,peers:[],saved:G.settings};
         if(SG.party?.data.wish)N.send({type:'wish',side:SG.party.data.wish});
-        clearInterval(timer);timer=setInterval(()=>{N.move();flush();},90);
+        clearInterval(timer);timer=setInterval(()=>{N.move();flush();},105);
       },
       receive(m){
         const session=G.net;
@@ -32,7 +32,7 @@
       report(e){notify(e.message);}
     });
   }
-  let G,bus,ws,timer,retry,saveTimer,ops=[],address=SG.platform.config?.server||(desktop?preset:origin);
+  let G,bus,ws,timer,retry,ops=[],address=SG.platform.config?.server||(desktop?preset:origin);
   try{address=SG.platform.storage.getItem('cats.server')||address;}catch{}
   N.address=()=>address;
   N.setAddress=value=>{
@@ -68,9 +68,19 @@
   N.move=()=>{
     const e=G.me;
     if(!G.net?.initialized||G.net.mapRequest||performance.now()<G.net.unstuckUntil||!e||G.state.phase==='reveal'||e.out)return;
-    N.send({type:'move',phase:G.state.phase,breed:G.pick.cat.breed,dog:G.pick.dog.breed,size:e.size,
+    const m={type:'move',phase:G.state.phase,breed:G.pick.cat.breed,dog:G.pick.dog.breed,size:e.size,
       v:{x:e.x,y:e.y,z:e.z,yaw:e.yaw,pitch:e.pitch||0,speed:e.speed,pose:e.c.pose,amount:e.c.poseAmount,
-        flat:e.c.earFlat,air:e.air,eye:e.eyeH,height:e.h,cling:e.cling?{n:e.cling.n,f:e.cling.f}:null}});
+        flat:e.c.earFlat,air:e.air,eye:e.eyeH,height:e.h,cling:e.cling?{n:e.cling.n.slice(),f:e.cling.f.slice()}:null}};
+    if(N.isTapBattle()){
+      const prev=G.net.lastMove,v=m.v,a=prev?.v;
+      if(prev&&prev.phase===m.phase&&prev.map===G.settings.map&&prev.breed===m.breed&&prev.dog===m.dog&&prev.size===m.size&&
+        Math.hypot(a.x-v.x,a.y-v.y,a.z-v.z)<.015&&Math.abs(a.yaw-v.yaw)<.025&&Math.abs(a.pitch-v.pitch)<.025&&
+        a.pose===v.pose&&a.amount===v.amount&&a.air===v.air&&a.flat===v.flat&&a.eye===v.eye&&a.height===v.height&&
+        !!a.speed===!!v.speed&&(!a.cling&&!v.cling||a.cling&&v.cling&&
+          a.cling.n.every((x,i)=>x===v.cling.n[i]&&a.cling.f[i]===v.cling.f[i])))return;
+      G.net.lastMove={...m,map:G.settings.map};
+    }
+    N.send(m);
   };
   function flush(){
     while(ops.length)N.send({type:'paint',ops:ops.splice(0,100)});
@@ -78,15 +88,16 @@
   function snapshotImage(bytes,n){
     const cv=document.createElement('canvas');cv.width=cv.height=n;
     cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(bytes.buffer,bytes.byteOffset,bytes.length),n,n),0,0);
-    const small=document.createElement('canvas');small.width=small.height=512;
-    small.getContext('2d').drawImage(cv,0,0,512,512);
+    const tap=N.isTapBattle(),size=tap?256:512;
+    const small=document.createElement('canvas');small.width=small.height=size;
+    small.getContext('2d').drawImage(cv,0,0,size,size);
     try{
-      const data=small.toDataURL('image/webp',.86);
+      const data=small.toDataURL('image/webp',tap?.74:.86);
       if(data.startsWith('data:image/webp;'))return data;
     }catch{}
     return small.toDataURL('image/png');
   }
-  N.clearPaint=()=>{clearTimeout(saveTimer);ops.length=0;};
+  N.clearPaint=()=>{ops.length=0;};
   // The recipient reconciles small animation/interpolation differences after a replay.
   N.dogSkin=seed=>{
     const c=G.me.c;
@@ -96,21 +107,21 @@
     if(!G.net||!G.me||G.me.out||(G.me.team==='dog'&&G.state.phase==='seek')||!['lobby','prep','seek'].includes(G.state?.phase))return;
     const c=G.me.c;
     if(c._fx?.fillJob)G.fx.finishFill(c);
-    clearTimeout(saveTimer);N.move();flush();
+    N.move();flush();
     N.send({type:'skin',dogSkin:G.me.team==='dog',hideFace:!!c.blank,alb:snapshotImage(c.alb,c.A),orm:snapshotImage(c.orm,c.A)});
   };
-  function schedule(){
-    clearTimeout(saveTimer);saveTimer=setTimeout(N.snapshot,300);
-  }
   N.op=(kind,args)=>{
     const p=G.paint;
+    if(N.isTapBattle()&&kind==='undo'){ops.push({kind});return;}
+    if(N.isTapBattle()&&args.point){
+      for(const k of ['point','u','v','dir','perp'])if(args[k])args[k]=args[k].map(x=>Math.round(x*10000)/10000);
+    }
     ops.push({kind,...args,rgb:p.rgb.slice(),size:p.size,rough:p.rough,metal:p.metal,mirror:p.mirror,
       luminous:p.luminous,opacity:p.opacity,hard:p.hard?SG.RULES.paint.hardnessHard:SG.RULES.paint.hardnessSoft});
-    schedule();
   };
   async function unpack(src,n){
     const img=new Image();img.src=src;await img.decode();
-    if(img.width!==img.height||![512,1024].includes(img.width))throw Error('atlas size');
+    if(img.width!==img.height||![256,512,1024].includes(img.width))throw Error('atlas size');
     const cv=document.createElement('canvas');cv.width=cv.height=n;
     const ctx=cv.getContext('2d');ctx.drawImage(img,0,0,n,n);
     return ctx.getImageData(0,0,n,n).data;
@@ -284,6 +295,7 @@
         return;
       case 'aligned':return G.networkAligned();
       case 'correct':
+        G.net.lastMove=null;
         if(m.unstuck){
           G.net.unstuckUntil=0;
           if(G.me&&m.phase===G.state.phase)G.applySpawn(m.v);
@@ -445,9 +457,9 @@
   N.init=(game,events)=>{
     G=game;bus=events;
     window.addEventListener('pagehide',()=>client?.disconnect());
-    bus.on('strokeEnd',()=>{if(G.net){N.op('end',{});schedule();}});
+    bus.on('strokeEnd',()=>{if(G.net)N.op('end',{});});
     bus.on('paintmode',e=>{if(G.net&&!e.on&&G.me?.c._fx)N.snapshot();});
-    bus.on('body',()=>{if(G.net)N.snapshot();});
+    bus.on('body',()=>{if(G.net&&!N.isTapBattle())N.snapshot();});
     window.addEventListener('pointerdown',()=>{for(const l of links.values())if(l.audio.srcObject&&l.audio.paused)l.audio.play().catch(()=>{});});
   };
 })(window.SG);

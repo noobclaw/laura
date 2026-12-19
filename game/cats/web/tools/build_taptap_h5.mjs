@@ -35,6 +35,7 @@ function gzipFallback(){
   let file;
   try{file=require.resolve(lib);}catch{file=fallback.resolve(lib);}
   const contents=`import {gunzipSync} from './fflate.module.js';
+    window.__gunzipSync = gunzipSync;
     if (!window.DecompressionStream) {
       Object.defineProperty(window,'DecompressionStream',{configurable:true,writable:true,
         value:function(format){

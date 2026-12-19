@@ -71,12 +71,23 @@
         G.fx = new SG.PaintFX(post.renderer, scene);
         bindInput();G.applyOpts();SG.party.init(G,bus);
         if (SG.ui) SG.ui.init(); if (SG.ui2) SG.ui2.init();
+        // The hunter's briefing lives on the gate. Keep cat and seek prompts intact.
+        const gateBrief=()=>{
+          if(G.state?.phase==='prep'&&G.me?.team==='dog'){
+            const d=G.me,c=room.prepPlay.center;
+            d.yaw=Math.atan2(c.x-d.x,c.z-d.z);
+            d.pitch=Math.atan2(c.y-d.y-d.eyeH,Math.max(.5,Math.hypot(c.x-d.x,c.z-d.z)));
+            SG.ui.stageLength=0;
+            document.querySelector('.stage-banner')?.classList.add('hide');
+          }
+        };
+        bus.on('mode',gateBrief);bus.on('phase',gateBrief);
         if (SG.audio) SG.audio.init();
         if (SG.net) SG.net.init(G, bus);
         platform.initAudio();
         SG.audio.setVolume(G.opts.master);
         for(const k of ['sfx','amb','mus'])SG.audio.setLevel(k,G.opts[k==='mus'?'music':k]);
-        SG.touch.init(G,bus);
+        SG.touch.init(G,bus);SG.ui.partyTouch();
         var shot = Q.get('shot');
         if (shot && SHOTS[shot]) SHOTS[shot](); else {toTitle();platform.launch(Q);}
         var last = performance.now();
@@ -175,6 +186,11 @@
   function spawn(id, spec, team, o) {
     o = o || {};
     var size = o.size || 1, c = new SG.Critter(spec, { seed: G.ents.length + 1, atlas: o.bot && team==='cat' ? 512 : RULES.paint.textureSize, scale: size });
+    if(id==='you'||id==='you#h'){
+      const worn=SG.party.outfit();
+      if(id==='you#h')for(const key of ['dog','gun'])if(worn[key])SG.party.wear(worn[key]);
+      SG.dress(c,worn);
+    }
     scene.add(c.root);
     if (team === 'cat') { c.faceSkin.visible = false; c.blank = true; c.rim.value = 0; c.mat.envMapIntensity = 1; } /* same shading as the scenery: no fur sheen, no extra reflection, so equal base colour + roughness looks equal */
     var e = { size: size, id: id, c: c, spec: spec, team: team, bot: !!o.bot, x: o.x || 0, y: o.y || 0, z: o.z || 0, yaw: o.yaw || 0, vy: 0, vx: 0, vz: 0, speed: 0, air: false, out: false, name: o.name || SG.i18n.label(spec.name),
@@ -373,6 +389,7 @@
 
   /* ------------------------------------------------------------------ title */
   function toTitle() {
+    G.previousRole=null;
     G.unlockPointer();
     G.paint.on=false;G.stopInput();
     if(G.net) SG.net.leave();
@@ -434,6 +451,56 @@
   G.pick = { cat: { breed: 'mochi', ear: '' }, dog: { breed: 'shiba', ear: '', tail: '', collar: '' } };
   function specOf(team, o) { o = o || G.pick[team]; return SG.makeSpec((team === 'cat' ? SG.CATS : SG.DOGS)[o.breed], o); }
   G.specOf = specOf;
+  G.syncOutfit=function(slot){
+    const o=SG.party.outfit();
+    for(const team of ['cat','dog']){
+      const item=SG.party.product(o[team]);
+      if(item)G.pick[team].breed=item.base;
+      else if(slot===team||G.pick[team].wardrobe)G.pick[team].breed=team==='cat'?'mochi':'shiba';
+      G.pick[team].wardrobe=!!item;
+    }
+    if(!G.net&&(slot==='map'||!slot&&G.mode!=='play'&&o.map))G.settings.map=o.map||'house';
+  };
+  G.syncOutfit();
+  G.refreshOutfit=function(slot){
+    G.syncOutfit(slot);
+    if(G.lobby&&G.me?.team==='cat'&&slot!=='map'&&!G.paint.on){
+      G.setBody(G.pick.cat.breed,G.pick.cat.size||1,true);
+      if(G.net)SG.net.snapshot();
+    }
+    if(G.lobby)G.lobby.revision=(G.lobby.revision||0)+1;
+  };
+  G.launchParty=function(){
+    if(!G.lobby)return;
+    G.lobby.ready=false;G.lobby.autoAt=null;
+    if(!G.net)return G.skip();
+    if(G.net.host){SG.net.move();SG.net.send({type:'start'});}
+  };
+  G.checkReady=function(all){
+    const room=G.lobby;
+    if(!all)room.autoAt=null;
+    else if(room.autoAt==null)room.autoAt=G.simT+3;
+  };
+  G.toggleReady=function(){
+    if(!G.lobby)return;
+    // The authority immediately starts on its final ready packet. Hold the
+    // host's vote locally until the cancellable countdown actually completes.
+    if(G.net&&!G.net.host)SG.net.vote();
+    else G.lobby.ready=!G.lobby.ready;
+  };
+  G.nextLobby=function(){
+    if(G.state?.phase!=='reveal')return;
+    if(G.net?.host)SG.net.send({type:'lobby'});
+    else G.skip();
+  };
+  G.toggleMat=function(){
+    const L=G.lobby;
+    if(!L)return;
+    const target=L.on?lobbySpawn():{x:L.x,y:L.y,z:L.z,yaw:0};
+    G.applySpawn(target);
+    if(G.net)SG.net.move();
+  };
+
   function dogsOf() { return G.ents.filter(function (e) { return e.team === 'dog'; }); }
   /* the lobby: everyone walks about as a cat; whoever stands on the mat when the countdown ends enters the hunter lottery */
   var lobbyMat = null,ruleStand;
@@ -518,7 +585,8 @@
     return {x,y,z:z-1.1,yaw:0};
   }
   G.enterLobby = function (online,id=chooseMap()) {
-    if(!online&&!SG.party.allowed(G.pick.cat.breed))G.pick.cat.breed='mochi';
+    SG.party.endRound();G.syncOutfit();
+    if(!online&&!G.pick.cat.wardrobe&&!SG.party.allowed(G.pick.cat.breed))G.pick.cat.breed='mochi';
     if(!SG.mapLoader.isLoaded(id)){
       return SG.ui2.prepareMap(id).then(()=>G.enterLobby(online,id));
     }
@@ -538,16 +606,17 @@
       }
       G.state = Core.createState(players, RULES, rnd, 'basic'); // stays in phase 'lobby' until the lottery is over
     }
-    G.lobby = { t: RULES.lobby.lotterySec, ...pad(room.plan.pad), r: 0.62 * WS, n: n + 1, on: false };
+    G.lobby = { t: null, ...pad(room.plan.pad), r: 0.62 * WS, n: n + 1, on: false };
     placeMat();
     room.setNight(false); G.cam.kk = G.cam.focusY = G.cam.boom = null;
     G.cam.yaw=-2.54;G.cam.pitch=.42;G.cam.dist=4.15;
     if(!online)bus.emit('mode', { mode: 'play', side: 'cat', lobby: true, breed: G.pick.cat.breed, gameMode: G.settings.mode });
   };
-  G.setBody = function (breed, size) {
+  G.setBody = function (breed, size, wardrobe) {
     var m=G.me;
     if (!m || m.team!=='cat' || !(G.lobby || G.state.phase==='prep')) return;
-    if(!SG.party.wear(breed))return SG.ui2.shop();
+    if(!wardrobe&&!SG.party.wear(breed))return SG.ui2.shop();
+    if(!wardrobe&&G.pick.cat.wardrobe)SG.party.clearBody();
     var old=m.c, P=G.paint;
     if (old._fx && old._fx.fillJob) G.fx.finishFill(old);
     if (G.stroking) { G.stroking=false; pushUndo(old.endStroke()); }
@@ -558,7 +627,7 @@
     next.cling=m.cling; next.vy=m.vy; next.air=m.air;
     c.earFlat=old.earFlat; c.setPose(old.pose,old.poseAmount);
     c.settle(); next.h=c.measure().size[1]; place(next);
-    if (old._fx) {
+    if (old._fx&&!wardrobe) {
       var fx=G.fx.attach(c);
       // Atlas packing changes with breed. Remap each corresponding UV chart.
       const charts=new Map(old.parts.map(part=>[part.name,part]));
@@ -578,7 +647,7 @@
       });
       fx.live=true;
     }
-    if (!same) P.undo=[];
+    if (!same||wardrobe) P.undo=[];
     G.ents.pop(); G.ents[G.ents.indexOf(m)]=G.me=next;
     scene.remove(old.root); old.dispose();
     if (P.on) P.hold = null;
@@ -593,7 +662,7 @@
         err=>{if(err.name!=='AbortError')throw err;G.toTitle();}
       );
     }
-    if(!SG.party.allowed(G.pick.cat.breed)&&!first)G.pick.cat.breed='mochi';
+    if(!G.pick.cat.wardrobe&&!SG.party.allowed(G.pick.cat.breed)&&!first)G.pick.cat.breed='mochi';
     if(G.lobby&&G.paint.on&&!online)G.setPaintMode(false);
     const preview=G.lobby?.dogArt;
     if(online||(!first&&!G.lobby))switchMap(id); G.mile = 0; G.runK = 0;
@@ -605,7 +674,7 @@
     var WS = SG.WS, S = G.settings, mode = quick==='reverse' ? 'reverse' : quick ? RULES.solo.mode : S.mode, players = [], nd = Math.max(1, Math.min(3, S.dogs || (side === 'cat' && mode !== 'double' ? RULES.solo.botDogsWhenCat : RULES.solo.botDogsWhenDog + 1)));
     G.splashAt=-1;G.gameMode=mode;if(mode==='team')nd=3;else if(quick===true&&side==='dog')nd=Math.max(2,nd); G.reverse=mode==='reverse';
     if(G.reverse && !online) side='dog';
-    RULES.round.prepSec = quick ? 60 : S.prep; RULES.round.seekSec = G.reverse ? 90 : S.seek; RULES.round.revealSec = S.reveal; RULES.dog.startAmmo = S.ammo; RULES.dog.unlimited = !!S.unlimited;
+    RULES.round.prepSec = quick ? 60 : S.prep; RULES.round.seekSec = G.reverse ? 90 : S.seek; RULES.round.revealSec = 8; RULES.dog.startAmmo = S.ammo; RULES.dog.unlimited = !!S.unlimited;
     if (mode === 'double') side = 'cat';
     if(online){
       G.side=side; G.dogSpawn=room.plan.pad; G.cam.yaw=-Math.PI/2; G.cam.pitch=.22; G.cam.dist=2.85;
@@ -613,7 +682,7 @@
       return;
     }
     if (breed && (side==='cat'?SG.CATS:SG.DOGS)[breed]) G.pick[side].breed=breed;
-    function botCats(n, skip) { var pool = shuffled(CAT_KEYS.filter(function (k) { return k !== skip; })); while (pool.length < n) pool = pool.concat(shuffled(CAT_KEYS)); pool.slice(0, n).forEach(function (k, i) { var id = (mode === 'double' ? 'p' : 'cat') + i; var O = SG.CRITTER_OPTIONS.cat, sp = quick ? SG.CATS[k] : SG.makeSpec(SG.CATS[k], { ear: O.ear[Math.floor(rnd() * O.ear.length)][0] }); spawn(id, sp, 'cat', { bot: true, name: botName(k,i) }); players.push({ id: id, team: mode === 'double' ? undefined : 'cat', bot: true }); }); }
+    function botCats(n, skip) { var pool = shuffled(CAT_KEYS.filter(function (k) { return k !== skip; })); while (pool.length < n) pool = pool.concat(shuffled(CAT_KEYS)); pool.slice(0, n).forEach(function (k, i) { var id = (mode === 'double' ? 'p' : 'cat') + i; var O = SG.CRITTER_OPTIONS.cat, sp = quick ? SG.CATS[k] : SG.makeSpec(SG.CATS[k], { ear: O.ear[Math.floor(rnd() * O.ear.length)][0] }); spawn(id, sp, 'cat', { bot: true, name: botName(k,i), breed:k }); players.push({ id: id, team: mode === 'double' ? undefined : 'cat', bot: true }); }); }
     function botDogs(n, from) { shuffled(DOG_KEYS).slice(0, n).forEach(function (k, i) { var id = 'dog' + (from + i), w0 = (from + i) ? ((from + i) * 19 + 3) % room.route.length : 0, w = SG.dogPad(from+i); var d = spawn(id, SG.DOGS[k], 'dog', { bot: true, ...pad(w), yaw: -Math.PI/2, breed: k }); d.wp0 = w0; players.push({ id: id, team: 'dog', bot: true }); }); }
     if (side === 'cat') {
       G.me = spawn('you', specOf('cat'), 'cat', { ...pad(room.plan.start), yaw: room.plan.facing, name: SG.i18n.t('you'), size: G.pick.cat.size || 1 }); players.push({ id: 'you', team: mode === 'double' ? undefined : 'cat' });
@@ -801,11 +870,16 @@
   function changePhase(phase){
     if(G.paint.on)G.setPaintMode(false);
     if(phase==='prep')G.warmScore=G.warmHits=G.warmStreak=0;
-    room.seal(phase==='prep');
+    if(phase==='seek'&&room.sealed&&G.me?.team==='dog'){
+      SG.audio.play('rainbow');
+      burst(null,42,room.prepPlay.center);
+    }
+    room.seal(phase==='prep',phase==='seek');
     bus.emit('clearPanels');
   }
   function onEvent(ev) {
     var st = G.state, c;
+    if(ev.type==='hit')G.catcher={id:ev.cat,by:ev.dog};
     if (ev.type === 'phase') {
       G.tags=ev.phase==='reveal'||ev.phase==='lobby';
       changePhase(ev.phase);
@@ -822,7 +896,7 @@
         if(G.ents.concat(G.decoys).some(function(e){return e.flight;})) { G.pendingReveal=ev; return; }
         enterReveal();
       }
-      if (ev.phase === 'lobby') { toTitle(); }
+      if (ev.phase === 'lobby') { G.previousRole=G.side;G.enterLobby(false,room.map);return; }
     }
     if(G.net&&ev.type==='out'&&st.mode==='double'&&ev.by!=='you'){
       bus.emit('out',ev);return;
@@ -838,7 +912,8 @@
           if (c === G.me && st.mode === 'basic' && !G.fly) { var cd = V(); camera.getWorldDirection(cd); G.fly = { p: camera.position.clone(), yaw: Math.atan2(cd.x, cd.z), pitch: Math.asin(cd.y) }; G.paint.on = false; bus.emit('paintmode', { on: false }); bus.emit('spectate'); }
           c.out = true; c.speed = 0; // it keeps its pose and paint: the answer check shows it again exactly where it hid
         }
-        bus.emit('found', { cat: c.id, by: ev.by || G.lastShooter || null, name: c.name });
+        bus.emit('found', { cat: c.id, by: ev.by || (G.catcher?.id===c.id?G.catcher.by:null), name: c.name });
+        G.catcher=null;
       }
     }
     if (ev.type === 'infected') { c = ent(ev.cat);
@@ -1219,7 +1294,8 @@
       ray.set(origin,dir);ray.far=RULES.dog.range;ray.layers.set(0);
       const surface=ray.intersectObjects([room.batched,room.dyn],true)[0];
       SG.net.move();
-      SG.net.send({type:'shoot',dir:dir.toArray(),limit:surface?surface.distance+origin.distanceTo(V(dogEnt.x,dogEnt.y+dogEnt.eyeH,dogEnt.z)):RULES.dog.range});
+      SG.net.send({type:'shoot',dir:dir.toArray(),o:origin.toArray(),yaw:dogEnt.yaw,pitch:dogEnt.pitch||0,
+        limit:surface?surface.distance+origin.distanceTo(V(dogEnt.x,dogEnt.y+dogEnt.eyeH,dogEnt.z)):RULES.dog.range});
       return false;
     }
     const spread=replay?SG.rng(replay.seed):rnd;
@@ -1245,7 +1321,9 @@
       var hc = null, hd = pd, hp = null;
       targets.concat(friends).forEach(function (c) { ray.far = hd; var h = c.c.raycast(ray); if (h && h.distance < hd) { hd = h.distance; hc = c; hp = h.point; } });
       ends.push(hp || origin.clone().addScaledVector(d,pd));
-      var tint=spectrum[i%spectrum.length].clone().convertLinearToSRGB().toArray().map(function(v){return Math.round(v*255);});
+      const gun=dogEnt.c.outfit?.gun;
+      const shot=gun&&gun!=='rainbowGun'&&i%3!==2?new THREE.Color(SG.gunColors(gun)[i%2]):spectrum[i%spectrum.length];
+      var tint=shot.clone().convertLinearToSRGB().toArray().map(function(v){return Math.round(v*255);});
       if(hc?.team==='dog'){
         sprayed=true;
         hc.c.paint(hp,i?.065:.135,tint,.055,.06,.91);
@@ -1253,7 +1331,7 @@
       }else if (hc) { puff(hp,d.clone().negate(),tint); hits[hc.id] = (hits[hc.id] || 0) + 1; if (hits[hc.id] > bestN) { bestN = hits[hc.id]; best = hc; } if(!replay)hc.c.paint(hp, 0.06 + rnd() * 0.05, tint, 0.095, 0, 0.9); } // paint mark on whoever was hit
       else if (wh && wh.face) {
         var wn = wh.face.normal.clone().transformDirection(wh.object.matrixWorld);
-        addSplat(wh.point,wn,Math.min(0.135,0.035+0.013*pd),spectrum[i%spectrum.length]);
+        addSplat(wh.point,wn,Math.min(0.135,0.035+0.013*pd),shot);
         if (i < 5) puff(wh.point,wn,tint);
         if (!i) room.kick(wh.point.x,wh.point.y,wh.point.z,dir.x,dir.z,2.2);
       }
@@ -1281,8 +1359,8 @@
     for(var j=0;j<dogEnt.coatCount;j++) beads[j].scale.set(.93,1.32,.97);
     bus.emit('blast', { me: dogEnt === G.me, x: dogEnt.x, z: dogEnt.z });
     if(sprayed&&dogEnt===G.me&&!best)G.splashAt=G.simT;
-    if(warm||replay){if(dogEnt===G.me)G.recoil=G.punch=1;G.lastShooter=pid;return true;}
-    G.hitDir=dir.clone(); G.lastHit=target; G.lastShooter=pid;
+    if(warm||replay){if(dogEnt===G.me)G.recoil=G.punch=1;return true;}
+    G.hitDir=dir.clone(); G.lastHit=target;
     dispatch({type:'shoot',dog:pid,now,hit:target?.id??null,fleeing,decoy:!!best?.decoyOf});
     G.lastHit=null;
     if(best?.decoyOf)popClone(best,pid,best.decoyOf);
@@ -1416,7 +1494,8 @@
   function buildLauncher() {
     var g = new THREE.Group(), M = function (geo, mat, x, y, z, rx, ry, rz, par) { var m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); (par || g).add(m); m.layers.set(1); return m; };
     var std = function (c, r) { return new THREE.MeshStandardMaterial({ color: c, roughness: r || 0.38 }); };
-    var org=std(0xff8840,0.26), teal=std(0x16abae,0.23), yel=std(0xffce30,0.27);
+    const [main,trim]=SG.gunColors(SG.party.outfit().gun);
+    var org=std(trim,0.26), teal=std(main,0.23), yel=std(0xffce30,0.27);
     var wht=std(0xfff6e4,0.22), ink=std(0x20324e,0.33), pink=std(0xff427f,0.2);
     var coat=std({shiba:0xdea86c,corgi:0xe89648,husky:0x787e88}[G.me.breed],0.23);
     var toes=std({shiba:0xf8ecd6,corgi:0xfcf6ec,husky:0xfafaf6}[G.me.breed],0.26);
@@ -1845,7 +1924,7 @@
     bus.emit('clonePopped',{dog,cat});
   }
   function cloneOf(owner) {
-    var c = new SG.Critter(owner.spec, { seed: 9, atlas: owner.c.A, scale: owner.size }); c.copyPaintFrom(owner.c); c.earMode = owner.c.earMode; c.earFlat = owner.c.earFlat; c.setPose(owner.c.pose, owner.c.poseAmount); if (c.settle) c.settle(); c.frozen = true; c.blank = true; c.faceSkin.visible = false; scene.add(c.root);
+    var c = new SG.Critter(owner.spec, { seed: 9, atlas: owner.c.A, scale: owner.size }); c.copyPaintFrom(owner.c);if(owner.c.outfit)SG.dress(c,owner.c.outfit,false); c.earMode = owner.c.earMode; c.earFlat = owner.c.earFlat; c.setPose(owner.c.pose, owner.c.poseAmount); if (c.settle) c.settle(); c.frozen = true; c.blank = true; c.faceSkin.visible = false; scene.add(c.root);
     var e = { id: 'decoy' + (++G.cloneId), c: c, team: 'cat', decoyOf: owner.id, x: owner.x, y: owner.y, z: owner.z, yaw: owner.yaw, sus: 0, speed: 0, out: false };
     resetStamina(e);
     e.cling=owner.cling ? {n:owner.cling.n.slice(),f:owner.cling.f.slice()} : null;
@@ -1873,15 +1952,16 @@
   function soloLobbySide(){
     if(G.settings.mode==='double')return 'cat';
     if(G.settings.mode==='reverse')return 'dog';
-    return SG.party?.data.wish || (G.lobby.on?'dog':'cat');
+    return SG.party?.data.wish || (G.lobby.on?'dog':G.previousRole==='cat'?'dog':'cat');
   }
   G.skip = function () { // vote to skip prep / reveal (bots always agree, so alone it is instant)
-    if(G.net){SG.net.vote();return;}
+    if(G.net){if(G.lobby)G.toggleReady();else SG.net.vote();return;}
     if (G.lobby) { G.start(soloLobbySide()); return; }
     if (!G.state || G.pendingReveal) return;
     if (G.state.phase === 'prep' || G.state.phase === 'reveal') dispatch({ type: 'vote', id: 'you' });
     else if (G.state.phase === 'seek' && G.fly && G.state.mode === 'basic') dispatch({ type: 'tick', dt: G.state.left }); // caught, nothing left to do alone: go to the result
   };
+  G.likePlayer=id=>{if(!G.liked&&G.state?.phase==='reveal'){G.liked=true;giveLike(id,'you');}};
   G.toTitle = toTitle;
   function setGuide(n) { if (G.guide !== n) { G.guide = n; bus.emit('guide', { step: n }); } }
 
@@ -2199,6 +2279,10 @@
       }
     }
     const result=groups.sort((a,b)=>b.score-a.score).slice(0,6);
+    for(const [rgb,label] of samples){
+      if(result.length>=5)break;
+      if(!result.some(g=>g.rgb.join()===rgb.join()))result.push({rgb,label});
+    }
     G.suggestionLabels=result.map(g=>g.label);
     return result.map(g=>g.rgb);
   };
@@ -2436,7 +2520,8 @@
   function shootPlayer() {
     var m = G.me; if (!m || m.team !== 'dog' || !['prep','seek'].includes(G.state.phase)) return;
     var o = V(), d = V(); camera.getWorldPosition(o); camera.getWorldDirection(d);
-    if (G.third) { o.set(m.x, m.y + m.eyeH, m.z); d.set(Math.sin(m.yaw) * Math.cos(m.pitch), Math.sin(m.pitch), Math.cos(m.yaw) * Math.cos(m.pitch)); }
+    if(G.third)o.set(m.x,m.y+m.eyeH,m.z);
+    if(G.third||G.net){ d.set(Math.sin(m.yaw) * Math.cos(m.pitch), Math.sin(m.pitch), Math.cos(m.yaw) * Math.cos(m.pitch)); }
     if (fire(m, o, d)) { G.recoil = 1; G.punch = 1; }
   }
   /* 3: draw your own cat through objects (so you can see how you sit inside furniture) */
@@ -2524,9 +2609,16 @@
     var vdx = room.vac.x - vx0, vdz = room.vac.z - vz0;
     var st = G.state, me = G.me, k = G.keys;
     if (G.mode === 'play' && st) {
-      if (G.lobby) { var Lb = G.lobby; if(!G.net&&!document.querySelector('.hs,.bp:not(.hide),dialog.wish-picker[open]')&&!G.paint.on)Lb.t -= dt; Lb.on = !!me && !me.cling && Math.hypot(me.x - Lb.x, me.z - Lb.z) < Lb.r;
+      if (G.lobby) { var Lb = G.lobby; if(Lb.autoAt!=null&&G.simT>=Lb.autoAt){
+          G.launchParty();if(!G.lobby)return;
+        }
+        if(!G.net&&!G.paint.on&&Lb.t!=null)Lb.t-=dt;
+         Lb.on = !!me && !me.cling && Math.hypot(me.x - Lb.x, me.z - Lb.z) < Lb.r;
         if(lobbyMat.userData.on!==Lb.on){drawLottery(Lb.on);bus.emit('lotteryPad');}
-        if (!G.net && Lb.t <= 0) { const side=soloLobbySide(); bus.emit('lottery', { side }); G.start(side); return; } }
+        if (!G.net && Lb.t!=null && Lb.t <= 0) { const side=soloLobbySide(); bus.emit('lottery', { side }); G.start(side); return; } }
+      if(G.net?.host&&st.phase==='reveal'&&G.returnAt<=G.simT&&st.battle?.half!==1){
+        G.returnAt=Infinity;G.nextLobby();
+      }
       if (!G.net && st.phase !== 'lobby') { var mode0 = G.mode; dispatch({ type: 'tick', dt: dt }); if (me!==G.me || !G.state || G.mode !== mode0 || (G.state.phase === 'lobby' && st.phase !== 'lobby')) return; st = G.state; } // the round ended inside this tick (reveal -> lobby clears the state): stop here, the next frame starts clean. (Core.apply always returns a fresh copy, so compare the phase, not the object)
       var dcd = 0, dfree = false; G.decoySlots.forEach(function (sl) { sl.cd = Math.max(0, sl.cd - dt); if (!sl.e) { dcd = dfree ? Math.min(dcd, sl.cd) : sl.cd; dfree = true; } }); G.decoyCd = dcd; // shortest wait among the empty slots (0 when both clones are out)
       if (me && !me.out && st.phase !== 'reveal' && !G.fly) {
@@ -3143,6 +3235,7 @@
       if (G.vm) { // idle sway, walk bob, recoil kick, pump stroke during the reload interval
         G.recoil = Math.max(0, G.recoil - dt * 3.0); G.punch = Math.max(0, (G.punch || 0) - dt * 5.5); camera.rotateX(G.punch * G.punch * 0.045); camera.fov = G.opts.fov + G.punch * 2.5; /* the shot punches the view up and out */ var rc = G.recoil * G.recoil, since = (G.net?G.state.seekElapsed:G.simT) - G.state.players.you.lastShot, pu = since > 0.16 && since < 0.69 ? Math.sin((since - 0.16) / 0.53 * Math.PI) : 0, mv = me.speed > 0.2 ? 1 : 0;
         G.vm.position.set(0.31 + Math.sin(G.time * 1.3) * 0.004 + Math.sin(G.simT * 5.5) * 0.007 * mv, -0.252 + Math.sin(G.time * 1.9) * 0.004 - Math.abs(Math.sin(G.simT * 5.5)) * 0.012 * mv + pu * 0.012, -0.45 + rc * 0.072);
+        if(G.state.phase==='prep'){G.vm.position.y-=.12;G.vm.position.x+=.065;}
         G.vm.rotation.set(0.055 + rc * 0.19 - pu * 0.065, 0.105 + Math.sin(G.time * 0.9) * 0.01, pu * 0.14); G.vmPump.position.z = pu * 0.082;
         G.vmFlash.visible = since < 0.06; if (G.vmFlash.visible) G.vmFlash.scale.setScalar(0.48 + rnd() * 0.31);
         if (pu > 0.5 && !G.pumped && since < 1) { G.pumped = true; bus.emit('pump'); } if (since > 1.1) G.pumped = false; }
@@ -3152,6 +3245,7 @@
     camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
   }
   function enterReveal() {
+    G.returnAt=G.simT+8;
     G.stopInput();G.paint.on = false; G.cam.free = null; G.third = true; if (G.vm) G.vm.visible = false;
     G.follow=null; G.orbiting=false; G.stroking=G.sizing=G.zooming=false;
     G.fly={p:camera.position.clone(),yaw:Math.PI,pitch:-.42};
@@ -3247,6 +3341,9 @@
     }
   }
   function render(dt) {
+    if(G.lobby&&G.hall&&!G.paint.on&&!G.lobby.walk){
+      G.hall.draw(post.renderer,G.time);return;
+    }
     const S=G.settings,fu=post.final;
     const hunter=G.mode==='play'&&G.me?.team==='dog'&&G.state?.phase==='seek'&&!G.fly;
     if(hunter)fu.uFade.value=1;
@@ -3272,9 +3369,11 @@
   // Apply network snapshots to the existing skinned bodies. The room owns the
   // round clock. Local movement is predicted, other bodies follow the last sample.
   function interpolate(e,dt){
-    const v=e.netTarget,k=dt===Infinity?1:1-Math.exp(-dt*18);
-    for(const key of ['x','y','z','speed','pitch'])e[key]=(e[key]||0)+(v[key]-(e[key]||0))*k;
-    e.yaw=turn(e.yaw,v.yaw,k);
+    const v=e.netTarget,snap=Math.hypot(v.x-e.x,v.y-e.y,v.z-e.z)>4;
+    const k=snap?1:1-Math.exp(-dt*11),look=snap?1:1-Math.exp(-dt*14);
+    for(const key of ['x','y','z','speed'])e[key]=(e[key]||0)+(v[key]-(e[key]||0))*k;
+    e.pitch=(e.pitch||0)+((v.pitch||0)-(e.pitch||0))*look;
+    e.yaw=turn(e.yaw,v.yaw,look);
     e.air=v.air;e.cling=v.cling;e.c.earFlat=v.flat;
     e.crouch=v.pose==='crouch';e.rearT=v.pitch>.48?1:0;
     if(e.c.pose!==v.pose||e.c.poseAmount!==v.amount)e.c.setPose(v.pose,v.amount);
@@ -3328,6 +3427,10 @@
     const phase=m.st.phase,was=G.state?.phase,changed=phase!==was||!G.net.initialized;
     const own=m.actors.find(p=>p.id==='you');
     if(!own)return;
+    if(changed&&phase==='lobby'&&was==='reveal'&&m.actors.length===2&&!SG.party.data.wish&&
+        ['basic','infection'].includes(m.settings.mode)){
+      SG.net.send({type:'wish',side:G.side==='cat'?'dog':'cat'});
+    }
     if(changed&&G.paint.on)G.setPaintMode(false);
     const reset=changed&&(phase==='lobby'||phase==='prep'||!G.net.initialized);
     if(reset){
@@ -3386,8 +3489,12 @@
       }
     }
     if(G.lobby){
-      G.lobby.n=m.actors.length;G.lobby.max=m.settings.maxPlayers;
+      G.lobby.roster=m;G.lobby.n=m.actors.length;G.lobby.max=m.settings.maxPlayers;
       for(const e of G.ents)if(!m.st.players[e.id])discard(e);
+    }
+    if(reset&&(phase==='lobby'||phase==='prep')&&Object.keys(SG.party.outfit()).length){
+      const session=G.net;
+      setTimeout(()=>{if(G.net===session&&G.state.phase===phase)SG.net.snapshot();},150);
     }
     if(reset)bus.emit('mode',{mode:'play',side:G.me.team,lobby:!!G.lobby,breed:G.me.breed,gameMode:m.settings.mode});
     if(prev!==G.me&&G.me.team==='dog'&&!reset)bus.emit('role',{team:'dog'});

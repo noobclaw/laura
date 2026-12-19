@@ -99,7 +99,7 @@
       });
       bus.on('clonePopped',({dog,cat})=>{
         if(dog==='you'){
-          toast(SG.ui2.t('popped'));
+          if(!G.opts.touch)toast(SG.ui2.t('popped'));
           if(G.net)ui.syncAmmo=true;else balls();
         }else if(cat==='you')toast(SG.ui2.t('saved'));
       });
@@ -128,7 +128,7 @@
       bus.on('shading', function (d) { toast(d.on ? tr('shadeOn') : tr('shadeOff')); });
 
       bus.on('say', function (d) { bubble(G.ent(d.id), d.text, d.ms || 2200); });
-      bus.on('like', function (d) { if(G.net){const b=els.result.querySelector('[data-like="'+d.id+'"]');if(b)b.textContent='👍 '+d.n;}  bubble(G.ent(d.id), '👍 +1', 1500); (ui.tagEls || []).forEach(function (p) { if (p[0].id === d.id) { var u = p[1].querySelector('.lk'); if (u) u.textContent = '👍 ' + d.n; } }); });
+      bus.on('like', function (d) { if(els.result){const b=els.result.querySelector('[data-like="'+d.id+'"]');if(b)b.textContent='👍 '+d.n;}  bubble(G.ent(d.id), '👍 +1', 1500); (ui.tagEls || []).forEach(function (p) { if (p[0].id === d.id) { var u = p[1].querySelector('.lk'); if (u) u.textContent = '👍 ' + d.n; } }); });
       bus.on('sidepanel', function () { els.result.classList.toggle('mini'); });
       bus.on('chat', function () {
         if(!els.chat){
@@ -177,7 +177,7 @@
       bus.on('role', function (d) { setRole(d.team); toast(G.state.mode === 'infection' ? tr('infected') : tr('turnSeek')); });
       bus.on('infected', function (d) { if (d.cat !== 'you' && G.me.team !== 'dog') toast(tr('newDog',nameOf(d.cat))); teamIcons(); });
       bus.on('out', function () { teamIcons(); });
-      bus.on('found', function (d) { teamIcons(); if (!G.me || G.me.team !== 'dog') return; banner(d.by?tr('foundBy',nameOf(d.by),d.name):tr('caughtOther',d.name)); });
+      bus.on('found', function (d) { teamIcons(); if (!G.me || G.me.team !== 'dog') return; if(d.by==='you')return;banner(d.by?tr('foundBy',nameOf(d.by),d.name):tr('caughtOther',d.name)); });
       /* (the 30 s board event is superseded by the live ranking panel on the left) */
       bus.on('heard',d=>{
         ui.heard=d;ui.heardT=2.6;
@@ -500,12 +500,70 @@
     stageBanner(d.phase);
     if (d.phase === 'reveal') { show(els.heard, false); ui.heardT = 0; els.hud.classList.add('revealing'); els.toast.classList.remove('on'); show(els.poses, false); show(els.acts, false); show(els.pw, false); els.pp.classList.add('off'); paintUI(false); show(els.cross, false); show(els.ammo, false); show(els.sus, false); result(); }
   }
+  function podium(st,reward,title){
+    const panel=els.result;
+    panel.className='panel result podium107';panel.replaceChildren();
+    const stage=h('div','winners107','',panel),board=h('div','scores107','',panel);
+    h('h2','','🏆 '+tr('starsParty'),stage);
+    for(let i=0;i<24;i++){
+      const fleck=h('i','confetti107','',stage);
+      fleck.style.left=(i*43%100)+'%';fleck.style.top=(i*71%59)+'%';
+      fleck.style.background=['#fb6550','#03c8bd','#fcab0a','#298de2'][i%4];
+      fleck.style.transform='rotate('+i*39+'deg)';
+    }
+    const header=h('header','','',board);
+    h('strong','','',header).textContent=tr('thisRound')+' · '+title;
+    const prize=h('b','','🪙 +'+reward.amount,header),list=h('div','','',board);
+    const score=id=>st.battle?st.battle.points[id]:st.players[id].score;
+    const ids=st.order.slice().sort((a,b)=>score(b)-score(a));
+    ids.forEach((id,i)=>{
+      const en=G.ent(id),dog=en?.team==='dog',pl=st.players[id];
+      if(i<3){
+        const plinth=h('div','winner107 place'+i,'',stage),img=h('img','','',plinth);
+        const outfit=en?.c.outfit||{[dog?'dog':'cat']:en?.breed||(dog?'shiba':'mochi')};
+        if(en?.bot&&!outfit.head)outfit.head=['crown','cap','bow'][i];
+        SG.studio.display(img,null,outfit,false,dog?'dog':'cat');
+        h('b','',i+1,plinth);
+      }
+      const row=h('div','entry107','',list);
+      h('i','',i+1,row);h('span','',dog?'🐶':'🐱',row);
+      h('strong','','',row).textContent=id==='you'?SG.platform.getIdentity().nickname:nameOf(id);
+      h('small','','',row).textContent=tr('award'+(dog?1:pl.overlooks&&i===0?0:i<3?2:3));
+      h('b','',score(id),row);
+      const like=h('button','','👍',row);like.dataset.like=id;like.disabled=id==='you';
+      like.onclick=()=>{
+        if(G.net)SG.net.like(id);else G.likePlayer(id);
+        for(const button of list.querySelectorAll('[data-like]'))button.disabled=true;
+      };
+    });
+    const foot=h('footer','','',panel);
+    h('button','pill107','⌂ '+tr('goHome'),foot).onclick=G.toTitle;
+    SG.poster.controls(foot,reward,title,nameOf);
+    const controls=foot.lastChild,photo=controls.lastChild,twice=controls.firstChild;
+    photo.textContent='📷 '+tr('shotSave');controls.prepend(photo);
+    const skins=h('button','pill107','🛍 '+tr('changeSkin'),controls);
+    controls.insertBefore(skins,twice);skins.onclick=()=>SG.ui2.shop();
+    const grant=twice.onclick;twice.textContent='📺 '+tr('doubleGift');
+    twice.onclick=async()=>{await grant();prize.textContent='🪙 +'+reward.amount*(reward.double?2:1);twice.textContent=reward.double?'✓ 2×':'📺 '+tr('doubleGift');};
+    const repeat=h('div','again107','',foot);
+    const loop=h('button','jelly107','↻ '+tr('replayNow'),repeat);loop.onclick=G.nextLobby;
+    ui.replay=h('small','','',loop);h('small','',tr('stayRoom'),repeat);
+    els.tags.replaceChildren();ui.tagEls=[];show(els.vote,false);show(els.answer,false);
+  }
   function result() {
     var st = G.state, e = ui.lastEnd || { winner: st.winner, reason: st.reason }, dbl = st.mode === 'double';
     var why = { time: dbl ? tr('timeMost') : tr('timeSafe'), 'all-found': tr('allFound'), 'no-ammo': tr('noAmmo'), 'double-all': tr('doubleAll') }[e.reason] || '';
     var mine = st.players.you, title, cls, won;
     if (dbl) { won = e.winner === 'you'; title = tr('win',nameOf(e.winner)); cls = won ? 'cats' : 'dogs'; }
     else { won = (mine.team === 'cat' && !mine.hunter) === (e.winner === 'cats'); if (st.mode === 'infection' && mine.hunter && G.side === 'cat') won = false; title = e.winner === 'cats' ? tr('catsWin') : tr('dogsWin'); cls = e.winner; }
+    els.result.classList.remove('podium107');
+    ui.replay=null;
+    if(st.battle?.half!==1&&isTap){
+      const b=st.battle;
+      const reward=SG.party.finish(b?b.winner===b.sides.you:won,mine.score,mine.hits||mine.found.length);
+      podium(st,reward,b?tr(b.winner?'win':'tie',b.winner):title);
+      return;
+    }
     const overlooks = p => '<span class="ov">👁 '+(p.overlooks||0)+'</span>';
     var rows = st.order.filter(id=>G.ent(id)?.team==='cat').map(function (id) {
       var p = st.players[id]; if (dbl) return '<tr><td>' + esc(nameOf(id))+' '+overlooks(p)+'</td><td>'+tr('found')+' ' + p.found.length + '</td><td class="n">'+tr('missed')+' ' + p.score + ' '+tr('points')+'</td></tr>';
@@ -631,6 +689,7 @@
     const angle=Math.atan2(-x*f.z+z*f.x,x*f.x+z*f.z);
     els.heard.firstElementChild.style.transform='rotate('+angle+'rad)';
     const t=SG.ui2.t,dir=t('bearings')[(Math.round(angle*4/Math.PI)+8)%8];
+    ui.bearing=dir;
     const text='🔊 '+t(v.forced?'forcedCall':'taunting')+' · '+dir+(v.y-m.y>1.35?' · '+t('above'):'');
     if(els.heard.lastChild.textContent!==text)els.heard.lastChild.textContent=text;
   }
@@ -652,7 +711,7 @@
       const key=G.warmHits+':'+G.warmStreak;
       if(ui.rangeKey!==key){
         ui.rangeKey=key;
-        els.warm.firstChild.textContent=tr('rangeStats',G.warmHits,G.warmStreak);
+        els.warm.firstChild.textContent='🎯  '+tr('practiceHits',G.warmStreak);
         els.warm.lastChild.textContent=tr('rangeHint');
       }
       const elapsed=G.simT-ui.hitAt;
@@ -889,7 +948,17 @@
       b.dataset.stamp = id; b.appendChild(SG.stampIcon(id));
       b.onclick = function () {
         var p = G.paint;
-        if(!SG.party.wear(id))return SG.ui2.shop();
+        if(!SG.party.wear(id)){
+          const dlg=SG.ui2.dialog(tr(id));
+          for(const coins of [false,true]){
+            const label=coins?'🪙 '+tr('buyNow',SG.party.price(id)):'📺 '+tr('freeUnlock')+' ('+SG.party.item(id).views+'/3)';
+            h('button','btn '+(coins?'':'cat'),label,dlg).onclick=async()=>{
+              dlg.close();
+              if(await SG.party.unlock(id,coins)&&G.paint.on)b.click();
+            };
+          }
+          return;
+        }
         p.stamp = p.stamp === id ? null : id;
         p.tool = 'brush'; p.pattern = '';
         var pat = tl.querySelector('[data-tool=pattern]');
@@ -942,8 +1011,8 @@
     if(G.paint.on&&G.me&&(!lastSuggestion||G.simT-lastTime>.18&&
       (lastSuggestion.distanceToSquared(G.me.c.center())>.01||Math.abs(lastYaw-G.me.yaw)>.12)))refreshSug();
   }
-  ui.quickColors=()=>recent.concat([PRESET[0],PRESET[20],PRESET[3],PRESET[1],PRESET[9],PRESET[7]])
-    .filter((rgb,i,all)=>all.findIndex(c=>c.join()===rgb.join())===i).slice(0,6);
+  ui.quickColors=()=>recent.concat([PRESET[0],PRESET[20],PRESET[3],PRESET[1],PRESET[9],PRESET[7],[175,103,255],[236,97,181]])
+    .filter((rgb,i,all)=>all.findIndex(c=>c.join()===rgb.join())===i).slice(0,7);
   ui.P = P; ui.refreshSug = refreshSug;
 
   /* ---------- modals ---------- */
@@ -962,5 +1031,84 @@
     h('button','btn cat',tr('ok'),p.lastChild).onclick=()=>show(els.modal,false);
     show(els.modal, true);
   }
+  // Reuse the touch bindings (including long-press and cancellation) from touch.js.
+  ui.partyTouch=function(){
+    const panel=els.hud.querySelector('.touch-paint-hud'),radial=panel.querySelector('.paint-keys');
+    const row=panel.querySelector('.paint-side'),palette=panel.querySelector('.palette-btn');
+    const extra=h('div','tools107','',els.pp);
+    function rebuild(){
+      const pick=radial.querySelector('[data-paint-act=pick]');
+      if(!pick)return;
+      const tool=k=>panel.querySelector('[data-paint-act='+k+']');
+      extra.replaceChildren(tool('brush'),tool('pattern'),tool('stamps'),tool('mirror'));
+      pick.classList.remove('primary');row.prepend(pick);
+      for(const node of [...row.children,...extra.children])node.classList.remove('radial');
+      row.insertBefore(tool('fill'),tool('undo'));row.insertBefore(palette,tool('undo'));palette.textContent='🎨 '+tr('mixMenu');
+      const finish=panel.querySelector('.finish');
+      finish.textContent='✓ '+tr('hidDone');
+      finish.onclick=()=>{G.setPaintMode(false);if(G.state.phase==='prep'&&G.me.team==='cat')G.skip();};
+      const aid=panel.querySelector('.aid');
+      if(!SG.party.aided)aid.append(' · '+(SG.party.data.aided?'📺 '+tr('watchAd'):tr('freeOnce')));
+      function button(icon,label,cls,fn){
+        const b=h('button','radial '+cls,'<b>'+icon+'</b><span>'+tr(label)+'</span>',radial);
+        b.onclick=fn;return b;
+      }
+      const main=button('🖌','paintingNow','primary turnPaint',()=>G.inspectPaint());
+      h('small','',tr('rotateNow'),main);
+      if(G.me.team==='cat'){
+        button('🧍','k_pose','pose107',()=>{G.setPaintMode(false);bus.emit('wheel',{open:true});});
+        button('🧲','onWall','wall107',()=>{G.setPaintMode(false);SG.ui2.sendKey('Space',true);SG.ui2.sendKey('Space',false);});
+        button('🎭','placeCopy','clone107',()=>G.decoy());
+      }
+    }
+    new MutationObserver(rebuild).observe(radial,{childList:true});
+    els.pp.querySelector('.palette-close').addEventListener('click',()=>panel.classList.remove('show-stamps'));
+    const more=h('button','btn more107','•••',els.actions);
+    more.setAttribute('aria-label',tr('menu'));
+    more.onclick=()=>els.hud.classList.toggle('moreKeys107');
+    bus.on('phase',()=>els.hud.classList.remove('moreKeys107'));
+    const news=h('div','news107 pill107 hide','',els.hud),effect=h('div','caught107 hide','',els.hud);
+    const status=h('div','status107 glass107 hide','',els.hud);
+    function announce(text,hit){
+      news.textContent=text;ui.newsUntil=G.simT+2.2;
+      if(!hit)return;
+      effect.replaceChildren();
+      h('b','','✕',effect);h('strong','','+1 '+tr('caughtOne'),effect);
+      for(let i=0;i<22;i++){
+        const p=h('i','','',effect),a=i*2.4;
+        p.style.setProperty('--x',Math.sin(a)*(52+i*2)+'px');
+        p.style.setProperty('--y',Math.cos(a)*(45+i*2)+'px');
+        p.style.background=['#ff5426','#ffba00','#fff',...SG.gunColors(SG.party.outfit().gun)][i%5];
+      }
+      ui.hitUntil=G.simT+1.16;
+    }
+    bus.on('mode',()=>{ui.newsUntil=ui.hitUntil=0;els.hud.classList.remove('hunt107','moreKeys107');});
+    bus.on('found',d=>{
+      if(d.by==='you'){
+        const count=G.state.order.filter(id=>G.ent(id)?.team==='cat'&&!G.state.players[id].out&&!G.state.players.you.found.includes(id)&&id!=='you').length;
+        announce('🎉 '+tr('caughtNews',d.name,count),true);
+      }
+    });
+    bus.on('clonePopped',d=>{if(d.dog==='you')announce('💨 '+tr('fakeNews'));});
+    bus.on('frame',d=>{
+      const hunt=ui.role==='dog'&&!G.fly&&!G.paint.on&&['prep','seek'].includes(d.phase);
+      const prep=d.phase==='prep';
+      els.hud.classList.toggle('hunt107',hunt);
+      els.hud.classList.toggle('warm107',hunt&&prep);
+      show(news,hunt&&G.simT<ui.newsUntil);show(effect,hunt&&G.simT<ui.hitUntil);show(status,hunt);
+      if(hunt){
+        const dogs=G.state.order.filter(id=>G.state.players[id].team==='dog').length;
+        const text=prep?'🐶  '+tr('asDog',dogs,G.state.order.length-dogs):
+          '⌛ '+els.tm.textContent+(ui.heardT>0?'　·　🔊 '+tr('heardCat',ui.bearing):'');
+        if(status.textContent!==text)status.textContent=text;
+        status.classList.toggle('under107',G.simT<ui.newsUntil);
+      }
+      if(d.phase==='reveal'&&ui.replay){
+        const left=Math.max(0,Math.ceil(Math.min(d.left,G.returnAt-G.simT)));
+        const text=' ('+tr('returnTime',left)+')';
+        if(ui.replay.textContent!==text)ui.replay.textContent=text;
+      }
+    });
+  };
   ui.openModal = openModal; ui.els = els; ui.h = h; ui.show = show; ui.toast = toast; ui.slider = slider; ui.IC = IC;
 })();

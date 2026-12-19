@@ -10,8 +10,8 @@
     return new Type(bytes.buffer);
   }
   // Restore interleaved vertex attributes without a second base64/JSON pass.
-  function unpack(buffer){
-    const bytes=new Uint8Array(buffer),size=new DataView(buffer).getUint32(0,true);
+  function unpack(bytes){
+    const size=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(0,true);
     let offset=size+4;
     const p=JSON.parse(new TextDecoder().decode(bytes.subarray(4,offset)));
     for(const [key,stride] of Object.entries({xyz:12,normals:3,uv:8,tint:4,faces:4})){
@@ -25,11 +25,22 @@
     for(let i=1;i<f.length;i++)f[i]+=f[i-1];
     return p;
   }
+  async function gunzipBytes(u8){
+    if(typeof Blob!=='undefined'&&Blob.prototype.stream&&window.DecompressionStream){
+      try{
+        const stream=new Blob([u8]).stream().pipeThrough(new window.DecompressionStream('gzip'));
+        return new Uint8Array(await new Response(stream).arrayBuffer());
+      }catch(error){
+        if(!window.__gunzipSync)throw error;
+      }
+    }
+    return window.__gunzipSync(u8);
+  }
   SG.decodePack=async function(id,pack,signal){
     const img=new Image();img.src=pack.atlas;
-    const stream=new Blob([decode(pack.mesh,Uint8Array)]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const response=new Response(stream);
-    const [data]=await Promise.all([pack.format==='planes1'?response.arrayBuffer().then(unpack):response.json(),img.decode()]);
+    const [raw]=await Promise.all([gunzipBytes(decode(pack.mesh,Uint8Array)),img.decode()]);
+    const data=pack.format==='planes1'?unpack(raw):
+      JSON.parse(new TextDecoder().decode(raw));
     signal?.throwIfAborted();
     data.image=img;
     return SG.unityPacks[id]=data;
@@ -212,7 +223,7 @@
     root.name='prepPlay';root.visible=false;fx.add(root);
     // Five rails, then the spring. Leave the nine spawn cells clear.
     const layout={
-      house:[[-5.55,-9.28],[-6.25,-7.75],[-5.25,-6.15],[-7.55,-5.83],[-9.85,-5.92],[-8.35,-7.45]],
+      house:[[-4.45,-9.99],[-7.08,-6.83],[-5.66,-5.95],[-7.55,-5.83],[-9.85,-5.92],[-4.79,-6.79]],
       market:[[-9.4,-12],[-7.35,-10.1],[-8.65,-9.05],[-10.55,-8.73],[-12.92,-10.55],[-8.83,-10.54]],
       street:[[-2.55,-7.15],[-1.25,-7.48],[.15,-7.15],[1.6,-7.65],[2.12,-10],[1.32,-9.3]],
       gallery:[[-1.85,6.32],[-.56,5.98],[.88,6.1],[2.37,6.05],[3.98,7.4],[2.16,8.23]],
@@ -278,27 +289,103 @@
     const cap=add(pad,new THREE.CircleGeometry(.51,32),arrows,0,.245,0);
     cap.rotation.x=-Math.PI/2;pad.rotation.y=Math.atan2(plan.pad[0]-x,plan.pad[1]-z);
     const gate=plan.gates[map==='market'||map==='street'?1:0];
-    const sign=canvas(1024,204),board=new THREE.Sprite(new THREE.SpriteMaterial({map:sign}));
-    board.position.set((gate.x0+gate.x1)/2,2.92,(gate.z0+gate.z1)/2);
-    board.position.x+=(plan.pad[0]-board.position.x)*.18;
-    board.position.z+=(plan.pad[1]-board.position.z)*.18;
-    board.scale.set(4.8,.96,1);root.add(board);
+    const center=new THREE.Vector3((gate.x0+gate.x1)/2,1.27,(gate.z0+gate.z1)/2);
+    const sign=canvas(768,448),glass=canvas(512,512),stripe=canvas(512,40);
+    const pane=glass.image.getContext('2d'),beam=stripe.image.getContext('2d');
+    const tint=pane.createLinearGradient(0,0,512,0);
+    for(const [stop,alpha] of [[0,.92],[.06,.5],[.5,.24],[.94,.5],[1,.92]])
+      tint.addColorStop(stop,'rgba(0,190,255,'+alpha+')');
+    pane.fillStyle=tint;pane.fillRect(0,0,512,512);
+    pane.fillStyle='#96ffff44';
+    for(let i=0;i<512;i+=12)pane.fillRect(0,i,512,2);
+    pane.transform(1,0,-.47,1,0,0);pane.fillStyle='#dbffff6b';
+    for(const i of [85,264,625]){
+      pane.fillRect(i,0,42,512);pane.fillRect(i+53,0,10,512);
+    }
+    beam.fillStyle='#ffb520';beam.fillRect(0,0,512,40);
+    beam.fillStyle='#162945';beam.transform(1,0,-.5,1,0,0);
+    for(let i=0;i<560;i+=40)beam.fillRect(i,0,19,40);
+    const doors=new THREE.Group(),leaves=[],boards=[];
+    doors.name='glassGates';doors.visible=false;fx.add(doors);
+    const cube=new THREE.BoxGeometry(),plane=new THREE.PlaneGeometry();
+    function box(parent,x,y,z,w,h,d,color){
+      const mesh=add(parent,cube,color,x,y,z);
+      mesh.scale.set(w,h,d);return mesh;
+    }
+    for(const g of map==='house'?plan.gates:[gate]){
+      const frame=new THREE.Group(),leaf=new THREE.Group();
+      frame.position.set((g.x0+g.x1)/2,0,(g.z0+g.z1)/2);
+      const alongX=g.x1-g.x0>g.z1-g.z0;
+      frame.rotation.y=alongX?(plan.pad[1]>frame.position.z?0:Math.PI):
+        (plan.pad[0]>frame.position.x?Math.PI/2:-Math.PI/2);
+      const w=Math.max(g.x1-g.x0,g.z1-g.z0),h=2.56;
+      doors.add(frame);frame.add(leaf);leaves.push(leaf);
+      for(const side of [-1,1]){
+        const edge=side*w/2;
+        box(frame,edge,h/2,0,.18,h,.18,navy);
+        box(frame,edge-side*.075,h/2,.1,.043,h,.05,mint);
+        for(const y of [.22,1.26,2.31]){
+          box(frame,edge,y,.1,.22,.34,.12,0x235183);
+          for(const dy of [-.07,0,.07])box(frame,edge,y+dy,.165,.134,.026,.01,0x7effff);
+        }
+      }
+      box(frame,0,h,0,w+.21,.26,.24,navy);
+      add(frame,plane,stripe,0,h,.125).scale.set(w+.1,.18,1);
+      const panel=add(leaf,plane,glass,0,h/2,0);
+      panel.scale.set(w-.14,h,1);panel.material.depthWrite=false;panel.renderOrder=2;
+      for(const y of [.075,1.22,h-.12]){
+        box(leaf,0,y,0,w-.14,.12,.09,navy);
+        box(leaf,0,y,.05,w-.14,.04,.015,mint);
+      }
+      const board=add(leaf,plane,sign,0,center.y,.105);
+      board.renderOrder=3;boards.push({board,width:Math.min(w*.81,2.85)});
+    }
+    doors.traverse(o=>o.layers.set(1));
     root.traverse(o=>o.layers.set(1));
-    let last,language,jumped=-Infinity;
+    let last,language,jumped=-Infinity,opened=null;
+    function display(sec,urgent){
+      last=sec;language=SG.i18n.lang;
+      const g=sign.image.getContext('2d'),font=getComputedStyle(document.body).fontFamily;
+      g.clearRect(0,0,768,448);
+      function rect(x,y,w,h,r,color){
+        g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();
+      }
+      const glow=urgent?'#ff672d':'#37ffff',gold='#ffdc58';
+      rect(0,0,768,448,80,'#102749');rect(1,1,766,432,78,'#d4ffff');
+      rect(10,10,748,414,70,'#226599');rect(30,30,708,374,52,glow);
+      const bg=g.createLinearGradient(0,39,0,394);
+      bg.addColorStop(0,urgent?'#af3020':'#137fbe');bg.addColorStop(.36,'#083463');bg.addColorStop(1,'#074273');
+      rect(39,39,690,356,45,bg);
+      g.font='900 63px '+font;
+      const title=SG.i18n.t('gateTitle'),x=(768-Math.min(545,g.measureText(title).width)-75)/2;
+      g.strokeStyle=gold;g.lineWidth=7;
+      g.beginPath();g.arc(x+26,93,15,Math.PI,2*Math.PI);g.stroke();
+      g.beginPath();g.roundRect(x+3,94,46,34,6);g.stroke();
+      rect(x+23,103,7,16,3,gold);
+      g.fillStyle=gold;g.textAlign='left';g.fillText(title,x+75,128,545);
+      g.textAlign='center';g.font='1000 200px Arial, sans-serif';
+      const digits=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+      g.shadowBlur=25;g.shadowColor=glow;g.fillStyle=urgent?'#ff4014':'#00beff';
+      g.fillText(digits,384,330,618);g.fillStyle=urgent?'#ff9942':'#efffff';
+      g.fillText(digits,384,321,618);g.shadowBlur=0;
+      rect(92,353,584,22,11,'#041e42');
+      const ratio=Math.min(1,sec/Math.max(1,SG.RULES.round.prepSec));
+      if(ratio)rect(92,353,584*ratio,22,11,glow);
+      sign.needsUpdate=true;
+    }
+    function lift(time){
+      if(opened===null)return;
+      const t=Math.min(1,Math.max(0,(time-opened)/.68));
+      for(const leaf of leaves)leaf.position.y=2.85*t*t*(3-2*t);
+      if(t===1){doors.visible=false;opened=null;}
+    }
     function update(time,player,left){
       const sec=Math.max(0,Math.ceil(left||0)),urgent=sec<=5;
-      if(last!==sec||language!==SG.i18n.lang){
-        last=sec;language=SG.i18n.lang;
-        const g=sign.image.getContext('2d'),font=getComputedStyle(document.body).fontFamily;
-        g.clearRect(0,0,1024,204);g.fillStyle=urgent?'#bb3714':'#0b2b58';
-        g.strokeStyle=urgent?'#ffba43':'#43ffe6';g.lineWidth=12;
-        g.beginPath();g.roundRect(7,7,1010,190,44);g.fill();g.stroke();
-        g.textAlign='center';g.fillStyle='white';g.font='bold 82px '+font;
-        g.fillText(SG.i18n.t('gateTime',sec),512,98,940);
-        g.fillStyle='#ffe994';g.font='bold 47px '+font;
-        g.fillText(SG.i18n.t('gateHelp'),512,166,952);sign.needsUpdate=true;
+      if(last!==sec||language!==SG.i18n.lang)display(sec,urgent);
+      for(const {board,width} of boards){
+        const w=width*(1+(urgent?.045:.014)*Math.sin(time*(urgent?10:4)));
+        board.scale.set(w,w*448/768,1);
       }
-      board.material.opacity=urgent?.8+.2*Math.sin(time*9):1;
       ring.scale.setScalar(1.05+.09*Math.sin(time*5));
       const age=time-jumped;
       pad.scale.y=age<.55?1-.64*Math.cos(age*18)*Math.exp(-age*6):1;
@@ -313,8 +400,12 @@
         t.hinge.rotation.x=a<1.3?-1.57*Math.min(1,a*8):a<1.9?-1.57*Math.exp((1.3-a)*9)*Math.cos((a-1.3)*17):0;
       });
     }
-    return {root,targets,pad,update,
-      seal(on){
+    return {root,targets,pad,update,center,lift,gate,
+      seal(on,opening){
+        opened=opening?SG.game.simT:null;
+        doors.visible=on||!!opening;
+        for(const leaf of leaves)leaf.position.y=0;
+        if(opening)display(0,true);
         root.visible=on;jumped=-Infinity;
         for(const t of targets)t.down=-Infinity;
         if(on)update(0,null,SG.game.state?.left);
@@ -337,7 +428,7 @@
         if(!root.visible||me.y>.25||time-jumped<.6||Math.hypot(me.x-x,me.z-z)>.65)return false;
         jumped=time;return true;
       },
-      dispose(){textures.forEach(t=>t.dispose());root.remove(board);board.material.dispose();}
+      dispose(){textures.forEach(t=>t.dispose());}
     };
   }
   function energyMesh(spans,uniforms,gate){
@@ -517,24 +608,24 @@
     const decor=atmosphere(fx,map,uniforms.uTime);
     const boundary=energyMesh(plan.boundary,uniforms,false);
     boundary.visible=plan.boundary.length>0;
-    const gate=energyMesh(plan.gates.map(p=>{
+    const prepPlay=practiceRange(map,plan,fx,segWalls);
+    const gate=energyMesh(plan.gates.filter(p=>map!=='house'&&p!==prepPlay.gate).map(p=>{
       const axis=p.x1-p.x0<p.z1-p.z0?'x':'z',along=axis==='x'?'z':'x';
       return {axis,at:(p[axis+'0']+p[axis+'1'])/2,a:p[along+'0'],end:p[along+'1'],y:plan.pad[2]};
     }),uniforms,true);
     gate.visible=false;
     fx.add(boundary,gate);
-    const prepPlay=practiceRange(map,plan,fx,segWalls);
     function update(time,player,left){
-      if(closed)prepPlay.update(time,player,left);
+      if(closed)prepPlay.update(time,player,left);else prepPlay.lift(time);
       uniforms.uTime.value=time;
       if(player)uniforms.uPlayerPos.value.copy(player);
       else uniforms.uPlayerPos.value.set(0,-100,0);
     }
     let closed=false;
-    function seal(on){
+    function seal(on,opening=false){
       if(closed===on)return;
       closed=on;layoutVersion++;sun.shadow.needsUpdate=true;
-      gate.visible=on;prepPlay.seal(on);
+      gate.visible=on;prepPlay.seal(on,opening);
       for(const p of plan.gates){
         if(on)platforms.push(p);
         else platforms.splice(platforms.indexOf(p),1);

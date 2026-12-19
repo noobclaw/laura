@@ -417,19 +417,20 @@ test('TapBattle dual aliases, object payloads, echo and target filtering, quips 
   assert(!sent.includes('chat')&&!sent.includes('rtc')&&!sent.includes('"index":6'));
   assert.deepEqual(a.messages.filter(m=>m.type==='quick').map(m=>m.index),[0]);
   l.onBattleServiceError({code:2,msg:'PC'});l.onBattleServiceError({errno:3,errMsg:'mobile'});
-  assert.deepEqual(b.errors.map(e=>[e.code,e.msg]),[[2,'PC'],[3,'mobile']]);
+  for(const errno of [15,20])l.onBattleServiceError({errno});
+  assert.deepEqual(b.errors.map(e=>[e.code,e.msg]),[[2,'PC']]);
   l.onDisconnected({errno:4,errMsg:'bye'});assert.equal(b.closed.code,4);assert.equal(b.closed.msg,'bye');
 });
-test('TapBattle shared rolling 12/s under 60 Hz, UTF-8 batches, bounded reassembly and dual WebP',async t=>{
+test('TapBattle shared rolling 11/s under 60 Hz, UTF-8 batches, bounded reassembly and dual WebP',async t=>{
   const a=battleLab(t)('A'),api=a.ctx.SG.tapBattle;
   let now=0,id=0;
   const timers=new Map(),sent=[],received=[];
   a.ctx.setTimeout=(fn,ms)=>{timers.set(++id,{fn,at:now+ms});return id;};
   a.ctx.clearTimeout=i=>timers.delete(i);
-  function advance(end){
+  async function advance(end){
     while(timers.size){
       const [key,job]=[...timers][0];if(job.at>end)break;
-      timers.delete(key);now=job.at;job.fn();
+      timers.delete(key);now=job.at;await job.fn();
     }
     now=end;
   }
@@ -439,7 +440,7 @@ test('TapBattle shared rolling 12/s under 60 Hz, UTF-8 batches, bounded reassemb
     assert(Buffer.byteLength(raw)<=1800);
     sent.push({at:now,raw,name});
     if(name==='sendCustomMessage'){
-      assert.equal(data.type,0);
+      if(data.type===1)assert.deepEqual([...data.receivers],['B']);else assert.equal(data.type,0);
       const p=JSON.parse(raw);
       if(p._b)assert(Buffer.byteLength(raw)<=1750);
       rx.read('A',p);
@@ -459,11 +460,11 @@ test('TapBattle shared rolling 12/s under 60 Hz, UTF-8 batches, bounded reassemb
   for(let i=0;i<240;i++){
     if(i%17===0)q.update({customProperties:JSON.stringify({count:i})});
     q.enqueue({type:'move',i},'B');
-    advance((i+1)*1000/60);
+    await advance((i+1)*1000/60);
   }
-  advance(7000);
+  await advance(7000);
   const peak=Math.max(...sent.map(s=>sent.filter(p=>p.at>=s.at&&p.at<s.at+1000).length));
-  assert.equal(peak,12);
+  assert.equal(peak,11);
   assert(sent.some(s=>s.name==='updateRoomProperties'));
   assert(sent.some(s=>JSON.parse(s.raw)._b));
   assert.deepEqual(JSON.parse(JSON.stringify(received.find(m=>m.type==='skin'))),skin);
@@ -812,7 +813,7 @@ test('TapTap DOM stays text-free through menus, joining, play and results; web f
     if(tap)await page.addInitScript(()=>{
       window.unexpected=[];
       // Catch short-lived fallbacks even if removed before the next page check.
-      const forbidden='textarea,[contenteditable="true"],input:not([type=number]):not([type=checkbox]):not([type=range]):not([type=radio]):not([type=hidden]),input.chat';
+      const forbidden='textarea,[contenteditable],input:not([type=number]):not([type=checkbox]):not([type=range]):not([type=radio]):not([type=hidden]),input.chat';
       new MutationObserver(records=>{
         for(const change of records)for(const el of change.addedNodes){
           if(el.nodeType===1&&(el.matches(forbidden)||el.querySelector(forbidden)))unexpected.push(el.tagName);
@@ -828,7 +829,7 @@ test('TapTap DOM stays text-free through menus, joining, play and results; web f
   const click=selector=>p.locator(selector).first().click();
   async function check(screen){
     assert.deepEqual(await p.evaluate(()=>[
-      document.querySelectorAll('textarea, [contenteditable="true"], input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=number]):not([type=hidden])').length,
+      document.querySelectorAll('textarea, [contenteditable], input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=number]):not([type=hidden])').length,
       !document.querySelector('input.chat'),unexpected
     ]),[0,true,[]],screen);
     assert.deepEqual(errors,[],screen);
@@ -849,7 +850,11 @@ test('TapTap DOM stays text-free through menus, joining, play and results; web f
     await click('[data-tab='+tab+']');await check('options '+tab);
   }
   await click('[data-act=op-back]');
-  await click('.party-links .shop');await check('shop');await click('.boutique .close');
+  await click('.party-links .shop');await check('shop');
+  for(const tab of ['cat','dog','skin','gear','arsenal']){
+    await click('[data-category='+tab+']');await check('shop '+tab);
+  }
+  await click('.boutique .close');
   await click('[data-act=mm-create]');await check('solo');
   await click('[data-host="1"]');await p.selectOption('.room-name',{index:3});
   for(const lang of ['zh-TW','ja','en','zh-CN']){
@@ -864,7 +869,7 @@ test('TapTap DOM stays text-free through menus, joining, play and results; web f
   assert.equal(await p.locator('.room-options [type=checkbox]:visible').count(),2);
   await click('[data-host="0"]');
   assert.equal(await p.locator('select.room-name:visible,.room-options [type=checkbox]:visible').count(),0);
-  await click('[data-host="1"]');
+  await click('[data-host="1"]');await click('.host .more');
   await p.evaluate(()=>{SG.net.create=async opts=>{window.created=opts;};});
   await click('[data-act=hs-start]');
   assert.deepEqual(await p.evaluate(()=>[created.name,created.password,created.bots,created.public]),['快乐捉迷藏小屋','',true,true]);
@@ -883,7 +888,7 @@ test('TapTap DOM stays text-free through menus, joining, play and results; web f
   await click('.paste-code');await status('noPasswordRoom');
   assert.equal(await p.evaluate(()=>joinedCode),'room_Xyz-42');
   await check('password challenge');await click('.find-box .back');
-  await click('[data-act=mm-create]');await click('[data-act=hs-start]');
+  await click('[data-act=mm-create]');await click('[data-host="0"]');await click('[data-act=hs-start]');
   await p.waitForFunction(()=>!!SG.game.lobby);await check('lobby');
   await p.evaluate(()=>{SG.game.toTitle();SG.game.start('cat');});
   await check('prep');await p.keyboard.press('Escape');await p.waitForSelector('.pause-panel');
@@ -911,4 +916,279 @@ test('TapTap DOM stays text-free through menus, joining, play and results; web f
   await web.keyboard.press('f');await web.fill('.prev input','#112233');
   assert.deepEqual(await web.evaluate(()=>SG.ui.P.getRGB()),[17,34,51]);
   assert.deepEqual(errors,[]);
+});
+
+test('TapTap defaults to Simplified Chinese except explicit traditional locales and saved preferences',()=>{
+  function language(locale,saved,platform={name:'taptap'}){
+    const SG={platform:{...platform,storage:{getItem:()=>saved,setItem:(k,v)=>saved=v}}};
+    vm.runInNewContext(read('ui/i18n'),{window:{SG},navigator:{language:locale},document:{documentElement:{}}});
+    return SG.i18n.lang;
+  }
+  for(const locale of ['en-US','ja-JP','','zh','zh-Hans','zh-hantx',undefined]){
+    assert.equal(language(locale),'zh-CN');
+    assert.equal(language(locale,null,{name:'web',isTapBuild:true}),'zh-CN');
+  }
+  for(const locale of ['zh-Hant-TW','zh-TW','zh-HK','zh-mo'])assert.equal(language(locale),'zh-TW');
+  assert.equal(language('en-US','ja'),'ja');
+  assert.equal(language('zh-TW','en'),'en');
+  assert.equal(language('en-US',null,{name:'web'}),'en');
+});
+
+test('decodePack works without any streams and recovers from a broken native gzip implementation',async()=>{
+  const {gzipSync,gunzipSync}=require('node:zlib');
+  const mesh=gzipSync(JSON.stringify({vertices:123})).toString('base64');
+  for(const broken of [false,true]){
+    let calls=0;
+    const SG={unityPacks:{house:{atlas:'stub',mesh}}};
+    const ctx={SG,window:{SG,__gunzipSync(data){calls++;return gunzipSync(data);}},TextDecoder,atob,
+      Blob:class{},Image:class{async decode(){}}};
+    if(broken){
+      ctx.Blob.prototype.stream=()=>{throw Error('WebView stream failure');};
+      ctx.window.DecompressionStream=class{};
+    }
+    vm.runInNewContext(section(read('render/room'),'  function decode(','  // Keep the render index'),ctx);
+    assert.equal((await SG.texturesReady).vertices,123);
+    assert.equal(calls,1);
+  }
+});
+
+test('TapBattle serializes 10 queued requests at 150ms latency, retries silently and prioritizes shots',async t=>{
+  const {ctx}=battleLab(t)('A');
+  let now=0,inFlight=0,maxInFlight=0,pending;
+  const sent=[],errors=[],jobs=[],codes=[15,3,15];
+  ctx.setTimeout=(fn,ms)=>jobs.push({fn,at:now+ms});
+  const q=ctx.SG.tapBattle.scheduler((name,{data})=>{
+    maxInFlight=Math.max(maxInFlight,++inFlight);
+    sent.push({name,at:now,data});
+    return new Promise((resolve,reject)=>pending=()=>{
+      now+=150;inFlight--;
+      if(codes.length)reject({errno:codes.shift()});else resolve();
+    });
+  },e=>errors.push(e),()=>now);
+  q.enqueue({type:'move'},'B');q.enqueue({type:'skin'},'C');
+  for(let i=0;i<7;i++)q.enqueue({type:'quick',index:0},'T'+i);
+  q.enqueue({type:'shoot'},'S');q.update({customProperties:'{}'});
+  while(jobs.length){
+    const job=jobs.shift();now=job.at;
+    const work=job.fn();
+    assert.equal(jobs.length,0);
+    pending();await work;
+  }
+  assert.equal(maxInFlight,1);assert.equal(sent.length,14);
+  assert.deepEqual(sent.slice(0,4).map(r=>r.at),[0,310,780,1570]);
+  assert.equal(JSON.parse(sent[0].data.msg).m.type,'shoot');
+  assert(sent.some(r=>r.name==='updateRoomProperties'));
+  assert.deepEqual(errors,[]);
+});
+
+test('TapBattle login refresh, already connected, leave and room errors use exact codes',async t=>{
+  for(const code of [13,101,14]){
+    const a=battleLab(t)('A'),{mgr}=a;
+    let login=0,connect=0;
+    a.ctx.SG.platform.login=async()=>login++;
+    const original=mgr.connect;
+    mgr.connect=o=>{
+      if(++connect>1)return original(o);
+      if(code===14)return original({...o,success:r=>o.fail({...r,errno:14})});
+      o.fail({errno:code});
+    };
+    await a.client.create({map:'house'});
+    assert.equal(login,code===14?0:1);assert.equal(connect,1+login);
+    mgr.leaveRoom=o=>o.fail({errno:20});
+    a.client.leave();
+    for(const [errno,reason] of [[23,'full'],[24,'missing']]){
+      mgr.joinRoom=o=>o.fail({errno});
+      await assert.rejects(a.client.join('room_missing'),{reason});
+    }
+    assert.deepEqual(a.errors,[]);
+  }
+});
+
+test('TapBattle four humans use at most two private prep sends per tick, with no cat transforms for hunters',async t=>{
+  const open=battleLab(t),[host,b,c,d]=['A','B','C','D'].map(n=>open(n));
+  await host.client.create({map:'house',maxPlayers:4,mode:'basic'});
+  for(const guest of [b,c,d])await guest.client.join(host.joined.roomId);
+  await until(()=>d.state?.actors.length===4);
+  d.client.send({type:'wish',side:'dog'});
+  await until(()=>host.state.roster.some(r=>r.wish==='dog'));
+  const start=host.calls.length;
+  host.client.send({type:'start'});
+  await until(()=>[b,c,d].every(p=>p.state.st.phase==='prep'));
+  assert.equal(d.state.actors.length,1);
+  assert.equal(d.state.actors[0].team,'dog');
+  const sends=()=>host.calls.slice(start).filter(([k])=>k==='sendCustomMessage').map(([,o])=>o.data);
+  const groups=sends().filter(data=>data.type===1);
+  assert.equal(groups.length,2,JSON.stringify(groups.map(g=>[g.receivers,Buffer.byteLength(g.msg)])));
+  assert(groups.some(g=>g.receivers.length===2&&[b,c].every(p=>g.receivers.includes(p.joined.tapPlayerId))));
+  const actor=b.state.actors.find(p=>p.id===b.joined.id);
+  b.client.send({type:'move',phase:'prep',v:{...actor.v,yaw:1.23456789,pose:'flamingo'}});
+  await until(()=>c.state.actors.some(p=>p.v.pose==='flamingo'));
+  await until(()=>d.state.st.elapsed>.5);
+  for(const data of sends()){
+    if(data.type===1&&!data.receivers.includes(d.joined.tapPlayerId))continue;
+    assert(!/flamingo|1\.23456789/.test(data.msg));
+    if(data.type===1)assert.deepEqual([...data.receivers],[d.joined.tapPlayerId]);
+  }
+  assert(sends().length<=2*(2+Math.ceil(host.state.st.elapsed*10)));
+  assert.equal(host.calls.slice(start).filter(([k])=>k==='updateRoomProperties').length,1);
+  for(const p of [host,b,c,d])assert.deepEqual(p.errors,[]);
+});
+
+test('TapBattle immediate turn fires from validated eyes and hits a partially visible cat, never through a solid wall',()=>{
+  const source=read('net/tap-battle');
+  for(const wall of [.72,2]){
+    const p={id:'dog',v:{x:0,y:0,z:0,eye:1.16,height:1.4,yaw:Math.PI,pitch:0}};
+    const cat={id:'cat',v:{x:.1,y:0,z:3,height:1,speed:0},size:1,clones:[]};
+    const layout={blocks:[{x0:-1,x1:1,y0:0,y1:wall,z0:2.45,z1:2.6}]};
+    const shots=[],actions=[];
+    const shoot=vm.runInNewContext(section(source,'function aim(','function createBrowserHostRoom(')+
+      section(source,'  function shoot(','  function leave(p)')+'shoot',{
+        layout,st:{phase:'seek',seekElapsed:3,players:{dog:{hunter:true,lastShot:0,ammo:3},cat:{}}},
+        settings:{},rules,randomInt:()=>1,all:()=>[p,cat],targets:()=>[cat],
+        send:m=>shots.push(m),apply:a=>actions.push(a),movement:(v,target)=>target,
+        clamp:(v,a,b)=>Math.max(a,Math.min(b,v))
+      });
+    const pitch=Math.atan2(-.31,3);
+    shoot(p,[0,Math.sin(pitch),Math.cos(pitch)],10,{yaw:0,pitch,o:[.1,1.16,0]});
+    assert.equal(shots.length,1);
+    assert.equal(p.v.yaw,0);assert.equal(shots[0].o[0],.1);
+    assert.equal(actions[0].hit,wall===2?null:'cat');
+  }
+});
+
+test('TapBattle hunter owner receives no prep input from hiders, then validates their final poses at seek',async t=>{
+  const open=battleLab(t),a=open('猎犬'),b=open('猫甲'),c=open('猫乙');
+  await a.client.create({mode:'basic',map:'house',maxPlayers:3});
+  for(const p of [b,c])await p.client.join(a.joined.roomId);
+  await until(()=>c.state?.actors.length===3);
+  a.client.send({type:'wish',side:'dog'});
+  a.client.send({type:'start'});
+  await until(()=>[b,c].every(p=>p.state.st.phase==='prep'));
+  const start=b.calls.length;
+  const v=b.state.actors.find(p=>p.id===b.joined.id).v;
+  b.client.send({type:'move',phase:'prep',v:{...v,yaw:2.3456789,pose:'flamingo'}});
+  b.client.send({type:'clone',slot:0});
+  await until(()=>c.state.actors.some(p=>p.v.pose==='flamingo'&&p.clones.length));
+  const sends=b.calls.slice(start).filter(([name])=>name==='sendCustomMessage');
+  assert(sends.length>0);
+  for(const [,o] of sends){
+    assert.equal(o.data.type,1);assert.deepEqual([...o.data.receivers],[c.joined.tapPlayerId]);
+  }
+  assert(a.state.actors.every(p=>p.team==='dog'));
+  for(const p of [a,b,c])p.client.send({type:'vote',phase:'prep'});
+  await until(()=>a.state.st.phase==='seek'&&a.state.actors.some(p=>p.v.pose==='flamingo'&&p.clones.length));
+  for(const p of [a,b,c])assert.deepEqual(p.errors,[]);
+});
+
+test('TapBattle skips idle moves and keeps stroke ends free of timed image snapshots',t=>{
+  const {ctx}=battleLab(t)('A'),handlers={},sent=[];
+  vm.runInContext(read('net/net'),ctx);
+  const net=ctx.SG.net,g={settings:{map:'house'},net:{initialized:true},state:{phase:'prep'},
+    pick:{cat:{breed:'mochi'},dog:{breed:'shiba'}},paint:{rgb:[0,0,0]},
+    me:{x:0,y:0,z:0,yaw:0,pitch:0,size:1,c:{pose:'stand',poseAmount:1}}};
+  net.init(g,{on:(k,f)=>handlers[k]=f});net.send=m=>sent.push(m);
+  net.move();g.me.x=.014;g.me.yaw=.024;net.move();
+  assert.equal(sent.length,1);
+  g.me.x=.016;net.move();g.me.c.pose='tuck';net.move();
+  assert.equal(sent.length,3);
+  ctx.setTimeout=()=>assert.fail('idle paint scheduled an atlas');
+  handlers.strokeEnd();
+  net.clearPaint();
+});
+
+test('TapBattle shares a rolling 11-call budget across four busy human senders',async t=>{
+  const open=battleLab(t),calls=[],timers=[];
+  const roster=['A','B','C','D'].map(id=>({id,tapId:id}));
+  let now=0;
+  for(const {id} of roster){
+    const {ctx}=open(id);
+    ctx.setTimeout=(fn,ms)=>timers.push({fn,at:now+ms});
+    const q=ctx.SG.tapBattle.scheduler(async()=>{calls.push({id,at:now});},assert.fail,()=>now);
+    q.share(roster,'A',id);
+    for(let i=0;i<24;i++)q.enqueue({type:'quick',index:i%6},'to'+i);
+  }
+  while(timers.length){
+    timers.sort((a,b)=>a.at-b.at);
+    const job=timers.shift();now=job.at;await job.fn();
+  }
+  assert.equal(calls.length,96);
+  assert.equal(Math.max(...calls.map(({at})=>calls.filter(c=>c.at>=at&&c.at<at+1000).length)),11);
+});
+
+test('TapBattle admits 256, 512 and 1024 square still atlases only',t=>{
+  const {validSkin}=battleLab(t)('skin').ctx.SG.tapBattle;
+  for(const n of [128,256,257,512,1024,2048]){
+    const png=Buffer.alloc(45),webp=Buffer.alloc(30);
+    png.write('89504e470d0a1a0a0000000d49484452',0,'hex');png.write('IEND',37);
+    webp.write('RIFF');webp.writeUInt32LE(22,4);webp.write('WEBPVP8 ',8);
+    webp.writeUInt32LE(10,16);webp.writeUIntBE(0x9d012a,23,3);
+    for(const height of [n,n+1]){
+      const ok=n===height&&[256,512,1024].includes(n);
+      png.writeUInt32BE(n,16);png.writeUInt32BE(height,20);
+      webp.writeUInt16LE(n,26);webp.writeUInt16LE(height,28);
+      for(const [kind,b] of [['png',png],['webp',webp]]){
+        const prefix='data:image/'+kind+';base64,';
+        assert.equal(validSkin(prefix+b.toString('base64')),ok);
+        assert(!validSkin(prefix+b.subarray(0,-1).toString('base64')));
+      }
+    }
+  }
+});
+
+test('wardrobe catalogue covers both teams, coats, gear, launchers and maps in all four languages',()=>{
+  const {A,ctx}=fixture(),i18n=ctx.SG.i18n;
+  assert.equal(new Set(A.catalog.map(r=>r.id)).size,A.catalog.length);
+  const counts={};
+  for(const r of A.catalog)counts[r.slot]=(counts[r.slot]||0)+1;
+  assert.deepEqual(counts,{cat:20,dog:12,skin:30,head:16,back:16,gun:8,map:5});
+  for(const lang of ['zh-CN','zh-TW','en','ja']){
+    i18n.set(lang);
+    assert.equal(i18n.lang,lang);
+    for(const r of A.catalog){
+      const name=i18n.t(r.name);
+      assert(name&&name!==r.name,lang+' '+r.name);
+    }
+  }
+});
+
+test('every paid SKU supports 3-round trials, rarity thresholds and coins, all 107 equip and persist',async()=>{
+  for(const row of fixture().A.catalog){
+    const {id,slot,tier,price,views}=row;
+    const {A,host,ctx}=fixture(1000);
+    if(!row.free){
+      assert(!A.equip(id));assert.equal(views,tier+1);assert([2,3,4].includes(views));
+      assert(await A.unlock(id,false));assert.equal(A.pass(id),3);
+      assert(A.equip(id));
+      for(let i=1;i<=3;i++){
+        for(let j=0;j<2;j++)A.begin('round'+i,id,true,slot==='cat'?'cat':'dog');
+        assert.equal(A.pass(id),3-i,id);
+        assert.equal(A.outfit()[slot],id);
+      }
+      A.begin('expired',id,true,'dog');assert.equal(A.outfit()[slot],undefined);
+      for(let i=2;i<=views;i++){
+        assert(await A.unlock(id,false));
+        assert.equal(!!A.item(id).owned,i===views);
+        if(i<views)assert.equal(A.pass(id),(i-1)*3);
+      }
+      assert(!await A.unlock(id,true));
+      const paid=fixture(1000).A;
+      assert(await paid.unlock(id,true));assert.equal(paid.data.coins,1000-price);
+      assert(paid.equip(id));assert.equal(paid.outfit()[slot],id);
+    }
+    if(!A.outfit()[slot])assert(A.equip(id));
+    assert.equal(JSON.parse(host.get('cats.party.v1')).outfit[slot],id);
+    vm.runInContext(read('platform/party-iaa'),ctx);
+    assert.equal(ctx.SG.party.outfit()[slot],id);
+    assert(ctx.SG.party.equip(id));assert.equal(ctx.SG.party.outfit()[slot],undefined);
+  }
+});
+
+test('daily 100 coin reward requires completion, is atomic and resets at UTC+8 midnight',async()=>{
+  const {A,tap,advance,host}=fixture(0);
+  tap.play=()=>tap.close({isEnded:false});assert(!await A.daily());assert.equal(A.data.coins,0);
+  tap.play=()=>tap.close({isEnded:true});
+  assert.deepEqual(await Promise.all([A.daily(),A.daily()]),[true,false]);
+  advance(2*86400000-8*3600000-100000000-1);
+  assert(!await A.daily());advance(1);assert(await A.daily());
+  assert.equal(JSON.parse(host.get('cats.party.v1')).coins,200);
 });

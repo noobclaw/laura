@@ -69,10 +69,11 @@
     },'sync');
   }
   function shop(board=false){
-    const d=dialog(t('shopTitle')+'  ·  '+party.data.coins+' '+t('coins'));
+    if(!board)return fitting();
+    const d=dialog(t('boardTitle'));
     d.classList.add('boutique');
     const grid=h('div','boutique-grid','',d);
-    const goods=h('section','','',grid),rank=h('section','','',grid);
+    const rank=h('section','','',grid);
     const tabs=h('div','mp-buttons','',rank),scores=h('div','scores','',rank);
     async function list(friends){
       const count=++request;
@@ -97,31 +98,99 @@
     list(false);
     if(board)list(true);
     if(board){rank.classList.add('featured');rank.scrollIntoView({block:'nearest'});}
-    function stock(){
-      els.balance.textContent=party.data.coins;
-      d.firstChild.textContent=t('shopTitle')+'  ·  '+party.data.coins+' '+t('coins');
-      goods.replaceChildren();h('b','',t('trials'),goods);
-      for(const id of party.items){
-        const row=h('div','merch','',goods),spec=SG.CATS[id],e=party.item(id);
-        row.dataset.item=id;
-        row.append(spec?SG.poseIcon('stand',{size:64,spec,ears:'up',yaw:.32,pitch:.16}):SG.stampIcon(id));
-        const name=h('span','','',row);name.textContent=spec?SG.i18n.label(spec.name):t(id);
-        if(e.owned)h('b','',t('forever'),row);
-        else{
-          if(e.trials)h('small','',t('remaining',e.trials),name);
-          const buy=async coins=>{
-            if(await party.unlock(id,coins))stock();
-            else{
-              row.classList.add('failed');
-              goods.firstChild.textContent=t(coins?'poor':'noReward');
-            }
-          };
-          action(row,'▶ '+e.views+'/3',()=>buy(false),'dog').title=t('watchAd');
-          action(row,party.price(id),()=>buy(true),'coin-ic').title=t('forever');
-        }
+  }
+  function fitting(){
+    const d=dialog(''),buttons=['cat','dog','skin','gear','arsenal'];
+    d.classList.remove('invite');d.classList.add('boutique','fitting');d.firstChild.remove();
+    const top=h('header','','',d),close=d.querySelector('.close');
+    h('strong','','🛍️ '+t('fitting'),top);
+    const coins=h('b','glass107','',top);
+    const gift=action(top,'',async()=>{
+      if(!await party.daily())ui.toast(t('noReward'),d);
+      balance();
+    },'pill107');
+    close.textContent='✕  '+t('back');close.className='close pill107';top.append(close);
+    const left=h('section','stage107','',d);
+    const preview=h('img','mannequin','',left);preview.draggable=false;
+    h('small','turn107','⟳ 360°',left);
+    const details=h('div','details107','',left),actions=h('div','buy107','',left);
+    const right=h('section','rack107','',d),tabs=h('nav','','',right),grid=h('div','goods107','',right);
+    const stock=party.catalog;
+    let current,dispose,frame,team='cat';
+    function balance(){
+      if(els.balance)els.balance.textContent=party.data.coins;
+      coins.textContent='🪙 '+party.data.coins.toLocaleString();
+      gift.textContent=party.claimed?'✓ '+t('collected'):'📺 '+t('dailyGift');
+      gift.disabled=party.claimed;
+    }
+    function status(){
+      balance();
+      const worn=party.outfit();
+      for(const node of grid.children){
+        const id=node.dataset.item,r=party.product(id),e=party.item(id);
+        node.classList.toggle('chosen',id===current.id);
+        const b=node.lastChild;
+        b.classList.toggle('greenText',party.allowed(id));
+        b.textContent=worn[r.slot]===id?'✓ '+t('wearing'):r.free||e.owned?'✓ '+t('mineNow'):
+          e.trials?t('remaining',e.trials):e.views?'📺 '+e.views+'/'+r.views:'🪙 '+r.price;
+      }
+      const r=current,id=r.id,e=party.item(id),owned=e.owned||r.free;
+      details.replaceChildren();actions.replaceChildren();
+      h('strong','','',details).textContent=t(r.name);
+      h('b','tier'+r.tier,'✦ '+t('tier'+r.tier),details);
+      h('small','',owned?t('mineNow'):e.trials?t('remaining',e.trials):t('tryThree'),details);
+      const buy=async pay=>{
+        if(!await party.unlock(id,pay))ui.toast(t(pay?'poor':'noReward'),d);
+        else platform.vibrate();
+        if(d.open)status();
+      };
+      if(party.allowed(id))action(actions,'✓ '+t(worn[r.slot]===id?'takeOff':'putOn'),()=>{
+        party.equip(id);status();
+      },'equip jelly107 green107');
+      if(!owned){
+        action(actions,'📺 '+t('freeUnlock')+' ('+e.views+'/'+r.views+')',()=>buy(false),e.trials?'ad107 pill107':'ad107 jelly107 green107');
+        action(actions,'🪙 '+t('buyNow',r.price),()=>buy(true),'pay107 pill107');
       }
     }
-    stock();
+    function select(r){
+      current=r;dispose?.();
+      if(r.slot==='cat'||r.slot==='dog')team=r.slot;
+      const outfit=party.outfit();outfit[r.slot]=r.id;
+      dispose=SG.studio.display(preview,r,outfit,true,team);
+      status();
+    }
+    function load(){
+      cancelAnimationFrame(frame);
+      frame=requestAnimationFrame(()=>{
+        if(!d.open)return;
+        const rect=grid.getBoundingClientRect();
+        for(const img of grid.querySelectorAll('img:not([src])')){
+          const pos=img.getBoundingClientRect();
+          if(pos.bottom<rect.top-100||pos.top>rect.bottom+100)continue;
+          const r=party.product(img.parentNode.dataset.item);
+          SG.studio.display(img,r,{[r.slot]:r.id},false,r.slot==='dog'?'dog':'cat');
+          load();break;
+        }
+      });
+    }
+    grid.onscroll=load;
+    buttons.forEach((key,i)=>{
+      const rows=stock.filter(x=>x.category===key);
+      const b=h('button','','<span>'+['🐱','🐶','🎨','👑','🔫'][i]+'　('+rows.length+')</span>'+t('tab'+key),tabs);
+      b.dataset.category=key;b.onclick=()=>{
+        for(const n of tabs.children)n.classList.toggle('chosen',b===n);
+        grid.replaceChildren();grid.scrollTop=0;
+        for(const row of rows){
+          const tile=h('button','tier'+row.tier,'<img><strong></strong><small></small>',grid);
+          tile.dataset.item=row.id;tile.onclick=()=>select(row);
+          tile.children[1].textContent=t(row.name);
+        }
+        select(rows[0]);load();
+      };
+    });
+    tabs.firstChild.click();
+    d.addEventListener('close',()=>{cancelAnimationFrame(frame);dispose?.();});
+    return d;
   }
   function wishButton(parent){
     const label='🎯 '+t(party.data.wish?party.data.wish+'Team':'wishTitle');
@@ -139,7 +208,7 @@
       for(const coins of [false,true])action(row,coins?'80':'▶ '+t('watchAd'),async()=>{
         if(await party.wish(side,coins)){
           d.close();
-          const button=hud.querySelector(G.net?'.room-card .wish':'.game-actions .wish');
+          const button=hud.querySelector('.hall107 .wish');
           if(button){button.textContent='🎯 '+t(side+'Team');button.disabled=true;}
         }else d.querySelector('p').textContent=t(coins?'poor':'noReward');
       },coins?'coin-ic':'dog');
@@ -206,10 +275,9 @@
       const label=compact()&&index<2?(index?'hostParty':'aiParty'):key;
       const b=h('button','btn',t(label),box.children[1]);
       b.dataset.host=index;
-      b.onclick=async()=>{
-        if(index && platform.isTapBuild && !platform.tapAuthed && !await account())return;
+      const select=()=>{
         selected=index;
-        for(const el of box.querySelectorAll('[data-host]'))el.classList.toggle('dog',el===b);
+        for(const el of parent.querySelectorAll('[data-host]'))el.classList.toggle('dog',el===b);
         options.hidden=!index&&!compact();
         if(compact()){
           name.hidden=!index;
@@ -218,7 +286,14 @@
         }
         region.hidden=native||index!==1;hint.textContent='';
       };
-      if(index===(online&&!compact()?1:0))b.onclick();
+      b.onclick=async()=>{
+        if(index&&platform.isTapBuild&&!platform.tapAuthed&&!await account()){
+          return parent.querySelector('[data-host="0"]').click();
+        }
+        select();
+      };
+      // Showing the default never prompts. Ask for consent on a user action.
+      if(index===(online&&(!compact()||isTap)?1:0))select();
     });
     if(compact()){
       if(!online){box.firstChild.hidden=true;box.children[1].hidden=true;count.max=12;}
@@ -398,6 +473,12 @@
         <button class="btn renew" aria-label="${t('refresh')}" title="${t('refresh')}">↻</button>
         <label><input type="checkbox" checked> ${t('onlyWaiting')}</label>
       </div><div class="room-list"></div><small role="status"></small>`,o);
+    if(isTap){
+      o.classList.add('find107');
+      const tabs=h('nav','tabs107','',panel.querySelector('header'));
+      action(tabs,'⌂  '+t('newRoom'),()=>{els.closeFind();openHost();});
+      action(tabs,'⚲  '+t('find'),()=>refresh(false),'chosen');
+    }
     const back=panel.querySelector('.back'),gear=panel.querySelector('.gear');
     const [online,lan,shareBtn,quick,renew]=panel.querySelectorAll('.room-bar button');
     if(G.opts.touch)back.textContent=t('back');
@@ -579,9 +660,9 @@
   }
   function multiplayerHUD(){
     const net=SG.net;
-    const card=h('div','panel room-card hide','',hud);
+
     const msg=h('div','mp-message hide','',hud);
-    let signature='',tid,lastRoom;
+    let tid,lastRoom;
     SG.i18n.onChange(()=>{if(G.net&&lastRoom)renderRoom(lastRoom);});
     bus.on('message',m=>{
       msg.textContent=m.name+'　'+m.text;show(msg,true);
@@ -590,7 +671,7 @@
     bus.on('networkError',text=>info(t('netTitle'),text));
     bus.on('mode',()=>{
       if(els.hs?.dataset.edit==='online'&&!G.net){els.hs.remove();els.hs=null;}
-      signature='';lastRoom=null;show(card,false);show(msg,false);hud.classList.toggle('online',!!G.net);
+      lastRoom=null;show(msg,false);hud.classList.toggle('online',!!G.net);
       if(ui.liveTags){Object.values(ui.liveTags).forEach(e=>e.remove());ui.liveTags=null;}
     });
     bus.on('room',renderRoom);
@@ -599,7 +680,6 @@
       const session=G.net;
       if(els.hs?.dataset.edit&&(!G.lobby||!session.host)){els.hs.remove();els.hs=null;}
       if(!G.lobby){
-        show(card,false);
         if(['prep','reveal'].includes(m.st.phase)){
           const need=Object.values(m.st.players).filter(p=>p.connected&&!p.bot);
           const txt=t(G.opts.touch?'skip':'voteSkip')+'　'+Object.keys(m.st.votes).filter(id=>m.st.players[id===session.id?'you':id]?.connected).length+'/'+need.length;
@@ -607,32 +687,7 @@
         }
         return;
       }
-      const key=JSON.stringify([G.opts.lang,m.host,m.code,m.summary,m.actors.map(p=>[p.id,p.ready,p.mat])]);
-      if(key===signature)return;
-      signature=key;show(card,true);card.replaceChildren();
-      h('strong','','',card).textContent=(session.locked?'🔒 ':'')+m.settings.name;
-      badges(card,m.summary,true);
-      if(session.host)h('button','btn edit-rules',t('edit'),card).onclick=()=>openHost();
-      const invites=h('div','mp-buttons','',card);
-      const invite=h('button','btn code','<b></b>',invites);
-      invite.firstChild.textContent=m.code;
-      invite.title=t('copyCode');invite.onclick=()=>copy(m.code,invite);
-      h('button','btn share',t(isTap?'tapShare':'share'),invites).onclick=()=>share(m.code,session.url,!!session.lan);
-      const rows=h('div','roster','',card);
-      for(const a of m.actors){
-        const row=h('div','','',rows);
-        h('span','','',row).textContent=(a.id==='you'?t('you')+' · ':'')+a.name;
-        h('small','','',row).textContent=(a.id===(session.host?'you':m.host)?t('owner')+' ':'')+(a.mat?t('enrolled')+' ':'')+(a.ready?t('readyUp'):'');
-        if(session.host&&a.id!=='you')h('button','btn',t('kick'),row).onclick=()=>net.send({type:'kick',id:a.id});
-      }
-      if(m.settings.mode!=='double')wishButton(card);
-      const actions=h('div','mp-buttons room-start','',card);
-      if(session.host)h('button','btn cat',t('start'),actions).onclick=()=>{net.move();net.send({type:'start'});};
-      h('button','btn dog',m.actors.find(a=>a.id==='you').ready?t('unready'):t('readyUp'),actions).onclick=()=>net.vote();
-      h('button','btn',t('leave'),actions).onclick=()=>G.toTitle();
-      if(session.host&&party.maps.includes(m.settings.map)&&!party.allowed(m.settings.map))
-        action(card,t('treatMap'),openHost,'cat');
-      h('small','',isTap?t('quickHint'):'T '+t('k_chat')+'　V '+t('k_mic')+'　B '+t('k_ear'),card);
+      lobbyHud();
     }
   }
   async function prepareMap(id,baseUrl,session){
@@ -704,12 +759,14 @@
     if (els.hs) els.hs.remove();
     G.unlockPointer();G.stopInput();
     const editing=G.lobby&&(!G.net||G.net.host);
+
     const S=editing?{...G.settings}:G.settings;
     let treat;
     const o=els.hs=h('div','ov2 hs','',root);
     const card=h('div','host panel','',o);
     const mobile=compact();
     const title=h('header','',editing?t('host'):t('create'),card);
+    if(isTap)S.reveal=8;
     const create=editing?()=>{
       if(G.net)return SG.net.send({type:'settings',settings:S});
       else {
@@ -731,12 +788,17 @@
       if(S.map==='random')h('div','dice','🎲',picked);
       else{
         const img=h('img','mapimg','',picked);
-        img.src=G.mapPhoto(S.map);img.alt=t(S.map);
+        img.src=isTap&&S.map==='house'?SG.studio.cover():G.mapPhoto(S.map);img.alt=t(S.map);
+        if(isTap)o.style.setProperty('--cover107','url("'+img.src+'")');
         const entry=SG.mapLoader.getEntry(S.map);
         h('small','map-badge',entry.builtin?t('mapLocal'):SG.mapLoader.isLoaded(S.map)?t('mapCached'):t('mapCloud',(entry.bytes/1e6).toFixed(1)),picked);
       }
       h('b','',t(S.map==='random'?'randomMap':S.map),picked);
-      h('span','','🗺 '+t('pickMap'),picked);
+      h('span','pill107','🗺  '+t('pickMap'),picked);
+      if(isTap){
+        const dots=h('div','dots107','',picked);
+        for(const id of SG.maps)h('i',id===S.map?'chosen':'','',dots);
+      }
     }
     function pickMap(){
       picker=dialog(t('choose'));picker.classList.add('map-picker');
@@ -824,7 +886,7 @@
     card.addEventListener('click',update);
     card.addEventListener('change',update);
     h('h5','',t('timing'),L);
-    num(S,L, t('prep'), 'prep', 5, 999999); var seekInput = num(S,L, t('seek'), 'seek', 10, 999999).lastChild; num(S,L, t('reveal'), 'reveal', 5, 999999);
+    num(S,L, t('prep'), 'prep', 5, 999999); var seekInput = num(S,L, t('seek'), 'seek', 10, 999999).lastChild; if(!isTap)num(S,L, t('reveal'), 'reveal', 5, 999999);
     tog(L, t('board'), 'board',S).dataset.k = 'board'; num(S,L, t('boardEvery'), 'boardEvery', 1, 600);
     var d=M;h('h5','',t('assist'),M);
     ['night', 'breedEyes', 'paintAids', 'knockNoise'].forEach(function (k) { tog(d, t(k), k,S).dataset.k = k; });
@@ -859,9 +921,63 @@
     [['fHorror', 'horror'], ['fMosaic', 'mosaic']].forEach(function (f) { cyc(M, t(f[1]), [0, 1, 2, 3], function () { return +S[f[0]] || 0; }, function (v) { S[f[0]] = v; }, function (v) { return LV[v]; }).dataset.k = f[0]; });
     for(const id of MODES)modes.add(new Option(t(id),id));
     modes.value=S.mode;
+    if(isTap&&!editing){
+      o.classList.add('create107');card.classList.add('new107');
+      const tabs=h('nav','tabs107','',title);
+      title.firstChild.remove();title.prepend(tabs);
+      action(tabs,'⌂  '+t('newRoom'),()=>{},'chosen');
+      action(tabs,'⚲  '+t('find'),async()=>{
+        if(platform.isTapBuild&&!platform.tapAuthed&&!await account())return;
+        bk.click();openFind();
+      });
+      title.append(more,bk);bk.textContent='✕  '+t('back');more.textContent='⚙ '+t('rules');
+      const fields=card.querySelector('.roomfields'),form=fields.parentNode;
+      fields.querySelectorAll('h4').forEach(el=>el.remove());
+      const name=title.querySelector('.room-name'),options=advanced.querySelector('.room-options');
+      const modeButtons=h('div','mode107','',form);
+      const buttons=fields.querySelector('.mp-buttons'),seats=fields.querySelector('.seats');
+      const segment=(label,node)=>{
+        const line=h('div','segment107','',form);h('span','',t(label),line);line.append(node);
+        return line;
+      };
+      segment('playHow',buttons);segment('partySize',seats);
+      const preset=segment('presetName',name);
+      segment('mode',modeButtons);
+      const bots=options.querySelectorAll('label')[2];
+      const filler=h('div','filler107','',form);
+      const check=h('button','','',filler);
+      const toggle=()=>{check.textContent=(bots.firstChild.checked?'✅  ':'◻  ')+t('autoBot');};
+      check.onclick=()=>{bots.firstChild.click();toggle();};toggle();
+      const mark=()=>{
+        preset.hidden=filler.hidden=name.hidden;
+        toggle();
+      };
+      for(const b of buttons.children){
+        if(+b.dataset.host<2)b.textContent=+b.dataset.host?'🌐 '+t('friendPlay'):'🤖 '+t('aiParty');
+        const choose=b.onclick;b.onclick=async()=>{await choose();mark();};
+      }
+      buttons.addEventListener('click',offer);buttons.addEventListener('click',update);
+      if(buttons.children[1])buttons.prepend(buttons.children[1]);
+      [...seats.children].forEach((b,i)=>b.textContent=t(['pair','party6','party12'][i]));
+      for(const k of MODES.slice(0,3)){
+        const b=action(modeButtons,t(k==='double'?'duoMode':k),()=>{modes.value=k;modes.onchange();});
+        b.dataset.mode=k;
+      }
+      row.previousElementSibling.remove();advanced.append(row);fields.querySelector('small').className='notice107';
+      form.append(footer);st.textContent='🚀  '+t('makeParty');st.classList.add('jelly107');
+      h('small','',t('loopHint'),footer);mark();
+      options.onchange=toggle;
+      const previous=more.onclick;
+      more.onclick=()=>{
+        previous();o.classList.toggle('advanced107',!advanced.hidden);
+        if(!advanced.hidden)advanced.prepend(buttons.parentNode);
+        else form.prepend(advanced.querySelector('.segment107'));
+      };
+    }
     modes.onchange=()=>{S.mode=modes.value;drawCap();};
     function drawCap() {
       dogInput.disabled = S.mode==='team'||S.mode==='double';
+      for(const b of card.querySelectorAll('[data-mode]'))b.classList.toggle('dog',b.dataset.mode===S.mode);
       const seats=card.querySelector('.roomfields>.seats');
       if(seats)seats.hidden=dogInput.disabled;
       dogInput.value = dogInput.disabled?'':S.dogs;
@@ -1088,38 +1204,71 @@
 
   /* ------------------------------------------------------------------ lobby HUD + body picker */
   function lobbyHud() {
-    if(G.lobby&&!G.net&&party.supportsWish()){
-      if(!els.soloWish||!els.lobby.dataset.built){
-        els.soloWish?.remove();
-        els.soloWish=wishButton(E.actions);
+    const L=G.lobby,el=els.lobby,session=G.net;
+    hud.classList.toggle('inlobby',!!L);show(el,!!L);
+    if(!L){
+      G.hall?.dispose();G.hall=null;el.replaceChildren();delete el.dataset.built;
+      if(els.bp)show(els.bp,false);
+      return;
+    }
+    const host=!session||session.host,m=L.roster;
+    const roster=m?m.actors:G.ents.map(e=>({id:e.id,name:e.bot?e.name:platform.getIdentity().nickname,bot:e.bot}));
+    const owner=host?'you':m?.host;
+    const actors=roster.map((a,i)=>({
+      id:a.id,name:a.bot?a.name.replace(/\s*\d+$/,'').slice(0,2):a.name,team:a.mat||a.id==='you'&&L.on?'dog':'cat',jump:-1,
+      outfit:a.id==='you'?party.outfit():{cat:a.breed||['soda','bowCat','sprout','detective'][i%4],dog:a.dog||'shiba'},
+      ready:a.bot||!!a.ready||a.id==='you'&&host&&!!L.ready
+    }));
+    for(const a of actors)if(a.team==='dog'&&!a.outfit.head&&(!a.outfit.dog||a.outfit.dog==='shiba'))a.outfit.head='cap';
+    const count=actors.filter(a=>a.ready).length,ready=actors.find(a=>a.id==='you')?.ready;
+    const all=count===actors.length&&(count>1||!session||m?.settings.bots);
+    G.checkReady(host&&all);
+    const visible=!L.walk&&!G.paint.on;
+    hud.classList.toggle('assembled',visible);
+    const stamp=JSON.stringify([G.opts.lang,owner,L.max,L.revision,L.walk,L.on,actors,session?.code,party.data.wish]);
+    if(el.dataset.built!==stamp){
+      el.dataset.built=stamp;el.className='hall107'+(actors.length>4?' crowd107':'');el.replaceChildren();
+      G.hall?.dispose();G.hall=null;
+      const bar=h('div','hallBar glass107','',el);
+      if(session){
+        h('span','','',bar).textContent=t('roomID')+' ';
+        h('b','','',bar).textContent=session.code;
+        const b=action(bar,'⧉ '+t('copy'),()=>copy(session.code,b),'code');
+        action(bar,'💚  '+t('callTap'),()=>share(session.code,session.url,!!session.lan),'share');
+      }else h('b','','',bar).textContent=t('aiParty')+' · '+t(SG.room.map);
+      h('span','','👥  '+actors.length+'/'+(L.max||L.n),bar);
+      action(bar,'⚙ '+t('rules'),()=>{
+        if(host)return openHost();
+        badges(dialog(t('rules')),m.summary);
+      },'solo-rules');
+      action(bar,'✕',()=>G.toTitle(),'leave107').title=t('leave');
+      const side=h('aside','','',el);
+      h('small','glass107',t('lotHint'),side);
+      action(side,'🛍️ '+t('wardrobe'),()=>shop(),'pill107');
+      const start=h('div','room-start','',el);
+      if(host)action(start,'🚀  '+t('start')+'  ('+count+'/'+actors.length+' '+t('readyYes')+')',G.launchParty,'cat jelly107');
+      action(start,'✓  '+t(ready?'unready':'readyMe'),G.toggleReady,'dog '+(host?'pill107':'jelly107 green107'));
+      h('small','count107 glass107','',el);
+      if(!L.walk){
+        for(const a of actors){
+          const b=a.tag=h('button','badge107','',el);
+          b.textContent=(a.id===owner?'👑 ':a.team==='dog'?'🐶 ':a.ready?'✅ ':'⌛ ')+a.name+' · ';
+          h('b',a.ready?'greenText':'',t(a.team==='dog'?'enlist':a.ready?'readyYes':'notYet'),b);
+          b.onclick=()=>{a.jump=G.time;SG.audio.play('click');};
+        }
+        G.hall=SG.studio.hall(actors);
       }
-    }else if(els.soloWish){
-      els.soloWish.remove();els.soloWish=null;
+      const extras=h('div','extra107','',el);
+      action(extras,L.walk?'↩ '+t('back'):'🐾 '+t('bodyShort'),()=>{L.walk=!L.walk;delete el.dataset.built;lobbyHud();},'walk107');
+      if(L.walk){
+        action(extras,'🐱 '+t('bodyShort'),bodyPicker,'bodyb').dataset.act='body';
+        if(party.supportsWish())wishButton(extras);
+        if(host&&session)for(const a of actors)if(a.id!=='you')action(extras,t('kick')+' '+a.name,()=>SG.net.send({type:'kick',id:a.id}));
+      }
+      if(G.settings.mode!=='double')action(el,'🐶 '+t(L.on?'withdraw107':'enlist'),G.toggleMat,'enroll107 pill107');
     }
-    var L = G.lobby, el = els.lobby; hud.classList.toggle('inlobby', !!L); show(el, !!L); if (!L) { if (els.bp) show(els.bp, false); return; }
-    if(!G.net){show(E.vote,true);const txt=t('instant')+(G.opts.touch?'':' (Enter)');if(E.vote.textContent!==txt)E.vote.textContent=txt;}
-    const layout=(G.opts.touch?'touch':'keys')+(G.net?'Online':'Solo');
-    if (el.dataset.built!==layout) {
-      el.dataset.built=layout;
-      el.innerHTML = '<div class="mapcard panel"><img><b>' + t(SG.room.map) + '</b></div><div class="cnt"><b></b><small></small></div><div class="lot"><b></b><small></small><p></p></div>';
-      el.querySelector('img').src=G.mapImage();
-      const label=G.opts.touch?'🐱 '+t('bodyShort'):key(G.net?'J':'B')+' '+t('body');
-      const bb=h('button','btn bodyb',label,el);
-      bb.setAttribute('aria-label',t('body'));bb.dataset.act='body';
-      bb.onclick=()=>{bodyPicker();bb.blur();};
-      if(G.opts.touch&&!G.net)action(el,'⚙ '+t('rules'),openHost,'solo-rules');
-    }
-    if(el.mapRoom!==SG.room||el.version!==SG.room.layoutVersion){
-      el.querySelector('img').src=G.mapImage();el.version=SG.room.layoutVersion;el.mapRoom=SG.room;
-    }
-    el.querySelector('.mapcard b').textContent=t(SG.room.map);
-    el.querySelector('.cnt b').textContent = L.n + ' / ' + (L.max||L.n); el.querySelector('.cnt small').textContent = t('ready');
-    if(!G.net&&!el.querySelector('.ehint'))h('div','ehint',key('E')+' '+t('host'),el);
-    const lot=el.querySelector('.lot');
-    lot.querySelector('b').textContent=G.net?'🎲':Math.max(0,Math.ceil(L.t));
-    lot.querySelector('small').textContent=t('lotTitle');
-    lot.querySelector('p').textContent=t(G.settings.mode==='double'?'doubleTip':L.on?'lotOn':'lotOff');
-    lot.classList.toggle('on',L.on);
+    const hint=L.autoAt==null?t('runningSoon'):'🚀 '+Math.max(1,Math.ceil(L.autoAt-G.simT))+' s';
+    if(el.lastHint!==hint||!el.querySelector('.count107').textContent){el.querySelector('.count107').textContent=hint;el.lastHint=hint;}
   }
   function bodyPicker() {
     G.unlockPointer();G.stopInput();
@@ -1251,7 +1400,7 @@
         if(el===els.pw2)root.classList.toggle('wheel-open',!!on);
         if(el===els.bp)hud.classList.toggle('picker-open',!!on);
         if(el===els.fps)root.classList.toggle('with-fps',!!on);
-        if(el.classList.contains('room-card'))hud.classList.toggle('with-room',!!on);
+
       };
       els.cbar.onmouseenter=()=>root.classList.add('bar-hover');
       els.cbar.onmouseleave=()=>root.classList.remove('bar-hover');

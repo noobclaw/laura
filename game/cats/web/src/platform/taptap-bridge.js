@@ -28,7 +28,7 @@
     const log=mock.battleStats={calls:[],violations:[],methods:[]};
     let roomId,listener,connected=false;
     function dispatch({room,event,info}){
-      if(room!==roomId)return;
+      if(room!==roomId||info.type===1&&!info.receivers?.includes(id))return;
       listener?.[event]?.(info);
       if(event==='onPlayerKicked'&&info.playerId===id)roomId=null;
     }
@@ -113,8 +113,9 @@
         Object.assign(room,data);save();emit('onRoomPropertiesChanged',{...data,id:roomId,ownerId:id});
       }),
       sendCustomMessage:operation('sendCustomMessage',({room,data})=>{
-        if(!room||data.type!==0)throw Error('room');
-        emit('onCustomMessageReceived',{playerId:id,message:data.msg,type:0});
+        if(!room||![0,1].includes(data.type))throw Error('room');
+        if(data.type===1)check('receivers',Array.isArray(data.receivers)&&data.receivers.length>0&&data.receivers.length<=20);
+        emit('onCustomMessageReceived',{playerId:id,message:data.msg,type:data.type,receivers:data.receivers});
       }),
       kickRoomPlayer:operation('kickRoomPlayer',args=>{
         if(args.room?.ownerId!==id||JSON.parse(args.room.customProperties).phase!=='lobby')throw Error('owner');

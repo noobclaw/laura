@@ -3,7 +3,14 @@
 (function(SG){
 'use strict';
 const D=SG, Core=window.SGCore, {PROTO_VERSION}=SG.platform;
-const copy=x=>JSON.parse(JSON.stringify(x));
+// State is acyclic. Keep independent mutable copies for the game and wire baseline.
+function copy(x){
+  if(!x||typeof x!=='object')return x;
+  if(Array.isArray(x))return x.map(copy);
+  const out={};
+  for(const k of Object.keys(x))if(x[k]!==undefined&&k!=='__proto__')out[k]=copy(x[k]);
+  return out;
+}
 const parse=x=>{try{return typeof x==='string'?JSON.parse(x):x;}catch{return null;}};
 const encoder=new TextEncoder(), bytes=s=>encoder.encode(s).length;
 const randomInt=(a,b)=>b===undefined?Math.floor(Math.random()*a):a+Math.floor(Math.random()*(b-a));
@@ -88,72 +95,158 @@ function patch(a,d){
   for(const [k,v] of Object.entries(d))if(k!=='__proto__')out[k]=patch(a?.[k],v);
   return out;
 }
+const urgent=new Set(['shoot','blast','start','ready','vote','hello','joined','quick','clone','recall',
+  'kick','kicked','seal','sealed','settings','wish','error','recover','recoverActor']);
+const errno=e=>Number(e?.errno??e?.code);
+const transient=e=>[3,15].includes(errno(e))||e?.reason==='timeout'||
+  /timeout|timed out|network|断网|网络|超时/i.test(e?.errMsg||e?.msg||e?.message||'');
 function scheduler(call,fail,now=()=>performance.now()){
-  const queue=[],bases=new Map();
-  let next=0,timer,serial=0,parts=[],properties;
+  const queue=[],bases=new Map(),starts=[];
+  let budget=11,slot=-1,seats=0;
+  // Split the rolling room budget between real peers. Bots never reserve
+  // bandwidth. Large rooms rotate the guest slots instead of starving a seat.
+  function share(roster,host,id){
+    const guests=roster.filter(r=>r.tapId&&r.id!==host);
+    seats=guests.length;
+    const each=seats?Math.max(1,Math.floor(8/(seats+1))):0;
+    slot=seats>8?guests.findIndex(r=>r.id===id):-1;
+    budget=id===host?11-Math.min(8,seats*each):each||1;
+  }
+  let next=0,timer,serial=0,properties,inFlight=false,generation=0,retry,active;
+  let pacing=false;
   function wake(){
-    if(timer==null)timer=setTimeout(pump,Math.max(0,Math.ceil(next-now())));
+    if(!inFlight&&timer==null&&(retry||queue.length||properties||active))
+      timer=setTimeout(pump,Math.max(0,Math.ceil(next-now())));
   }
   function enqueue(m,to=null,after){
+    const receivers=Array.isArray(to)?to:to==null?null:[to];
+    const key=JSON.stringify(receivers);
     const replace=m.type==='move'||m.type==='correct'&&!m.unstuck||
-      m.type==='state'&&!m.full&&!m.events.length||m.type==='skin';
+      m.type==='state'&&!m.full&&!m.events?.length||m.type==='skin';
     if(replace){
-      const prev=queue.find(e=>e.replace&&e.to===to&&e.m.type===m.type&&e.m.id===m.id&&
+      const prev=queue.find(e=>e.priority>0&&!e.parts&&e.replace&&e.key===key&&e.m.type===m.type&&e.m.id===m.id&&
         e.m.slot===m.slot&&!!e.m.dogSkin===!!m.dogSkin);
       if(prev){prev.m=m;return;}
     }
     if(m.type==='state'&&!replace){
-      // Do not replace a tick on the far side of a vote/phase transition.
       for(let i=queue.length-1;i>=0;i--){
         const e=queue[i];
-        if(e.replace&&e.m.type==='state'&&(m.full||e.to===to))queue.splice(i,1);
+        if(e.replace&&e.m.type==='state'&&(m.full||e.key===key))queue.splice(i,1);
       }
     }
-    queue.push({m,to,replace,after});wake();
+    const high=urgent.has(m.type)||m.type==='state'&&!replace;
+    // A final atlas supersedes unsent brush strokes. Keep acknowledgements,
+    // preview changes and clone creation behind the atlas they refer to.
+    if(m.type==='skin'){
+      for(let i=queue.length-1;i>=0;i--){
+        const e=queue[i];
+        if(e.key===key&&e.m.type==='paint'&&e.m.id===m.id)queue.splice(i,1);
+      }
+    }
+    const barrier=['sealed','clone','preview','aligned'].includes(m.type);
+    if(barrier)for(const e of queue)if(e.m.type==='skin'||e.m.type==='move')e.priority=0;
+    if(pacing&&(high||barrier)){
+      clearTimeout(timer);timer=null;pacing=false;
+    }
+    queue.push({m,key,receivers,to:Array.isArray(to)?null:to,replace,after,
+      priority:m.type==='shoot'?-1:high||barrier?0:1});
+    wake();
   }
   function take(){
-    const batch=[],callbacks=[];
-    while(queue.length){
-      const {m,to,after}=queue[0];
+    const batch=[],callbacks=[],states=[];
+    const first=queue[0];
+    if(first.parts)return queue.shift();
+    while(queue.length&&batch.length<40){
+      const e=queue[0],{m,to,key,after}=e;
+      if(e.parts||key!==first.key)break;
       let wire=m;
-      if(m.type==='state'&&!m.full&&bases.has(to)){
-        const d=diff(bases.get(to),m);
-        if(!d){queue.shift();continue;}
-        wire={type:'delta',d};
+      if(m.type==='state'){
+        if(states.length)break;
+        if(!m.full&&bases.has(key)){
+          const d=diff(bases.get(key),m);
+          if(!d){queue.shift();continue;}
+          wire={type:'delta',d};
+        }else if(m.st?.phase==='prep')wire=packPrep(m);
       }
       const item={to,m:wire};
       if(batch.length&&bytes(JSON.stringify({_b:[...batch,item]}))>1750)break;
-      if(m.type==='state')bases.set(to,m);
+      if(m.type==='state')states.push(m);
       queue.shift();batch.push(item);
       if(after)callbacks.push(after);
-      if(batch.length>=40)break;
     }
     if(!batch.length)return;
-    parts=frames(JSON.stringify(batch.length===1?batch[0]:{_b:batch}),batch[0].to,++serial);
-    if(callbacks.length)parts.done=()=>callbacks.forEach(f=>f());
+    first.parts=frames(JSON.stringify(batch.length===1?batch[0]:{_b:batch}),first.to,++serial);
+    first.done=()=>{
+      if(states.length)bases.set(first.key,states[0]);
+      for(const f of callbacks)f();
+    };
+    return first;
   }
-  function pump(){
-    timer=null;
-    if(now()<next)return wake();
-    if(!parts.length&&!properties)take();
-    if(!properties&&!parts.length)return;
-    let sent;
-    if(properties){
-      const data=properties;properties=null;
-      sent=call('updateRoomProperties',{data});
-    }else{
-      const msg=parts.shift(),done=!parts.length&&parts.done;
-      sent=call('sendCustomMessage',{data:{msg,type:0}}).then(()=>{if(done)done();});
+  async function pump(){
+    timer=null;pacing=false;
+    if(inFlight||now()<next)return wake();
+    const time=now();
+    while(starts.length&&time-starts[0]>=1000)starts.shift();
+    if(starts.length>=budget){
+      next=starts[starts.length-budget]+1001;return wake();
     }
-    next=now()+85;
-    sent.catch(fail);
-    if(queue.length||parts.length||properties)wake();
+    // Spread continuous movement evenly. Critical actions may use the
+    // next available slot without waiting for this soft pacing interval.
+    if(starts.length&&!retry&&!active&&!properties&&queue.every(e=>e.priority>0)){
+      const delay=starts[starts.length-1]+1000/budget-time;
+      if(delay>0){
+        pacing=true;timer=setTimeout(pump,Math.ceil(delay));return;
+      }
+    }
+    if(slot>=0){
+      const clock=Date.now(),period=130*seats,offset=(clock%period-slot*130+period)%period;
+      if(offset>=35){next=time+period-offset;return wake();}
+    }
+    const token=generation;
+    let request=retry;retry=null;
+    if(!request){
+      if(!active){
+        queue.sort((a,b)=>a.priority-b.priority);
+        if(properties&&(!queue.length||queue[0].priority>0)){
+          request={name:'updateRoomProperties',data:properties};properties=null;
+        }else active=take();
+      }
+      if(active){
+        const {parts,receivers}=active,msg=parts[0];
+        request={name:'sendCustomMessage',data:receivers?{msg,type:1,receivers}:{msg,type:0}};
+      }
+    }
+    if(!request)return wake();
+    inFlight=true;starts.push(now());next=now()+95;
+    try{
+      await call(request.name,{data:request.data});
+      if(token!==generation||!active)return;
+      active.parts.shift();
+      if(!active.parts.length){
+        const done=active.done;active=null;done();
+      }else if(active.m.type==='skin'||active.m.type==='paint'){
+        // Allow a shot to interrupt a multi-part texture between fragments.
+        queue.unshift(active);active=null;
+      }
+    }catch(e){
+      if(token!==generation)return;
+      const n=request.attempt||0;
+      if(transient(e)&&n<3){
+        next=now()+160*2**n;retry={...request,attempt:n+1};
+      }else{
+        if(active)bases.delete(active.key);
+        active=null;
+        if(!transient(e)&&errno(e)!==20)fail(e);
+      }
+    }finally{
+      inFlight=false;wake();
+    }
   }
-  return {enqueue,update(data){
+  return {enqueue,share,update(data){
     if(bytes(data.customProperties)>1800)throw problem('badData');
     properties=data;wake();
   },reset(){
-    clearTimeout(timer);timer=null;queue.length=parts.length=0;properties=null;bases.clear();
+    ++generation;budget=11;slot=-1;pacing=false;clearTimeout(timer);timer=null;queue.length=0;active=retry=properties=null;bases.clear();
   }};
 }
 
@@ -174,6 +267,38 @@ function options(o) {
 const breeds=['mochi','tofu','azuki','daifuku','muscle','origami','octopus'];
 const poses='stand crouch tuck splits handstand starfish prone tpose squat kneel facepalm point bothUp pawsup akimbo flamingo leanBack bend crossLeg wallSplat'.split(' ');
 function body(x,z,yaw=0){return {x,y:0,z,yaw,pitch:0,speed:0,pose:'stand',amount:1,eye:1.16,height:1};}
+// A prep keyframe carries only differences from deterministic spawn defaults.
+// Build the template from the visible IDs only, never from a hidden transform.
+function prepActor(row,bot,v){
+  return {id:row.id,name:row.name,bot,breed:breeds[0],dog:'shiba',size:1,team:row.team,v,hunter:null,
+    endurance:{stamina:1,exhausted:false,staminaDelay:0},spawn:{...v},hunterSpawn:null,cool:[0,0],
+    liked:false,wp:0,nextShot:0,dogSeed:null,preview:false,ready:false,mat:false,likes:0,clones:[]};
+}
+function prepRow([id,name,tapId,team,wish,quick]){
+  return {id,name,tapId,team,wish,quick};
+}
+function prepBase(rows,ids,mode){
+  const roster=rows.map(prepRow);
+  const players=rows.map(([id,,,team,,,bot])=>({id,team,bot}));
+  // Ammo can differ between the previous lobby and the new round.
+  const st=Core.createState(players,{...SG.RULES,dog:{...SG.RULES.dog,startAmmo:5}},Math.random,mode);
+  st.phase='prep';
+  const actors=ids.map(id=>{
+    const i=roster.findIndex(r=>r.id===id);
+    return prepActor(roster[i],players[i].bot,body(0,0));
+  });
+  return {actors,st};
+}
+function packPrep({roster,actors,st,...rest}){
+  const rows=roster.map(r=>[r.id,r.name,r.tapId,r.team,r.wish,r.quick,st.players[r.id].bot]);
+  const ids=actors.map(a=>a.id);
+  return {...rest,type:'prepState',rows,ids,mode:st.mode,d:diff(prepBase(rows,ids,st.mode),{actors,st})};
+}
+function unpackPrep({rows,ids,mode,d,...rest}){
+  const base=prepBase(rows,ids,mode);
+  const roster=rows.map(prepRow);
+  return {...rest,type:'state',roster,...(d?patch(base,d):base)};
+}
 function resetStamina(p) {
   p.stamina=1; p.exhausted=false; p.staminaDelay=0;
 }
@@ -195,7 +320,7 @@ function movement(old,v,dt,plan,hider,sealed=false) {
   const dist=Math.hypot(v.x-old.x,v.y-old.y,v.z-old.z);
   const {x0,x1,z0,z1}=plan.bounds;
   const step=SG.RULES.move.stepUp,restore=hider&&D.restoreSweep(old,v,step);
-  if(dist>Math.min(2,dt)*9+.55 && !restore || v.x<x0||v.x>x1||v.z<z0||v.z>z1||v.y<-.1||v.y>plan.ceiling)return old;
+  if(dist>Math.min(2.5,Math.max(dt,.25))*10.5+1.1 && !restore || v.x<x0||v.x>x1||v.z<z0||v.z>z1||v.y<-.1||v.y>plan.ceiling)return old;
   const vec=a=>Array.isArray(a)&&a.length===3&&a.every(x=>Number.isFinite(x)&&Math.abs(x)<=1.001);
   const cling=vec(v.cling?.n)&&vec(v.cling?.f)?{n:v.cling.n,f:v.cling.f}:null;
   const radius=(hider?SG.RULES.cat:SG.RULES.dog).bodyRad-.002;
@@ -240,7 +365,7 @@ function validSkin(s){
   const b=Uint8Array.from(atob(body),c=>c.charCodeAt(0)),n=b.length;
   const view=new DataView(b.buffer);
   const u24=i=>b[i]+256*b[i+1]+65536*b[i+2];
-  const square=(w,h)=>w===h&&(w===512||w===1024);
+  const square=(w,h)=>w===h&&(w===256||w===512||w===1024);
   const tag=i=>String.fromCharCode(...b.subarray(i,i+4));
   if(n>limit||n<25)return false;
   if(prefix[1]==='png'){
@@ -377,18 +502,20 @@ function createBrowserHostRoom(code,opts,io){
   }
   function send(msg,source,except){
     const recipients=humans().filter(t=>t!==except&&(!source||visible(t,source)));
-    // The origin already painted locally. Outside private prep groups a
-    // single broadcast suffices even when every seat is occupied.
-    if(except&&recipients.length>1&&recipients.length===humans().length-1)
-      io.broadcast({...msg,except:except.id});
-    else if(recipients.length===humans().length)io.broadcast(msg);
-    else for(const t of recipients)t.ws.send(msg);
+    if(recipients.length===humans().length)io.broadcast(msg);
+    else if(recipients.length)io.group(recipients.map(t=>t.ws.id),msg);
   }
+  let published,publishedAt=-Infinity,publishedPhase;
   function sync(events=[],full=false){
-    io.publish(info());
+    const people=humans(),stamp=Date.now();
+    const key=[people.length,st.phase,settings.name,settings.map,settings.mode].join('|');
+    if(key!==published&&(publishedPhase!==st.phase||stamp-publishedAt>=1200)){
+      io.publish(info());published=key;publishedAt=stamp;publishedPhase=st.phase;
+    }
     const roster=all().map(p=>({id:p.id,tapId:p.ws?.id,name:p.name,wish:p.wish,team:p.team,quick:p.quick}));
     function snapshot(t){
-      const actors=all().filter(p=>!t||visible(t,p)).map(p=>({
+      const actors=all().filter(p=>(!t||visible(t,p))&&
+        !(st.phase==='seek'&&p.recover&&st.seekElapsed<1.4)).map(p=>({
         id:p.id,name:p.name,bot:p.bot,breed:p.breed,dog:p.dog,size:p.size,team:p.team,v:p.v,hunter:p.hunter,
         endurance:{stamina:p.stamina,exhausted:p.exhausted,staminaDelay:p.staminaDelay},
         spawn:p.spawn,hunterSpawn:p.hunterSpawn,cool:p.cool,liked:p.liked,wp:p.wp,nextShot:p.nextShot,dogSeed:p.dogSeed,
@@ -396,7 +523,13 @@ function createBrowserHostRoom(code,opts,io){
       return {type:'state',code,host,roomSeed:seed,settings,summary,st,events,actors,full,roster,pass,sponsor};
     }
     if(st.phase==='prep'){
-      for(const t of humans())t.ws.send(snapshot(t));
+      if(st.mode==='double'){
+        // Every hider is private. Each client maintains its own pose locally.
+        io.broadcast(snapshot({team:'private'}));
+      }else for(const team of ['cat','dog']){
+        const group=people.filter(t=>t.team===team);
+        if(group.length)io.group(group.map(t=>t.ws.id),snapshot(group[0]));
+      }
     }else io.broadcast(snapshot(null));
     if(full){
       for(const p of all()){
@@ -404,7 +537,7 @@ function createBrowserHostRoom(code,opts,io){
         if(p.skin)send({type:'skin',id:p.id,...p.skin},p,p);
         for(const c of p.clones)if(c.skin)send({type:'skin',id:p.id,slot:c.slot,...c.skin},p,p);
       }
-      send({type:'aligned'});
+      if(st.phase!=='prep')send({type:'aligned'});
     }
   }
   function apply(action){
@@ -417,7 +550,7 @@ function createBrowserHostRoom(code,opts,io){
         if(pending.size){
           sealing={pending,until:Date.now()+1400};
           if(action.type==='vote')st.votes[action.id]=true;
-          for(const id of pending)members.get(id).ws.send({type:'seal'});
+          send({type:'seal'});
           return;
         }
       }else return;
@@ -451,6 +584,9 @@ function createBrowserHostRoom(code,opts,io){
         for(const q of Object.values(st.players))q.missStreak=q.overheatUntil=0;
         scoreAt=0;callAt=settings.meowEvery;
         if(st.mode==='double')all().forEach(respawnHunter);
+        if(members.get(host)?.team==='dog'){
+          for(const p of humans())if(p.team==='cat')p.recover=true;
+        }
       }
     }
     for(const e of r.events){
@@ -503,16 +639,28 @@ function createBrowserHostRoom(code,opts,io){
     apply({type:'start'});
   }
   function targets(p){
-    return all().filter(q=>q!==p&&q.team==='cat'&&(st.mode==='double'?!st.players[p.id].found.includes(q.id):!st.players[q.id].out));
+    return all().filter(q=>q!==p&&q.team==='cat'&&(!q.recover||st.seekElapsed>=1.4)&&(st.mode==='double'?!st.players[p.id].found.includes(q.id):!st.players[q.id].out));
   }
-  function shoot(p,dir,limit){
+  function shoot(p,dir,limit,shot){
     const s=st.players[p.id],now=st.seekElapsed;
     const warm=st.phase==='prep';
     if((!warm&&st.phase!=='seek')||!s.hunter||!Array.isArray(dir)||dir.length!==3||!dir.every(Number.isFinite)||Math.abs(Math.hypot(...dir)-1)>.001)return;
     if(warm?Date.now()<p.practice:now<s.overheatUntil||now-s.lastShot<rules.dog.shotIntervalSec||(!settings.unlimited&&s.ammo<=0))return p.ws?.send({type:'dry'});
-    const v=p.hunter||p.v,o=eye(v),cp=Math.cos(v.pitch);
+    const field=p.hunter?'hunter':'v';
+    let v=p[field];
+    if(shot&&Number.isFinite(shot.yaw)&&Number.isFinite(shot.pitch)){
+      const a=shot.o;
+      v={...v,yaw:shot.yaw%(2*Math.PI),pitch:clamp(shot.pitch,-1.56,1.56)};
+      if(Array.isArray(a)&&a.length===3&&a.every(Number.isFinite)&&
+        Math.hypot(a[0]-v.x,a[1]-v.y-v.eye,a[2]-v.z)<=1.2&&clear(eye(v),a,layout)){
+        const target={...v,x:a[0],y:a[1]-v.eye,z:a[2]};
+        if(!warm||D.inEntry(target.x,target.z,settings.map))v=movement(v,target,0,layout,false,warm);
+      }
+      p[field]=v;
+    }
+    const o=eye(v),cp=Math.cos(v.pitch);
     const facing=dir[0]*Math.sin(v.yaw)*cp+dir[1]*Math.sin(v.pitch)+dir[2]*Math.cos(v.yaw)*cp;
-    if(facing<.9)return;
+    if(facing<.35)return;
     let hit=null,slot=null,fleeing=false,range=clamp(limit,0,rules.dog.range,rules.dog.range);
     let friend=null;
     for(const q of all()){
@@ -525,7 +673,8 @@ function createBrowserHostRoom(code,opts,io){
       friend=q.id;range=k;fleeing=true;
     }
     if(!warm)for(const q of targets(p))for(const c of [q,...q.clones]){
-      const r=projection(o,dir,c.v,layout),radius=.29*c.size;
+      const r=projection(o,dir,c.v,layout),radius=.36*c.size;
+      if(!r.visible)r.visible=[.85,.25].some(h=>clear(o,[c.v.x,c.v.y+c.v.height*h,c.v.z],layout));
       if(!r.visible||r.cos<=0||r.distance>range+radius)continue;
       if(r.cos>.96&&c.v.speed>rules.dog.fleeingSpeed)fleeing=true;
       // Capsule along the vertical extent, shortened for laid-flat poses.
@@ -613,7 +762,7 @@ function createBrowserHostRoom(code,opts,io){
       }
     }
     if(st.phase==='lobby')st=Core.createState(all(),rules,Math.random,'basic');
-    for(const ws of missing)ws.send({type:'recover',seed});
+    if(members.get(host).team!=='dog')for(const ws of missing)ws.send({type:'recover',seed});
     send({type:'notice',reason:'newHost',name:members.get(host).name});
     if(departed&&st.phase==='prep'&&(!Core.catsAlive(st)||(st.mode!=='double'&&!Core.hunters(st).length))){
       apply({type:'skip'});apply({type:'disconnect',id:departed});
@@ -622,14 +771,14 @@ function createBrowserHostRoom(code,opts,io){
   function message(p,m){
     const s=st.players[p.id],phase=st.phase,cat=p.team==='cat'&&!s.out&&!p.hunter;
     const now=Date.now();
-    if(m.type==='recoverActor'&&p.recover&&phase==='prep'&&m.seed===seed){
+    if(m.type==='recoverActor'&&p.recover&&(phase==='prep'||phase==='seek'&&st.seekElapsed<1.4)&&m.seed===seed){
       // Accept only this sender's hidden pose and two legal clone slots.
       // Never import player identity, rule state or role from another client.
       const validate=v=>v&&[v.x,v.y,v.z,v.yaw].every(Number.isFinite)&&!D.inEntry(v.x,v.z,settings.map)
         ?movement({x:v.x,y:v.y,z:v.z},v,0,layout,true):null;
       const v=validate(m.v);
       if(!v?.pose)return;
-      p.recover=false;p.v=v;p.moved=now;
+      p.recover=false;p.v=v;p.moved=now;p.clones=[];
       if(breeds.includes(m.breed))p.breed=m.breed;
       if([1,1.4,1.7].includes(m.size))p.size=m.size;
       for(const c of Array.isArray(m.clones)?m.clones.slice(0,2):[]){
@@ -727,7 +876,7 @@ function createBrowserHostRoom(code,opts,io){
         p.mat=phase==='lobby'&&!p.v.cling&&Math.hypot(p.v.x-D.layouts[settings.map].pad[0],p.v.z-D.layouts[settings.map].pad[1])<.62;
       }
     }
-    if(m.type==='shoot')shoot(p,m.dir,m.limit);
+    if(m.type==='shoot')shoot(p,m.dir,m.limit,m);
     if(m.type==='preview'&&phase==='lobby'){
       p.preview=!!m.on;
       sync();
@@ -824,21 +973,36 @@ function createBrowserHostRoom(code,opts,io){
 
 function createClient({joined,receive,closed,report}){
   const battle=window.tap.getOnlineBattleManager();
-  let self,connecting,session,epoch=0,leaving=Promise.resolve();
+  let self,lastId,connecting,session,epoch=0,leaving=Promise.resolve();
   const known=new Set();
   function call(name,args={}){
     return new Promise((resolve,reject)=>{
       const timeout=setTimeout(()=>reject(problem('timeout')),10000);
       const success=res=>{clearTimeout(timeout);resolve(res);};
-      const fail=e=>{clearTimeout(timeout);reject(problem('noNet',e));};
+      const fail=e=>{
+        clearTimeout(timeout);
+        const code=errno(e);
+        if(name==='leaveRoom'&&code===20)return resolve();
+        if(name==='connect'&&code===14)return resolve({playerId:e.playerId||e.data?.playerId||battle.playerId||lastId});
+        reject(problem(code===23?'full':code===24?'missing':'noNet',e));
+      };
       try{battle[name]({...args,success,fail})?.then?.(success,fail);}catch(e){fail(e);}
     });
   }
   const wire=scheduler(call,e=>{if(session)report(e);});
   function connect(){
     if(self)return Promise.resolve();
-    return connecting??=call('connect').then(res=>{
-      self=res.playerId;
+    return connecting??=call('connect').catch(async e=>{
+      if(![13,101].includes(errno(e)))throw e;
+      await SG.platform.login();
+      return call('connect');
+    }).then(async res=>{
+      if(!res?.playerId){
+        // Already connected, but this SDK did not include the local ID.
+        await call('disconnect');
+        res=await call('connect');
+      }
+      lastId=self=res.playerId;
       if(!self)throw problem('badData');
     }).finally(()=>{connecting=null;});
   }
@@ -869,6 +1033,32 @@ function createClient({joined,receive,closed,report}){
     leave(e,remote);
     if(active)closed(e);
   }
+  // When the owner is a hunter it must not even receive a hider's input
+  // during prep. Share private input only with the other cats, then hand
+  // the final pose to the authority once it has announced seek.
+  function handoff(s,actor,seed){
+    const {v,breed,size,clones}=actor;
+    wire.enqueue({type:'recoverActor',seed,v,breed,size,clones},s.owner);
+    const skin=s.skins.get(s.id);
+    if(skin)wire.enqueue({type:'skin',...skin},s.owner);
+  }
+  function privateInput(s,a,m){
+    if(m.type==='move'&&m.phase==='prep'){
+      const map=s.lastState.settings.map;
+      const v=movement(a.v,m.v,2.5,D.layouts[map],true,true);
+      if(v===a.v||D.inEntry(v.x,v.z,map))return;
+      a.v=v;
+      if(breeds.includes(m.breed))a.breed=m.breed;
+      if([1,1.4,1.7].includes(m.size))a.size=m.size;
+    }
+    if(m.type==='clone'&&[0,1].includes(m.slot)&&!a.clones.some(c=>c.slot===m.slot))
+      a.clones.push({slot:m.slot,v:a.v,breed:a.breed,size:a.size});
+    if(m.type==='recall')a.clones=[];
+    if(a.id!==s.id){
+      if(m.type==='paint'&&validOps(m.ops))local(s,{type:'paint',id:a.id,ops:m.ops});
+      if(m.type==='skin')local(s,{type:'skin',id:a.id,alb:m.alb,orm:m.orm});
+    }
+  }
   function local(s,m){
     if(session!==s)return;
     if(m.type==='error')return end(problem(m.reason));
@@ -881,21 +1071,48 @@ function createClient({joined,receive,closed,report}){
     if(!s.admitted||m.except===s.id||m.type==='chat'||m.type==='rtc')return;
     if(m.type==='recover'&&s.lastState?.roomSeed===m.seed){
       const actor=s.lastState.actors.find(a=>a.id===s.id);
-      if(actor){
-        const {v,breed,size,clones}=actor;
-        wire.enqueue({type:'recoverActor',seed:m.seed,v,breed,size,clones},s.owner);
-        const skin=s.skins.get(s.id);
-        if(skin)wire.enqueue({type:'skin',...skin},s.owner);
-      }
+      if(actor&&s.lastState.roster.find(r=>r.tapId===s.owner)?.team!=='dog')handoff(s,actor,m.seed);
       return;
     }
+    if(m.type==='prepState')m=unpackPrep(m);
     if(m.type==='delta'){
       if(!s.lastState)return;
       m=patch(s.lastState,m.d);
     }
     if(m.type==='state'){
+      if(m.full||m.roster!==s.lastState?.roster)wire.share(m.roster,m.host,s.id);
       if(m.roomSeed!==s.lastState?.roomSeed)s.skins.clear();
+      if(m.st.phase==='prep'&&m.st.players[m.host].team==='dog'&&m.st.players[s.id].team==='cat'){
+        if(!s.privateCats){
+          s.privateCats=new Map();
+          for(const a of m.actors)if(!a.bot&&a.team==='cat'){
+            const old=s.lastState?.roomSeed===m.roomSeed&&s.lastState.actors.find(p=>p.id===a.id);
+            s.privateCats.set(a.id,copy(old||a));
+          }
+        }
+        m={...m,actors:m.actors.map(a=>s.privateCats.get(a.id)||a)};
+      }else if(s.privateCats){
+        if(m.st.phase==='seek'&&m.host===s.lastState.host&&s.privateCats.has(s.id)){
+          s.pendingActor=s.privateCats.get(s.id);
+          handoff(s,s.pendingActor,m.roomSeed);
+        }
+        s.privateCats=null;
+      }
+      if(m.st.mode==='double'&&m.st.phase==='prep'){
+        if(s.lastState?.roomSeed!==m.roomSeed||!s.hidden){
+          const i=m.roster.findIndex(row=>row.id===s.id),bank=D.layouts[m.settings.map].spots;
+          const [x,z,y=0]=bank[i%bank.length];
+          s.hidden=prepActor(m.roster[i],false,{...body(x+(i>=bank.length?.68:0),z),y});
+        }
+        m={...m,actors:[s.hidden]};
+      }else s.hidden=null;
       s.lastState=m;
+      // Keep the local body and clones until the authority acknowledges them.
+      // Never add these to the delta baseline while the owner lacks the pose.
+      if(s.pendingActor){
+        if(m.st.phase==='seek'&&!m.actors.some(a=>a.id===s.id))m={...m,actors:[...m.actors,s.pendingActor]};
+        else s.pendingActor=null;
+      }
       if(m.st.phase==='lobby'){
         const ids=new Set(m.roster.map(p=>p.id));
         for(const key of s.skins.keys())if(!ids.has(key.split('#')[0]))s.skins.delete(key);
@@ -920,6 +1137,12 @@ function createClient({joined,receive,closed,report}){
         const customProperties=JSON.stringify(meta);
         if(customProperties===published)return;
         published=customProperties;wire.update({name:info.name,customProperties});
+      },
+      group(ids,m){
+        const value=copy(m);
+        if(ids.includes(self))local(s,value);
+        const receivers=ids.filter(id=>id!==self);
+        if(receivers.length)wire.enqueue(value,receivers);
       },
       broadcast(m){
         const value=copy(m);
@@ -949,6 +1172,11 @@ function createClient({joined,receive,closed,report}){
     if(!peer||m.type==='chat'||m.type==='rtc')return;
     if(!s.host){
       if(from===s.owner)local(s,m);
+      else if(s.privateCats){
+        const row=s.lastState.roster.find(r=>r.tapId===from);
+        const actor=s.privateCats.get(row?.id);
+        if(actor)privateInput(s,actor,m);
+      }
       return;
     }
     if(m.type==='hello'){
@@ -992,7 +1220,10 @@ function createClient({joined,receive,closed,report}){
   }
   const listener={
     onDisconnected(err){self=null;end(problem('disconnected',err),false);},
-    onBattleServiceError(err){report(problem('noNet',err));},
+    onBattleServiceError(err){
+      const code=errno(err);
+      if(!transient(err)&&code!==20)report(problem(code===23?'full':code===24?'missing':'noNet',err));
+    },
     onPlayerKicked(info){
       if(!session)return;
       if(info.playerId===self)end(problem('kicked'),false);
@@ -1007,8 +1238,9 @@ function createClient({joined,receive,closed,report}){
     for(const name of [a,b])listener[name]=info=>{
       const s=session;
       if(!s||!info||(info.roomId&&info.roomId!==s.roomId))return;
-      const key=JSON.stringify(a==='onCustomMessageReceived'?
-        [info.playerId??info.fromPlayerId,parse(info.message??info.msg)]:info);
+      const message=info.message??info.msg;
+      const key=a==='onCustomMessageReceived'?
+        (info.playerId??info.fromPlayerId)+'/'+(typeof message==='string'?message:JSON.stringify(message)):JSON.stringify(info);
       const prev=seen.get(key),now=performance.now();
       if(prev&&prev.name!==name&&now-prev.time<200){seen.delete(key);return;}
       if(seen.size>=32)seen.delete(seen.keys().next().value);
@@ -1103,6 +1335,18 @@ function createClient({joined,receive,closed,report}){
       m={type:'quick',index:m.index};
     }
     if(m.type==='skin'&&validSkin(m.alb)&&validSkin(m.orm))remember(s,s.id,m);
+    if(s.privateCats&&['move','clone','recall','skin','paint'].includes(m.type)){
+      privateInput(s,s.privateCats.get(s.id),m);
+      const ids=s.lastState.roster.filter(r=>r.team==='cat'&&r.tapId&&r.tapId!==self).map(r=>r.tapId);
+      if(ids.length)wire.enqueue(m,ids);
+      return;
+    }
+    if(s.hidden){
+      const a=s.hidden;
+      if(m.type==='move'&&m.phase==='prep')Object.assign(a,{v:m.v,breed:m.breed,size:m.size});
+      if(m.type==='clone')a.clones.push({slot:m.slot,v:a.v,breed:a.breed,size:a.size});
+      if(m.type==='recall')a.clones=[];
+    }
     if(!s.host){wire.enqueue(m,s.owner);return;}
     const p=s.peers.get(self).p;
     if(m.type==='settings'){
